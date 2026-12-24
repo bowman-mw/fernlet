@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationCamera.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  The approved renderer's orthographic camera: `CAMERA_PRESETS`, `cameraSpec`, `cameraAxes`,
 //  `frameCamera` (bounds over the 49 raw poses of the loop) and `projectPoint`, ported.

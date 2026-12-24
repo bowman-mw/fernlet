@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationPainter+Body.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  `drawExercise`'s equipment loop and the character's body parts, in the approved renderer's order.
 //

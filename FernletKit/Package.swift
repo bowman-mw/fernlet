@@ -190,8 +190,8 @@ let package = Package(
                 .defaultIsolation(MainActor.self),
             ]
         ),
-        // Layer 1.5 — the exercise pictures and animations, shared with the Coach app (the content
-        // arrives in the following changes). The same wall position as `FernletLook`.
+        // Layer 1.5 — the exercise animations and the demonstration tile, shared with the Coach app.
+        // The same wall position as `FernletLook`.
         .target(
             name: "FernletExerciseArt",
             dependencies: ["FernletFoundation", "FernletDomainModel", "FernletUI"],

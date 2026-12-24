@@ -9425,9 +9425,9 @@ extension LocalizationBoundaryTests {
         "FernletKit/Sources/FernletDomainModel/WorkoutAreaLoads.swift",
         // Each lift's tempo marks (which half a rep begins with, what its halves are called): tokens, never text.
         "FernletKit/Sources/FernletDomainModel/LiftTempoStyle.swift",
-        "App/Fernlet/ExerciseAnimationCatalog.swift",
+        "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationCatalog.swift",
         // The baked motions (numbers, read through `motionData`), never text: since build step 3.
-        "App/Fernlet/ExerciseAnimationRenderer.swift",
+        "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationRenderer.swift",
     ]
 
     /// Every shipping Swift file under the package sources and the app targets, repo-relative, with its text.

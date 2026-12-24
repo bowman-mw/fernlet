@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationTile.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  The how-to sheet's demonstration for a bundled catalog exercise: the owner's approved animation
 //  (package revision r12, approved 2026-10-29), drawn as a 4:3 tile. It rests on the generated still
@@ -9,7 +9,8 @@
 //  and carry on from the still's own moment, so play never jumps. Playback stops when the tile
 //  scrolls out of view, the app leaves the foreground, the sheet closes or the person taps it (WCAG
 //  2.2.2); with Reduce Motion on it starts paused on the still. Custom exercises have no animation
-//  and keep the tile in `ExerciseDemonstrationView.swift`.
+//  and keep the tile in the app's
+//  `ExerciseDemonstrationView.swift`.
 //
 
 import SwiftUI
@@ -21,7 +22,7 @@ import FernletUI
 ///
 /// It draws the generated still (``ExerciseAnimationCatalog/still(for:character:)``) until a live
 /// frame arrives, and a cream tile when the build has neither. VoiceOver reads it as one image,
-/// "Demonstration of <display name>", like ``ExerciseDemonstrationMedia``; it ignores Smart Invert.
+/// "Demonstration of <display name>", like the app's `ExerciseDemonstrationMedia`; it ignores Smart Invert.
 ///
 /// **Pausing.** A moving tile has the same tap, corner mark (``ExerciseDemonstrationPauseBadge``)
 /// and VoiceOver / Voice Control pause access (``ExerciseDemonstrationPauseAccess``) as a looping
@@ -32,7 +33,7 @@ import FernletUI
 /// **Playback.** `.task(id:)` runs the loop through the app's one frame source, so it is cancelled
 /// when the sheet closes and restarted when the key changes: on and off screen, the scene's phase,
 /// a pause. Another tile that starts playing ends this one's loop and leaves it paused.
-struct ExerciseAnimationTile: View {
+public struct ExerciseAnimationTile: View {
     let entry: ExerciseAnimationEntry
     /// The approved character, from the profile's Sex.
     let character: ExerciseAnimationCharacter
@@ -57,6 +58,15 @@ struct ExerciseAnimationTile: View {
     /// The renderer drew nothing for this tile, so it is a still.
     @State private var rendererMissing = false
 
+    /// A tile drawing `entry` by `character`, spoken as `exerciseName`, at most `side` wide.
+    public init(entry: ExerciseAnimationEntry, character: ExerciseAnimationCharacter, exerciseName: String,
+                side: CGFloat) {
+        self.entry = entry
+        self.character = character
+        self.exerciseName = exerciseName
+        self.side = side
+    }
+
     private var animates: Bool {
         ExerciseAnimationPlayback.animates(
             hold: entry.hold,
@@ -75,7 +85,7 @@ struct ExerciseAnimationTile: View {
             pace: pace)
     }
 
-    var body: some View {
+    public var body: some View {
         ZStack {
             Color.cream
             if let frame = liveFrame ?? still {

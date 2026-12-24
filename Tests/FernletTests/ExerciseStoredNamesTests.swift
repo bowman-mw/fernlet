@@ -5,6 +5,7 @@ import Foundation
 import Testing
 @testable import Fernlet
 @testable import FernletDomainModel
+@testable import FernletExerciseArt
 
 /// A bundled exercise's stored name is its key for good, and the name a screen draws can change (exercise
 /// names, option A, 2026-12-22). These pin both halves: every place that draws shows the drawn name, and a

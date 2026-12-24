@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationPose.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  The pose the approved motion engine sampled (since build step 3 of the workout pack, saved in the
 //  pack's baked frames and decoded by `ExerciseAnimationMotion`), and the engine's vector helpers

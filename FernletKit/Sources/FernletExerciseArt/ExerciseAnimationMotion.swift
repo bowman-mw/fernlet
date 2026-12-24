@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationMotion.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  One exercise's baked motion from the workout pack (WorkoutPack/README.md, "Motions"), played back.
 //  Since build step 3 of the exercises-as-a-pack design these frames replace the live motion engine:

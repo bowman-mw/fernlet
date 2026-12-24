@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationPlayer.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  Plays the owner's approved exercise animations (package revision r12) for the how-to sheet's
 //  demonstration tile (`ExerciseAnimationTile.swift`). One frame source serves the whole app: it owns
@@ -17,7 +17,7 @@ import CoreGraphics
 /// The animation tile's pure rules: when it moves, where a loop starts, which progress a moment
 /// shows, when the next frame is due and how tall the 4:3 tile is. Kept out of the view so each is
 /// unit-tested (`ExerciseAnimationTileTests`).
-nonisolated enum ExerciseAnimationPlayback {
+public nonisolated enum ExerciseAnimationPlayback {
     /// The most frames a second a loop draws.
     static let framesPerSecond = 24.0
     /// The time between two ticks, in seconds.
@@ -26,7 +26,7 @@ nonisolated enum ExerciseAnimationPlayback {
     /// 10 rule 2). Cancellation ends a loop far sooner in practice.
     static let maxTicks = 43_200
     /// Width over height of the approved 640 × 480 canvas.
-    static let aspectRatio: CGFloat = 4.0 / 3.0
+    public static let aspectRatio: CGFloat = 4.0 / 3.0
     /// Slack when counting whole ticks, so a moment exactly on a tick counts as reached.
     private static let tickSlack = 1e-9
 
@@ -196,19 +196,26 @@ final class ExerciseAnimationFrameSource {
 }
 
 /// One frame a loop asks for.
-nonisolated struct ExerciseAnimationFrameRequest: Equatable, Sendable {
+public nonisolated struct ExerciseAnimationFrameRequest: Equatable, Sendable {
     /// The package's stable ID, `exercise-NNN`.
     let exerciseID: String
     /// Normalized loop progress, `0..<1`.
     let progress: Double
     let character: ExerciseAnimationCharacter
+
+    /// One frame of `exerciseID` at `progress`, drawn by `character`.
+    public init(exerciseID: String, progress: Double, character: ExerciseAnimationCharacter) {
+        self.exerciseID = exerciseID
+        self.progress = progress
+        self.character = character
+    }
 }
 
 /// What the worker drew for one request.
 ///
 /// `@unchecked Sendable` for one payload: a `CGImage` is immutable once made, so handing it from
 /// the render queue to the main actor shares nothing that changes.
-nonisolated enum ExerciseAnimationRenderOutcome: @unchecked Sendable {
+public nonisolated enum ExerciseAnimationRenderOutcome: @unchecked Sendable {
     /// The frame, 640 × 480.
     case frame(CGImage)
     /// The renderer could not load in this run.
@@ -223,7 +230,7 @@ nonisolated enum ExerciseAnimationRenderOutcome: @unchecked Sendable {
 /// `@unchecked Sendable` because `renderer` and `failed` are read and written only inside
 /// blocks on `queue` (checked with `dispatchPrecondition`), and the renderer is made, used and
 /// let go there too, as its own contract asks.
-nonisolated final class ExerciseAnimationRenderWorker: @unchecked Sendable {
+public nonisolated final class ExerciseAnimationRenderWorker: @unchecked Sendable {
     /// Every renderer call, and every touch of the state below, happens here.
     private let queue = DispatchQueue(label: "MBO.Fernlet.exercise-animation", qos: .userInitiated)
     /// Loaded on the first frame after a drop; nil while no loop plays.
@@ -231,8 +238,11 @@ nonisolated final class ExerciseAnimationRenderWorker: @unchecked Sendable {
     /// The renderer failed to load once; this run does not try again.
     private var failed = false
 
+    /// A worker with no renderer yet; the first frame loads it.
+    public init() {}
+
     /// Draws `request` on the queue and hands the outcome back to the caller.
-    func frame(_ request: ExerciseAnimationFrameRequest) async -> ExerciseAnimationRenderOutcome {
+    public func frame(_ request: ExerciseAnimationFrameRequest) async -> ExerciseAnimationRenderOutcome {
         await withCheckedContinuation { continuation in
             queue.async {
                 continuation.resume(returning: self.render(request))

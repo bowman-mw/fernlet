@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationPalette.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  The approved renderer's colours (`COLORS`, the female overrides, `tint` and `pixelColor`), ported
 //  so a colour string resolves to the same packed pixel the JavaScript canvas writes.

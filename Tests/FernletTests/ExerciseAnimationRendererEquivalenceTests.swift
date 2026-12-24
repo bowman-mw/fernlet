@@ -3,6 +3,7 @@ import Foundation
 import JavaScriptCore
 import Testing
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// The Swift renderer draws exactly the pixels the approved JavaScript renderer draws, from the poses the
 /// app plays.

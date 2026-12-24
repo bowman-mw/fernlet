@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationRenderer.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  Draws one frame of an approved exercise animation: the workout pack's baked motion supplies the pose
 //  (`ExerciseAnimationMotion`, frames the approved motion engine saved when the pack was built), and a

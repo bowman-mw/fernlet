@@ -95,6 +95,7 @@ TARGETS=(
     "FernletFoundation:FernletKit/Sources/FernletFoundation/Localizable.xcstrings"
     "HealthKitGateway:FernletKit/Sources/HealthKitGateway/Localizable.xcstrings"
     "FernletScoring:FernletKit/Sources/FernletScoring/Localizable.xcstrings"
+    "FernletExerciseArt:FernletKit/Sources/FernletExerciseArt/Localizable.xcstrings"
     "FernletWatch:App/FernletWatch/Localizable.xcstrings"
     "FernletWatchWidgets:App/FernletWatchWidgets/Localizable.xcstrings"
 )

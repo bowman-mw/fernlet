@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationRasterFill.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  The per-pixel loops of the approved renderer's `DepthRaster`, kept apart in this one file because
 //  they write through buffer pointers: an unoptimised (Debug) build pays a generic call per `Array`

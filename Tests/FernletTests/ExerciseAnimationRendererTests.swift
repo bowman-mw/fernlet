@@ -4,6 +4,7 @@ import JavaScriptCore
 import Testing
 import FernletDomainModel
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// The exercise-animation renderer's seams: the poses come from the bundled workout pack's baked frames
 /// (no engine ships since build step 3), a motion file the manifest does not vouch for or that is

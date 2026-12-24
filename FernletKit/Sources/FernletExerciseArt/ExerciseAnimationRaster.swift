@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationRaster.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  The approved renderer's `DepthRaster`, ported: a 640 × 480 colour buffer and a Float32 depth
 //  buffer, filled one triangle or capsule segment at a time with the JavaScript's exact arithmetic

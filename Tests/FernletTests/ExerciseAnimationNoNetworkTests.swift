@@ -51,7 +51,7 @@ struct ExerciseAnimationNoNetworkTests {
     @Test func noShippingSwiftRunsAScript() throws {
         let files = try Self.shippingSwiftFiles()
         #expect(files.count >= Self.swiftFileFloor, "only \(files.count) shipping Swift files were scanned")
-        #expect(files.contains("App/Fernlet/ExerciseAnimationRenderer.swift"), "the renderer was not scanned: the scan is broken")
+        #expect(files.contains("FernletKit/Sources/FernletExerciseArt/ExerciseAnimationRenderer.swift"), "the renderer was not scanned: the scan is broken")
         for path in files {
             let source = try RepoRoot.source(path)
             let hits = Self.runtimeTokens.filter { source.contains($0) }

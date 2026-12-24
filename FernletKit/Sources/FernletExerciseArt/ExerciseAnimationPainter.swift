@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationPainter.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  The approved renderer's `drawExercise`, ported: the floor, every equipment primitive, the legs,
 //  hips, torso, arms (with the custom-hand path), feet, head, the female character's hair, the face,

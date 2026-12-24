@@ -13,6 +13,7 @@
 import Foundation
 import JavaScriptCore
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// The approved motion engine in a JavaScriptCore context, sampling poses for the Swift renderer.
 ///

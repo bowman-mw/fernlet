@@ -1,6 +1,6 @@
 //
 //  ExerciseAnimationCatalog.swift
-//  Fernlet
+//  FernletExerciseArt
 //
 //  Which approved exercise animation (revision r12, approved by the owner on 2026-10-29) belongs to
 //  which bundled catalog exercise, and the generated still each one rests on. Custom exercises have
@@ -33,12 +33,12 @@ import FernletFoundation
 
 /// Which of the two approved characters draws an animation. It follows the profile's Sex setting:
 /// female draws the female character, anything else the male one.
-nonisolated enum ExerciseAnimationCharacter: String, CaseIterable, Sendable {
+public nonisolated enum ExerciseAnimationCharacter: String, CaseIterable, Sendable {
     case male
     case female
 
     /// The character for the profile's sex: female for `.female`, else male.
-    init(sex: BiologicalSex) {
+    public init(sex: BiologicalSex) {
         self = sex == .female ? .female : .male
     }
 }
@@ -46,16 +46,16 @@ nonisolated enum ExerciseAnimationCharacter: String, CaseIterable, Sendable {
 /// One bundled exercise's approved animation: its stable ID in the animation package
 /// (`exercise-NNN`), the loop length in seconds, whether it is a held pose, and the loop progress
 /// its generated still shows.
-nonisolated struct ExerciseAnimationEntry: Equatable, Sendable {
+public nonisolated struct ExerciseAnimationEntry: Equatable, Sendable {
     /// The package's stable ID, `exercise-001` through `exercise-219` (200-208: the 2026-11-13
     /// additions, each an approved motion reused; 209-210: the 2026-11-29 ones, 211-217: the 2026-12-13 ones and 218: the 2026-12-21 one, with motions of their own; 219: the Reverse curl, the Barbell curl's motion reused).
-    let id: String
+    public let id: String
     /// The demonstration loop's length in seconds (not a workout prescription).
-    let duration: Double
+    public let duration: Double
     /// A held pose: every progress draws the same frame.
-    let hold: Bool
+    public let hold: Bool
     /// The normalized progress (0...1) the generated still was rendered at.
-    let stillProgress: Double
+    public let stillProgress: Double
 }
 
 /// One row of the workout pack's `Animations-v1.json`: the catalog exercise's exact name and equipment token
@@ -97,19 +97,19 @@ nonisolated struct ExerciseAnimationCatalogRow: Codable, Equatable, Sendable {
 }
 
 /// The approved animations this build carries, looked up by the exercise's catalog name.
-nonisolated enum ExerciseAnimationCatalog {
+public nonisolated enum ExerciseAnimationCatalog {
     /// Every entry, keyed by `WorkoutExerciseCatalog.normalizedName` of the exercise's name. Loaded
     /// once; empty (and logged) when the build's workout pack is missing or faulty.
     static let entries: [String: ExerciseAnimationEntry] = loadEntries()
 
     /// The animation for `exerciseName` (matched through `WorkoutExerciseCatalog.normalizedName`),
     /// or nil for a custom exercise.
-    static func entry(forExerciseName exerciseName: String) -> ExerciseAnimationEntry? {
+    public static func entry(forExerciseName exerciseName: String) -> ExerciseAnimationEntry? {
         entries[WorkoutExerciseCatalog.normalizedName(exerciseName)]
     }
 
     /// The generated still for `entry` drawn by `character`, or nil when the build lacks it.
-    static func still(for entry: ExerciseAnimationEntry, character: ExerciseAnimationCharacter) -> CGImage? {
+    public static func still(for entry: ExerciseAnimationEntry, character: ExerciseAnimationCharacter) -> CGImage? {
         guard let url = stillURL(for: entry, character: character),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
