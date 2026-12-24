@@ -37,8 +37,8 @@ import Foundation
 /// exercise after the session's first adds its changeover (``changeoverSeconds(in:restSeconds:)``): between two
 /// lifts the rest the runner gives there, else ``changeoverSeconds``. The plan
 /// card shows ``minutes(of:goal:)``, and a run started from the same steps begins its header countdown
-/// (`GuidedWorkoutRunState.estimatedSecondsRemaining`) at the same total, except where the plan has a
-/// superset or a drop set, which the runner does not walk yet. Pure and deterministic.
+/// (`GuidedWorkoutRunState.estimatedSecondsRemaining`) at the same total, supersets and drop
+/// sets included. Pure and deterministic.
 public nonisolated enum WorkoutSessionTime {
     /// Seconds between a timed step starting and its hold starting — the runner's lead-in, spelled
     /// here because the run state cannot import the domain (a test pins the two equal).

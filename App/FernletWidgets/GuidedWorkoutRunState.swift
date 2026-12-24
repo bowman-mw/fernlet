@@ -135,6 +135,18 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         var previousSets: PreviousSets?
         /// The tempo a planned workout gives this lift. Nil on every other step, and in an older run.
         var tempo: Tempo?
+        /// The label of the superset this lift is in (the domain's `PrescribedExercise.superset`); the lifts in a row
+        /// with the same one are done round by round (``GuidedWorkoutRunState/supersetGroups``). Nil outside a
+        /// superset, and in an older run.
+        var superset: String?
+        /// Seconds from this lift's set to the next lift's in the round; nil is
+        /// ``GuidedWorkoutRunState/defaultSwitchSeconds``.
+        var switchSeconds: Int?
+        /// The drop done straight after each set. Nil without one, and in an older run.
+        var dropSet: DropSet?
+        /// Sets of this step finished so far, kept for a superset's steps only: the run goes back and forth between
+        /// them, so the cursor alone can't say. Apart from ``leftAfterSets``, which says a step was skipped.
+        var turnSets: Int?
 
         /// The middle one of ``restTaken``, so one long wait for the rack does not count as the person's
         /// rest. The log keeps it. Nil when no rest was taken.
@@ -511,6 +523,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The lift just finished, while the rest before the next lift goes on (``isBetweenLifts``): the cursor is on
     /// the next lift already. Nil otherwise, and in an older run.
     var restAfterLift: UUID?
+    /// The drop being done, between its set and what follows. Nil otherwise, and in an older run.
+    var drop: DropStep?
+    /// When the switch to the superset's next lift ends; its set began with one. Nil otherwise, and in an older run.
+    var switchEndsAt: Date?
 
     /// The person's term of address when the run started, as a FROZEN ``AddressToken``: the form the
     /// background rest-over alert is worded in when a Lock Screen tap cold-launches the app before its
@@ -590,7 +606,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// This build's ``schemaVersion`` and ``engineVersion``. The first goes up when an older build could no
     /// longer read the file, the second when the same tap would move a run differently.
     static let currentSchemaVersion = 1
-    static let currentEngineVersion = 2
+    static let currentEngineVersion = 3
     /// When this run was last written to the app group. Stamped on every persist. Reconcile uses its
     /// age to tell a live run (recently touched — e.g. a rest that crossed local midnight) from a run
     /// the process merely outlived (untouched for hours → abandoned), instead of keying off the day.
@@ -662,9 +678,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     ///
     /// `currentSet` is 1-based and advances the moment a rest BEGINS, so "completed" is
     /// `currentSet - 1` in both the working and the resting phase: while working, the current set
-    /// is in progress (not done); while resting, the counter already points at the next set.
+    /// is in progress (not done); while resting, the counter already points at the next set. On a drop the
+    /// current set is done too.
     var setsCompletedForCurrent: Int {
-        max(0, min(currentSet - 1, totalSetsForCurrent))
+        max(0, min(currentSet - (drop == nil ? 1 : 0), totalSetsForCurrent))
     }
 
     /// The fixed hold window of the current set, for a timed step that is being worked: from the end
@@ -690,13 +707,19 @@ struct GuidedWorkoutRunState: Codable, Hashable {
 
     /// The current step's 1-based position within its block, and the block's size ("Warm-up · 3 of 23").
     /// A lift's ramp-up sets count as the lift they lead into, so a session with warm-up sets still
-    /// reads "Exercise 2 of 5" — the card itself says "Warm-up set 1 of 3".
+    /// reads "Exercise 2 of 5" — the card itself says "Warm-up set 1 of 3". A superset counts as one exercise
+    /// (owner, 2026-12-23).
     var blockPosition: (index: Int, count: Int) {
         let block = currentBlock
-        let indices = exercises.indices.filter { exercises[$0].block == block && !exercises[$0].isRampSet }
-        let anchor = currentExercise?.isRampSet == true
+        let groups = supersetGroups
+        let followers = Set(groups.flatMap { $0.members.dropFirst() })
+        let indices = exercises.indices.filter {
+            exercises[$0].block == block && !exercises[$0].isRampSet && !followers.contains($0)
+        }
+        let first = groups.first { $0.span.contains(exerciseIndex) }?.members.first
+        let anchor = first ?? (currentExercise?.isRampSet == true
             ? indices.first(where: { $0 > exerciseIndex }) ?? exerciseIndex
-            : exerciseIndex
+            : exerciseIndex)
         let position = (indices.firstIndex(of: anchor) ?? 0) + 1
         return (position, max(1, indices.count))
     }
@@ -791,9 +814,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
 
     /// Whether the run can jump past the rest of the current exercise to the next one — the
     /// runner's quiet "Skip to next exercise" secondary. False on the last exercise (there is
-    /// nothing next; finishing early is the End affordance's job) and once the run is done.
+    /// nothing next; finishing early is the End affordance's job), once the run is done, and on a drop, which has
+    /// its own skip (``skipDrop(now:)``).
     var canSkipToNextExercise: Bool {
-        (isWorking || isResting) && exerciseIndex < exercises.count - 1
+        (isWorking || isResting) && drop == nil && hasStepAfterCurrentLift
     }
 
     /// Whether the run can skip its LAST lift and finish — the runner's "Skip and finish", in the
@@ -801,7 +825,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// the skip can be marked and the log reads "skipped" rather than the plan's sets as done; never in
     /// a warm-up, cool-down, cardio or stretch step, which `GuidedBlockSkip` and "Next" already end.
     var canSkipAndFinish: Bool {
-        guard isWorking || isResting, exerciseIndex == exercises.count - 1,
+        guard isWorking || isResting, drop == nil, !hasStepAfterCurrentLift,
               currentExercise?.tracking != nil, !canSkipBlock else { return false }
         switch currentBlock {
         case BlockToken.warmUp, BlockToken.coolDown, BlockToken.cardio, BlockToken.mobility: return false
@@ -813,8 +837,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     ///
     /// Heuristic, documented so it can be tuned in one place:
     /// - every remaining set of a catalog exercise costs `workSecondsPerSet` (default 45s — a
-    ///   typical 8–12-rep working set), plus that exercise's baked `restSeconds` between its own
-    ///   sets (`sets - 1` rests per exercise); an in-flight rest counts as one whole rest of its own
+    ///   typical 8–12-rep working set) and its drop ``dropSeconds``, plus that exercise's baked `restSeconds`
+    ///   between its own sets (`sets - 1` rests per exercise); an in-flight rest counts as one whole rest of its own
     ///   window's length, so a "+15 s" or "−15 s" moves the estimate with it;
     /// - a descriptor line (`sets == 0` — cardio/mobility walked as one step) costs the minutes it
     ///   names ("Gentle mobility + walk - 12 min"), else `descriptorSeconds` (default 5 min). A line
@@ -822,34 +846,38 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     ///   run is built, so an interval line costs its rounds here and on the plan card alike;
     /// - the working phase counts the current set as still ahead; the resting phase counts the
     ///   upcoming set (the counter already advanced when the rest began);
+    /// - a superset costs what is left of its rounds (``secondsLeft(of:workSecondsPerSet:)``);
     /// - each exercise still ahead after the run's first adds its changeover, the rest between two lifts or
     ///   else ``changeoverSeconds`` (``changeoverSecondsAhead()``); the current step's own changeover is already behind it.
     ///
     /// At the start of a run this is the plan card's estimate to the second (the domain's
-    /// `WorkoutSessionTime`, which a session-length budget fits by; pinned by a test), except for a plan
-    /// with a superset or a drop set: the run does not walk those yet, so it counts the lifts one after
-    /// the other, as it walks them, and the card's estimate differs.
+    /// `WorkoutSessionTime`, which a session-length budget fits by; pinned by a test).
     /// Pure over the value's own fields — no clock — so it stays deterministic and testable.
     /// Bounded: one pass over `exercises` (capped by the plan-session exercise limit).
     func estimatedSecondsRemaining(workSecondsPerSet: Int = 45, descriptorSeconds: Int = 300) -> Int {
         guard !isDone else { return 0 }
+        let groups = supersetGroups
         var total = 0
-        for (index, exercise) in exercises.enumerated() where index >= exerciseIndex {
+        for (index, exercise) in exercises.enumerated()
+        where index >= exerciseIndex && !groups.contains(where: { $0.span.contains(index) }) {
             if exercise.sets < 1 {
                 total += Self.descriptorSeconds(named: exercise.name, fallback: descriptorSeconds)
                 continue
             }
             // A timed cardio part's get-ready lead-in is left out, as the plan card's estimate leaves it out.
-            let leadIn = exercise.segment == nil ? exercise.holdLeadIn : 0
-            let perSet = exercise.holdSeconds.map { $0 + leadIn } ?? workSecondsPerSet
-            let setsAhead = index == exerciseIndex
-                ? max(0, exercise.sets - currentSet + 1)
-                : max(0, exercise.sets - (exercise.leftAfterSets ?? 0))
+            let perSet = Self.setSeconds(of: exercise, work: workSecondsPerSet)
+            let isCurrent = index == exerciseIndex
+            let setsAhead = max(0, exercise.sets - (isCurrent ? setsCompletedForCurrent : exercise.leftAfterSets ?? exercise.turnSets ?? 0))
             // The in-flight rest at its own (possibly adjusted) length, plus one between each pair ahead.
-            let inFlightRest = index == exerciseIndex && isResting
-                ? inFlightRestSeconds(fallback: exercise.restSeconds) : 0
-            let restsBetween = max(0, setsAhead - 1)
+            let inFlightRest = isCurrent && isResting ? inFlightRestSeconds(fallback: exercise.restSeconds) : 0
+            // On a drop its set is done, so a rest comes before each set ahead.
+            let isDropping = isCurrent && drop != nil
+            let restsBetween = isDropping ? setsAhead : max(0, setsAhead - 1)
             total += setsAhead * perSet + restsBetween * max(0, exercise.restSeconds) + inFlightRest
+            if isDropping { total += Self.dropSeconds }
+        }
+        for group in groups where group.span.upperBound >= exerciseIndex {
+            total += secondsLeft(of: group, workSecondsPerSet: workSecondsPerSet)
         }
         return total + changeoverSecondsAhead()
     }
@@ -858,13 +886,15 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// lifts (``restBeforeNextLift(after:)``) or else ``changeoverSeconds``, for each that starts an exercise (``Exercise/changeoverKey``, a key other than the step
     /// before it's), unless it starts the run's first exercise. The domain's
     /// `WorkoutSessionTime.changeoverSeconds(in:restSeconds:)` counted from the current step, so a run starts at the plan
-    /// card's total. Bounded: one pass over `exercises`.
+    /// card's total. A superset is one exercise here. Bounded: one pass over `exercises`.
     func changeoverSecondsAhead() -> Int {
+        let groups = supersetGroups
         var previousKey: String?
         var started = false
         var ahead = 0
         for (index, exercise) in exercises.enumerated() {
-            let key = exercise.changeoverKey
+            let group = groups.first { $0.span.contains(index) }
+            let key = group.map { "superset \($0.span.lowerBound)" } ?? exercise.changeoverKey
             let startsExercise = key != nil && key != previousKey
             previousKey = key
             guard startsExercise else { continue }
@@ -879,11 +909,13 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// or out of a warm-up, activation, cardio, stretch or cool-down step, and from one step of a lift to its next
     /// (warm-up sets, a strength check). The domain's `WorkoutSessionTime.restBetweenLifts(_:_:restSeconds:)`.
     ///
-    /// SUPERSETS: a superset has no rest between its lifts, so once this file knows them, two steps of one
-    /// superset must give nil here and in the domain's rule, and its last round rests before the next lift.
+    /// A superset has no such rest between its own lifts. After it comes its round's rest, its first lift's, by the
+    /// same rule.
     func restBeforeNextLift(after index: Int) -> Int? {
         guard exercises.indices.contains(index), exercises.indices.contains(index + 1) else { return nil }
-        let done = exercises[index], next = exercises[index + 1]
+        let group = supersetGroup(at: index)
+        guard group?.span.contains(index + 1) != true else { return nil }
+        let done = exercises[group?.members.first ?? index], next = exercises[index + 1]
         guard done.block == BlockToken.lifting, next.block == BlockToken.lifting, done.sets >= 1, next.sets >= 1,
               done.changeoverKey != next.changeoverKey else { return nil }
         return max(done.restSeconds, Self.changeoverSeconds)
@@ -898,9 +930,14 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// Whether the rest going on is the one between two lifts, not between two sets of one.
     var isBetweenLifts: Bool { isResting && restAfterLift != nil }
 
-    /// The lift the rest going on follows: the finished one between two lifts, else the current one. Nil off a rest.
+    /// The lift the rest going on follows: the finished one between two lifts, the round's last one inside a
+    /// superset, else the current one. Nil off a rest.
     var restedLift: Exercise? {
         guard isResting else { return nil }
+        if restAfterLift == nil, let group = currentSuperset {
+            let rounds = group.members.compactMap { exercises[$0].turnSets }.max()
+            return group.members.last { exercises[$0].turnSets == rounds }.map { exercises[$0] } ?? currentExercise
+        }
         guard let restAfterLift else { return currentExercise }
         return exercises.first { $0.id == restAfterLift } ?? currentExercise
     }
@@ -923,7 +960,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
 
     /// The in-flight rest's whole length: its fixed window, which "−15 s" / "+15 s" move, or
     /// `fallback` (the exercise's baked rest) when the window is missing.
-    private func inFlightRestSeconds(fallback: Int) -> Int {
+    func inFlightRestSeconds(fallback: Int) -> Int {
         guard let start = restStartedAt, let end = restEndsAt, start <= end else { return max(0, fallback) }
         return Int(end.timeIntervalSince(start).rounded())
     }
@@ -940,13 +977,15 @@ struct GuidedWorkoutRunState: Codable, Hashable {
 
     /// Puts the cursor on the step at `index`, working on `set`, and notes the time the step before it was
     /// left and this one was come to.
-    private mutating func enter(_ index: Int, atSet set: Int, now: Date) {
+    mutating func enter(_ index: Int, atSet set: Int, now: Date) {
         leaveCurrentStep(now: now)
         exerciseIndex = index
         currentSet = set
         restStartedAt = nil
         restEndsAt = nil
         restAfterLift = nil
+        drop = nil
+        switchEndsAt = nil
         setStartedAt = now
         phase = .working
         guard exercises.indices.contains(index) else { return }
@@ -1016,28 +1055,54 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             pauses = (pauses ?? []) + [Pause(startedAt: since, seconds: Int(away))]
         }
         setStartedAt = setStartedAt?.addingTimeInterval(away)
+        switchEndsAt = switchEndsAt?.addingTimeInterval(away)
         restStartedAt = restStartedAt?.addingTimeInterval(away)
         restEndsAt = restEndsAt?.addingTimeInterval(away)
     }
 
     /// Keeps how long the rest being left was: until `now`, at most to its end as it stands. A rest between lifts
-    /// is not kept: ``Exercise/restTaken`` teaches the rest between a lift's own sets.
+    /// is not kept, nor one after a superset's round: ``Exercise/restTaken`` teaches the rest between a lift's own sets.
     private mutating func recordRestTaken(now: Date) {
-        guard !isBetweenLifts, let start = restStartedAt, let end = restEndsAt, exercises.indices.contains(exerciseIndex) else { return }
+        guard !isBetweenLifts, currentSuperset == nil, let start = restStartedAt, let end = restEndsAt, exercises.indices.contains(exerciseIndex) else { return }
         let taken = Int(max(0, min(now, end).timeIntervalSince(start)).rounded())
         let before = exercises[exerciseIndex].restTaken ?? []
         guard before.count < Tracking.maxSets else { return }
         exercises[exerciseIndex].restTaken = before + [taken]
     }
 
-    /// Mark the current set done. More sets of this exercise → rest; last set of this exercise → the next
-    /// exercise, after a rest when both are lifts (``restBeforeNextLift(after:)``); last set of the last exercise → done. A loaded lift's set keeps
-    /// the weight on the bar at this tap (``Tracking/doneWeights``, s4).
+    /// Mark the current set done. A set with a drop goes straight on to it; anything else, the drop included, moves
+    /// on (``moveOn(now:)``). A loaded lift's set keeps the weight on the bar at this tap
+    /// (``Tracking/doneWeights``, s4), and a drop is logged under its set.
     mutating func markSetDone(now: Date) {
         guard phase == .working, let exercise = currentExercise else { return }
         resume(now: now)
+        if drop != nil {
+            recordDrop()
+            drop = nil
+            moveOn(now: now)
+            return
+        }
         recordHeld(now: now)
         recordDoneWeight()
+        let isSkipped = exercise.leftAfterSets != nil
+        if !isSkipped, currentSuperset != nil { exercises[exerciseIndex].turnSets = currentSet }
+        if !isSkipped, exercise.dropSet != nil {
+            justDoneLift = nil
+            beginDrop(now: now)
+        } else {
+            moveOn(now: now)
+        }
+    }
+
+    /// Goes on from a finished set. In a superset: its next turn (``takeNextTurn(in:now:)``). Else more sets of this
+    /// exercise → rest; last set of this exercise → the next exercise, after a rest when both are lifts
+    /// (``restBeforeNextLift(after:)``); last set of the last exercise → done.
+    mutating func moveOn(now: Date) {
+        guard let exercise = currentExercise else { return }
+        if let group = currentSuperset {
+            takeNextTurn(in: group, now: now)
+            return
+        }
         let total = max(1, exercise.sets)
         justDoneLift = currentSet >= total && exercise.asksLastRep ? exercise.id : nil
         if currentSet < total {
@@ -1056,13 +1121,18 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     }
 
     /// Moves the run onto the step at `index`, working: at its first set, or at the set after the ones
-    /// done before the run left it (``Exercise/leftAfterSets``), whose mark it clears. Nothing moves for
-    /// an index outside the run.
+    /// done before the run left it (``Exercise/leftAfterSets``), whose mark it clears. A superset is come to where
+    /// it stands (``nextTurn(in:after:)``). Nothing moves for an index outside the run.
     mutating func arrive(at index: Int, now: Date) {
         guard exercises.indices.contains(index) else { return }
+        if let group = supersetGroup(at: index), let turn = nextTurn(in: group, after: nil) {
+            enter(turn.index, atSet: finishedSets(at: turn.index) + 1, now: now)
+            return
+        }
         let total = max(1, exercises[index].sets)
-        let done = min(max(0, exercises[index].leftAfterSets ?? 0), total - 1)
+        let done = min(max(0, exercises[index].leftAfterSets ?? exercises[index].turnSets ?? 0), total - 1)
         exercises[index].leftAfterSets = nil
+        exercises[index].turnSets = nil
         enter(index, atSet: done + 1, now: now)
     }
 
@@ -1158,7 +1228,11 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         for index in exerciseIndex...run.upperBound where exercises[index].tracking != nil {
             exercises[index].tracking?.skipped = true
         }
-        enter(run.upperBound + 1, atSet: 1, now: now)
+        if let group = currentSuperset, let turn = nextTurn(in: group, after: nil) {
+            enter(turn.index, atSet: finishedSets(at: turn.index) + 1, now: now)
+        } else {
+            enter(run.upperBound + 1, atSet: 1, now: now)
+        }
     }
 
     /// Put the current strength check off — the runner's "Not now" (w4): its remaining steps, the
@@ -1251,11 +1325,13 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         leaveCurrentStep(now: now)
         restStartedAt = nil
         restEndsAt = nil
+        drop = nil
+        switchEndsAt = nil
         abandonedAt = now
         phase = .done
     }
 
-    private mutating func beginRest(seconds: Int, now: Date) {
+    mutating func beginRest(seconds: Int, now: Date) {
         let s = max(0, seconds)
         restDuration = s
         restStartedAt = now
@@ -1289,10 +1365,12 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     }
 
     /// The natural finish, stamped with the transition's own time (``finishedAt``).
-    private mutating func finish(at now: Date) {
+    mutating func finish(at now: Date) {
         leaveCurrentStep(now: now)
         restStartedAt = nil
         restEndsAt = nil
+        drop = nil
+        switchEndsAt = nil
         restAfterLift = nil
         completedNaturally = true
         finishedAt = now
@@ -1320,11 +1398,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
            let placed = asPicked ? max(0.5, (weight * 2).rounded() / 2) : tracking.snapped(weight) {
             tracking.selected = placed
             if var edited = tracking.actualWeights {
-                let drops = tracking.actualDrops ?? []
-                let done = setsDone(at: index)
-                let sets = min(edited.count, max(1, exercises[index].sets))
-                for set in done..<max(done, sets) where !(set < drops.count && drops[set]) {
-                    edited[set] = placed
+                let done = finishedSets(at: index), sets = max(1, exercises[index].sets)
+                let rows = Tracking.rows(count: edited.count, drops: tracking.actualDrops)
+                for (place, row) in rows.enumerated() where !row.isDrop && row.set > done && row.set <= sets {
+                    edited[place] = placed
                 }
                 tracking.actualWeights = edited
             }
@@ -1334,24 +1411,13 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         exercises[index].tracking = tracking
     }
 
-    /// How many sets of the step at `index` are finished: all of a step behind the cursor (or of any
-    /// step once the run is done), the cursor's own finished sets, none of a step ahead.
-    private func setsDone(at index: Int) -> Int {
-        guard exercises.indices.contains(index) else { return 0 }
-        let total = max(1, exercises[index].sets)
-        if index < exerciseIndex || phase == .done { return total }
-        // A step waiting ahead keeps the sets done before the run left it.
-        guard index == exerciseIndex else { return max(0, min(exercises[index].leftAfterSets ?? 0, total)) }
-        return max(0, min(currentSet - 1, total))
-    }
-
     /// The reps of each set when they differed. All-on-target clears the edit (back to "as
     /// prescribed"). A missed max attempt drops the attempts after it.
     mutating func setActualReps(_ reps: [Int], forExercise id: UUID) {
         guard let index = index(of: id), var tracking = exercises[index].tracking else { return }
         let clean = Array(reps.prefix(Tracking.maxSets)).map { max(0, $0) }
         let asPrescribed = Array(repeating: tracking.targetReps, count: max(1, exercises[index].sets))
-        tracking.actualReps = clean == asPrescribed ? nil : clean
+        tracking.actualReps = clean == asPrescribed && tracking.actualDrops == nil ? nil : clean
         exercises[index].tracking = tracking
         if tracking.calibrationRaw == CalibrationToken.attempt, clean.allSatisfy({ $0 == 0 }) {
             dropAttempts(after: index)
@@ -1360,7 +1426,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
 
     /// Each set's reps and weight from the reps editor (`b3-edit-reps` draft 2), with which sets are
     /// drop sets. The weights are kept only for a lift that takes a load and only when one differs from
-    /// what the taps recorded (``Tracking/setWeights(count:)``: the weight each finished set was done
+    /// what the taps recorded (``Exercise/rowWeights(count:drops:)``: the weight each finished set was done
     /// at, ``Tracking/selected`` for the rest) or nothing was selected; the drop marks only when there
     /// is one. Kept weights win over the taps' record in the log. The reps go through
     /// ``setActualReps(_:forExercise:)``, so a drop set — one more set — always reads as edited.
@@ -1368,7 +1434,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         guard let index = index(of: id), var tracking = exercises[index].tracking else { return }
         let count = min(reps.count, Tracking.maxSets)
         let cleanWeights = weights.prefix(count).map { $0.isFinite ? max(0, $0) : 0 }
-        let differs = tracking.setWeights(count: count).map { tapped in
+        let differs = exercises[index].rowWeights(count: count, drops: Array(drops.prefix(count))).map { tapped in
             zip(cleanWeights, tapped).contains { abs($0 - $1) > 0.01 }
         } ?? cleanWeights.contains { $0 > 0 }
         let keepsWeights = tracking.isLoadable && cleanWeights.count == count && differs
@@ -1389,9 +1455,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
 
     /// The lift to ask "How was the last rep?" about now: the one whose last set was the last thing done. Nil once
     /// a set of the next step is done, once the next lift is skipped, and for a lift that is not asked about (``Exercise/asksLastRep``).
+    /// After a superset, the first of its lifts with no answer yet (``lastRepLifts``).
     var lastRepLift: Exercise? {
-        guard let justDoneLift, let lift = exercises.first(where: { $0.id == justDoneLift }), lift.asksLastRep else { return nil }
-        return lift
+        let lifts = lastRepLifts
+        return lifts.first { $0.tracking?.lastRepRaw == nil } ?? lifts.last
     }
 
     /// Why the lifter left the range; nil clears it.
@@ -1449,6 +1516,11 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// numbers. Display only. Nil for a timed step and for a step with nothing to show.
     var currentLoad: WorkoutRunLoad? {
         guard let exercise = currentExercise, exercise.holdSeconds == nil else { return nil }
+        if let drop {
+            // The drop's own weight: last time's numbers are the set's.
+            guard let weight = drop.weight else { return nil }
+            return WorkoutRunLoad(weight: weight, unitRaw: exercise.tracking?.unitRaw, perHand: exercise.perHand)
+        }
         let tracking = exercise.tracking?.isLoadable == true ? exercise.tracking : nil
         let last = exercise.lastTime
         let load = WorkoutRunLoad(
@@ -1490,9 +1562,10 @@ extension GuidedWorkoutRunState {
         return one.block == other.block && one.name == other.name && one.segment?.descriptor == other.segment?.descriptor
     }
 
-    /// Whether the current step is a lift, the only kind of step the card offers Swap and Add on.
+    /// Whether the current step is a lift, the only kind of step the card offers Swap and Add on. Not on a drop,
+    /// which is the end of a set.
     var canChangeCurrentExercise: Bool {
-        (isWorking || isResting) && currentExercise?.block == BlockToken.lifting
+        (isWorking || isResting) && drop == nil && currentExercise?.block == BlockToken.lifting
     }
 
     /// Whether one more exercise fits.
@@ -1515,14 +1588,22 @@ extension GuidedWorkoutRunState {
     /// Puts `replacement` in place of the current exercise (`id`). Sets already done stay under the old
     /// exercise, which keeps only those; the new one gets only the sets that were left, and starts at its
     /// first. Warm-up sets and strength-check steps still ahead leave with the old exercise; those already
-    /// done stay. Returns whether it changed: never when the run moved on from `id`, or for the same exercise.
+    /// done stay. In a superset the new one takes the old one's place in the rounds, and what was done of the old
+    /// one goes before the superset. Returns whether it changed: never when the run moved on from `id`, or for the
+    /// same exercise.
     mutating func swapCurrentExercise(_ id: UUID, for replacement: Exercise, now: Date) -> Bool {
         guard canChangeCurrentExercise, let current = currentExercise, current.id == id,
               current.name != replacement.name, let steps = exerciseSteps(around: exerciseIndex) else { return false }
         resume(now: now)
         var next = replacement
         next.sets = setsLeftForCurrentExercise ?? min(max(1, replacement.sets), Tracking.maxSets)
+        next.dropSet = next.holdSeconds == nil ? exercises[steps.upperBound].dropSet : nil
         let done = setsCompletedForCurrent
+        if let group = currentSuperset {
+            joinSuperset(&next, inPlaceOf: exercises[steps.upperBound], leads: group.members.first == steps.upperBound)
+            swapInSuperset(group, steps: steps, for: next, now: now)
+            return true
+        }
         let firstReplaced = done > 0 ? exerciseIndex + 1 : exerciseIndex
         if done > 0 {
             keepOnlyDoneSets(done, at: exerciseIndex)
@@ -1535,41 +1616,89 @@ extension GuidedWorkoutRunState {
         return true
     }
 
-    /// Puts `exercise` right after the current one, its warm-up sets and check included. The run stays on
-    /// the set it is on. Returns whether it was added.
+    /// Gives `next` the place `old` has in its superset: its label and switch, and the round's rest when it leads.
+    private func joinSuperset(_ next: inout Exercise, inPlaceOf old: Exercise, leads: Bool) {
+        next.superset = old.superset
+        next.switchSeconds = old.switchSeconds
+        guard leads else { return }
+        next.restSeconds = old.restSeconds
+        next.restIsLearned = nil
+    }
+
+    /// The superset's side of a swap: `next` in place of the steps, and what was done of them before the superset.
+    private mutating func swapInSuperset(_ group: SupersetGroup, steps: ClosedRange<Int>, for next: Exercise, now: Date) {
+        leaveCurrentStep(now: now)
+        let kept = takeDoneSteps(of: steps)
+        exercises.replaceSubrange(steps, with: [next])
+        exercises.insert(contentsOf: kept, at: group.span.lowerBound)
+        let rest = restBetweenLifts
+        enter(steps.lowerBound + kept.count, atSet: 1, now: now)
+        goOn(with: rest)
+    }
+
+    /// The steps in `steps` with a set done, cut to those sets and out of any superset: what stays in the log when
+    /// the rest of them leaves the run.
+    private mutating func takeDoneSteps(of steps: ClosedRange<Int>) -> [Exercise] {
+        var kept: [Exercise] = []
+        for index in steps {
+            let done = finishedSets(at: index)
+            guard done > 0 else { continue }
+            if done < max(1, exercises[index].sets) { keepOnlyDoneSets(done, at: index) }
+            var step = exercises[index]
+            step.leftAfterSets = nil
+            step.turnSets = nil
+            step.superset = nil
+            step.switchSeconds = nil
+            kept.append(step)
+        }
+        return kept
+    }
+
+    /// Puts `exercise` right after the current one, its warm-up sets and check included, or after the whole
+    /// superset. The run stays on the set it is on. Returns whether it was added.
     mutating func addExerciseAfterCurrent(_ exercise: Exercise) -> Bool {
-        guard canAddExercise, let steps = exerciseSteps(around: exerciseIndex) else { return false }
+        guard canAddExercise, let steps = stopSteps(around: exerciseIndex) else { return false }
         exercises.insert(exercise, at: steps.upperBound + 1)
         return true
     }
 
-    /// Whether the step `id` can be removed: it is still ahead and is not part of the current exercise.
+    /// Whether the step `id` can be removed: it has something left to do and is not part of the current exercise.
     func canRemoveUpcoming(_ id: UUID) -> Bool { upcomingSteps(of: id) != nil }
 
     /// Takes the exercise that step `id` belongs to out of this run, its warm-up sets with it. Only an
-    /// exercise still ahead can go, so nothing done is ever lost: a step that waits ahead with sets
+    /// exercise still to do can go, so nothing done is ever lost: a step that waits with sets
     /// already done (``Exercise/leftAfterSets``) keeps those, cut to them and put behind the run.
+    /// A superset loses the one lift: what is left of it goes on, as ordinary sets when that is a single lift.
     /// Returns whether it was removed.
     mutating func removeUpcomingExercise(_ id: UUID) -> Bool {
-        guard let steps = upcomingSteps(of: id) else { return false }
-        var kept: [Exercise] = []
-        for index in steps {
-            guard let done = exercises[index].leftAfterSets, done > 0 else { continue }
-            keepOnlyDoneSets(done, at: index)
-            exercises[index].leftAfterSets = nil
-            kept.append(exercises[index])
-        }
+        guard let steps = upcomingSteps(of: id), let current = currentExercise?.id else { return false }
+        let group = supersetGroup(at: steps.lowerBound)
+        var kept = takeDoneSteps(of: steps)
         exercises.removeSubrange(steps)
-        exercises.insert(contentsOf: kept, at: exerciseIndex)
-        exerciseIndex += kept.count
+        if let group, !group.span.contains(exerciseIndex) {
+            let rest = group.span.lowerBound..<(group.span.upperBound + 1 - steps.count)
+            // The other lifts were finished before the superset was put off: nothing is left to come back to.
+            if !rest.isEmpty, !rest.contains(where: { turnsLeft(at: $0) > 0 }) {
+                kept = exercises[rest] + kept
+                exercises.removeSubrange(rest)
+            }
+        }
+        exercises.insert(contentsOf: kept, at: currentSuperset?.span.lowerBound ?? exerciseIndex)
+        exerciseIndex = index(of: current) ?? exerciseIndex
+        dropLoneSupersetLabels()
         return true
     }
 
-    /// The steps of the exercise holding `id` when all of them are still ahead; nil otherwise.
+    /// The steps of the exercise holding `id` when it is still to be done: ahead of the run, or another lift of the
+    /// current superset with a set left. Nil otherwise.
     private func upcomingSteps(of id: UUID) -> ClosedRange<Int>? {
         guard isWorking || isResting, let index = exercises.firstIndex(where: { $0.id == id }),
-              let steps = exerciseSteps(around: index), steps.lowerBound > exerciseIndex else { return nil }
-        return steps
+              let steps = exerciseSteps(around: index) else { return nil }
+        if let group = currentSuperset, group.span.contains(index) {
+            let isWaiting = !steps.contains(exerciseIndex) && steps.contains { turnsLeft(at: $0) > 0 }
+            return isWaiting ? steps : nil
+        }
+        return steps.lowerBound > exerciseIndex ? steps : nil
     }
 
     /// Cuts the step at `index` to its first `done` sets, with their edited reps and weights. It is marked
@@ -1615,7 +1744,8 @@ extension GuidedWorkoutRunState {
 extension GuidedWorkoutRunState {
     /// Whether a step of `block` is an exercise of the session's middle, the ones "Do this now" moves:
     /// a lift or an activation exercise. Never a warm-up or cool-down stretch, a cardio part or a
-    /// stretch-session step.
+    /// stretch-session step. A superset is one stop: it moves whole, and each of its lifts keeps its own
+    /// count of sets.
     static func isMovable(block: String) -> Bool {
         block == BlockToken.lifting || block == BlockToken.activation
     }
@@ -1624,11 +1754,12 @@ extension GuidedWorkoutRunState {
     /// done now. Ahead of the run: the first step of a lift or activation exercise that is not the
     /// current exercise, while the current step is one too. Behind it: the exercise's working step that
     /// was left unfinished (``Exercise/leftAfterSets``), while the current step is one of those or part
-    /// of the cool-down.
+    /// of the cool-down. Never on a drop, which ends its set first.
     func doNowStep(around index: Int) -> Int? {
-        guard isWorking || isResting, exercises.indices.contains(index), exercises.indices.contains(exerciseIndex),
+        guard isWorking || isResting, drop == nil,
+              exercises.indices.contains(index), exercises.indices.contains(exerciseIndex),
               Self.isMovable(block: exercises[index].block),
-              let here = exerciseSteps(around: exerciseIndex), let there = exerciseSteps(around: index),
+              let here = stopSteps(around: exerciseIndex), let there = stopSteps(around: index),
               !here.contains(index) else { return nil }
         if there.lowerBound > exerciseIndex {
             return Self.isMovable(block: currentBlock) ? there.lowerBound : nil
@@ -1653,31 +1784,28 @@ extension GuidedWorkoutRunState {
         guard let target = doNowStep(around: index) else { return false }
         resume(now: now)
         leaveCurrentStep(now: now)
-        if target > exerciseIndex {
-            guard let there = exerciseSteps(around: target) else { return false }
-            let moved = Array(exercises[there])
-            let done = setsCompletedForCurrent
-            if done > 0 { exercises[exerciseIndex].leftAfterSets = done }
-            exercises.removeSubrange(there)
-            exercises.insert(contentsOf: moved, at: exerciseIndex)
-            let rest = restBetweenLifts
-            arrive(at: exerciseIndex, now: now)
-            goOn(with: rest)
-            return true
+        guard let there = stopSteps(around: target) else { return false }
+        let isAhead = target > exerciseIndex
+        let coming = isAhead ? Array(there) : there.filter {
+            exercises[$0].leftAfterSets != nil && exercises[$0].tracking?.calibrationRaw == nil
         }
-        var back = exercises[target]
-        back.tracking?.skipped = nil
-        var place = exerciseIndex
-        if Self.isMovable(block: currentBlock) {
-            let done = setsCompletedForCurrent
-            if done > 0 { exercises[exerciseIndex].leftAfterSets = done }
-        } else {
-            place = firstStepOfCurrentBlock
+        // A superset's lifts keep their own counts, so there is nothing to note for one.
+        let done = setsCompletedForCurrent
+        if currentSuperset == nil, done > 0, Self.isMovable(block: currentBlock) { exercises[exerciseIndex].leftAfterSets = done }
+        let place = Self.isMovable(block: currentBlock) ? currentSuperset?.span.lowerBound ?? exerciseIndex : firstStepOfCurrentBlock
+        var moved = coming.map { exercises[$0] }
+        if !isAhead {
+            for step in moved.indices {
+                moved[step].tracking?.skipped = nil
+                moved[step].turnSets = moved[step].leftAfterSets
+                moved[step].leftAfterSets = nil
+            }
         }
-        exercises.remove(at: target)
-        exercises.insert(back, at: place - 1)
+        for step in coming.reversed() { exercises.remove(at: step) }
+        let landing = isAhead ? place : place - coming.count
+        exercises.insert(contentsOf: moved, at: landing)
         let rest = restBetweenLifts
-        arrive(at: place - 1, now: now)
+        arrive(at: landing, now: now)
         goOn(with: rest)
         return true
     }

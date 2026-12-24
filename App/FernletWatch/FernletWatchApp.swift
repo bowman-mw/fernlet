@@ -57,6 +57,8 @@ struct WatchRootView: View {
             if let run = keeper.carrier.run, let lift = run.exercises.first(where: { $0.id == keeper.liftAsked }) {
                 WatchLiftFeelView(name: lift.displayedName, title: run.title, nextRep: GuidedWorkoutRunState.nextRep(of: lift),
                                   rest: run.isBetweenLifts && !run.isPaused ? run.restWindow : nil)
+                    // A superset's next lift is a question of its own.
+                    .id(lift.id)
             }
         }
         .sensoryFeedback(trigger: keeper.cue) { _, cue in cue.playedHere ? nil : cue.feedback }

@@ -14,6 +14,7 @@ struct GuidedRunStatePortabilityTests {
     static let sharedFiles = [
         "App/FernletWidgets/GuidedWorkoutRunState.swift",
         "App/FernletWidgets/GuidedWorkoutRunState+Easing.swift",
+        "App/FernletWidgets/GuidedWorkoutRunState+Supersets.swift",
         "App/FernletWidgets/GuidedRunAuthority.swift",
         "App/FernletWidgets/WorkoutRunReadouts.swift",
         "App/FernletWidgets/AppGroupRunStateStore.swift",
@@ -36,7 +37,8 @@ struct GuidedRunStatePortabilityTests {
     @Test func noTransitionReadsTheClockItself() throws {
         let run = try RepoRoot.source("App/FernletWidgets/GuidedWorkoutRunState.swift")
         let authority = try RepoRoot.source("App/FernletWidgets/GuidedRunAuthority.swift")
-        let code = (run + authority).split(separator: "\n")
+        let supersets = try RepoRoot.source("App/FernletWidgets/GuidedWorkoutRunState+Supersets.swift")
+        let code = (run + authority + supersets).split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.hasPrefix("//") }
         let reads = code.filter { $0.contains("Date()") || $0.contains("Date.now") || $0.contains(".now)") }

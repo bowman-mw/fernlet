@@ -125,9 +125,11 @@ struct GuidedTrailStopCard: View {
         if isBehind {
             return steps.contains(where: { $0.leftAfterSets != nil }) ? Text(MoveTrailCopy.skipped) : Text("Done")
         }
-        let working = steps.first { !$0.isRampSet } ?? steps.first
-        guard let working, working.fromCatalog, working.sets >= 1, !working.reps.isEmpty else { return Text(verbatim: "") }
-        return Text(verbatim: working.sets > 1 ? "\(working.sets) × \(working.reps)" : working.reps)
+        let working = steps.filter { !$0.isRampSet }
+        // A superset's lifts, each with its sets, or one line for them all when they match.
+        let counted = (working.isEmpty ? Array(steps.prefix(1)) : working).filter { $0.fromCatalog && $0.sets >= 1 && !$0.reps.isEmpty }
+        let lines = counted.map { $0.sets > 1 ? "\($0.sets) × \($0.reps)" : $0.reps }
+        return Text(verbatim: Set(lines).count > 1 ? lines.joined(separator: " + ") : lines.first ?? "")
     }
 
     /// "Do this now": moves the run to `target`, then says so.
@@ -135,7 +137,7 @@ struct GuidedTrailStopCard: View {
         Button {
             guard store.guidedDoNow(target.id) else { return }
             onDone()
-            GuidedRunChangeWords.announce(LocalizedStringResource("Doing \(target.displayedName) now.", comment: "VoiceOver, guided workout: said after the person picked another exercise on the trail to do now. The argument is that exercise."))
+            GuidedRunChangeWords.announce(LocalizedStringResource("Doing \(isBehind ? target.displayedName : stop.name) now.", comment: "VoiceOver, guided workout: said after the person picked another exercise on the trail to do now. The argument is that exercise."))
         } label: {
             Text("Do this now")
         }

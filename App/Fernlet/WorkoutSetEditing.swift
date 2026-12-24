@@ -11,6 +11,8 @@ struct SetRowDraft: Identifiable, Equatable {
     var id = UUID()
     var reps: Int
     var weight: String
+    /// The drop a guided run logged under the set before it (`LoggedSet/isPlannedDrop`), kept through an edit.
+    var isPlannedDrop = false
 
     /// The typed weight, or nil when blank or unreadable.
     var weightValue: Double? { Self.weight(from: weight) }
@@ -71,7 +73,7 @@ struct ExerciseSetsDraft: Identifiable, Equatable {
     var asksLastRep = true
 
     /// The rows as the log records them.
-    var loggedSets: [LoggedSet] { rows.map { LoggedSet(reps: $0.reps, weight: $0.weightValue) } }
+    var loggedSets: [LoggedSet] { rows.map { LoggedSet(reps: $0.reps, weight: $0.weightValue, isPlannedDrop: $0.isPlannedDrop) } }
 
     /// The weight a blank row at `index` repeats — the nearest filled row above it — for its prompt.
     func inheritedWeight(before index: Int) -> Double? {
@@ -125,7 +127,9 @@ extension ExerciseSetsDraft {
     init(result: ExerciseResult, index: Int, defaultUnit: LoadUnit) {
         self.init(
             name: result.name, origin: .result(index),
-            rows: result.loggedSets.map { SetRowDraft(reps: $0.reps, weight: SetRowDraft.text(for: $0.weight)) },
+            rows: result.loggedSets.map {
+                SetRowDraft(reps: $0.reps, weight: SetRowDraft.text(for: $0.weight), isPlannedDrop: $0.isPlannedDrop)
+            },
             unit: result.unit ?? defaultUnit, lastRep: result.shownLastRep, overrideReason: result.overrideReason,
             hasRange: result.rangeLow != nil && result.rangeHigh != nil, equipment: result.equipment,
             asksLastRep: result.calibration != .ramp && result.calibration != .attempt

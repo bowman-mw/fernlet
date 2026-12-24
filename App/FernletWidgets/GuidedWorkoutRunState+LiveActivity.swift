@@ -12,17 +12,19 @@ extension GuidedWorkoutRunState {
     /// Snapshot into the Live Activity content. The three-case run phase collapses to the activity's
     /// two cases: only `.resting` shows the countdown; `.working`/`.done` render as `.working` (the
     /// activity is ended the instant a run finishes, so `.done`'s rendered phase is moot).
+    /// A superset is one square of the progress row, as it is one stop on the trail.
     var contentState: WorkoutActivityAttributes.ContentState {
-        WorkoutActivityAttributes.ContentState(
+        let place = stopPosition
+        return WorkoutActivityAttributes.ContentState(
             exerciseName: currentExercise?.displayedName ?? "",
             setNumber: currentSet,
             totalSets: totalSetsForCurrent,
-            reps: currentExercise?.reps ?? "",
+            reps: drop.map { "\($0.reps)" } ?? currentExercise?.reps ?? "",
             phase: phase == .resting ? .resting : .working,
             restStartedAt: restStartedAt,
             restEndsAt: restEndsAt,
-            exerciseIndex: exerciseIndex,
-            totalExercises: totalExercises,
+            exerciseIndex: place.index,
+            totalExercises: place.count,
             holdStartsAt: holdWindow?.lowerBound,
             holdEndsAt: holdWindow?.upperBound,
             blockRaw: currentExercise?.blockRaw,
@@ -35,7 +37,11 @@ extension GuidedWorkoutRunState {
             warmUpSet: warmUpPosition?.index,
             warmUpSets: warmUpPosition?.count,
             isPaused: isPaused ? true : nil,
-            pausedSecondsLeft: pausedSecondsLeft
+            pausedSecondsLeft: pausedSecondsLeft,
+            isDrop: drop == nil ? nil : true,
+            isDropToFailure: drop != nil && currentExercise?.dropSet?.reps == nil ? true : nil,
+            nextName: switchesTo?.displayedName,
+            isLastSet: isOnLastSet
         )
     }
 

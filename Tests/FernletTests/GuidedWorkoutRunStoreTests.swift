@@ -128,10 +128,8 @@ struct GuidedWorkoutRunStoreTests {
     /// A planned lifting session — warm-up, activation, lifts, cool-down — starts its run at the
     /// planner's estimate with its changeovers in it: about a minute before each exercise after the first.
     ///
-    /// The upper day's curl and pushdown are paired as a superset, which the runner does not walk yet: it
-    /// does each lift's sets straight, with the full rest after each. So the run counts what it walks, the
-    /// same steps with no superset, and the card's shorter superset time is a known issue until the runner
-    /// walks groups. The known issue fails once the two agree; compare with `s.exercises` alone then.
+    /// The upper day's curl and pushdown are paired as a superset, which the runner walks round by round, so
+    /// its time is the card's.
     @Test func aStartedLiftingRunCountsTheChangeoversTheCardCounts() throws {
         let store = makeStore()
         store.clearGuidedRun()
@@ -144,24 +142,15 @@ struct GuidedWorkoutRunStoreTests {
         )
         let s = try #require(planned.sessions.first)
         #expect(WorkoutSupersets.groups(in: s.exercises).count == 1, "the day pairs its curl and pushdown")
-        let walked = s.exercises.map { step in
-            var step = step
-            step.superset = nil
-            step.supersetSwitchSeconds = nil
-            return step
-        }
-        let changeovers = WorkoutSessionTime.changeovers(in: walked)
+        let changeovers = WorkoutSessionTime.changeovers(in: s.exercises)
         #expect(changeovers >= 2, "the lifts change over")
         commitPlan(store, s)
         #expect(store.startGuidedRun(s) == true)
         let run = try #require(store.guidedRunState)
-        let counted = WorkoutSessionTime.changeoverSeconds(in: walked) { WorkoutSessionTime.restSeconds(for: $0, goal: goal) }
+        let counted = WorkoutSessionTime.changeoverSeconds(in: s.exercises) { WorkoutSessionTime.restSeconds(for: $0, goal: goal) }
         #expect(run.changeoverSecondsAhead() == counted)
         #expect(counted > changeovers * WorkoutSessionTime.changeoverSeconds, "a lift's rest is longer than a changeover")
-        #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: walked, goal: goal))
-        withKnownIssue("the runner walks a superset's lifts one after the other, so it counts more time than the card") {
-            #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: s.exercises, goal: goal))
-        }
+        #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: s.exercises, goal: goal))
     }
 
     // MARK: Mark set done → finish → log (deduped)

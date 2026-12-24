@@ -541,6 +541,29 @@
         }
       }
     },
+    "Done drop" : {
+      "comment" : "Guided workout: the button that finishes the drop straight after a set and logs it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar descendente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar descendente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar descendente"
+          }
+        }
+      }
+    },
     "Done set" : {
       "localizations" : {
         "es" : {
@@ -559,6 +582,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar serie"
+          }
+        }
+      }
+    },
+    "Drop set, %lld reps" : {
+      "comment" : "Guided workout: the step straight after a set, at a lighter weight, for this many reps, e.g. 'Drop set, 8 reps'.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drop set, %lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drop set, %lld reps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Drop set, to failure" : {
+      "comment" : "Guided workout: the step straight after a set, at a lighter weight, done until no more reps go up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, hasta el fallo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, hasta el fallo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, hasta el fallo"
           }
         }
       }
@@ -1389,6 +1512,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Después · %1$@ · Serie %2$lld de %3$lld"
+          }
+        }
+      }
+    },
+    "Next: %@" : {
+      "comment" : "Live Activity: the superset's exercise that follows the current set with no rest, e.g. 'Next: Leg curl'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Después: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Después: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Después: %@"
           }
         }
       }

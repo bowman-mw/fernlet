@@ -13,7 +13,7 @@ nonisolated struct MoveTrailProgress: Equatable, Sendable {
         let steps: Range<Int>
         /// The steps' session block (a `GuidedWorkoutRunState.BlockToken` value).
         let block: String
-        /// The name the stop's first step draws (`displayedName`).
+        /// The name the stop's first step draws (`displayedName`), or a superset's lifts: "Leg press + Leg curl".
         let name: String
     }
 
@@ -46,12 +46,15 @@ extension GuidedWorkoutRunState {
     /// A stop is a run of steps in a row: the whole warm-up; the whole cool-down; in the cardio block,
     /// the parts of one interval round (a part with no round is its own stop); every step of a stretch
     /// session by itself; and anywhere else, steps with the same name and side, so a lift's warm-up
-    /// sets fold into the lift while a left side and a right side stay two stops. Bounded by the
-    /// run's steps.
+    /// sets fold into the lift while a left side and a right side stay two stops. A superset is one stop,
+    /// its lifts and their warm-up sets together (owner, 2026-12-23). Bounded by the run's steps.
     var trailProgress: MoveTrailProgress {
         var stops: [MoveTrailProgress.Stop] = []
         var start = 0
-        for index in exercises.indices.dropFirst() where !sharesTrailStop(index - 1, index) {
+        let supersets = supersetGroups.map(\.span)
+        for index in exercises.indices.dropFirst()
+        where !supersets.contains(where: { $0.contains(index - 1) && $0.contains(index) })
+            && (supersets.contains { $0.contains(index - 1) || $0.contains(index) } || !sharesTrailStop(index - 1, index)) {
             stops.append(trailStop(start..<index))
             start = index
         }
@@ -64,7 +67,8 @@ extension GuidedWorkoutRunState {
         // A cursor outside the run (a damaged file) reads as its nearest step.
         let step = min(max(0, exerciseIndex), exercises.count - 1)
         let current = stops.firstIndex { $0.steps.contains(step) } ?? 0
-        let left = Set(stops.indices.filter { stop in stops[stop].steps.contains { wasLeftBehind($0) } })
+        // A lift skipped in the superset being done is part of the stop the run is at.
+        let left = Set(stops.indices.filter { stop in stop != current && stops[stop].steps.contains { wasLeftBehind($0) } })
         return MoveTrailProgress(stops: stops, current: current, currentName: exercises[step].displayedName,
                                  skipped: skipped, leftBehind: left)
     }
@@ -89,7 +93,7 @@ extension GuidedWorkoutRunState {
     /// The stop made of `steps` (never empty).
     private func trailStop(_ steps: Range<Int>) -> MoveTrailProgress.Stop {
         let first = exercises[steps.lowerBound]
-        return MoveTrailProgress.Stop(steps: steps, block: first.block, name: first.displayedName)
+        return MoveTrailProgress.Stop(steps: steps, block: first.block, name: stopName(of: steps.lowerBound...(steps.upperBound - 1)))
     }
 
     /// Whether the stop made of `steps` was not done (``MoveTrailProgress/skipped``): the run ended

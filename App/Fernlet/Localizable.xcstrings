@@ -29893,6 +29893,28 @@
         }
       }
     },
+    "Done drop" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar descendente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar descendente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar descendente"
+          }
+        }
+      }
+    },
     "Done set" : {
       "localizations" : {
         "es" : {
@@ -30316,6 +30338,129 @@
         }
       }
     },
+    "Drop set, %lld reps" : {
+      "comment" : "Guided workout: the step straight after a set, at a lighter weight, for this many reps, e.g. 'Drop set, 8 reps'.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drop set, %lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drop set, %lld reps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Drop set, no rest" : {
+      "comment" : "Guided workout, over the exercise's name: a lighter set straight after the one just done.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, sin descanso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, sin descanso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, sin descanso"
+          }
+        }
+      }
+    },
+    "Drop set, to failure" : {
+      "comment" : "Guided workout: the step straight after a set, at a lighter weight, done until no more reps go up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, hasta el fallo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, hasta el fallo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie descendente, hasta el fallo"
+          }
+        }
+      }
+    },
     "Drop to" : {
       "localizations" : {
         "es" : {
@@ -30334,6 +30479,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bajar a"
+          }
+        }
+      }
+    },
+    "Drop to %@, %lld reps" : {
+      "comment" : "Guided workout: what to do straight after a set, with no rest: the lighter weight, formatted with its unit, and the reps, e.g. 'Drop to 45 lb, 8 reps'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop to %1$@, %#@reps@"
+          },
+          "substitutions" : {
+            "reps" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rep"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg reps"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja a %1$@, %#@reps@"
+          },
+          "substitutions" : {
+            "reps" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg repetición"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg repeticiones"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja a %1$@, %#@reps@"
+          },
+          "substitutions" : {
+            "reps" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg repetición"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg repeticiones"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja a %1$@, %#@reps@"
+          },
+          "substitutions" : {
+            "reps" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg repetición"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg repeticiones"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Drop to %@, to failure" : {
+      "comment" : "Guided workout: what to do straight after a set, with no rest: the lighter weight, formatted with its unit, until no more reps go up, e.g. 'Drop to 45 lb, to failure'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja a %@, hasta el fallo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja a %@, hasta el fallo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja a %@, hasta el fallo"
           }
         }
       }
@@ -79622,6 +79907,29 @@
         }
       }
     },
+    "Skip drop" : {
+      "comment" : "Guided workout: the quiet button that leaves out the drop straight after a set and goes on.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omitir descendente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omitir descendente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omitir descendente"
+          }
+        }
+      }
+    },
     "Skip exact duplicate" : {
       "localizations" : {
         "es" : {
@@ -83023,6 +83331,29 @@
         }
       }
     },
+    "Straight after this set" : {
+      "comment" : "Guided workout: the heading over the drop that follows the current set with no rest.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Justo después de esta serie"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Justo después de esta serie"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Justo después de esta serie"
+          }
+        }
+      }
+    },
     "Strength" : {
       "localizations" : {
         "es" : {
@@ -83518,6 +83849,52 @@
         }
       }
     },
+    "Superset, then %@" : {
+      "comment" : "Guided workout, over the exercise's name: this set is part of a superset, and the named exercise follows it with no rest.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Superserie, luego %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Superserie, luego %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Superserie, luego %@"
+          }
+        }
+      }
+    },
+    "Superset, then rest" : {
+      "comment" : "Guided workout, over the exercise's name: this is the last set of the superset's round, and a rest follows it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Superserie, luego descanso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Superserie, luego descanso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Superserie, luego descanso"
+          }
+        }
+      }
+    },
     "Swap" : {
       "localizations" : {
         "es" : {
@@ -83741,6 +84118,29 @@
         }
       }
     },
+    "Switch to %@" : {
+      "comment" : "Guided workout, inside a superset: the seconds to get to the next exercise, counting down beside it. The argument is that exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambia a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambia a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambia a %@"
+          }
+        }
+      }
+    },
     "Switching…" : {
       "localizations" : {
         "es" : {
@@ -83901,6 +84301,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono."
+          }
+        }
+      }
+    },
+    "Then %@" : {
+      "comment" : "Guided workout, on the rest's Next up card: the superset's exercise that follows the next set with no rest, e.g. 'Then Leg curl'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luego %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luego %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luego %@"
           }
         }
       }

@@ -230,11 +230,16 @@ final class WatchRunKeeper {
         give(.success)
     }
 
-    /// Keeps how the lift's last rep went, and closes the question; nil closes it with whatever was kept so far.
-    /// `asksHowFar` keeps it open for how far a missed rep got: the miss is kept already.
+    /// Keeps how the lift's last rep went, and closes the question; nil closes it, and any after it, with
+    /// whatever was kept so far.
+    /// `asksHowFar` keeps it open for how far a missed rep got: the miss is kept already. After a superset the next of
+    /// its lifts is asked about then.
     func answerLift(_ note: LastRepNote?, asksHowFar: Bool = false) {
-        defer { if !asksHowFar { liftAsked = nil } }
-        guard let lift = liftAsked, let note else { return }
+        guard let lift = liftAsked, let note else {
+            liftAsked = nil
+            return
+        }
+        defer { if !asksHowFar { liftAsked = carrier.run?.liftToAskAbout(next: lift) } }
         let answer: (inout GuidedWorkoutRunState) -> Void = {
             $0.setLastRep(note.rawValue, effort: note.effort.rawValue, forExercise: lift)
         }

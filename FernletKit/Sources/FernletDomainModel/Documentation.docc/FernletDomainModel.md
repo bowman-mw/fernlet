@@ -937,6 +937,8 @@ length. After "Adjust with AI" it pairs a match with at least one lift new to th
 the request asks for a shorter workout or for supersets (`WorkoutAdjustmentRequest.Pairing`, English and
 Spanish frozen words); a session edited by hand is never paired again. The hip pair, for an intermediate or advanced lifter and
 only where both lifts are loaded and neither is eased for a sore area, also (never on a light day) drops to half the weight, to failure, after each working set.
+A planned drop is logged as a row of its own, marked in `ExerciseResult.plannedDrops`: progression, the working weight and the
+last-rep note read `ExerciseResult.ownSets`, so a drop never counts as a lighter set the person chose.
 
 Exercise preferences (``WorkoutExercisePreferences``, synced at the top level of the settings blob as
 `workoutHiddenExercises` and `workoutExerciseAlternates`, frozen names decoded tolerantly and bounded)

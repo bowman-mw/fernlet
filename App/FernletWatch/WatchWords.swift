@@ -15,6 +15,7 @@ enum WatchWords {
     /// "Set 2 of 3 · 10 reps", or a warm-up set's place, or an interval's round.
     static func place(of run: Run) -> Text? {
         guard let exercise = run.currentExercise else { return nil }
+        if run.isOnDrop { return drop(exercise.dropSet) }
         if let warmUp = run.warmUpPosition { return Text("Warm-up set \(warmUp.index) of \(warmUp.count)") }
         if let segment = exercise.segment {
             guard let round = segment.round, let rounds = segment.rounds else { return nil }
@@ -26,9 +27,26 @@ enum WatchWords {
         default: break
         }
         guard exercise.sets >= 1, !run.isOneHold else { return nil }
+        if let next = run.switchesTo ?? run.switchesToAfterNext {
+            return Text("Set \(run.currentSet) of \(run.totalSetsForCurrent), then \(next.displayedName)",
+                        comment: "Apple Watch workout, inside a superset: the set, then the exercise that follows it with no rest, e.g. 'Set 1 of 3, then Leg curl'.")
+        }
         let set = Text("Set \(run.currentSet) of \(run.totalSetsForCurrent)")
         guard let reps = reps(of: exercise) else { return set }
         return Text("\(set) · \(reps)", comment: "Apple Watch workout: the set, then its reps, e.g. 'Set 2 of 3 · 10 reps'.")
+    }
+
+    /// "Drop set, to failure", or its reps.
+    private static func drop(_ planned: Run.DropSet?) -> Text {
+        guard let reps = planned?.reps else {
+            return Text("Drop set, to failure", comment: "Guided workout: the step straight after a set, at a lighter weight, done until no more reps go up.")
+        }
+        return Text("Drop set, \(reps) reps", comment: "Guided workout: the step straight after a set, at a lighter weight, for this many reps, e.g. 'Drop set, 8 reps'.")
+    }
+
+    /// "Switch 0:08": the time left to get to a superset's next lift.
+    static func switching(_ seconds: Int) -> Text {
+        Text("Switch \(GuidedPausedTime.clock(seconds))", comment: "Apple Watch workout, inside a superset: the time left to get to this exercise, counting down, e.g. 'Switch 0:08'.")
     }
 
     /// "Round 3 of 8 · 2.4 km" outdoors, or the distance alone with no round (watch plan step 10, pick C).
@@ -161,7 +179,8 @@ enum WatchWords {
     /// The set's button: the iPhone's words for the same moment.
     static func doneSet(_ run: Run) -> LocalizedStringKey {
         guard let exercise = run.currentExercise else { return "Done" }
-        if run.currentSet >= run.totalSetsForCurrent, run.exerciseIndex >= run.totalExercises - 1 { return "Finish workout" }
+        if run.isOnLastSet { return "Finish workout" }
+        if run.isOnDrop { return "Done drop" }
         if run.isOneHold { return "Next" }
         return exercise.sets < 1 ? "Done" : "Done set"
     }
@@ -173,6 +192,7 @@ enum WatchWords {
         case .finishEarly: "Finish early"
         case .coolDown: "Skip cool-down"
         case .warmUpSets: "Skip warm-up sets"
+        case .drop: "Skip drop"
         case .lastLift: "Skip and finish"
         case .exercise: "Skip exercise"
         }

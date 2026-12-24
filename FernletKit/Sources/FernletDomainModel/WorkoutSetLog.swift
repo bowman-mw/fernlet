@@ -18,10 +18,13 @@ public nonisolated struct LoggedSet: Equatable, Sendable {
     /// The weight in the lift's unit; nil for an unloaded set, or one entered blank (which repeats
     /// the set before it — see ``filledWeights(_:)``).
     public var weight: Double?
+    /// The drop the plan prescribed after the set before it (``ExerciseResult/plannedDrops``).
+    public var isPlannedDrop: Bool
 
-    public init(reps: Int, weight: Double?) {
+    public init(reps: Int, weight: Double?, isPlannedDrop: Bool = false) {
         self.reps = reps
         self.weight = weight
+        self.isPlannedDrop = isPlannedDrop
     }
 
     /// Each set's weight with the blanks filled in, or nil when no set carries one.
@@ -48,7 +51,7 @@ public nonisolated struct LoggedSet: Equatable, Sendable {
 
     /// This set with its reps held to 0…``maxReps``.
     var clamped: LoggedSet {
-        LoggedSet(reps: min(max(0, reps), Self.maxReps), weight: weight)
+        LoggedSet(reps: min(max(0, reps), Self.maxReps), weight: weight, isPlannedDrop: isPlannedDrop)
     }
 }
 
@@ -58,15 +61,20 @@ extension ExerciseResult {
     public var loggedSets: [LoggedSet] {
         let weights = alignedSetWeights
         return repsPerSet.enumerated().map { index, reps in
-            LoggedSet(reps: reps, weight: weights.map { $0[index] } ?? workingWeight)
+            LoggedSet(reps: reps, weight: weights.map { $0[index] } ?? workingWeight,
+                      isPlannedDrop: plannedDrops?.contains(index) == true)
         }
     }
+
+    /// ``loggedSets`` without the drops the plan prescribed, which are part of the set before them.
+    public var ownSets: [LoggedSet] { loggedSets.filter { !$0.isPlannedDrop } }
 
     /// Records what the sets actually were — a correction in the Edit sheet, or a set-by-set entry.
     ///
     /// The prescription (sets, target, range, suggestion) is history and stays as it was; what
     /// changes is the record of what was lifted. The working weight becomes the weight most sets
-    /// were done at (w2: ``WorkoutLoadEngine/mostUsedWeight(_:)``, a tie going to the heavier),
+    /// were done at (w2: ``WorkoutLoadEngine/mostUsedWeight(_:)``, a tie going to the heavier; planned
+    /// drops do not count),
     /// ``setWeights`` is kept only when the sets differed, and ``actualReps`` only when the reps
     /// left the prescription — so recording the sets as prescribed reads as "completed as
     /// prescribed" again. A blank weight repeats the set before it. An empty list changes nothing.
@@ -84,7 +92,11 @@ extension ExerciseResult {
         guard !capped.isEmpty else { return }
         let reps = capped.map(\.reps)
         let weights = LoggedSet.filledWeights(capped)
-        let working = weights.flatMap(WorkoutLoadEngine.mostUsedWeight)
+        let drops = capped.indices.filter { $0 > 0 && capped[$0].isPlannedDrop }
+        plannedDrops = drops.isEmpty ? nil : drops
+        let working = weights.flatMap { all in
+            WorkoutLoadEngine.mostUsedWeight(all.indices.filter { !drops.contains($0) }.map { all[$0] })
+        }
         selectedWeight = working
         if working != nil, let unit {
             if let stored = self.unit, stored != unit {
