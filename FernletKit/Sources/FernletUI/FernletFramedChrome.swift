@@ -237,7 +237,7 @@ struct FernletSheetModifier: ViewModifier {
         // the top of its own frame and ignores an inset above it, so the band must sit above that frame.
         VStack(spacing: 0) {
             // Across the whole sheet: a closed folding iPhone keeps a strip down the right for its clock.
-            if let look { FernletSheetTopBand(look: look).ignoresSafeArea(edges: .horizontal) }
+            if let look, FernletSheetPlatform.hasGrabber { FernletSheetTopBand(look: look).ignoresSafeArea(edges: .horizontal) }
             content
                 // A sheet is its own surface: no panel plate above it, no plate title to defer to.
                 .environment(\.fernletPlateNavigation, nil)
@@ -251,6 +251,7 @@ struct FernletSheetModifier: ViewModifier {
                 .formStyle(FernletFormStyle())
                 .frame(maxHeight: .infinity)
         }
+        .fernletSheetRoom()
         .presentationDetents([.large])
         .modifier(FernletSheetPresentationChrome(fallbackIndicator: .visible))
         // A panel's companion holds its reaction until the sheet that caused it has closed.
@@ -322,7 +323,7 @@ struct FernletSheetToolbarModifier: ViewModifier {
         if look != nil {
             content
                 .navigationTitle(title)
-                .toolbar(.hidden, for: .navigationBar)
+                .fernletHidesNavigationBar()
                 .environment(\.fernletPlateNavigation, nil)
                 .safeAreaInset(edge: .top, spacing: 0) {
                     SheetHeader(title: title, subtitle: subtitle, onCancel: onCancel, onDone: onDone,
@@ -331,7 +332,7 @@ struct FernletSheetToolbarModifier: ViewModifier {
         } else {
             content
                 .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
+                .fernletInlineNavigationTitle()
                 .toolbar { toolbarItems }
         }
     }
