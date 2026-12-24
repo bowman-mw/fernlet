@@ -218,6 +218,12 @@ final class WatchRunKeeper {
         if move(change), carrier.run?.isDone == false { give(.selection) }
     }
 
+    /// "Done set" or "Done drop". The second tap of a double tap does nothing (``GuidedWorkoutRunState/isRepeatTap(at:)``).
+    func tapDone(now: Date) {
+        guard carrier.run?.isRepeatTap(at: now) != true else { return }
+        tap { $0.markSetDone(now: now) }
+    }
+
     /// Moves on from a timed step whose countdown has run out, if it is still the one at `end`.
     private func holdEnded(at end: Date, now: Date) {
         guard let run = carrier.run, !run.isPaused, run.holdWindow?.upperBound == end, now >= end else { return }

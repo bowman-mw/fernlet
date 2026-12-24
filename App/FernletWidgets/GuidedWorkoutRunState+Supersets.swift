@@ -36,6 +36,9 @@ extension GuidedWorkoutRunState {
     /// The switch between two lifts of a superset when the step names none (the domain's
     /// `WorkoutSupersets.defaultSwitchSeconds`).
     nonisolated static let defaultSwitchSeconds = 10
+    /// How long after a drop or a switch begins a "done" tap still belongs to the set before. Longer than a double tap,
+    /// since a saved run keeps whole seconds; far shorter than any set.
+    nonisolated static let repeatTapSeconds: TimeInterval = 1.5
     /// The longest switch a plan can set (the domain's `WorkoutSupersets.switchRange`).
     nonisolated static let maxSwitchSeconds = 30
     /// The most lifts one superset holds (the domain's `WorkoutSupersets.maximumMembers`).
@@ -265,7 +268,9 @@ extension GuidedWorkoutRunState {
         guard !wasSkipped else { return }
         switch turn.gap {
         case .none: return
-        case .change: beginSwitch(seconds: Self.switchSeconds(after: exercise), now: now)
+        case .change:
+            turnBeganAt = now
+            beginSwitch(seconds: Self.switchSeconds(after: exercise), now: now)
         case .round: beginRest(seconds: roundRest(of: group), now: now)
         }
     }
@@ -291,6 +296,14 @@ extension GuidedWorkoutRunState {
         let end = now.addingTimeInterval(TimeInterval(seconds))
         switchEndsAt = end
         setStartedAt = end
+    }
+
+    /// Whether a "done" tap at `now` is the second of a double tap: a drop or the superset's next lift has only just
+    /// come up under the same button. Every button asks this first; after any other set the rest catches the second tap.
+    func isRepeatTap(at now: Date) -> Bool {
+        guard isWorking, let turnBeganAt else { return false }
+        let since = now.timeIntervalSince(turnBeganAt)
+        return since >= 0 && since < Self.repeatTapSeconds
     }
 
     /// When the switch going on at `now` ends; nil when there is none.
@@ -393,6 +406,7 @@ extension GuidedWorkoutRunState {
         drop = DropStep(weight: weight.flatMap { exercise.dropWeight(after: $0) },
                         reps: planned.reps ?? exercise.reps(ofSet: currentSet) ?? 0)
         switchEndsAt = nil
+        turnBeganAt = now
         setStartedAt = now
     }
 

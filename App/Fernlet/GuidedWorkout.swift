@@ -1189,9 +1189,11 @@ struct GuidedWorkoutSheet: View {
     /// See ``GuidedRunAnnouncement`` for the spoken line and ``GuidedRunCuePlan`` for the cue; `cue`
     /// is why the run moved, or nil for a move that should stay quiet. With spoken cues on, the
     /// VoiceOver line also carries the new lift's weight (``GuidedRunCueDirector/voiceOverAddition(from:to:)``)
-    /// — one announcement, never a second voice beside it.
+    /// — one announcement, never a second voice beside it. The second tap of a double tap on "Done set" does nothing
+    /// (``GuidedWorkoutRunState/isRepeatTap(at:)``).
     private func announcingTransition(_ transition: @MainActor () -> Void, cue: GuidedRunCuePlan.Cause?) {
         let before = run
+        if cue == .setDone, before?.isRepeatTap(at: Date()) == true { return }
         transition()
         let after = store.guidedRunState
         if let cue {

@@ -188,7 +188,7 @@ struct WatchSetButtons: View {
     var body: some View {
         HStack(spacing: 6) {
             WatchPutOffButton(run: run)
-            Button { keeper.tap { $0.markSetDone(now: Date()) } } label: { Text(WatchWords.doneSet(run)) }
+            Button { keeper.tapDone(now: Date()) } label: { Text(WatchWords.doneSet(run)) }
                 .buttonStyle(WatchButtonStyle(kind: .main, fills: true))
                 .handGestureShortcut(.primaryAction)
                 .accessibilityIdentifier("watch.run.doneSet")

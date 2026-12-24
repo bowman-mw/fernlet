@@ -186,7 +186,7 @@ enum GuidedWorkoutIntentRunner {
 
     /// Complete the current set (rest / next exercise / finish, per the pure transition) and reflect
     /// the result onto the activity. Guarded on `.working`: a finished run reports `.runFinished`, a
-    /// resting one `.wrongPhase`.
+    /// resting one `.wrongPhase`, and so does a double tap's second one (``GuidedWorkoutRunState/isRepeatTap(at:)``).
     ///
     /// - Parameter directory: nil → the real app-group container. A test passes the directory its
     ///   `FernletStore` reads, so the intent and the store share one isolated file (the cooking
@@ -195,8 +195,9 @@ enum GuidedWorkoutIntentRunner {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
-        guard state.phase == .working else { return .wrongPhase }
-        state.markSetDone(now: Date())
+        let now = Date()
+        guard state.phase == .working, !state.isRepeatTap(at: now) else { return .wrongPhase }
+        state.markSetDone(now: now)
         return await apply(state, store: store)
     }
 

@@ -527,6 +527,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     var drop: DropStep?
     /// When the switch to the superset's next lift ends; its set began with one. Nil otherwise, and in an older run.
     var switchEndsAt: Date?
+    /// When the drop or the superset's next lift came up straight after a set, with no rest between, for
+    /// ``isRepeatTap(at:)``. Nil otherwise, and in an older run.
+    var turnBeganAt: Date?
 
     /// The person's term of address when the run started, as a FROZEN ``AddressToken``: the form the
     /// background rest-over alert is worded in when a Lock Screen tap cold-launches the app before its
@@ -986,6 +989,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         restAfterLift = nil
         drop = nil
         switchEndsAt = nil
+        turnBeganAt = nil
         setStartedAt = now
         phase = .working
         guard exercises.indices.contains(index) else { return }
@@ -1327,6 +1331,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         restEndsAt = nil
         drop = nil
         switchEndsAt = nil
+        turnBeganAt = nil
         abandonedAt = now
         phase = .done
     }
@@ -1371,6 +1376,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         restEndsAt = nil
         drop = nil
         switchEndsAt = nil
+        turnBeganAt = nil
         restAfterLift = nil
         completedNaturally = true
         finishedAt = now

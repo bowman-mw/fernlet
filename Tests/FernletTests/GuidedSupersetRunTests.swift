@@ -344,7 +344,7 @@ struct GuidedSupersetRunTests {
         old.markSetDone(now: Self.start)
         let data = try JSONEncoder().encode(old)
         let text = String(decoding: data, as: UTF8.self)
-        for key in ["superset", "switchSeconds", "dropSet", "turnSets", "\"drop\"", "switchEndsAt"] {
+        for key in ["superset", "switchSeconds", "dropSet", "turnSets", "\"drop\"", "switchEndsAt", "turnBeganAt"] {
             #expect(!text.contains(key), "\(key) is written for a run without a superset")
         }
         var read = try JSONDecoder().decode(Run.self, from: data)
@@ -448,6 +448,25 @@ struct GuidedSupersetRunTests {
         run.setRepsOfCurrentSet(7)
         #expect(run.exercises[0].tracking?.actualReps == [9, 9, 7] && run.repsOfCurrentSet == 7)
         #expect(Run.nextRep(of: run.exercises[0]) == 8)
+    }
+
+    /// The button that ends a set also ends the drop and the next lift's set, so a double tap must not take both.
+    @Test func aDoubleTapTakesOneStepOnly() async throws {
+        var run = run([Self.planned("A", superset: "A", drop: Self.toFailure), Self.planned("B", superset: "A")])
+        #expect(!run.isRepeatTap(at: Self.start))
+        run.markSetDone(now: Self.start)
+        #expect(run.isOnDrop && run.isRepeatTap(at: Self.start.addingTimeInterval(0.4)))
+        #expect(!run.isRepeatTap(at: Self.start.addingTimeInterval(3)))
+        run.markSetDone(now: Self.start.addingTimeInterval(20))
+        #expect(run.currentExercise?.name == "B" && run.isRepeatTap(at: Self.start.addingTimeInterval(20.4)))
+        run.markSetDone(now: Self.start.addingTimeInterval(60))
+        #expect(run.isResting && !run.isRepeatTap(at: Self.start.addingTimeInterval(60)))
+
+        let (_, started) = try store(starting: [Self.planned("A", drop: Self.toFailure)])
+        #expect(started.isWorking)
+        #expect(await GuidedWorkoutIntentRunner.markSetDone(directory: appGroupDirectory) == .applied(.working))
+        #expect(await GuidedWorkoutIntentRunner.markSetDone(directory: appGroupDirectory) == .wrongPhase)
+        #expect(GuidedWorkoutRunStateStore(directory: appGroupDirectory).read()?.isOnDrop == true)
     }
 
     @Test func aTempoBeginsOnceTheSwitchIsOver() throws {
