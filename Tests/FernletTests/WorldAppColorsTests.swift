@@ -36,6 +36,18 @@ struct WorldAppColorsTests {
         }
     }
 
+    /// The names moved to FernletLook with their catalog: read from the wrong bundle they would show
+    /// English in every language, with a clean build.
+    @Test func theNamesReadTheirSpanishFromTheModulesCatalog() {
+        func spanish(_ name: LocalizedStringResource) -> String {
+            var name = name
+            name.locale = Locale(identifier: "es")
+            return String(localized: name)
+        }
+        #expect(WorldWood.allCases.map { spanish($0.name) } == ["Roble", "Abedul", "Cerezo", "Nogal"])
+        #expect(WorldAccent.allCases.map { spanish($0.name) } == ["Musgo", "Mar", "Ciruela", "Arcilla", "Sol"])
+    }
+
     /// The stored raw values are tokens: renaming one would silently reset everyone's pick.
     @Test func theStoredTokensAreFrozen() {
         #expect(WorldWood.allCases.map(\.rawValue) == ["oak", "birch", "cherry", "walnut"])
