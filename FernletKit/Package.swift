@@ -27,12 +27,11 @@ let package = Package(
     // iOS 27 is the floor the app claims. It is a string because `.v27` needs tools version 6.4, and this
     // manifest has no other use for that.
     // macOS 26 is declared package-wide, which is how SwiftPM declares a platform. The Mac-ready set
-    // builds for it: the six modules a Mac host of Fernlet's will need (FernletFoundation,
-    // FernletCrypto, FernletDomainModel, FernletScoring, FernletExchange and FoodCatalog), each named
+    // builds for it: the seven modules a Mac host of Fernlet's will need (FernletFoundation,
+    // FernletCrypto, FernletDomainModel, FernletScoring, FernletExchange, FoodCatalog and FernletUI), each named
     // in the `MacReady` product, which Scripts/macos-build-check.sh builds on every push (plan step
     // A0.6). ProximityKit builds for macOS in its own repository, whose CI builds and tests it there
-    // (plan step A1.3). Every other target is iOS-only until a plan step says otherwise (FernletUI:
-    // workstream B).
+    // (plan step A1.3). Every other target is iOS-only until a plan step says otherwise.
     // watchOS 27 is declared for the same reason and as narrowly: the Apple Watch app links the
     // `WatchReady` product and nothing else here, and Scripts/watchos-build-check.sh builds it.
     platforms: [
@@ -56,12 +55,12 @@ let package = Package(
         .library(name: "FernletLook", targets: ["FernletLook"]),
         .library(name: "FernletExerciseArt", targets: ["FernletExerciseArt"]),
         // The Mac-ready set, each module named: FernletFoundation, FernletCrypto, FernletDomainModel,
-        // FernletScoring, FernletExchange and FoodCatalog,
+        // FernletScoring, FernletExchange, FoodCatalog and FernletUI,
         // which a Mac host of Fernlet's (workstream B, the Coach app) needs. Each is named rather than
         // reached through an edge, so each one's Mac build is checked on its own.
         // Scripts/macos-build-check.sh builds this product's scheme for native macOS on every push, and
         // ProximityPlatformBoundaryTests pins this line. No app target links it.
-        .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel", "FernletScoring", "FernletExchange", "FoodCatalog"]),
+        .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel", "FernletScoring", "FernletExchange", "FoodCatalog", "FernletUI"]),
         // The Apple Watch app's one product (watch plan step 8): the portable value types and nothing
         // that stores, syncs, seals or reads Health. WatchBoundaryTests pins this line and that the
         // FernletWatch target links no other product.
@@ -164,7 +163,7 @@ let package = Package(
         // FernletPrimitives), and the domain-enum color extensions (ModelColors —
         // the §5a strip re-added package-side). Depends only on DomainModel;
         // deliberately NO app-navigation types (FernletTab/FernletSheet stay in the
-        // app). MainActor: SwiftUI surface. Fonts resolve by
+        // app). MainActor: SwiftUI surface. Builds for iOS and the Mac. Fonts resolve by
         // PostScript name: the files are resources here, registered by the host app's
         // `FernletFonts.register()` at launch. The UI sounds are resources here too; the
         // `fernlet-cue-*` files stay in the app, where the system looks up a notification's sound.

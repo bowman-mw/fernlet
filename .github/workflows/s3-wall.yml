@@ -145,13 +145,13 @@ jobs:
       - name: The Mac-ready set on native macOS (Scripts/macos-build-selftest.sh)
         # The Mac-ready set builds for iOS 27 and native macOS 26 (plan step A0.6). This step builds the
         # MacReady product, which names the set (FernletFoundation, FernletCrypto, FernletDomainModel,
-        # FernletScoring, FernletExchange and FoodCatalog, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
+        # FernletScoring, FernletExchange, FoodCatalog and FernletUI, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
         # plan step A1.3, is built and tested on macOS by its own repository's CI since), for
         # generic/platform=macOS, arm64 and x86_64, with warnings as errors, after proving the check is
         # a macOS build: a planted `import UIKit` must fail it with "unable to resolve module dependency:
         # 'UIKit'", the explicit-module scanner's wording for a module the platform lacks (xcodebuild
         # never prints the CLI compiler's "no such module"). xcodebuild, not `swift build`: the SwiftPM
-        # CLI leaves the set's string catalogs (FernletFoundation's and FernletDomainModel's)
+        # CLI leaves the set's string catalogs (FernletFoundation's, FernletDomainModel's and FernletUI's)
         # unprocessed. The Xcode floor above brings a macOS 27 SDK.
         # generic/platform=macOS also matches the Mac Catalyst variant ("Using the first of multiple
         # matching destinations"), so the check requires native macOS products after its build. A build, not a test: it names no suite and no floor,
