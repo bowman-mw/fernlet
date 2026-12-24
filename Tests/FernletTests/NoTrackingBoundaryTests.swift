@@ -176,10 +176,10 @@ struct NoTrackingBoundaryTests {
     /// pure local computation, no network code — from Fernlet's fork since 2026-10-25: upstream 1.10.0
     /// with only `Package.swift`'s iOS floor raised, so the app image keeps class_ro_t signing
     /// (Docs/Enhanced-Security.md). ProximityKit is Fernlet's own peer-to-peer subsystem,
-    /// moved with its history to a repository of its own at plan step A1.3 and pinned at exactly 0.1.1
-    /// since the re-pin of 2026-10-17: it depends on nothing, and its repository's CI holds its code to
+    /// moved with its history to a repository of its own at plan step A1.3 and pinned at exactly 0.5.0
+    /// since the re-pin of 2026-12-24: it depends on nothing, and its repository's CI holds its code to
     /// the same rules (no tracking SDK or symbol, no HTTP client, and Network.framework's local-link API
-    /// in its three radio files alone). That it names no internet host is its own no-tracking scan's to hold
+    /// in its four radio files alone, the fourth a hosted session Fernlet never starts). That it names no internet host is its own no-tracking scan's to hold
     /// (`Scripts/no-tracking-scan.py` there, which refuses a `scheme://` literal on any code line of its
     /// sources): ``hardcodedNetworkDestinationsAreExactlyTheAllowlist()`` reads Fernlet's code only. Any
     /// other package URL fails here, whether or not its name is on ``bannedSDKModules``: the banned

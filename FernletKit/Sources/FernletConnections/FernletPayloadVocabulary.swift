@@ -4,7 +4,7 @@
 // Fernlet's payload vocabulary as ONE `ProximityNamespace.Vocabulary` value, `.fernlet`, which
 // `ProximityNamespace.Family.fernlet` carries: the coordinator's three session messages, every payload
 // token and the twenty-one whose payload must arrive sealed, the capability tokens, the membership
-// record kinds, the routed-type tokens and the mesh engine's thirty messages. Payload and capability
+// record kinds, the routed-type tokens and the mesh engine's twenty-nine messages. Payload and capability
 // tokens are read off FernletDomainModel's `PayloadType` and `ProximityCapability`, and so are the
 // record kinds (a record kind IS the payload token of the frame that carries its record) and the mesh
 // messages, so each keeps one spelling. The routed-type tokens and the session titles have no
@@ -117,9 +117,42 @@ nonisolated extension ProximityNamespace.RoutedTypes {
     )
 }
 
+nonisolated extension ProximityNamespace.RoutedTypes {
+
+    /// Fernlet's three routed types and its reserved one, by name.
+    ///
+    /// ProximityKit keeps a flat list and gives no token a meaning (0.5.0), so the names are Fernlet's: a
+    /// family that Fernlet's features run on lists the photo, the temporary message and the heart in that
+    /// order, and ``photo``, ``tempMessage`` and ``heart`` read them back by place. The order is on no
+    /// wire and in no file; the spellings are frozen.
+    ///
+    /// - Parameters:
+    ///   - photo: The session photos' type.
+    ///   - tempMessage: The live-session chat's type.
+    ///   - heart: The in-session hearts' type.
+    ///   - control: The reserved type: no item is ever sent or accepted under it.
+    public init(photo: String, tempMessage: String, heart: String, control: String) {
+        self.init(tokens: [photo, tempMessage, heart], reserved: [control])
+    }
+
+    /// The session photos' type, or the empty token, which the mesh registers no row under.
+    public var photo: String { token(at: 0) }
+    /// The live-session chat's type, or the empty token.
+    public var tempMessage: String { token(at: 1) }
+    /// The in-session hearts' type, or the empty token.
+    public var heart: String { token(at: 2) }
+    /// The reserved control type, or the empty token.
+    public var control: String { reserved.first ?? "" }
+
+    /// The listed token at `place`, or the empty one where the list is shorter.
+    private func token(at place: Int) -> String {
+        tokens.indices.contains(place) ? tokens[place] : ""
+    }
+}
+
 nonisolated extension ProximityNamespace.MeshMessages {
 
-    /// The mesh engine's thirty messages, each the `PayloadType` token Fernlet's mesh signs and
+    /// The mesh engine's twenty-nine messages, each the `PayloadType` token Fernlet's mesh signs and
     /// dispatches its frame under, so each keeps one spelling: four of them are also the record kinds
     /// above, and fifteen spell a signature label (`ProximityNamespaceGoldenTests` holds the pairs).
     public nonisolated static let fernlet = ProximityNamespace.MeshMessages(
@@ -127,7 +160,6 @@ nonisolated extension ProximityNamespace.MeshMessages {
         admissionGrant: PayloadType.meshAdmissionGrant.rawValue,
         admissionRequest: PayloadType.meshAdmissionRequest.rawValue,
         stateChange: PayloadType.meshStateChange.rawValue,
-        friendVouchList: PayloadType.meshFriendVouchList.rawValue,
         removalProposal: PayloadType.meshRemovalProposal.rawValue,
         removalSecond: PayloadType.meshRemovalSecond.rawValue,
         memberDeparture: PayloadType.meshMemberDeparture.rawValue,

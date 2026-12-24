@@ -4,14 +4,15 @@
 // ProximityKit plan step A0.5.10 (seam S17): the host requirements only Fernlet's social features read
 // — the host's trusted-peer records, its durable trust store and the in-person hearts opt-in, with
 // that opt-in's default — and the heart-eligibility check over the trust store and the host's block
-// list. No ProximityKit code reads any of them, so ProximityKit's `ProximityHost` declares none; it
-// holds the `ProximityTrustStore` protocol the store is typed by, which FernletConnections' vault
-// conforms to.
+// list. No ProximityKit code reads any of them, so ProximityKit's `ProximityHost` declares none;
+// FernletConnections holds the `ProximityTrustStore` protocol the store is typed by, and the vault that
+// conforms to it.
 //
 // Presence, the session hearts, the vouch list, the moderation report and friend-state exchanges and
 // the capability list read them through this refinement; the mesh engine reads none of them.
 
 import Foundation
+import FernletConnections
 import FernletDomainModel
 import ProximityKit
 
@@ -37,7 +38,7 @@ public protocol FernletSocialHost: ProximityHost {
 
     /// The host's durable trust records, asked the two questions Fernlet's features put to them outside
     /// a session: whether a signing key is a remembered, unrevoked peer, and whether it is blocked
-    /// (ProximityKit's `ProximityTrustStore` says where each feature asks).
+    /// (FernletConnections' `ProximityTrustStore` says where each feature asks).
     ///
     /// **No default, like ``trustedProximityPeers``.** Which peers a device remembers is the host's
     /// record, not the mechanism's, so neither ProximityKit nor this module keeps any of its own: a host

@@ -1,5 +1,5 @@
 {
-  "originHash" : "45340bef6cd2d8c2f4eb2f36f0d9dbe02453f96181ca679fe89a43473b1a703f",
+  "originHash" : "613021b8ac31b422897253a558c8cdd6c6cf343b30ee0661893f408c1dc4333d",
   "pins" : [
     {
       "identity" : "cryptoswift",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bowman-mw/proximitykit",
       "state" : {
-        "revision" : "2fd9026c33b734e61b7f5f4d7e38fcdaa96c14db",
-        "version" : "0.4.1"
+        "revision" : "4873a3b40314edd177bdf51c7d5555cdb8324e1d",
+        "version" : "0.5.0"
       }
     }
   ],

@@ -131,7 +131,7 @@ struct MeshSeatTransportProofTests {
         let coordinator = rig.manager.makeRetainedSlotCoordinatorForTesting(
             peer: peer, transport: transport, ranging: MockRangingProvider(isHardwareSupported: false)
         )
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil {
             if case .awaitingIdentityIntroduction = coordinator.state { return true }
@@ -421,7 +421,7 @@ struct MeshSeatTransportProofTests {
         let theirs = remote.makeRetainedSlotCoordinatorForTesting(
             peer: toward, transport: wire, ranging: MockRangingProvider(isHardwareSupported: false)
         )
-        await theirs.begin(role: .browser, mode: .friend)
+        await theirs.begin(role: .browser, policy: .friendWhenClose)
         wire.simulateConnected(peer: toward)
         await waitUntil { !wire.sentData.isEmpty }
         let sent = try #require(wire.sentData.first?.0, "their coordinator introduces itself on connect")

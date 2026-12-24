@@ -169,6 +169,11 @@ public final class MeshSessionPhotos {
     /// user believes were shared and were not is a silent loss. The app forks it into one sentence
     /// (`RoutedShareRefusalCopy.photoKeptNotice(count:)`). Reset with ``photosAddedThisSession``.
     public private(set) var photosKeptOnThisPhone = 0
+    /// Why the last photo taken in a hangout was not kept or shared, already worded, for the session alert, or nil:
+    /// this phone's film is spent, it could not seal its own copy, or the camera itself failed
+    /// (``noteCaptureFailed(_:)``). A later one replaces it, and only the alert dismisses it. Fernlet's own notice:
+    /// until ProximityKit 0.5.0 it rode the mesh's one `String`, which now carries typed mesh reasons alone.
+    public private(set) var captureProblem: String?
     @ObservationIgnored private var sessionQuotaMeshID: UUID?
     @ObservationIgnored private var photoSessionStartedAt: Date?
     @ObservationIgnored private var activePhotoSessionID: UUID?
@@ -1435,7 +1440,7 @@ public final class MeshSessionPhotos {
             photosKeptOnThisPhone = 0
         }
         guard photosAddedThisSession < Self.maxPhotosPerSenderPerSession else {
-            mesh.meshError = FernletSocialCopy.Camera.photoLimitReached(Self.maxPhotosPerSenderPerSession)
+            captureProblem = FernletSocialCopy.Camera.photoLimitReached(Self.maxPhotosPerSenderPerSession)
             return
         }
         guard let image = UIImage(data: data),
@@ -1455,11 +1460,23 @@ public final class MeshSessionPhotos {
         )
         let key = MeshContentKey(senderFingerprint: mesh.localFingerprint, contentID: itemID)
         guard holdSessionPhoto(photo, key: key, live: live) == .held else {
-            mesh.meshError = FernletSocialCopy.Camera.holdFailed
+            captureProblem = FernletSocialCopy.Camera.holdFailed
             return
         }
         photosAddedThisSession += 1
         shareRoutedPhoto(itemID: itemID, addedAt: addedAt, imageData: normalized, session: session)
+    }
+
+    /// The camera could not take a hangout's photo: the session alert says why.
+    ///
+    /// - Parameter reason: The camera's own sentence, already in the person's language.
+    public func noteCaptureFailed(_ reason: String) {
+        captureProblem = reason
+    }
+
+    /// The person has read ``captureProblem``.
+    public func clearCaptureProblem() {
+        captureProblem = nil
     }
 
     /// Frames one captured photo as a routed item body and puts it through the routed sender door.

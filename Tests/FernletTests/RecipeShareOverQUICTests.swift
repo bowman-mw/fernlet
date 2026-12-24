@@ -923,9 +923,9 @@ struct RecipeShareOverQUICTests {
         let radios = ProximityNamespace.fernlet.family.radios
         #expect(radios.pair.serviceType == "_fernlet-recipe2._udp")
         #expect(radios.pair.alpn == "fernlet-recipe-v1")
-        #expect(radios.pair.serviceType != radios.mesh.serviceType)
+        #expect(radios.pair.serviceType != radios.statedMesh.serviceType)
         #expect(radios.pair.serviceType != radios.presence.serviceType)
-        #expect(radios.pair.alpn != radios.mesh.alpn)
+        #expect(radios.pair.alpn != radios.statedMesh.alpn)
         #expect(radios.pair.alpn != radios.presence.alpn)
         let plist = try RepoRoot.source("App/Fernlet/Info.plist")
         #expect(plist.contains("<string>\(radios.pair.serviceType)</string>"))

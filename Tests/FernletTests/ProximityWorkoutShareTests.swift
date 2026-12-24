@@ -111,7 +111,7 @@ struct ProximityWorkoutShareTests {
         let coordinator = ProximityCoordinator(
             identity: IdentityService(keychainService: "test.workout.wire.\(UUID().uuidString)"),
             transport: MockMultipeerTransport(), ranging: MockRangingProvider(), inspector: nil,
-            replayCache: ReplayCache(), foregroundAnchor: nil, displayName: "Local", timeoutSeconds: 0)
+            replayCache: ReplayCache(), displayName: "Local", timeoutSeconds: 0)
         manager.proximityCoordinator(coordinator, didReceive: envelope, plaintext: plaintext, from: peer)
     }
 
@@ -146,7 +146,7 @@ struct ProximityWorkoutShareTests {
         let profile = ProximityPairProfile.recipeShare(in: .fernlet)
         #expect(profile == ProximityPairProfile(
             auditArea: "recipeShare", radio: ProximityNamespace.fernlet.family.radios.pair,
-            advertisementMode: "recipe", advertisedFeatures: ["workout"]))
+            advertisementMode: "recipe", advertisedFeatures: ["workout"], policy: .friendOnceVerified))
         #expect(ProximityPairProfile.takesWorkoutsFeature == "workout")
         #expect(profile.advertisedFeatures == [ProximityPairProfile.takesWorkoutsFeature], "one feature, no other")
         #expect(ProximityPairAdvertisement.arePublishable(features: profile.advertisedFeatures))
@@ -161,7 +161,7 @@ struct ProximityWorkoutShareTests {
     /// nothing browses or advertises it.
     @Test func theRetiredWorkoutRowIsGone() throws {
         let radios = ProximityNamespace.fernlet.family.radios
-        let rows = [radios.mesh, radios.presence, radios.pair]
+        let rows = [radios.statedMesh, radios.presence, radios.pair]
         #expect(!rows.map(\.serviceType).contains("_fernlet-workout._udp"))
         #expect(!rows.map(\.alpn).contains("fernlet-workout-v1"))
         #expect(try !NoTrackingBoundaryTests.declaredBonjourServiceTypes().contains("_fernlet-workout._udp"),

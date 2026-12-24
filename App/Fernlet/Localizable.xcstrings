@@ -25764,6 +25764,28 @@
         }
       }
     },
+    "Couldn't join the new session key. Rejoining…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido usar la nueva clave de la sesión. Volviendo a entrar…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo usar la nueva clave de la sesión. Volviendo a entrar…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo usar la nueva clave de la sesión. Volviendo a entrar…"
+          }
+        }
+      }
+    },
     "Couldn't keep that photo. Try again." : {
       "localizations" : {
         "es" : {
@@ -25782,6 +25804,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo conservar esa foto. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Couldn't let them in just now — ask them to try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se le ha podido dejar entrar ahora mismo. Pídele que lo intente de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo dejarle entrar en este momento. Pídele que lo intente de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo dejarle entrar en este momento. Pídele que lo intente de nuevo."
           }
         }
       }
@@ -26139,6 +26183,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo iniciar la demo. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Couldn't start the new session key. Rejoining…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido iniciar la nueva clave de la sesión. Volviendo a entrar…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo iniciar la nueva clave de la sesión. Volviendo a entrar…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo iniciar la nueva clave de la sesión. Volviendo a entrar…"
           }
         }
       }
@@ -100457,6 +100523,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A este ritmo, solo te salen unas pocas palabras seguidas."
+          }
+        }
+      }
+    },
+    "You were excluded from the key rotation. Rejoining…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La nueva clave de la sesión no te ha incluido. Volviendo a entrar…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La nueva clave de la sesión no te incluyó. Volviendo a entrar…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La nueva clave de la sesión no te incluyó. Volviendo a entrar…"
           }
         }
       }

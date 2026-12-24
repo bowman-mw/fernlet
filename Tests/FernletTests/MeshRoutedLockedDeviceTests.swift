@@ -377,7 +377,7 @@ struct MeshRoutedLockedDeviceTests {
         #expect(manager.mayDecryptRoutedContent == false, "duress must close the decrypt predicate")
         #expect(manager.mayMutateCanonicalStoreWithRoutedContent == false,
                 "duress must close the canonical-mutation predicate")
-        #expect(manager.mayCommitRoutedHeartLedgerJudgement == false,
+        #expect(manager.mayCommitRoutedLedgerJudgement == false,
                 "and the heart stage with them")
 
         let report = try #require(
@@ -392,10 +392,10 @@ struct MeshRoutedLockedDeviceTests {
         // predicate holds, but this rig's session hearts have no `heartLedger` at all, so
         // `routedHeartJudgementReadiness(_:)` is false and the heart is filtered before the allowance
         // is planned. The count is what the filter refused a slot to — which is exactly what
-        // `heartsPending` has always meant.
+        // `smallItemsPending` has always meant.
         #expect(rig.nodes[1].features.hearts.heartLedger == nil,
                 "the rig wires no heart ledger, which is what withholds the judgement")
-        #expect(report.heartsPending == 1, "the pending heart must be counted")
+        #expect(report.smallItemsPending == 1, "the pending heart must be counted")
         #expect(capture.count(of: "mesh.routedAccess.heartStageEvaluable", where: heldBy(rig.meshID)) == 1,
                 "the heart stage was not re-evaluated when duress cleared")
     }
@@ -419,15 +419,15 @@ struct MeshRoutedLockedDeviceTests {
         let deferredPass = try #require(
             push(Self.unlockedBackground, into: manager), "an unlock owes the pass even backgrounded"
         )
-        #expect(deferredPass.heartsPending == 1, "the pending heart must be counted")
-        #expect(manager.mayCommitRoutedHeartLedgerJudgement == false,
+        #expect(deferredPass.smallItemsPending == 1, "the pending heart must be counted")
+        #expect(manager.mayCommitRoutedLedgerJudgement == false,
                 "a backgrounded app may not commit a ledger judgement")
         #expect(capture.count(of: "mesh.routedAccess.heartStageDeferred", where: heldBy(rig.meshID)) == 1,
                 "the deferred heart stage was not named")
 
         let openPass = try #require(push(Self.openGate, into: manager), "the foreground edge rose")
-        #expect(openPass.heartsPending == 1, "the same heart is still pending")
-        #expect(manager.mayCommitRoutedHeartLedgerJudgement, "the whole gate is open now")
+        #expect(openPass.smallItemsPending == 1, "the same heart is still pending")
+        #expect(manager.mayCommitRoutedLedgerJudgement, "the whole gate is open now")
         #expect(capture.count(of: "mesh.routedAccess.heartStageEvaluable", where: heldBy(rig.meshID)) == 1,
                 "the heart stage was not evaluated behind an open gate")
         let record = try #require(rig.routedIndex(rig.nodes[1])?.record(for: heart.key))
@@ -745,7 +745,7 @@ extension MeshRoutedLockedDeviceTests {
         #expect(sources.count >= 231, "the package source sweep found too few files")
         for predicate in ["var mayDecryptRoutedContent",
                           "var mayMutateCanonicalStoreWithRoutedContent",
-                          "var mayCommitRoutedHeartLedgerJudgement"] {
+                          "var mayCommitRoutedLedgerJudgement"] {
             let defined = sources.reduce(0) { $0 + Self.occurrences(of: predicate, in: $1.code) }
             #expect(defined == 0, "a Fernlet module defines a second routed access predicate")
         }
@@ -758,7 +758,7 @@ extension MeshRoutedLockedDeviceTests {
     private static let engineOnlyRoutedSpellings = [
         "MeshRoutedContentKeyWrapper.unwrap(", "MeshRoutedItemSealer.open(", "dispatchRoutedPlaintext(",
         ".projectRoutedItem(", ".openThenProject(", ".judgeRoutedItem(", ".openThenJudge(", ".ledgerCommit(",
-        "mayDecryptRoutedContent", "mayMutateCanonicalStoreWithRoutedContent", "mayCommitRoutedHeartLedgerJudgement"
+        "mayDecryptRoutedContent", "mayMutateCanonicalStoreWithRoutedContent", "mayCommitRoutedLedgerJudgement"
     ]
 
     /// The FernletSocial files that hold a feature's projection arm, each with its pinned count of

@@ -18,9 +18,9 @@ public nonisolated enum CoachSessionContract {
     /// ROLE SPLIT (decided 2026-07-26, written down so it cannot be gotten backwards): the coach
     /// runs the separate coaching app and ADVERTISES the `fernlet-coach` service; **Fernlet is
     /// the BROWSER** — it discovers the coach, completes the handshake and the verification
-    /// ceremony, and receives the week's plan. `begin(role:mode:)` takes both parameters, and
+    /// ceremony, and receives the week's plan. `begin(role:policy:)` takes both parameters, and
     /// two advertisers never find each other. A future coach-session manager must call
-    /// `begin(role: CoachSessionContract.fernletRole, mode: .trainer)`.
+    /// `begin(role: CoachSessionContract.fernletRole, policy: .trainer)`.
     public static let fernletRole: ProximityRole = .browser
     /// The coach app's side, for the shared-source FernletKit the coaching app links.
     public static let coachAppRole: ProximityRole = .advertiser

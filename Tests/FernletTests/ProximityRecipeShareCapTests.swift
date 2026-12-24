@@ -319,7 +319,7 @@ struct ProximityRecipeShareCapTests {
         let coordinator = registerConnection(on: manager, peer: peer, transport: transport)
         #expect(radio.isDiscoveryPaused)
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateDisconnection()
         await waitUntil { if case .ended = coordinator.state { return true }; return false }
         manager.checkCoordinatorStatesForTesting()
@@ -341,7 +341,7 @@ struct ProximityRecipeShareCapTests {
         let peer = makePeer(named: "Alex")
         let coordinator = registerConnection(on: manager, peer: peer)
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         #expect(coordinator.state == .discovering)
 
         let t0 = Date(timeIntervalSince1970: 1_780_000_000)
@@ -368,7 +368,7 @@ struct ProximityRecipeShareCapTests {
         let transport = MockMultipeerTransport()
         let coordinator = registerConnection(on: manager, peer: peer, transport: transport)
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { if case .awaitingIdentityIntroduction = coordinator.state { return true }; return false }
 
@@ -532,7 +532,6 @@ struct ProximityRecipeShareCapTests {
             ranging: MockRangingProvider(),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0)
     }
@@ -976,7 +975,7 @@ struct ProximityRecipeShareCapTests {
         let transport = MockMultipeerTransport()
         let coordinator = registerConnection(on: fixture.manager, peer: fixture.blair, transport: transport)
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateDisconnection()
         await waitUntil { if case .ended = coordinator.state { return true }; return false }
         fixture.manager.checkCoordinatorStatesForTesting()
@@ -990,7 +989,7 @@ struct ProximityRecipeShareCapTests {
         let fixture = try managerWithBlair(host: host)
         fixture.manager.sendRecipeShare(makePayload(), to: fixture.row)
         let coordinator = registerConnection(on: fixture.manager, peer: fixture.blair)
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
 
         let t0 = Date(timeIntervalSince1970: 1_780_000_000)
         fixture.manager.sweepParkedConnections(now: t0)

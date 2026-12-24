@@ -97,6 +97,7 @@ struct WorldSessionButton: View {
         }
         .modifier(SessionPromptsModifier(
             manager: manager,
+            photos: store.meshFeatures.photos,
             isActive: isFrontmost && manager.isInSession && !showInfo && !showChat && !leaveConfirm,
             activeRemovalProposal: $activeRemovalProposal,
             leaveSessionConfirm: .constant(false),

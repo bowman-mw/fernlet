@@ -336,7 +336,7 @@ vault-trusted friends, ``ProximityActivityManager`` sends an activity's roster t
 hearts, friend state and clothing catalogs are shared.
 
 **The heart sidecars are sealed, and scoped as a pair.** The outbox, the dedup store and the
-peer-bundle cache load through ProximityKit's `ProtectedSidecar`, which classifies a read failure so
+peer-bundle cache load through ``ProtectedSidecar`` (ProximityKit's until 0.5.0), which classifies a read failure so
 a locked-device read can never be mistaken for "empty" and overwrite real data, sealed at rest by
 ``HeartDropSidecarSeal`` under a key that lives under the heart-drop keychain service, so
 `HeartDropService.wipeForDeleteAll()` takes files and key together. A scope that moved only the
@@ -455,15 +455,15 @@ the sealer's static-key fallback opens through, its `sign` and `verify` under th
 activities and the moderation report mint with `ProximityCryptographicPurpose.featureSignature(_:framing:)`,
 the presence epoch clock,
 its key-agreement public key, provisioning and wipe; the signed `ProximityIdentityEnvelope` with its
-`PayloadSummary`; `SealedPayloadFraming`; `ProtectedSidecar` and `SidecarSeal`; the
+`PayloadSummary`; `SealedPayloadFraming`; the
 `ProximityPrekeyBundle` wire type; the two mesh storage scopes the derivation extends; the mesh
 engine, `MeshNetworkManager`, and every seam the composition plugs into it — the payload token door
 and the captured-slot feature send, the routed origination door and its addressability query, the
 routed share refusal it reports, the projection-handler and ledger-judge registrations with their
 contracts (`MeshRoutedProjectionHandler`, `MeshRoutedLedgerJudge`, `MeshRoutedBody`,
 `MeshRoutedDelivery`), the session observer (`MeshSessionObserver`, with `MeshSlotCommit`,
-`MeshSessionEnd` and `MeshScopeChange`), the capability-list provider, the vouch-list exchange
-(`MeshVouchListExchange`) and the identity-taking initializer; the routed row and its public column
+`MeshSessionEnd` and `MeshScopeChange`), the capability-list provider, the join messages
+(`registerJoinMessage(forToken:content:handler:)`, which ``FernletVouchList`` registers its list on) and the identity-taking initializer; the routed row and its public column
 types (`MeshRoutedTypeEntry`), the body framing (`MeshRoutedItemBodyFormat`, `CanonicalByteWriter`,
 `MeshRoutedItemSealFormat.overheadByteCount`) and the generic content union (`MeshContentSet`); and
 for presence the host seam (`ProximityHost`: its namespace, the per-connection trust policy and
@@ -582,7 +582,7 @@ CloudKit transport is injected by the app. `BackgroundRefreshBoundaryTests` forb
 refresh handler from importing it, and `TransportNeutralityBoundaryTests` and the P9 acceptance
 battery's zero-lists scan it for MultipeerConnectivity. Its one string catalog holds every sentence
 the module hands a person, resolved through `FernletSocialCopy` with `bundle: .module` (Spanish
-round, 2026-10-20): the camera's two capture refusals on `meshError`, the session roster's "Friend
+round, 2026-10-20): the camera's two capture refusals (`MeshSessionPhotos.captureProblem`), the session roster's "Friend
 of …" vouch label, Group Activities' `activityError` lines, presence's heart sentences
 (`PresenceManager.heartSendState`'s `failed(message:)`) and the recipe share's failed status line,
 each a whole sentence with its names as placeholders and its counts plural-ruled in the catalog.
@@ -622,6 +622,11 @@ decode or a derivation never hops an actor.
 - ``FernletRoutedTypes``
 - ``FernletMeshCapabilities``
 - ``FernletVouchList``
+- ``MeshFriendVouchListPayload``
+- ``FriendsDiscoveryEntry``
+- ``MeshNameGenerator``
+- ``ProtectedSidecar``
+- ``SidecarSeal``
 
 ### Session photos and their review
 

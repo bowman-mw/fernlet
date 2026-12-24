@@ -649,6 +649,42 @@ struct VouchListBroadcastGateTests {
         #expect(vouchList.vouchLabel(for: "vouched-fp-334455") == "Friend of Alice")
     }
 
+    /// The list's bytes are the ones ProximityKit 0.1.0 wrote, both ways: they decode to the list, and the
+    /// list encodes to the same four fields, so an older Fernlet and this one read each other's.
+    @Test func theVouchListsBytesAreProximityKit010s() throws {
+        let frozen = Data(#"{"trustedFingerprints":["d9c3377b65a9c11b","56d314f3caa1a152"],"voucherDisplayName":"Alice","voucherFingerprint":"bed3ec5f2fbe494b","expiresAt":813762000}"#.utf8)
+        let list = MeshFriendVouchListPayload(
+            voucherFingerprint: "bed3ec5f2fbe494b", voucherDisplayName: "Alice",
+            trustedFingerprints: ["d9c3377b65a9c11b", "56d314f3caa1a152"],
+            expiresAt: Date(timeIntervalSinceReferenceDate: 813_762_000))
+        #expect(try JSONDecoder().decode(MeshFriendVouchListPayload.self, from: frozen) == list)
+        let written = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(list)) as? NSDictionary)
+        #expect(written == (try JSONSerialization.jsonObject(with: frozen) as? NSDictionary))
+        #expect(PayloadType.meshFriendVouchList.rawValue == "fernlet.mesh.vouch.v1")
+    }
+
+    /// The composition registers the list as a join message before the mesh can start, and the mesh takes it.
+    /// What a peer sends reaches the list bound to that peer: nothing is kept from another's name, from no
+    /// verified peer, from bytes that are no list, or while the gate is off.
+    @Test func theJoinMessageIsRegisteredAndBindsTheVoucherToTheSender() throws {
+        let features = FernletMeshRig.features(store: store)
+        #expect(features.refusedRoutedRegistrations.isEmpty, "refused: \(features.refusedRoutedRegistrations)")
+        #expect(features.mesh.hasPayloadHandlerForTesting(forToken: PayloadType.meshFriendVouchList.rawValue))
+        let vouchList = features.vouchList
+        let sent = try JSONEncoder().encode(MeshFriendVouchListPayload(
+            voucherFingerprint: "voucher-fp-001122", voucherDisplayName: "Alice",
+            trustedFingerprints: ["vouched-fp-334455"], expiresAt: Date().addingTimeInterval(3600)))
+        vouchList.receive(sent, from: "voucher-fp-001122")
+        #expect(vouchList.cachedVouchList(from: "voucher-fp-001122") == nil, "the gate is off in shipping builds")
+        vouchList.isVouchListBroadcastEnabled = true
+        vouchList.receive(sent, from: nil)
+        vouchList.receive(sent, from: "someone-else-778899")
+        vouchList.receive(Data("not a list".utf8), from: "voucher-fp-001122")
+        #expect(vouchList.cachedVouchList(from: "voucher-fp-001122") == nil)
+        vouchList.receive(sent, from: "voucher-fp-001122")
+        #expect(vouchList.vouchLabel(for: "vouched-fp-334455") == "Friend of Alice")
+    }
+
     /// Sender binding is unchanged: a vouch list whose claimed voucher fingerprint doesn't match
     /// the authenticated envelope sender is dropped even with the gate on.
     @Test func inboundVouchListRequiresAuthenticatedSenderMatch() {

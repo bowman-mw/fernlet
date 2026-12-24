@@ -72,7 +72,7 @@ private let allOn = FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabl
         #expect(!cue.isArmed)
         #expect(FernletFeedbackCue(event: .tick, preferences: allOn)?.haptic == .selection)
         #expect(FernletFeedbackCue(event: .tick, preferences: allOn)?.sound == nil, "the mesh never sounds")
-        #expect(ProximityApproachCue.commitMeters == 0.25, "ProximityKit's friend-mode commit distance")
+        #expect(ProximityApproachCue.commitMeters == 0.25, "the distance Fernlet's own hold asks for")
         #expect(ProximityApproachCue.rearmMeters == 0.40)
     }
 

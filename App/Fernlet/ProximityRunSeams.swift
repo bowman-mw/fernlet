@@ -374,9 +374,10 @@ extension FernletStore {
     /// start from (state map `discovery-radio#0`).
     private func armDiscoveryTimeout() {
         discoveryTimeoutTask?.cancel()
+        let patience = meshNetworkManager.settings.searchGiveUpSeconds
         discoveryTimeoutTask = Task { @MainActor [weak self] in
             do {
-                try await Task.sleep(for: .seconds(MeshNetworkManager.discoveryGiveUpInterval))
+                try await Task.sleep(for: .seconds(patience))
             } catch {
                 // Cancellation means the timeout was superseded (a stand-down, or a new start).
                 return

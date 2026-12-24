@@ -236,7 +236,7 @@ struct PendingRecoveryRequestSummary: Equatable, Sendable {
 /// scanner is the side with something to lose — at enrollment it is about to seal its content key to
 /// the scanned device, and at recovery it is about to install whatever that device hands back.
 ///
-/// **Why not `CoachVerificationCeremony`.** That implementation binds its display to ONE named peer
+/// **Why not `ProximityPeerVerificationCeremony`.** That implementation binds its display to ONE named peer
 /// signing key, known before the sheet opens. Custodian enrollment is a first meeting: the key is
 /// *learned* from the QR, so there is nothing to bind to yet. This is therefore a third
 /// implementation over the SAME wire primitives (`ProximityVerifyQR`, `VerifyChallengePayload`,
@@ -259,7 +259,7 @@ struct PendingRecoveryRequestSummary: Equatable, Sendable {
 ///    re-lock around bytes that open nothing.
 ///
 /// Transport-free by construction: every method returns the bytes to send and consumes the bytes
-/// that arrived, exactly as `CoachVerificationCeremony` does, so the mesh wiring and the sheets
+/// that arrived, exactly as `ProximityPeerVerificationCeremony` does, so the mesh wiring and the sheets
 /// (P7 step 9) compose it without this type knowing what a radio is — and so the whole ceremony is
 /// unit-testable by running two coordinators against each other.
 ///
@@ -299,7 +299,7 @@ final class DuressRecoveryCoordinator {
     private let identity: IdentityService
     /// The lock that owns the recovery material and the local unlock this ceremony rebuilds.
     private let lockService: FernletLockService
-    /// Clock seam for QR freshness, mirroring `CoachVerificationCeremony`.
+    /// Clock seam for QR freshness, mirroring `ProximityPeerVerificationCeremony`.
     private let now: () -> Date
 
     /// Displayer side: the QR currently on screen. Not bound to a peer (see the type doc) — it is

@@ -2,6 +2,7 @@ import Testing
 import Foundation
 import FernletDomainModel
 import FernletPersistence
+import FernletConnections
 import ProximityKit
 import simd
 @testable import Fernlet
@@ -72,7 +73,7 @@ struct ConnectionInspectorTests {
     @Test func beginSessionCreatesLiveLog() {
         let inspector = makeRecorder()
 
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
 
         #expect(inspector.liveLog?.role == .browser)
         #expect(inspector.liveLog?.mode == .trainer)
@@ -81,7 +82,7 @@ struct ConnectionInspectorTests {
 
     @Test func recordEventAppendsToLiveLog() {
         let inspector = makeRecorder()
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
 
         inspector.recordEvent(.inviteSent, message: "invite sent")
 
@@ -90,7 +91,7 @@ struct ConnectionInspectorTests {
 
     @Test func recordRangingSampleSubsamplesAtCorrectRate() {
         let inspector = makeRecorder()
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
         let start = Date()
 
         for index in 0..<30 {
@@ -105,9 +106,32 @@ struct ConnectionInspectorTests {
         #expect(inspector.liveLog?.ranging.samples.count == 10)
     }
 
+    /// A policy's label is free text. One that names no mode is filed as a newer build's log is, the plain
+    /// friend mode with the word kept beside it, and is never taken for a trainer's; a known one parks nothing.
+    /// The log reads back as it was written.
+    @Test func anUnknownPolicyLabelIsKeptAndNeverGuessed() throws {
+        // R2: bounded by the four labels.
+        for label in ["coach", "Trainer", "", "friend "] {
+            let inspector = makeRecorder()
+            inspector.beginSession(
+                role: .browser,
+                policy: ProximityConnectionPolicy(
+                    label: label, confirmation: .onceVerified, reconnects: false, maximumInboundBytes: 1_024),
+                localFingerprint: "abcd1234")
+            let log = try #require(inspector.liveLog)
+            #expect(log.mode == .friend && log.unknownModeToken == label, "\"\(label)\" was filed as \(log.mode)")
+        }
+        let known: [(ProximityConnectionPolicy, ProximityMode)] = [(.trainer, .trainer), (.friendWhenClose, .friend)]
+        for (policy, mode) in known {
+            let inspector = makeRecorder()
+            inspector.beginSession(role: .browser, policy: policy, localFingerprint: "abcd1234")
+            #expect(inspector.liveLog?.mode == mode && inspector.liveLog?.unknownModeToken == nil)
+        }
+    }
+
     @Test func recordEnvelopeNeverIncludesPayloadBytes() {
         let inspector = makeRecorder()
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
         let record = ProximityInspectorEnvelope(
             envelopeID: UUID(),
             direction: .received,
@@ -131,7 +155,7 @@ struct ConnectionInspectorTests {
     /// change with no stamp moves neither, and round trips keep the latest 50 in arrival order.
     @Test func transportEventsKeepTheFirstConnectedStampAndTheLatestFiftyRoundTrips() {
         let inspector = makeRecorder()
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
         let start = Date(timeIntervalSince1970: 1_800_000_000)
 
         inspector.updateTransport(.stateChanged(state: "connecting", connectedAt: nil, disconnectedAt: nil))
@@ -164,7 +188,7 @@ struct ConnectionInspectorTests {
     @Test func theCoordinatorsReportLandsInTheLogFieldForField() throws {
         let inspector = makeRecorder()
         let at = Date(timeIntervalSince1970: 1_800_000_000)
-        inspector.beginSession(role: .advertiser, mode: .friend, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .advertiser, policy: .friendWhenClose, localFingerprint: "abcd1234")
         #expect(inspector.liveLog?.role == .advertiser)
         let modes: [(ProximityRangingMode, ConnectionSessionLog.RangingMode)] = [(.uwb, .uwb), (.rssi, .rssi), (.none, .none)]
         for (reported, logged) in modes {
@@ -204,7 +228,7 @@ struct ConnectionInspectorTests {
         let inspector = makeRecorder()
 
         for index in 0..<60 {
-            inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+            inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
             inspector.endSession(endState: "session-\(index)")
         }
 
@@ -213,7 +237,7 @@ struct ConnectionInspectorTests {
 
     @Test func exportAsJSONRoundTripsToCodable() throws {
         let inspector = makeRecorder()
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
         inspector.endSession(endState: "completed")
 
         let data = try inspector.exportAsJSON()
@@ -227,7 +251,7 @@ struct ConnectionInspectorTests {
     @Test func endSessionMovesLogToHistorical() {
         let store = makeStore()
         let inspector = store.connectionInspector
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
 
         inspector.endSession(endState: "completed")
 
@@ -256,7 +280,7 @@ struct ConnectionInspectorTests {
         store.setConnectionInspectorMode(.disabled)
         let inspector = store.connectionInspector
 
-        inspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        inspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
         inspector.endSession(endState: "completed")
 
         #expect(inspector.historicalLogs.isEmpty)
@@ -267,7 +291,7 @@ struct ConnectionInspectorTests {
         let store = makeStore()
         store.setConnectionInspectorMode(.live)
 
-        store.connectionInspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        store.connectionInspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
 
         #expect(store.showConnectionInspector == false)
         #expect(store.connectionInspector.liveLog != nil)
@@ -277,7 +301,7 @@ struct ConnectionInspectorTests {
         let store = makeStore()
         store.setConnectionInspectorMode(.passive)
 
-        store.connectionInspector.beginSession(role: .browser, mode: .trainer, localFingerprint: "abcd1234")
+        store.connectionInspector.beginSession(role: .browser, policy: .trainer, localFingerprint: "abcd1234")
 
         #expect(store.showConnectionInspector == false)
         #expect(store.connectionInspector.liveLog != nil)

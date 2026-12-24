@@ -75,16 +75,16 @@ struct SealedIntroductionTests {
         expectedFriendKA: Data?,
         displayName: String,
         payloadHandler: (any ProximityPayloadHandling)? = nil,
-        inspector: (any ProximityInspectorRecording)? = nil
+        inspector: (any ProximityInspectorRecording)? = nil,
+        ranging: (any RangingProvider)? = nil
     ) -> ProximityCoordinator {
         ProximityCoordinator(
             identity: identity,
             transport: transport,
-            ranging: MockRangingProvider(isHardwareSupported: false),
+            ranging: ranging ?? MockRangingProvider(isHardwareSupported: false),
             inspector: inspector,
             payloadHandler: payloadHandler,
             replayCache: ReplayCache(),
-            foregroundAnchor: NoopProximityForegroundAnchor(),
             displayName: displayName,
             capabilities: [ProximityCapability.hearts.rawValue],
             sealedIntroductionPeerKeyAgreementKey: expectedFriendKA,
@@ -155,7 +155,7 @@ struct SealedIntroductionTests {
             identity: local, transport: transport,
             expectedFriendKA: friend.localKeyAgreementPublicKey, displayName: "Aisha Bloom")
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: presencePeer(name: "ephemeral-01"))
         await waitUntil { !transport.sentData.isEmpty }
 
@@ -203,7 +203,7 @@ struct SealedIntroductionTests {
             expectedFriendKA: friend.localKeyAgreementPublicKey, displayName: "Aisha Bloom")
         let peer = presencePeer(name: "forger-ephemeral")
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { !transport.sentData.isEmpty }   // our sealed intro is out
         let sentAfterIntro = transport.sentData.count
@@ -261,7 +261,7 @@ struct SealedIntroductionTests {
             inspector: recorder)
         let peer = presencePeer(name: "older-build")
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { !transport.sentData.isEmpty }   // our sealed intro is out
         let sentAfterIntro = transport.sentData.count
@@ -303,7 +303,7 @@ struct SealedIntroductionTests {
             expectedFriendKA: friend.localKeyAgreementPublicKey, displayName: "Aisha Bloom")
         let peer = presencePeer(name: "forger-plain")
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { !transport.sentData.isEmpty }
         let sentAfterIntro = transport.sentData.count
@@ -341,7 +341,7 @@ struct SealedIntroductionTests {
             inspector: recorder)
         let peer = presencePeer(name: "forger-heartbeat")
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { !transport.sentData.isEmpty }   // our sealed intro is out
         let sentAfterIntro = transport.sentData.count
@@ -383,7 +383,7 @@ struct SealedIntroductionTests {
             identity: local, transport: transport,
             expectedFriendKA: Data(), displayName: "Aisha Bloom")
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: presencePeer(name: "no-key"))
 
         await waitUntil { if case .failed = coordinator.state { return true }; return false }
@@ -417,7 +417,7 @@ struct SealedIntroductionTests {
             expectedFriendKA: friend.localKeyAgreementPublicKey, displayName: "Aisha Bloom")
         let peer = presencePeer(name: "forger-openable")
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { !transport.sentData.isEmpty }
         let sentAfterIntro = transport.sentData.count
@@ -473,6 +473,62 @@ struct SealedIntroductionTests {
                 "No ack, no heartbeat — nothing carrying local identity is emitted to the forger")
     }
 
+    // MARK: - (a0) Who decides a connection: the household radio itself, never ProximityKit alone
+
+    /// The states two devices settle in once each has verified the other and nobody has committed, under
+    /// `policy` and over no ranging, as the household's radio runs.
+    private func settledUncommitted(under policy: ProximityConnectionPolicy) async throws -> [ProximityCoordinator.State] {
+        let (a, aID) = try makeIdentity(); defer { cleanup(aID) }
+        let (b, bID) = try makeIdentity(); defer { cleanup(bID) }
+        let (ta, tb) = (MockMultipeerTransport(), MockMultipeerTransport())
+        let coordA = makeSealedCoordinator(
+            identity: a, transport: ta, expectedFriendKA: b.localKeyAgreementPublicKey, displayName: "",
+            ranging: NoopRangingProvider())
+        let coordB = makeSealedCoordinator(
+            identity: b, transport: tb, expectedFriendKA: a.localKeyAgreementPublicKey, displayName: "",
+            ranging: NoopRangingProvider())
+        let (peerA, peerB) = (presencePeer(name: "a"), presencePeer(name: "b"))
+        await coordA.begin(role: .browser, policy: policy)
+        await coordB.begin(role: .browser, policy: policy)
+        ta.simulateConnected(peer: peerB)
+        tb.simulateConnected(peer: peerA)
+        var sent = (a: 0, b: 0)
+        @MainActor func exchangeOnce() {
+            // R2: bounded by the frames each side has sent.
+            while sent.a < ta.sentData.count { tb.simulateInboundData(ta.sentData[sent.a].0, from: peerA); sent.a += 1 }
+            while sent.b < tb.sentData.count { ta.simulateInboundData(tb.sentData[sent.b].0, from: peerB); sent.b += 1 }
+        }
+        await pumpUntil(exchanging: exchangeOnce) { isPastIdentity(coordA.state) && isPastIdentity(coordB.state) }
+        // Thirty more rounds: a connection that would complete by itself has every chance to.
+        for _ in 0..<30 {
+            try await Task.sleep(for: .milliseconds(5))
+            exchangeOnce()
+        }
+        defer { withExtendedLifetime((coordA, coordB)) {} }
+        return [coordA.state, coordB.state]
+    }
+
+    private func isConnected(_ state: ProximityCoordinator.State) -> Bool {
+        if case .connected = state { return true }
+        return false
+    }
+
+    /// The household's radio reads its roster once more after the other device has proved who it is, and only
+    /// then says yes. So its policy must leave a verified connection waiting: neither side is connected until
+    /// one commits.
+    @Test func aHouseholdConnectionWaitsForTheRadiosOwnYes() async throws {
+        let states = try await settledUncommitted(under: .householdCatchUp)
+        #expect(states.allSatisfy(isPastIdentity), "both sides verified the other: \(states)")
+        #expect(!states.contains(where: isConnected), "connected before the radio checked its roster: \(states)")
+    }
+
+    /// The control: under hearts' and recipe sharing's policy the same two connect by themselves, which is why
+    /// the household's radio may never run under it.
+    @Test func aHeartsConnectionNeedsNoYes() async throws {
+        let states = try await settledUncommitted(under: .friendOnceVerified)
+        #expect(states.allSatisfy(isConnected), "verified is enough for a heart: \(states)")
+    }
+
     // MARK: - (a) Real mutual friends: sealed intro decrypts, heart delivered
 
     @Test func realMutualFriendsCompleteSealedHandshakeAndDeliverHeart() async throws {
@@ -495,8 +551,8 @@ struct SealedIntroductionTests {
         let peerAasSeenByB = presencePeer(name: "a-ephemeral")
         let peerBasSeenByA = presencePeer(name: "b-ephemeral")
 
-        await coordA.begin(role: .browser, mode: .friend)
-        await coordB.begin(role: .browser, mode: .friend)
+        await coordA.begin(role: .browser, policy: .friendWhenClose)
+        await coordB.begin(role: .browser, policy: .friendWhenClose)
         ta.simulateConnected(peer: peerBasSeenByA)
         tb.simulateConnected(peer: peerAasSeenByB)
 

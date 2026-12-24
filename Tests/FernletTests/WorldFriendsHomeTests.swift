@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import FernletDomainModel
+import FernletSocial
 import ProximityKit
 @testable import Fernlet
 
@@ -223,10 +224,10 @@ struct WorldFriendsHomeTests {
 
     /// A join request nobody answers is declined five minutes after it was first seen — by ProximityKit
     /// itself since 0.2.1, which stamps every request when it reaches `pendingAdmissionRequests` and
-    /// declines it at `admissionRequestLifetime` (its own `MeshSessionFollowupsTests` drive the clock).
+    /// declines it at `joinRequestSeconds` (its own `MeshSessionFollowupsTests` drive the clock).
     /// This pins the owner's number to the package's and that the app keeps no second clock.
     @Test func anUnansweredJoinRequestExpiresAfterFiveMinutes() throws {
-        #expect(MeshNetworkManager.admissionRequestLifetime == 300, "the owner's five minutes")
+        #expect(ProximityMeshSettings.fernlet.joinRequestSeconds == 300, "the owner's five minutes")
         let host = try RepoRoot.source("App/Fernlet/World/Friends/SessionAdmissionPromptHost.swift")
         #expect(!host.contains("declineWhenDue") && !host.contains("struct SessionAdmissionExpiry"),
                 "the root host declines nothing on a clock of its own")

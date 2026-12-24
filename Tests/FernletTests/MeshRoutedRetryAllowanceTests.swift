@@ -498,7 +498,7 @@ struct MeshRoutedRetryAllowanceTests {
     /// **Since P6 item 6 supplied `ackableNow`'s heart leg the hearts spend NO slot at all**, which
     /// is a strictly stronger statement than the retry share bounding them: this rig wires no heart
     /// ledger, so `routedHeartJudgementReadiness(_:)` is false, and the filter takes all sixteen off
-    /// the list before the allowance is planned. `heartsPending` keeps its meaning — "heart-stage
+    /// the list before the allowance is planned. `smallItemsPending` keeps its meaning — "heart-stage
     /// items this pass could not judge" — because the filter counts what it refused a slot to.
     @Test func aNewReceiptIsFiledOnItsFirstPassBehindAFullAllowanceOfHearts() async throws {
         let rig = try MeshRoutedDrainRig.build(2, label: "retry-acks")
@@ -510,7 +510,7 @@ struct MeshRoutedRetryAllowanceTests {
             heart.stage(into: rig, at: 1)
         }
         let first = try #require(rig.pushGate(Self.openGate, at: 1), "the unlock edge owes a pass")
-        #expect(first.heartsPending == allowance, "the precondition: sixteen hearts on job 4's list")
+        #expect(first.smallItemsPending == allowance, "the precondition: sixteen hearts on job 4's list")
         #expect(first.acksFiled == 0, "and nothing else to file yet")
 
         let arriving = try MeshRoutedPhotoFixtures.item(rig, origin: 0, itemID: try Self.highID())
@@ -530,7 +530,7 @@ struct MeshRoutedRetryAllowanceTests {
             the reserved half of the ack allowance is what reaches a new receipt; sixteen hearts \
             from one ground fingerprint must not be able to hold the whole pass
             """)
-        #expect(second.heartsPending == allowance,
+        #expect(second.smallItemsPending == allowance,
                 "and all sixteen are still counted while spending no slot — the filter, not the share")
         let filed = try #require(rig.routedIndex(rig.nodes[1])?.record(for: key))
         #expect(filed.recipientReceipts.isEmpty == false, "the receipt is stored, not merely counted")

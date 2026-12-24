@@ -163,7 +163,7 @@ struct MeshRoutedAckStageTests {
     /// gets in `theTokenVocabularyIsShared`. Read off `.fernlet`'s routed types, the spellings the
     /// registry's rows are built from.
     @Test func theRegisteredTypeTokensAreFrozen() {
-        let routed = ProximityNamespace.fernlet.family.vocabulary.routedTypes
+        let routed = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes
         #expect(routed.photo == "fernlet.mesh.routed-type.photo.v1")
         #expect(routed.tempMessage == "fernlet.mesh.routed-type.temp-message.v1")
         #expect(routed.heart == "fernlet.mesh.routed-type.heart.v1")
@@ -172,7 +172,7 @@ struct MeshRoutedAckStageTests {
     /// The reserved token is a valid spelling and is deliberately unregistered: a door with no
     /// handler behind it is worse than no door.
     @Test func controlIsFrozenButUnregistered() {
-        let routed = ProximityNamespace.fernlet.family.vocabulary.routedTypes
+        let routed = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes
         #expect(routed.control == "fernlet.mesh.routed-type.control.v1")
         #expect(routed.control.utf8.count <= MeshRoutedManifestFormat.maxTypeTokenLength)
         #expect(MeshRoutedAckStageTable.increment1(routed).stage(for: routed.control) == nil)

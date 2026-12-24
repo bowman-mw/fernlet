@@ -500,7 +500,7 @@ struct MeshMembershipEventGoldenTests {
     /// `token(in:)` as the inventory digest reads it. If they ever diverge, a grep for the token
     /// stops finding the layer that signs it.
     @Test func theTokenVocabularyIsShared() {
-        let kinds = ProximityNamespace.fernlet.family.vocabulary.membershipRecordKinds
+        let kinds = ProximityNamespace.fernlet.family.vocabulary.statedRecordKinds
         #expect(MeshMembershipRecordKind.admission.token(in: kinds) == PayloadType.meshMemberAdmission.rawValue)
         #expect(MeshMembershipRecordKind.departure.token(in: kinds) == PayloadType.meshMemberDeparture.rawValue)
         #expect(MeshMembershipRecordKind.removal.token(in: kinds) == PayloadType.meshMemberRemoval.rawValue)
@@ -670,7 +670,7 @@ struct MeshLegacyGoodbyeInteropTests {
     /// different meaning, and the new departure token is a different string. The rule names the
     /// frame by role; Fernlet's token for it is `.fernlet`'s mesh message.
     @Test func theGoodbyeTokenStaysFrozenAndDistinct() {
-        let mesh = ProximityNamespace.fernlet.family.vocabulary.mesh
+        let mesh = ProximityNamespace.fernlet.family.vocabulary.statedMesh
         #expect(MeshMembershipGoodbyeInterop.payloadType.token(in: mesh) == "fernlet.session.bye.v1")
         #expect(
             MeshMembershipGoodbyeInterop.payloadType.token(in: mesh) != PayloadType.meshMemberDeparture.rawValue

@@ -738,6 +738,7 @@ struct DisposableCameraView: View {
         // The session's prompts only in a session: alone, a stale mesh notice is not this camera's.
         .modifier(SessionPromptsModifier(
             manager: manager,
+            photos: features.photos,
             isActive: manager.isInSession,
             activeRemovalProposal: $activeRemovalProposal,
             leaveSessionConfirm: $leaveSessionConfirm,
@@ -776,7 +777,7 @@ struct DisposableCameraView: View {
     private var ownPresentationIsUp: Bool {
         reviewPresented || leaveSessionConfirm || activeRemovalProposal != nil || soloShotFailed
             || (!manager.pendingAdmissionRequests.isEmpty && manager.currentMesh != nil)
-            || manager.meshError != nil || manager.routedShareRefusal != nil
+            || manager.meshProblem != nil || features.photos.captureProblem != nil || manager.routedShareRefusal != nil
     }
 
     /// Whether a shot can be kept here: in a session the session's photos hold it; on your own the
@@ -1520,10 +1521,10 @@ struct DisposableCameraView: View {
             if solo {
                 soloShotFailed = true
             } else {
-                manager.meshError = error.localizedDescription
+                features.photos.noteCaptureFailed(error.localizedDescription)
             }
-            // The alert shows the error; this is its haptic. Only here, not on every `meshError`:
-            // most of those are the mesh's own news, which plays nothing.
+            // The alert shows the error; this is its haptic. Only here, not on every session
+            // alert: most of those are the mesh's own news, which plays nothing.
             FernletFeedback.system.play(.failed)
         }
     }

@@ -178,7 +178,6 @@ struct HeartShareTests {
             ranging: MockRangingProvider(),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0
         )
@@ -429,7 +428,6 @@ struct HeartShareTests {
             inspector: nil,
             trustPolicy: trustPolicy,
             replayCache: ReplayCache(),
-            foregroundAnchor: NoopProximityForegroundAnchor(),
             displayName: "Local",
             timeoutSeconds: 0
         )
@@ -446,7 +444,7 @@ struct HeartShareTests {
             payloadSummary: PayloadSummary(title: "Hello from \(peerName)"),
             payload: Data()
         )
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         // Poll rather than sleep a fixed amount: the transport→coordinator hop is async, and 10 ms is
         // not reliable under parallel test execution. Poll for the state the hop SETTLES on: a
@@ -617,7 +615,6 @@ struct HeartShareTests {
             inspector: nil,
             trustPolicy: trustPolicy,
             replayCache: ReplayCache(),
-            foregroundAnchor: NoopProximityForegroundAnchor(),
             displayName: "Local",
             timeoutSeconds: 0
         )
@@ -635,7 +632,7 @@ struct HeartShareTests {
             payload: Data()
         )
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         // The settled state, as in `connectedCoordinator`: the tap gate is never observable.
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
