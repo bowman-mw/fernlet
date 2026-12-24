@@ -1,0 +1,122 @@
+/* Fernlet Coach — coach.fernlet.com
+   Self-contained: no script, no external requests. The look follows the approved Coach screens:
+   Walnut bars and plates, Sea buttons and links, cream cards with a dark outline on dotted paper.
+   Font names match fernlet.com's list; neither site ships the files yet, so the fallbacks draw. */
+
+:root{
+  --paper:#F4EDDD; --dot:rgba(61,46,30,.13); --card:#FFF6E0; --card-sea:#DCEBF0;
+  --ink:#3D2E1E; --ink2:#5B4A38; --line:#3D2E1E; --lift:rgba(61,46,30,.26);
+  --walnut:#6B4A33; --on-walnut:#FFF1CF; --tab-on:rgba(255,241,207,.2);
+  --sea:#2F6577; --on-sea:#FFFFFF;
+  --font-display:"Fraunces", ui-serif, Georgia, "Iowan Old Style", serif;
+  --font-ui:"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-wordmark:"Playfair Display", ui-serif, Georgia, serif;
+  --pad:clamp(16px,4vw,48px);
+}
+/* The soft dark, from Coach's approved dark screens. Sea turns light, with dark text on it. */
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#201D18; --dot:rgba(243,233,214,.07); --card:#2C2720; --card-sea:#24393F;
+    --ink:#F3E9D6; --ink2:#D2C3AA; --line:#8F7C63; --lift:rgba(0,0,0,.45);
+    --walnut:#3A2C1F; --on-walnut:#FFF1CF; --tab-on:rgba(255,241,207,.16);
+    --sea:#7FB6C8; --on-sea:#12242A;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:light dark;-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--paper);background-image:radial-gradient(var(--dot) 1px,transparent 1.5px);
+  background-size:12px 12px;color:var(--ink);font-family:var(--font-ui);font-size:1.0625rem;line-height:1.55;
+  -webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--sea);text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2.5px}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px;border-radius:4px}
+.bar :focus-visible{outline-color:var(--on-walnut)}
+h1,h2{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,1.2rem + 3.6vw,3.4rem);line-height:1.06;letter-spacing:-.01em}
+h2{font-size:1.4rem;line-height:1.2}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--card);color:var(--ink);padding:10px 14px;
+  border:2px solid var(--line);border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+
+/* ── The Walnut bar and the tab plate ── */
+.bar{background:var(--walnut);color:var(--on-walnut);display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px 24px;padding:12px var(--pad);border-bottom:3px solid rgba(0,0,0,.22)}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.brand img{width:2.1rem;height:2.1rem;border-radius:22%}
+.wordmark{font-family:var(--font-wordmark);font-style:italic;font-size:1.55rem;letter-spacing:-.01em;line-height:1.1}
+.wordmark.sm{font-size:1.2rem}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{color:var(--on-walnut);text-decoration:none;font-weight:500;font-size:.95rem;padding:9px 14px;
+  border-radius:9px;border:1.5px solid transparent;min-height:44px;display:flex;align-items:center;text-align:center}
+.tabs a:hover{background:var(--tab-on)}
+.tabs a[aria-current=page]{background:var(--tab-on);border-color:rgba(255,241,207,.5)}
+
+/* On a phone the tabs become the app's tab bar: a Walnut plate held at the bottom of the screen.
+   It lets go when the screen is short or the browser's text size is set large (the em units), and its
+   tabs wrap to a second row before any word is cut. */
+@media (max-width:760px) and (min-width:20em) and (min-height:35em){
+  .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;
+    background:var(--walnut);border:2px solid var(--line);border-radius:14px;padding:5px;
+    box-shadow:0 4px 0 var(--lift)}
+  .tabs a{flex:1 1 auto;justify-content:center;padding:6px 8px;font-size:.8rem;line-height:1.2}
+  body{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}
+}
+
+/* ── Page tops ── */
+.status{display:inline-block;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;
+  padding:4px 11px;font-size:.82rem;font-weight:500;letter-spacing:.02em;margin-bottom:18px}
+.lede{font-size:1.2rem;line-height:1.5;color:var(--ink2);max-width:36em;margin-top:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,5vw,64px);align-items:center;
+  padding-top:clamp(32px,6vw,72px);padding-bottom:clamp(28px,5vw,56px)}
+.head{padding-top:clamp(32px,6vw,64px);padding-bottom:clamp(20px,3vw,32px);max-width:46rem}
+
+/* ── Drawn screens ── */
+.shot{margin:0}
+.shot img{border:2px solid var(--line);border-radius:12px;box-shadow:0 5px 0 var(--lift);width:100%}
+.shot.phone{max-width:300px;justify-self:center}
+.shot.phone img{border-width:3px;border-radius:26px}
+.shot figcaption{font-size:.82rem;font-style:italic;color:var(--ink2);text-align:center;margin-top:12px}
+
+/* ── Cards ── */
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;box-shadow:0 4px 0 var(--lift);
+  padding:clamp(18px,2.4vw,26px);display:flex;flex-direction:column;gap:10px}
+.card.sea{background:var(--card-sea)}
+.card p{color:var(--ink2)}
+.card.pic{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:center}
+.card.pic>div{display:flex;flex-direction:column;gap:10px}
+.hex{width:26px;height:29px;background:var(--sea);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-bottom:clamp(28px,5vw,56px)}
+.stack{display:flex;flex-direction:column;gap:22px}
+.stack .card{flex:1}
+.list{display:flex;flex-direction:column;gap:18px}
+.list.narrow{max-width:46rem;padding-bottom:clamp(32px,6vw,64px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(24px,4vw,48px);align-items:start;
+  padding-bottom:clamp(24px,4vw,40px)}
+.after{color:var(--ink2);font-style:italic;max-width:46rem;padding-bottom:clamp(32px,6vw,64px)}
+
+/* ── The closing plate and the footer ── */
+.plate{background:var(--walnut);color:var(--on-walnut);border:2px solid var(--line);border-radius:14px;
+  box-shadow:0 4px 0 var(--lift);padding:clamp(22px,3.5vw,36px);margin-bottom:clamp(36px,6vw,72px);
+  display:flex;flex-direction:column;gap:10px}
+.plate p{max-width:40em}
+.foot{border-top:2px solid var(--line);padding:26px 0 34px;font-size:.95rem}
+.foot .wrap{display:flex;flex-direction:column;gap:12px}
+.foot-brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;color:var(--ink2)}
+.foot-brand .wordmark{color:var(--ink)}
+.foot-nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+.foot-nav a{padding:6px 0}
+.tiny{font-size:.82rem;color:var(--ink2)}
+
+@media (max-width:860px){
+  .hero,.split,.grid{grid-template-columns:minmax(0,1fr)}
+  .split .shot{max-width:340px}
+}
+@media (max-width:480px){
+  .card.pic{grid-template-columns:minmax(0,1fr)}
+  .card.pic .shot{max-width:260px;justify-self:center}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

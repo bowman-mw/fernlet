@@ -1,0 +1,8 @@
+# Cloudflare Pages header rules. The same CSP is also a <meta http-equiv> in every page.
+# Nothing loads from another origin, and the site has no script at all.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
