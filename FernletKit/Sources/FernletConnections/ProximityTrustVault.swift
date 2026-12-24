@@ -5,8 +5,8 @@
 // Fernlet's persisted types (FernletDomainModel's `ProximityTrustedPeerRecord`, with its mode and
 // report fields, and `TrainerAuditEvent`), which it mints, normalizes and caps and the app's
 // `FernletStore` persists. They are Fernlet's records, so the vault lives with Fernlet's connection
-// rules: ProximityKit asks its trust questions through its own `ProximityTrustStore`, which the vault
-// answers, and the session policies beside it wrap it.
+// rules: Fernlet's features ask their trust questions through `ProximityTrustStore` beside it, which the
+// vault answers, and the session policies beside it wrap it.
 
 import Foundation
 import Observation
@@ -24,7 +24,7 @@ import ProximityKit
 /// states); `trust` clears both, re-activating a removed friend. `report` stamps report metadata
 /// and, by default, blocks + revokes too.
 ///
-/// Conforms to ProximityKit's `ProximityTrustStore`: the app answers FernletSocial's
+/// Conforms to ``ProximityTrustStore``: the app answers FernletSocial's
 /// `FernletSocialHost.proximityTrustStore` with its vault, as every test double answers with its
 /// own, so the friend-state and moderation-report exchanges' kept-friend gates and the
 /// heart-eligibility check (presence's and the session hearts') ask
@@ -116,13 +116,18 @@ public final class ProximityTrustVault: ProximityTrustStore {
 
     // MARK: - Writes
 
-    public func trust(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityCoordinator.Mode) {
+    /// Remembers `peer`, or refreshes and revives the record already held for its signing key.
+    ///
+    /// - Parameters:
+    ///   - peer: The verified peer.
+    ///   - mode: What the person accepted them as. Never read off a connection's policy label.
+    public func trust(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityMode) {
         let fingerprint = IdentityService.fingerprint(of: peer.signingPublicKey)
         if let index = trustedPeers.firstIndex(where: { $0.signingPublicKey == peer.signingPublicKey }) {
             trustedPeers[index].displayName = peer.displayNameOrFingerprint
             trustedPeers[index].fingerprint = fingerprint
             trustedPeers[index].keyAgreementPublicKey = peer.keyAgreementPublicKey
-            trustedPeers[index].mode = ProximityMode(mode)
+            trustedPeers[index].mode = mode
             trustedPeers[index].lastSeenAt = Date()
             trustedPeers[index].revokedAt = nil
             trustedPeers[index].blockedAt = nil
@@ -132,7 +137,7 @@ public final class ProximityTrustVault: ProximityTrustStore {
                 fingerprint: fingerprint,
                 signingPublicKey: peer.signingPublicKey,
                 keyAgreementPublicKey: peer.keyAgreementPublicKey,
-                mode: ProximityMode(mode)
+                mode: mode
             ))
         }
         onChange()

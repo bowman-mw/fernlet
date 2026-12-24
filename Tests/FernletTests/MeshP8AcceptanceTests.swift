@@ -622,7 +622,7 @@ struct MeshP8RaiseAndDisagreementAcceptanceTests {
         let recipient = rig.nodes[1].manager
         let driver = MeshContinuationDriver(meshNetworkManager: recipient)
         #expect(recipient.sessionState == .activeForeground, "the precondition: a live FOREGROUND session")
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement, "corner 1: both legs open ⇒ open")
+        #expect(recipient.mayCommitRoutedLedgerJudgement, "corner 1: both legs open ⇒ open")
 
         driver.taskDidStart(sceneIsDark: false)
 
@@ -638,7 +638,7 @@ struct MeshP8RaiseAndDisagreementAcceptanceTests {
         #expect(recipient.routedAccessGate.isOpen, "the raise touched the gate not at all")
         #expect(recipient.sessionState == .continuingInBackground,
                 "the mesh knows it is being CONTINUED rather than merely dark")
-        #expect(!recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(!recipient.mayCommitRoutedLedgerJudgement,
                 "corner 2: gate OPEN, session continuing in the background ⇒ still closed")
 
         driver.taskDidEnd(.appForegrounded)
@@ -646,12 +646,12 @@ struct MeshP8RaiseAndDisagreementAcceptanceTests {
         MeshP8Acceptance.pushGate(MeshP8Acceptance.backgroundedGate, at: 1, in: rig)
 
         #expect(recipient.sessionState == .activeForeground, "the gate push moved the session leg not at all")
-        #expect(!recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(!recipient.mayCommitRoutedLedgerJudgement,
                 "corner 3: gate CLOSED, session foreground ⇒ still closed")
 
         MeshP8Acceptance.pushGate(MeshRoutedDrainRig.openGate, at: 1, in: rig)
 
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement, "corner 4: and only both together open it")
+        #expect(recipient.mayCommitRoutedLedgerJudgement, "corner 4: and only both together open it")
     }
 
     /// **A reset mid-task ends it first.** The hard stop item 6 wires this to will be made with a
@@ -673,7 +673,7 @@ struct MeshP8RaiseAndDisagreementAcceptanceTests {
                 "the handle is still owed a completion — the cancelled one, taken exactly once")
         #expect(recipient.sessionState == .activeForeground,
                 "and the session leg comes back; nothing else in shipping raises .foregrounded")
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(recipient.mayCommitRoutedLedgerJudgement,
                 "so a wipe does not close the heart stage for the life of the mesh")
         #expect(driver.state == .idle && driver.lastAudit == nil,
                 "with the projection back where a driver is born, and nothing to present")

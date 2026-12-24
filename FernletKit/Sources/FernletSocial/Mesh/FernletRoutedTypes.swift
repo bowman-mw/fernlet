@@ -107,9 +107,9 @@ public nonisolated struct FernletRoutedTypes: Equatable, Sendable {
     /// The rows a host answers `ProximityHost/meshRoutedTypeEntries` with:
     /// `FernletRoutedTypes(routedTypes).entries`.
     ///
-    /// - Parameter routedTypes: The routed types of the namespace the host holds.
-    /// - Returns: Every Fernlet row, each under its token in `routedTypes`.
-    public static func entries(_ routedTypes: ProximityNamespace.RoutedTypes) -> [MeshRoutedTypeEntry] {
-        FernletRoutedTypes(routedTypes).entries
+    /// - Parameter routedTypes: The routed types of the namespace the host holds, nil for one with no mesh.
+    /// - Returns: Every Fernlet row, each under its token in `routedTypes`; none without a mesh.
+    public static func entries(_ routedTypes: ProximityNamespace.RoutedTypes?) -> [MeshRoutedTypeEntry] {
+        routedTypes.map { FernletRoutedTypes($0).entries } ?? []
     }
 }

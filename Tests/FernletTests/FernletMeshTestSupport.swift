@@ -69,7 +69,7 @@ enum FernletMeshRig {
     }
 
     /// Every role the composition installs on its mesh is in place before it is handed out: today the
-    /// capability provider and the vouch-list exchange (plan step A0.5.5), the session observer (plan
+    /// capability provider and the vouch list's join message (plan step A0.5.5), the session observer (plan
     /// step A0.5.6), the payload handlers (``featurePayloadTokens``: the shop's two since A0.5.6, the
     /// moderation report's and the friend state's since A0.5.7, the activity manager's five since
     /// A0.5.8), each read off the mesh's registry, the activity manager's two mesh seams (A0.5.8), and
@@ -81,8 +81,8 @@ enum FernletMeshRig {
     private static func expectEveryInstallationHeld(by features: FernletMeshFeatures) {
         #expect(features.mesh.localCapabilitiesProvider != nil,
                 "the composition installed no capability provider on its mesh")
-        #expect(features.mesh.vouchListExchange != nil,
-                "the composition installed no vouch-list exchange on its mesh")
+        #expect(features.mesh.hasPayloadHandlerForTesting(forToken: PayloadType.meshFriendVouchList.rawValue),
+                "the composition registered no vouch-list join message on its mesh")
         #expect(features.mesh.sessionObserver != nil,
                 "the composition installed no session observer on its mesh")
         // R2: bounded by the composition's payload tokens.

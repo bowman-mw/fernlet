@@ -426,7 +426,7 @@ final class FernletStore {
         }
         // Away hearts (Increment 3): prekey-bundle gossip over the mesh intros, mirroring the
         // presence path; the `heartsAway` capability advertises only under the user's consent.
-        manager.heartDropBundleProvider = { [weak self] in self?.heartDropService.currentLocalBundle() }
+        manager.prekeyBundleProvider = { [weak self] in self?.heartDropService.currentLocalBundle() }
         manager.onPeerPrekeyBundle = { [weak self] key, bundle in
             self?.heartDropService.storePeerBundle(bundle, friendSigningKey: key)
         }
@@ -2879,7 +2879,7 @@ final class FernletStore {
         proximityTrustVault.peer(displayName: displayName)
     }
 
-    func trustProximityPeer(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityCoordinator.Mode) {
+    func trustProximityPeer(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityMode) {
         proximityTrustVault.trust(peer, mode: mode)
     }
 

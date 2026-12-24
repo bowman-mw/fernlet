@@ -356,9 +356,9 @@ struct ProximityNamespaceGoldenTests {
     private static var radioRows: [NamespaceGoldenRow] {
         [
             NamespaceGoldenRow(.radio, "family.radios.mesh.serviceType", frozen: "_fernlet-mesh2._udp",
-                               today: .text(ProximityNamespace.fernlet.family.radios.mesh.serviceType)),
+                               today: .text(ProximityNamespace.fernlet.family.radios.statedMesh.serviceType)),
             NamespaceGoldenRow(.radio, "family.radios.mesh.alpn", frozen: "fernlet-mesh-v1",
-                               today: .text(ProximityNamespace.fernlet.family.radios.mesh.alpn)),
+                               today: .text(ProximityNamespace.fernlet.family.radios.statedMesh.alpn)),
             NamespaceGoldenRow(.radio, "family.radios.presence.serviceType", frozen: "_fernlet-near2._udp",
                                today: .text(ProximityNamespace.fernlet.family.radios.presence.serviceType)),
             NamespaceGoldenRow(.radio, "family.radios.presence.alpn", frozen: "fernlet-near-v1",
@@ -368,7 +368,7 @@ struct ProximityNamespaceGoldenTests {
             NamespaceGoldenRow(.radio, "family.radios.pair.alpn", frozen: "fernlet-recipe-v1",
                                today: .text(ProximityNamespace.fernlet.family.radios.pair.alpn)),
             NamespaceGoldenRow(.radio, "family.radios.meshHeartbeat", frozen: "fernlet-mesh-heartbeat",
-                               today: .bytes(ProximityNamespace.fernlet.family.radios.meshHeartbeat))
+                               today: .bytes(ProximityNamespace.fernlet.family.radios.statedMeshHeartbeat))
         ]
     }
 
@@ -934,8 +934,8 @@ struct ProximityNamespaceGoldenTests {
     /// key derivation stay one vocabulary.
     @Test func theWireTokensSpelledLikeALabelStillEqualIt() {
         let signature = "family.purposes.signature."
-        let kinds = ProximityNamespace.fernlet.family.vocabulary.membershipRecordKinds
-        let mesh = ProximityNamespace.fernlet.family.vocabulary.mesh
+        let kinds = ProximityNamespace.fernlet.family.vocabulary.statedRecordKinds
+        let mesh = ProximityNamespace.fernlet.family.vocabulary.statedMesh
         let vocabulary: [(token: String, spelling: String, label: String)] = [
             ("mesh.verifyResponse", mesh.verifyResponse, "proximityQRResponseV1"),
             ("mesh.keyAgreement", mesh.keyAgreement, "meshKeyAgreementV1"),
@@ -1037,8 +1037,8 @@ struct ProximityNamespaceGoldenTests {
         let keychain = namespace.installation.keychain
         let storage = namespace.installation.storage
         let text: [String: String] = [
-            "family.radios.mesh.serviceType": radios.mesh.serviceType,
-            "family.radios.mesh.alpn": radios.mesh.alpn,
+            "family.radios.mesh.serviceType": radios.statedMesh.serviceType,
+            "family.radios.mesh.alpn": radios.statedMesh.alpn,
             "family.radios.presence.serviceType": radios.presence.serviceType,
             "family.radios.presence.alpn": radios.presence.alpn,
             "family.radios.pair.serviceType": radios.pair.serviceType,
@@ -1060,7 +1060,7 @@ struct ProximityNamespaceGoldenTests {
             "installation.logSubsystem": namespace.installation.logSubsystem
         ]
         var values = text.mapValues { Data($0.utf8) }
-        values["family.radios.meshHeartbeat"] = radios.meshHeartbeat
+        values["family.radios.meshHeartbeat"] = radios.statedMeshHeartbeat
         // R2: bounded by the 44 label rows.
         for row in namespace.labelRows {
             values[row.field] = row.purpose.data
@@ -1405,7 +1405,7 @@ struct ProximityNamespaceGoldenTests {
         var pending: [(path: String, value: Any)] = [(path: "", value: namespace)]
         var visits = 0
         // R2: at most 256 nodes; `.fernlet` has about 150 (its groups, 39 labels, its strings — the
-        // thirty mesh messages among them — the vocabulary's sets and lists and the feature group's
+        // twenty-nine mesh messages among them — the vocabulary's sets and lists and the feature group's
         // entries, whose unlabeled members the walk skips, and the heartbeat's three mirror children),
         // and the check below fails if the walk is cut short.
         while visits < 256, let node = pending.popLast() {
@@ -1802,8 +1802,8 @@ struct ProximityNamespaceGoldenTests {
     private static func vocabularyStrings(of family: ProximityNamespace.Family) -> Set<String> {
         let vocabulary = family.vocabulary
         let session = vocabulary.session
-        let kinds = vocabulary.membershipRecordKinds
-        let routed = vocabulary.routedTypes
+        let kinds = vocabulary.statedRecordKinds
+        let routed = vocabulary.statedRoutedTypes
         var strings: Set<String> = [
             session.identityIntroduction.payloadType, session.identityIntroduction.summaryTitle,
             session.identityAcknowledge.payloadType, session.identityAcknowledge.summaryTitle,
@@ -1816,7 +1816,7 @@ struct ProximityNamespaceGoldenTests {
         strings.formUnion(vocabulary.payloads.sealingRequired)
         strings.formUnion(vocabulary.capabilities.known)
         strings.formUnion(vocabulary.capabilities.assumedForLegacyPeers)
-        strings.formUnion(vocabulary.mesh.fields.map(\.value))
+        strings.formUnion(vocabulary.statedMesh.fields.map(\.value))
         return strings
     }
 
@@ -1947,7 +1947,7 @@ struct ProximityNamespaceGoldenTests {
     @Test func theMembershipInventoryDigestHashIsTakenOverItsFieldsPrefix() {
         let ledger = MeshMembershipEventFixtures.singleAdmissionLedger()
         let identities = MeshInventoryDigest.identities(
-            in: ledger, recordKinds: ProximityNamespace.fernlet.family.vocabulary.membershipRecordKinds)
+            in: ledger, recordKinds: ProximityNamespace.fernlet.family.vocabulary.statedRecordKinds)
         #expect(identities.count == 1)
         var tail = CanonicalByteWriter()
         tail.appendUInt64(UInt64(identities.count))
@@ -2177,7 +2177,7 @@ struct ProximityNamespaceGoldenTests {
         }
     }
 
-    /// `CoachVerificationCeremony` — a reader of both QR transcripts that the design's commit list left
+    /// `ProximityPeerVerificationCeremony` — a reader of both QR transcripts that the design's commit list left
     /// out — runs its whole round under its identity's namespace: two coaches of another app display,
     /// scan, challenge, respond and prove under that app's scheme and labels, and a scanner of
     /// `.fernlet` refuses the other app's code before any challenge is minted.
@@ -2192,11 +2192,11 @@ struct ProximityNamespaceGoldenTests {
         for identity in [displayer, scanner, fernletScanner] {
             try identity.ensureProvisioned()
         }
-        let display = CoachVerificationCeremony(identity: displayer)
-        let scan = CoachVerificationCeremony(identity: scanner)
+        let display = ProximityPeerVerificationCeremony(identity: displayer)
+        let scan = ProximityPeerVerificationCeremony(identity: scanner)
         let url = try #require(display.makeDisplayURL(forPeerSigningKey: scanner.localSigningPublicKey))
         #expect(url.scheme == foreignNamespace.family.verifyQR.urlScheme, "the coach displayed \(url.scheme ?? "no scheme")")
-        #expect(CoachVerificationCeremony(identity: fernletScanner).beginVerification(
+        #expect(ProximityPeerVerificationCeremony(identity: fernletScanner).beginVerification(
             scannedURL: url, expectedPeerSigningKey: displayer.localSigningPublicKey) == nil,
                 "a .fernlet scanner opened a round on another app's code")
         let challenge = try #require(scan.beginVerification(
@@ -2557,12 +2557,12 @@ struct ProximityNamespaceGoldenTests {
         let foreignPresence = NetworkPresenceSession(namespace: foreign)
         let foreignRecipe = NetworkPairSession(namespace: foreign, profile: .recipeShare(in: foreign))
         #expect([foreignMesh.serviceType, foreignPresence.serviceType, foreignRecipe.serviceType]
-                == [radios.mesh.serviceType, radios.presence.serviceType, radios.pair.serviceType],
+                == [radios.statedMesh.serviceType, radios.presence.serviceType, radios.pair.serviceType],
                 "a radio built from another app's namespace advertises a service type of its own")
         #expect([foreignMesh.alpn, foreignPresence.alpn, foreignRecipe.alpn]
-                == [radios.mesh.alpn, radios.presence.alpn, radios.pair.alpn],
+                == [radios.statedMesh.alpn, radios.presence.alpn, radios.pair.alpn],
                 "a radio built from another app's namespace negotiates an ALPN of its own")
-        #expect(foreignMesh.heartbeatDatagram == radios.meshHeartbeat, "the heartbeat is not the namespace's")
+        #expect(foreignMesh.heartbeatDatagram == radios.statedMeshHeartbeat, "the heartbeat is not the namespace's")
         #expect(foreignMesh.tlsExporterLabel == foreign.family.purposes.keyDerivation.meshTLSExporterV1,
                 "the exporter label is not the namespace's")
         #expect(foreignMesh.purposes == foreign.family.purposes, "the introduction's labels are not the namespace's")
@@ -3387,7 +3387,7 @@ struct ProximityNamespaceGoldenTests {
                                         epoch: Int, to manager: MeshNetworkManager,
                                         on coordinator: ProximityCoordinator) throws {
         let inner = try JSONEncoder().encode(EncryptedMetadataInner(
-            payloadType: manager.namespace.family.vocabulary.mesh.descriptor,
+            payloadType: manager.namespace.family.vocabulary.statedMesh.descriptor,
             payload: try JSONEncoder().encode(MeshStateChangePayload(descriptor: descriptor))))
         let box = try AES.GCM.seal(inner, using: SymmetricKey(data: groupKey), nonce: try AES.GCM.Nonce(data: nonce),
                                    authenticating: Data(label.utf8))
@@ -3406,7 +3406,7 @@ struct ProximityNamespaceGoldenTests {
         let envelope = ProximityIdentityEnvelope(
             schemaVersion: ProximityIdentityEnvelope.currentSchemaVersion, envelopeID: UUID(),
             senderSigningPublicKey: Data(), senderKeyAgreementPublicKey: Data(), senderDisplayName: "Peer",
-            recipientFingerprint: nil, payloadTypeToken: role.token(in: manager.namespace.family.vocabulary.mesh),
+            recipientFingerprint: nil, payloadTypeToken: role.token(in: manager.namespace.family.vocabulary.statedMesh),
             payloadEncryption: .none, payloadSummary: PayloadSummary(title: "Golden"), payload: plaintext,
             createdAt: Date(), expiresAt: nil, signature: Data())
         manager.proximityCoordinator(coordinator, didReceive: envelope, plaintext: plaintext, from: peer)
@@ -4050,7 +4050,7 @@ private enum ForeignAppNamespace {
     }
 
     /// Its payload vocabulary: its own session messages and titles, five payload tokens of which two
-    /// must arrive sealed and its thirty mesh messages, three capabilities with no legacy peers to
+    /// must arrive sealed and its twenty-nine mesh messages, three capabilities with no legacy peers to
     /// assume anything for, and its own record kinds and routed types.
     static func vocabulary() -> ProximityNamespace.Vocabulary {
         let meshToken = { (name: String) in "acme.mesh.\(name).v1" }

@@ -116,7 +116,6 @@ enum MeshP3Acceptance {
             ranging: MockRangingProvider(),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0
         )

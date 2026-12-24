@@ -447,7 +447,7 @@ struct MeshRoutedPhotoSenderTests {
         #expect(record.isComplete, "the origin stages every chunk of its own item")
         #expect(record.chunkCount >= 1 && record.chunkCount <= 2, "a resized photo is one or two chunks")
         #expect(record.key.originFingerprint == rig.nodes[0].fingerprint)
-        #expect(rig.nodes[0].manager.meshError == nil, "a staged item is silent")
+        #expect(rig.nodes[0].manager.meshProblem == nil && rig.nodes[0].features.photos.captureProblem == nil, "a staged item is silent")
         #expect(rig.nodes[0].manager.routedShareRefusal == nil, "and publishes no refusal")
         #expect(HeldPhotos.all(rig.nodes[0].features.photos).count == 1, "and the sender's own copy is held for its review")
     }
@@ -495,7 +495,7 @@ struct MeshRoutedPhotoSenderTests {
 
         #expect(HeldPhotos.all(photos).count == 1, "the echo is unconditional")
         #expect(photos.photosAddedThisSession == 1, "and so is the session counter")
-        #expect(manager.meshError == nil, "sending to nobody is not an error")
+        #expect(manager.meshProblem == nil && photos.captureProblem == nil, "sending to nobody is not an error")
         #expect(manager.routedShareRefusal == nil, "and publishes no refusal")
         #expect(photos.photosKeptOnThisPhone == 1,
                 "but it is COUNTED: the photo is on this wall and no other, and never will be (P8 item 0 (c))")
@@ -551,7 +551,7 @@ struct MeshRoutedPhotoSenderTests {
 
         #expect(HeldPhotos.all(photos).count == 1, "the echo is unconditional here too")
         #expect(photos.photosAddedThisSession == 1, "and so is the session counter")
-        #expect(manager.meshError == nil, "a roster of one is not an error")
+        #expect(manager.meshProblem == nil && photos.captureProblem == nil, "a roster of one is not an error")
         #expect(manager.routedShareRefusal == nil, "and publishes no refusal")
         #expect(photos.photosKeptOnThisPhone == 1, "but the capture that reached nobody is counted")
         #expect(capture.count(of: "mesh.routedShare.skipped", where: heldBy(meshID)) == 1,
@@ -582,7 +582,7 @@ struct MeshRoutedPhotoSenderTests {
 
         #expect(rig.nodes[0].manager.routedShareRefusal == .destinationNotAddressable,
                 "a mint that failed must reach the user, as its frozen cause")
-        #expect(rig.nodes[0].manager.meshError == nil,
+        #expect(rig.nodes[0].manager.meshProblem == nil && rig.nodes[0].features.photos.captureProblem == nil,
                 "and no English sentence is composed in the package (P5 review finding 5)")
         #expect(rig.routedIndex(rig.nodes[0]) == nil, "nothing was staged")
         #expect(capture.values(of: "mesh.routedShare.refused", key: "reason")

@@ -674,7 +674,7 @@ struct MeshP6HeartCeremonyAcceptanceTests {
         }
         #expect(rig.nodes[1].manager.sessionState == .continuingInBackground,
                 "the one leg that defers a heart without shutting the text projection with it")
-        #expect(!rig.nodes[1].manager.mayCommitRoutedHeartLedgerJudgement,
+        #expect(!rig.nodes[1].manager.mayCommitRoutedLedgerJudgement,
                 "and the predicate really is false, read at the device")
 
         let gift = try #require(rig.sendHeartReturningItemID(from: 0, to: 1, name: "One"))

@@ -1,7 +1,7 @@
 // ProximityHeartLedger.swift
 // FernletSocial/HeartSharing
 //
-// Its sidecar is ProximityKit's public `ProtectedSidecar`; its file name and its persisted shapes are
+// Its sidecar is this module's `ProtectedSidecar`; its file name and its persisted shapes are
 // frozen by `FernletFeatureGoldenTests`' heart-ledger rows.
 //
 // Device-local persistence for the hearts feature: received hearts (for the Home bubble and

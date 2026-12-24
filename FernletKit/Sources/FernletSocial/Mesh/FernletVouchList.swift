@@ -3,16 +3,40 @@
 //
 // ProximityKit plan step A0.5.5 (seam S14's host half): the friend vouch list's content — the cache of
 // lists committed peers sent, the Phase 2 broadcast gate, the list this device would send, the
-// receive hygiene and the "Friend of " label. The mesh engine keeps the frame: the vouch role and
-// token, the committed-slot gate and
-// its `mesh.vouchList.droppedUncommittedSlot` line, the decode and both commit-time sends. It reaches
-// the content only through the `MeshVouchListExchange` adapter nested below, which the composition
-// (`FernletMeshFeatures`) installs on the mesh, so the engine's entry points are no part of this
-// object's API: the app reads ``FernletVouchList/vouchLabel(for:)`` alone.
+// receive hygiene and the "Friend of " label. Since ProximityKit 0.5.0 the payload and its token are
+// Fernlet's too, registered as a join message (`FernletVouchList.register(on:)`), which the composition
+// (`FernletMeshFeatures`) does before the mesh can start. The mesh engine keeps the committed-slot gate, its
+// `mesh.vouchList.droppedUncommittedSlot` line, the signature and both commit-time sends. The app reads
+// ``FernletVouchList/vouchLabel(for:)`` alone.
 
 import Foundation
 import FernletDomainModel
+import FernletFoundation
 import ProximityKit
+
+/// Sent after a verified handshake so peers can label strangers as "Friend of Aisha".
+///
+/// ProximityKit's own type until 0.5.0, moved here field for field: the four JSON keys are frozen, so a phone
+/// on an older Fernlet reads this one's list and the other way around (`MeshFriendVouchListPayload` in
+/// `FriendMintingTests` against ProximityKit 0.1.0's bytes).
+public nonisolated struct MeshFriendVouchListPayload: Codable, Equatable, Sendable {
+    /// Who vouches: the sender's own fingerprint, believed only when it is the verified sender's.
+    public let voucherFingerprint: String
+    /// The name the sender goes by, a peer's text.
+    public let voucherDisplayName: String
+    /// The fingerprints the sender keeps as friends.
+    public let trustedFingerprints: [String]
+    /// When the list lapses, by the sender's word.
+    public let expiresAt: Date
+
+    /// A list.
+    public init(voucherFingerprint: String, voucherDisplayName: String, trustedFingerprints: [String], expiresAt: Date) {
+        self.voucherFingerprint = voucherFingerprint
+        self.voucherDisplayName = voucherDisplayName
+        self.trustedFingerprints = trustedFingerprints
+        self.expiresAt = expiresAt
+    }
+}
 
 /// The friend vouch list's content: what this device would send a just-committed peer, and the labels
 /// the lists committed peers sent compose ("Friend of Aisha").
@@ -23,8 +47,7 @@ import ProximityKit
 /// launches — and every cached list expires at most two hours after it was received.
 ///
 /// Built by the composition (``FernletMeshFeatures``) over the features' host holder and the device
-/// identity the mesh holds; the mesh reaches it through a private adapter that conforms to
-/// `MeshVouchListExchange`. `@MainActor`, like the frames that drive it.
+/// identity the mesh holds, and registered on the mesh as its join message (``register(on:)``). `@MainActor`, like the frames that drive it.
 @MainActor
 public final class FernletVouchList {
 
@@ -109,38 +132,35 @@ public final class FernletVouchList {
     /// The advertised local display name (shared coercion; see `PeerDisplayNames.swift`).
     private var displayName: String { meshHost.host.resolvedProximityDisplayName }
 
-    /// A new adapter through which the mesh reaches this list, for the composition to install as the
-    /// mesh's ``MeshNetworkManager/vouchListExchange``. The adapter holds this list strongly and the
-    /// list never holds an adapter, so the mesh retaining it forms no cycle.
+    /// Registers this list as what Fernlet says to each person let into the mesh, and as what it reads from each
+    /// person who is in, under the token and the fields it has always had.
     ///
-    /// - Returns: the exchange the mesh asks for a list to send and hands every list it decodes.
-    func makeExchange() -> any MeshVouchListExchange {
-        Exchange(vouchList: self)
+    /// Called by the composition before the mesh can start, so no first connection goes without. ProximityKit
+    /// holds the closures and they hold this list strongly; the list never holds the mesh, so there is no cycle.
+    ///
+    /// - Parameter mesh: The mesh to register on.
+    /// - Returns: Whether ProximityKit took it; `false` means nothing is sent or read.
+    func register(on mesh: MeshNetworkManager) -> Bool {
+        mesh.registerJoinMessage(
+            forToken: PayloadType.meshFriendVouchList.rawValue,
+            content: { self.vouchListPayloadForBroadcast() },
+            handler: { _, plaintext, peer in self.receive(plaintext, from: peer?.fingerprint) })
     }
 
-    /// The mesh's half of the vouch list (S14): the engine asks it for the list to send a
-    /// just-committed peer and hands it every list it decoded from a committed slot. Private and
-    /// nested, so the engine's entry points stay off this object's public API (design rule 6).
-    private final class Exchange: MeshVouchListExchange {
-
-        /// The list whose content this adapter hands the engine.
-        let vouchList: FernletVouchList
-
-        /// An adapter over `vouchList`, held strongly.
-        ///
-        /// - Parameter vouchList: The list to adapt.
-        init(vouchList: FernletVouchList) {
-            self.vouchList = vouchList
-        }
-
-        /// The list to send a just-committed peer: ``FernletVouchList/vouchListPayloadForBroadcast()``.
-        func vouchListForBroadcast() -> MeshFriendVouchListPayload? {
-            vouchList.vouchListPayloadForBroadcast()
-        }
-
-        /// A list a committed peer sent: ``FernletVouchList/receiveVouchList(_:senderFingerprint:)``.
-        func receiveVouchList(_ payload: MeshFriendVouchListPayload, senderFingerprint: String?) {
-            vouchList.receiveVouchList(payload, senderFingerprint: senderFingerprint)
+    /// Reads a list a committed peer sent. ProximityKit has checked the seat and the signature; the voucher is
+    /// bound to `fingerprint`, the verified sender's, in ``receiveVouchList(_:senderFingerprint:)``. While the
+    /// gate is off the bytes are not even decoded.
+    ///
+    /// - Parameters:
+    ///   - plaintext: The payload's bytes, a peer's.
+    ///   - fingerprint: The verified sender, or nil when ProximityKit credited none, which no list matches.
+    func receive(_ plaintext: Data, from fingerprint: String?) {
+        guard isVouchListBroadcastEnabled else { return }
+        do {
+            receiveVouchList(
+                try JSONDecoder().decode(MeshFriendVouchListPayload.self, from: plaintext), senderFingerprint: fingerprint)
+        } catch {
+            FernletAuditLog.log("mesh.vouchList.undecodable")
         }
     }
 }

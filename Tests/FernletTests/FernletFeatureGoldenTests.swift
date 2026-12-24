@@ -4024,7 +4024,7 @@ struct FernletFeatureGoldenTests {
         let channel = rig.radio.channel(for: peer)
         let coordinator = rig.manager.makeRetainedConnectionCoordinatorForTesting(
             peer: peer, transport: channel, ranging: MockRangingProvider(isHardwareSupported: true))
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         channel.notifyConnected()
         await VocabularyCoordinatorRig.settle { Self.sentFrames(of: rig.radio).contains { $0.payloadTypeToken == "fernlet.identity.intro.v1" } }
         let introduction = try #require(Self.sentFrames(of: rig.radio).first { $0.payloadTypeToken == "fernlet.identity.intro.v1" },
@@ -4339,7 +4339,9 @@ struct FernletFeatureGoldenTests {
         auditArea: "recipeShare",
         radio: ProximityNamespace.Radio(serviceType: "_fernlet-recipe2._udp", alpn: "fernlet-recipe-v1"),
         advertisementMode: "recipe",
-        advertisedFeatures: ["workout"])
+        advertisedFeatures: ["workout"],
+        policy: ProximityConnectionPolicy(
+            label: "friend", confirmation: .onceVerified, reconnects: true, maximumInboundBytes: 16 * 1024 * 1024))
 
     /// 31e's frozen templates: every code literal in the recipe share's copy holding a space, each
     /// interpolation read as `\(…)`, the forty the copy census finds there.
@@ -4415,7 +4417,7 @@ struct FernletFeatureGoldenTests {
         (.turnedAway(name: "N4"), "Turned away N4 — recipe sharing links two Fernlets at a time."),
         (.channelOpened(name: "N4"), "Secure recipe-share channel opened with N4."),
         (.closedToOthers(pairedWith: "P2"), "Recipe sharing closed to others while paired with P2."),
-        (.confirming, "Recipe share recipient verified; confirming selected recipient."),
+        (.confirming(ProximityPairCandidate(id: UUID(), fingerprint: "f4", name: "N4")), "Recipe share recipient verified; confirming selected recipient."),
         (.verified(name: "N4"), "Verified N4."),
         (.reopened, "Recipe sharing reopened to nearby Fernlets."),
         (.droppedStalled(name: "N4"), "Dropped stalled connection to N4.")
@@ -4667,7 +4669,7 @@ extension FernletFeatureGoldenTests {
     /// ``theAppsRowsBuildTheRegistryTheCapCellsRead()`` holds it equal to the registry the app's own rows
     /// (`FernletStore.meshRoutedTypeEntries`) build (plan step A0.5.13).
     static var fernletRoutedTypeRegistry: MeshRoutedTypeRegistry {
-        MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.routedTypes)
+        MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes)
     }
 
     /// The bound the delivery projection's resident guard reads and the seal and the open enforce, on
@@ -5024,12 +5026,13 @@ extension FernletFeatureGoldenTests {
     }
 
     /// The vouch list a composition caches after its mesh hands it `list` from `sender` with the
-    /// broadcast gate forced on: today `FernletVouchList.isVouchListBroadcastEnabled`, the mesh's
-    /// `vouchListExchange` (the adapter the composition installs, which the vouch arm hands every list it
-    /// decodes) and `FernletVouchList.cachedVouchList(from:)` (plan step A0.5.5; the manager's until then).
+    /// broadcast gate forced on: today `FernletVouchList.isVouchListBroadcastEnabled`, the list's bytes
+    /// through `FernletVouchList.receive(_:from:)` (what its join message hands every list a committed peer
+    /// sent, ProximityKit 0.5.0) and `FernletVouchList.cachedVouchList(from:)`.
     static func receiveVouchList(_ list: FriendVouchList, from sender: String, on features: FernletMeshFeatures) -> FriendVouchList? {
         features.vouchList.isVouchListBroadcastEnabled = true
-        features.mesh.vouchListExchange?.receiveVouchList(list, senderFingerprint: sender)
+        guard let sent = try? JSONEncoder().encode(list) else { return nil }
+        features.vouchList.receive(sent, from: sender)
         return features.vouchList.cachedVouchList(from: sender)
     }
 
@@ -5107,12 +5110,11 @@ extension FernletFeatureGoldenTests {
     }
 
     /// The vouch list a composition's mesh would send with the broadcast gate forced on: today
-    /// `FernletVouchList.isVouchListBroadcastEnabled` and the list the mesh's vouch-list send asks its
-    /// `vouchListExchange` for (plan step A0.5.5, when the vouch content left the engine; until then
-    /// the manager's `vouchListPayloadForBroadcast()`).
+    /// `FernletVouchList.isVouchListBroadcastEnabled` and `vouchListPayloadForBroadcast()`, the list its
+    /// join message sends.
     static func vouchListToSend(on features: FernletMeshFeatures) -> FriendVouchList? {
         features.vouchList.isVouchListBroadcastEnabled = true
-        return features.mesh.vouchListExchange?.vouchListForBroadcast()
+        return features.vouchList.vouchListPayloadForBroadcast()
     }
 
     /// The friend-of-friend label a composition shows for `fingerprint`: today
@@ -5255,7 +5257,7 @@ extension FernletFeatureGoldenTests {
     }
 
     /// The camera's hold-failure line as the camera resolves it: today
-    /// `FernletSocialCopy.Camera.holdFailed`, which the session photos publish on the mesh's `meshError`
+    /// `FernletSocialCopy.Camera.holdFailed`, which the session photos publish as `captureProblem`
     /// when a capture cannot be held (`ProximityUICopy`'s, published by the manager, until plan step
     /// A0.5.11).
     static var cameraHoldFailedLine: String {

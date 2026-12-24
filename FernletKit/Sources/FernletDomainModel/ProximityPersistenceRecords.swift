@@ -3,8 +3,8 @@
 // Proximity/Trust/TrainerAuditLog.swift so the persistence layer can reference them without an
 // upward edge. FernletConnections converts ProximityKit's session audits into TrainerAuditEvent
 // rows (TrainerAuditEvent+SessionAudit.swift). ProximityTrustedPeerRecord's
-// `mode` field uses the canonical DomainModel enum ProximityMode, converted from ProximityKit's
-// `ProximitySessionMode` (the coordinator's `Mode`) by FernletConnections. Codable identity is
+// `mode` field uses the canonical DomainModel enum ProximityMode, which the app hands the trust vault
+// itself (ProximityKit knows no modes since 0.5.0, only a policy's label). Codable identity is
 // unchanged.
 
 import Foundation

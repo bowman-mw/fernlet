@@ -36,7 +36,6 @@ struct ProximityCoordinatorTests {
         transport: MockMultipeerTransport? = nil,
         ranging: MockRangingProvider? = nil,
         inspector: (any ProximityInspectorRecording)? = nil,
-        foregroundAnchor: (any ProximityForegroundAnchoring)? = nil,
         timeoutSeconds: TimeInterval = 0,
         now: @escaping () -> Date = Date.init
     ) -> ProximityCoordinator {
@@ -48,7 +47,6 @@ struct ProximityCoordinatorTests {
             ranging: resolvedRanging,
             inspector: inspector,
             replayCache: ReplayCache(),
-            foregroundAnchor: foregroundAnchor,
             displayName: "Local Device",
             timeoutSeconds: timeoutSeconds,
             now: now
@@ -73,7 +71,7 @@ struct ProximityCoordinatorTests {
     ) async throws -> PeerHandle {
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
         let data = try JSONEncoder().encode(signedIntroduction(from: remote))
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         // Both steps of the handshake are fire-and-forget `Task` hops off a Combine sink, so a
         // fixed sleep sizes the wait against wall-clock luck, not against scheduling actually
@@ -170,7 +168,7 @@ struct ProximityCoordinatorTests {
         let transport = MockMultipeerTransport()
         let coordinator = makeCoordinator(identity: identity, transport: transport)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
 
         #expect(transport.browsingStarted == true)
         #expect(transport.advertisingStarted == false, "a browser browses and advertises nothing")
@@ -183,7 +181,7 @@ struct ProximityCoordinatorTests {
         let transport = MockMultipeerTransport()
         let coordinator = makeCoordinator(identity: identity, transport: transport)
 
-        await coordinator.begin(role: .advertiser, mode: .trainer)
+        await coordinator.begin(role: .advertiser, policy: .trainer)
 
         #expect(transport.advertisingStarted == true)
         #expect(transport.lastDiscoveryInfo?["fp"] == identity.localFingerprint)
@@ -196,7 +194,7 @@ struct ProximityCoordinatorTests {
         defer { cleanup(serviceID) }
         let transport = MockMultipeerTransport()
         let coordinator = makeCoordinator(identity: identity, transport: transport)
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
 
         let peer = makePeer(name: "Coach")
         transport.simulateDiscovery(peer: peer)
@@ -223,7 +221,7 @@ struct ProximityCoordinatorTests {
         let transport = MockMultipeerTransport()
         let trace = ProximityInspectorTrace()
         let coordinator = makeCoordinator(identity: identity, transport: transport, inspector: trace)
-        await coordinator.beginFriendJoin()
+        await coordinator.beginJoin(policy: .friendWhenClose)
         let peer = makePeer(name: "Friend")
 
         transport.simulateInvite(from: peer)
@@ -249,7 +247,7 @@ struct ProximityCoordinatorTests {
         defer { cleanup(serviceID) }
         let transport = MockMultipeerTransport()
         let coordinator = makeCoordinator(identity: identity, transport: transport)
-        await coordinator.begin(role: .advertiser, mode: .trainer)
+        await coordinator.begin(role: .advertiser, policy: .trainer)
 
         let peer = makePeer(name: "Client")
         transport.simulateInvite(from: peer)
@@ -265,7 +263,7 @@ struct ProximityCoordinatorTests {
         defer { cleanup(serviceID) }
         let transport = MockMultipeerTransport()
         let coordinator = makeCoordinator(identity: identity, transport: transport)
-        await coordinator.begin(role: .advertiser, mode: .trainer)
+        await coordinator.begin(role: .advertiser, policy: .trainer)
 
         transport.simulateInvite(from: makePeer(name: "Client"))
         await waitUntil { isHoldingAnInvite(coordinator) }
@@ -283,7 +281,7 @@ struct ProximityCoordinatorTests {
         let transport = MockMultipeerTransport()
         let coordinator = makeCoordinator(identity: identity, transport: transport)
         let peer = makePeer(name: "Peer")
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnecting(peer: peer)
         await waitUntil { coordinator.state == .awaitingTapConfirmation(peer: peer) }
         #expect(coordinator.state == .awaitingTapConfirmation(peer: peer))
@@ -307,7 +305,7 @@ struct ProximityCoordinatorTests {
         let coordinator = makeCoordinator(identity: identity, transport: transport, ranging: ranging)
         let peer = makePeer(name: "Peer")
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         // The introduction is the hop's last act.
         await waitUntil { !transport.sentData.isEmpty }
@@ -328,7 +326,7 @@ struct ProximityCoordinatorTests {
         let coordinator = makeCoordinator(identity: identity, transport: transport, ranging: ranging)
         let peer = makePeer(name: "Peer")
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnecting(peer: peer)
         await waitUntil { coordinator.state == .awaitingTapConfirmation(peer: peer) }
         #expect(coordinator.state == .awaitingTapConfirmation(peer: peer),
@@ -365,7 +363,7 @@ struct ProximityCoordinatorTests {
             payload: payload
         )
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -392,7 +390,7 @@ struct ProximityCoordinatorTests {
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
         let envelope = try signedIntroduction(from: remote)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -427,7 +425,7 @@ struct ProximityCoordinatorTests {
             payload: payload
         )
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         transport.simulateInboundData(try JSONEncoder().encode(envelope), from: peer)
@@ -455,7 +453,7 @@ struct ProximityCoordinatorTests {
         let envelope = try signedIntroduction(from: remote)
         let data = try JSONEncoder().encode(envelope)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -490,7 +488,7 @@ struct ProximityCoordinatorTests {
         let envelope = try signedIntroduction(from: remote)
         let data = try JSONEncoder().encode(envelope)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -513,7 +511,7 @@ struct ProximityCoordinatorTests {
         let coordinator = makeCoordinator(identity: local, transport: transport, ranging: ranging, inspector: inspector)
         let peer = makePeer(name: "Remote")
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         ranging.simulateDistance(0.42)
@@ -551,7 +549,7 @@ struct ProximityCoordinatorTests {
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
         let introData = try JSONEncoder().encode(signedIntroduction(from: remote))
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -601,7 +599,7 @@ struct ProximityCoordinatorTests {
         let envelope = try signedIntroduction(from: remote)
         let data = try JSONEncoder().encode(envelope)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -635,7 +633,7 @@ struct ProximityCoordinatorTests {
         let coordinator = makeCoordinator(identity: local, transport: transport, inspector: inspector) { currentDate }
         let peer = makePeer(name: "Remote")
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnecting(peer: peer)
         await waitUntil { inspector.liveLog?.transport.mcSessionState == "connecting" }
         #expect(inspector.liveLog?.transport.connectedAt == nil)
@@ -669,7 +667,7 @@ struct ProximityCoordinatorTests {
         envelope.signature = Data(repeating: 0xFF, count: envelope.signature.count)
         let data = try JSONEncoder().encode(envelope)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -693,7 +691,7 @@ struct ProximityCoordinatorTests {
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
         let data = try JSONEncoder().encode(signedIntroduction(from: remote))
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -714,7 +712,7 @@ struct ProximityCoordinatorTests {
         let transport = MockMultipeerTransport()
         let coordinator = makeCoordinator(identity: identity, transport: transport)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateDisconnection()
         await waitUntil { coordinator.state == .ended(reason: .transportLost) }
 
@@ -728,7 +726,7 @@ struct ProximityCoordinatorTests {
         let ranging = MockRangingProvider()
         let coordinator = makeCoordinator(identity: identity, transport: transport, ranging: ranging)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         await coordinator.cancel()
 
         #expect(coordinator.state == .ended(reason: .userCancelled))
@@ -741,7 +739,7 @@ struct ProximityCoordinatorTests {
         defer { cleanup(serviceID) }
         let coordinator = makeCoordinator(identity: identity, timeoutSeconds: 0.01)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         // Waited on, not slept past: a fixed 30 ms sleep left only a 3x margin over the 10 ms
         // timer, and under full-suite load the timer's Task had not been scheduled yet when the
         // assertion ran.
@@ -767,7 +765,7 @@ struct ProximityCoordinatorTests {
             payload: Data("payload".utf8)
         )
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -789,7 +787,7 @@ struct ProximityCoordinatorTests {
         defer { cleanup(serviceID) }
         let coordinator = makeCoordinator(identity: identity)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
 
         #expect(coordinator.heartbeatInterval == 0)
     }
@@ -858,23 +856,6 @@ struct ProximityCoordinatorTests {
         #expect(coordinator.state == .ended(reason: .transportLost))
     }
 
-    @Test func foregroundAnchorStartsWhenConnectedAndStopsWhenCancelled() async throws {
-        let (local, localServiceID) = try makeIdentity()
-        defer { cleanup(localServiceID) }
-        let (remote, remoteServiceID) = try makeIdentity()
-        defer { cleanup(remoteServiceID) }
-        let transport = MockMultipeerTransport()
-        let anchor = MockProximityForegroundAnchor()
-        let coordinator = makeCoordinator(identity: local, transport: transport, foregroundAnchor: anchor)
-
-        _ = try await connectCoordinator(coordinator, transport: transport, local: local, remote: remote)
-        #expect(anchor.startCount == 1)
-        #expect(anchor.isActive == true)
-        await coordinator.cancel()
-        #expect(anchor.stopCount == 1)
-        #expect(anchor.isActive == false)
-    }
-
     @Test func replayedEnvelopeTransitionsToFailed() async throws {
         let (local, localServiceID) = try makeIdentity()
         defer { cleanup(localServiceID) }
@@ -893,7 +874,7 @@ struct ProximityCoordinatorTests {
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
         let data = try JSONEncoder().encode(signedIntroduction(from: remote))
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -1012,7 +993,7 @@ struct ProximityCoordinatorTests {
             payload: payload
         )
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -1043,7 +1024,7 @@ struct ProximityCoordinatorTests {
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
         let envelope = try signedIntroduction(from: remote)
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         await coordinator.tapToConfirm()
@@ -1075,7 +1056,7 @@ struct ProximityCoordinatorTests {
             capabilities: [ProximityCapability.photos.rawValue],
             timeoutSeconds: 0
         )
-        await coordinator.beginFriendJoin()
+        await coordinator.beginJoin(policy: .friendWhenClose)
         transport.simulateInvite(from: makePeer(name: "Friend"))
         await waitUntil { !transport.sentData.isEmpty }
 
@@ -1093,7 +1074,7 @@ struct ProximityCoordinatorTests {
         let inspector = ProximityInspectorEventRecorder()
         let coordinator = makeCoordinator(identity: identity, transport: transport, inspector: inspector)
 
-        await coordinator.begin(role: .advertiser, mode: .trainer)
+        await coordinator.begin(role: .advertiser, policy: .trainer)
         transport.simulateInvite(from: makePeer(name: "Client"))
         await waitUntil { inspector.events.contains("state: pendingInvite") }
 
@@ -1135,7 +1116,7 @@ struct ProximityCoordinatorTests {
         let coordinator = makeCoordinator(identity: local, transport: transport,
                                           ranging: MockRangingProvider(isHardwareSupported: false))
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         transport.simulateInboundData(try JSONEncoder().encode(envelope), from: peer)
@@ -1219,7 +1200,7 @@ struct ProximityCoordinatorTests {
             payloadSummary: PayloadSummary(title: "Hello"),
             payload: payload)
 
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil { isAwaitingIdentityIntroduction(coordinator) }
         transport.simulateInboundData(try JSONEncoder().encode(envelope), from: peer)
@@ -1356,7 +1337,7 @@ struct ProximityCoordinatorTests {
         remote: IdentityService
     ) async throws -> PeerHandle {
         let peer = makePeer(name: "Remote", fingerprint: remote.localFingerprint)
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         await waitUntil { if case .awaitingIdentityIntroduction = coordinator.state { return true }; return false }
         await coordinator.tapToConfirm()
@@ -1523,27 +1504,5 @@ private final class ProximityInspectorTrace: ProximityInspectorRecording {
 
     func recordRangingSample(_ sample: ProximityInspectorDistanceSample) {
         rangingSamples += 1
-    }
-}
-
-@MainActor
-private final class MockProximityForegroundAnchor: ProximityForegroundAnchoring {
-    private(set) var isActive = false
-    private(set) var startCount = 0
-    private(set) var stopCount = 0
-    private(set) var updates: [(Int, Int)] = []
-
-    func start(peerName: String, startedAt: Date) async {
-        startCount += 1
-        isActive = true
-    }
-
-    func update(bytesSent: Int, bytesReceived: Int) async {
-        updates.append((bytesSent, bytesReceived))
-    }
-
-    func stop() async {
-        stopCount += 1
-        isActive = false
     }
 }

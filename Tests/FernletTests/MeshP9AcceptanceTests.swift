@@ -359,9 +359,9 @@ struct MeshP9PresenceSwapAcceptanceTests {
     @Test func thePresenceRadioIsItsOwnServiceAndItsPredecessorIsOffTheAir() throws {
         let radios = ProximityNamespace.fernlet.family.radios
         #expect(radios.presence.serviceType == "_fernlet-near2._udp")
-        #expect(radios.presence.serviceType != radios.mesh.serviceType)
+        #expect(radios.presence.serviceType != radios.statedMesh.serviceType)
         #expect(radios.presence.serviceType != radios.pair.serviceType)
-        #expect(radios.presence.alpn != radios.mesh.alpn)
+        #expect(radios.presence.alpn != radios.statedMesh.alpn)
         #expect(radios.presence.alpn != radios.pair.alpn)
         // PARSED, not grepped (item 9's fix review, NOTE 3): `declaredBonjourServiceTypes()` reads
         // `NSBonjourServices` as a plist array, so a type declared under a different key, in a
@@ -500,7 +500,7 @@ struct MeshP9PresenceSwapAcceptanceTests {
                                 "the manager's heart door is gone or its braces do not close")
         let spawned = try #require(MeshRoutedSourceScan.bracedBody(after: "spawnHostPinned {", in: door),
                                    "the manager's heart door spawns no host-pinned closure")
-        let first = "await coordinator.begin(role: .browser, mode: .friend)"
+        let first = "await coordinator.begin(role: .browser, policy: .friendOnceVerified)"
         let then = "channel.notifyConnected()"
         let firsts = manager.components(separatedBy: first).count - 1
         let thens = manager.components(separatedBy: then).count - 1
@@ -510,7 +510,7 @@ struct MeshP9PresenceSwapAcceptanceTests {
         } else {
             Issue.record("the manager's `\(first)` and `\(then)` are not both inside the body they belong to")
         }
-        let adjacent = #"await coordinator\.begin\(role: \.browser, mode: \.friend\)\s*\n\s*channel\.notifyConnected\(\)"#
+        let adjacent = #"await coordinator\.begin\(role: \.browser, policy: \.friendOnceVerified\)\s*\n\s*channel\.notifyConnected\(\)"#
         #expect(spawned.range(of: adjacent, options: .regularExpression) != nil,
                 "the manager's `begin` and `notifyConnected()` are not adjacent lines of the spawned closure")
     }
@@ -770,9 +770,9 @@ struct MeshP9RecipeSwapAcceptanceTests {
         let radios = ProximityNamespace.fernlet.family.radios
         #expect(radios.pair.serviceType == "_fernlet-recipe2._udp")
         #expect(radios.pair.alpn == "fernlet-recipe-v1")
-        #expect(radios.pair.serviceType != radios.mesh.serviceType)
+        #expect(radios.pair.serviceType != radios.statedMesh.serviceType)
         #expect(radios.pair.serviceType != radios.presence.serviceType)
-        #expect(radios.pair.alpn != radios.mesh.alpn)
+        #expect(radios.pair.alpn != radios.statedMesh.alpn)
         // Parsed, not grepped — the same reader clause (b) and clause (d) use (NOTE 3).
         let declared = try NoTrackingBoundaryTests.declaredBonjourServiceTypes()
         #expect(declared.contains(radios.pair.serviceType),

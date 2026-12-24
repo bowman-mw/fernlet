@@ -154,7 +154,7 @@ struct HouseholdCatchUpTagsTests {
         #expect(own.installation == fernlet.installation)
         #expect(own.family.purposes == fernlet.family.purposes && own.family.vocabulary == fernlet.family.vocabulary)
         #expect(own.family.verifyQR == fernlet.family.verifyQR)
-        #expect(own.family.radios.mesh == fernlet.family.radios.mesh && own.family.radios.pair == fernlet.family.radios.pair)
+        #expect(own.family.radios.statedMesh == fernlet.family.radios.statedMesh && own.family.radios.pair == fernlet.family.radios.pair)
         #expect(own.forHouseholdCatchUps() == own && own != fernlet)
         #expect(try NoTrackingBoundaryTests.declaredBonjourServiceTypes().contains("_fernlet-catchup._udp"),
                 "undeclared, discovery dies silently on a device")

@@ -735,8 +735,8 @@ struct PresenceOverQUICTests {
     @Test func thePresenceServiceTypeIsItsOwnAndIsDeclared() throws {
         let radios = ProximityNamespace.fernlet.family.radios
         #expect(radios.presence.serviceType == "_fernlet-near2._udp")
-        #expect(radios.presence.serviceType != radios.mesh.serviceType)
-        #expect(radios.presence.alpn != radios.mesh.alpn)
+        #expect(radios.presence.serviceType != radios.statedMesh.serviceType)
+        #expect(radios.presence.alpn != radios.statedMesh.alpn)
         let plist = try RepoRoot.source("App/Fernlet/Info.plist")
         #expect(plist.contains("<string>\(radios.presence.serviceType)</string>"))
     }

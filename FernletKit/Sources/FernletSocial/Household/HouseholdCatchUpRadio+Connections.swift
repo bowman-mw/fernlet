@@ -69,7 +69,8 @@ extension HouseholdCatchUpRadio {
         connections[index].task = Task { [weak self] in
             // Ended before it began: nothing may be said, not even sealed.
             guard self?.index(of: id) != nil else { return }
-            await coordinator.begin(role: .browser, mode: .friend)
+            // Waits for this radio's own yes (`commit(_:with:)`), after it has read the roster again.
+            await coordinator.begin(role: .browser, policy: .householdCatchUp)
             guard self?.index(of: id) != nil else { return }
             channel.notifyConnected()
         }

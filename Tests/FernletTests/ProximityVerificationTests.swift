@@ -142,7 +142,6 @@ struct ProximityVerificationTests {
             ranging: MockRangingProvider(isHardwareSupported: false),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0
         )
@@ -152,7 +151,7 @@ struct ProximityVerificationTests {
             discoveryInfo: nil,
             advertisedFingerprint: nil
         )
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         try await Task.sleep(nanoseconds: 10_000_000)
         let introduction = try ProximityIdentityEnvelope.signed(

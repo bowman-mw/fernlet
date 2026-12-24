@@ -99,7 +99,7 @@ struct CoachSessionHardeningTests {
             timeoutSeconds: 0
         )
         let peer = makePeer()
-        await coordinator.begin(role: CoachSessionContract.fernletRole, mode: .trainer)
+        await coordinator.begin(role: CoachSessionContract.fernletRole, policy: .trainer)
         transport.simulateConnected(peer: peer)
         try await Task.sleep(nanoseconds: 10_000_000)
 
@@ -129,7 +129,7 @@ struct CoachSessionHardeningTests {
             timeoutSeconds: 0
         )
         let peer = makePeer(name: "Friend")
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         try await Task.sleep(nanoseconds: 10_000_000)
 
@@ -140,12 +140,12 @@ struct CoachSessionHardeningTests {
         #expect(coordinator.state != .failed(reason: "oversized inbound payload"))
     }
 
-    /// The wire cap is the coordinator's own trainer-mode bound and the bundle cap is derived from
+    /// The wire cap is the bound Fernlet's trainer policy hands the coordinator and the bundle cap is derived from
     /// it, never hand-written — and the margin is
     /// pinned against the REAL inflate guard, so a future `maxInflatedByteCount` change can't
     /// silently erode it.
     @Test func trainerWireCapInvariantsHold() {
-        #expect(TrainerExportPayload.maxTrainerWireBytes == ProximityCoordinator.maxTrainerModeInboundBytes)
+        #expect(TrainerExportPayload.maxTrainerWireBytes == ProximityConnectionPolicy.trainer.maximumInboundBytes)
         #expect(TrainerExportPayload.maxTrainerWireBytes == 2 * TrainerExportPayload.maxBundleBytes)
         #expect(TrainerExportPayload.maxTrainerWireBytes < SealedPayloadFraming.maxInflatedByteCount / 2)
     }
@@ -241,7 +241,7 @@ struct CoachSessionHardeningTests {
             timeoutSeconds: 0
         )
         let peer = makePeer(name: "Remote Coach", fingerprint: remote.localFingerprint)
-        await coordinator.begin(role: CoachSessionContract.fernletRole, mode: .trainer)
+        await coordinator.begin(role: CoachSessionContract.fernletRole, policy: .trainer)
         transport.simulateConnected(peer: peer)
         try await Task.sleep(nanoseconds: 10_000_000) // non-UWB fallback auto-sends our intro
 
@@ -279,12 +279,12 @@ struct CoachSessionHardeningTests {
 
     private func makeCeremonies(
         clock: @escaping () -> Date = Date.init
-    ) throws -> (a: CoachVerificationCeremony, aID: IdentityService, b: CoachVerificationCeremony, bID: IdentityService, cleanupIDs: [String]) {
+    ) throws -> (a: ProximityPeerVerificationCeremony, aID: IdentityService, b: ProximityPeerVerificationCeremony, bID: IdentityService, cleanupIDs: [String]) {
         let (aIdentity, aService) = try makeIdentity()
         let (bIdentity, bService) = try makeIdentity()
         return (
-            CoachVerificationCeremony(identity: aIdentity, now: clock), aIdentity,
-            CoachVerificationCeremony(identity: bIdentity, now: clock), bIdentity,
+            ProximityPeerVerificationCeremony(identity: aIdentity, now: clock), aIdentity,
+            ProximityPeerVerificationCeremony(identity: bIdentity, now: clock), bIdentity,
             [aService, bService]
         )
     }
@@ -465,7 +465,7 @@ struct CoachSessionHardeningTests {
         let (impostor, impostorService) = try makeIdentity()
         defer { cleanup(impostorService) }
 
-        let impostorCeremony = CoachVerificationCeremony(identity: impostor)
+        let impostorCeremony = ProximityPeerVerificationCeremony(identity: impostor)
         let impostorURL = try #require(
             impostorCeremony.makeDisplayURL(forPeerSigningKey: aID.localSigningPublicKey))
         #expect(b.beginVerification(

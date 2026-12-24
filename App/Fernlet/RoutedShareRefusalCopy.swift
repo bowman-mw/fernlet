@@ -5,7 +5,7 @@
 // share shows. `MeshNetworkManager.routedShareRefusal` carries a frozen token; this file, in the
 // APP target, forks it into copy — the app bundle *is* `Bundle.main`, so a bare `LocalizedStringKey`
 // literal is the correct form and the catalog sync harvests it. The `String` the manager composed
-// before rendered verbatim in every language, the live defect of the `meshError` seam.
+// before rendered verbatim in every language, as its other problems did until ProximityKit 0.5.0 (`MeshProblemCopy`).
 //
 // One place, so it can be tested — a view's private computed property cannot be.
 //

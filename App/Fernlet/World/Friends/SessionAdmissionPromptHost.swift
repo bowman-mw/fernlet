@@ -15,8 +15,8 @@ import SwiftUI
 //     three surfaces is the one on screen (they report through ``SessionAdmissionHostRegistry``) and
 //     nothing is presented, so exactly one presenter asks at a time and none asks over a sheet.
 //   * the five-minute decline — a request nobody answers is declined after five minutes, so a stale one
-//     never pops up much later. ProximityKit does this itself since 0.2.1
-//     (`MeshNetworkManager.admissionRequestLifetime`, 300 s, the owner's number), so the app keeps no
+//     never pops up much later. ProximityKit does this itself since 0.2.1,
+//     after the time Fernlet's mesh settings state (`joinRequestSeconds`, 300 s, the owner's number), so the app keeps no
 //     clock of its own; the request simply leaves `pendingAdmissionRequests` and the question with it.
 
 // MARK: - SessionAdmissionRootPrompt

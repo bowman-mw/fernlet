@@ -1493,11 +1493,12 @@ jobs:
         # two phones reads no key of either; CatchUpReviewTests holds what an independent review found.
         # No Bonjour, no network, no keychain of the app's; about five seconds of tests. The radio's and the
         # store's own suites stay off: they wait on tasks, and the line is for what never depends on speed.
-        # Floor = the eight suites' measured count (10 + 17 + 40 + 19 + 10 + 24 + 6 + 15, read off a result bundle,
-        # iPhone 17, iOS 27.2, 2026-12-18); RAISE it when a suite grows.
+        # Floor = the eight suites' measured count (10 + 17 + 40 + 19 + 10 + 25 + 6 + 15, read off a result bundle,
+        # iPhone 17, iOS 27.2, 2026-12-18; HouseholdCatchUpTrustTests 25 since 2026-12-24, which holds that the
+        # radio's policy never lets a connection in by itself); RAISE it when a suite grows.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh household-in-person 141 \
+          Scripts/run-gated-suites.sh household-in-person 142 \
             HouseholdUnitTodayRowWallTests \
             HouseholdTodayRowTests \
             HouseholdTodayBoardTests \

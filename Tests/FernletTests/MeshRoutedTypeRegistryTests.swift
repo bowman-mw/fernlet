@@ -171,7 +171,7 @@ enum MeshRoutedTypeRegistryFixtures {
 struct MeshRoutedTypeRegistryTests {
 
     @Test func theRegistryHasExactlyThreeEntries() {
-        let registry = MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.routedTypes)
+        let registry = MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes)
         #expect(registry.tokens.count == 3)
         #expect(registry.tokens == [
             "fernlet.mesh.routed-type.photo.v1",
@@ -184,7 +184,7 @@ struct MeshRoutedTypeRegistryTests {
     /// hold under any spelling, and these travel inside the origin's signature. The registry is
     /// `.fernlet`'s, built from its routed types.
     @Test func theRegisteredTokensAreTheFrozenSpellings() {
-        let routed = ProximityNamespace.fernlet.family.vocabulary.routedTypes
+        let routed = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes
         let registry = MeshRoutedTypeRegistry.increment1(routed)
         #expect(registry.entry(for: "fernlet.mesh.routed-type.photo.v1")?.token
                 == routed.photo)
@@ -196,7 +196,7 @@ struct MeshRoutedTypeRegistryTests {
 
     /// The reserved token stays unregistered: a door with no handler behind it is worse than no door.
     @Test func controlIsNotRegistered() {
-        let routed = ProximityNamespace.fernlet.family.vocabulary.routedTypes
+        let routed = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes
         #expect(MeshRoutedTypeRegistry.increment1(routed).entry(for: routed.control) == nil)
         #expect(MeshRoutedTypeRegistry.increment1(routed).ackStages.stage(for: routed.control) == nil)
     }
@@ -290,7 +290,7 @@ struct MeshRoutedTypeRegistryTests {
     /// The projection, against the literal spellings, over `.fernlet`'s routed types. Asserting
     /// `table == registry.ackStages` would compare a value with its own definition and could not fail.
     @Test func theAckStageTableProjectsTheRegistrysRows() {
-        let routed = ProximityNamespace.fernlet.family.vocabulary.routedTypes
+        let routed = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes
         let literals = [
             "fernlet.mesh.routed-type.photo.v1",
             "fernlet.mesh.routed-type.temp-message.v1",

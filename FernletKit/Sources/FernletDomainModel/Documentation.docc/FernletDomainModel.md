@@ -1500,8 +1500,8 @@ The companion is called Sprout. ``CompanionName`` is where that name comes from:
 Fernlet's proximity vocabulary and records. ``PayloadType`` and ``ProximityCapability`` are the
 tokens FernletConnections reads into `ProximityNamespace.fernlet`'s vocabulary, which is where
 ProximityKit's core takes every token from; ``ProximityMode`` is the session mode Fernlet persists on
-its trust records and session logs, converted case for case by FernletConnections from the
-coordinator's own `ProximitySessionMode`, whose frozen raw values it shares; ``ProximityTrustedPeerRecord`` and ``TrainerAuditEvent`` are the trust records and
+its trust records and session logs, whose frozen raw values label Fernlet's connection policies, which is
+how FernletConnections reads a session's back; ``ProximityTrustedPeerRecord`` and ``TrainerAuditEvent`` are the trust records and
 audit rows Fernlet's `ProximityTrustVault` (FernletConnections) keeps and the snapshot persists: a
 coordinator's audits arrive converted from ProximityKit's own `ProximitySessionAudit` by
 FernletConnections' one conversion, while the vault builds its block, revoke and report rows itself
