@@ -25769,19 +25769,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se ha podido usar la nueva clave de la sesión. Volviendo a entrar…"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo usar la nueva clave de la sesión. Volviendo a entrar…"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo usar la nueva clave de la sesión. Volviendo a entrar…"
           }
         }
@@ -25813,19 +25813,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se le ha podido dejar entrar ahora mismo. Pídele que lo intente de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo dejarle entrar en este momento. Pídele que lo intente de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo dejarle entrar en este momento. Pídele que lo intente de nuevo."
           }
         }
@@ -26192,19 +26192,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se ha podido iniciar la nueva clave de la sesión. Volviendo a entrar…"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo iniciar la nueva clave de la sesión. Volviendo a entrar…"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo iniciar la nueva clave de la sesión. Volviendo a entrar…"
           }
         }
@@ -100578,19 +100578,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La nueva clave de la sesión no te ha incluido. Volviendo a entrar…"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La nueva clave de la sesión no te incluyó. Volviendo a entrar…"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La nueva clave de la sesión no te incluyó. Volviendo a entrar…"
           }
         }
