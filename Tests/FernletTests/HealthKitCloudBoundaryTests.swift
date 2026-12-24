@@ -72,7 +72,7 @@ struct HealthKitCloudBoundaryTests {
         "name", "prescribedSets", "targetReps", "rangeLow", "rangeHigh", "suggestedWeight", "selectedWeight", "unitToken",
         "equipmentToken", "actualReps", "effortToken", "overrideReasonToken", "confidenceToken", "calibrationToken",
         "easierSession", "compoundsBefore", "setWeights", "unfueled", "restSeconds", "lastRepToken",
-        "parkedUnknownKeys"
+        "plannedDrops", "parkedUnknownKeys"
     ]
     /// `Workout` as Fernlet logs it: `cardioAboveTarget` says a heart rate read from Health sat above the target,
     /// so it never syncs. `cardioFeel` is the person's own answer and does, as `effort` does. An imported workout

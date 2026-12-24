@@ -12800,7 +12800,6 @@
     },
     "liftTempo.spoken.seconds" : {
       "comment" : "VoiceOver, inside a lift's tempo: a number of seconds, e.g. '3 seconds'. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -28661,7 +28660,6 @@
     },
     "workoutDropSet.cueReps" : {
       "comment" : "After an exercise in a workout plan: after each set, straight away and with no rest, lower the weight to the given percentage of it and do the given number of reps. Arguments: the percentage, then the reps.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
