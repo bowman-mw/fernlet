@@ -3892,8 +3892,8 @@ struct LocalizationBoundaryTests {
             ("App/Fernlet/TrainerExportView.swift", "== 1 ? \"\" : \"s\"", "an English plural spliced into the summary copy"),
             ("App/Fernlet/TrainerExportView.swift", "\"was\" : \"were\"", "the Plan added alert's verb picked by count"),
             ("App/Fernlet/GuidedWorkoutEditorSheet.swift", "displayName.lowercased()", "the goal's name lowercased into the rest note"),
-            ("App/Fernlet/CoachPlanImporter.swift", "movementPattern.rawValue) movements", "a movement token shown in a safety reason"),
-            ("App/Fernlet/CoachPlanImporter.swift", ".lowercased())\")", "equipment names lowercased into a safety reason"),
+            ("FernletKit/Sources/FernletDomainModel/CoachPlanSafetyCheck.swift", "movementPattern.rawValue) movements", "a movement token shown in a safety reason"),
+            ("FernletKit/Sources/FernletDomainModel/CoachPlanSafetyCheck.swift", ".lowercased())\")", "equipment names lowercased into a safety reason"),
             ("App/Fernlet/MoveView.swift", "== 1 ? \"1 plan\"", "the week tile's count picked between two English strings"),
         ]
         for site in sites {
