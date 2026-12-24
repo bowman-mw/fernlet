@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// How a sprite's keys are recoloured for one use, as the approved designs do it (World Review Batch 1).
-nonisolated enum WorldSpriteVariant: Equatable, Sendable {
+public nonisolated enum WorldSpriteVariant: Equatable, Sendable {
     /// As drawn.
     case plain
     /// A heart of the status plate: full, half (the right side empty), empty, or gold.
@@ -10,7 +10,7 @@ nonisolated enum WorldSpriteVariant: Equatable, Sendable {
     case drop(full: Bool)
 
     /// The colour key `key` at column `x` draws in, or nil to keep the sprite's own.
-    func colour(for key: Character, column x: Int) -> UInt32? {
+    public func colour(for key: Character, column x: Int) -> UInt32? {
         switch self {
         case .plain:
             return nil
@@ -30,29 +30,37 @@ nonisolated enum WorldSpriteVariant: Equatable, Sendable {
 }
 
 /// How full one heart of the status plate is.
-nonisolated enum WorldHeartFill: Equatable, Sendable {
+public nonisolated enum WorldHeartFill: Equatable, Sendable {
     case full, half, empty, gold
 }
 
 /// Draws a ``WorldSprite`` crisply: each key one `scale`-point square, no smoothing. This is the one
 /// place the World's pixel icons are drawn, the framed FernletUI primitives' icons included
-/// (``WorldTheme/iconRenderer``).
+/// (`WorldTheme.iconRenderer` in the app).
 ///
 /// A one-colour ink icon (``WorldSprite/isMonoInk``) takes the ink token, ``WorldPalette/iconInk``,
 /// unless it is given a tint: ink on light paper, cream on dark (World Review Batch 2 draft 2, built
 /// on Batch 1 screens too). Every other sprite keeps its own colours.
 ///
 /// Decoration to VoiceOver: the element that carries the sprite says what it means.
-struct WorldSpriteView: View {
-    let sprite: WorldSprite
+public struct WorldSpriteView: View {
+    public let sprite: WorldSprite
     /// Points per sprite pixel (whole numbers keep the art crisp).
-    var scale: CGFloat = 3
-    var variant: WorldSpriteVariant = .plain
+    public var scale: CGFloat = 3
+    public var variant: WorldSpriteVariant = .plain
     /// One colour for every pixel (white on an accent fill). Nil keeps the sprite's own colours, or the
     /// ink token for a one-colour icon. Never a fixed hex for ink, or the icon vanishes on dark paper.
-    var tint: Color? = nil
+    public var tint: Color? = nil
 
-    var body: some View {
+    /// The sprite at `scale` points a pixel, recoloured by `variant`, or drawn in the one `tint`.
+    public init(sprite: WorldSprite, scale: CGFloat = 3, variant: WorldSpriteVariant = .plain, tint: Color? = nil) {
+        self.sprite = sprite
+        self.scale = scale
+        self.variant = variant
+        self.tint = tint
+    }
+
+    public var body: some View {
         let ink: Color? = tint ?? (variant == .plain && sprite.isMonoInk ? WorldPalette.iconInk : nil)
         Canvas { context, _ in
             for (y, row) in sprite.rows.enumerated() {

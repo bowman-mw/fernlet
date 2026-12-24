@@ -1,5 +1,4 @@
 import FernletDomainModel
-import WorldMapStore
 import Foundation
 
 /// Which picture a dish gets when it has no photo: the recipe book's tiles, the Food panel's recipe row
@@ -11,25 +10,25 @@ import Foundation
 /// then the name's own words against the ingredient rules, then the plain dish. A word matches when a
 /// word of the name starts with it; a rule word with a space matches as a phrase. Display only: nothing
 /// is stored, so the same dish draws the same icon on every device.
-nonisolated enum DishArt {
+public nonisolated enum DishArt {
     /// A tile's background: the place buildings' six wall colours, with a dark-paper twin each.
-    enum Tint: String, CaseIterable, Sendable {
+    public enum Tint: String, CaseIterable, Sendable {
         case cream, sage, butter, rose, sky, stone
 
-        /// The light-mode colour, as `0xRRGGBB` (`WorldPlaceBuildingArt.Wall`).
-        var light: UInt32 {
+        /// The light-mode colour, as `0xRRGGBB` (the app's `WorldPlaceBuildingArt.Wall` reads it from here).
+        public var light: UInt32 {
             switch self {
-            case .cream: WorldPlaceBuildingArt.Wall.cream.rgb
-            case .sage: WorldPlaceBuildingArt.Wall.sage.rgb
-            case .butter: WorldPlaceBuildingArt.Wall.butter.rgb
-            case .rose: WorldPlaceBuildingArt.Wall.rose.rgb
-            case .sky: WorldPlaceBuildingArt.Wall.sky.rgb
-            case .stone: WorldPlaceBuildingArt.Wall.stone.rgb
+            case .cream: 0xF2E3C2
+            case .sage: 0xCFE0BE
+            case .butter: 0xF6E3A8
+            case .rose: 0xF2CFC0
+            case .sky: 0xCFE0EE
+            case .stone: 0xD8D2C8
             }
         }
 
         /// The dark-paper twin, as `0xRRGGBB` (drawn on the review page's dark phones).
-        var dark: UInt32 {
+        public var dark: UInt32 {
             switch self {
             case .cream: 0x45372A
             case .sage: 0x2F3829
@@ -42,29 +41,29 @@ nonisolated enum DishArt {
     }
 
     /// One picture a dish can get. Every case is art the app already has.
-    enum Icon: String, CaseIterable, Sendable {
+    public enum Icon: String, CaseIterable, Sendable {
         case pizza, noodles, fruitSalad, soup, salad, drink, bakery, cookie, iceCream, cocktail, rice, egg
         case oats, yogurt, berries, meat, banana, greens, grain, fat, dish
 
-        /// The pixel art. Main actor: the stamp sprites it borrows live there.
-        @MainActor var sprite: WorldSprite {
+        /// The pixel art.
+        public var sprite: WorldSprite {
             switch self {
-            case .pizza: WorldStampArt.pizza
-            case .noodles: DishArt.roofSign(.noodles)
+            case .pizza: DishPictures.pizza
+            case .noodles: DishArt.roofSign(DishPictures.noodlesEmblem)
             case .fruitSalad, .berries: WorldSprites.berries
-            case .soup: WorldStampArt.bowl
+            case .soup: DishPictures.bowl
             case .salad, .greens: WorldSprites.leaf
-            case .drink: WorldStampArt.cup
-            case .bakery: DishArt.roofSign(.bakery)
+            case .drink: DishPictures.cup
+            case .bakery: DishArt.roofSign(DishPictures.bakeryEmblem)
             case .cookie: WorldSprites.cookie
-            case .iceCream: DishArt.roofSign(.iceCream)
-            case .cocktail: DishArt.roofSign(.bar)
+            case .iceCream: DishArt.roofSign(DishPictures.iceCreamEmblem)
+            case .cocktail: DishArt.roofSign(DishPictures.barEmblem)
             case .rice: WorldSprites.onigiri
             case .egg: WorldSprites.egg
             case .oats: WorldSprites.oats
             case .yogurt: WorldSprites.yogurt
             case .meat: WorldSprites.drumstick
-            case .banana: WorldStampArt.banana
+            case .banana: DishPictures.banana
             case .grain: WorldSprites.wheat
             case .fat: WorldSprites.fatDrop
             case .dish: WorldSprites.bowlInk
@@ -72,7 +71,7 @@ nonisolated enum DishArt {
         }
 
         /// The tile's colour behind the art.
-        var tint: Tint {
+        public var tint: Tint {
             switch self {
             case .pizza, .meat, .iceCream: .rose
             case .noodles, .bakery, .egg, .oats, .banana, .grain, .fat: .butter
@@ -126,7 +125,7 @@ nonisolated enum DishArt {
     ]
 
     /// The icon for a dish named `name` whose main ingredient is `mainIngredient` (nil when unknown).
-    static func icon(forDishNamed name: String, mainIngredient: String?) -> Icon {
+    public static func icon(forDishNamed name: String, mainIngredient: String?) -> Icon {
         let lowered = name.lowercased()
         if let rule = dishRules.first(where: { matches($0, lowered) }) { return rule.icon }
         if let mainIngredient, let rule = ingredientRules.first(where: { matches($0, mainIngredient.lowercased()) }) {
@@ -136,7 +135,7 @@ nonisolated enum DishArt {
     }
 
     /// The line that gives the most energy, or nil when there are no lines. A tie goes to the earlier line.
-    static func mainIngredient(of lines: [(name: String, macros: Macros)]) -> String? {
+    public static func mainIngredient(of lines: [(name: String, macros: Macros)]) -> String? {
         var best: (name: String, energy: Int)?
         for line in lines.prefix(200) {
             let energy = line.macros.protein * 4 + line.macros.carbs * 4 + line.macros.fat * 9
@@ -154,24 +153,24 @@ nonisolated enum DishArt {
     }
 
     /// A place building's roof-sign emblem as a one-colour ink icon (it turns cream on dark paper).
-    private static func roofSign(_ building: PlaceBuilding) -> WorldSprite {
-        WorldSprite(rows: WorldPlaceBuildingArt.emblem(of: building), palette: ["k": WorldSprite.ink])
+    private static func roofSign(_ emblem: [String]) -> WorldSprite {
+        WorldSprite(rows: emblem, palette: ["k": WorldSprite.ink])
     }
 }
 
 /// Which of protein, carbs and fat lead a dish: the three squares on a recipe tile. A square is filled
 /// when that macro gives a quarter or more of the energy (owner pick Q2 A, 2026-12-02). Alcohol is left
 /// out on purpose, so a drink with no macros lights nothing.
-nonisolated struct DishMacroLead: Equatable, Sendable {
+public nonisolated struct DishMacroLead: Equatable, Sendable {
     /// Protein gives at least a quarter of the energy.
-    let protein: Bool
+    public let protein: Bool
     /// Carbs give at least a quarter of the energy.
-    let carbs: Bool
+    public let carbs: Bool
     /// Fat gives at least a quarter of the energy.
-    let fat: Bool
+    public let fat: Bool
 
     /// The lead for `macros` (any amount: per serving or whole recipe gives the same answer).
-    init(_ macros: Macros) {
+    public init(_ macros: Macros) {
         let protein = Double(max(macros.protein, 0)) * 4
         let carbs = Double(max(macros.carbs, 0)) * 4
         let fat = Double(max(macros.fat, 0)) * 9
@@ -182,9 +181,9 @@ nonisolated struct DishMacroLead: Equatable, Sendable {
     }
 }
 
-extension DishMacroLead {
+nonisolated extension DishMacroLead {
     /// A lead from three flags (tests and previews).
-    init(protein: Bool, carbs: Bool, fat: Bool) {
+    public init(protein: Bool, carbs: Bool, fat: Bool) {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat

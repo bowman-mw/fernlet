@@ -180,9 +180,10 @@ let package = Package(
                 .defaultIsolation(MainActor.self),
             ]
         ),
-        // Layer 1.5 — Fernlet's look, shared with the Coach app: colours, sprites and dish art (the
-        // content arrives in the following changes). No dependency on any `Private*`, `AIProviders`,
-        // `CloudKitSync`, HealthKit-holding or location-history module.
+        // Layer 1.5 — Fernlet's look, shared with the Coach app: colours, sprites and dish art.
+        // It must never depend on any `Private*`, `AIProviders`, `CloudKitSync`, HealthKit-holding or
+        // location-history module (`WorldMapStore`). iOS only until its colours stop using UIKit, so it is
+        // not in `MacReady`.
         .target(
             name: "FernletLook",
             dependencies: ["FernletFoundation", "FernletDomainModel", "FernletUI"],

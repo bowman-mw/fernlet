@@ -11,15 +11,22 @@ import SwiftUI
 /// The plaque is drawn past the icon's frame, so a row is laid out the same in both modes. It belongs to the
 /// icon and not to the tile behind it, because a `FernletIconTile` draws bare inside a card. Decorative to
 /// VoiceOver, like every sprite.
-struct WorldPlaqueIcon: View {
-    let sprite: WorldSprite
+public struct WorldPlaqueIcon: View {
+    public let sprite: WorldSprite
     /// Points per sprite pixel (whole numbers keep the art crisp).
-    var scale: CGFloat = 2
+    public var scale: CGFloat = 2
     /// One colour for every pixel; nil keeps the sprite's own colours.
-    var tint: Color? = nil
+    public var tint: Color? = nil
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    /// The sprite at `scale` points a pixel, in its own colours or in the one `tint`.
+    public init(sprite: WorldSprite, scale: CGFloat = 2, tint: Color? = nil) {
+        self.sprite = sprite
+        self.scale = scale
+        self.tint = tint
+    }
+
+    public var body: some View {
         let standsOnPlaque = Self.needsPlaque(sprite, tinted: tint != nil, dark: colorScheme == .dark)
         WorldSpriteView(sprite: sprite, scale: scale, tint: tint)
             .background {
@@ -32,12 +39,12 @@ struct WorldPlaqueIcon: View {
 
     /// The sprites whose outline sinks into dark paper. The one list: a sprite added here gets the plaque
     /// wherever it is drawn through this view.
-    nonisolated static let hardToSee: [WorldSprite] = [
+    public nonisolated static let hardToSee: [WorldSprite] = [
         WorldSprites.pen, WorldSprites.lock, WorldSprites.tub, WorldSprites.floss, WorldSprites.basket,
     ]
 
     /// Whether `sprite` stands on the plaque: one of ``hardToSee``, in dark mode, in its own colours.
-    nonisolated static func needsPlaque(_ sprite: WorldSprite, tinted: Bool = false, dark: Bool) -> Bool {
+    public nonisolated static func needsPlaque(_ sprite: WorldSprite, tinted: Bool = false, dark: Bool) -> Bool {
         dark && !tinted && hardToSee.contains(sprite)
     }
 }

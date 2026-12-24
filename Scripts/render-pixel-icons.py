@@ -21,7 +21,7 @@ frame `Scripts/render-site-companion.sh` paints with the widget's own painter, s
 creature the app draws. The two ferns are drawn below a pixel at a time: FERN_24 for the large sizes
 and FERN_16 for the tab, because a 24-pixel drawing cannot shrink to 16 and stay crisp. At 16 an ink
 outline would leave one pixel of leaf, so the small fern is solid leaf shapes. Colours are the World
-palette (`App/Fernlet/World/Theme/WorldPalette.swift`) and the companion's own inks.
+palette (`FernletKit/Sources/FernletLook/WorldPalette.swift`) and the companion's own inks.
 
 PIXELS STAY PIXELS. Every image is drawn as solid squares at whole-pixel positions, never resampled.
 

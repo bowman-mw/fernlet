@@ -11,15 +11,15 @@ nonisolated enum WorldPlaceBuildingArt {
     enum Wall: String, CaseIterable, Sendable {
         case cream, sage, butter, rose, sky, stone
 
-        /// The colour, as `0xRRGGBB`.
+        /// The colour, as `0xRRGGBB` (one copy, shared with the dish tiles' ``DishArt/Tint``).
         var rgb: UInt32 {
             switch self {
-            case .cream: 0xF2E3C2
-            case .sage: 0xCFE0BE
-            case .butter: 0xF6E3A8
-            case .rose: 0xF2CFC0
-            case .sky: 0xCFE0EE
-            case .stone: 0xD8D2C8
+            case .cream: DishArt.Tint.cream.light
+            case .sage: DishArt.Tint.sage.light
+            case .butter: DishArt.Tint.butter.light
+            case .rose: DishArt.Tint.rose.light
+            case .sky: DishArt.Tint.sky.light
+            case .stone: DishArt.Tint.stone.light
             }
         }
     }
@@ -98,14 +98,13 @@ nonisolated enum WorldPlaceBuildingArt {
     static func emblem(of building: PlaceBuilding) -> [String] {
         switch building {
         case .restaurant: ["......kk.", ".....k...", "kkkkkkkkk", "k.......k", ".k.....k.", "..kkkkk.."]
-        case .noodles: ["..k..k..k..", ".k..k..k...", "..k..k..k..", "kkkkkkkkkkk", "k.k.k.k.k.k", ".k.......k.", "..kkkkkkk.."]
+        case .noodles: DishPictures.noodlesEmblem
         case .cafe: ["...k..k....", "..k..k.....", "...k..k....", "kkkkkkkk...", "k......kkk.", "k......k.k.", "k......kkk.",
                      ".k....k....", "kkkkkkkkk.."]
         case .pizza: ["kkkkkkkkk", "kkkkkkkkk", ".k.....k.", ".k.k...k.", "..k...k..", "..k.k.k..", "...k.k...", "...k.k...", "....k...."]
-        case .bakery: ["...kkkkk...", ".kk..k..kk.", "k...k..k..k", "k..k..k...k", "k.........k", "kkkkkkkkkkk"]
-        case .bar: [".kkkkk....", "k.k.k.k...", "kkkkkkkkk.", "k.....k.k.", "k.k...k.k.", "k.....k.k.", "k...k.kkk.", "k.....k...",
-                    "kkkkkkk..."]
-        case .iceCream: ["..kkk..", ".k...k.", "k.....k", "kkkkkkk", ".k.k.k.", ".kk.kk.", "..k.k..", "..kkk..", "...k..."]
+        case .bakery: DishPictures.bakeryEmblem
+        case .bar: DishPictures.barEmblem
+        case .iceCream: DishPictures.iceCreamEmblem
         case .gym: [".kk.....kk.", "kkk.....kkk", "kkkkkkkkkkk", "kkk.....kkk", ".kk.....kk."]
         case .boxing: [".kkkkk...", "k.....k..", "k......k.", "k..kkk.k.", "k.....k..", ".k...k...", ".kkkkk...", ".k...k...", ".kkkkk..."]
         case .yoga: [".....k.....", "....k.k....", ".k..k.k..k.", "k.k.k.k.k.k", ".k.k...k.k.", "..kkkkkkk.."]

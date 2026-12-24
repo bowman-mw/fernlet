@@ -5,10 +5,8 @@ import Foundation
 /// the moon gained ink outlines in `b2-stamp-art` so they read on the banner's gold disc; the cookie, the
 /// leaf and the heart are the World's own sprites.
 enum WorldStampArt {
-    static let cup = WorldSprite(rows: [".s.s....", "s.s.....", "kkkkkk..", "kwwwwkkk", "kwwwwk.k", "kwwwwkkk", ".kkkk..."],
-                                 palette: ["k": 0x4A2E1C, "s": 0x9FB6C4, "w": 0xFFF1D6])
-    static let pizza = WorldSprite(rows: ["kkkkkkkk", "kyryyyrk", ".kyyryk.", ".kyyyyk.", "..kryk..", "..kyyk..", "...kk..."],
-                                   palette: ["k": 0x4A2E1C, "r": 0xC8553D, "y": 0xF2C14E])
+    static let cup = DishPictures.cup
+    static let pizza = DishPictures.pizza
     static let note = WorldSprite(rows: ["...kkkk", "...kkkk", "...k..k", "...k..k", ".kkk.kk", "kkkkkkk", ".kk.kk."],
                                   palette: ["k": 0x4A2E1C])
     static let duck = WorldSprite(rows: ["....kkk...", "...kyyyk..", "..kyykyok.", ".kkyyyyook", "kykyyyykk.", "kyyyyyyyk.", ".kyyyyyyk.", "..kbbbbb.."],
@@ -19,8 +17,7 @@ enum WorldStampArt {
                                   palette: ["k": 0x4A2E1C, "m": 0x8E9BB0])
     static let egg = WorldSprite(rows: [".kkkkk..", "kwwwwwk.", "kwwyywwk", "kwyyyywk", "kwwyywwk", ".kwwwwwk", "..kkkkk."],
                                  palette: ["k": 0x4A2E1C, "w": 0xFFFDF8, "y": 0xF2C14E])
-    static let bowl = WorldSprite(rows: ["..s.s.s.", ".s.s.s..", "kkkkkkkk", "kffgfffk", ".kbbbbk.", "..kkkk.."],
-                                  palette: ["b": 0xC8553D, "f": 0xE6B566, "g": 0x7FA545, "k": 0x4A2E1C, "s": 0x9FB6C4])
+    static let bowl = DishPictures.bowl
     static let weight = WorldSprite(rows: ["..kkkk..", ".k....k.", ".k....k.", "kkkkkkkk", "kmmmmmmk", "kmhmmmmk", "kmmmmmmk", ".kkkkkk."],
                                     palette: ["h": 0xA9B6C0, "k": 0x4A2E1C, "m": 0x71808C])
     static let stairs = WorldSprite(rows: [".....kkk", ".....kwk", "...kkkwk", "...kwwwk", ".kkkwwwk", ".kwwwwwk", "kkkkkkkk"],
@@ -29,8 +26,7 @@ enum WorldStampArt {
                                   palette: ["d": 0x5A5550, "k": 0x4A2E1C, "w": 0xFFFDF8])
     static let bug = WorldSprite(rows: [".k.k.k.k.", "kkkkkkkkk", "kgkgggggk", "kgggggggk", "kkkkkkkkk", ".k.k.k.k."],
                                  palette: ["g": 0x9FC58D, "k": 0x4A2E1C])
-    static let banana = WorldSprite(rows: ["......kk", ".....kyk", "....kyyk", "k..kyyk.", "kkkyyyk.", ".kyyyk..", "..kkk..."],
-                                    palette: ["k": 0x4A2E1C, "y": 0xF2C14E])
+    static let banana = DishPictures.banana
     static let wheel = WorldSprite(rows: ["..kkkk..", ".k.kk.k.", "k..kk..k", "kkkkkkkk", "k..kk..k", ".k.kk.k.", "..kkkk..", "b.bb.bb."],
                                    palette: ["b": 0x5FB8D9, "k": 0x4A2E1C])
     static let skull = WorldSprite(rows: [".kkkkkk.", "kwwwwwwk", "kwkwwkwk", "kwkwwkwk", "kwwwwwwk", ".kkwwkk.", "..kwwk..", "..kkkk.."],
