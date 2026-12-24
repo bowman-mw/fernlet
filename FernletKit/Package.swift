@@ -2,7 +2,7 @@
 import PackageDescription
 
 // FernletKit — the local Swift package for the SPM module carve-up (plan §6).
-// The layered DAG below (29 targets, one umbrella product) IS the S3 privacy
+// The layered DAG below (31 targets, one umbrella product) IS the S3 privacy
 // wall: the walled AI (`AIProviders`) and iCloud-sync (`CloudKitSync`) targets
 // have no dependency edge to the sealed `Private*` stores, and the build runs with
 // `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR` so a forbidden import is a
@@ -27,11 +27,12 @@ let package = Package(
     // iOS 27 is the floor the app claims. It is a string because `.v27` needs tools version 6.4, and this
     // manifest has no other use for that.
     // macOS 26 is declared package-wide, which is how SwiftPM declares a platform. The Mac-ready set
-    // builds for it: the three modules a Mac host of Fernlet's will need (FernletFoundation,
-    // FernletCrypto and FernletDomainModel), each named in the `MacReady` product, which
-    // Scripts/macos-build-check.sh builds on every push (plan step A0.6). ProximityKit builds for macOS
-    // in its own repository, whose CI builds and tests it there (plan step A1.3). Every other target is
-    // iOS-only until a plan step says otherwise (FernletUI: workstream B).
+    // builds for it: the six modules a Mac host of Fernlet's will need (FernletFoundation,
+    // FernletCrypto, FernletDomainModel, FernletScoring, FernletExchange and FoodCatalog), each named
+    // in the `MacReady` product, which Scripts/macos-build-check.sh builds on every push (plan step
+    // A0.6). ProximityKit builds for macOS in its own repository, whose CI builds and tests it there
+    // (plan step A1.3). Every other target is iOS-only until a plan step says otherwise (FernletUI:
+    // workstream B).
     // watchOS 27 is declared for the same reason and as narrowly: the Apple Watch app links the
     // `WatchReady` product and nothing else here, and Scripts/watchos-build-check.sh builds it.
     platforms: [
@@ -44,14 +45,23 @@ let package = Package(
         // repository beside it (an umbrella names its own targets only, so it carries no remote one).
         // An extension that needs only a portable exchange boundary links `FernletExchange` directly,
         // avoiding the app's wider module graph.
-        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainModel", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore", "FernletHousehold"]),
+        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainModel", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore", "FernletHousehold", "FernletLook", "FernletExerciseArt"]),
         .library(name: "FernletExchange", targets: ["FernletExchange"]),
-        // The Mac-ready set, each module named: FernletFoundation, FernletCrypto and FernletDomainModel,
+        // The narrow products the Coach app links, one module each, so it never links the umbrella and
+        // with it the sealed stores, sync, AI or Health modules.
+        .library(name: "FernletDomainModel", targets: ["FernletDomainModel"]),
+        .library(name: "FernletScoring", targets: ["FernletScoring"]),
+        .library(name: "FoodCatalog", targets: ["FoodCatalog"]),
+        .library(name: "FernletUI", targets: ["FernletUI"]),
+        .library(name: "FernletLook", targets: ["FernletLook"]),
+        .library(name: "FernletExerciseArt", targets: ["FernletExerciseArt"]),
+        // The Mac-ready set, each module named: FernletFoundation, FernletCrypto, FernletDomainModel,
+        // FernletScoring, FernletExchange and FoodCatalog,
         // which a Mac host of Fernlet's (workstream B, the Coach app) needs. Each is named rather than
         // reached through an edge, so each one's Mac build is checked on its own.
         // Scripts/macos-build-check.sh builds this product's scheme for native macOS on every push, and
         // ProximityPlatformBoundaryTests pins this line. No app target links it.
-        .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel"]),
+        .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel", "FernletScoring", "FernletExchange", "FoodCatalog"]),
         // The Apple Watch app's one product (watch plan step 8): the portable value types and nothing
         // that stores, syncs, seals or reads Health. WatchBoundaryTests pins this line and that the
         // FernletWatch target links no other product.
@@ -159,6 +169,25 @@ let package = Package(
         .target(
             name: "FernletUI",
             dependencies: ["FernletDomainModel"],
+            swiftSettings: [
+                .defaultIsolation(MainActor.self),
+            ]
+        ),
+        // Layer 1.5 — Fernlet's look, shared with the Coach app: colours, sprites and dish art (the
+        // content arrives in the following changes). No dependency on any `Private*`, `AIProviders`,
+        // `CloudKitSync`, HealthKit-holding or location-history module.
+        .target(
+            name: "FernletLook",
+            dependencies: ["FernletFoundation", "FernletDomainModel", "FernletUI"],
+            swiftSettings: [
+                .defaultIsolation(MainActor.self),
+            ]
+        ),
+        // Layer 1.5 — the exercise pictures and animations, shared with the Coach app (the content
+        // arrives in the following changes). The same wall position as `FernletLook`.
+        .target(
+            name: "FernletExerciseArt",
+            dependencies: ["FernletFoundation", "FernletDomainModel", "FernletUI"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]

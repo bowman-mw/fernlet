@@ -22,7 +22,8 @@
 # Power-of-10 mechanical checks (PowerOfTenBoundaryTests) runs below next to the other grep-walls;
 # the Python scanner itself runs in power-of-10.yml on a cheap runner. Since 2026-10-09 (ProximityKit
 # plan step A0.6.5) a second strict build runs too: Scripts/macos-build-selftest.sh builds the
-# Mac-ready set (since plan step A1.3 FernletFoundation, FernletCrypto and FernletDomainModel) for
+# Mac-ready set (FernletFoundation, FernletCrypto, FernletDomainModel, FernletScoring,
+# FernletExchange and FoodCatalog) for
 # native macOS 26 through Scripts/macos-build-check.sh, with the same overrides, after proving that a
 # planted `import UIKit` fails it.
 #
@@ -143,8 +144,8 @@ jobs:
 
       - name: The Mac-ready set on native macOS (Scripts/macos-build-selftest.sh)
         # The Mac-ready set builds for iOS 27 and native macOS 26 (plan step A0.6). This step builds the
-        # MacReady product, which names the set (FernletFoundation, FernletCrypto and
-        # FernletDomainModel, the three modules a Mac host of Fernlet's needs; ProximityKit, in it until
+        # MacReady product, which names the set (FernletFoundation, FernletCrypto, FernletDomainModel,
+        # FernletScoring, FernletExchange and FoodCatalog, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
         # plan step A1.3, is built and tested on macOS by its own repository's CI since), for
         # generic/platform=macOS, arm64 and x86_64, with warnings as errors, after proving the check is
         # a macOS build: a planted `import UIKit` must fail it with "unable to resolve module dependency:

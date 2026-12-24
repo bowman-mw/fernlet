@@ -3,9 +3,10 @@
 # macos-build-check.sh — prove the Fernlet modules a Mac host needs build for native macOS 26 (plan
 # step A0.6, Mac readiness, Docs/Plan-FernletCoach-ProximityKit-2026-10-01.md §4).
 #
-# WHAT IT CHECKS: the Mac-ready set (FernletFoundation, FernletCrypto and FernletDomainModel) compiles
+# WHAT IT CHECKS: the Mac-ready set (FernletFoundation, FernletCrypto, FernletDomainModel, FernletScoring,
+# FernletExchange and FoodCatalog) compiles
 # for `generic/platform=macOS`, arm64 and x86_64, with warnings as errors. A Mac host of Fernlet's
-# (workstream B, the Coach app) needs all three, so each is named and keeps a macOS build of its own.
+# (workstream B, the Coach app) needs all six, so each is named and keeps a macOS build of its own.
 # Nothing in the set may name an API native macOS lacks, and nothing on iOS can see that hold or
 # break: a UIKit symbol compiles clean there. ProximityKit, which builds for macOS too, is its own
 # repository's since plan step A1.3, and that repository's CI builds and tests it on macOS.
@@ -20,7 +21,7 @@
 #
 # WHY A PRODUCT: for a local package, xcodebuild offers one scheme per library product plus
 # `FernletKit-Package`, which also builds the UIKit modules (FernletUI, PrivateMediaStore,
-# AppServices). The `MacReady` product names exactly the Mac-ready set, so its scheme builds those three
+# AppServices). The `MacReady` product names exactly the Mac-ready set, so its scheme builds those six
 # modules and nothing else; ProximityPlatformBoundaryTests pins its line in the manifest. No app target
 # links it.
 #
@@ -62,7 +63,7 @@ unset $(git rev-parse --local-env-vars)
 # Apple's `git` also hands a hook the macOS SDK as SDKROOT, which makes link steps warn (see spm-wall-check.sh).
 unset SDKROOT CPATH LIBRARY_PATH
 
-echo "==> The Mac-ready set for native macOS 26 (MacReady: FernletFoundation, FernletCrypto, FernletDomainModel)"
+echo "==> The Mac-ready set for native macOS 26 (MacReady: FernletFoundation, FernletCrypto, FernletDomainModel, FernletScoring, FernletExchange, FoodCatalog)"
 echo "    derived data: $DERIVED"
 echo
 
