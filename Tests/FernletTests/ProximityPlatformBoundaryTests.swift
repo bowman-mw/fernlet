@@ -18,10 +18,10 @@
 //   1. presence's heart door in FernletSocial, Fernlet's channel-ready door, builds its connection's
 //      coordinator over its host's `makeProximityRangingProvider()`, once, naming no provider of its
 //      own (the rule the package suite holds ProximityKit's own two doors to);
-//   2. the macOS build of the Mac-ready set, the seven modules a Mac host of Fernlet's needs, is a
+//   2. the macOS build of the Mac-ready set, the nine modules a Mac host of Fernlet's needs, is a
 //      compiled fact on every push: the package manifest declares macOS 26 and the `MacReady` product,
 //      which names FernletFoundation, FernletCrypto, FernletDomainModel, FernletScoring,
-//      FernletExchange, FoodCatalog and FernletUI, the CI workflow runs on
+//      FernletExchange, FoodCatalog, FernletUI, FernletLook and FernletExerciseArt, the CI workflow runs on
 //      every push and pull request to `main` with no path or branch filter, and its macOS step, with no
 //      `if:` or `continue-on-error:` on it or on its job and nothing but its preamble (`run: |`,
 //      `set -euo pipefail`) before its run line, runs `Scripts/macos-build-selftest.sh`
@@ -117,11 +117,11 @@ import Testing
     /// since the watch app (2026-12-19), watchOS 27, whose one product `WatchBoundaryTests` pins.
     static let manifestPlatforms: Set<String> = [".iOS(\"27.0\")", ".macOS(.v26)", ".watchOS(\"27.0\")"]
 
-    /// The product the macOS check builds, its seven modules named, so none of them leaves the Mac build
-    /// unseen: FernletFoundation, FernletCrypto, FernletDomainModel, FernletScoring, FernletExchange, FoodCatalog and FernletUI, which a Mac host of Fernlet's
+    /// The product the macOS check builds, its nine modules named, so none of them leaves the Mac build
+    /// unseen: FernletFoundation, FernletCrypto, FernletDomainModel, FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook and FernletExerciseArt, which a Mac host of Fernlet's
     /// needs. ProximityKit's macOS build is its own repository's CI since plan step A1.3.
     static let macReadyProduct =
-        #".library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel", "FernletScoring", "FernletExchange", "FoodCatalog", "FernletUI"])"#
+        #".library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel", "FernletScoring", "FernletExchange", "FoodCatalog", "FernletUI", "FernletLook", "FernletExerciseArt"])"#
 
     /// The CI workflow step that runs the macOS self-test, by its `- name:`.
     static let macOSStepName = "The Mac-ready set on native macOS (Scripts/macos-build-selftest.sh)"
@@ -129,7 +129,7 @@ import Testing
     /// The one line the macOS step's body runs.
     static let macOSStepRun = "Scripts/macos-build-selftest.sh"
 
-    /// Where the self-test plants its probe: inside FernletFoundation, one of the set's seven modules, so
+    /// Where the self-test plants its probe: inside FernletFoundation, one of the set's nine modules, so
     /// only a native macOS build fails on it.
     static let selfTestProbePath = "FernletKit/Sources/FernletFoundation/__MacOSBuildSelfTestProbe.swift"
 
@@ -144,7 +144,7 @@ import Testing
     /// The check, whose one `xcodebuild build` command W6 and rule 10's pin read.
     static let checkScriptPath = "Scripts/macos-build-check.sh"
 
-    /// What the check's command carries so that it builds the `MacReady` product's seven modules, for
+    /// What the check's command carries so that it builds the `MacReady` product's nine modules, for
     /// native macOS, into its own derived data, with the dependency DAG enforced. Rule 10's three
     /// warnings-as-errors flags are `PowerOfTenBoundaryTests.r10MacOSBuildCheckScriptBuildsStrict()`'s
     /// to pin.
@@ -170,7 +170,7 @@ import Testing
     /// **W6.** The Mac-ready set's macOS build is a compiled fact on every push, each piece read from
     /// what RUNS, never from a step's title, an `echo` or a comment, any of which can name a script
     /// nothing runs: the manifest declares exactly iOS 27 and macOS 26 and the `MacReady` product with
-    /// its seven modules, that line once; the
+    /// its nine modules, that line once; the
     /// workflow runs on every push and every pull request to `main`, its `on:` block filtering neither by
     /// path nor by branch, and declares its macOS step once, with no `if:` or `continue-on-error:` on the
     /// step or on its job (either keeps a declared step from running or from failing the run), and that

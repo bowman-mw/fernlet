@@ -41,8 +41,9 @@ The drawings are reserved under `ARTWORK-LICENSE.md`; the code is under the Mozi
 
 ### Platforms
 
-iOS only for now: ``WorldPalette`` builds its adaptive colours with UIKit, so the module is not part of
-the `MacReady` product.
+The module builds for iOS 27 and native macOS 26 (it is in the package's `MacReady` product, which
+`Scripts/macos-build-check.sh` builds). ``WorldPalette`` builds its adaptive colours through FernletUI's
+four-sided `Color`, so no file here names UIKit or AppKit.
 
 ## Topics
 

@@ -1,13 +1,12 @@
 import FernletUI
 import SwiftUI
-import UIKit
 
 /// The World Home's colours in the approved design language (`b1-language`, World Review Batch 1, draft
 /// 3; owner, 2026-10-23): wood for navigation only, paper framed in ink for every container, parchment
 /// with a faint dot grid for pages, and one set of data colours.
 ///
 /// Every token follows Dark Mode and Increase Contrast with the design page's own values (its `.dk` and
-/// `.hc` phone tokens), through a dynamic `UIColor` as FernletUI's palette does. This is the one look
+/// `.hc` phone tokens), through FernletUI's `Color(light:dark:lightHC:darkHC:)`, so it draws on iOS and on the Mac. This is the one look
 /// behind the theme seam; no other look is built.
 ///
 /// **Text gets no shadow or outline anywhere** (owner, 2026-10-23); every label is one solid colour.
@@ -37,11 +36,7 @@ public nonisolated enum WorldPalette {
     /// Pages: parchment.
     public static let page = adaptive(light: 0xF5EFDF, dark: 0x1C1E1B)
     /// The page's faint dot grid.
-    public static let pageDot = Color(UIColor { @Sendable trait in
-        trait.userInterfaceStyle == .dark
-            ? UIColor(red: 1, green: 241 / 255, blue: 207 / 255, alpha: 0.05)
-            : UIColor(red: 74 / 255, green: 46 / 255, blue: 28 / 255, alpha: 0.07)
-    })
+    public static let pageDot = Color(light: rgb(0x4A2E1C, opacity: 0.07), dark: rgb(0xFFF1CF, opacity: 0.05))
     /// Secondary text on paper.
     public static let dim = adaptive(light: 0x6B5C4A, dark: 0xC9BFAE, lightHC: 0x4E4030, darkHC: 0xE2D8C6)
     /// The feathered wash under the map's own credits (`WorldMapCreditWash`), in the base map's tone rather than a chip's:
@@ -67,12 +62,13 @@ public nonisolated enum WorldPalette {
     public static let iconInk = adaptive(light: 0x4A2E1C, dark: 0xFFF1CF, darkHC: 0xFFF8E4)
     /// The 1-pt hairline between rows inside a section (the frame rule, `ref-frames-rule`; owner,
     /// 2026-10-24): ink at 16 % on light paper, cream at 16 % on dark, 40 % under Increase Contrast.
-    public static let rule = Color(UIColor { @Sendable trait in
-        let alpha = FernletFrameRule.hairlineOpacity(increasedContrast: trait.accessibilityContrast == .high)
-        return trait.userInterfaceStyle == .dark
-            ? UIColor(red: 1, green: 241 / 255, blue: 207 / 255, alpha: alpha)
-            : UIColor(red: 74 / 255, green: 46 / 255, blue: 28 / 255, alpha: alpha)
-    })
+    public static let rule: Color = {
+        let normal = FernletFrameRule.hairlineOpacity(increasedContrast: false)
+        let high = FernletFrameRule.hairlineOpacity(increasedContrast: true)
+        return Color(
+            light: rgb(0x4A2E1C, opacity: normal), dark: rgb(0xFFF1CF, opacity: normal),
+            lightHC: rgb(0x4A2E1C, opacity: high), darkHC: rgb(0xFFF1CF, opacity: high))
+    }()
 
     // MARK: The care pin board (Personal care; owner, 2026-12-02)
 
@@ -106,25 +102,15 @@ public nonisolated enum WorldPalette {
     public static let plainGround = rgb(0xEDE6D3)
     public static let nightPlainGround = rgb(0x2E2A24)
 
-    /// An opaque sRGB colour from a `0xRRGGBB` literal.
-    public static func rgb(_ hex: UInt32) -> Color {
+    /// An sRGB colour from a `0xRRGGBB` literal, opaque unless `opacity` says otherwise.
+    public static func rgb(_ hex: UInt32, opacity: Double = 1) -> Color {
         Color(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
-              blue: Double(hex & 0xFF) / 255, opacity: 1)
+              blue: Double(hex & 0xFF) / 255, opacity: opacity)
     }
 
-    /// A colour that follows Dark Mode and Increase Contrast, the way FernletUI's tokens do. The
-    /// provider is `@Sendable` because UIKit may resolve it off the main actor.
+    /// A colour that follows Dark Mode and Increase Contrast, the way FernletUI's tokens do, through
+    /// FernletUI's four-sided `Color` so the same token resolves on iOS and on the Mac.
     public static func adaptive(light: UInt32, dark: UInt32, lightHC: UInt32? = nil, darkHC: UInt32? = nil) -> Color {
-        Color(UIColor { @Sendable trait in
-            let high = trait.accessibilityContrast == .high
-            if trait.userInterfaceStyle == .dark { return uiColor(high ? darkHC ?? dark : dark) }
-            return uiColor(high ? lightHC ?? light : light)
-        })
-    }
-
-    /// An opaque UIKit colour from a `0xRRGGBB` literal.
-    private static func uiColor(_ hex: UInt32) -> UIColor {
-        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        Color(light: rgb(light), dark: rgb(dark), lightHC: rgb(lightHC ?? light), darkHC: rgb(darkHC ?? dark))
     }
 }
