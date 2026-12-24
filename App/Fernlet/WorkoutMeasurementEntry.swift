@@ -88,9 +88,10 @@ nonisolated enum WorkoutMeasurementEntry {
 
     /// One logged or planned line as a screen draws it: the planner's frozen descriptors in the
     /// user's language (`WorkoutPlanLine`), then every "5.5 mph" in km/h on a metric device. The
-    /// stored line is never changed.
-    static func drawnLine(_ line: String, imperial: Bool? = nil, locale: Locale = .current) -> String {
-        displayedSpeeds(in: WorkoutPlanLine.displayed(line), imperial: imperial, locale: locale)
+    /// stored line is never changed. A planned workout's `coach` draws their own name for an exercise.
+    static func drawnLine(_ line: String, coach: PlannedWorkoutCoach? = nil, imperial: Bool? = nil,
+                          locale: Locale = .current) -> String {
+        displayedSpeeds(in: coach?.drawnLine(line) ?? WorkoutPlanLine.displayed(line), imperial: imperial, locale: locale)
     }
 
     /// `line` with each "<number> mph" read in km/h on a metric device; unchanged on an imperial one.

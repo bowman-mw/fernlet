@@ -33,10 +33,13 @@ public nonisolated struct CoachPlanSafetyFlag: Identifiable, Equatable, Sendable
     public var reason: String
     /// The exercise this one stands in for, when it is a coach's backup; nil for a prescribed exercise.
     public var backupFor: String?
+    /// The coach's own name for the exercise, when they have one (``CoachExercise/coachName``), drawn in place
+    /// of ``exerciseName``.
+    public var coachName: String?
 
     /// Creates a flag.
     public init(id: UUID = UUID(), exerciseKey: String, exerciseName: String, dayIndex: Int, sessionTitle: String,
-                reason: String, backupFor: String? = nil) {
+                reason: String, backupFor: String? = nil, coachName: String? = nil) {
         self.id = id
         self.exerciseKey = exerciseKey
         self.exerciseName = exerciseName
@@ -44,6 +47,7 @@ public nonisolated struct CoachPlanSafetyFlag: Identifiable, Equatable, Sendable
         self.sessionTitle = sessionTitle
         self.reason = reason
         self.backupFor = backupFor
+        self.coachName = coachName
     }
 }
 
@@ -100,7 +104,8 @@ public nonisolated struct CoachPlanSafetyCheck {
             guard let target = targets[key],
                   let reason = Self.reason(for: target, at: location, limits: limits) else { return nil }
             return CoachPlanSafetyFlag(exerciseKey: key, exerciseName: name, dayIndex: dayIndex,
-                                       sessionTitle: sessionTitle, reason: reason, backupFor: replaced)
+                                       sessionTitle: sessionTitle, reason: reason, backupFor: replaced,
+                                       coachName: replaced == nil ? exercise.coachName : nil)
         }
     }
 

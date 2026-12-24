@@ -159,6 +159,125 @@ import FernletFoundation
         #expect(draft.plan.days[0].sessions[0].exercises.map(\.name) == ["Bench press", "Barbell row"])
     }
 
+    // MARK: The coach, and their names
+
+    private static let coachID = UUID(uuidString: "11111111-2222-4333-8444-555555555555") ?? UUID()
+
+    private static func samsPlan(displayName: String = "Sam") -> CoachPlan {
+        var plan = plan([
+            CoachExercise(name: "Sam's bench", catalogID: "Bench press", sets: 3, reps: "8", guidance: "RPE 7"),
+            CoachExercise(name: "Barbell row", catalogID: "Barbell row", sets: 3, reps: "8"),
+        ])
+        plan.coachID = coachID
+        plan.coachDisplayName = displayName
+        return plan.atLowestSchemaVersion
+    }
+
+    @Test("The coach's id travels only in version 2, and a friend's share never has one")
+    func coachIDOnTheWire() throws {
+        let packet = try WorkoutPlanExchangePacket(plan: Self.samsPlan())
+        #expect(packet.formatVersion == 3)
+        #expect(packet.plan.schemaVersion == 2)
+        let data = try packet.encodedData()
+        let text = String(decoding: data, as: UTF8.self)
+        #expect(text.contains(#""coachID":"\#(Self.coachID.uuidString)""#))
+        #expect(!text.contains("coachName"))
+        #expect(try WorkoutPlanExchangePacket.decode(data).plan == Self.samsPlan())
+        // The name screens draw never travels, even off a plan already matched to a catalog.
+        let resolved = Self.samsPlan().resolvingCatalogIDs(in: WorkoutExerciseCatalog.baseExercises)
+        #expect(resolved.days[0].sessions[0].exercises.map(\.coachName) == ["Sam's bench", nil])
+        #expect(!String(decoding: try WorkoutPlanExchangePacket(plan: resolved).encodedData(), as: UTF8.self).contains("Sam's bench"))
+
+        var share = ExchangeWorkoutPlanBuilder.finishedPlan(id: UUID(), name: "Push", isActivity: false, lines: ["Squat - 3 x 5"])
+        #expect(try WorkoutPlanExchangePacket(plan: share).formatVersion == 1)
+        #expect(try WorkoutPlanExchangePacket(plan: share).sharedWorkout != nil)
+        share.coachID = Self.coachID
+        #expect(try WorkoutPlanExchangePacket(plan: share).sharedWorkout == nil, "a coach called Fernlet is still a coach")
+    }
+
+    @Test("The review, the calendar and the run show the coach's name; the line and history keep Fernlet's")
+    func coachNameIsDrawn() throws {
+        let store = makeTestStore()
+        store.settings.workoutProfile.avoidedMovements = [.push]
+        let review = store.reviewCoachPlan(Self.samsPlan(), startingOn: store.todayKey)
+        let bench = try #require(review.plan.days[0].sessions[0].exercises.first)
+        #expect(bench.name == "Bench press")
+        #expect(bench.line == "Bench press - 3 x 8 (RPE 7)")
+        #expect(bench.displayLine == "Sam's bench - 3 x 8 (RPE 7)")
+        let flag = try #require(review.safetyFlags.first)
+        #expect(flag.exerciseName == "Bench press")
+        #expect(flag.coachName == "Sam's bench")
+
+        let planned = try Self.imported(Self.samsPlan(), into: store)
+        #expect(planned.exerciseLines == ["Bench press - 3 x 8 (RPE 7)", "Barbell row - 3 x 8"])
+        #expect(planned.coach == PlannedWorkoutCoach(id: Self.coachID, exerciseNames: ["Bench press": "Sam's bench"]))
+        #expect(planned.exerciseLines.map { WorkoutMeasurementEntry.drawnLine($0, coach: planned.coach) }
+            == ["Sam's bench - 3 x 8 (RPE 7)", "Barbell row - 3 x 8"])
+
+        let session = try #require(store.guidedSession(forPlanned: planned, date: store.todayKey))
+        #expect(store.startGuidedRun(session))
+        var run = try #require(store.guidedRunState)
+        #expect(run.exercises.map(\.name) == ["Bench press", "Barbell row"])
+        #expect(run.exercises.map(\.displayedName) == ["Sam's bench", "Barbell row"])
+        #expect(run.exercises[0].writtenLine == "Bench press - 3 x 8 (RPE 7)", "the stored line, which the log can fall back to")
+
+        for _ in 0..<20 where !run.isDone {
+            if run.isResting { run.skipRest(now: Date()) } else { run.markSetDone(now: Date()) }
+        }
+        let logged = PlannedWorkoutRun.loggedWorkout(for: planned, run: run, todayKey: store.todayKey)
+        #expect(!logged.exercises.contains("Sam's bench"))
+        #expect(logged.exerciseResults?.first?.name == "Bench press")
+        #expect(logged.plannedExercises == planned.exercises)
+    }
+
+    @Test("A coach who renames themselves is still the same coach on what is stored")
+    func renamedCoach() throws {
+        let before = try Self.imported(Self.samsPlan(displayName: "Sam"), into: makeTestStore())
+        let after = try Self.imported(Self.samsPlan(displayName: "Samira Coaching"), into: makeTestStore())
+        #expect(before.coach == after.coach)
+        #expect(after.coach?.id == Self.coachID)
+    }
+
+    @Test("A change to a planned workout brings its coach and names, and a rename alone keeps them")
+    func editKeepsTheCoach() throws {
+        let store = makeTestStore()
+        let planned = try Self.imported(Self.samsPlan(), into: store)
+        func after(_ edit: CoachPlanEdit, from coach: UUID) -> PlannedWorkout? {
+            store.resolveEdits([edit], coachID: coach).0.first?.after
+        }
+        let other = UUID()
+        #expect(after(CoachPlanEdit(targetID: planned.id, action: .adjust, title: "Push day"), from: other)?.coach == planned.coach)
+        var lift = CoachExercise(name: "Barbell row", sets: 3, reps: "8")
+        lift.coachName = "Big row"
+        let replaced = after(CoachPlanEdit(targetID: planned.id, action: .replace, exercises: [lift]), from: other)
+        #expect(replaced?.coach == PlannedWorkoutCoach(id: other, exerciseNames: ["Barbell row": "Big row"]))
+    }
+
+    /// `PlannedWorkout` as a build before the coach's record reads it: the keys it knows, and no others.
+    private struct OlderPlannedWorkout: Decodable {
+        var name: String
+        var exercises: String
+    }
+
+    @Test("The stored record makes the round trip, an older build ignores it, and a broken one costs only itself")
+    func storedRecord() throws {
+        let coach = PlannedWorkoutCoach(id: Self.coachID, exerciseNames: ["Bench press": "Sam's bench"])
+        let planned = PlannedWorkout(name: "Push", split: .push, source: .coach, exercises: "Bench press - 3 x 8", notes: "",
+                                     duration: nil, coach: coach)
+        let data = try JSONEncoder().encode(planned)
+        #expect(try JSONDecoder().decode(PlannedWorkout.self, from: data).coach == coach)
+        #expect(try JSONDecoder().decode(OlderPlannedWorkout.self, from: data).exercises == "Bench press - 3 x 8")
+
+        var plain = planned
+        plain.coach = nil
+        #expect(!String(decoding: try JSONEncoder().encode(plain), as: UTF8.self).contains("coach\":{"))
+        let broken = String(decoding: data, as: UTF8.self).replacing(Self.coachID.uuidString, with: "Sam")
+        let read = try JSONDecoder().decode(PlannedWorkout.self, from: Data(broken.utf8))
+        #expect(read.coach == nil)
+        #expect(read.exercises == planned.exercises)
+        #expect(PlannedWorkoutCoach(id: nil) == nil)
+    }
+
     // MARK: Backups
 
     @Test("A backup is held to the same avoid and equipment check as the exercise it replaces")

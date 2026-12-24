@@ -46,7 +46,7 @@ the person sends (2026-10-18), while the card face shows only the date and the s
 
 A workout plan is version 1, version 2 when a shared workout carries the sender's weights, and
 **version 3 when it has structured exercises** (2026-12-24, `CoachExercise.isStructured`: a superset, a
-drop set, a backup and the like), whose keys an older reader would re-hash without. Each carries only its
+drop set, a backup and the like) or its coach's id, whose keys an older reader would re-hash without. Each carries only its
 own shape, the packet stamps the plan with the lowest `schemaVersion` that holds it, and a plan without
 structured exercises is byte for byte what it was. A recipe is version 1 when it is one part — byte-for-byte what every
 earlier build wrote — and **version 2 when it is made in parts** (2026-09-24): a salad and its

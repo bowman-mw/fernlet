@@ -6323,7 +6323,7 @@ struct PlannedWorkoutRow: View {
                 ForEach(Array(stepLines.prefix(4).enumerated()), id: \.offset) { index, line in
                     let tempo = PlannedWorkoutRun.tempoSplit(line)
                     VStack(alignment: .leading, spacing: 2) {
-                        stepText(WorkoutMeasurementEntry.drawnLine(tempo?.line ?? line), weight: lineWeights[index])
+                        stepText(WorkoutMeasurementEntry.drawnLine(tempo?.line ?? line, coach: plannedWorkout.coach), weight: lineWeights[index])
                             .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
                             .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
                             .lineLimit(2)
@@ -6996,6 +6996,7 @@ struct WorkoutPlanSheet: View {
                 targetDistanceMiles: WorkoutMeasurementEntry.miles(fromEntry: distance),
                 targetEnergyKcal: LocaleTolerantNumber.double(from: energyKcal),
                 targetEffort: LocaleTolerantNumber.int(from: effort),
+                coach: editingPlan?.coach,
                 createdAt: editingPlan?.createdAt ?? Date()
             ),
             date: dateKey

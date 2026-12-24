@@ -195,7 +195,7 @@ struct ExerciseStoredNamesTests {
             ("App/Fernlet/FinishedWorkoutShareSheet.swift", "Text(verbatim: line.drawnName)", 3),
             ("App/Fernlet/ExerciseSwapSheet.swift", "ExerciseHowToCatalog.displayName(for: originalName)", 1),
             ("App/Fernlet/CoachPlanReviewView.swift", "ExerciseHowToCatalog.displayName(for: group.name)", 1),
-            ("App/Fernlet/CoachPlanReviewView.swift", "WorkoutMeasurementEntry.drawnLine(line)", 1),
+            ("App/Fernlet/CoachPlanReviewView.swift", "WorkoutMeasurementEntry.drawnLine(line, coach: coach)", 1),
         ]
         for (path, needle, count) in sites {
             #expect(try RepoRoot.source(path).components(separatedBy: needle).count - 1 == count, "\(path): \(needle)")

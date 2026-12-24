@@ -1378,12 +1378,18 @@ may bring its own short how-to steps (`ExerciseTarget.howTo`). A plan from Messa
 Two schema versions (2026-12-24). This build reads both and refuses a newer one
 (``CoachPlan/newestReadableSchemaVersion``), and writes the LOWEST that carries the plan
 (``CoachPlan/lowestSchemaVersion``), so a plan without the new keys is byte for byte what it always was.
-Version 2 is any plan with a structured exercise (``CoachExercise/isStructured``): a `superset` letter and
+Version 2 is any plan with its coach's id (``CoachPlan/coachID``) or a structured exercise
+(``CoachExercise/isStructured``): a `superset` letter and
 its `switchSeconds`, a `dropSet` (`weightPercent`, `reps`), a `block` label, a `backup`
 (``CoachBackupExercise``), a `coachVideoID` (opaque, never an address) or a `description`. They are read
 leniently whatever version a paste declares, and an exchange packet carries them only under a format
 version of its own. An exercise's `catalogID` is read before its name
-(``CoachPlan/resolvingCatalogIDs(in:)``).
+(``CoachPlan/resolvingCatalogIDs(in:)``), and the coach's own name for it is what screens draw.
+
+**A coach is a UUID, never a name.** Coaches rename themselves, so `coachDisplayName` is only text to show,
+and what is stored points at ``CoachPlan/coachID``. A planned workout keeps it in ``PlannedWorkoutCoach``,
+with the coach's names for its exercises by the names Fernlet stores. The review, the calendar and the run
+draw those; the line, the log, history and the how-to page keep Fernlet's.
 
 What the run needs goes into `CoachExercise.line` as frozen cues, because a planned workout stores text:
 the rest and the switch (``WorkoutPacingCue``, " (rest 90 s) (switch 0 s)"), then those of
@@ -1419,6 +1425,7 @@ through `PlannedWorkout.displayedNotes` and `Workout.displayedNotes`.
 - ``CoachSession``
 - ``CoachExercise``
 - ``CoachBackupExercise``
+- ``PlannedWorkoutCoach``
 - ``CoachExerciseDefinition``
 - ``CoachPlanSafetyCheck``
 - ``CoachPlanSafetyFlag``

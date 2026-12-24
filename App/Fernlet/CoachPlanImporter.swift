@@ -81,6 +81,7 @@ struct ResolvedCoachPlanEdit: Identifiable {
                 || after.exercises != before.exercises
                 || after.notes != before.notes
                 || after.split != before.split
+                || (after.coach?.exerciseNames ?? [:]) != (before.coach?.exerciseNames ?? [:])
                 || changesActivity
         }
     }
@@ -406,7 +407,7 @@ extension FernletStore {
                                 detail: Self.customExerciseHeadroomDetail(adding: newExercises.count, headroom: headroom)))
         }
 
-        let (resolvedEdits, editIssues) = resolveEdits(plan.edits)
+        let (resolvedEdits, editIssues) = resolveEdits(plan.edits, coachID: plan.coachID)
         issues.append(contentsOf: editIssues)
 
         let check = CoachPlanSafetyCheck(targets: resolvedByKey, location: trainingSettings.activeWorkoutLocation,
@@ -433,7 +434,7 @@ extension FernletStore {
     /// (rewriting yesterday's plan changes nothing and reads as if it did), and — implicitly, by
     /// only ever searching `plannedWorkouts` — anything already LOGGED. An import can propose what
     /// you will do; it can never edit what you did.
-    func resolveEdits(_ edits: [CoachPlanEdit]) -> ([ResolvedCoachPlanEdit], [CoachPlanIssue]) {
+    func resolveEdits(_ edits: [CoachPlanEdit], coachID: UUID? = nil) -> ([ResolvedCoachPlanEdit], [CoachPlanIssue]) {
         guard !edits.isEmpty else { return ([], []) }
 
         var locations: [UUID: (dayKey: String, workout: PlannedWorkout)] = [:]
@@ -466,7 +467,7 @@ extension FernletStore {
 
             let after: PlannedWorkout? = action == .delete
                 ? nil
-                : Self.applying(edit, to: found.workout)
+                : Self.applying(edit, to: found.workout, coachID: coachID)
             let resolvedEdit = ResolvedCoachPlanEdit(edit: edit, action: action, dayKey: found.dayKey,
                                                      before: found.workout, after: after)
             if resolvedEdit.isMeaningful {
@@ -513,13 +514,18 @@ extension FernletStore {
     ///
     /// Set counts and rest are clamped here, matching the new-day path, so a `.clamped` advisory the
     /// review screen showed is actually honoured.
-    private static func applying(_ edit: CoachPlanEdit, to planned: PlannedWorkout) -> PlannedWorkout {
+    ///
+    /// The row keeps the coach whose exercises it holds: `coachID` with a new prescription, and otherwise the
+    /// one it had, or `coachID` when it had none.
+    private static func applying(_ edit: CoachPlanEdit, to planned: PlannedWorkout, coachID: UUID?) -> PlannedWorkout {
         var updated = planned
+        updated.coach = planned.coach ?? PlannedWorkoutCoach(id: coachID)
         if let title = edit.title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
             updated.name = title
         }
         if let exercises = edit.exercises, !exercises.isEmpty {
             updated.exercises = exercises.map(Self.clampedLine).joined(separator: "\n")
+            updated.coach = PlannedWorkoutCoach(id: coachID, exercises: exercises)
             // Muscle groups are derived from the new prescription, not carried over: keeping the old
             // set would leave the safety filter and scoring reasoning about exercises that are gone.
             var muscles = Set<MuscleGroup>()
@@ -891,7 +897,8 @@ extension FernletStore {
             notes: noteParts.joined(separator: "\n"),
             duration: target?.minutes,
             targetDistanceMiles: target?.miles,
-            targetEffort: target?.effort)
+            targetEffort: target?.effort,
+            coach: PlannedWorkoutCoach(id: plan.coachID, exercises: exercises))
     }
 
     /// The row's name: the session's title, else the day's, else the frozen default the plan sheet saves

@@ -3,7 +3,7 @@
 //
 // Version 2 of the coach plan format: what a coach's own app can say about an exercise that version 1
 // can't carry (its superset and the switch inside it, its drop set, a backup, a block, a video, a
-// description), and which version a plan has to travel as.
+// description), which coach wrote it, and which version a plan has to travel as.
 //
 // Reading and writing are separate questions. Fernlet READS every version up to
 // ``CoachPlan/newestReadableSchemaVersion`` and refuses a newer one. It WRITES the lowest version that
@@ -56,9 +56,12 @@ nonisolated extension CoachPlan {
     /// Whether any exercise says something only version 2 carries (``CoachExercise/isStructured``).
     public var carriesStructuredExercises: Bool { allExercises.contains(where: \.isStructured) }
 
-    /// The lowest schema version that carries this plan whole: 2 with a structured exercise, else 1.
+    /// Whether the plan says anything only version 2 carries: a structured exercise, or which coach wrote it.
+    public var needsStructuredVersion: Bool { coachID != nil || carriesStructuredExercises }
+
+    /// The lowest schema version that carries this plan whole.
     public var lowestSchemaVersion: Int {
-        carriesStructuredExercises ? CoachPlan.structuredSchemaVersion : CoachPlan.baseSchemaVersion
+        needsStructuredVersion ? CoachPlan.structuredSchemaVersion : CoachPlan.baseSchemaVersion
     }
 
     /// This plan stamped with ``lowestSchemaVersion``, as it is written. A plan from a newer build than
@@ -80,7 +83,8 @@ nonisolated extension CoachPlan {
     ///
     /// The id is read FIRST because the name is the author's words: a coach may call the Bench press "Sam's
     /// bench". Renaming, rather than keeping the two side by side, is what makes the exercise the person is
-    /// shown, the one that is safety-checked and the one that runs the same one. An id nobody here knows is
+    /// shown, the one that is safety-checked and the one that runs the same one. The author's own name for it is
+    /// kept in ``CoachExercise/coachName``, which screens draw. An id nobody here knows is
     /// ignored. A definition left with nothing to define goes too, so it isn't added as a new exercise.
     public func resolvingCatalogIDs(in catalog: [ExerciseTarget]) -> CoachPlan {
         guard allExercises.contains(where: { $0.catalogID != nil || $0.backup?.catalogID != nil }) else { return self }
@@ -93,12 +97,22 @@ nonisolated extension CoachPlan {
         var plan = mappingExercises { exercise in
             var copy = exercise
             copy.name = named(exercise.catalogID, exercise.name)
+            if WorkoutExerciseCatalog.normalizedName(copy.name) != WorkoutExerciseCatalog.normalizedName(exercise.name) {
+                copy.coachName = Self.oneLine(exercise.name)
+            }
             if let backup = exercise.backup { copy.backup?.name = named(backup.catalogID, backup.name) }
             return copy
         }
         let unused = before.subtracting(plan.prescribedExerciseNames.map(Self.normalizedName))
         plan.newExercises = newExercises.filter { !unused.contains(Self.normalizedName($0.name)) }
         return plan
+    }
+
+    /// `name` on one line and within ``CoachPlanLimits/maxNameCharacters`` (R3: it is kept with the planned
+    /// workout); nil when nothing is left.
+    private static func oneLine(_ name: String) -> String? {
+        let kept = String(name.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(CoachPlanLimits.maxNameCharacters))
+        return kept.isEmpty ? nil : kept
     }
 
     /// This plan with `change` made to every prescribed exercise, in its days and its changes.

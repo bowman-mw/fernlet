@@ -37,7 +37,8 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     /// The first version, and still the one every plan without a structured exercise is written as.
     public static let baseSchemaVersion = 1
 
-    /// The version that carries structured exercises (``CoachExercise/isStructured``, 2026-12-24).
+    /// The version that carries structured exercises (``CoachExercise/isStructured``) and the coach's id
+    /// (``coachID``), 2026-12-24.
     public static let structuredSchemaVersion = 2
 
     /// The newest version this build can read. NOT the version it writes: that is the lowest one that
@@ -63,7 +64,13 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     /// Who authored the plan, as free text — "Claude", a trainer's name. Display only; it is NOT an
     /// identity claim and must never be rendered as if it were verified. (On the mesh path the
     /// verified identity comes from the envelope signature, never from this field.)
+    ///
+    /// Never a key: a coach can change it, so anything kept that points at a coach points at ``coachID``.
     public var coachDisplayName: String
+    /// Which coach wrote the plan: their stable id, beside the name they go by today. Not a verified identity
+    /// either, only what stays the same when they rename themselves. Nil for a pasted plan and for a friend's
+    /// shared workout; with one, the plan is version 2 (``needsStructuredVersion``).
+    public var coachID: UUID?
     public var notes: String?
     public var startPolicy: CoachPlanStartPolicy
     public var days: [CoachPlanDay]
@@ -89,6 +96,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
         planID: UUID = UUID(),
         title: String,
         coachDisplayName: String,
+        coachID: UUID? = nil,
         notes: String? = nil,
         startPolicy: CoachPlanStartPolicy = .onAccept,
         days: [CoachPlanDay],
@@ -101,6 +109,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
         self.planID = planID
         self.title = title
         self.coachDisplayName = coachDisplayName
+        self.coachID = coachID
         self.notes = notes
         self.startPolicy = startPolicy
         self.days = days
@@ -121,6 +130,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
         planID = try c.decodeIfPresent(UUID.self, forKey: .planID) ?? UUID()
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? CoachPlan.untitled
         coachDisplayName = try c.decodeIfPresent(String.self, forKey: .coachDisplayName) ?? ""
+        coachID = try? c.decodeIfPresent(UUID.self, forKey: .coachID)
         notes = try c.decodeIfPresent(String.self, forKey: .notes)
         startPolicy = try c.decodeIfPresent(CoachPlanStartPolicy.self, forKey: .startPolicy) ?? .onAccept
 
@@ -159,7 +169,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     /// These names are also what the export prompt tells the model to emit, so renaming a case is a
     /// wire break on both halves of the loop — update `CoachExportPromptBuilder` in the same change.
     private enum CodingKeys: String, CodingKey {
-        case format, schemaVersion, planID, title, coachDisplayName, notes, startPolicy, days
+        case format, schemaVersion, planID, title, coachDisplayName, coachID, notes, startPolicy, days
         case edits, newExercises
     }
 
@@ -402,6 +412,11 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     /// The coach's own words on how to do it, in place of Fernlet's. Unlike ``guidance`` it says how the
     /// movement goes, not how today's sets go. At most ``CoachPlanLimits/maxTextCharacters``; the rest is cut.
     public var description: String?
+
+    /// The author's own name for it, when its `catalogID` made ``name`` Fernlet's
+    /// (``CoachPlan/resolvingCatalogIDs(in:)``). Drawn in place of Fernlet's; NEVER encoded, matched or
+    /// checked, since ``name`` is what links to history, animation and the safety check.
+    public var coachName: String?
 
     /// Whether it says anything version 1 can't carry (see the type's note).
     public var isStructured: Bool {

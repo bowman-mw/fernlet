@@ -185,7 +185,7 @@ struct MessagesWorkoutPlanImportReviewSheet: View {
                     Text("Check these against your limits").font(.headline)
                 }
                 ForEach(preview.review.safetyFlags) { flag in
-                    Text("• \(flag.exerciseName): \(flag.reason)")
+                    Text("• \(flag.coachName ?? flag.exerciseName): \(flag.reason)")
                         .foregroundStyle(look == nil ? Color.orange : Color.terracottaInk)
                 }
             }

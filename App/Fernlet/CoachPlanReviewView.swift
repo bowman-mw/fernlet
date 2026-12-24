@@ -286,16 +286,16 @@ struct CoachPlanReviewView: View {
             }
 
             if resolved.action == .delete {
-                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines,
+                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines, coach: resolved.before.coach,
                                  struck: true, tint: Color.slate)
             } else if exercisesChanged {
-                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines,
+                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines, coach: resolved.before.coach,
                                  struck: false, tint: Color.slate)
                 Image(systemName: "arrow.down")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(dimInk)
                 beforeAfterBlock(title: after?.displayedName ?? resolved.before.displayedName,
-                                 lines: after?.displayedExerciseLines ?? [], struck: false, tint: Color.bark)
+                                 lines: after?.displayedExerciseLines ?? [], coach: after?.coach, struck: false, tint: Color.bark)
             } else {
                 // Nothing moved in the prescription — name the workout once and list what did change.
                 Text(resolved.before.displayedName)
@@ -343,14 +343,14 @@ struct CoachPlanReviewView: View {
             .joined(separator: " ")
     }
 
-    private func beforeAfterBlock(title: String, lines: [String], struck: Bool, tint: Color) -> some View {
+    private func beforeAfterBlock(title: String, lines: [String], coach: PlannedWorkoutCoach?, struck: Bool, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .font(.fernlet(.label))
                 .foregroundStyle(tint)
                 .strikethrough(struck)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(verbatim: WorkoutMeasurementEntry.drawnLine(line))
+                Text(verbatim: WorkoutMeasurementEntry.drawnLine(line, coach: coach))
                     .font(.fernlet(.bodySmall))
                     .foregroundStyle(tint.opacity(struck ? 0.7 : 1))
                     .strikethrough(struck)
@@ -436,7 +436,7 @@ struct CoachPlanReviewView: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: ExerciseHowToCatalog.displayName(for: group.name))
+                        Text(verbatim: group.coachName ?? ExerciseHowToCatalog.displayName(for: group.name))
                             .font(.fernlet(.body))
                             .foregroundStyle(textInk)
                         Text(group.reason)
@@ -647,7 +647,7 @@ struct CoachPlanReviewView: View {
 
     /// One row per flagged exercise, listing every day it appears on.
     private func groupedFlags(_ review: CoachPlanImportReview)
-    -> [(key: String, name: String, reason: String, dayLabel: String)] {
+    -> [(key: String, name: String, coachName: String?, reason: String, dayLabel: String)] {
         var order: [String] = []
         var byKey: [String: [CoachPlanSafetyFlag]] = [:]
         for flag in review.safetyFlags {
@@ -657,7 +657,7 @@ struct CoachPlanReviewView: View {
         return order.compactMap { key in
             guard let flags = byKey[key], let first = flags.first else { return nil }
             let days = flags.map(\.dayIndex).sorted()
-            return (key: key, name: first.exerciseName, reason: first.reason, dayLabel: Self.flagDayLabel(days))
+            return (key: key, name: first.exerciseName, coachName: first.coachName, reason: first.reason, dayLabel: Self.flagDayLabel(days))
         }
     }
 
