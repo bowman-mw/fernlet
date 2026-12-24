@@ -1626,14 +1626,20 @@ struct MeshKeyAdvertisementDeliveryTests {
                 "a second verified key marks the member unaddressable")
         #expect(capture.count(of: "mesh.keyAgreement.conflicted", where: mine) == 1, "named once")
 
+        // The refusal line carries no mesh id, so it can't be scoped by `mine`, and `capture` also holds what a
+        // neighbour suite logged while this cell was suspended above. The mint never suspends and every refusal
+        // is logged on the main actor, so a capture open only around it hears this rig alone.
+        let duringTheMint = MeshRoutedBackpressureAuditCapture()
+        duringTheMint.install()
         rig.capturePhoto(at: 0)
+        duringTheMint.uninstall()
 
         #expect(rig.nodes[0].manager.routedShareRefusal == .keyMismatch,
                 "a conflicted destination refuses the mint by its own frozen name")
         #expect(rig.routedIndex(rig.nodes[0]) == nil, "and nothing is staged")
         #expect(HeldPhotos.all(rig.nodes[0].features.photos).count == 1, "the local echo still runs")
-        #expect(capture.values(of: "mesh.routedShare.refused", key: "reason") == ["keyMismatch"],
-                "the refusal is audited by its frozen token")
+        #expect(duringTheMint.values(of: "mesh.routedShare.refused", key: "reason") == ["keyMismatch"],
+                "the refusal is audited once, by its frozen token")
     }
 
     /// A handshake-verified key that DISAGREES with a verified advertisement refuses too, and for
