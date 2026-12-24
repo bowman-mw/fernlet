@@ -253,7 +253,7 @@ struct FoodNamesTests {
             "App/Fernlet/FoodSearchCorrectionMemory.swift", "App/Fernlet/RecipeSearchPick.swift",
             "App/Fernlet/SillyFoodCounter.swift", "App/Fernlet/FernletStore+MealPlaces.swift",
             "App/Fernlet/RecipePartsDraft.swift", "App/Fernlet/FoodPlanning.swift",
-            "App/Fernlet/World/Recipes/DishArt.swift", "App/Fernlet/World/Recipes/RecipeTile.swift",
+            "FernletKit/Sources/FernletLook/Artwork/DishArt.swift", "App/Fernlet/World/Recipes/RecipeTile.swift",
             "App/Fernlet/World/Food/MealUsuals.swift", "FernletKit/Sources/CloudKitSync/DayRecordRepository.swift",
         ]
         for path in frozenFiles { Self.expectFrozen(try RepoRoot.source(path), path) }

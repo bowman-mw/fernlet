@@ -17,7 +17,7 @@ so the design-system fonts must live here. Drop these six files in this folder:
 All five families are under the SIL Open Font License 1.1. The site may serve them only if each
 family's copyright notice and license sit beside its files, so add a family's license file to this
 folder in the same commit as its `.woff2`. Copy the first four from
-[`App/Fernlet/Fonts/LICENSES/`](../../App/Fernlet/Fonts/LICENSES). The app doesn't bundle Playfair
+[`FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES/`](../../FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES). The app doesn't bundle Playfair
 Display, so for that one save the `OFL.txt` from Google Fonts' Playfair Display download as
 `PlayfairDisplay-OFL.txt`.
 

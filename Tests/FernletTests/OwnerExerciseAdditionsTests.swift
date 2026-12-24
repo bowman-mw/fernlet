@@ -10,6 +10,7 @@ import Foundation
 import Testing
 @testable import FernletDomainModel
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// What the additions suites compare between a day planned without and with the additions.
 enum AdditionsComparison {

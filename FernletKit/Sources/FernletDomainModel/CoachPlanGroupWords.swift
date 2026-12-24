@@ -175,6 +175,8 @@ nonisolated enum CoachPlanGroupWords {
         var dropSet: WorkoutDropSet?
         /// The group a "(superset A)" cue named.
         var cueLabel: String?
+        /// The switch a "(switch 0 s)" cue gave.
+        var switchSeconds: Int?
     }
 
     /// `prescription`'s lift. A drop named in the name ("Leg extension + drop set 3x12") is taken out of it,
@@ -184,6 +186,11 @@ nonisolated enum CoachPlanGroupWords {
         if let cue = supersetCue(in: lift.guidance) {
             lift.cueLabel = cue.label
             lift.guidance = cue.rest
+        }
+        let said = clauses(of: lift.guidance)
+        if let index = said.firstIndex(where: { WorkoutPacingCue.switchSeconds(inClause: $0) != nil }) {
+            lift.switchSeconds = WorkoutPacingCue.switchSeconds(inClause: said[index])
+            lift.guidance = (said[..<index] + said[(index + 1)...]).joined(separator: ", ")
         }
         if prescription.name.firstMatch(of: triggerPattern) != nil,
            let read = dropSet(in: [prescription.name, lift.guidance].filter { !$0.isEmpty }.joined(separator: ", ")),

@@ -11,7 +11,6 @@
 import FernletDomainModel
 import Observation
 import SwiftUI
-import UIKit
 
 /// The pages pushed inside one title plate, bottom first: what the plate draws and where its Back goes.
 ///
@@ -199,15 +198,6 @@ public extension View {
     func fernletPushedPage(verbatim title: String, backTitle: LocalizedStringResource) -> some View {
         modifier(FernletPushedPageModifier(title: title, backTitle: AddressedCopy.plain(backTitle)))
     }
-
-    /// Keeps the edge swipe going back on a page that hides its navigation bar and draws its own Back:
-    /// a page pushed inside a sheet's own stack (Log meal › Scan a food, Log workout › an exercise's
-    /// sets), where no plate manages the stack. UIKit refuses its interactive pop while the bar is
-    /// hidden; this installs the shared delegate that allows it whenever there is a page to go back to.
-    /// Plate pages (``fernletPushedPage(_:)``) already have it.
-    func fernletEdgeSwipeBack() -> some View {
-        background { FernletEdgeSwipeBackInstaller().frame(width: 0, height: 0).accessibilityHidden(true) }
-    }
 }
 
 /// Implements ``SwiftUI/View/fernletPushedPage(_:)``: reports the page's appearances to the plate, which
@@ -224,7 +214,7 @@ struct FernletPushedPageModifier: ViewModifier {
         if let plate {
             content
                 .navigationTitle(Text(verbatim: title))
-                .toolbar(.hidden, for: .navigationBar)
+                .fernletHidesNavigationBar()
                 // UIKit refuses the edge swipe while the bar is hidden; this gives it back.
                 .fernletEdgeSwipeBack()
                 .environment(\.fernletPageTitleOnPlate, true)
@@ -312,40 +302,6 @@ public struct FernletBackButton: View {
         if let look {
             let shape = RoundedRectangle(cornerRadius: 9)
             shape.fill(look.raised).overlay(shape.strokeBorder(look.ink, lineWidth: 3))
-        }
-    }
-}
-
-/// Keeps the edge swipe going back on a page whose navigation bar is hidden. UIKit refuses its
-/// interactive pop whenever the bar is hidden, so a pushed page that hands its bar to the plate would
-/// lose the swipe; this one shared delegate allows it whenever there is a page to go back to and no
-/// transition is already running (the two conditions UIKit's own delegate checks).
-final class FernletEdgeSwipeBack: NSObject, UIGestureRecognizerDelegate {
-    /// The one delegate every plate-managed stack shares; it lives for the whole run.
-    static let shared = FernletEdgeSwipeBack()
-
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        guard let navigation = gestureRecognizer.view?.next as? UINavigationController else { return false }
-        return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
-    }
-}
-
-/// Installs ``FernletEdgeSwipeBack`` on the navigation controller of the page it sits in, each time the
-/// page appears.
-struct FernletEdgeSwipeBackInstaller: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> InstallerController {
-        InstallerController()
-    }
-
-    func updateUIViewController(_ controller: InstallerController, context: Context) {}
-
-    /// An empty child of the page's hosting controller, there to reach its navigation controller.
-    final class InstallerController: UIViewController {
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            guard let recognizer = navigationController?.interactivePopGestureRecognizer else { return }
-            recognizer.delegate = FernletEdgeSwipeBack.shared
-            recognizer.isEnabled = true
         }
     }
 }

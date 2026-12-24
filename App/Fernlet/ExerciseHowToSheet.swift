@@ -14,9 +14,11 @@
 //  (tracker row N6), written through the same store calls as the plan editor's.
 //
 
+import FernletLook
 import Foundation
 import SwiftUI
 import FernletDomainModel
+import FernletExerciseArt
 import FernletFoundation
 import FernletUI
 
@@ -191,7 +193,7 @@ struct ExerciseHowToSheet: View {
 
 /// The demonstration at the top of the how-to sheet (comparison report idea 8).
 ///
-/// A bundled catalog exercise draws the owner's approved animation (r12, ``ExerciseAnimationTile``):
+/// A bundled catalog exercise draws the owner's approved animation (r12, `ExerciseAnimationTile`):
 /// a 4:3 tile drawn by the character that follows the profile's Sex (female draws the female
 /// character, anything else the male one), resting on its generated still and starting paused under
 /// Reduce Motion. An exercise with no approved animation (a custom one) keeps the earlier path:
@@ -204,7 +206,7 @@ struct ExerciseDemonstrationSlot: View {
     /// The frozen catalog name the animation and the media are looked up by.
     let exerciseName: String
     let sex: BiologicalSex
-    /// The tile's side, from ``ExerciseDemonstrationLayout/side(forVisibleHeight:)``.
+    /// The tile's side, from `ExerciseDemonstrationLayout/side(forVisibleHeight:)`.
     let side: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

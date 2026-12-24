@@ -9,8 +9,8 @@
 //  lines and their OFL texts; the food data gets where it comes from.
 //
 //  The notices are read from the files the app bundle carries — `Acknowledgments/CryptoSwift-
-//  LICENSE.txt`, copied unaltered from the fork tag Fernlet pins, and `Fonts/LICENSES/*-OFL.txt` —
-//  never retyped here. So they stay word for word in English, as their authors wrote them, and their
+//  LICENSE.txt`, copied unaltered from the fork tag Fernlet pins, and FernletUI's `Resources/Fonts/LICENSES/
+//  *-OFL.txt`, in that module's bundle — never retyped here. So they stay word for word in English, as their authors wrote them, and their
 //  URLs stay out of Swift source, where `NoTrackingBoundaryTests` would read them as destinations.
 //  No notice is a link. The weather section (added 2026-10-25, the owner's pick of WeatherKit
 //  attribution placements) credits Apple Weather as WeatherKit's terms ask and carries the screen's one
@@ -50,8 +50,8 @@ nonisolated enum AcknowledgmentNotices {
     /// words recovery codes are written in (`RecoveryCodeWordList`), used unaltered.
     static let bip39LicenseResource = "BIP39-LICENSE"
 
-    /// The families in `App/Fernlet/Fonts`, in the order the screen lists them. The screen's copy
-    /// says "four"; `AcknowledgmentsTests` holds this table to the OFL files the bundle carries.
+    /// The families FernletUI bundles (``FernletFonts``), in the order the screen lists them. The screen's copy
+    /// says "four"; `AcknowledgmentsTests` holds this table to the OFL files that bundle carries.
     static let fontFamilies: [FontFamily] = [
         FontFamily(name: "Fraunces", licenseResource: "Fraunces-OFL"),
         FontFamily(name: "DM Serif Display", licenseResource: "DMSerifDisplay-OFL"),
@@ -157,7 +157,7 @@ struct AcknowledgmentsView: View {
     private let bip39License = AcknowledgmentNotices.bundledText(
         AcknowledgmentNotices.bip39LicenseResource, in: .main)
     private let fontNotices = AcknowledgmentNotices.fontFamilies.map {
-        FontNotice(family: $0, license: AcknowledgmentNotices.bundledText($0.licenseResource, in: .main))
+        FontNotice(family: $0, license: AcknowledgmentNotices.bundledText($0.licenseResource, in: FernletFonts.bundle))
     }
 
     var body: some View {

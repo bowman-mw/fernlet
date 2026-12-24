@@ -14,6 +14,7 @@
 //  to write Notes directly (§11.3), so the share sheet IS the mechanism.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletFoundation

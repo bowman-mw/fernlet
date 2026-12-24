@@ -8,6 +8,7 @@
 
 import FernletConnections
 import FernletDomainModel
+import FernletLook
 import FernletSocial
 import FernletUI
 import Foundation

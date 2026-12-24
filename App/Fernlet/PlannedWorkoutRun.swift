@@ -249,13 +249,15 @@ struct PlannedRunLink: Equatable {
     let tempos: [UUID: LiftTempo]
     /// Steps whose weight the line named: preselected as written, with no range around it.
     let writtenWeightIDs: Set<UUID>
+    /// The coach's own names for the plan's exercises, by step id, drawn in place of Fernlet's.
+    let coachNames: [UUID: String]
     /// The activity the plan names (a planned run, ride or swim), which says whether it can be done outdoors
     /// (`GuidedOutdoorChoice`); nil for a lifting plan.
     let activity: WorkoutActivityType?
 
     /// The link for a session built from `steps`.
     init(sessionID: UUID, plannedWorkoutID: UUID, dayKey: String, steps: [WorkoutPlanRun.Step],
-         activity: WorkoutActivityType? = nil) {
+         activity: WorkoutActivityType? = nil, coach: PlannedWorkoutCoach? = nil) {
         assert(!dayKey.isEmpty, "a planned run files under its plan's day")
         self.sessionID = sessionID
         self.plannedWorkoutID = plannedWorkoutID
@@ -265,16 +267,19 @@ struct PlannedRunLink: Equatable {
         var written: [UUID: String] = [:]
         var tempos: [UUID: LiftTempo] = [:]
         var weights: Set<UUID> = []
+        var coachNames: [UUID: String] = [:]
         for step in steps {
             lines[step.exercise.id] = step.line
             if let line = step.writtenLine { written[step.exercise.id] = line }
             tempos[step.exercise.id] = step.tempo
+            coachNames[step.exercise.id] = coach?.exerciseNames[step.exercise.name]
             if step.weightAsWritten { weights.insert(step.exercise.id) }
         }
         self.lines = lines
         self.writtenLines = written
         self.tempos = tempos
         self.writtenWeightIDs = weights
+        self.coachNames = coachNames
     }
 
     /// The intensity the run logs at — moderate, as "log it" logs a planned row.
@@ -287,6 +292,8 @@ struct PlannedRunLink: Equatable {
         for index in exercises.indices {
             let id = exercises[index].id
             exercises[index].writtenLine = writtenLines[id]
+            // Drawn only: the step's own name stays the one its log and history go by.
+            if let name = coachNames[id] { exercises[index].displayName = name }
             exercises[index].tempo = tempos[id].map { tempo in
                 GuidedWorkoutRunState.Tempo(tempo, style: WorkoutExerciseCatalog.tempoStyle(for: exercises[index].name))
             }
@@ -335,7 +342,7 @@ extension FernletStore {
             id: plannedRunSessionID(for: planned)
         )
         let link = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps,
-                                  activity: planned.mode == .activity ? planned.activityType : nil)
+                                  activity: planned.mode == .activity ? planned.activityType : nil, coach: planned.coach)
         return (session, link)
     }
 

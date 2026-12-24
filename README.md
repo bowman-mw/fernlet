@@ -78,7 +78,7 @@ at the app and check that the published egress list is the whole list.
 | Path | What lives there |
 | --- | --- |
 | [`App/Fernlet/`](App/Fernlet) | The app target — composition root, `FernletStore`, and the tab surfaces. |
-| [`FernletKit/`](FernletKit) | Local SPM package: 29 modules (domain, persistence, crypto, the sealed `Private*` stores, the walled `AIProviders` + `CloudKitSync`, Fernlet's connection rules and social features on top of `ProximityKit`, UI kits, services). |
+| [`FernletKit/`](FernletKit) | Local SPM package: 31 modules (domain, persistence, crypto, the sealed `Private*` stores, the walled `AIProviders` + `CloudKitSync`, Fernlet's connection rules and social features on top of `ProximityKit`, UI kits, services). |
 | [`bowman-mw/proximitykit`](https://github.com/bowman-mw/proximitykit) | `ProximityKit`, the peer-to-peer subsystem (radios, identity, sealing, the mesh engine), in a repository of its own: FernletKit depends on its tag `0.5.0`, exactly, and its own CI builds and tests it. |
 | [`App/FernletWidgets/`](App/FernletWidgets), [`App/FernletShareExtension/`](App/FernletShareExtension) | Widget and recipe-share extension targets. |
 | [`Tests/FernletTests/`](Tests/FernletTests), [`Tests/FernletUITests/`](Tests/FernletUITests) | Unit tests (including the grep-walls) and UI tests. |
@@ -171,9 +171,9 @@ to use with VoiceOver, Voice Control, a larger text size or any other accessibil
 Everything here is licensed under the [Mozilla Public License 2.0](LICENSE), except:
 
 - **Fernlet's own artwork and sounds**, which have their own [artwork terms](ARTWORK-LICENSE.md).
-- **The bundled fonts** in [`App/Fernlet/Fonts/`](App/Fernlet/Fonts), which are under the SIL Open Font
+- **The bundled fonts** in [`FernletKit/Sources/FernletUI/Resources/Fonts/`](FernletKit/Sources/FernletUI/Resources/Fonts), which are under the SIL Open Font
   License 1.1. Each family's copyright notice and license are in
-  [`App/Fernlet/Fonts/LICENSES/`](App/Fernlet/Fonts/LICENSES).
+  [`FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES/`](FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES).
 - **The third-party material** listed in [`NOTICE`](NOTICE).
 
 If you ship an app with Fernlet files you changed, you publish those changed files under the same

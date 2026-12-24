@@ -3,6 +3,7 @@ import Foundation
 import Testing
 @testable import Fernlet
 @testable import FernletDomainModel
+@testable import FernletExerciseArt
 
 /// The workout pack in the repo (`WorkoutPack/Workouts`, built by `Scripts/workout-pack/convert`) holds
 /// exactly what the app bundles, and the app's playback of its baked motions draws as the live engine did.

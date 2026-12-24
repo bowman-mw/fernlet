@@ -10,6 +10,7 @@
 // VoiceOver. The companions breathe as on the map; Reduce Motion holds them still.
 
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 

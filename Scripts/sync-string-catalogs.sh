@@ -86,6 +86,7 @@ TARGETS=(
     "FernletLockUI:FernletKit/Sources/FernletLockUI/Localizable.xcstrings"
     "FernletLock:FernletKit/Sources/FernletLock/Localizable.xcstrings"
     "FernletUI:FernletKit/Sources/FernletUI/Localizable.xcstrings"
+    "FernletLook:FernletKit/Sources/FernletLook/Localizable.xcstrings"
     "FernletSocial:FernletKit/Sources/FernletSocial/Localizable.xcstrings"
     "FernletProximityUI:FernletKit/Sources/FernletProximityUI/Localizable.xcstrings"
     "FernletConnections:FernletKit/Sources/FernletConnections/Localizable.xcstrings"
@@ -95,6 +96,7 @@ TARGETS=(
     "FernletFoundation:FernletKit/Sources/FernletFoundation/Localizable.xcstrings"
     "HealthKitGateway:FernletKit/Sources/HealthKitGateway/Localizable.xcstrings"
     "FernletScoring:FernletKit/Sources/FernletScoring/Localizable.xcstrings"
+    "FernletExerciseArt:FernletKit/Sources/FernletExerciseArt/Localizable.xcstrings"
     "FernletWatch:App/FernletWatch/Localizable.xcstrings"
     "FernletWatchWidgets:App/FernletWatchWidgets/Localizable.xcstrings"
 )

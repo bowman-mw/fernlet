@@ -1,3 +1,4 @@
+import FernletLook
 import FernletUI
 import LocalPersistence
 import SwiftUI

@@ -7,6 +7,7 @@
 //  what is missing — nothing here is a goal. The silly stamps (`SillyStampViews`) sit above them.
 //
 
+import FernletLook
 import SwiftUI
 import FernletUI
 import FernletFoundation

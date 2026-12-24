@@ -464,18 +464,28 @@ public nonisolated struct ExchangeWorkoutWeight: Codable, Equatable, Sendable {
 /// One portable coach-plan exchange file. Its schema and canonical hash match the first file-based
 /// Shortcut release exactly, enabling the shared core to read all already-exported plan files.
 ///
-/// **Two format versions (2026-12-12).** A plan without ``weights`` is version 1, byte for byte what
+/// **Three format versions.** A plan without ``weights`` is version 1, byte for byte what
 /// every earlier build wrote and reads. A finished workout whose sender included their weights is
 /// version 2: an older reader would re-hash it without the key it doesn't know and call an honest file
 /// corrupt, so the version turns it away as a format it doesn't know instead. Each version carries only
 /// its own shape, and ``decode(_:)`` refuses them crossed even when the hash verifies, as
 /// ``RecipeExchangePacket`` does.
+///
+/// **Version 3 carries structured exercises (2026-12-24).** A plan with a superset, a drop set, a switch, a
+/// block, a backup, a coach's video or a description (`CoachExercise/isStructured`), or with the id of the
+/// coach who wrote it (`CoachPlan/coachID`), writes keys a version 1
+/// or 2 reader would re-hash without, so it has a version of its own, and its plan's `schemaVersion` is 2.
+/// It never carries weights: those belong to a shared workout, whose exercises are text. The initializer
+/// stamps the plan with the lowest `schemaVersion` that carries it, so a plan without structured exercises
+/// still goes out as version 1, byte for byte as before.
 public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendable {
     public static let format = "fernlet.exchange.workout-plan"
     /// A plan without weights: every packet written before 2026-12-12, and every one without since.
     public static let formatVersion = 1
     /// A shared workout that carries the sender's weights, hashed with them.
     public static let weightsFormatVersion = 2
+    /// A plan with structured exercises or its coach's id (2026-12-24).
+    public static let structuredFormatVersion = 3
 
     public var format: String
     public var formatVersion: Int
@@ -502,7 +512,8 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
     /// The shared workout inside, or nil for a trainer's plan (several days or sessions, structured
     /// exercises, changes to planned workouts), which keeps the plan review.
     public var sharedWorkout: SharedWorkout? {
-        guard plan.coachDisplayName == ExchangeWorkoutPlanBuilder.senderLabel, plan.edits.isEmpty,
+        // The label is the app's, not a person's; a plan that says which coach wrote it is never a friend's.
+        guard plan.coachDisplayName == ExchangeWorkoutPlanBuilder.senderLabel, plan.coachID == nil, plan.edits.isEmpty,
               plan.newExercises.isEmpty, plan.days.count == 1, let day = plan.days.first, !day.isRestDay,
               day.sessions.count == 1, let session = day.sessions.first, session.exercises.isEmpty else { return nil }
         let lines = ExchangeWorkoutLine.lines(in: session.conditioning ?? "")
@@ -544,8 +555,10 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
     /// A packet for `plan`. `weights` is nil, or empty, for a plan that carries none.
     public init(plan: CoachPlan, weights: [ExchangeWorkoutWeight]? = nil) throws {
         let carried = weights?.isEmpty == false ? weights : nil
+        let plan = plan.atLowestSchemaVersion
         format = Self.format
-        formatVersion = carried == nil ? Self.formatVersion : Self.weightsFormatVersion
+        formatVersion = plan.needsStructuredVersion ? Self.structuredFormatVersion
+            : carried == nil ? Self.formatVersion : Self.weightsFormatVersion
         packetID = plan.planID
         originContentID = plan.planID
         self.plan = plan
@@ -565,7 +578,7 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
         guard data.count <= ExchangeLimits.maxWorkoutPlanPacketBytes else { throw ExchangePacketError.tooLarge }
         let packet = try ExchangeCoder.decode(WorkoutPlanExchangePacket.self, from: data)
         guard packet.format == format,
-              packet.formatVersion == formatVersion || packet.formatVersion == weightsFormatVersion else {
+              (formatVersion...structuredFormatVersion).contains(packet.formatVersion) else {
             throw ExchangePacketError.unsupportedFormat
         }
         let expected = try hash(format: packet.format, version: packet.formatVersion, packetID: packet.packetID,
@@ -576,8 +589,12 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
     }
 
     /// Version 1 carries no weights; version 2 carries at least one, each on its own line of a shared
-    /// workout, in line order, and a weight a person could have logged.
+    /// workout, in line order, and a weight a person could have logged. Version 3 carries at least one
+    /// structured exercise, or the coach's id, and no weights, and is the only one that may carry any.
     private var carriesItsVersionsShape: Bool {
+        let isStructured = plan.needsStructuredVersion
+        guard isStructured == (formatVersion == Self.structuredFormatVersion) else { return false }
+        if isStructured { return weights == nil && plan.schemaVersion >= CoachPlan.structuredSchemaVersion }
         guard let weights else { return formatVersion == Self.formatVersion }
         guard formatVersion == Self.weightsFormatVersion, !weights.isEmpty,
               let lineCount = sharedWorkout?.lines.count, weights.count <= lineCount else { return false }
@@ -976,6 +993,7 @@ private nonisolated struct WorkoutPlanHashInput: Codable {
     var packetID: UUID
     var originContentID: UUID
     var plan: CoachPlan
-    /// Version 2 only. Nil writes no key, so a version-1 digest is what it was before weights.
+    /// Version 2 only. Nil writes no key, so a version-1 digest is what it was before weights. Version 3
+    /// adds nothing here: its keys live on `CoachPlan` and `CoachExercise`, absent from every plan without them.
     var weights: [ExchangeWorkoutWeight]?
 }

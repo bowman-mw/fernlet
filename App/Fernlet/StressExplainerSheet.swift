@@ -8,6 +8,7 @@
 //  an instruction.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletScoring

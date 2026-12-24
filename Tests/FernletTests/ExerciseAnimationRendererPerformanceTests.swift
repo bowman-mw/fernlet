@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// How long the Swift renderer takes per frame, on the package benchmark's set (`jsc-bench.js`:
 /// exercise-001, -086, -150 and -199, 24 frames each, male, default camera), split into the pose

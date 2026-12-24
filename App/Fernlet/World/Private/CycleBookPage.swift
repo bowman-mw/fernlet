@@ -1,4 +1,5 @@
 import FernletLockUI
+import FernletLook
 import FernletUI
 import PrivateHealthStore
 import SwiftUI

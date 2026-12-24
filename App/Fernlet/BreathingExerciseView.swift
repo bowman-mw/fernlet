@@ -7,6 +7,7 @@
 //  reports the interval to the caller, which quietly offers it to Apple Health.
 //
 
+import FernletLook
 import SwiftUI
 #if canImport(UIKit)
 import UIKit

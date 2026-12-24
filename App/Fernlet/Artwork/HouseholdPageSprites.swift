@@ -6,6 +6,7 @@
 // already draws. Decorative: the row or notice that carries one says what it means.
 
 import FernletHousehold
+import FernletLook
 import SwiftUI
 
 /// The household page's pixel icons.

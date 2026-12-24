@@ -7,6 +7,7 @@
 //  its own review (`MessagesWorkoutPlanImportReviewSheet`).
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletExchange

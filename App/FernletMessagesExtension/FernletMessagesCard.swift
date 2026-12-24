@@ -44,7 +44,7 @@ nonisolated enum FernletMessagesPalette {
 /// The PostScript names of the typefaces the World design language draws in: Fraunces for titles,
 /// DM Sans for everything else. The same faces, by the same names, as FernletUI's `FernletFontName`,
 /// which this target may not import. The iMessage app registers its own copies through its
-/// `UIAppFonts`; the app (which compiles this file for "Send in Messages") through the app's. A name
+/// `UIAppFonts`; the app (which compiles this file for "Send in Messages") through `FernletFonts`. A name
 /// that does not resolve falls back to the system face, so a missing font never blanks a card.
 nonisolated enum FernletMessagesFontName {
     /// Fraunces SemiBold: titles.

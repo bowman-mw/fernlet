@@ -4,6 +4,7 @@ import ImageIO
 import Testing
 import FernletDomainModel
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// The legacy exercise media fallback (comparison report idea 8), which no build carries files for.
 ///
@@ -297,7 +298,8 @@ struct ExerciseDemonstrationTests {
         for needle in ["coming soon", "Coming soon", "not available"] {
             #expect(!view.contains(needle), "the placeholder must not promise media")
         }
-        #expect(view.contains("Text(\"Demonstration of \\(ExerciseHowToCatalog.displayName(for: exerciseName))\""))
+        let chrome = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseDemonstrationChrome.swift")
+        #expect(chrome.contains("Text(\"Demonstration of \\(ExerciseHowToCatalog.displayName(for: exerciseName))\""))
         #expect(view.contains(".accessibilityLabel(spokenName)") && view.contains(".accessibilityAddTraits(.isImage)"))
         #expect(view.contains(".accessibilityIgnoresInvertColors()"))
         #expect(view.contains("animates: animates, isOnScreen: isOnScreen, isActive: scenePhase == .active, isPaused: isPaused)"))
@@ -369,8 +371,9 @@ struct ExerciseDemonstrationTests {
                        ".accessibilityElement(children: .ignore)"] {
             #expect(media.contains(needle), "the demonstration lost `\(needle)`")
         }
-        let accessStart = try #require(view.range(of: "struct ExerciseDemonstrationPauseAccess: ViewModifier"))
-        let access = view[accessStart.lowerBound...]
+        let chrome = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseDemonstrationChrome.swift")
+        let accessStart = try #require(chrome.range(of: "struct ExerciseDemonstrationPauseAccess: ViewModifier"))
+        let access = chrome[accessStart.lowerBound...]
         for needle in [".accessibilityValue(isPaused ? ExerciseDemonstrationPauseWords.paused : ExerciseDemonstrationPauseWords.playing)",
                        ".accessibilityAction(named: isPaused ? ExerciseDemonstrationPauseWords.play : ExerciseDemonstrationPauseWords.pause)",
                        ".accessibilityAction(.default) { toggle() }", ".accessibilityInputLabels([",
@@ -378,11 +381,11 @@ struct ExerciseDemonstrationTests {
             #expect(access.contains(needle), "the pause accessibility lost `\(needle)`")
         }
         for word in ["Text(\"Pause\"", "Text(\"Play\"", "Text(\"Paused\"", "Text(\"Playing\"", "Text(\"Demonstration\""] {
-            #expect(view.contains(word), "the pause words lost \(word)")
+            #expect(chrome.contains(word), "the pause words lost \(word)")
         }
-        let badgeStart = try #require(view.range(of: "struct ExerciseDemonstrationPauseBadge"))
-        let badgeEnd = try #require(view.range(of: "struct ExerciseDemonstrationFrames"))
-        let badge = view[badgeStart.lowerBound..<badgeEnd.lowerBound]
+        let badgeStart = try #require(chrome.range(of: "struct ExerciseDemonstrationPauseBadge"))
+        let badgeEnd = try #require(chrome.range(of: "public extension EnvironmentValues"))
+        let badge = chrome[badgeStart.lowerBound..<badgeEnd.lowerBound]
         for needle in ["isPaused ? \"play.fill\" : \"pause.fill\"", ".foregroundStyle(Color.bark)",
                        ".background(Color.parchment, in: Circle())", ".strokeBorder(Color.slate, lineWidth: 1.5)",
                        ".accessibilityHidden(true)"] {
@@ -464,7 +467,9 @@ struct ExerciseDemonstrationTests {
     /// access and corner mark (the owner's own animations).
     static let demonstrationFiles: Set<String> = [
         "App/Fernlet/ExerciseDemonstration.swift", "App/Fernlet/ExerciseDemonstrationView.swift",
-        "App/Fernlet/ExerciseHowToSheet.swift", "App/Fernlet/ExerciseAnimationTile.swift",
+        "App/Fernlet/ExerciseHowToSheet.swift", "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationTile.swift",
+        // The tiles' shared geometry, spoken name, pause access and corner mark.
+        "FernletKit/Sources/FernletExerciseArt/ExerciseDemonstrationChrome.swift",
         // The runner's left half on the open iPhone Duo (`duo-prop-runner`, approved 2026-10-24).
         "App/Fernlet/World/Duo/DuoRunnerLeaf.swift",
     ]

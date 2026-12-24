@@ -5,6 +5,7 @@ import JavaScriptCore
 import Testing
 import FernletDomainModel
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// The approved exercise animations' catalog (package revision r12, approved by the owner on
 /// 2026-10-29).

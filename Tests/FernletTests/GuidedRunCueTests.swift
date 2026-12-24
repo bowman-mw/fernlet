@@ -194,12 +194,16 @@ final class GuidedRunCueClock {
         #expect(recorder.played.first?.haptic == .firm && recorder.played.first?.sound == nil)
     }
 
-    /// The cue sounds — and the silent file a haptics-only background cue carries — ship in the app
-    /// bundle under the names the player and the notifications ask for.
+    /// Every sound ships where the player looks for it. The two cues the notifications name too, and the
+    /// silent file a haptics-only background cue carries, ship in the app's own bundle, the one place the
+    /// system looks up a notification's sound.
     @Test func cueSoundFilesShip() throws {
         for sound in FernletSound.allCases {
-            #expect(Bundle.main.url(forResource: sound.rawValue, withExtension: FernletSound.fileExtension) != nil,
-                    "\(sound.fileName) is missing from the app bundle")
+            #expect(sound.fileURL != nil, "\(sound.fileName) is missing from its bundle")
+        }
+        for cue in [FernletSound.chime, .tick] {
+            #expect(Bundle.main.url(forResource: cue.rawValue, withExtension: FernletSound.fileExtension) != nil,
+                    "\(cue.fileName) is missing from the app bundle, where a notification needs it")
         }
         #expect(FernletSound.chime.fileName == "fernlet-cue-chime.wav")
         let silent = GuidedRunCuePlan.silentNotificationSound

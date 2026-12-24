@@ -29,7 +29,7 @@ public nonisolated struct CoachPlanDraft: Equatable, Sendable {
     ///   - catalog: the person's whole exercise list, bundled and their own.
     public init(reading: CoachPlanReading, catalog: [ExerciseTarget]) {
         let matcher = CoachPlanExerciseMatcher(catalog: catalog)
-        let sorted = reading.plan.readingActivities(matcher: matcher)
+        let sorted = reading.plan.resolvingCatalogIDs(in: catalog).readingActivities(matcher: matcher)
         let found = CoachPlanNameMatches(plan: sorted, matcher: matcher)
         var names: [String: String] = [:]
         for rename in found.renames { names[rename.id] = rename.to }

@@ -10,6 +10,7 @@
 //  extended-low-mood auto-nudge.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletFoundation

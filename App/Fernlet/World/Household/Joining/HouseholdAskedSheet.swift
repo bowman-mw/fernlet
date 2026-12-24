@@ -6,6 +6,7 @@
 // is being in another household), the note and Done. The ask ends when the hangout ends or the person asking
 // stops; Done closes the sheet and leaves that to the caller.
 
+import FernletLook
 import FernletSocial
 import FernletUI
 import SwiftUI

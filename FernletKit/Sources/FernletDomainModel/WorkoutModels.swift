@@ -539,6 +539,9 @@ public nonisolated struct PlannedWorkout: Identifiable, Codable, Equatable {
     public var targetDistanceMiles: Double?
     public var targetEnergyKcal: Double?
     public var targetEffort: Int?
+    /// The coach it came from, by id, and their names for its exercises; nil for any other plan. Not carried
+    /// onto the logged row: history keeps Fernlet's names.
+    public var coach: PlannedWorkoutCoach?
     public var createdAt = Date()
 
     public var workoutType: WorkoutType { split.workoutType }
@@ -622,6 +625,7 @@ public nonisolated struct PlannedWorkout: Identifiable, Codable, Equatable {
         targetDistanceMiles: Double? = nil,
         targetEnergyKcal: Double? = nil,
         targetEffort: Int? = nil,
+        coach: PlannedWorkoutCoach? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -637,6 +641,7 @@ public nonisolated struct PlannedWorkout: Identifiable, Codable, Equatable {
         self.targetDistanceMiles = targetDistanceMiles
         self.targetEnergyKcal = targetEnergyKcal
         self.targetEffort = targetEffort
+        self.coach = coach
         self.createdAt = createdAt
     }
 
@@ -671,6 +676,8 @@ public nonisolated struct PlannedWorkout: Identifiable, Codable, Equatable {
         targetDistanceMiles = try container.decodeIfPresent(Double.self, forKey: .targetDistanceMiles)
         targetEnergyKcal = try container.decodeIfPresent(Double.self, forKey: .targetEnergyKcal)
         targetEffort = try container.decodeIfPresent(Int.self, forKey: .targetEffort)
+        // A record this build can't read costs the coach's names, never the workout.
+        coach = try? container.decodeIfPresent(PlannedWorkoutCoach.self, forKey: .coach)
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
     }
 
@@ -680,7 +687,7 @@ public nonisolated struct PlannedWorkout: Identifiable, Codable, Equatable {
     /// round-trip values for enum cases a newer build wrote that this build doesn't know.
     private enum CodingKeys: String, CodingKey {
         case id, name, split, source, mode, activityType, exercises, muscleGroups, notes, duration
-        case targetDistanceMiles, targetEnergyKcal, targetEffort, createdAt
+        case targetDistanceMiles, targetEnergyKcal, targetEffort, coach, createdAt
         case unknownSplitToken, unknownSourceToken, unknownModeToken
         case unknownActivityTypeToken, unknownMuscleGroupTokens
     }

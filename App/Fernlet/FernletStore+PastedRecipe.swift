@@ -5,6 +5,7 @@
 // recipe screen's text field reads pasted recipe text (``AIProviders/PastedRecipeReader``) and opens
 // the manual recipe editor pre-filled with it. Nothing is saved until the person taps Save.
 
+import FernletLook
 import Foundation
 import AIContext
 import AIProviders

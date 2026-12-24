@@ -1,4 +1,5 @@
 #if canImport(UIKit)
+import FernletLook
 import ProximityKit
 import UIKit
 import LocalPersistence

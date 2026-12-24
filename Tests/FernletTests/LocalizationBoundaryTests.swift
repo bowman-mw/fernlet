@@ -3892,8 +3892,8 @@ struct LocalizationBoundaryTests {
             ("App/Fernlet/TrainerExportView.swift", "== 1 ? \"\" : \"s\"", "an English plural spliced into the summary copy"),
             ("App/Fernlet/TrainerExportView.swift", "\"was\" : \"were\"", "the Plan added alert's verb picked by count"),
             ("App/Fernlet/GuidedWorkoutEditorSheet.swift", "displayName.lowercased()", "the goal's name lowercased into the rest note"),
-            ("App/Fernlet/CoachPlanImporter.swift", "movementPattern.rawValue) movements", "a movement token shown in a safety reason"),
-            ("App/Fernlet/CoachPlanImporter.swift", ".lowercased())\")", "equipment names lowercased into a safety reason"),
+            ("FernletKit/Sources/FernletDomainModel/CoachPlanSafetyCheck.swift", "movementPattern.rawValue) movements", "a movement token shown in a safety reason"),
+            ("FernletKit/Sources/FernletDomainModel/CoachPlanSafetyCheck.swift", ".lowercased())\")", "equipment names lowercased into a safety reason"),
             ("App/Fernlet/MoveView.swift", "== 1 ? \"1 plan\"", "the week tile's count picked between two English strings"),
         ]
         for site in sites {
@@ -6355,9 +6355,10 @@ struct LocalizationBoundaryTests {
     /// `PeerNameDisplay.text(for:)` resolves (`FernletConnectionsCopy.Peer`, keys `proximity.peer.*`),
     /// the rest of what §4.0 put there. ProximityKit has no catalog: the camera's hold-failure line,
     /// its last key, is FernletSocial's, in that module's first catalog (`FernletSocialCopy.Camera`,
-    /// key `proximity.camera.holdFailed`, since plan step A0.5.11).
+    /// key `proximity.camera.holdFailed`, since plan step A0.5.11). `FernletLook` holds the App colors
+    /// page's nine wood and accent names, which moved there with the colours they name.
     @Test func theModuleStringCatalogsAddedBySection40StillExist() {
-        for module in ["FernletUI", "FernletSocial", "FernletProximityUI", "FernletConnections", "AppServices"] {
+        for module in ["FernletUI", "FernletLook", "FernletSocial", "FernletProximityUI", "FernletConnections", "AppServices"] {
             let catalog = RepoRoot.url("FernletKit/Sources/\(module)/Localizable.xcstrings")
             #expect(
                 FileManager.default.fileExists(atPath: catalog.path),
@@ -9425,9 +9426,9 @@ extension LocalizationBoundaryTests {
         "FernletKit/Sources/FernletDomainModel/WorkoutAreaLoads.swift",
         // Each lift's tempo marks (which half a rep begins with, what its halves are called): tokens, never text.
         "FernletKit/Sources/FernletDomainModel/LiftTempoStyle.swift",
-        "App/Fernlet/ExerciseAnimationCatalog.swift",
+        "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationCatalog.swift",
         // The baked motions (numbers, read through `motionData`), never text: since build step 3.
-        "App/Fernlet/ExerciseAnimationRenderer.swift",
+        "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationRenderer.swift",
     ]
 
     /// Every shipping Swift file under the package sources and the app targets, repo-relative, with its text.

@@ -1,3 +1,4 @@
+import FernletLook
 import Foundation
 
 /// The table's own pixel art, key for key from the drawings' `SPR` table.

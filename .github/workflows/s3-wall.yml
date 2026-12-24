@@ -22,7 +22,8 @@
 # Power-of-10 mechanical checks (PowerOfTenBoundaryTests) runs below next to the other grep-walls;
 # the Python scanner itself runs in power-of-10.yml on a cheap runner. Since 2026-10-09 (ProximityKit
 # plan step A0.6.5) a second strict build runs too: Scripts/macos-build-selftest.sh builds the
-# Mac-ready set (since plan step A1.3 FernletFoundation, FernletCrypto and FernletDomainModel) for
+# Mac-ready set (FernletFoundation, FernletCrypto, FernletDomainModel, FernletScoring,
+# FernletExchange and FoodCatalog) for
 # native macOS 26 through Scripts/macos-build-check.sh, with the same overrides, after proving that a
 # planted `import UIKit` fails it.
 #
@@ -143,14 +144,14 @@ jobs:
 
       - name: The Mac-ready set on native macOS (Scripts/macos-build-selftest.sh)
         # The Mac-ready set builds for iOS 27 and native macOS 26 (plan step A0.6). This step builds the
-        # MacReady product, which names the set (FernletFoundation, FernletCrypto and
-        # FernletDomainModel, the three modules a Mac host of Fernlet's needs; ProximityKit, in it until
+        # MacReady product, which names the set (FernletFoundation, FernletCrypto, FernletDomainModel,
+        # FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook and FernletExerciseArt, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
         # plan step A1.3, is built and tested on macOS by its own repository's CI since), for
         # generic/platform=macOS, arm64 and x86_64, with warnings as errors, after proving the check is
         # a macOS build: a planted `import UIKit` must fail it with "unable to resolve module dependency:
         # 'UIKit'", the explicit-module scanner's wording for a module the platform lacks (xcodebuild
         # never prints the CLI compiler's "no such module"). xcodebuild, not `swift build`: the SwiftPM
-        # CLI leaves the set's string catalogs (FernletFoundation's and FernletDomainModel's)
+        # CLI leaves the set's string catalogs (FernletFoundation's, FernletDomainModel's, FernletUI's, FernletLook's and FernletExerciseArt's)
         # unprocessed. The Xcode floor above brings a macOS 27 SDK.
         # generic/platform=macOS also matches the Mac Catalyst variant ("Using the first of multiple
         # matching destinations"), so the check requires native macOS products after its build. A build, not a test: it names no suite and no floor,

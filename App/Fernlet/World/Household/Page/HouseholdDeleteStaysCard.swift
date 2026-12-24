@@ -6,6 +6,7 @@
 // others (owner, 2026-12-03); the sentence about the person's other device shows only while one is in.
 
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 

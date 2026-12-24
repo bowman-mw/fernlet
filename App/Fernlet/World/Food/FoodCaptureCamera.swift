@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 
 /// The words that mark a nutrition label in the live camera's text (`b3-meal` draft 2, the owner's

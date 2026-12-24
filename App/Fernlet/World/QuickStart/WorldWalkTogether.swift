@@ -9,6 +9,7 @@
 // without a household.
 
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import Foundation
 import SwiftUI

@@ -6,7 +6,7 @@
 //  alert and the system list of choices: paper in the 2-pt ink frame over the dimmed screen. An
 //  everyday question has Sprout asking beside it; an everyday note has a pixel icon in Sprout's place;
 //  a serious prompt is plain. Private pages and First Aid make every prompt plain
-//  (``SwiftUICore/View/fernletPlainPrompts()``). Without the framed look it is the system alert.
+//  (``SwiftUICore/View/fernletPlainPrompts()``). Without the framed look, and on the Mac, it is the system alert.
 //
 
 import SwiftUI
@@ -276,7 +276,7 @@ struct FernletPromptModifier: ViewModifier {
     @Environment(\.fernletFramedLook) private var look
 
     func body(content: Content) -> some View {
-        if look != nil {
+        if look != nil, FernletClearCoverSupport.isAvailable {
             content.modifier(FernletClearCover(isPresented: $isPresented) { close in
                 FernletPromptCover(title: title, message: message(), tone: tone, field: field,
                                    buttons: buttons(), close: close, accessory: accessory)

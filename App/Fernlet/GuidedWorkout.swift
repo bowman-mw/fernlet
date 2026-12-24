@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletFoundation
@@ -332,6 +333,7 @@ struct GuidedWorkoutSheet: View {
     /// A planned workout lists its lines as written; the app's own sessions, their steps.
     private var readyList: some View {
         GuidedReadyList(exercises: session.exercises, writtenLines: store.plannedRunLink(for: session)?.lines ?? [:],
+                        coachNames: store.plannedRunLink(for: session)?.coachNames ?? [:],
                         store: store)
     }
 
@@ -611,7 +613,7 @@ struct GuidedWorkoutSheet: View {
             }
             // A planned workout's line as written, when it says more than the card does (a coach's cue).
             if let written = exercise.writtenLine {
-                Text("Your plan: \(written)")
+                Text("Your plan: \(PlannedWorkoutCoach.line(written, naming: exercise.name, as: exercise.displayedName))")
                     .font(.fernlet(.bodySmall))
                     .foregroundStyle(Color.slate)
                     .fernletWrappingText()
@@ -1660,6 +1662,8 @@ private struct GuidedReadyList: View {
     /// A planned workout's lines exactly as written, by step id — listed in place of the step's own line,
     /// so a coach's weights and cues read as the coach wrote them. Empty for the app's own sessions.
     var writtenLines: [UUID: String] = [:]
+    /// The coach's own names for the plan's exercises, by step id.
+    var coachNames: [UUID: String] = [:]
     /// Where the trail's Sprout reads its look (World build).
     var store: FernletStore?
 
@@ -1688,7 +1692,7 @@ private struct GuidedReadyList: View {
             let tempo = item.warmUpCount > 0 ? nil : writtenLines[item.step.id].flatMap { PlannedWorkoutRun.tempoSplit($0) }
             row(item.warmUpCount > 0
                 ? GuidedWarmUpWords.summary(name: item.step.displayName, count: item.warmUpCount)
-                : Text(verbatim: tempo?.line ?? writtenLines[item.step.id] ?? item.step.displayLine),
+                : Text(verbatim: named(tempo?.line ?? writtenLines[item.step.id] ?? item.step.displayLine, step: item.step)),
                 above: stop.warmUps.map { GuidedWarmUpWords.summary(name: $0.step.displayName, count: $0.warmUpCount) },
                 gear: ExerciseGear.name(forExercise: item.step.name, weighedWith: item.step.guidance?.equipment),
                 tempo: tempo.map { LiftTempoLine($0.tempo, style: $0.style) }, kind: stop.kind)
@@ -1700,6 +1704,12 @@ private struct GuidedReadyList: View {
 
     /// World build (the Move trail, `b1`): each step of the plan is a stop on the trail.
     @Environment(\.fernletFramedLook) private var look
+
+    /// A step's `line` with the coach's name for the exercise, when they have one.
+    private func named(_ line: String, step: PrescribedExercise) -> String {
+        guard let name = coachNames[step.id] else { return line }
+        return PlannedWorkoutCoach.line(line, naming: step.name, as: name)
+    }
 
     /// The warm-up's or the cool-down's row; its long words ("Calentamiento") draw smaller rather than break.
     private func stretchRow(_ words: String, kind: MoveTrailStopKind) -> some View {

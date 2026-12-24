@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletLook
 import SwiftUI
 
 /// Back to Sprout (`ref-recenter`, approved 2026-10-26): shown on Home only while the map isn't following

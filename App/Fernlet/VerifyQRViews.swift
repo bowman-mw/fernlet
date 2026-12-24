@@ -7,6 +7,7 @@
 // are presented from the ConnectView slot row while a peer is `awaitingManualCommit` — the
 // non-UWB fallback that used to be a bare "tap to confirm" is now upgradeable to ceremony grade.
 
+import FernletLook
 import SwiftUI
 import Vision
 import VisionKit

@@ -4518,6 +4518,396 @@
         }
       }
     },
+    "coachPlan.safety.avoidedMovement.carry" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids loaded carries",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid carry movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de acarreo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de acarreo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de acarreo"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.hinge" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids hip-hinge movements (deadlifts, swings)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid hinge movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de bisagra"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de bisagra"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de bisagra"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.isolation" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids single-joint isolation movements",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid isolation movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de aislamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de aislamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de aislamiento"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.locomotion" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids locomotion (running, jumping, crawling)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid locomotion movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de desplazamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de desplazamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de desplazamiento"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.lunge" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids lunges",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid lunge movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de zancada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de desplante"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de desplante"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.pull" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids pulling movements",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid pull movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de tracción"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de tracción"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de tracción"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.push" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids pushing movements",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid push movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de empuje"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de empuje"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de empuje"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.squat" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids squatting movements",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid squat movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de sentadilla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de sentadilla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de sentadilla"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMovement.twist" : {
+      "comment" : "Coach plan review, why an exercise is flagged: the person avoids twisting movements",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "you avoid twist movements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de rotación"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de rotación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evitas los movimientos de rotación"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.avoidedMuscles" : {
+      "comment" : "Coach plan review, why an exercise is flagged, shown under its name. Argument: the muscles it works that the person avoids, e.g. 'Chest, Triceps'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "it works %@, which you avoid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trabaja músculos que evitas: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trabaja músculos que evitas: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trabaja músculos que evitas: %@"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.easingArea" : {
+      "comment" : "Coach plan review, why a heavy exercise is flagged. Argument: the body areas the person is training around, e.g. 'Lower back'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "it loads your %@ heavily, which you're easing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carga mucho lo que estás cuidando: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carga mucho lo que estás cuidando: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carga mucho lo que estás cuidando: %@"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.missingEquipment" : {
+      "comment" : "Coach plan review, why an exercise is flagged. Arguments: where the person trains (e.g. 'Home'), then the equipment it lacks, e.g. 'Barbell or Weight bench'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has no %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en %1$@ no hay %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en %1$@ no hay %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en %1$@ no hay %2$@"
+          }
+        }
+      }
+    },
+    "coachPlan.safety.restingArea" : {
+      "comment" : "Coach plan review, why an exercise is flagged. Argument: the body areas the person is keeping out of training, e.g. 'Knee'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "it loads your %@, which you're resting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carga lo que estás dejando descansar: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carga lo que estás dejando descansar: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carga lo que estás dejando descansar: %@"
+          }
+        }
+      }
+    },
     "companionAccessory.flower" : {
       "comment" : "Wardrobe: head accessory, a flower",
       "extractionState" : "extracted_with_value",
@@ -34184,6 +34574,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se tuvieron en cuenta los límites que anotaste."
+          }
+        }
+      }
+    },
+    "workoutPacing.restCue" : {
+      "comment" : "After an exercise in a workout plan: how long to rest between its sets. The argument is seconds, 0 to 900; 's' is the seconds symbol.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "(rest %lld s)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(descanso: %lld s)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(descanso: %lld s)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(descanso: %lld s)"
+          }
+        }
+      }
+    },
+    "workoutPacing.switchCue" : {
+      "comment" : "After an exercise done as a superset in a workout plan: how long to take to move to the superset's next exercise. The argument is seconds, 0 to 30; 's' is the seconds symbol.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "(switch %lld s)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(cambio: %lld s)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(cambio: %lld s)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(cambio: %lld s)"
           }
         }
       }

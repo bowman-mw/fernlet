@@ -9,6 +9,7 @@
 
 import CoreGraphics
 import FernletHousehold
+import FernletLook
 
 /// The room's geometry, the same on every device.
 nonisolated struct HouseholdHouseRoomLayout: Equatable, Sendable {

@@ -1,3 +1,4 @@
+import FernletLook
 import LocalAuthentication
 import CloudKitSync
 import FernletFoundation

@@ -1,5 +1,6 @@
 // R8: the one custom condition (Docs/Power-of-10-Swift.md §R8) — the App Review demo build only.
 #if FERNLET_DEMO
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletLock

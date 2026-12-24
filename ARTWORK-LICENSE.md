@@ -22,10 +22,10 @@ in code or data: pixel rows, shapes, palettes, coordinate tables and pose tables
 | Passport, country and achievement stamps | `App/Fernlet/World/Atlas/WorldCountryStamps.json`, `App/Fernlet/Artwork/PassportStampArt.swift`, `App/Fernlet/Artwork/PassportAirportStampArt.swift`, `App/Fernlet/Artwork/StampBookArt.swift`, `App/Fernlet/Artwork/WorldStampArt.swift`, `App/Fernlet/World/Passport/` |
 | Buildings, landmarks, terrain and map pictures | `App/Fernlet/Artwork/WorldPlaceBuildingArt.swift`, `App/Fernlet/Artwork/WorldPlaceSprites.swift`, `App/Fernlet/World/Map/`, `App/Fernlet/World/Atlas/WorldLandmarkArt.json` |
 | Exercise animations and stills | `WorkoutPack/Engine/`, `WorkoutPack/Workouts/Motions-v1/`, `WorkoutPack/Workouts/Stills-v1/` |
-| Food and recipe pictures | `App/Fernlet/Artwork/FoodSprites.swift`, `App/Fernlet/Artwork/RecipeWorldArt.swift`, `App/Fernlet/World/Recipes/` |
-| Other pictures in the app, its widgets, its Messages extension and its Apple Watch widgets | `App/Fernlet/Artwork/`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/`, `App/FernletWatchWidgets/` |
+| Food and recipe pictures | `FernletKit/Sources/FernletLook/Artwork/`, `App/Fernlet/World/Recipes/` |
+| Other pictures in the app, its widgets, its Messages extension and its Apple Watch widgets | `App/Fernlet/Artwork/`, `FernletKit/Sources/FernletLook/`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/`, `App/FernletWatchWidgets/` |
 | App icon, logo, website pictures and screenshots | `App/Fernlet/AppIcon.icon/`, `App/Fernlet/Assets.xcassets/`, `App/FernletWatch/Assets.xcassets/`, `Site/assets/` |
-| Sound effects | `App/Fernlet/*.wav` |
+| Sound effects | `App/Fernlet/*.wav`, `FernletKit/Sources/FernletUI/Resources/Sounds/` |
 
 Many of these places hold code as well. The code, including the code that draws, animates and lays
 out the artwork, is under the [Mozilla Public License 2.0](LICENSE). Only the drawing itself is reserved.

@@ -6,6 +6,7 @@
 // (`HouseholdPetChips`, `HouseholdWalkWithLine`); these are only their mounts, kept apart so the walks together (step 4c) can
 // change the same screens. None of them shows without pets: no household, the house off here, a decoy, the age pause.
 
+import FernletLook
 import FernletUI
 import Foundation
 import SwiftUI

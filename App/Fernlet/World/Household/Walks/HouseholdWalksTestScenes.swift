@@ -15,6 +15,7 @@
 
 #if DEBUG
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import Foundation
 import SwiftUI

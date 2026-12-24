@@ -6,6 +6,7 @@
 
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import FernletScoring
 import FernletUI
 import Foundation

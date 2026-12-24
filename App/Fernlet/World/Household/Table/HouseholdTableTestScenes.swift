@@ -17,6 +17,7 @@
 #if DEBUG
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 

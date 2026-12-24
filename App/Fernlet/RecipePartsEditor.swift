@@ -10,6 +10,7 @@
 //  second, divergent way to edit a recipe.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 

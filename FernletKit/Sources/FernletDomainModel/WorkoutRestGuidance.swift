@@ -29,7 +29,9 @@ import Foundation
 /// Replaces the old coarse role-only rests with the two axes the literature actually separates
 /// rest by (see the header citations and Docs/Workout-Rest-Guidance-Research-2026-07-19.md).
 /// Defaults only: every value is per-exercise overridable (`PrescribedExercise.restSecondsOverride`
-/// baked into the guided run) and clamped into ``editableRange``.
+/// baked into the guided run). What this table suggests and what the editor sets stay within
+/// ``editableRange``; a rest a coach's plan prescribes is honoured as sent, within
+/// ``CoachPlanLimits/restRange``.
 public nonisolated enum WorkoutRestGuidance {
 
     /// The rest-relevant *demand* of a movement: heavy multi-joint work needs the most recovery,
@@ -43,11 +45,12 @@ public nonisolated enum WorkoutRestGuidance {
     }
 
     /// Absolute clamps. The floor keeps even the gentlest prescription usable as a timer; the ceiling
-    /// is the editable maximum the UI (and coach app) should offer.
+    /// is the editable maximum the UI should offer.
     public static let minimumSeconds = 20
     public static let maximumSeconds = 300
 
-    /// Rest a coach/editor is allowed to dial an exercise to.
+    /// The rest the runner's editor can dial an exercise to. A coach's plan has a range of its own
+    /// (``CoachPlanLimits/restRange``).
     public static let editableRange: ClosedRange<Int> = minimumSeconds...maximumSeconds
 
     /// Classify a prescribed movement's rest demand from its role and (optional) movement pattern.

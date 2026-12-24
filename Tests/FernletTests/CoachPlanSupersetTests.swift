@@ -7,7 +7,7 @@ import FernletFoundation
 
 /// Supersets and drop sets in pasted and coach plans (supersets, step 4, 2026-12-21): the written forms
 /// the text reader groups, the drop-set words it reads, the JSON keys, the cues in the imported lines, and
-/// the exchange packet that never sends the keys.
+/// the exchange packet, which sends the keys only in a version older builds turn away.
 @MainActor
 @Suite(.serialized)
 struct CoachPlanSupersetTests {
@@ -199,8 +199,8 @@ struct CoachPlanSupersetTests {
         #expect(WorkoutDropSet.prescribed(inLine: exercise.line) == WorkoutDropSet())
     }
 
-    @Test("An exchange packet never sends the new keys, so its bytes and hash are what an older build makes")
-    func packetWithoutKeys() throws {
+    @Test("An exchange packet sends the keys only as version 3; without them its bytes are an older build's")
+    func packetKeysNeedVersionThree() throws {
         func plan(grouped: Bool) -> CoachPlan {
             let exercises = [
                 CoachExercise(name: "Leg extension", sets: 3, reps: "12", superset: grouped ? "A" : nil,
@@ -214,13 +214,16 @@ struct CoachPlanSupersetTests {
         }
         let grouped = try WorkoutPlanExchangePacket(plan: plan(grouped: true))
         let plain = try WorkoutPlanExchangePacket(plan: plan(grouped: false))
-        let data = try grouped.encodedData()
-        let text = String(decoding: data, as: UTF8.self)
-        #expect(!text.contains("\"superset\""))
-        #expect(!text.contains("\"dropSet\""))
-        #expect(grouped.contentHash == plain.contentHash)
-        #expect(data == (try plain.encodedData()))
-        #expect(try WorkoutPlanExchangePacket.decode(data).plan == plan(grouped: false))
+        let plainText = String(decoding: try plain.encodedData(), as: UTF8.self)
+        #expect(plain.formatVersion == 1)
+        #expect(plain.plan.schemaVersion == 1)
+        #expect(!plainText.contains("\"superset\""))
+        #expect(!plainText.contains("\"dropSet\""))
+        #expect(grouped.formatVersion == 3)
+        #expect(grouped.plan.schemaVersion == 2)
+        #expect(grouped.contentHash != plain.contentHash)
+        #expect(try WorkoutPlanExchangePacket.decode(grouped.encodedData()).plan == plan(grouped: true))
+        #expect(try WorkoutPlanExchangePacket.decode(plain.encodedData()).plan == plan(grouped: false))
     }
 
     // MARK: - Import

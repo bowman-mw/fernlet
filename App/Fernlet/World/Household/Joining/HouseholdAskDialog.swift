@@ -7,6 +7,7 @@
 // sizes), raised only while the map is in front, as ``RoadTripJoinDialog`` is (the hangout's button decides when). The
 // joined dialog's main button is Choose what to put in (step 2d); with no recipe to put in it reads Open Maple Street.
 
+import FernletLook
 import FernletUI
 import SwiftUI
 

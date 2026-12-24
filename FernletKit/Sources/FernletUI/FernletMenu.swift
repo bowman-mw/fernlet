@@ -5,7 +5,8 @@
 //  The paper menu (Game feel item 2, approved 2026-12-02): framed paper with a row per choice, a pixel
 //  icon where a row has one, a pixel check on the chosen row, brick ink on a row that removes or
 //  reports. It opens from its button where the system menu opens, above the button when there is no
-//  room below, and it does not dim the page. Without the framed look it is the system `Menu`.
+//  room below, and it does not dim the page. Without the framed look, and on the Mac, it is the system
+//  `Menu`.
 //
 
 import SwiftUI
@@ -261,7 +262,7 @@ public struct FernletMenu<Label: View>: View {
     }
 
     public var body: some View {
-        if look != nil {
+        if look != nil, FernletClearCoverSupport.isAvailable {
             let open = shared ?? $isOpen
             Button { open.wrappedValue = true } label: { label }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { anchor.frame = $0 }
@@ -269,9 +270,20 @@ public struct FernletMenu<Label: View>: View {
                     FernletMenuCover(rows: rows(), anchor: anchor.frame, close: close)
                 })
         } else {
-            Menu { FernletSystemMenuRows(rows: rows()) } label: { label }
+            Menu { FernletSystemMenuRows(rows: rows()) } label: { label }.fernletSystemMenuStyle()
         }
     }
+}
+
+private extension View {
+    #if os(iOS)
+    /// Leaves the system menu's label as it is.
+    func fernletSystemMenuStyle() -> some View { self }
+    #else
+    /// Lets the menu's own button style dress its label, as the paper menu's does, without the Mac's
+    /// pull-down arrow beside it.
+    func fernletSystemMenuStyle() -> some View { menuStyle(.button).menuIndicator(.hidden) }
+    #endif
 }
 
 public extension View {
@@ -298,7 +310,7 @@ struct FernletContextMenuModifier: ViewModifier {
     @Environment(\.fernletFramedLook) private var look
 
     func body(content: Content) -> some View {
-        if let look {
+        if let look, FernletClearCoverSupport.isAvailable {
             content
                 .overlay {
                     if isOpen {

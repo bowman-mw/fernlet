@@ -1,4 +1,5 @@
 #if canImport(UIKit)
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletUI

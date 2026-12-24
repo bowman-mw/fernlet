@@ -36,6 +36,7 @@ public extension EnvironmentValues {
 }
 
 public extension View {
+    #if os(iOS)
     /// Lets a full-screen page use a folding iPhone's whole width, its clock in a strip along the top. iOS otherwise keeps
     /// 84 pt down the right side for a vertical toolbar, which Fernlet has none of. Does nothing on other iPhones or
     /// before iOS 27.1.
@@ -47,6 +48,10 @@ public extension View {
             self
         }
     }
+    #else
+    /// Does nothing on the Mac, which never folds.
+    func fernletFullWidthOnFold() -> some View { self }
+    #endif
 }
 
 public extension View {

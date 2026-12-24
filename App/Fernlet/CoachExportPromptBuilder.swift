@@ -142,7 +142,7 @@ enum CoachExportPromptBuilder {
         ```json
         {
           "format": "\(CoachPlan.formatTag)",
-          "schemaVersion": \(CoachPlan.currentSchemaVersion),
+          "schemaVersion": \(CoachPlan.baseSchemaVersion),
           "title": "short plan name",
           "coachDisplayName": "your name",
           "notes": "optional overview of the block",

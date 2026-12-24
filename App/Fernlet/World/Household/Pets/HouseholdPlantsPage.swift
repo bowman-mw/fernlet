@@ -8,6 +8,7 @@
 // The page is a snapshot taken as it opens; a drink given here shows at once.
 
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 

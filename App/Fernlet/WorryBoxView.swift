@@ -10,6 +10,7 @@
 //
 
 import FernletDomainModel
+import FernletLook
 import SwiftUI
 #if canImport(UIKit)
 import UIKit

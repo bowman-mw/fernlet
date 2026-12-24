@@ -5,6 +5,7 @@ import Foundation
 import Testing
 @testable import Fernlet
 @testable import FernletDomainModel
+@testable import FernletExerciseArt
 
 /// A bundled exercise's stored name is its key for good, and the name a screen draws can change (exercise
 /// names, option A, 2026-12-22). These pin both halves: every place that draws shows the drawn name, and a
@@ -195,7 +196,7 @@ struct ExerciseStoredNamesTests {
             ("App/Fernlet/FinishedWorkoutShareSheet.swift", "Text(verbatim: line.drawnName)", 3),
             ("App/Fernlet/ExerciseSwapSheet.swift", "ExerciseHowToCatalog.displayName(for: originalName)", 1),
             ("App/Fernlet/CoachPlanReviewView.swift", "ExerciseHowToCatalog.displayName(for: group.name)", 1),
-            ("App/Fernlet/CoachPlanReviewView.swift", "WorkoutMeasurementEntry.drawnLine(line)", 1),
+            ("App/Fernlet/CoachPlanReviewView.swift", "WorkoutMeasurementEntry.drawnLine(line, coach: coach)", 1),
         ]
         for (path, needle, count) in sites {
             #expect(try RepoRoot.source(path).components(separatedBy: needle).count - 1 == count, "\(path): \(needle)")

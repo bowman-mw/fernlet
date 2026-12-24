@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import Fernlet
 @testable import FernletDomainModel
+@testable import FernletExerciseArt
 
 /// The app serves its exercises from the workout pack's bundled copy (build step 2 of the
 /// exercises-as-a-pack design, WorkoutPack/README.md), and serves exactly what it served before.

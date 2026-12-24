@@ -1,9 +1,9 @@
 import SwiftUI
-
-#if canImport(UIKit)
-import UIKit
 import FernletDomainModel
 
+// Written once for both platforms over `FernletPlatformColor` (`UIColor` on iOS, `NSColor` on the Mac; see
+// FernletPlatformColor.swift). Where a comment below says `UIColor`, the Mac's `NSColor` is meant as well.
+//
 // Everything in this file is resolved from inside `UIColor` dynamic-provider closures, which UIKit
 // invokes on whatever thread is resolving the trait collection — including SwiftUI's off-main view-graph
 // render thread on device. Under the target's `defaultIsolation(MainActor.self)` these would otherwise be
@@ -113,13 +113,13 @@ nonisolated public enum FernletThemeDefaults {
 /// to the built-in default hex, then to `.systemBackground`.
 nonisolated public struct FernletThemePalette {
     /// The screen background color (parchment/midnight by default; user-customizable).
-    public let background: UIColor
+    public let background: FernletPlatformColor
     /// The raised card/box surface color, derived one step off the background.
-    public let box: UIColor
+    public let box: FernletPlatformColor
     /// The primary ink color — "bark" in the token vocabulary.
-    public let primaryText: UIColor
+    public let primaryText: FernletPlatformColor
     /// The secondary, muted ink color — "slate" in the token vocabulary.
-    public let secondaryText: UIColor
+    public let secondaryText: FernletPlatformColor
 
     /// Resolves the palette for an interface style, honoring any custom background in
     /// `UserDefaults.standard`.
@@ -133,8 +133,8 @@ nonisolated public struct FernletThemePalette {
     ///     that pins the default palette — keeps its exact previous behavior.
     /// - Returns: A fully derived palette; never fails (malformed stored hex falls back to defaults).
     public static func current(
-        for interfaceStyle: UIUserInterfaceStyle,
-        contrast: UIAccessibilityContrast = .unspecified
+        for interfaceStyle: FernletInterfaceStyle,
+        contrast: FernletInterfaceContrast = .unspecified
     ) -> FernletThemePalette {
         current(for: interfaceStyle, contrast: contrast, defaults: .standard)
     }
@@ -155,15 +155,15 @@ nonisolated public struct FernletThemePalette {
     ///     background silently got the 4.5-target inks while the default background gave 6.90:1.
     ///   - defaults: Where the custom-background hex is read from.
     static func current(
-        for interfaceStyle: UIUserInterfaceStyle,
-        contrast: UIAccessibilityContrast,
+        for interfaceStyle: FernletInterfaceStyle,
+        contrast: FernletInterfaceContrast,
         defaults: UserDefaults
     ) -> FernletThemePalette {
         let isDarkMode = interfaceStyle == .dark
         let key = isDarkMode ? FernletThemeDefaults.customDarkBackgroundKey : FernletThemeDefaults.customLightBackgroundKey
         let defaultHex = isDarkMode ? FernletThemeDefaults.darkBackgroundHex : FernletThemeDefaults.lightBackgroundHex
         let selectedHex = defaults.string(forKey: key) ?? defaultHex
-        let background = UIColor(hex: selectedHex) ?? UIColor(hex: defaultHex) ?? .systemBackground
+        let background = FernletPlatformColor(hex: selectedHex) ?? FernletPlatformColor(hex: defaultHex) ?? .systemPage
 
         let isDefault = selectedHex.caseInsensitiveCompare(defaultHex) == .orderedSame
         if isDefault {
@@ -185,22 +185,22 @@ nonisolated public struct FernletThemePalette {
     /// twin or needs one. Every other branch is byte-identical to the default palette, which is the
     /// invariant that keeps this capability free of visual risk at default settings.
     private static func defaultPalette(
-        background: UIColor,
+        background: FernletPlatformColor,
         isDarkMode: Bool,
-        contrast: UIAccessibilityContrast
+        contrast: FernletInterfaceContrast
     ) -> FernletThemePalette {
-        let lightSecondary: UIColor = contrast == .high
-            ? (UIColor(hex: FernletThemeDefaults.highContrastLightSecondaryHex)
-               ?? UIColor(red: 0.360, green: 0.420, blue: 0.470, alpha: 1))
-            : UIColor(red: 0.360, green: 0.420, blue: 0.470, alpha: 1)
+        let lightSecondary: FernletPlatformColor = contrast == .high
+            ? (FernletPlatformColor(hex: FernletThemeDefaults.highContrastLightSecondaryHex)
+               ?? FernletPlatformColor(red: 0.360, green: 0.420, blue: 0.470, alpha: 1))
+            : FernletPlatformColor(red: 0.360, green: 0.420, blue: 0.470, alpha: 1)
         return FernletThemePalette(
             background: background,
-            box: UIColor(hex: isDarkMode ? FernletThemeDefaults.darkBoxHex : FernletThemeDefaults.lightBoxHex) ?? .systemBackground,
+            box: FernletPlatformColor(hex: isDarkMode ? FernletThemeDefaults.darkBoxHex : FernletThemeDefaults.lightBoxHex) ?? .systemPage,
             primaryText: isDarkMode
-                ? UIColor(red: 0.945, green: 0.929, blue: 0.890, alpha: 1)
-                : UIColor(red: 0.239, green: 0.180, blue: 0.118, alpha: 1),
+                ? FernletPlatformColor(red: 0.945, green: 0.929, blue: 0.890, alpha: 1)
+                : FernletPlatformColor(red: 0.239, green: 0.180, blue: 0.118, alpha: 1),
             secondaryText: isDarkMode
-                ? UIColor(red: 0.620, green: 0.655, blue: 0.682, alpha: 1)
+                ? FernletPlatformColor(red: 0.620, green: 0.655, blue: 0.682, alpha: 1)
                 : lightSecondary
         )
     }
@@ -237,8 +237,8 @@ nonisolated public struct FernletThemePalette {
     ///   sampled grid, at either contrast setting (`Scripts/adaptive-ink-simulation.py` arms D
     ///   and E, 0/512 each).
     public static func fitted(
-        background: UIColor,
-        contrast: UIAccessibilityContrast = .unspecified
+        background: FernletPlatformColor,
+        contrast: FernletInterfaceContrast = .unspecified
     ) -> FernletThemePalette {
         let isHighContrast = contrast == .high
         let primaryTarget = isHighContrast
@@ -250,11 +250,11 @@ nonisolated public struct FernletThemePalette {
         let backgroundLuminance = background.relativeLuminance
         let usesDarkSurfaces = backgroundLuminance < inkFamilyCrossover
         let primarySeed = usesDarkSurfaces
-            ? UIColor(red: 0.945, green: 0.929, blue: 0.890, alpha: 1)
-            : UIColor(red: 0.239, green: 0.180, blue: 0.118, alpha: 1)
+            ? FernletPlatformColor(red: 0.945, green: 0.929, blue: 0.890, alpha: 1)
+            : FernletPlatformColor(red: 0.239, green: 0.180, blue: 0.118, alpha: 1)
         let secondarySeed = usesDarkSurfaces
-            ? UIColor(red: 0.730, green: 0.748, blue: 0.760, alpha: 1)
-            : UIColor(red: 0.380, green: 0.430, blue: 0.470, alpha: 1)
+            ? FernletPlatformColor(red: 0.730, green: 0.748, blue: 0.760, alpha: 1)
+            : FernletPlatformColor(red: 0.380, green: 0.430, blue: 0.470, alpha: 1)
         let box = boxColor(from: background, usesDarkSurfaces: usesDarkSurfaces)
         // Fit against the HARDER of the two surfaces, not against either one alone. Text is drawn
         // on both — body copy inside a `FernletCard` (the box) and headers, eyebrows and empty
@@ -338,9 +338,8 @@ nonisolated public struct FernletThemePalette {
     ///   - target: The WCAG contrast ratio to clear.
     /// - Returns: A fitted opaque ink. Returns `ink` unchanged when it already clears `target`,
     ///   which is the common case and costs one luminance computation.
-    private static func fitInk(_ ink: UIColor, toLuminance surfaceLuminance: CGFloat, target: CGFloat) -> UIColor {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        guard ink.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return ink }
+    private static func fitInk(_ ink: FernletPlatformColor, toLuminance surfaceLuminance: CGFloat, target: CGFloat) -> FernletPlatformColor {
+        guard let (red, green, blue, _) = ink.rgbComponents else { return ink }
         // Darken against a light surface, lighten against a dark one — never cross the family. The
         // same crossover the caller used to pick the family, so the two decisions cannot disagree.
         let extreme: CGFloat = surfaceLuminance >= inkFamilyCrossover ? 0 : 1
@@ -355,7 +354,7 @@ nonisolated public struct FernletThemePalette {
             best = candidate
             if contrastRatio(luminance(candidate), surfaceLuminance) >= target { break }
         }
-        return UIColor(red: best.0, green: best.1, blue: best.2, alpha: 1)
+        return FernletPlatformColor(red: best.0, green: best.1, blue: best.2, alpha: 1)
     }
 
     /// How many interpolation steps `fitInk(_:toLuminance:target:)` may take. Twelve gives ~8% steps
@@ -378,34 +377,26 @@ nonisolated public struct FernletThemePalette {
     /// Derives the card/box surface from a custom background by clamping its saturation and pinning
     /// brightness (0.17 dark / 0.97 light); falls back to fixed neutrals when the background has no
     /// HSB representation.
-    private static func boxColor(from background: UIColor, usesDarkSurfaces: Bool) -> UIColor {
-        var hue: CGFloat = 0
-        var saturation: CGFloat = 0
-        var brightness: CGFloat = 0
-        var alpha: CGFloat = 1
-        guard background.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) else {
-            return usesDarkSurfaces ? UIColor(white: 0.157, alpha: 1) : UIColor(red: 0.984, green: 0.969, blue: 0.933, alpha: 1)
+    private static func boxColor(from background: FernletPlatformColor, usesDarkSurfaces: Bool) -> FernletPlatformColor {
+        guard let (hue, saturation, _, alpha) = background.hsbComponents else {
+            return usesDarkSurfaces ? FernletPlatformColor(white: 0.157, alpha: 1) : FernletPlatformColor(red: 0.984, green: 0.969, blue: 0.933, alpha: 1)
         }
 
         let adjustedBrightness: CGFloat = usesDarkSurfaces ? 0.17 : 0.97
         let adjustedSaturation = usesDarkSurfaces
             ? min(max(saturation * 0.70, 0.05), 0.22)
             : min(max(saturation * 0.24, 0.03), 0.10)
-        return UIColor(hue: hue, saturation: adjustedSaturation, brightness: adjustedBrightness, alpha: alpha)
+        return FernletPlatformColor(hue: hue, saturation: adjustedSaturation, brightness: adjustedBrightness, alpha: alpha)
     }
 }
 
-public extension UIColor {
+public extension FernletPlatformColor {
     /// WCAG relative luminance (0 = black, 1 = white) of the color's sRGB components.
     ///
     /// Used by ``FernletThemePalette`` to decide whether a custom background needs light or dark
     /// ink. Returns 1 (treated as light) when the color has no RGB representation.
     nonisolated var relativeLuminance: CGFloat {
-        var red: CGFloat = 0
-        var green: CGFloat = 0
-        var blue: CGFloat = 0
-        var alpha: CGFloat = 0
-        guard getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return 1 }
+        guard let (red, green, blue, _) = rgbComponents else { return 1 }
         return 0.2126 * red.linearizedSRGB + 0.7152 * green.linearizedSRGB + 0.0722 * blue.linearizedSRGB
     }
 
@@ -419,7 +410,7 @@ public extension UIColor {
     ///
     /// Reference points for reading the result: **4.5** is the WCAG AA floor for small text, **3.0**
     /// the floor for large text and for non-text UI components, **7.0** is AAA.
-    nonisolated func contrastRatio(to other: UIColor) -> CGFloat {
+    nonisolated func contrastRatio(to other: FernletPlatformColor) -> CGFloat {
         FernletThemePalette.contrastRatio(relativeLuminance, other.relativeLuminance)
     }
 
@@ -435,7 +426,7 @@ public extension UIColor {
     /// Creates an opaque color from a 6-hex `RRGGBB` string via `rgbBytes(fromHex:)`; fails on
     /// malformed input.
     nonisolated convenience init?(hex: String) {
-        guard let rgb = UIColor.rgbBytes(fromHex: hex) else { return nil }
+        guard let rgb = FernletPlatformColor.rgbBytes(fromHex: hex) else { return nil }
         self.init(red: CGFloat(rgb.0) / 255, green: CGFloat(rgb.1) / 255, blue: CGFloat(rgb.2) / 255, alpha: 1)
     }
 
@@ -443,11 +434,7 @@ public extension UIColor {
     /// `nil` when the color has no RGB representation. The inverse of `init(hex:)`, used when
     /// persisting a custom theme background.
     nonisolated var hexString: String? {
-        var red: CGFloat = 0
-        var green: CGFloat = 0
-        var blue: CGFloat = 0
-        var alpha: CGFloat = 0
-        guard getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return nil }
+        guard let (red, green, blue, _) = rgbComponents else { return nil }
         return String(format: "#%02X%02X%02X", Int(red * 255), Int(green * 255), Int(blue * 255))
     }
 }
@@ -458,4 +445,3 @@ private extension CGFloat {
         self <= 0.03928 ? self / 12.92 : pow((self + 0.055) / 1.055, 2.4)
     }
 }
-#endif

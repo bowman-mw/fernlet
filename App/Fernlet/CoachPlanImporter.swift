@@ -13,8 +13,8 @@
 //  user's days until they accept on the review screen — spec §F3's review gate, which is exactly
 //  the gate that stays in place when this becomes the signed coach-mesh transport.
 //
-//  THE SAFETY PASS IS NOT COSMETIC. `WorkoutSafetyFilter` is the same filter the app's own planning
-//  engine runs, checked against the same `WorkoutProfile`. An outside plan gets no exemption from
+//  THE SAFETY PASS IS NOT COSMETIC. `CoachPlanSafetyCheck` applies the limits `WorkoutSafetyFilter` holds the
+//  app's own planning engine to, against the same `WorkoutProfile`. An outside plan gets no exemption from
 //  it: conflicts are flagged inline and the user strikes or keeps each one deliberately. Nothing is
 //  silently removed and nothing is silently kept (spec §F3 step 3).
 //
@@ -81,6 +81,7 @@ struct ResolvedCoachPlanEdit: Identifiable {
                 || after.exercises != before.exercises
                 || after.notes != before.notes
                 || after.split != before.split
+                || (after.coach?.exerciseNames ?? [:]) != (before.coach?.exerciseNames ?? [:])
                 || changesActivity
         }
     }
@@ -93,21 +94,6 @@ extension ResolvedCoachPlanEdit {
         return after.mode != before.mode || after.activityType != before.activityType || after.duration != before.duration
             || after.targetDistanceMiles != before.targetDistanceMiles || after.targetEffort != before.targetEffort
     }
-}
-
-/// One prescribed exercise that conflicts with the user's own limits.
-///
-/// Carries the normalized exercise key so the review screen's strike list survives the user
-/// striking the same exercise on a different day — striking "Back squat" strikes it everywhere,
-/// which is what someone avoiding knee-dominant work means by it.
-struct CoachPlanSafetyFlag: Identifiable, Equatable {
-    var id = UUID()
-    var exerciseKey: String
-    var exerciseName: String
-    var dayIndex: Int
-    var sessionTitle: String
-    /// Plain-language reason, e.g. "you avoid squat movements" — rendered after the exercise name.
-    var reason: String
 }
 
 /// What actually happened when a reviewed plan was applied.
@@ -390,8 +376,8 @@ extension FernletStore {
     ///   - plan: the decoded plan.
     ///   - startDayKey: the day plan-day 1 would land on, needed for the collision check.
     func reviewCoachPlan(_ plan: CoachPlan, startingOn startDayKey: String) -> CoachPlanImportReview {
-        let plan = plan.namingStoredExercises()
         let catalog = WorkoutExerciseCatalog.allExercises
+        let plan = plan.resolvingCatalogIDs(in: catalog).namingStoredExercises()
         let knownNames = Set(catalog.map(\.name))
         var issues = plan.validate(knownExerciseNames: knownNames)
 
@@ -421,18 +407,17 @@ extension FernletStore {
                                 detail: Self.customExerciseHeadroomDetail(adding: newExercises.count, headroom: headroom)))
         }
 
-        let (resolvedEdits, editIssues) = resolveEdits(plan.edits)
+        let (resolvedEdits, editIssues) = resolveEdits(plan.edits, coachID: plan.coachID)
         issues.append(contentsOf: editIssues)
 
-        var flags = Self.safetyFlags(for: plan, resolvedByKey: resolvedByKey,
-                                     location: trainingSettings.activeWorkoutLocation,
-                                     profile: settings.workoutProfile)
+        let check = CoachPlanSafetyCheck(targets: resolvedByKey, location: trainingSettings.activeWorkoutLocation,
+                                         profile: settings.workoutProfile)
         // An edit's exercises get the SAME safety pass as a new day's. A coach swapping a bodyweight
         // row for a barbell one you can't do — or that hits a muscle you avoid — must be flagged
         // whether it arrives as a new workout or as a change to an old one.
-        flags.append(contentsOf: Self.safetyFlags(forEdits: resolvedEdits, resolvedByKey: resolvedByKey,
-                                                  location: trainingSettings.activeWorkoutLocation,
-                                                  profile: settings.workoutProfile))
+        let flags = check.flags(in: plan) + resolvedEdits.flatMap {
+            check.flags(inChange: $0.edit.exercises ?? [], to: $0.before.name)
+        }
 
         let collisions = collidingDayKeys(for: plan, startingOn: startDayKey)
 
@@ -449,7 +434,7 @@ extension FernletStore {
     /// (rewriting yesterday's plan changes nothing and reads as if it did), and — implicitly, by
     /// only ever searching `plannedWorkouts` — anything already LOGGED. An import can propose what
     /// you will do; it can never edit what you did.
-    func resolveEdits(_ edits: [CoachPlanEdit]) -> ([ResolvedCoachPlanEdit], [CoachPlanIssue]) {
+    func resolveEdits(_ edits: [CoachPlanEdit], coachID: UUID? = nil) -> ([ResolvedCoachPlanEdit], [CoachPlanIssue]) {
         guard !edits.isEmpty else { return ([], []) }
 
         var locations: [UUID: (dayKey: String, workout: PlannedWorkout)] = [:]
@@ -482,7 +467,7 @@ extension FernletStore {
 
             let after: PlannedWorkout? = action == .delete
                 ? nil
-                : Self.applying(edit, to: found.workout)
+                : Self.applying(edit, to: found.workout, coachID: coachID)
             let resolvedEdit = ResolvedCoachPlanEdit(edit: edit, action: action, dayKey: found.dayKey,
                                                      before: found.workout, after: after)
             if resolvedEdit.isMeaningful {
@@ -513,17 +498,15 @@ extension FernletStore {
     }
 
     /// The clamped prescription line one coach-proposed exercise becomes. The single renderer
-    /// shared by `applying(_:to:)` and `CoachPlanStrikeFilter`, so the text written to the calendar
-    /// and the text the safety strikes are applied to can never disagree.
+    /// shared by new days, `applying(_:to:)` and `CoachPlanStrikeFilter`, so the text written to the calendar
+    /// and the text the safety strikes are applied to can never disagree. The line keeps the rest within
+    /// `CoachPlanLimits/restRange` itself.
     ///
     /// `fileprivate`, not `private`: `CoachPlanStrikeFilter` is a file-scope struct and cannot
     /// reach a `private` member of this extension.
     fileprivate static func clampedLine(_ exercise: CoachExercise) -> String {
         var clamped = exercise
         clamped.sets = min(max(exercise.sets, 1), CoachPlanLimits.maxSets)
-        if let rest = exercise.restSeconds {
-            clamped.restSeconds = min(max(rest, 0), CoachPlanLimits.maxRestSeconds)
-        }
         return clamped.line
     }
 
@@ -531,13 +514,18 @@ extension FernletStore {
     ///
     /// Set counts and rest are clamped here, matching the new-day path, so a `.clamped` advisory the
     /// review screen showed is actually honoured.
-    private static func applying(_ edit: CoachPlanEdit, to planned: PlannedWorkout) -> PlannedWorkout {
+    ///
+    /// The row keeps the coach whose exercises it holds: `coachID` with a new prescription, and otherwise the
+    /// one it had, or `coachID` when it had none.
+    private static func applying(_ edit: CoachPlanEdit, to planned: PlannedWorkout, coachID: UUID?) -> PlannedWorkout {
         var updated = planned
+        updated.coach = planned.coach ?? PlannedWorkoutCoach(id: coachID)
         if let title = edit.title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
             updated.name = title
         }
         if let exercises = edit.exercises, !exercises.isEmpty {
             updated.exercises = exercises.map(Self.clampedLine).joined(separator: "\n")
+            updated.coach = PlannedWorkoutCoach(id: coachID, exercises: exercises)
             // Muscle groups are derived from the new prescription, not carried over: keeping the old
             // set would leave the safety filter and scoring reasoning about exercises that are gone.
             var muscles = Set<MuscleGroup>()
@@ -572,130 +560,6 @@ extension FernletStore {
         planned.duration = CoachPlanActivityWords.bounded(minutes: edit.durationMinutes) ?? planned.duration
         planned.targetDistanceMiles = CoachPlanActivityWords.bounded(miles: edit.distanceMiles) ?? planned.targetDistanceMiles
         planned.targetEffort = CoachPlanActivityWords.bounded(effort: edit.effort) ?? planned.targetEffort
-    }
-
-    /// Why the profile's injury limits rule `target` out, one reason per conflict: an avoided
-    /// movement, avoided muscles, a body area kept out of training (severe), or the heavy end of an
-    /// area being trained around (mild). The same limits `WorkoutSafetyFilter` applies to the
-    /// app's own plans — the picker, the note read by whole words, and the older avoided sets — and
-    /// the same two layers: the muscle and pattern rules plus a bundled exercise's reviewed record of
-    /// the areas it loads (`ExerciseAreaLoads`), so a pasted Push-up is flagged for a resting wrist.
-    ///
-    /// Each reason is one whole localized clause (2026-10-20): the avoided movement is a clause per
-    /// pattern rather than its `rawValue` token spliced into English, and the name lists are drawn
-    /// names joined with ", " (the house list separator, right in en/es/fr/de).
-    static func injuryReasons(for target: ExerciseTarget, limits: InjuryLimits) -> [String] {
-        var reasons: [String] = []
-        if limits.avoidedMovements.contains(target.movementPattern) {
-            reasons.append(Self.avoidedMovementReason(target.movementPattern))
-        }
-        let conflicting = target.primaryMuscles.union(target.secondaryMuscles).intersection(limits.avoidedMuscles)
-        if !conflicting.isEmpty {
-            let muscles = conflicting.map(\.displayName).sorted().joined(separator: ", ")
-            reasons.append(String(localized: "coachPlan.safety.avoidedMuscles", defaultValue: "it works \(muscles), which you avoid",
-                                  comment: "Coach plan review, why an exercise is flagged, shown under its name. Argument: the muscles it works that the person avoids, e.g. 'Chest, Triceps'."))
-        }
-        let severe = limits.severeAreas(loadedBy: target)
-        if !severe.isEmpty {
-            let areas = severe.map(\.displayName).sorted().joined(separator: ", ")
-            reasons.append(String(localized: "coachPlan.safety.restingArea", defaultValue: "it loads your \(areas), which you're resting",
-                                  comment: "Coach plan review, why an exercise is flagged. Argument: the body areas the person is keeping out of training, e.g. 'Knee'."))
-        }
-        let mild = limits.mildAreas(loadedHardBy: target)
-        if !mild.isEmpty {
-            let areas = mild.map(\.displayName).sorted().joined(separator: ", ")
-            reasons.append(String(localized: "coachPlan.safety.easingArea", defaultValue: "it loads your \(areas) heavily, which you're easing",
-                                  comment: "Coach plan review, why a heavy exercise is flagged. Argument: the body areas the person is training around, e.g. 'Lower back'."))
-        }
-        return reasons
-    }
-
-    /// "you avoid squat movements": one whole clause per movement pattern, so no `rawValue` token is
-    /// shown and a translator never inflects an English word.
-    static func avoidedMovementReason(_ pattern: MovementPattern) -> String {
-        switch pattern {
-        case .push: String(localized: "coachPlan.safety.avoidedMovement.push", defaultValue: "you avoid push movements", comment: "Coach plan review, why an exercise is flagged: the person avoids pushing movements")
-        case .pull: String(localized: "coachPlan.safety.avoidedMovement.pull", defaultValue: "you avoid pull movements", comment: "Coach plan review, why an exercise is flagged: the person avoids pulling movements")
-        case .hinge: String(localized: "coachPlan.safety.avoidedMovement.hinge", defaultValue: "you avoid hinge movements", comment: "Coach plan review, why an exercise is flagged: the person avoids hip-hinge movements (deadlifts, swings)")
-        case .squat: String(localized: "coachPlan.safety.avoidedMovement.squat", defaultValue: "you avoid squat movements", comment: "Coach plan review, why an exercise is flagged: the person avoids squatting movements")
-        case .lunge: String(localized: "coachPlan.safety.avoidedMovement.lunge", defaultValue: "you avoid lunge movements", comment: "Coach plan review, why an exercise is flagged: the person avoids lunges")
-        case .carry: String(localized: "coachPlan.safety.avoidedMovement.carry", defaultValue: "you avoid carry movements", comment: "Coach plan review, why an exercise is flagged: the person avoids loaded carries")
-        case .twist: String(localized: "coachPlan.safety.avoidedMovement.twist", defaultValue: "you avoid twist movements", comment: "Coach plan review, why an exercise is flagged: the person avoids twisting movements")
-        case .isolation: String(localized: "coachPlan.safety.avoidedMovement.isolation", defaultValue: "you avoid isolation movements", comment: "Coach plan review, why an exercise is flagged: the person avoids single-joint isolation movements")
-        case .locomotion: String(localized: "coachPlan.safety.avoidedMovement.locomotion", defaultValue: "you avoid locomotion movements", comment: "Coach plan review, why an exercise is flagged: the person avoids locomotion (running, jumping, crawling)")
-        }
-    }
-
-    /// "Home has no Barbell or Dumbbell": the location's drawn name and the missing equipment's drawn
-    /// names as a localized "or" list. The names are NOT lowercased (they were, in English only):
-    /// lowercasing a localized word breaks German nouns, so English now keeps the names' own case.
-    static func missingEquipmentReason(_ missing: [String], at location: WorkoutLocation) -> String {
-        let list = missing.formatted(.list(type: .or))
-        return String(localized: "coachPlan.safety.missingEquipment", defaultValue: "\(location.displayedName) has no \(list)",
-                      comment: "Coach plan review, why an exercise is flagged. Arguments: where the person trains (e.g. 'Home'), then the equipment it lacks, e.g. 'Barbell or Weight bench'.")
-    }
-
-    /// The safety pass over an edit's proposed exercises.
-    private static func safetyFlags(forEdits edits: [ResolvedCoachPlanEdit],
-                                    resolvedByKey: [String: ExerciseTarget],
-                                    location: WorkoutLocation,
-                                    profile: WorkoutProfile) -> [CoachPlanSafetyFlag] {
-        var flags: [CoachPlanSafetyFlag] = []
-        let limits = profile.injuryLimits
-        for resolved in edits {
-            for exercise in resolved.edit.exercises ?? [] {
-                let key = CoachPlan.normalizedName(exercise.name)
-                guard let target = resolvedByKey[key] else { continue }
-                var reasons = injuryReasons(for: target, limits: limits)
-                let missing = WorkoutSafetyFilter.missingEquipment(for: target, at: location)
-                if !missing.isEmpty {
-                    reasons.append(Self.missingEquipmentReason(missing, at: location))
-                }
-                guard !reasons.isEmpty else { continue }
-                flags.append(CoachPlanSafetyFlag(
-                    exerciseKey: key, exerciseName: exercise.name, dayIndex: 0,
-                    sessionTitle: resolved.before.name, reason: reasons.joined(separator: "; ")))
-            }
-        }
-        return flags
-    }
-
-    /// Flags every prescribed exercise that the user's own profile or equipment rules out.
-    ///
-    /// Deliberately reports a distinct reason per conflict rather than a generic "not feasible":
-    /// "you avoid squat movements" and "your gym has no barbell" call for different decisions from
-    /// the user, and `WorkoutSafetyFilter.feasible` collapses both to `false`.
-    private static func safetyFlags(for plan: CoachPlan,
-                                    resolvedByKey: [String: ExerciseTarget],
-                                    location: WorkoutLocation,
-                                    profile: WorkoutProfile) -> [CoachPlanSafetyFlag] {
-        var flags: [CoachPlanSafetyFlag] = []
-        let limits = profile.injuryLimits
-        for day in plan.days {
-            for session in day.sessions {
-                for exercise in session.exercises {
-                    let key = CoachPlan.normalizedName(exercise.name)
-                    // An unresolved name is already reported as a blocking `undefinedExercise`
-                    // issue; flagging it again here would double-report the same problem.
-                    guard let target = resolvedByKey[key] else { continue }
-
-                    var reasons = injuryReasons(for: target, limits: limits)
-                    let missing = WorkoutSafetyFilter.missingEquipment(for: target, at: location)
-                    if !missing.isEmpty {
-                        reasons.append(Self.missingEquipmentReason(missing, at: location))
-                    }
-                    guard !reasons.isEmpty else { continue }
-
-                    flags.append(CoachPlanSafetyFlag(
-                        exerciseKey: key,
-                        exerciseName: exercise.name,
-                        dayIndex: day.dayIndex,
-                        sessionTitle: session.title.isEmpty ? day.title : session.title,
-                        reason: reasons.joined(separator: "; ")))
-                }
-            }
-        }
-        return flags
     }
 
     /// The day keys this plan would land on that already hold planned workouts.
@@ -998,16 +862,7 @@ extension FernletStore {
                                        keeping exercises: [CoachExercise],
                                        day: CoachPlanDay,
                                        plan: CoachPlan) -> PlannedWorkout {
-        let lines = exercises.map { exercise -> String in
-            let sets = min(max(exercise.sets, 1), CoachPlanLimits.maxSets)
-            var clamped = exercise
-            clamped.sets = sets
-            if let rest = exercise.restSeconds {
-                clamped.restSeconds = min(max(rest, 0), CoachPlanLimits.maxRestSeconds)
-            }
-            return clamped.line
-        }
-        let body = lines.joined(separator: "\n")
+        let body = exercises.map(Self.clampedLine).joined(separator: "\n")
         let target = session.activityTarget
         // An activity with nothing more to say takes its frozen name, as the plan sheet saves it.
         let exerciseText = [body, session.conditioning ?? "", target?.activity.defaultName ?? ""].first { !$0.isEmpty } ?? ""
@@ -1042,7 +897,8 @@ extension FernletStore {
             notes: noteParts.joined(separator: "\n"),
             duration: target?.minutes,
             targetDistanceMiles: target?.miles,
-            targetEffort: target?.effort)
+            targetEffort: target?.effort,
+            coach: PlannedWorkoutCoach(id: plan.coachID, exercises: exercises))
     }
 
     /// The row's name: the session's title, else the day's, else the frozen default the plan sheet saves
