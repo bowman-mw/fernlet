@@ -23,19 +23,23 @@ extension FernletStore {
     /// The reps the lift's last set really got, every other set as it was.
     func guidedSetLastSetReps(_ reps: Int, exerciseID: UUID) {
         guard let lift = guidedRunState?.exercises.first(where: { $0.id == exerciseID }),
-              var sets = GuidedRunLoadLog.result(for: lift)?.repsPerSet, let last = sets.indices.last else { return }
+              let result = GuidedRunLoadLog.result(for: lift), let last = result.loggedSets.lastIndex(where: { !$0.isPlannedDrop })
+        else { return }
+        var sets = result.repsPerSet
         sets[last] = reps
         guidedSetActualReps(sets, exerciseID: exerciseID)
     }
 
-    /// Writes the answer about the finished run's last lift onto the row the run logged, with the last set's reps
+    /// Writes the answer about `lift`, one the finished run ended on, onto the row the run logged, with the last set's reps
     /// when they were put right.
     /// - Returns: the lift's record as saved; nil when it cannot be found or the store refused the edit.
-    func saveLastRep(_ note: LastRepNote?, reps: Int, forGuidedRun run: GuidedWorkoutRunState) -> ExerciseResult? {
+    func saveLastRep(
+        _ note: LastRepNote?, reps: Int, for lift: GuidedWorkoutRunState.Exercise, inGuidedRun run: GuidedWorkoutRunState
+    ) -> ExerciseResult? {
         guard var workout = loggedWorkout(forGuidedRun: run),
-              let index = GuidedRunLoadLog.lastRepRow(of: run, in: workout), var results = workout.exerciseResults else { return nil }
+              let index = GuidedRunLoadLog.lastRepRow(of: lift, in: workout), var results = workout.exerciseResults else { return nil }
         let old = results[index]
-        if reps != old.repsPerSet.last { results[index].recordLastSet(reps: reps) }
+        if reps != old.ownSets.last?.reps { results[index].recordLastSet(reps: reps) }
         results[index].answerLastRep(note)
         if results[index].loggedLine != old.loggedLine {
             workout.replaceExerciseLine(old.loggedLine, with: results[index].loggedLine)
@@ -51,10 +55,9 @@ extension FernletStore {
 }
 
 extension GuidedRunLoadLog {
-    /// The place, among `workout`'s records, of the lift the finished `run` asks about; nil when there is none.
-    static func lastRepRow(of run: GuidedWorkoutRunState, in workout: Workout) -> Int? {
-        guard let lift = run.lastRepLift else { return nil }
-        return workout.exerciseResults?.lastIndex {
+    /// The place, among `workout`'s records, of a `lift` the finished run asks about; nil when there is none.
+    static func lastRepRow(of lift: GuidedWorkoutRunState.Exercise, in workout: Workout) -> Int? {
+        workout.exerciseResults?.lastIndex {
             $0.name == lift.name && $0.calibrationToken == lift.tracking?.calibrationRaw
         }
     }
@@ -316,15 +319,21 @@ struct LastRepCard: View {
 
 // MARK: - Where it is asked and shown
 
-/// The question about the lift just finished, in the rest before the next lift, with that lift's "Edit reps". With no
+/// The question about the lift just finished, or about each lift of a superset in turn, in the rest before the next lift, with that lift's "Edit reps". With no
 /// such rest it is over the step the run moved on to. Gone once the rest is left, or a set of the next step is done. A run the watch carries is asked there.
 struct GuidedLastRepCard: View {
     var store: FernletStore
     let run: GuidedWorkoutRunState
 
     var body: some View {
-        if !run.isCarriedByWatch, let lift = run.lastRepLift, let result = GuidedRunLoadLog.result(for: lift),
-           let now = LastRepSession(result) {
+        if !run.isCarriedByWatch {
+            // Bounded: a superset's lifts.
+            ForEach(run.lastRepLifts) { question($0) }
+        }
+    }
+
+    @ViewBuilder private func question(_ lift: GuidedWorkoutRunState.Exercise) -> some View {
+        if let result = GuidedRunLoadLog.result(for: lift), let now = LastRepSession(result) {
             VStack(alignment: .leading, spacing: 6) {
                 LastRepCard(name: lift.displayedName, perHand: lift.perHand == true, now: now, last: lift.lastRepBefore) { reps in
                     store.guidedSetLastSetReps(reps, exerciseID: lift.id)
@@ -344,24 +353,38 @@ struct GuidedLastRepCard: View {
     }
 }
 
-/// The question about the workout's last lift, on the finish screen: the run is logged by then, so the answer goes
-/// onto the logged row.
+/// The question about the workout's last lift, or each lift of the superset it ended on, on the finish screen: the run
+/// is logged by then, so an answer goes onto the logged row.
+struct GuidedFinishLastRepCards: View {
+    let run: GuidedWorkoutRunState
+    var store: FernletStore
+    let logged: Workout
+
+    var body: some View {
+        // Bounded: a superset's lifts.
+        ForEach(run.lastRepLifts) { GuidedFinishLastRepCard(lift: $0, run: run, store: store, logged: logged) }
+    }
+}
+
+/// The question about one lift on the finish screen.
 struct GuidedFinishLastRepCard: View {
+    let lift: GuidedWorkoutRunState.Exercise
     let run: GuidedWorkoutRunState
     var store: FernletStore
     /// The lift's record as last saved, so a refused edit keeps showing what the row has.
     @State private var saved: ExerciseResult
 
-    /// Nil when the run's last step is not a lift to ask about, or `logged` holds no record of it.
-    init?(run: GuidedWorkoutRunState, store: FernletStore, logged: Workout) {
-        guard let index = GuidedRunLoadLog.lastRepRow(of: run, in: logged), let result = logged.exerciseResults?[index] else { return nil }
+    /// Nil when `logged` holds no record of the lift.
+    init?(lift: GuidedWorkoutRunState.Exercise, run: GuidedWorkoutRunState, store: FernletStore, logged: Workout) {
+        guard let index = GuidedRunLoadLog.lastRepRow(of: lift, in: logged), let result = logged.exerciseResults?[index] else { return nil }
+        self.lift = lift
         self.run = run
         self.store = store
         _saved = State(initialValue: result)
     }
 
     var body: some View {
-        if let lift = run.lastRepLift, let now = LastRepSession(saved) {
+        if let now = LastRepSession(saved) {
             LastRepCard(name: lift.displayedName, perHand: lift.perHand == true, now: now, last: lift.lastRepBefore) { reps in
                 save(saved.lastRep, reps: reps)
                 GuidedTouchCue.play(.tick)
@@ -373,7 +396,7 @@ struct GuidedFinishLastRepCard: View {
     }
 
     private func save(_ note: LastRepNote?, reps: Int) {
-        if let result = store.saveLastRep(note, reps: reps, forGuidedRun: run) { saved = result }
+        if let result = store.saveLastRep(note, reps: reps, for: lift, inGuidedRun: run) { saved = result }
     }
 }
 

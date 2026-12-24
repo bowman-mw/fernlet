@@ -74,10 +74,10 @@ extension ExerciseResult {
         effortToken = note?.effort.rawValue
     }
 
-    /// Records `reps` for the last set, every other set as it was.
+    /// Records `reps` for the last set, every other set as it was. A planned drop after it is not a set.
     public mutating func recordLastSet(reps: Int) {
         var sets = loggedSets
-        guard let last = sets.indices.last else { return }
+        guard let last = sets.lastIndex(where: { !$0.isPlannedDrop }) else { return }
         sets[last].reps = reps
         record(sets, unit: unit)
     }
@@ -103,7 +103,7 @@ public nonisolated struct LastRepSession: Equatable, Sendable {
     }
 
     public init?(_ result: ExerciseResult) {
-        let sets = result.loggedSets
+        let sets = result.ownSets
         let weights = sets.compactMap(\.weight)
         self.init(reps: sets.map(\.reps), weights: weights.isEmpty ? nil : weights, unit: result.unit, note: result.lastRep)
     }

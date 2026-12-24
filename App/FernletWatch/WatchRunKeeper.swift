@@ -218,6 +218,12 @@ final class WatchRunKeeper {
         if move(change), carrier.run?.isDone == false { give(.selection) }
     }
 
+    /// "Done set" or "Done drop". The second tap of a double tap does nothing (``GuidedWorkoutRunState/isRepeatTap(at:)``).
+    func tapDone(now: Date) {
+        guard carrier.run?.isRepeatTap(at: now) != true else { return }
+        tap { $0.markSetDone(now: now) }
+    }
+
     /// Moves on from a timed step whose countdown has run out, if it is still the one at `end`.
     private func holdEnded(at end: Date, now: Date) {
         guard let run = carrier.run, !run.isPaused, run.holdWindow?.upperBound == end, now >= end else { return }
@@ -230,11 +236,16 @@ final class WatchRunKeeper {
         give(.success)
     }
 
-    /// Keeps how the lift's last rep went, and closes the question; nil closes it with whatever was kept so far.
-    /// `asksHowFar` keeps it open for how far a missed rep got: the miss is kept already.
+    /// Keeps how the lift's last rep went, and closes the question; nil closes it, and any after it, with
+    /// whatever was kept so far.
+    /// `asksHowFar` keeps it open for how far a missed rep got: the miss is kept already. After a superset the next of
+    /// its lifts is asked about then.
     func answerLift(_ note: LastRepNote?, asksHowFar: Bool = false) {
-        defer { if !asksHowFar { liftAsked = nil } }
-        guard let lift = liftAsked, let note else { return }
+        guard let lift = liftAsked, let note else {
+            liftAsked = nil
+            return
+        }
+        defer { if !asksHowFar { liftAsked = carrier.run?.liftToAskAbout(next: lift) } }
         let answer: (inout GuidedWorkoutRunState) -> Void = {
             $0.setLastRep(note.rawValue, effort: note.effort.rawValue, forExercise: lift)
         }

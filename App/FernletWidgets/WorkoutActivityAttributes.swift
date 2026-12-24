@@ -108,6 +108,15 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         /// a run could be paused. Not the stale card: that one means Fernlet itself went away.
         var isPaused: Bool? = nil
         var pausedSecondsLeft: Int? = nil
+        /// True on the drop straight after a set, with ``reps`` then its own number, or `isDropToFailure`. Both nil on
+        /// every other step, and in a payload from before the runner walked drop sets.
+        var isDrop: Bool? = nil
+        var isDropToFailure: Bool? = nil
+        /// The lift that follows this set with no rest, inside a superset ("Next: Leg curl"), as drawn. Nil when a
+        /// rest comes next, outside a superset, and in a payload from before the runner walked supersets.
+        var nextName: String? = nil
+        /// Whether finishing this set finishes the workout. Nil in an older payload, where the counts say it.
+        var isLastSet: Bool? = nil
 
         /// The warm-up position when both halves are present and in order, else nil.
         var warmUp: (index: Int, count: Int)? {

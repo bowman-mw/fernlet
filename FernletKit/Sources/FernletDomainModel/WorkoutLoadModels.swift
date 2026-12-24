@@ -169,6 +169,11 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
     /// ``answerLastRep(_:)`` and read through ``lastRep``. Additive optional, encoded only when set; an older
     /// build parks the key and still reads the effort.
     public var lastRepToken: String?
+    /// Which of ``repsPerSet`` are the drops the plan prescribed after its sets (``WorkoutDropSet``), as places in
+    /// that list. A drop is part of its set, so the load engine, the last-rep note and the week's set count leave
+    /// it out (``ownSets``): a planned drop is never a lighter set. Nil without one. Additive optional, encoded only
+    /// when set; an older build parks the key.
+    public var plannedDrops: [Int]?
     /// Keys a newer build wrote that this one does not know, kept verbatim and re-emitted on encode
     /// (the `FernletSettings.parkedUnknownKeys` pattern). Never read for meaning.
     public var parkedUnknownKeys: [String: JSONValue] = [:]
@@ -229,6 +234,7 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         restSeconds = Self.validRest(try c.decodeIfPresent(Int.self, forKey: .restSeconds))
         hrHot = try c.decodeIfPresent(Bool.self, forKey: .hrHot) == true ? true : nil
         lastRepToken = try c.decodeIfPresent(String.self, forKey: .lastRepToken)
+        plannedDrops = Self.validDrops(try c.decodeIfPresent([Int].self, forKey: .plannedDrops))
         parkedUnknownKeys = try Self.parkedKeys(from: decoder)
     }
 
@@ -257,6 +263,7 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         try c.encodeIfPresent(restSeconds, forKey: .restSeconds)
         try c.encodeIfPresent(hrHot, forKey: .hrHot)
         try c.encodeIfPresent(lastRepToken, forKey: .lastRepToken)
+        try c.encodeIfPresent(plannedDrops, forKey: .plannedDrops)
         // No second container when nothing is parked, so every result written so far keeps its shape.
         guard !parkedUnknownKeys.isEmpty else { return }
         let known = Set(CodingKeys.allCases.map(\.stringValue))
@@ -273,7 +280,7 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         case name, prescribedSets, targetReps, rangeLow, rangeHigh, suggestedWeight, selectedWeight
         case unitToken, equipmentToken, actualReps, effortToken, overrideReasonToken, confidenceToken
         case calibrationToken, easierSession, compoundsBefore, setWeights, unfueled, restSeconds, hrHot
-        case lastRepToken
+        case lastRepToken, plannedDrops
     }
 
     /// Every top-level key this build does not know, with its raw value — at most ``maxParkedKeys``,
@@ -298,6 +305,13 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         let capped = Array(weights.prefix(maxSets))
         guard capped.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= maxWeight }) else { return nil }
         return capped
+    }
+
+    /// Stored places of planned drops, or nil when there is none or one is outside the sets a result can hold. The
+    /// first set is never a drop.
+    static func validDrops(_ places: [Int]?) -> [Int]? {
+        guard let places, !places.isEmpty, places.count < maxSets, places.allSatisfy({ (1..<maxSets).contains($0) }) else { return nil }
+        return places
     }
 
     /// A stored rest, or nil when it is negative or past ``maxRestSeconds``.
@@ -329,10 +343,12 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
 
     /// The session's working weight: when the sets differed, the weight most of them were done at
     /// (w2, 2026-11-10: ``WorkoutLoadEngine/mostUsedWeight(_:)``, a tie going to the heavier), else
-    /// ``selectedWeight``. What the load engine anchors the next prescription on — so one mistyped
+    /// ``selectedWeight``. Planned drops do not count. What the load engine anchors the next prescription on — so one mistyped
     /// or one deliberately heavier set never becomes the next suggestion.
     public var workingWeight: Double? {
-        alignedSetWeights.flatMap(WorkoutLoadEngine.mostUsedWeight) ?? selectedWeight
+        guard let weights = alignedSetWeights else { return selectedWeight }
+        let own = weights.indices.filter { plannedDrops?.contains($0) != true }.map { weights[$0] }
+        return WorkoutLoadEngine.mostUsedWeight(own) ?? selectedWeight
     }
 
     /// The line this result is logged as — `ExerciseLineParser` reads it back: "Bench press - 3 x 8 @
@@ -468,14 +484,16 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
     }
 
     /// A structured result, dated by the day it was logged. Its working weight (the weight most sets
-    /// were done at when they differed) is the session's weight.
+    /// were done at when they differed) is the session's weight. Planned drops are left out: they say nothing about
+    /// whether the sets were done.
     public init(date: Date, result: ExerciseResult, flag: WorkoutSessionFlag? = nil) {
+        let own = result.ownSets
         self.init(
             date: date, weight: result.workingWeight, unit: result.unit, targetReps: result.targetReps,
-            repsPerSet: result.repsPerSet, effort: result.effort, rangeLow: result.rangeLow,
+            repsPerSet: own.map(\.reps), effort: result.effort, rangeLow: result.rangeLow,
             rangeHigh: result.rangeHigh, overrideReason: result.overrideReason, calibration: result.calibration,
             easierSession: result.easierSession == true, compoundsBefore: result.compoundsBefore,
-            structured: true, setWeights: result.alignedSetWeights, flag: flag, unfueled: result.unfueled == true,
+            structured: true, setWeights: result.alignedSetWeights == nil ? nil : own.compactMap(\.weight), flag: flag, unfueled: result.unfueled == true,
             assisted: WorkoutAssistedLifts.contains(result.name), hrHot: result.hrHot == true,
             lastRep: result.lastRep
         )

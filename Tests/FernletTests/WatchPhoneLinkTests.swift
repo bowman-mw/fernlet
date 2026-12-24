@@ -104,6 +104,34 @@ struct WatchPhoneLinkTests {
         return (store, watch)
     }
 
+    /// A superset with drops done on the watch: the iPhone shows the same step after every tap, asks the watch to skip a
+    /// drop rather than doing it itself, and logs the drops under their sets.
+    @Test func aSupersetOnTheWatchStaysInStep() throws {
+        var planned = session(lifts: ["Bench", "Row"], weighed: true)
+        for place in planned.exercises.indices { planned.exercises[place].superset = "A" }
+        planned.exercises[0].dropSet = WorkoutDropSet(weightPercent: 50, reps: nil)
+        let (store, watch) = linked(planned)
+        #expect(try watch.begin().supersetGroups.count == 1, "the plan went over without its superset")
+        var order: [String] = []
+        for _ in 1...40 {
+            guard let run = watch.carrier.run, !run.isDone else { break }
+            if run.isWorking { order.append("\(run.currentExercise?.name ?? "")\(run.currentSet)\(run.isOnDrop ? " drop" : "")") }
+            let sent = watch.carrier.move { $0.isResting ? $0.skipRest(now: Date()) : $0.markSetDone(now: Date()) }
+            let moved = try #require(sent)
+            watch.deliver([.state(moved)])
+            #expect(store.guidedRunState?.exerciseIndex == moved.exerciseIndex && store.guidedRunState?.currentSet == moved.currentSet)
+            #expect(store.guidedRunState?.drop == moved.drop && store.guidedRunState?.contentState == moved.contentState)
+            guard moved.isOnDrop, moved.currentSet == 2 else { continue }
+            order.append("Bench2 drop")
+            store.guidedSkipDrop()
+            #expect(watch.carrier.run?.isOnDrop == false && store.guidedRunState?.isOnDrop == false, "the watch skipped it")
+        }
+        #expect(order == ["Bench1", "Bench1 drop", "Row1", "Bench2", "Bench2 drop", "Row2"])
+        let finished = try #require(watch.carrier.run)
+        let results = try #require(store.loggedWorkout(forGuidedRun: finished)?.exerciseResults)
+        #expect(results.map(\.repsPerSet) == [[8, 8, 8], [8, 8]] && results[0].plannedDrops == [1])
+    }
+
     @Test func anApprovedWorkoutIsReadyOnTheWatch() throws {
         let planned = session()
         let (store, watch) = linked(planned)
@@ -329,7 +357,8 @@ struct WatchPhoneLinkTests {
         try answer(.missedHalfway)
         #expect(logged()?.lastRep == .missedHalfway)
         let run = try #require(store.guidedRunState)
-        #expect(store.saveLastRep(.easy, reps: 8, forGuidedRun: run) != nil)
+        let asked = try #require(run.lastRepLift)
+        #expect(store.saveLastRep(.easy, reps: 8, for: asked, inGuidedRun: run) != nil)
         try answer(.missedAlmost)
         #expect(logged()?.lastRep == .easy)
     }

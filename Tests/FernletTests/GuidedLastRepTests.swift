@@ -108,16 +108,17 @@ import FernletFoundation
         #expect(store.startGuidedRun(session))
         store.guidedMarkSetDone()
         let run = try #require(store.guidedRunState)
-        #expect(run.isDone && run.lastRepLift?.name == "Bench press")
+        let asked = try #require(run.lastRepLift)
+        #expect(run.isDone && asked.name == "Bench press")
         let row = try #require(store.loggedWorkout(forGuidedRun: run))
         #expect(row.exerciseResults?.first?.lastRep == nil)
 
-        #expect(store.saveLastRep(.missedAlmost, reps: 6, forGuidedRun: run)?.lastRep == .missedAlmost)
+        #expect(store.saveLastRep(.missedAlmost, reps: 6, for: asked, inGuidedRun: run)?.lastRep == .missedAlmost)
         let answered = try #require(store.loggedWorkout(forGuidedRun: run))
         let result = try #require(answered.exerciseResults?.first)
         #expect(result.lastRep == .missedAlmost && result.effort == .tough && result.repsPerSet == [6])
         #expect(answered.exerciseLines.contains(result.loggedLine), "the row's line still says the old reps")
-        #expect(store.saveLastRep(nil, reps: 6, forGuidedRun: run)?.effortToken == nil)
+        #expect(store.saveLastRep(nil, reps: 6, for: asked, inGuidedRun: run)?.effortToken == nil)
         #expect(store.day.workouts.count == 1)
     }
 

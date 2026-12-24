@@ -57,7 +57,8 @@ final class WatchTempoCounter {
     /// Has the count follow `run`: it begins with each set of a lift with a tempo, stops with the set, and after a pause
     /// takes the same rep up again. `isOn` is the person's "Stop tempo" and "Use tempo".
     func follow(_ run: GuidedWorkoutRunState?, isOn: Bool) {
-        guard isOn, let run, run.isWorking, !run.isDone, let exercise = run.currentExercise,
+        // A drop is done to failure, at the person's own pace.
+        guard isOn, let run, run.isWorking, !run.isDone, run.drop == nil, let exercise = run.currentExercise,
               let (tempo, style) = exercise.countedTempo else { return stop(forgetting: true) }
         let place = Place(step: exercise.id, set: run.currentSet)
         guard !run.isPaused else {
@@ -72,7 +73,9 @@ final class WatchTempoCounter {
         }
         let first = interrupted?.place == place ? interrupted?.rep ?? 1 : 1
         begin(Count(place: place, tempo: tempo, style: style,
-                    clock: LiftTempoClock(tempo: tempo, style: style, plannedReps: reps, firstRep: first), startedAt: now()))
+                    clock: LiftTempoClock(tempo: tempo, style: style, plannedReps: reps, firstRep: first),
+                    // Inside a superset, once the switch to this lift is over.
+                    startedAt: run.switchEnd(at: now()) ?? now()))
     }
 
     /// Begins the set's count again, with its five seconds: the person needed longer.

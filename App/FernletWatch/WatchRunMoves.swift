@@ -29,37 +29,45 @@ extension GuidedWorkoutRunState {
     /// Whether the current step is one countdown and nothing to count: a stretch, a balance hold, a cardio part.
     var isOneHold: Bool { currentExercise?.holdSeconds != nil && (currentExercise?.sets ?? 0) <= 1 }
 
-    /// The reps the current set counts: the person's own number, else the plan's. Nil for a step not counted so.
+    /// The reps the current set counts, or its drop: the person's own number, else the plan's. Nil for a step not
+    /// counted so.
     var repsOfCurrentSet: Int? {
-        guard let exercise = currentExercise, exercise.holdSeconds == nil, let tracking = exercise.tracking else { return nil }
-        let place = currentSet - 1
-        guard let edited = tracking.actualReps, edited.indices.contains(place) else { return tracking.targetReps }
-        return edited[place]
+        guard let exercise = currentExercise, exercise.holdSeconds == nil, exercise.tracking != nil else { return nil }
+        return drop?.reps ?? exercise.reps(ofSet: currentSet)
     }
 
-    /// Writes the current set's reps, leaving every other set's as they are.
+    /// Writes the current set's reps, or its drop's, leaving every other set's as they are.
     mutating func setRepsOfCurrentSet(_ reps: Int) {
+        guard drop == nil else { return setDropReps(reps) }
         guard let exercise = currentExercise, let tracking = exercise.tracking else { return }
         var sets = tracking.actualReps ?? []
-        let missing = totalSetsForCurrent - sets.count
+        // The drops logged so far are rows of their own.
+        let missing = totalSetsForCurrent + (tracking.actualDrops ?? []).filter { $0 }.count - sets.count
         if missing > 0 { sets += Array(repeating: tracking.targetReps, count: missing) }
-        guard sets.indices.contains(currentSet - 1) else { return }
-        sets[currentSet - 1] = reps
+        guard let row = Tracking.row(ofSet: currentSet, drops: tracking.actualDrops), sets.indices.contains(row) else { return }
+        sets[row] = reps
         setActualReps(sets, forExercise: exercise.id)
     }
 
     /// The lift "How was the last rep?" asks about after the run moved from `before` to this: the one whose last set
-    /// was just done. Never for a skipped lift, a warm-up set or a max attempt, as on the iPhone.
+    /// was just done, or the first lift of the superset that was. Never for a skipped lift, a warm-up set or a max
+    /// attempt, as on the iPhone.
     func liftToAskAbout(after before: GuidedWorkoutRunState) -> UUID? {
-        guard let left = before.currentExercise, before.isWorking, before.currentSet >= before.totalSetsForCurrent,
-              isDone || currentExercise?.id != left.id,
-              let now = exercises.first(where: { $0.id == left.id }), now.asksLastRep, now.tracking?.effortRaw == nil else { return nil }
-        return left.id
+        guard before.isWorking, justDoneLift != before.justDoneLift else { return nil }
+        return lastRepLifts.first { $0.tracking?.effortRaw == nil }?.id
+    }
+
+    /// The lift of the same superset to ask about after `lift`: the next one with no answer. Nil when `lift` was the
+    /// last, and outside a superset.
+    func liftToAskAbout(next lift: UUID) -> UUID? {
+        let lifts = lastRepLifts
+        guard let place = lifts.firstIndex(where: { $0.id == lift }) else { return nil }
+        return lifts.dropFirst(place + 1).first { $0.tracking?.effortRaw == nil }?.id
     }
 
     /// The rep after the last one `lift`'s last set got: the one "Missed" is about.
     static func nextRep(of lift: Exercise) -> Int {
-        (lift.tracking?.actualReps?.last ?? lift.tracking?.targetReps ?? 0) + 1
+        (lift.reps(ofSet: max(1, lift.sets)) ?? 0) + 1
     }
 
     /// Which note the current set needs read first: a test set's or a max attempt's, once for each lift. Nil for
@@ -92,13 +100,17 @@ extension GuidedWorkoutRunState.Tracking {
 /// What the one skip button does at this point of the run: the iPhone's own choice, in its order.
 enum WatchRunSkip: Equatable {
     case warmUp, cardio, finishEarly, coolDown, warmUpSets
+    /// The drop after a set: left out, and on to what follows.
+    case drop
     /// The last lift: the workout finishes with it, so the person is asked first.
     case lastLift
     case exercise
 
     /// Nil when there is nothing to skip to.
     init?(_ run: GuidedWorkoutRunState) {
-        if run.canSkipBlock {
+        if run.isOnDrop {
+            self = .drop
+        } else if run.canSkipBlock {
             switch run.currentBlock {
             case GuidedWorkoutRunState.BlockToken.warmUp: self = .warmUp
             case GuidedWorkoutRunState.BlockToken.coolDown: self = .coolDown
@@ -119,6 +131,7 @@ enum WatchRunSkip: Equatable {
         switch self {
         case .warmUp, .cardio, .finishEarly, .coolDown: run.skipBlock(now: now)
         case .warmUpSets: run.skipWarmUpSets(now: now)
+        case .drop: run.skipDrop(now: now)
         case .lastLift: run.skipAndFinish(now: now)
         case .exercise: run.skipToNextExercise(now: now)
         }
@@ -168,7 +181,7 @@ struct WatchNumberDial: Equatable {
     mutating func move(to place: Int) { self.place = min(max(0, place), stops.count - 1) }
 }
 
-/// One line of the watch's Exercises list: an exercise with its warm-up sets and parts as one.
+/// One line of the watch's Exercises list: an exercise with its warm-up sets and parts as one, or a whole superset.
 struct WatchExerciseRow: Identifiable, Equatable {
     /// Where the exercise stands in the run.
     enum Standing: Equatable {
@@ -188,12 +201,12 @@ struct WatchExerciseRow: Identifiable, Equatable {
     static func rows(of run: GuidedWorkoutRunState) -> [WatchExerciseRow] {
         var rows: [WatchExerciseRow] = []
         var index = 0
-        while index < run.exercises.count, let steps = run.exerciseSteps(around: index) {
+        while index < run.exercises.count, let steps = run.stopSteps(around: index) {
             index = steps.upperBound + 1
             let first = run.exercises[steps.lowerBound]
             let isNow = steps.contains(run.exerciseIndex) && !run.isDone
             guard isNow || isListed(first.block) else { continue }
-            rows.append(WatchExerciseRow(id: first.id, name: first.displayedName, standing: standing(of: steps, in: run, isNow: isNow),
+            rows.append(WatchExerciseRow(id: first.id, name: run.stopName(of: steps), standing: standing(of: steps, in: run, isNow: isNow),
                                          doNow: run.doNowStep(around: steps.lowerBound)))
         }
         return rows
@@ -210,6 +223,8 @@ struct WatchExerciseRow: Identifiable, Equatable {
             let left = steps.contains { run.wasLeftBehind($0) } || working.contains { $0.tracking?.skipped == true }
             return left ? .skipped : .done
         }
+        // A superset's sets are its rounds: as many as its longest lift has.
+        if run.supersetGroup(at: steps.lowerBound) != nil { return .ahead(sets: working.map(\.sets).max() ?? 0) }
         return .ahead(sets: working.reduce(0) { $0 + ($1.segment == nil ? max(0, $1.sets) : 0) })
     }
 }

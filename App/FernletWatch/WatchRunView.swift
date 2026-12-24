@@ -60,7 +60,7 @@ struct WatchStepPage: View {
     /// How long the words stand before the mark takes their place.
     private static let words = Duration.seconds(5)
     /// The set being done. A new one gets a fresh page.
-    private var place: [Int] { [run.exerciseIndex, run.currentSet] }
+    private var place: [Int] { [run.exerciseIndex, run.currentSet, run.drop == nil ? 0 : 1] }
 
     var body: some View {
         Group {
@@ -131,12 +131,19 @@ struct WatchSetPage: View {
     var body: some View {
         Group {
             if let exercise = run.currentExercise, let count = keeper.tempoCount(for: run) {
-                WatchTempoPage(run: run, exercise: exercise, count: count, reach: reach, editing: $editing)
+                // The tempo's five seconds begin once the switch to this lift is over.
+                TimelineView(.everySecond(on: count.startedAt)) { moment in
+                    if run.switchEnd(at: moment.date) != nil { page } else { tempoPage(exercise, count) }
+                }
             } else {
                 page
             }
         }
         .sheet(item: $editing) { WatchNumberView(kind: $0, run: run) }
+    }
+
+    private func tempoPage(_ exercise: GuidedWorkoutRunState.Exercise, _ count: WatchTempoCounter.Count) -> some View {
+        WatchTempoPage(run: run, exercise: exercise, count: count, reach: reach, editing: $editing)
     }
 
     private var page: some View {
@@ -155,6 +162,8 @@ struct WatchSetPage: View {
                 } else {
                     if GuidedOutdoorGate.distanceTakesThePaceLine(run), keeper.showsDistance(of: run) {
                         WatchRoundLine(run: run, reach: reach, isCentred: false)
+                    } else if let end = run.switchEndsAt, run.drop == nil {
+                        WatchSwitchLine(run: run, end: end, reach: reach)
                     } else {
                         WatchStatusLine(line: exercise.sets < 1 ? Text("Take it at your own pace.") : WatchWords.place(of: run), reach: reach)
                     }
@@ -179,7 +188,7 @@ struct WatchSetButtons: View {
     var body: some View {
         HStack(spacing: 6) {
             WatchPutOffButton(run: run)
-            Button { keeper.tap { $0.markSetDone(now: Date()) } } label: { Text(WatchWords.doneSet(run)) }
+            Button { keeper.tapDone(now: Date()) } label: { Text(WatchWords.doneSet(run)) }
                 .buttonStyle(WatchButtonStyle(kind: .main, fills: true))
                 .handGestureShortcut(.primaryAction)
                 .accessibilityIdentifier("watch.run.doneSet")
@@ -320,14 +329,27 @@ struct WatchHoldLine: View {
     }
 }
 
-/// The set's reps and weight. A tap opens the Crown's screen for that number.
+/// "Switch 0:08" on arriving at a superset's next lift, then the set's own line.
+struct WatchSwitchLine: View {
+    let run: GuidedWorkoutRunState
+    let end: Date
+    let reach: WatchReachNote
+
+    var body: some View {
+        TimelineView(.everySecond(on: end)) { moment in
+            WatchStatusLine(line: run.switchSecondsLeft(at: moment.date).map { WatchWords.switching($0) } ?? WatchWords.place(of: run), reach: reach)
+        }
+    }
+}
+
+/// The set's reps and weight, or its drop's. A tap opens the Crown's screen for that number.
 struct WatchNumbers: View {
     let run: GuidedWorkoutRunState
     let exercise: GuidedWorkoutRunState.Exercise
     @Binding var editing: WatchNumberKind?
 
     var body: some View {
-        if let tracking = exercise.tracking, let reps = run.repsOfCurrentSet {
+        if let tracking = run.currentTracking, let reps = run.repsOfCurrentSet {
             HStack(spacing: 8) {
                 tile(.reps, value: reps.formatted(), unit: Text("reps", comment: "Apple Watch workout: the word under the number of reps of a set."))
                 if tracking.isLoadable {
@@ -375,7 +397,7 @@ struct WatchNumberView: View {
     init(kind: WatchNumberKind, run: GuidedWorkoutRunState) {
         self.kind = kind
         self.run = run
-        let weight = run.currentExercise?.tracking.flatMap { WatchNumberDial.weight($0) }
+        let weight = run.currentTracking.flatMap { WatchNumberDial.weight($0) }
         _dial = State(initialValue: kind == .weight ? weight ?? .reps(0) : .reps(run.repsOfCurrentSet ?? 0))
     }
 
@@ -402,9 +424,11 @@ struct WatchNumberView: View {
         let value = dial.value
         keeper.tap {
             // The iPhone may have moved the run on meanwhile: the number belongs to the set it was opened on.
-            guard let exercise = $0.currentExercise, exercise.id == run.currentExercise?.id, $0.currentSet == run.currentSet else { return }
+            guard let exercise = $0.currentExercise, exercise.id == run.currentExercise?.id, $0.currentSet == run.currentSet,
+                  $0.isOnDrop == run.isOnDrop else { return }
             switch kind {
             case .reps: $0.setRepsOfCurrentSet(Int(value))
+            case .weight where run.isOnDrop: $0.setDropWeight(value, asPicked: true)
             case .weight: $0.selectWeight(value, forExercise: exercise.id, asPicked: true)
             }
         }

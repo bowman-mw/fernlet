@@ -186,24 +186,26 @@ enum GuidedWorkoutIntentRunner {
 
     /// Complete the current set (rest / next exercise / finish, per the pure transition) and reflect
     /// the result onto the activity. Guarded on `.working`: a finished run reports `.runFinished`, a
-    /// resting one `.wrongPhase`.
+    /// resting one `.wrongPhase`, and so does a double tap's second one (``GuidedWorkoutRunState/isRepeatTap(at:)``).
     ///
-    /// - Parameter directory: nil → the real app-group container. A test passes the directory its
-    ///   `FernletStore` reads, so the intent and the store share one isolated file (the cooking
-    ///   runner's seam).
-    static func markSetDone(directory: URL? = nil) async -> Outcome {
+    /// - Parameters:
+    ///   - directory: nil → the real app-group container. A test passes the directory its
+    ///     `FernletStore` reads, so the intent and the store share one isolated file (the cooking
+    ///     runner's seam).
+    ///   - now: When the tap came. A test passes it, so two taps are as far apart as it says.
+    static func markSetDone(directory: URL? = nil, now: Date = Date()) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
-        guard state.phase == .working else { return .wrongPhase }
-        state.markSetDone(now: Date())
+        guard state.phase == .working, !state.isRepeatTap(at: now) else { return .wrongPhase }
+        state.markSetDone(now: now)
         return await apply(state, store: store)
     }
 
     /// End the rest early and resume the next set, then reflect the result onto the activity.
     /// Guarded on `.resting`: a finished run reports `.runFinished`, a working one `.wrongPhase`.
     ///
-    /// - Parameter directory: Same test seam as ``markSetDone(directory:)``.
+    /// - Parameter directory: Same test seam as ``markSetDone(directory:now:)``.
     static func skipRest(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
@@ -216,7 +218,7 @@ enum GuidedWorkoutIntentRunner {
     /// Go on from a pause, then reflect the result onto the activity. A run that is not paused reports
     /// `.wrongPhase` and a finished one `.runFinished`, with the file left alone.
     ///
-    /// - Parameter directory: Same test seam as ``markSetDone(directory:)``.
+    /// - Parameter directory: Same test seam as ``markSetDone(directory:now:)``.
     static func resume(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
@@ -234,7 +236,7 @@ enum GuidedWorkoutIntentRunner {
     ///
     /// - Parameters:
     ///   - seconds: Positive to lengthen the rest, negative to shorten it.
-    ///   - directory: Same test seam as ``markSetDone(directory:)``.
+    ///   - directory: Same test seam as ``markSetDone(directory:now:)``.
     static func adjustRest(bySeconds seconds: Int, directory: URL? = nil) async -> RestAdjustOutcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }

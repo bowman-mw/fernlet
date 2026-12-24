@@ -196,6 +196,8 @@ struct GuidedWeightPicker: View {
     var store: FernletStore
     let exerciseID: UUID
     let tracking: GuidedWorkoutRunState.Tracking
+    /// The weight is the drop's being done, not the set's (``GuidedDropCard``).
+    var isDrop = false
     /// The finer step picked for this lift's gear; nil for the gear's own.
     @State private var fineStep: Double?
     /// World build (`b3-runner-set`): the weight in big Fraunces between framed − and + squares.
@@ -230,6 +232,9 @@ struct GuidedWeightPicker: View {
     /// The range and the suggestion; the suggestion alone for a set with one fixed weight (a warm-up
     /// set, a calibration step); the first-time ask with neither.
     private var guide: Text {
+        guard !isDrop else {
+            return Text("Drop to", comment: "Guided workout: the label over the lighter weight of a drop set, with − and + beside it, e.g. 'Drop to' over '45 lb'.")
+        }
         // A weight a planned workout's line named: the plan's own, not a range of Fernlet's.
         if tracking.asWritten == true, let planned = tracking.suggested {
             return Text("As planned: \(GuidedLoadFormat.weight(planned, unit: GuidedLoadFormat.unit(tracking)))")
@@ -268,7 +273,8 @@ struct GuidedWeightPicker: View {
 
     /// The weight the run holds for this lift right now.
     private func runWeight() -> Double? {
-        store.guidedRunState?.exercises.first { $0.id == exerciseID }?.tracking?.selected
+        if isDrop { return store.guidedRunState?.drop?.weight }
+        return store.guidedRunState?.exercises.first { $0.id == exerciseID }?.tracking?.selected
     }
 
     private func stepButton(systemImage: String, label: Text, identifier: String, direction: Double) -> some View {
@@ -280,7 +286,11 @@ struct GuidedWeightPicker: View {
             // B7: "changed" is read off the run on both sides — the store snaps the pick to an owned
             // load or the step, and a quick second tap can land before this view redraws.
             let before = runWeight()
-            store.guidedSelectWeight(next, exerciseID: exerciseID, asPicked: fineStep != nil)
+            if isDrop {
+                if let next { store.guidedSetDropWeight(next, asPicked: fineStep != nil) }
+            } else {
+                store.guidedSelectWeight(next, exerciseID: exerciseID, asPicked: fineStep != nil)
+            }
             GuidedTouchCue.play(GuidedTouchCue.weightStep(before: before, after: runWeight()))
         } label: {
             if let look {
@@ -401,6 +411,8 @@ struct GuidedPreviousLiftFix: View {
               run.exercises.indices.contains(run.exerciseIndex - 1) else { return nil }
         let candidate = run.exercises[run.exerciseIndex - 1]
         guard candidate.tracking != nil, candidate.tracking?.skipped != true, !candidate.isRampSet else { return nil }
+        // Inside a superset the step before is its other lift, still being done.
+        if let group = run.currentSuperset, group.span.lowerBound < run.exerciseIndex { return nil }
         return candidate
     }
 }
@@ -418,12 +430,19 @@ struct GuidedRepsRow: Identifiable, Equatable {
     /// saved weight — else the weight the set was done at when its Done was tapped, else the selected
     /// one (s4, ``GuidedWorkoutRunState/Tracking/setWeights(count:)``) — with the saved drop marks. So
     /// the sheet opens on what the taps recorded, and saving it untouched changes nothing.
-    static func rows(for tracking: GuidedWorkoutRunState.Tracking?, sets: Int) -> [GuidedRepsRow] {
+    static func rows(for exercise: GuidedWorkoutRunState.Exercise) -> [GuidedRepsRow] {
+        let count = exercise.tracking?.actualReps?.count ?? exercise.sets
+        return rows(for: exercise.tracking, sets: exercise.sets,
+                    tapped: exercise.rowWeights(count: count, drops: exercise.tracking?.actualDrops))
+    }
+
+    /// The rows for a record. `tapped` is what each row weighed when its Done was tapped, for a record with drops.
+    static func rows(for tracking: GuidedWorkoutRunState.Tracking?, sets: Int, tapped: [Double]? = nil) -> [GuidedRepsRow] {
         let target = tracking?.targetReps ?? 0
         let reps = tracking?.actualReps
             ?? Array(repeating: target, count: min(max(1, sets), GuidedWorkoutRunState.Tracking.maxSets))
         let weights = tracking?.actualWeights
-        let tapped = tracking?.setWeights(count: reps.count)
+        let tapped = tapped ?? tracking?.setWeights(count: reps.count)
         let drops = tracking?.actualDrops
         return reps.prefix(GuidedWorkoutRunState.Tracking.maxSets).enumerated().map { index, count in
             let weight = weights.flatMap { $0.indices.contains(index) ? $0[index] : nil }
@@ -505,7 +524,7 @@ struct GuidedRepsEditor: View {
     init(store: FernletStore, exercise: GuidedWorkoutRunState.Exercise) {
         self.store = store
         self.exercise = exercise
-        let opened = GuidedRepsRow.rows(for: exercise.tracking, sets: exercise.sets)
+        let opened = GuidedRepsRow.rows(for: exercise)
         _rows = State(initialValue: opened)
         _settledWeights = State(initialValue: SetWeightCheck.keys(lift: exercise.name, weights: GuidedRepsRow.filledWeights(opened)))
     }

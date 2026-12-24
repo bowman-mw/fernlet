@@ -5921,7 +5921,8 @@ final class FernletStore {
                 block: SessionBlock(rawValue: $0.block) ?? .lifting,
                 holdSeconds: $0.holdSeconds,
                 side: $0.sideRaw.flatMap(ExerciseSide.init(rawValue:)),
-                segment: GuidedRunTimedLog.cardioSegment(of: $0)
+                segment: GuidedRunTimedLog.cardioSegment(of: $0),
+                superset: $0.superset, supersetSwitchSeconds: $0.switchSeconds, dropSet: GuidedRunLoadLog.dropSet(of: $0)
             )
         }
         return WorkoutProgram.SessionSuggestion(
@@ -6014,7 +6015,8 @@ final class FernletStore {
     }
 
     /// The run's steps for `session`: each exercise's rest baked in (per-exercise override, else the rest
-    /// the person usually takes (``WorkoutUsualRests``), else the research-based default), its load plan,
+    /// the person usually takes (``WorkoutUsualRests``; never in a superset, which rests after its round),
+    /// else the research-based default), its load plan, its place in a superset and its drop set,
     /// and — for a counted lift — last time's numbers, so the
     /// Live Activity can show them with no app state. One history rollup covers the whole run, the
     /// same data the runner's "Last time" pill reads, and none at all when no step shows them. A timed
@@ -6038,6 +6040,8 @@ final class FernletStore {
             : [:]
         let usualRests = usualRests()
         let lastReps = lastTimes.isEmpty ? [:] : previousLastReps()
+        // A superset rests as its plan says, so the run takes as long as the plan card says.
+        let grouped = Set(WorkoutSupersets.groups(in: steps).flatMap(\.members).map { steps[$0].id })
         return steps.map { pe in
             let lastTime = GuidedRunLoadLog.showsLastTime(pe)
                 ? lastTimes[WorkoutExerciseCatalog.normalizedName(pe.name)] : nil
@@ -6064,7 +6068,8 @@ final class FernletStore {
             // The gear line and "20 lb each", baked in for the same reason as the name.
             step.gearName = ExerciseGear.name(forExercise: pe.name, weighedWith: pe.guidance?.equipment)
             step.perHand = ExerciseGear.isPerHand(pe.name, weighedWith: pe.guidance?.equipment) ? true : nil
-            usualRests.apply(to: &step, for: pe, goal: goal)
+            GuidedRunLoadLog.carrySupersetAndDrop(of: pe, onto: &step, isGrouped: grouped.contains(pe.id))
+            if !grouped.contains(pe.id) { usualRests.apply(to: &step, for: pe, goal: goal) }
             if lastTime != nil { step.previousSets = lastReps[WorkoutExerciseCatalog.normalizedName(pe.name)] }
             return step
         }

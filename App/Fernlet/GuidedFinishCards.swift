@@ -56,7 +56,7 @@ struct GuidedFinishCards: View {
                 if run.isCardioOnly {
                     GuidedCardioFeelCard(run: run, store: store, saved: logged.cardioFeel)
                 } else {
-                    GuidedFinishLastRepCard(run: run, store: store, logged: logged)
+                    GuidedFinishLastRepCards(run: run, store: store, logged: logged)
                     GuidedEffortCard(run: run, store: store, saved: logged.effort)
                 }
             }

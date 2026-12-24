@@ -95,6 +95,8 @@ extension GuidedWorkoutRunState {
         static let skipExercise = "skipExercise"
         /// "Do this now" on the exercise holding ``Request/stepID`` (``GuidedWorkoutRunState/doNow(stepAt:now:)``).
         static let doNow = "doNow"
+        /// "Skip drop" (``GuidedWorkoutRunState/skipDrop(now:)``).
+        static let skipDrop = "skipDrop"
     }
 
     /// What became of a ``Request``.
@@ -145,6 +147,7 @@ extension GuidedWorkoutRunState {
         case RequestToken.resume: resume(now: now)
         case RequestToken.abandon: end(now: now)
         case RequestToken.skipExercise: skipToNextExercise(now: now)
+        case RequestToken.skipDrop: skipDrop(now: now)
         case RequestToken.doNow:
             // Found again by its id: the list may have changed order since it was shown.
             guard let index = exercises.firstIndex(where: { $0.id == request.stepID }), doNow(stepAt: index, now: now) else { return }

@@ -249,7 +249,7 @@ struct ExerciseHowToTests {
              "the runner's Up next rotor entry (through GuidedSegmentWords.upNextName)"),
             ("App/Fernlet/GuidedWorkout.swift", "writtenLines[item.step.id] ?? item.step.displayLine", 1,
              "the runner's Ready list (a planned run's own written line first)"),
-            ("App/Fernlet/TaskConfirmations.swift", "\\(exercise.displayedName)", 5, "the spoken transitions"),
+            ("App/Fernlet/TaskConfirmations.swift", "\\(exercise.displayedName)", 6, "the spoken transitions"),
             ("App/FernletWidgets/GuidedWorkoutRunState+LiveActivity.swift", "exerciseName: currentExercise?.displayedName", 1,
              "the Live Activity and Dynamic Island"),
             ("App/Fernlet/FernletStore.swift", "displayName: pe.displayName", 1, "the name baked into a new run"),

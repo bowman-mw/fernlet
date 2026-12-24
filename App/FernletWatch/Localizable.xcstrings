@@ -691,6 +691,28 @@
         }
       }
     },
+    "Done drop" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar descendente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar descendente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar descendente"
+          }
+        }
+      }
+    },
     "Done set" : {
       "localizations" : {
         "es" : {
@@ -709,6 +731,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar serie"
+          }
+        }
+      }
+    },
+    "Drop set, %lld reps" : {
+      "comment" : "Guided workout: the step straight after a set, at a lighter weight, for this many reps, e.g. 'Drop set, 8 reps'.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drop set, %lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drop set, %lld reps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Serie descendente, %lld repetición"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Serie descendente, %lld repeticiones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Drop set, to failure" : {
+      "comment" : "Guided workout: the step straight after a set, at a lighter weight, done until no more reps go up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie descendente, hasta el fallo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie descendente, hasta el fallo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie descendente, hasta el fallo"
           }
         }
       }
@@ -2439,6 +2561,35 @@
         }
       }
     },
+    "Set %lld of %lld, then %@" : {
+      "comment" : "Apple Watch workout, inside a superset: the set, then the exercise that follows it with no rest, e.g. 'Set 1 of 3, then Leg curl'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set %1$lld of %2$lld, then %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %1$lld de %2$lld, luego %3$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %1$lld de %2$lld, luego %3$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %1$lld de %2$lld, luego %3$@"
+          }
+        }
+      }
+    },
     "Skip and finish" : {
       "comment" : "Guided workout: on the last exercise, skips it and finishes (and logs) the workout. The button and the question's confirm.",
       "localizations" : {
@@ -2509,6 +2660,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir enfriamiento"
+          }
+        }
+      }
+    },
+    "Skip drop" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir descendente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir descendente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir descendente"
           }
         }
       }
@@ -2861,6 +3034,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar tempo"
+          }
+        }
+      }
+    },
+    "Switch %@" : {
+      "comment" : "Apple Watch workout, inside a superset: the time left to get to this exercise, counting down, e.g. 'Switch 0:08'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio %@"
           }
         }
       }
