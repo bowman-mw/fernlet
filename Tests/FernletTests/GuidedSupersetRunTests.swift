@@ -464,8 +464,9 @@ struct GuidedSupersetRunTests {
 
         let (_, started) = try store(starting: [Self.planned("A", drop: Self.toFailure)])
         #expect(started.isWorking)
-        #expect(await GuidedWorkoutIntentRunner.markSetDone(directory: appGroupDirectory) == .applied(.working))
-        #expect(await GuidedWorkoutIntentRunner.markSetDone(directory: appGroupDirectory) == .wrongPhase)
+        let tap = Date()
+        #expect(await GuidedWorkoutIntentRunner.markSetDone(directory: appGroupDirectory, now: tap) == .applied(.working))
+        #expect(await GuidedWorkoutIntentRunner.markSetDone(directory: appGroupDirectory, now: tap.addingTimeInterval(0.4)) == .wrongPhase)
         #expect(GuidedWorkoutRunStateStore(directory: appGroupDirectory).read()?.isOnDrop == true)
     }
 
