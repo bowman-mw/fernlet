@@ -66,26 +66,10 @@ extension CoachPlan {
     /// definition of a renamed exercise goes with the old name: the person's own exercise is used as it is.
     public func renamingExercises(_ names: [String: String]) -> CoachPlan {
         guard !names.isEmpty else { return self }
-        func renamed(_ exercises: [CoachExercise]) -> [CoachExercise] {
-            exercises.map { exercise in
-                var copy = exercise
-                copy.name = names[Self.normalizedName(exercise.name)] ?? exercise.name
-                return copy
-            }
-        }
-        var plan = self
-        plan.days = days.map { day in
-            var copy = day
-            copy.sessions = day.sessions.map { session in
-                var kept = session
-                kept.exercises = renamed(session.exercises)
-                return kept
-            }
-            return copy
-        }
-        plan.edits = edits.map { edit in
-            var copy = edit
-            copy.exercises = edit.exercises.map(renamed)
+        var plan = mappingExercises { exercise in
+            var copy = exercise
+            copy.name = names[Self.normalizedName(exercise.name)] ?? exercise.name
+            if let backup = exercise.backup { copy.backup?.name = names[Self.normalizedName(backup.name)] ?? backup.name }
             return copy
         }
         plan.newExercises = newExercises.filter { names[Self.normalizedName($0.name)] == nil }
@@ -104,12 +88,17 @@ extension CoachPlan {
     }
 
     /// This plan without the exercises in `keys` (``normalizedName(_:)``). A session left with nothing to
-    /// do is dropped, and so is a change whose every exercise went: an empty one would either block the
+    /// do is dropped (an exercise whose backup goes stays, without it), and so is a change whose every exercise went: an empty one would either block the
     /// plan or rewrite a workout to nothing.
     public func leavingOutExercises(_ keys: Set<String>) -> CoachPlan {
         guard !keys.isEmpty else { return self }
         func kept(_ exercises: [CoachExercise]) -> [CoachExercise] {
-            exercises.filter { !keys.contains(Self.normalizedName($0.name)) }
+            exercises.filter { !keys.contains(Self.normalizedName($0.name)) }.map { exercise in
+                guard let backup = exercise.backup, keys.contains(Self.normalizedName(backup.name)) else { return exercise }
+                var copy = exercise
+                copy.backup = nil
+                return copy
+            }
         }
         var plan = self
         plan.days = days.map { day in

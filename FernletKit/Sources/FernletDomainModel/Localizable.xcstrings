@@ -34578,6 +34578,66 @@
         }
       }
     },
+    "workoutPacing.restCue" : {
+      "comment" : "After an exercise in a workout plan: how long to rest between its sets. The argument is seconds, 0 to 900; 's' is the seconds symbol.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "(rest %lld s)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(descanso: %lld s)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(descanso: %lld s)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(descanso: %lld s)"
+          }
+        }
+      }
+    },
+    "workoutPacing.switchCue" : {
+      "comment" : "After an exercise done as a superset in a workout plan: how long to take to move to the superset's next exercise. The argument is seconds, 0 to 30; 's' is the seconds symbol.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "(switch %lld s)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(cambio: %lld s)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(cambio: %lld s)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(cambio: %lld s)"
+          }
+        }
+      }
+    },
     "workoutPlanLine.bodyweightCircuit" : {
       "comment" : "A line of a workout plan: a circuit of bodyweight exercises, three times through",
       "extractionState" : "extracted_with_value",

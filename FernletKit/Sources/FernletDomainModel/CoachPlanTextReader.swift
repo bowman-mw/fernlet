@@ -287,7 +287,7 @@ public nonisolated struct CoachPlanTextReader {
         current?.exercises.append(CoachExercise(
             name: lift.name, sets: prescription.sets, reps: prescription.reps,
             restSeconds: CoachPlanPrescription.restSeconds(in: guidance), guidance: guidance.isEmpty ? nil : guidance,
-            dropSet: lift.dropSet))
+            dropSet: lift.dropSet, switchSeconds: lift.switchSeconds))
         let key = group(marked: lineMark ?? lift.cueLabel)
         current?.groupKeys.append(key)
     }

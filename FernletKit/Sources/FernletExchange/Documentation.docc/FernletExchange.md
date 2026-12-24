@@ -44,7 +44,11 @@ A workout plan's session notes are the sender's own words and travel inside the 
 is neither encoded nor hashed. The iMessage app's composer reads it to say "Notes included" before
 the person sends (2026-10-18), while the card face shows only the date and the session count.
 
-A workout plan is version 1. A recipe is version 1 when it is one part — byte-for-byte what every
+A workout plan is version 1, version 2 when a shared workout carries the sender's weights, and
+**version 3 when it has structured exercises** (2026-12-24, `CoachExercise.isStructured`: a superset, a
+drop set, a backup and the like), whose keys an older reader would re-hash without. Each carries only its
+own shape, the packet stamps the plan with the lowest `schemaVersion` that holds it, and a plan without
+structured exercises is byte for byte what it was. A recipe is version 1 when it is one part — byte-for-byte what every
 earlier build wrote — and **version 2 when it is made in parts** (2026-09-24): a salad and its
 homemade dressing carry the payload's `components` partition, which an older reader could not keep
 (it re-hashes the payload it decoded, without the unknown key), so the version is the gate and an

@@ -113,6 +113,9 @@ public nonisolated enum WorkoutPlanRun {
     ///
     /// `fromCatalog` is the runner's "counted step" flag (set strip, Set and Reps pills, rest between
     /// sets), so every parsed line carries it, a coach's own exercise name included.
+    ///
+    /// A rest the line gives (``WorkoutPacingCue``) is the step's own, 0 included, so neither the default nor the
+    /// person's usual rest replaces it.
     static func counted(
         _ line: String, parsed: ParsedLine, target: ExerciseTarget?, location: WorkoutLocation, load: WorkoutLoadContext
     ) -> Step {
@@ -121,11 +124,13 @@ public nonisolated enum WorkoutPlanRun {
         let timed = hold == nil && WorkoutExerciseCatalog.takesTempo(target) ? LiftTempo.split(line) : nil
         // The cues are read from the line without its tempo, so a tempo written after a superset cue does not hide it.
         let cued = timed?.line ?? line
+        let superset = WorkoutSupersets.label(inLine: cued)
         var exercise = PrescribedExercise(
             name: target?.name ?? parsed.name, sets: sets,
             reps: hold.map { PrescribedExercise.holdText(seconds: $0) } ?? parsed.reps,
-            role: role(for: target), fromCatalog: true, holdSeconds: hold,
-            superset: WorkoutSupersets.label(inLine: cued),
+            role: role(for: target), fromCatalog: true,
+            restSecondsOverride: WorkoutPacingCue.restSeconds(inLine: cued), holdSeconds: hold,
+            superset: superset, supersetSwitchSeconds: superset.flatMap { _ in WorkoutPacingCue.switchSeconds(inLine: cued) },
             dropSet: hold == nil ? WorkoutDropSet.prescribed(inLine: cued) : nil
         )
         var asWritten = false
@@ -223,8 +228,8 @@ public nonisolated enum WorkoutPlanRun {
     ///
     /// Compared without case, spaces or separators against the forms a step reads as ("Bench press - 3 x
     /// 8 @ 135 lb", "Plank - 45 s"), so "Squat 5x5 @225lb" and "Squat - 5 x 5 @ 225 lb" are one line,
-    /// while "Bench press - 3 x 8 (RPE 7)" keeps its cue on screen. A superset cue ("(superset A)") and a drop-set
-    /// cue are not compared: the run shows the group and the drop itself.
+    /// while "Bench press - 3 x 8 (RPE 7)" keeps its cue on screen. A superset cue ("(superset A)"), a drop-set
+    /// cue and the rest and switch cues are not compared: the run shows the group, the drop and the timers itself.
     static func writtenLine(_ line: String, parsed: ParsedLine) -> String? {
         let load = parsed.weight.map { weight in
             " @ \(WorkoutLoadEngine.weightText(weight))" + (parsed.unit.map { " \($0.rawValue)" } ?? "")
@@ -238,7 +243,7 @@ public nonisolated enum WorkoutPlanRun {
             let sets = "\(parsed.name) \(parsed.sets) \(word)"
             forms += ["\(sets) of \(parsed.reps)\(load)", "\(sets) of \(parsed.reps) reps\(load)", "\(sets) \(parsed.reps) reps\(load)"]
         }
-        let written = comparable(WorkoutDropSet.removingCue(WorkoutSupersets.removingCue(line)))
+        let written = comparable(WorkoutPacingCue.removingCues(WorkoutDropSet.removingCue(WorkoutSupersets.removingCue(line))))
         return forms.contains { comparable($0) == written } ? nil : line
     }
 

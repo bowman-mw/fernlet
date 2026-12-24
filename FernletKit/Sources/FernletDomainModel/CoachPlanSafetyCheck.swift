@@ -31,16 +31,19 @@ public nonisolated struct CoachPlanSafetyFlag: Identifiable, Equatable, Sendable
     public var sessionTitle: String
     /// Plain-language reason, e.g. "you avoid squat movements", drawn after the exercise's name.
     public var reason: String
+    /// The exercise this one stands in for, when it is a coach's backup; nil for a prescribed exercise.
+    public var backupFor: String?
 
     /// Creates a flag.
     public init(id: UUID = UUID(), exerciseKey: String, exerciseName: String, dayIndex: Int, sessionTitle: String,
-                reason: String) {
+                reason: String, backupFor: String? = nil) {
         self.id = id
         self.exerciseKey = exerciseKey
         self.exerciseName = exerciseName
         self.dayIndex = dayIndex
         self.sessionTitle = sessionTitle
         self.reason = reason
+        self.backupFor = backupFor
     }
 }
 
@@ -48,7 +51,8 @@ public nonisolated struct CoachPlanSafetyFlag: Identifiable, Equatable, Sendable
 ///
 /// The same limits ``WorkoutSafetyFilter`` applies to the app's own plans. The filter answers yes or no;
 /// this gives one reason per conflict, because "you avoid squat movements" and "your gym has no barbell"
-/// call for different decisions.
+/// call for different decisions. A backup exercise (``CoachExercise/backup``) meets exactly the check the
+/// exercise it replaces does.
 public nonisolated struct CoachPlanSafetyCheck {
     /// The exercises the plan's names mean, by ``CoachPlan/normalizedName(_:)``: the person's list and the
     /// plan's own definitions. A name missing here is skipped, since ``CoachPlan/validate(knownExerciseNames:)``
@@ -76,8 +80,7 @@ public nonisolated struct CoachPlanSafetyCheck {
             for session in day.sessions {
                 let title = session.title.isEmpty ? day.title : session.title
                 for exercise in session.exercises {
-                    guard let flag = flag(for: exercise, dayIndex: day.dayIndex, sessionTitle: title) else { continue }
-                    flags.append(flag)
+                    flags += self.flags(for: exercise, dayIndex: day.dayIndex, sessionTitle: title)
                 }
             }
         }
@@ -86,16 +89,19 @@ public nonisolated struct CoachPlanSafetyCheck {
 
     /// Every conflict in the exercises a change would put into the planned workout called `workoutName`.
     public func flags(inChange exercises: [CoachExercise], to workoutName: String) -> [CoachPlanSafetyFlag] {
-        exercises.compactMap { flag(for: $0, dayIndex: 0, sessionTitle: workoutName) }
+        exercises.flatMap { flags(for: $0, dayIndex: 0, sessionTitle: workoutName) }
     }
 
-    /// The flag of one prescribed exercise, or nil when nothing about it conflicts.
-    private func flag(for exercise: CoachExercise, dayIndex: Int, sessionTitle: String) -> CoachPlanSafetyFlag? {
-        let key = CoachPlan.normalizedName(exercise.name)
-        guard let target = targets[key],
-              let reason = Self.reason(for: target, at: location, limits: limits) else { return nil }
-        return CoachPlanSafetyFlag(exerciseKey: key, exerciseName: exercise.name, dayIndex: dayIndex,
-                                   sessionTitle: sessionTitle, reason: reason)
+    /// The flags of one prescribed exercise: its own, then its backup's.
+    private func flags(for exercise: CoachExercise, dayIndex: Int, sessionTitle: String) -> [CoachPlanSafetyFlag] {
+        let names = [(exercise.name, nil)] + (exercise.backup.map { [($0.name, Optional(exercise.name))] } ?? [])
+        return names.compactMap { name, replaced in
+            let key = CoachPlan.normalizedName(name)
+            guard let target = targets[key],
+                  let reason = Self.reason(for: target, at: location, limits: limits) else { return nil }
+            return CoachPlanSafetyFlag(exerciseKey: key, exerciseName: name, dayIndex: dayIndex,
+                                       sessionTitle: sessionTitle, reason: reason, backupFor: replaced)
+        }
     }
 
     // MARK: - One exercise

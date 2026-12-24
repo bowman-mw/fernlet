@@ -375,8 +375,8 @@ extension FernletStore {
     ///   - plan: the decoded plan.
     ///   - startDayKey: the day plan-day 1 would land on, needed for the collision check.
     func reviewCoachPlan(_ plan: CoachPlan, startingOn startDayKey: String) -> CoachPlanImportReview {
-        let plan = plan.namingStoredExercises()
         let catalog = WorkoutExerciseCatalog.allExercises
+        let plan = plan.resolvingCatalogIDs(in: catalog).namingStoredExercises()
         let knownNames = Set(catalog.map(\.name))
         var issues = plan.validate(knownExerciseNames: knownNames)
 
@@ -497,17 +497,15 @@ extension FernletStore {
     }
 
     /// The clamped prescription line one coach-proposed exercise becomes. The single renderer
-    /// shared by `applying(_:to:)` and `CoachPlanStrikeFilter`, so the text written to the calendar
-    /// and the text the safety strikes are applied to can never disagree.
+    /// shared by new days, `applying(_:to:)` and `CoachPlanStrikeFilter`, so the text written to the calendar
+    /// and the text the safety strikes are applied to can never disagree. The line keeps the rest within
+    /// `CoachPlanLimits/restRange` itself.
     ///
     /// `fileprivate`, not `private`: `CoachPlanStrikeFilter` is a file-scope struct and cannot
     /// reach a `private` member of this extension.
     fileprivate static func clampedLine(_ exercise: CoachExercise) -> String {
         var clamped = exercise
         clamped.sets = min(max(exercise.sets, 1), CoachPlanLimits.maxSets)
-        if let rest = exercise.restSeconds {
-            clamped.restSeconds = min(max(rest, 0), CoachPlanLimits.maxRestSeconds)
-        }
         return clamped.line
     }
 
@@ -858,16 +856,7 @@ extension FernletStore {
                                        keeping exercises: [CoachExercise],
                                        day: CoachPlanDay,
                                        plan: CoachPlan) -> PlannedWorkout {
-        let lines = exercises.map { exercise -> String in
-            let sets = min(max(exercise.sets, 1), CoachPlanLimits.maxSets)
-            var clamped = exercise
-            clamped.sets = sets
-            if let rest = exercise.restSeconds {
-                clamped.restSeconds = min(max(rest, 0), CoachPlanLimits.maxRestSeconds)
-            }
-            return clamped.line
-        }
-        let body = lines.joined(separator: "\n")
+        let body = exercises.map(Self.clampedLine).joined(separator: "\n")
         let target = session.activityTarget
         // An activity with nothing more to say takes its frozen name, as the plan sheet saves it.
         let exerciseText = [body, session.conditioning ?? "", target?.activity.defaultName ?? ""].first { !$0.isEmpty } ?? ""

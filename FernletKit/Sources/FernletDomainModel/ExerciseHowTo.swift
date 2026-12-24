@@ -105,7 +105,9 @@ extension CoachExercise {
     /// ``line`` with the exercise's drawn name and its cues in the app's language, for a screen to draw. ``line``
     /// is what a plan stores, and keeps the frozen name.
     public var displayLine: String {
-        plainLine(naming: ExerciseHowToCatalog.displayName(for: name)) + (dropSet?.displayedCue ?? "")
+        plainLine(naming: ExerciseHowToCatalog.displayName(for: name))
+            + (restToSay.map(WorkoutPacingCue.displayedRest) ?? "")
+            + (switchToSay.map(WorkoutPacingCue.displayedChange) ?? "") + (dropSet?.displayedCue ?? "")
             + (superset.map(WorkoutSupersets.displayedCue) ?? "")
     }
 }

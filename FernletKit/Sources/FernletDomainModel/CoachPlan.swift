@@ -1,5 +1,5 @@
 // CoachPlan.swift
-// The `CoachPlan v1` wire schema (Fernlet Coach spec §3.5) — a 1-30 day workout plan authored
+// The `CoachPlan` wire schema (Fernlet Coach spec §3.5; version 2's additions are in CoachPlanStructure.swift) — a 1-30 day workout plan authored
 // outside Fernlet and ingested through a review gate.
 //
 // Transport-agnostic BY DESIGN. The first shipping producer is the manual clipboard loop (export a
@@ -34,12 +34,19 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     /// `planID` — so a decoded plan can drive a SwiftUI `.sheet(item:)` without a wrapper.
     public var id: UUID { planID }
 
-    /// The schema version this build writes and is the newest it can read.
+    /// The first version, and still the one every plan without a structured exercise is written as.
+    public static let baseSchemaVersion = 1
+
+    /// The version that carries structured exercises (``CoachExercise/isStructured``, 2026-12-24).
+    public static let structuredSchemaVersion = 2
+
+    /// The newest version this build can read. NOT the version it writes: that is the lowest one that
+    /// carries the plan (``lowestSchemaVersion``), so older builds keep opening everything they can.
     ///
     /// A plan declaring a HIGHER version is rejected outright rather than partially understood —
     /// the same "tell the user to update, don't guess" posture the spec sets for the remote
     /// channels (§3.3).
-    public static let currentSchemaVersion = 1
+    public static let newestReadableSchemaVersion = structuredSchemaVersion
 
     /// The wire format tag, so a pasted blob that happens to be valid JSON but isn't a plan fails
     /// with a useful message instead of a field-by-field decode error.
@@ -74,9 +81,11 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     /// what keeps the safety pass meaningful for exercises Fernlet has never heard of.
     public var newExercises: [CoachExerciseDefinition]
 
+    /// `schemaVersion` left out is the lowest version that carries what the plan holds
+    /// (``lowestSchemaVersion``).
     public init(
         format: String = CoachPlan.formatTag,
-        schemaVersion: Int = CoachPlan.currentSchemaVersion,
+        schemaVersion: Int? = nil,
         planID: UUID = UUID(),
         title: String,
         coachDisplayName: String,
@@ -88,7 +97,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     ) {
         self.edits = edits
         self.format = format
-        self.schemaVersion = schemaVersion
+        self.schemaVersion = schemaVersion ?? CoachPlan.baseSchemaVersion
         self.planID = planID
         self.title = title
         self.coachDisplayName = coachDisplayName
@@ -96,6 +105,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
         self.startPolicy = startPolicy
         self.days = days
         self.newExercises = newExercises
+        if schemaVersion == nil { self.schemaVersion = lowestSchemaVersion }
     }
 
     /// Decodes leniently about *shape* (a missing `planID` is minted, a missing `format` is assumed)
@@ -107,7 +117,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         format = try c.decodeIfPresent(String.self, forKey: .format) ?? CoachPlan.formatTag
-        schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? CoachPlan.currentSchemaVersion
+        schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? CoachPlan.baseSchemaVersion
         planID = try c.decodeIfPresent(UUID.self, forKey: .planID) ?? UUID()
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? CoachPlan.untitled
         coachDisplayName = try c.decodeIfPresent(String.self, forKey: .coachDisplayName) ?? ""
@@ -156,15 +166,16 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     /// Every exercise name the plan actually prescribes, in first-seen order.
     ///
     /// Covers `edits` as well as `days`: an exercise introduced only by an edit still has to be
-    /// known or defined, or the safety filter has nothing to check it against.
+    /// known or defined, or the safety filter has nothing to check it against. A backup counts for the
+    /// same reason, straight after the exercise it stands in for.
     public var prescribedExerciseNames: [String] {
         var seen = Set<String>()
         var ordered: [String] = []
         func absorb(_ exercises: [CoachExercise]) {
-            for exercise in exercises {
-                let key = CoachPlan.normalizedName(exercise.name)
+            for name in exercises.flatMap({ [$0.name] + ($0.backup.map { [$0.name] } ?? []) }) {
+                let key = CoachPlan.normalizedName(name)
                 guard !key.isEmpty, seen.insert(key).inserted else { continue }
-                ordered.append(exercise.name)
+                ordered.append(name)
             }
         }
         for day in days {
@@ -344,14 +355,18 @@ public nonisolated struct CoachSession: Codable, Equatable, Sendable {
 /// One prescribed exercise: what to do, how much, how long to rest, and whether it is done as a superset or
 /// with a drop set.
 ///
-/// **Supersets and drop sets (2026-12-21), still schema version 1.** `superset` ("A") and `dropSet`
-/// (`{ "weightPercent": 50, "reps": 8 }`, reps left out for to failure) are optional keys read leniently and
-/// kept in bounds. An older build ignores them on paste and imports ordinary sets; ``line`` writes them as the
-/// FROZEN cues " (drop set: 50%, to failure) (superset A)", so an imported calendar plan keeps them with no
-/// other change. They are NEVER encoded: a `WorkoutPlanExchangePacket` hashes the plan as encoded, and an
-/// older reader re-hashes without keys it doesn't know and would call an honest packet corrupt. Fernlet's
-/// own shares carry the cues in their text lines; a packet of structured exercises gets the keys only with
-/// a new `formatVersion`.
+/// **Structured keys (schema version 2, 2026-12-24).** `superset` ("A"), `switchSeconds`, `dropSet`
+/// (`{ "weightPercent": 50, "reps": 8 }`, reps left out for to failure), `block`, `backup`, `coachVideoID` and
+/// `description` are optional keys, read leniently whatever version the plan declares (an assistant writes the
+/// first and third in a version 1 paste) and kept in bounds. Each is written only when set, and any of them
+/// makes the exercise ``isStructured`` and its plan version 2. That is what keeps old readers safe: a
+/// `WorkoutPlanExchangePacket` hashes the plan as encoded, an older reader re-hashes without keys it doesn't
+/// know and would call an honest packet corrupt, so a packet holding one has a `formatVersion` of its own
+/// (3) that an older reader turns away. An exercise without them encodes byte for byte as it always did.
+///
+/// ``line`` writes what the guided run needs as FROZEN cues, " (rest 90 s) (switch 0 s) (drop set: 50%, to
+/// failure) (superset A)", so an imported calendar plan keeps it as text. The block, the backup, the video and
+/// the description are not in the line: no screen shows them yet.
 ///
 /// `reps` is a STRING, not an Int, because real programming says "8-10", "AMRAP", "30s each side" —
 /// and the shipped `PrescribedExercise.reps` is already a string for exactly that reason.
@@ -359,22 +374,45 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     public var name: String
     /// The catalog entry this refers to, when the author knew one. Free-text names are legitimate —
     /// they resolve by normalized name at import, and anything still unmatched must be defined in
-    /// the plan's ``CoachPlan/newExercises``.
+    /// the plan's ``CoachPlan/newExercises``. One the person's list holds is read before the name
+    /// (``CoachPlan/resolvingCatalogIDs(in:)``).
     public var catalogID: String?
     public var sets: Int
     public var reps: String
+    /// The rest after each set, in seconds, 0 included (``CoachPlanLimits/restRange``); in a superset, the
+    /// first exercise's is the rest after each round. Nil leaves it to Fernlet.
     public var restSeconds: Int?
     /// Coaching cue carried through to the plan notes — "RPE 7", "2s pause at the bottom".
     public var guidance: String?
     /// The superset group the exercise is done in, one of ``WorkoutSupersets/labels``; the exercises next
-    /// to it with the same label are its group. Decoded, never encoded (see the type's note).
+    /// to it with the same label are its group: two of them are a pair.
     public var superset: String?
-    /// The drop set after each working set. Decoded, never encoded (see the type's note).
+    /// The drop set after each working set.
     public var dropSet: WorkoutDropSet?
+    /// Seconds from this exercise's set to the next one's in its superset, within
+    /// ``WorkoutSupersets/switchRange``; 0 goes straight on. Nil takes the runner's own switch.
+    public var switchSeconds: Int?
+    /// The block it belongs to, as its author named it ("Warm-up", "Finisher"): exercises next to each other
+    /// with the same label are one block. At most ``CoachPlanLimits/maxNameCharacters``; the rest is cut.
+    public var block: String?
+    /// The exercise to do instead, if the person would rather.
+    public var backup: CoachBackupExercise?
+    /// The coach's own video of it. An opaque id: never an address, and nothing here fetches it.
+    public var coachVideoID: UUID?
+    /// The coach's own words on how to do it, in place of Fernlet's. Unlike ``guidance`` it says how the
+    /// movement goes, not how today's sets go. At most ``CoachPlanLimits/maxTextCharacters``; the rest is cut.
+    public var description: String?
+
+    /// Whether it says anything version 1 can't carry (see the type's note).
+    public var isStructured: Bool {
+        superset != nil || dropSet != nil || switchSeconds != nil || block != nil || backup != nil
+            || coachVideoID != nil || description != nil
+    }
 
     public init(name: String, catalogID: String? = nil, sets: Int, reps: String,
                 restSeconds: Int? = nil, guidance: String? = nil, superset: String? = nil,
-                dropSet: WorkoutDropSet? = nil) {
+                dropSet: WorkoutDropSet? = nil, switchSeconds: Int? = nil, block: String? = nil,
+                backup: CoachBackupExercise? = nil, coachVideoID: UUID? = nil, description: String? = nil) {
         self.name = name
         self.catalogID = catalogID
         self.sets = sets
@@ -383,6 +421,11 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         self.guidance = guidance
         self.superset = superset.flatMap(Self.supersetLabel)
         self.dropSet = dropSet
+        self.switchSeconds = switchSeconds.map(WorkoutPacingCue.bounded(change:))
+        self.block = Self.bounded(block, to: CoachPlanLimits.maxNameCharacters)
+        self.backup = backup
+        self.coachVideoID = coachVideoID
+        self.description = Self.bounded(description, to: CoachPlanLimits.maxTextCharacters)
     }
 
     public init(from decoder: Decoder) throws {
@@ -411,10 +454,24 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         }
         superset = try Self.decodedSuperset(c)
         dropSet = try Self.decodedDropSet(c)
+        // A wrong shape in one of these costs that value, never the whole plan.
+        switchSeconds = (try? c.looseSeconds(forKey: .switchSeconds))?.map(WorkoutPacingCue.bounded(change:))
+        block = Self.bounded(try? c.decodeIfPresent(String.self, forKey: .block), to: CoachPlanLimits.maxNameCharacters)
+        backup = (try? c.decodeIfPresent(CoachBackupExercise.self, forKey: .backup)).flatMap { $0.name.isEmpty ? nil : $0 }
+        coachVideoID = try? c.decodeIfPresent(UUID.self, forKey: .coachVideoID)
+        description = Self.bounded(try? c.decodeIfPresent(String.self, forKey: .description),
+                                   to: CoachPlanLimits.maxTextCharacters)
     }
 
-    /// Writes the keys every build reads, in their old order, and never ``superset`` or ``dropSet``: an
-    /// exchange packet's hash covers these bytes (see the type's note).
+    /// `text` trimmed and cut to `limit` characters (R3: it arrives in someone else's plan); nil when blank.
+    private static func bounded(_ text: String?, to limit: Int) -> String? {
+        guard let text else { return nil }
+        let kept = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(limit))
+        return kept.isEmpty ? nil : kept
+    }
+
+    /// Writes the keys every build reads, and a structured key only when it is set: an exchange packet's
+    /// hash covers these bytes (see the type's note).
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(name, forKey: .name)
@@ -423,10 +480,25 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         try c.encode(reps, forKey: .reps)
         try c.encodeIfPresent(restSeconds, forKey: .restSeconds)
         try c.encodeIfPresent(guidance, forKey: .guidance)
+        try c.encodeIfPresent(superset, forKey: .superset)
+        try c.encodeIfPresent(switchSeconds, forKey: .switchSeconds)
+        if let dropSet {
+            var drop = c.nestedContainer(keyedBy: DropSetKeys.self, forKey: .dropSet)
+            try drop.encode(dropSet.weightPercent, forKey: .weightPercent)
+            try drop.encodeIfPresent(dropSet.reps, forKey: .reps)
+        }
+        try c.encodeIfPresent(block, forKey: .block)
+        try c.encodeIfPresent(backup, forKey: .backup)
+        try c.encodeIfPresent(coachVideoID, forKey: .coachVideoID)
+        try c.encodeIfPresent(description, forKey: .description)
     }
 
-    /// Wire JSON keys for one prescribed exercise; mirrored in the export prompt's schema description.
-    private enum CodingKeys: String, CodingKey { case name, catalogID, sets, reps, restSeconds, guidance, superset, dropSet }
+    /// Wire JSON keys for one prescribed exercise. FROZEN. The export prompt describes the ones an
+    /// assistant may write; the last five are a coach's app's own.
+    private enum CodingKeys: String, CodingKey {
+        case name, catalogID, sets, reps, restSeconds, guidance, superset, dropSet
+        case switchSeconds, block, backup, coachVideoID, description
+    }
 
     /// The keys of a `dropSet` object.
     private enum DropSetKeys: String, CodingKey { case weightPercent, reps }
@@ -470,11 +542,24 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
 
     /// The logged/planned free-text line this becomes, matching `PrescribedExercise.line`'s shape so
     /// coach-sourced and app-generated plans read identically in the UI: the guidance, then the FROZEN
-    /// drop-set cue, then the FROZEN superset cue. A tempo in the guidance that can be read is written
+    /// cues: the rest, the switch, the drop set and, last, the superset. A tempo in the guidance that can be read is written
     /// "tempo 3-1-1-0", the form the workout reads it back from.
     public var line: String {
-        plainLine(naming: name) + (dropSet?.cue ?? "") + (superset.map(WorkoutSupersets.cue) ?? "")
+        plainLine(naming: name) + (restToSay.map(WorkoutPacingCue.rest) ?? "")
+            + (switchToSay.map(WorkoutPacingCue.change) ?? "") + (dropSet?.cue ?? "")
+            + (superset.map(WorkoutSupersets.cue) ?? "")
     }
+
+    /// The rest the line has to say in a cue: nil when there is none, or when the guidance already says the
+    /// same one in words the run reads ("rest 2 min").
+    var restToSay: Int? {
+        guard let restSeconds else { return nil }
+        let said = guidance.flatMap(WorkoutPacingCue.restSeconds(inWords:))
+        return said == WorkoutPacingCue.bounded(rest: restSeconds) ? nil : restSeconds
+    }
+
+    /// The switch the line has to say: only a superset has one.
+    var switchToSay: Int? { superset == nil ? nil : switchSeconds }
 
     /// The line without its cues, naming the exercise `name`.
     func plainLine(naming name: String) -> String {
@@ -845,7 +930,14 @@ public nonisolated enum CoachPlanLimits {
     /// full month (a 30-day plan with a workout most days), bounded so a runaway blob can't be held.
     public static let maxEdits = 60
     public static let maxSets = 20
-    public static let maxRestSeconds = 900
+    /// The rest a plan may prescribe, in seconds. The ONE place it is set: what is read, clamped, written
+    /// into a plan's line and carried to the guided run all go by it. 0 is a real answer, "no rest": a
+    /// back-to-back pair needs it.
+    ///
+    /// OPEN DECISION (2026-12-24): the owner has not settled the allowed range, so this stays the wire's
+    /// original 0 to 900. It is wider than the runner's own editor (``WorkoutRestGuidance/editableRange``,
+    /// 20 to 300), which is unchanged: a coach's rest is honoured as sent until the person edits it.
+    public static let restRange: ClosedRange<Int> = 0...900
     public static let maxNameCharacters = 80
     /// One free-text field: the plan's notes, a session's notes or description, an exercise's guidance.
     /// Long enough for a page of coaching (it was 500 until 2026-12-18, which real plans ran past);
@@ -967,7 +1059,7 @@ extension CoachPlan {
     /// Envelope checks: schema version, format tag, emptiness, day count. `stop` is `true` when the
     /// plan is unreadable enough that every later pass would be guesswork.
     private func envelopeIssues() -> (issues: [CoachPlanIssue], stop: Bool) {
-        if schemaVersion > CoachPlan.currentSchemaVersion {
+        if schemaVersion > CoachPlan.newestReadableSchemaVersion {
             // A newer schema means every other check is guesswork — stop here rather than
             // producing a misleading list of "problems" caused by fields this build can't read.
             return ([.init(kind: .blocking, subject: title,
@@ -1181,7 +1273,7 @@ extension CoachPlan {
             if exercise.reps.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 issues.append(.init(kind: .blocking, subject: name, detail: CoachPlanIssueCopy.exerciseHasNoReps(name)))
             }
-            if let rest = exercise.restSeconds, rest < 0 || rest > CoachPlanLimits.maxRestSeconds {
+            if let rest = exercise.restSeconds, !CoachPlanLimits.restRange.contains(rest) {
                 issues.append(.init(kind: .clamped, subject: name,
                                     detail: CoachPlanIssueCopy.restClamped(name: name, seconds: rest)))
             }

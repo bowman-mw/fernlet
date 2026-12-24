@@ -1035,6 +1035,7 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``WorkoutSessionBudget``
 - ``WorkoutSupersets``
 - ``WorkoutDropSet``
+- ``WorkoutPacingCue``
 - ``WorkoutSupersetPairing``
 - ``ExperienceLevel``
 - ``WorkoutLocation``
@@ -1351,7 +1352,7 @@ counted (`WorkoutLoadEngine.gotFurther(_:than:)`).
 
 ### Coach plans
 
-The `CoachPlan v1` wire schema (Fernlet Coach spec §3.5): a 1-30 day plan authored OUTSIDE Fernlet
+The `CoachPlan` wire schema (Fernlet Coach spec §3.5): a 1-30 day plan authored OUTSIDE Fernlet
 and ingested through a review gate. Transport-agnostic — today it arrives via the manual clipboard
 exchange, later over the signed `fernlet-coach` mesh — so nothing here knows which pipe it came
 down.
@@ -1374,11 +1375,27 @@ the person's own with ``CoachPlanExerciseMatcher``: a name with one possible rea
 so, any other is a question only the person can answer. An exercise its author marks new stays new, and
 may bring its own short how-to steps (`ExerciseTarget.howTo`). A plan from Messages skips all of this.
 
-Supersets and drop sets (2026-12-21) ride the same schema version: ``CoachExercise`` decodes an
-optional `superset` letter and `dropSet` (`weightPercent`, `reps`), writes them into its `line` as the
-frozen cues of ``WorkoutSupersets`` and ``WorkoutDropSet``, and never encodes them, so an exchange
-packet's hash is what an older build computes. The text reader groups lifts under a "Superset:" heading,
+Two schema versions (2026-12-24). This build reads both and refuses a newer one
+(``CoachPlan/newestReadableSchemaVersion``), and writes the LOWEST that carries the plan
+(``CoachPlan/lowestSchemaVersion``), so a plan without the new keys is byte for byte what it always was.
+Version 2 is any plan with a structured exercise (``CoachExercise/isStructured``): a `superset` letter and
+its `switchSeconds`, a `dropSet` (`weightPercent`, `reps`), a `block` label, a `backup`
+(``CoachBackupExercise``), a `coachVideoID` (opaque, never an address) or a `description`. They are read
+leniently whatever version a paste declares, and an exchange packet carries them only under a format
+version of its own. An exercise's `catalogID` is read before its name
+(``CoachPlan/resolvingCatalogIDs(in:)``).
+
+What the run needs goes into `CoachExercise.line` as frozen cues, because a planned workout stores text:
+the rest and the switch (``WorkoutPacingCue``, " (rest 90 s) (switch 0 s)"), then those of
+``WorkoutDropSet`` and ``WorkoutSupersets``. ``WorkoutPlanRun`` reads them back, so a coach's rest,
+0 included, reaches the guided run. The range a plan may prescribe is ``CoachPlanLimits/restRange``, wider
+than the runner's own editor. The text reader groups lifts under a "Superset:" heading,
 by A1 / A2 marks or "… superset with …", and reads drop-set words ("drop to half, to failure").
+
+``CoachPlanSafetyCheck`` says why a prescribed exercise clashes with the person's limits or their
+equipment, one localized clause per conflict (``CoachPlanSafetyFlag``). It is pure, takes the exercises the
+plan's names mean, and holds a backup to the check its exercise meets; the plan review and a friend's
+shared workout both ask it.
 
 The `edits` half is what makes "a coach adjusts my month" possible rather than only "a coach
 hands me a new block": `days` proposes new workouts, while ``CoachPlanEdit`` rewrites or removes
@@ -1401,7 +1418,10 @@ through `PlannedWorkout.displayedNotes` and `Workout.displayedNotes`.
 - ``CoachPlanDay``
 - ``CoachSession``
 - ``CoachExercise``
+- ``CoachBackupExercise``
 - ``CoachExerciseDefinition``
+- ``CoachPlanSafetyCheck``
+- ``CoachPlanSafetyFlag``
 - ``CoachPlanEdit``
 - ``CoachPlanEditAction``
 - ``CoachPlanStartPolicy``
