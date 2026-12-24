@@ -8,6 +8,7 @@
 //  this is open (`Docs/No-Tracking-Wall.md` §4a).
 //
 
+import FernletLook
 import SwiftUI
 import UIKit
 import FernletDomainModel

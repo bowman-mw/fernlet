@@ -9,6 +9,7 @@
 //  they were, and a planned workout keeps its own lines beside what was done.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletUI

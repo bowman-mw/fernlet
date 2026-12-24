@@ -1,3 +1,4 @@
+import FernletLook
 import Foundation
 import Testing
 @testable import Fernlet

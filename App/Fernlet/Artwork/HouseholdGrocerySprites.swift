@@ -4,6 +4,7 @@
 // The pictures on a grocery list (step 3c): a recipe's ingredient icons, and five the list needs besides, copied key for key
 // from the approved drawings' table (`carrot`, `carton`, `tomato`, `can`, `jar`). Decorative: the line says what it is.
 
+import FernletLook
 import Foundation
 
 /// The grocery list's own pixel icons, and which one a thing gets.

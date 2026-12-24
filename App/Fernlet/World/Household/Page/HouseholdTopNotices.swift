@@ -7,6 +7,7 @@
 // and "You're the only one here" (`alone`). No notification and no badge says any of it anywhere else.
 
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 

@@ -1,3 +1,4 @@
+import FernletLook
 import Foundation
 
 /// The pixel pictures on Your spaces' preset cards (`comp-space-add`, approved 2026-10-25): the hotel,

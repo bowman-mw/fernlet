@@ -8,6 +8,7 @@
 
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import FernletUI
 import Foundation
 import SwiftUI

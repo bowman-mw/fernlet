@@ -1,4 +1,5 @@
 import AppServices
+import FernletLook
 import SwiftUI
 
 /// Rain or snow over the map (design `b1-home-weather`, approved 2026-10-23): with the clock and weather

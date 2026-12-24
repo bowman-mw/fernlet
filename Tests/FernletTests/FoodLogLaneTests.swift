@@ -7,6 +7,7 @@
 
 import AppServices
 import FernletDomainModel
+import FernletLook
 import Foundation
 import Testing
 @testable import Fernlet

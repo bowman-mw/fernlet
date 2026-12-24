@@ -14,6 +14,7 @@
 //  (tracker row N6), written through the same store calls as the plan editor's.
 //
 
+import FernletLook
 import Foundation
 import SwiftUI
 import FernletDomainModel

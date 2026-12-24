@@ -1,4 +1,5 @@
 #if DEBUG
+import FernletLook
 import FernletUI
 import SwiftUI
 

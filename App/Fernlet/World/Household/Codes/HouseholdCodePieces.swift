@@ -7,6 +7,7 @@
 // names which device to point where, and the pieces meter.
 
 import FernletHousehold
+import FernletLook
 import FernletUI
 import Foundation
 import SwiftUI

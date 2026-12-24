@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 
 /// The pixel icon of every Settings section (game feel, item 3, approved by the owner 2026-12-02: "Approve,

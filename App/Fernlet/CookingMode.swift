@@ -13,6 +13,7 @@
 //  start day). No Live Activity / Siri here — that is the next phase.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FoodCatalog

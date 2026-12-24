@@ -8,6 +8,7 @@
 //  recipe's own optional "Makes" amount, and the "Used in" note on a recipe others use.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletUI

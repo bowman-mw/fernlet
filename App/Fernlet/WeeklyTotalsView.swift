@@ -8,6 +8,7 @@
 //  streaks, no praise, no "you're behind", and nothing that reaches out when the screen is closed.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletFoundation

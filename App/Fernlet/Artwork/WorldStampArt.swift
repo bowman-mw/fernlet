@@ -1,3 +1,4 @@
+import FernletLook
 import Foundation
 
 /// The silly-stat stamps as pixel art, for the World's stamp banner (designs `b1-stamp-banner` and

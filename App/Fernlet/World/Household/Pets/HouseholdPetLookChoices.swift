@@ -6,6 +6,7 @@
 // Every chip and swatch is one VoiceOver stop, read by name with selected or not, 44 points at least.
 
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 

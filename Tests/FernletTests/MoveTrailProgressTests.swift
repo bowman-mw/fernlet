@@ -7,6 +7,7 @@
 // into its ink and its colours, the strip's layout, the hop's arc). Nothing here draws.
 
 import CoreGraphics
+import FernletLook
 import Foundation
 import Testing
 import FernletDomainModel

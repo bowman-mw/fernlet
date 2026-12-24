@@ -8,6 +8,7 @@
 //  (bug confirmation 2026-10-15, safety §2b).
 //
 
+import FernletLook
 import SwiftUI
 import FernletUI
 

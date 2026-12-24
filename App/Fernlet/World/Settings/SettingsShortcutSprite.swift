@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletLook
 import SwiftUI
 
 /// The pixel icon each quick-log shortcut wears on Settings › Quick-log shortcuts

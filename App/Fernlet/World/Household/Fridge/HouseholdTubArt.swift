@@ -11,6 +11,7 @@
 
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import Foundation
 
 /// The fridge's tubs and its two small icons.

@@ -9,6 +9,7 @@
 //  card at the top of Move (D). The store's side is `FernletStore+WatchOnPhone.swift`.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletUI

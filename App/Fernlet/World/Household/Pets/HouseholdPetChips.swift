@@ -9,6 +9,7 @@
 // A chip is one VoiceOver stop: the pet's name, selected or not, after the heading.
 
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 

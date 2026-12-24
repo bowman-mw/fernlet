@@ -1,6 +1,7 @@
 import CoreText
 import FernletDomainModel
 import FernletFoundation
+import FernletLook
 import Foundation
 import Testing
 @testable import Fernlet

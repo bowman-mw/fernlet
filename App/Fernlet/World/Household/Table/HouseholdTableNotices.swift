@@ -4,6 +4,7 @@
 // Why dishes don't pass from device to device (step 3b), on the table's page: one notice at a time, gone by itself once it
 // works. The switch is turned on here; Local Network is iOS's own, so its button opens Settings.
 
+import FernletLook
 import FernletUI
 import SwiftUI
 
