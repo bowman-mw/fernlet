@@ -1,7 +1,7 @@
 # World atlas generator
 
 Builds `App/Fernlet/World/Atlas/WorldAtlas.pack`, the bundled atlas behind the World passport and terrain
-(the format and rules are in [Docs/World-Atlas-Pack.md](../../Docs/World-Atlas-Pack.md)). **Build machine
+(the format and rules are in `build_world_atlas.py`). **Build machine
 only:** the app never fetches anything. It reads the bundled pack and opens no connection for it, so the
 no-tracking wall gains no destination.
 
@@ -68,7 +68,7 @@ admin-1 is second-level) are the hand-written `PLATE_GROUPS` table in the genera
 ## 4. The rail pack (`WorldRail.pack`)
 
 Natural Earth's rail lines and ferry routes for the ferry and train paths' classifier have their own pack,
-generator and pin table (format, rules and sizes in [Docs/World-Rail-Pack.md](../../Docs/World-Rail-Pack.md)).
+generator and pin table (format and rules in `build_world_rail.py`).
 The rail layer is pinned in `fetch-rail-sources.sh`; the ferry routes come from `ne_10m_roads`, which stays pinned
 in `fetch-sources.sh`, so the atlas's table, generator and pack are untouched.
 

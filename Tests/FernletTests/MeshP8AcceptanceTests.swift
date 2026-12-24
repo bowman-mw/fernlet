@@ -14,8 +14,7 @@
 //
 // **Six suites.** The coordinator's table whole (item 4), the hold verb (item 3), the two raises and
 // the disagreement on a real founding (item 5), the presentation table (item 7), the task wiring
-// through item 6's fakes (item 6), and an honesty suite naming — by §15 row — what no Simulator can
-// run. `CIGateSelectorBoundaryTests` therefore moves its battery pin from 42 to 48, and the same
+// through item 6's fakes (item 6), and an honesty suite naming what no Simulator can run. `CIGateSelectorBoundaryTests` therefore moves its battery pin from 42 to 48, and the same
 // commit gates the six `MeshContinuation*` suites items 4/5/7 left on no CI line at all plus item
 // 6's two.
 //
@@ -952,47 +951,22 @@ struct MeshP8TaskWiringAcceptanceTests {
 
 // MARK: - (f) Honesty
 
-/// **What P8's battery cannot run, named rather than implied.** Every plan §15 row, item 3's tier-2
-/// QUIC row, the Simulator's own refusal, and the two determinism digests' single home.
+/// **What P8's battery cannot run, named rather than implied:** the production scheduler, which only a
+/// phone can run, and the two determinism digests' single home.
 @MainActor
 @Suite(.serialized)
 struct MeshP8HonestyAcceptanceTests {
 
-    /// **Plan §15, row by row.** The four hardware gates are named here so a renamed or deleted one
-    /// reddens rather than quietly narrowing what P8 admits it has not proved, and the device
-    /// runbook's F-rows are asserted to still carry them with the P8 item each waits on.
-    @Test func theBatteryNamesEveryGateOnlyHardwareCanAnswer() throws {
-        let plan = try RepoRoot.source("Docs/Plan-ProximityKit-Network-Migration-2026-08-27.md")
-        let sections = [
-            "**15.1 Radio matrix:**",        // background+lock, cached-endpoint re-dial, AWDL, Low Power Mode
-            "**15.2 Partition walks:**",     // 2/2 and 3/1 physically, a removal vote, a carried departure
-            "**15.3 Progress soak:**",       // 3 h and 6 h of elapsed-based progress under real phone use
-            "**15.4 Wi-Fi Aware evaluation"  // the bounded two-day evaluation, and its recommendation
-        ]
-        // R2: bounded by the four stated sections.
-        for section in sections {
-            #expect(plan.contains(section), "plan §15's `\(section)` is gone — the gate it named is still unrun")
-        }
-        #expect(plan.contains("returns error 1 there at all"), """
-            and the plan's own reason no cell in this battery can speak to any of them: \
-            `BGTaskScheduler` refuses a continued-processing submission on a Simulator, which is \
-            why every wiring cell in clause (e) drives `BackgroundContinuationScheduling` fakes
-            """)
-        let runbook = try RepoRoot.source("Docs/Mesh-P7-Physical-Device-Test-Plan-2026-09-18.md")
-        // R2: bounded by the four gate labels.
-        for gate in ["§15.1", "§15.2", "§15.3", "§15.4"] {
-            #expect(runbook.contains(gate), "the device runbook's Lane B row for \(gate) is gone")
-        }
-        #expect(runbook.contains("mesh.session.linksHeld"), """
-            item 3's hold is proved here over `FakeMeshTransportSession` — `pauseDiscoveryCount`, \
-            never a radio. Its tier-2 row is a DEVICE observation: the transcript pair \
-            mesh.session.linksHeld / linksResumed over a real QUIC tunnel, which no cell here makes
-            """)
+    /// **The production scheduler is real, and nothing here runs it.** `BGTaskScheduler` refuses a
+    /// continued-processing submission on a Simulator (error 1), so every wiring cell in clause (e) drives
+    /// a `BackgroundContinuationScheduling` fake; the radios, the partitions, the long soak and the real
+    /// submission need phones. This cell holds that the conformer those phones would run still submits.
+    @Test func theProductionConformerIsRealAndUntestedHere() throws {
         let production = MeshRoutedSourceScan.codeOnly(
             try RepoRoot.source("App/Fernlet/MeshContinuationScheduling.swift"))
         #expect(production.contains("BGTaskScheduler.shared.submit")
                 && production.contains("BGContinuedProcessingTaskRequest("),
-                "and the production conformer is real, untested code — item 9's device rows, claimed by nothing above")
+                "the production conformer is real, untested code: only a phone can run it, and nothing above claims to")
     }
 
     /// Neither determinism digest moved and neither is spelled here: each keeps its ONE home in

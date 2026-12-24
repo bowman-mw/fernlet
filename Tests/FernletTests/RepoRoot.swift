@@ -16,8 +16,8 @@ import Foundation
 enum RepoRoot {
 
     /// Directories and files that together identify the repo root and no other directory. All three
-    /// must be present, so a partial match (e.g. some unrelated `Docs/`) cannot satisfy the search.
-    private static let markers = ["FernletKit/Package.swift", "App/Fernlet", "Docs"]
+    /// must be present, so a partial match (e.g. some unrelated `Tests/`) cannot satisfy the search.
+    private static let markers = ["FernletKit/Package.swift", "App/Fernlet", "Tests/FernletTests"]
 
     /// The repository root, found by walking up from this file until every entry in ``markers``
     /// resolves.

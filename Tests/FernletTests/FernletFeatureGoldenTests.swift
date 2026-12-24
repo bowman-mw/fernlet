@@ -140,7 +140,7 @@
 // `framingHeldElsewhere`), the escrow's two HKDF info labels (`SealedBackupFormatPinTests`' two known
 // answers), presence's refusal of a malformed key on a provisioned identity
 // (`PresenceTagTests.garbagePeerKeyThrowsInvalidKeyData`), the moderation keychain service
-// (`PrivacyWipeCoverageTests.knownKeychainServices`), the heart sidecars' three file names
+// (`PrivacyWipeCoverageTests.keychainServices`), the heart sidecars' three file names
 // (`HeartDropSidecarFormatCensusTests.theCorpusIsExactlyTheFourKnownFileNames`), the isolation of the
 // mesh stores' derived services (`MeshSessionStoreIsolationTests`, `MeshRoutedStoreIsolationTests`),
 // and provisioning's Case 4, which mints and adopts no escrow, device-only

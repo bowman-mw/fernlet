@@ -22,7 +22,7 @@ import ProximityKit
 ///
 /// Wipe: the key lives under the existing `com.fernlet.heartdrop` service, so
 /// `HeartPrekeyStore.wipeForDeleteAll()`'s `KeychainItem.deleteAll(service:)` already removes it
-/// — no new wipe-manifest row (the service is a documented `knownKeychainServices` entry).
+/// — no new wipe-manifest row (the service has a row in `PrivacyWipeCoverageTests.keychainServices`).
 public enum HeartDropSidecarSeal {
 
     /// Same service as the prekey blob so both share the delete-all fate — the invariant

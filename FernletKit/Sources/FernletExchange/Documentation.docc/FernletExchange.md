@@ -151,7 +151,7 @@ prefix). ``ExchangeLimits/maxMessagePacketBytes`` is the review inbox's per-reco
 that opens can be handed to Fernlet for review. Until 2026-09-23 the envelope bound was 16 KiB, so a
 large recipe passed every check here and then failed inside `MSConversation.insert` with nothing to
 say why; now anything too large is refused up front with ``ExchangePacketError/tooLarge``. The limit
-is still unmeasured on hardware — the first item of `Docs/MessagesExtensionReleaseChecklist.md` —
+is still unmeasured on hardware,
 and raising it needs that measurement, never the file limits (64 KiB recipes, the coach-plan paste
 limit for plans).
 
@@ -220,7 +220,7 @@ failure rather than writing somewhere less protected.
 
 **Wiping.** All three documents are content the user can delete. The app's "Delete everything"
 funnel clears the catalog (`messagesCatalogPublisher.clear`, unconditionally since 2026-09-23) and
-both inboxes (`FernletMessagesRecipeInboxCoordinator.clear`); see `Docs/PrivacyWipeCoverage.md`. The
+both inboxes (`FernletMessagesRecipeInboxCoordinator.clear`); see `Tests/FernletTests/PrivacyWipeCoverageTests.swift`. The
 extension itself persists nothing outside these files.
 
 ### Position relative to the walls

@@ -893,7 +893,8 @@ struct MeshP6DeterminismAcceptanceTests {
             scanned += 1
             // `Issue.record` rather than an interpolated `#expect` comment (item 9 review, P3-2):
             // the house rule is literal comments, and which FILE tripped is worth keeping.
-            if lines.count <= 100 {
+            // Read by content, not length: a battery may be three cells long (P10's honesty file is).
+            if lines.count < 40 || !lines.contains(where: { $0.contains("@Test") }) {
                 Issue.record("\(path): an empty scan is a wall that stopped looking")
             }
             let offenders = lines.filter {
