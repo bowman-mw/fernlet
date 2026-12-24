@@ -1,17 +1,19 @@
-# Publishes the static site in `Site/` to GitHub Pages.
+# Checks the static site in `Site/` and publishes it, to one of two hosts.
 #
-# The site is plain HTML/CSS/JS with no build step — this workflow just uploads the folder.
+# The site is plain HTML/CSS/JS with no build step — this workflow runs the checks below, then
+# uploads the folder as it is. The checks come first on either host, so a stale privacy policy or
+# an off-origin asset fails the run instead of going live.
 #
-# ONE-TIME SETUP (owner, in the GitHub UI): Settings → Pages → Build and deployment →
-# Source: **GitHub Actions**. Without that, this workflow's deploy step fails with a
-# "Pages site not found" style error. To serve it at fernlet.com instead of
-# bowman-mw.github.io/fernlet, add the custom domain there too (it writes a `CNAME` file) and
-# point DNS at GitHub — see Site/README.md, which also covers the Cloudflare Pages alternative.
+# WHICH HOST: the repository variable FERNLET_SITE_HOST.
+#   - not set (the default): GitHub Pages, as before. One-time setup: Settings → Pages → Build and
+#     deployment → Source: **GitHub Actions**, and the custom domain there.
+#   - `cloudflare`: Cloudflare Pages, project `fernlet`. It serves `Site/_headers`, so the real
+#     security headers go out, which GitHub Pages cannot do. Setup and the move, step by step:
+#     Site/README.md, "Moving to Cloudflare Pages".
 #
 # NOTE ON HEADERS: GitHub Pages ignores `Site/_headers` (that file is a Cloudflare/Netlify
 # feature). The CSP is therefore also declared as a <meta http-equiv> in every page, so the
-# "no external requests" guarantee holds on either host. HSTS/X-Frame-Options cannot be set
-# from a meta tag; if those matter, deploy on Cloudflare Pages instead.
+# "no external requests" guarantee holds on either host.
 
 name: Pages
 
@@ -136,17 +138,20 @@ jobs:
           PY
 
       - uses: actions/configure-pages@v5
+        if: vars.FERNLET_SITE_HOST != 'cloudflare'
 
       # Keep this at v3. v4 leaves dot-folders out of the artifact without saying so, which would
       # drop Site/.well-known/ and with it the association file. The step after this one checks
       # the artifact itself, so a bump that loses the file fails here and never deploys.
       - uses: actions/upload-pages-artifact@v3
+        if: vars.FERNLET_SITE_HOST != 'cloudflare'
         with:
           path: Site
 
       # The deploy job publishes the artifact, not the folder, so this reads the tar the step above
       # built and uploaded ($RUNNER_TEMP/artifact.tar).
       - name: The uploaded artifact carries the association file and the probe page
+        if: vars.FERNLET_SITE_HOST != 'cloudflare'
         run: |
           set -euo pipefail
           tar -tf "$RUNNER_TEMP/artifact.tar" > "$RUNNER_TEMP/artifact-files.txt"
@@ -158,6 +163,7 @@ jobs:
   deploy:
     name: Deploy to Pages
     needs: build
+    if: vars.FERNLET_SITE_HOST != 'cloudflare'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -165,3 +171,45 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The same folder, published to Cloudflare Pages instead. It runs only after the checks in
+  # `build` pass, and only when the repository variable says Cloudflare is the host.
+  deploy-cloudflare:
+    name: Deploy to Cloudflare Pages
+    needs: build
+    if: vars.FERNLET_SITE_HOST == 'cloudflare'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Makes the Pages project the first time. Afterwards it already exists and this step fails,
+      # which is expected and ignored.
+      - name: Create the Pages project if it is not there yet
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create fernlet --production-branch=main
+
+      - name: Upload Site/
+        id: upload
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy Site --project-name=fernlet --branch=main
+
+      # The upload must not lose the dot-folder: universal links need the association file. This
+      # reads it back from the deployment that was just made, and fails the run if it is not JSON.
+      - name: The deployment serves the association file
+        env:
+          DEPLOYMENT_URL: ${{ steps.upload.outputs.deployment-url }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOYMENT_URL" ]; then
+            echo "::error::the upload step reported no deployment address"
+            exit 1
+          fi
+          curl -fsS --retry 5 --retry-delay 5 "$DEPLOYMENT_URL/.well-known/apple-app-site-association" \
+            | python3 -c 'import json, sys; json.load(sys.stdin)'

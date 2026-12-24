@@ -63,7 +63,7 @@ When editing `style.css`, keep text at 4.5:1 or better on every tint, not only o
 `--hair` tokens for hairlines. There is no dark theme: `color-scheme:only light` keeps browsers from
 making one.
 
-## Deploying — GitHub Pages (the wired-up path)
+## Deploying — GitHub Pages (the host until the move below)
 
 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) publishes this folder on every push
 to `main` that touches `Site/` (and on demand via **Actions → Pages → Run workflow**). There is no
@@ -100,20 +100,43 @@ Note also that `404.html` links with absolute paths (`/style.css`, `/assets/…`
 a domain root but **wrong under a project sub-path** like `bowman-mw.github.io/fernlet/`. Either use
 the custom domain, or make those links relative before relying on the 404 page there.
 
-## Deploying — Cloudflare Pages (alternative; serves the real headers)
+## Moving to Cloudflare Pages
 
-One-time setup (needs a Cloudflare account + registrar access):
+The same workflow can publish to Cloudflare Pages instead. Cloudflare serves `_headers`, so the
+real security headers go out, and fernlet.com's DNS is already at Cloudflare. The checks still run
+first: the workflow uploads the folder itself, so Cloudflare needs no access to the repository.
+The Coach site ([`CoachSite/`](../CoachSite)) is published the same way.
 
-1. Create a free Cloudflare account → **Workers & Pages → Create → Pages**.
-2. Either **connect the Git repo** (project root = `Site/`, no build command, output dir = `/`)
-   or **Direct Upload** the `Site/` folder contents.
-3. **Custom domains → add `fernlet.com`** (and `www.fernlet.com` if desired). Cloudflare will ask
-   to manage DNS: at the registrar, change the nameservers to the two Cloudflare gives you.
-   HTTPS is automatic once DNS propagates.
-4. Set the same two App Store Connect URLs as above.
+The switch is the repository variable `FERNLET_SITE_HOST`. Nothing changes until it is set.
 
-Subsequent deploys: push (Git-connected) or re-upload the folder (Direct Upload). Use one host or
-the other — pointing both at `fernlet.com` is a DNS conflict, not a fallback.
+1. **Token and secrets.** As in [`CoachSite/README.md`](../CoachSite/README.md), steps 1 and 2:
+   a Cloudflare token with Account → Cloudflare Pages → Edit, saved with the Account ID as the
+   repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The two sites share them.
+2. **Switch the workflow.** Settings → Secrets and variables → Actions → Variables:
+   `FERNLET_SITE_HOST` = `cloudflare`. Then Actions → Pages → Run workflow, on `main`. It creates
+   the project `fernlet`, uploads `Site/`, and checks that the association file is served.
+   fernlet.com itself is still served by GitHub at this point.
+3. **Look at the copy.** Open the `pages.dev` address the run prints. Check the home page, a
+   feature page, `/privacy/`, `/support/` and a made-up address for the 404 page.
+4. **Move the address.** Cloudflare dashboard → Workers & Pages → `fernlet` → Custom domains →
+   Set up a domain → `fernlet.com`, then again for `www.fernlet.com`. If Cloudflare says a DNS
+   record already exists, delete the old records for that name (the A and AAAA records that point
+   at GitHub, and the `www` CNAME to `bowman-mw.github.io`) and press again. The site is
+   unreachable for the moment between the two.
+5. **Check.** `curl -sI https://fernlet.com/` should show `x-frame-options: DENY` and no
+   `x-github-request-id`. `https://fernlet.com/.well-known/apple-app-site-association` should come
+   back as `application/json`. The App Store Connect URLs do not change.
+6. **Retire GitHub Pages.** Settings → Pages → remove the custom domain, then unpublish the site.
+   Afterwards the GitHub Pages steps in `pages.yml` and the `CNAME` file at the repository root
+   can be deleted in a follow-up change.
+
+To go back: delete the variable, put the DNS records and the GitHub Pages custom domain back, and
+run the workflow. Use one host or the other — pointing both at `fernlet.com` is a DNS conflict,
+not a fallback.
+
+`www.fernlet.com` shows the same pages on Cloudflare instead of forwarding to `fernlet.com`. Every
+page names its `fernlet.com` address as canonical, so search engines treat them as one. A
+forwarding rule (Cloudflare → Rules → Redirect Rules) is optional.
 
 ## Universal links
 
