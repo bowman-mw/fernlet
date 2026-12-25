@@ -643,10 +643,12 @@ extension FernletStore {
     ///   - startDayKey: the day plan-day 1 lands on.
     ///   - struckExerciseKeys: normalized keys the user chose to strike from the safety flags.
     ///   - collisionPolicy: what to do about days that already hold planned workouts.
+    ///   - dayPolicies: the days, by day key, that go by a policy of their own instead.
     func applyCoachPlan(_ review: CoachPlanImportReview,
                         startingOn startDayKey: String,
                         struckExerciseKeys: Set<String>,
-                        collisionPolicy: CoachPlanCollisionPolicy) -> CoachPlanImportResult? {
+                        collisionPolicy: CoachPlanCollisionPolicy,
+                        dayPolicies: [String: CoachPlanCollisionPolicy] = [:]) -> CoachPlanImportResult? {
         // R5: validate BOTH parameters at entry. A `startDayKey` that isn't a day key makes every
         // plan day skip, so without this the catalog and the edits would be written for an import
         // that then reports "nothing was changed".
@@ -659,7 +661,7 @@ extension FernletStore {
         // (under `.replace`), write nothing in their place, and then return nil — so the UI would say
         // "nothing was changed" over real data loss. Bail before any mutation instead.
         let writesSomething = planWritesAnything(plan, startingOn: startDayKey, filter: filter,
-                                                  collisionPolicy: collisionPolicy)
+                                                  collisionPolicy: collisionPolicy, dayPolicies: dayPolicies)
         // An edits-only plan writes no new days and is still a real import — but only edits that
         // survive the strikes count, or a fully-struck edit set would mutate the catalog first.
         let survivingEdits = review.resolvedEdits.filter(filter.survives)
@@ -680,7 +682,7 @@ extension FernletStore {
         // the user would see "3 adjusted" for rows that no longer existed when the edit ran.
         let edits = applyResolvedEdits(survivingEdits, filter: filter, plan: plan)
         let days = applyPlanDays(plan, startingOn: startDayKey, filter: filter,
-                                 collisionPolicy: collisionPolicy)
+                                 collisionPolicy: collisionPolicy, dayPolicies: dayPolicies)
         let writtenDayKeys = edits.dayKeys + days.dayKeys
 
         guard let first = writtenDayKeys.min(), let last = writtenDayKeys.max() else {
@@ -778,7 +780,8 @@ extension FernletStore {
     private func applyPlanDays(_ plan: CoachPlan,
                                startingOn startDayKey: String,
                                filter: CoachPlanStrikeFilter,
-                               collisionPolicy: CoachPlanCollisionPolicy) -> (planned: Int, dayKeys: [String]) {
+                               collisionPolicy: CoachPlanCollisionPolicy,
+                               dayPolicies: [String: CoachPlanCollisionPolicy]) -> (planned: Int, dayKeys: [String]) {
         var plannedCount = 0
         var dayKeys: [String] = []
         let today = FernletDate.dayKey(for: Date())
@@ -793,6 +796,7 @@ extension FernletStore {
             guard !sessions.isEmpty else { continue }
 
             let existing = loadDay(for: dayKey).plannedWorkouts
+            let collisionPolicy = dayPolicies[dayKey] ?? collisionPolicy
             let preservesCollision = collisionPolicy == .keepExisting
                 || (collisionPolicy == .replaceFutureConflicts && dayKey < today)
             if preservesCollision, !existing.isEmpty {
@@ -823,11 +827,13 @@ extension FernletStore {
     private func planWritesAnything(_ plan: CoachPlan,
                                     startingOn startDayKey: String,
                                     filter: CoachPlanStrikeFilter,
-                                    collisionPolicy: CoachPlanCollisionPolicy) -> Bool {
+                                    collisionPolicy: CoachPlanCollisionPolicy,
+                                    dayPolicies: [String: CoachPlanCollisionPolicy]) -> Bool {
         let today = FernletDate.dayKey(for: Date())
         for day in plan.days {
             guard !day.isRestDay, day.sessions.contains(where: filter.prescribesSomething),
                   let dayKey = Self.dayKey(startingOn: startDayKey, offsetBy: day.dayIndex - 1) else { continue }
+            let collisionPolicy = dayPolicies[dayKey] ?? collisionPolicy
             let preserve = collisionPolicy == .keepExisting
                 || (collisionPolicy == .replaceFutureConflicts && dayKey < today)
             if !preserve || loadDay(for: dayKey).plannedWorkouts.isEmpty { return true }
