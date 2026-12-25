@@ -145,7 +145,7 @@ jobs:
       - name: The Mac-ready set on native macOS (Scripts/macos-build-selftest.sh)
         # The Mac-ready set builds for iOS 27 and native macOS 26 (plan step A0.6). This step builds the
         # MacReady product, which names the set (FernletFoundation, FernletCrypto, FernletDomainModel,
-        # FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook and FernletExerciseArt, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
+        # FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook, FernletExerciseArt and FernletCoachLink, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
         # plan step A1.3, is built and tested on macOS by its own repository's CI since), for
         # generic/platform=macOS, arm64 and x86_64, with warnings as errors, after proving the check is
         # a macOS build: a planted `import UIKit` must fail it with "unable to resolve module dependency:
