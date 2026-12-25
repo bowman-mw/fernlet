@@ -19,6 +19,7 @@ to the rules below, before every deploy.
 | `privacy/` | The website's privacy statement. The app's policy goes here before release; this will be the App Store privacy policy URL. |
 | `404.html` | Not-found page. |
 | `style.css` | The whole site's styling. Follows the device's light or dark setting. |
+| `fonts/` | The three fonts the site uses, and their licences (SIL Open Font License). |
 | `assets/coach-icon.svg`, `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The app icon, the cream whistle on light Sea. The SVG is the icon redrawn square by square on its 26-square grid. |
 | `assets/screens/` | Pieces of the approved screen drawings. They are drawings, not screenshots: the app is not built yet. |
 | `_headers` | Cloudflare Pages header rules: the security headers and the same Content-Security-Policy as the pages' `<meta>` tag. |
@@ -35,9 +36,9 @@ to the rules below, before every deploy.
   site. The only links out are to `https://fernlet.com/` and the support address.
 - **Text size.** Sizes are in `rem`, so the page follows the reader's text size. Check a changed
   page at phone width with the text doubled: nothing may be cut off.
-- **Fonts.** `style.css` names the same families as fernlet.com. Neither site ships the font files
-  yet, so the device's own serif and sans-serif draw. When the files are added to `Site/fonts/`,
-  add them here too, each with its licence beside it.
+- **Fonts.** `fonts/` holds this site's own copies of Fraunces, DM Sans and Playfair Display,
+  identical to the files in `Site/fonts/`, each with its licence beside it. Never edit or subset
+  them: [`Site/fonts/README.md`](../Site/fonts/README.md) says why, and where they come from.
 
 ## Previewing
 

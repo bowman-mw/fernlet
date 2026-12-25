@@ -1,7 +1,11 @@
 /* Fernlet Coach — coach.fernlet.com
    Self-contained: no script, no external requests. The look follows the approved Coach screens:
    Walnut bars and plates, Sea buttons and links, cream cards with a dark outline on dotted paper.
-   Font names match fernlet.com's list; neither site ships the files yet, so the fallbacks draw. */
+   Fonts are this site's own copies in /fonts/, the same files fernlet.com serves. */
+
+@font-face { font-family: "Fraunces"; src: url("fonts/Fraunces.woff2") format("woff2-variations"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("fonts/DMSans.woff2") format("woff2-variations"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Italic.woff2") format("woff2-variations"); font-style: italic; font-display: swap; }
 
 :root{
   --paper:#F4EDDD; --dot:rgba(61,46,30,.13); --card:#FFF6E0; --card-sea:#DCEBF0;
