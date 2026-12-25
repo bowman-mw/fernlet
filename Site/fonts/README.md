@@ -1,7 +1,7 @@
 # Self-hosted fonts
 
 The site loads **no external resources** — the CSP in `../_headers` sets `font-src 'self'`,
-so the design-system fonts must live here. Drop these six files in this folder:
+so the design-system fonts live here:
 
 | File | Family | Where to get it |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ All five families are under the SIL Open Font License 1.1. The site may serve th
 family's copyright notice and license sit beside its files, so add a family's license file to this
 folder in the same commit as its `.woff2`. Copy the first four from
 [`FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES/`](../../FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES). The app doesn't bundle Playfair
-Display, so for that one save the `OFL.txt` from Google Fonts' Playfair Display download as
+Display, so its license is the `OFL.txt` from Google Fonts' Playfair Display, saved as
 `PlayfairDisplay-OFL.txt`.
 
 | Font files | License file |
@@ -46,8 +46,12 @@ could not be served as "Playfair Display". Two shortcuts produce modified files,
 - converting the app's bundled Fraunces or DM Sans TTFs, which are static instances made from
   the variable fonts.
 
-## Until the files are here
+## Where these copies came from
 
-`style.css` declares each `@font-face` with a fallback stack, so the site renders correctly
-with system serifs and sans-serifs if the files are missing — it just won't be on-brand.
-Nothing 404s in a way that breaks the page.
+Converted on 2026-12-24 with `woff2_compress` 1.0.3 from unmodified TTFs. Fraunces, DM Sans and
+Playfair Display came from [google/fonts](https://github.com/google/fonts) at commit `ba5b6e57`.
+DM Serif Display and Instrument Serif came from the app's bundled TTFs, which are identical to the
+files at that commit.
+
+`style.css` gives each `@font-face` a fallback stack, so a page still reads correctly in system
+serifs and sans-serifs while a font loads or if one is missing.

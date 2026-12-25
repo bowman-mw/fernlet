@@ -37,6 +37,7 @@ The fonts in FernletKit/Sources/FernletUI/Resources/Fonts are not covered by the
 Each family is licensed under the SIL Open Font License, Version 1.1.
 Its copyright notice and the license text are in
 FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES, and the app bundle carries the same files.
+The website's copies in Site/fonts are under the same license, with each family's text beside them.
 
 Fraunces
   Copyright 2018 The Fraunces Project Authors
@@ -56,6 +57,11 @@ Instrument Serif
 DM Sans
   Copyright 2014 The DM Sans Project Authors
   (https://github.com/googlefonts/dm-fonts)
+
+Playfair Display (website only)
+  Copyright 2017 The Playfair Display Project Authors
+  (https://github.com/clauseggers/Playfair-Display), with Reserved Font
+  Name "Playfair Display"
 
 BIP39 English word list
 
