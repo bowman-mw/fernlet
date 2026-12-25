@@ -32,7 +32,7 @@ second small script of its own, `probe/probe.js`, under the same rules, and the 
 | `style.css` | The whole site's styling. One light look for everyone, whatever the device is set to (owner, 2026-12-18). Design tokens mirror the Fernlet Design System (Fraunces + DM Serif Display + Instrument Serif + DM Sans) on a near-white ground, with five soft tints (mint, butter, sky, blush, lilac) for the top of each page and behind the pictures. |
 | `app.js` | Progressive-enhancement interactions. Optional by construction. |
 | `assets/` | The brand mark and the favicons. `fernlet-mark-header.svg` is the nav/footer logo, the pixel fern; `fernlet-mark-header-dark.svg` is the same mark with the bark-brown stem recoloured to pale sage (`#C8DBC2`, the app's own dark-icon treatment) for a dark ground; the pages no longer use it. `favicon.svg` is the tab icon, the pixel fern drawn on a 16-pixel grid with no background (its stem turns pale sage in a dark browser), with `favicon-32.png` / `favicon-16.png` as the raster fallback; `apple-touch-icon.png` (180px) is the App Store icon's pixel Sprout, for iOS home screens. These and the two header marks are drawn by [`Scripts/render-pixel-icons.py`](../Scripts/render-pixel-icons.py) along with the app icon set: rerun it, never hand-edit them. `assets/companion/` is the pixel companion, five states × three frames (resting, in-breath, settled), drawn by the app's own painter through [`Scripts/render-site-companion.sh`](../Scripts/render-site-companion.sh): rerun it when the painter changes. `assets/screens/` holds the app screenshots, 600 px wide JPEGs, and `assets/bits/` holds 6:5 pieces of them for the picture cards. All are captured on a simulator from the DEBUG demo data and the household's test scenes only, never from anyone's own phone, and none shows a person. |
-| `fonts/` | Self-hosted woff2 files — see [`fonts/README.md`](fonts/README.md) for what to drop in. |
+| `fonts/` | Self-hosted woff2 files — see [`fonts/README.md`](fonts/README.md) for where they come from and their licenses. |
 | `_headers` | Cloudflare/Netlify header rules: security baseline + font caching + the `application/json` content-type rule for the association file. **Ignored by GitHub Pages** (see below). |
 | `.nojekyll` | Stops any Jekyll processing, so `_headers` and future `_`-prefixed paths publish verbatim. |
 
@@ -50,10 +50,7 @@ all three, and the Pages workflow re-checks the same thing before every deploy �
 policy fails the deploy instead of going live. Any material change: update all three and bump the
 effective date in all three.
 
-## Still to do
-
-1. **Add the font files** listed in [`fonts/README.md`](fonts/README.md). The site degrades to
-   system serifs without them, so this is not blocking — but it is not on-brand until done.
+## After editing styles or scripts
 
 After editing `style.css`, `app.js`, `probe/probe.js`, `link/link.js`, `link/link.css` or the favicons, run
 [`Scripts/site-asset-versions.py`](../Scripts/site-asset-versions.py). GitHub Pages caches the pages for
