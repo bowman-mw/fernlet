@@ -7160,6 +7160,8 @@ struct RecipeDetailView: View {
     var onMealsLogged: MealLogReporter = .none
     /// Opens another recipe of the household in place of, or over, this one (step 2d): the original, or a version.
     var onOpenLinked: (UUID) -> Void = { _ in }
+    /// "Saved to your recipe book" with its Undo, for a recipe that just came in a coach's link.
+    var savedLine: CoachLinkSavedBanner?
     /// Draws the first of its two book pages alone: the contents' right page on the open iPhone Duo.
     var showsFirstPageOnly = false
     /// Which iPhone Duo screen this is, the recipe book this page is in, and the recipes either side of it there.
@@ -7180,9 +7182,11 @@ struct RecipeDetailView: View {
         onShare: @escaping (RecipeDefinition) -> Void,
         onCookLog: @escaping (RecipeDefinition, MealType, String, LoggedAmount) -> Meal? = { _, _, _, _ in nil },
         onMealsLogged: MealLogReporter = .none,
-        onOpenLinked: @escaping (UUID) -> Void = { _ in }
+        onOpenLinked: @escaping (UUID) -> Void = { _ in },
+        savedLine: CoachLinkSavedBanner? = nil
     ) {
         self.store = store
+        self.savedLine = savedLine
         self.onOpenLinked = onOpenLinked
         self.initialRecipe = recipe
         self.onEdit = onEdit
@@ -7485,6 +7489,7 @@ struct RecipeDetailView: View {
 
     /// The photo-save and re-import outcome lines.
     @ViewBuilder private var noticeLines: some View {
+        savedLine
         if let photoNotice {
             FernletNotice(text: Text(verbatim: photoNotice), tone: .warn) { EmptyView() }
         }
