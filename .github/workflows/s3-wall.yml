@@ -1861,6 +1861,19 @@ jobs:
           set -euo pipefail
           Scripts/run-gated-suites.sh recipe-wire 23 RecipeMultipartWireTests
 
+      - name: Coach links (the plan and recipe links from Fernlet Coach, switched off in every shipping build)
+        # The off switch is a constant, and CoachLinksBoundaryTests is what notices it turned on or an entry point
+        # drawn past it. Beside it: the link format's bounds and goldens (an old link must keep opening), the inbox
+        # that saves a link once and refuses it when "Receive plans and recipes" is off, and the pages' decisions.
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh coach-links 64 \
+            CoachLinkFormatTests \
+            CoachLinkReceivingTests \
+            CoachLinkDecisionTests \
+            CoachLinkPagesTests \
+            CoachLinksBoundaryTests
+
       - name: AI model errors (an overflow, a refusal and a timeout each reach the person in their own words)
         # From the iOS 27 job (xcode-27.yml, 2026-12-12 to 2026-12-19), folded in here once S3 Wall ran on
         # iOS 27 itself: how Fernlet reads iOS 27's `LanguageModelError`, and a page cut to fit the model.
