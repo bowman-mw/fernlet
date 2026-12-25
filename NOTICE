@@ -37,7 +37,8 @@ The fonts in FernletKit/Sources/FernletUI/Resources/Fonts are not covered by the
 Each family is licensed under the SIL Open Font License, Version 1.1.
 Its copyright notice and the license text are in
 FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES, and the app bundle carries the same files.
-The website's copies in Site/fonts are under the same license, with each family's text beside them.
+The websites' copies in Site/fonts and CoachSite/fonts are under the same license, with each
+family's text beside them.
 
 Fraunces
   Copyright 2018 The Fraunces Project Authors

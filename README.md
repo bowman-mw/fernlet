@@ -174,7 +174,7 @@ Everything here is licensed under the [Mozilla Public License 2.0](LICENSE), exc
 - **The bundled fonts** in [`FernletKit/Sources/FernletUI/Resources/Fonts/`](FernletKit/Sources/FernletUI/Resources/Fonts), which are under the SIL Open Font
   License 1.1. Each family's copyright notice and license are in
   [`FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES/`](FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES).
-  The website's copies in [`Site/fonts/`](Site/fonts) are under the same license, with each family's text beside them.
+  The websites' copies in [`Site/fonts/`](Site/fonts) and [`CoachSite/fonts/`](CoachSite/fonts) are under the same license, with each family's text beside them.
 - **The third-party material** listed in [`NOTICE`](NOTICE).
 
 If you ship an app with Fernlet files you changed, you publish those changed files under the same
