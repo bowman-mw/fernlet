@@ -142,6 +142,8 @@ struct ContentView: View {
     /// 2026-11-30). The review ends at the person's decision (``endSharedRecipeReview(_:)``), and no
     /// other root sheet takes its place while it is open.
     @State private var sharedRecipeReview: SharedRecipeInboxRecord?
+    /// The pages of a coach's link: the sheet or full page that is up, and what follows it.
+    @State private var coachLinks = CoachLinkPresenter()
     /// The nearby workout whose review is on screen (``WorkoutShareReviewHost``).
     @State private var shownWorkoutShareID: UUID?
     /// The id of the share in review, kept past the sheet's close (which clears the item above) so the
@@ -247,6 +249,9 @@ struct ContentView: View {
             .onReceive(NotificationCenter.default.publisher(for: PendingIntentSheet.requestNotification)) { _ in
                 consumePendingNotificationSheet()
             }
+            .onReceive(NotificationCenter.default.publisher(for: CoachLinkRequest.requestNotification)) { _ in
+                openWaitingCoachLink(isNewRequest: true)
+            }
             .onReceive(NotificationCenter.default.publisher(for: FernletMessagesRecipeImportRequest.requestNotification)) { _ in
                 consumePendingMessagesRecipeImport()
             }
@@ -325,6 +330,7 @@ struct ContentView: View {
             // The world view's city tap shows the city on Home: any panel over Home closes.
             .onChange(of: passportPresenter.cityRequest) { _, request in if request != nil { closeWorldPanel() } }
             .sheet(item: $activeSheet, onDismiss: handleActiveSheetDismiss) { sheetContent(for: $0) }
+            .modifier(coachLinkHost)
             // A workout iOS closed mid-rest comes back by itself (owner, 2026-12-13). What waited behind it
             // opens at its close, as behind a sheet.
             .modifier(ReopenedWorkoutCover(store: store, session: $reopenedWorkout, onClosed: handleActiveSheetDismiss))
@@ -456,6 +462,7 @@ struct ContentView: View {
         // rather than branching per view is the point — the sensitive-visibility getters
         // AND it in, and the whole existing hide machinery follows from there.
         store.duressSessionActive = lockService.isDuressSessionActive
+        if case .locked = newState { coachLinks.dismissAll() }
         updatePrivateDataActivation(section: privateHubSection, lockState: newState)
         // Every sealed backup is sealed under the hub's content key, so turning one on from Settings
         // (reached from Home, where the hub is always re-locked) can only ever OWE the upload. This
@@ -845,6 +852,7 @@ struct ContentView: View {
         // It never opens Fernlet's canonical repositories directly.
         store.activateMessagesCatalog()
         _ = messagesRecipeInbox.purgeExpired()
+        openWaitingCoachLink()
         consumePendingMessagesRecipeImport()
         await store.processSharedRecipeImportQueue()
         presentWaitingSharedRecipe()
@@ -879,7 +887,7 @@ struct ContentView: View {
         // re-consumes the request (`handleSharedRecipeReviewDismiss`). A nearby workout's review holds
         // edits too (2026-12-12), and its close re-consumes it the same way.
         guard activeSheet == nil, reopenedWorkout == nil, messagesRecipeImport == nil, messagesWorkoutPlanImport == nil,
-              sharedRecipeReview == nil, shownWorkoutShareID == nil else { return }
+              sharedRecipeReview == nil, shownWorkoutShareID == nil, !coachLinks.isUp else { return }
         // A foreground App Intent (#6, e.g. "Log a meal in Fernlet") records which sheet it wants; honor
         // it before the notification path so a Siri/Shortcuts open lands on the right screen.
         if let target = PendingIntentSheet.consume() {
@@ -976,6 +984,7 @@ struct ContentView: View {
     /// or a Messages card's or opened file's (2026-12-12, when a workout's became editable).
     private var isRecipeShareHeldBack: Bool {
         activeSheet != nil || reopenedWorkout != nil || sharedRecipeReview != nil || messagesRecipeImport != nil || messagesWorkoutPlanImport != nil
+            || coachLinks.isUp
     }
 
     /// Whether a nearby workout waits. One already on screen yields only to what a recipe yields to;
@@ -1017,7 +1026,7 @@ struct ContentView: View {
         Binding(
             get: {
                 store.showConnectionInspector && sharedRecipeReview == nil
-                    && shownWorkoutShareID == nil && messagesWorkoutPlanImport == nil
+                    && shownWorkoutShareID == nil && messagesWorkoutPlanImport == nil && !coachLinks.isUp
             },
             set: { store.showConnectionInspector = $0 }
         )
@@ -1182,6 +1191,7 @@ struct ContentView: View {
             || messagesRecipeImport != nil
             || messagesWorkoutPlanImport != nil
             || sharedRecipeReview != nil
+            || coachLinks.isUp
     }
 
     private var tabPages: some View {
@@ -2474,6 +2484,7 @@ struct ContentView: View {
     /// A share whose review was shown before and never decided does not open here (owner pick
     /// 2026-12-03): it is counted for the Food page's row (``setAsideSharedRecipeCount``).
     private func presentWaitingSharedRecipe() {
+        openWaitingCoachLink()
         let decision = SharedRecipeReviewGate.decide(
             launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs,
             reviewShowing: sharedRecipeReview != nil, decoySession: store.duressSessionActive,
@@ -2497,6 +2508,22 @@ struct ContentView: View {
         openSharedRecipeReview(of: waiting)
     }
 
+    /// Opens a tapped coach link, by the shared-recipe review's rules but two: a decoy answers it too, with the
+    /// page that says nothing, and it waits for no strip, since the person asked.
+    private func openWaitingCoachLink(isNewRequest: Bool = false) {
+        let gate = SharedRecipeReviewGate.decide(
+            launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs, reviewShowing: false, decoySession: false,
+            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs, stripUp: false,
+            inBackground: SharedRecipeReviewGate.appIsInBackground)
+        coachLinks.openWaiting(store: store, isDecoy: store.duressSessionActive, gate: gate, isNewRequest: isNewRequest)
+    }
+
+    /// The coach link pages over the root.
+    private var coachLinkHost: CoachLinkHost {
+        CoachLinkHost(presenter: coachLinks, store: store, onMealsLogged: mealLogReporter,
+                      onRecheck: { openWaitingCoachLink() }, onClosed: presentWhatWaitedBehindAReview)
+    }
+
     /// Whether a logged strip holds the bottom slot: the meal toast, or another sheet's.
     private var isLoggedStripUp: Bool { mealLogNotification != nil || toastPresenter.current != nil }
 
@@ -2511,6 +2538,7 @@ struct ContentView: View {
     /// waiting" row goes the moment one starts and is counted again when it ends (2026-12-03).
     private func handleDuressSessionChange(_ active: Bool) {
         store.duressSessionActive = active
+        coachLinks.dismissAll()
         // A strip about a dish on the household's table says that there is one (step 3b).
         if active { toastPresenter.takeDownTableStrip() }
         presentWaitingSharedRecipe()

@@ -300,6 +300,10 @@ enum UITestSupport {
     /// `FernletApp`.
     static var householdRecipeScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_RECIPES"] }
 
+    /// `FERNLET_UI_TEST_COACH_LINKS=<scene>`: one coach link page on a store in memory (`CoachLinkTestScene.names`:
+    /// `broken`, `decide`, `saved` …). Consumed by `FernletApp`.
+    static var coachLinkScene: String? { env["FERNLET_UI_TEST_COACH_LINKS"] }
+
     /// `FERNLET_UI_TEST_HOUSEHOLD_FOODS=<scene>` — one products and foods screen in a household (step 2e;
     /// `HouseholdFoodTestScenes.names`: `f_shelf`, `f_rae`, `f_scan2` …), the app's own screen on a store in memory with the
     /// drawing's foods. Consumed by `FernletApp`.
@@ -409,6 +413,7 @@ enum UITestSupport {
     static var householdJoinScene: String? { nil }
     static var householdPageScene: String? { nil }
     static var householdRecipeScene: String? { nil }
+    static var coachLinkScene: String? { nil }
     static var householdFoodScene: String? { nil }
     static var householdGroceryScene: String? { nil }
     static var householdTableScene: String? { nil }

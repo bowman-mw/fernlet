@@ -145,6 +145,7 @@ then becomes the inflater's hard ceiling — the output closure throws the momen
 would pass it — and the inflated count must equal it exactly, so a truncated stream or one that lies
 about its length is refused rather than half-read. The Swift overlay's `OutputFilter` does the work,
 so the seam needs no unsafe pointer and no Power-of-10 allowlist entry.
+`FernletCoachLink` reuses this module's DEFLATE and base64url helpers through `package` access.
 
 The bounds in ``ExchangeLimits`` come from Apple, not from taste. Apple documents that an
 `MSMessage` URL "cannot be longer than 5,000 characters"; ``ExchangeLimits/maxMessageURLCharacters``

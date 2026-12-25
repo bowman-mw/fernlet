@@ -478,6 +478,7 @@ struct MoveView: View {
     private var scrollContent: some View {
         DuoColumns(alignment: .leading, spacing: look == nil ? 16 : 18, margin: 20) {
             headerRow
+            CoachLinkWaitingSlot(store: store)
             // Watch plan step 9, D: after a watch workout, the finish screen's card, once, at the top of Move.
             if let notice = store.maxHeartRateCardOnMove {
                 GuidedMaxHeartRateCard(notice: notice, store: store)
@@ -639,6 +640,7 @@ struct MoveView: View {
             loadInitialSnapshotsIfNeeded()
             store.reconcileGuidedRunFromAppGroup()
             openRequestedTrainerExportIfNeeded()
+            store.coachLinkInbox.refresh()
             // Travel days are remembered as day keys for later forgiveness (§13.4).
             store.rememberWorkoutTravelDays()
             #if DEBUG

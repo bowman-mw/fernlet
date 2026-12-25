@@ -110553,6 +110553,3648 @@
         }
       }
     },
+    "coachLink.again.openPlan" : {
+      "comment" : "Button: opens a coach's plan",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open the plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir el plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir el plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir el plan"
+          }
+        }
+      }
+    },
+    "coachLink.again.openRecipe" : {
+      "comment" : "Button: opens a recipe that was saved before",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open the recipe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir la receta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir la receta"
+          }
+        }
+      }
+    },
+    "coachLink.again.plan" : {
+      "comment" : "A coach's link that was opened before. Argument: a day such as 'Fri 11 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You saved this plan on %@. Tapping the link again changed nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardaste este plan el %@. Al volver a tocar el enlace no ha cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardaste este plan el %@. Al volver a tocar el enlace no cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardaste este plan el %@. Al volver a tocar el enlace no cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.again.recipe" : {
+      "comment" : "A coach's link that was opened before. Argument: a day such as 'Fri 11 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You saved this recipe on %@. Tapping the link again changed nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardaste esta receta el %@. Al volver a tocar el enlace no ha cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardaste esta receta el %@. Al volver a tocar el enlace no cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardaste esta receta el %@. Al volver a tocar el enlace no cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.again.title" : {
+      "comment" : "Title of the page for a coach's link that was opened before",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You already have this"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya lo tienes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya lo tienes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya lo tienes"
+          }
+        }
+      }
+    },
+    "coachLink.blocked.changes" : {
+      "comment" : "Shown when a plan opened from a coach's link can't be saved, because it tries to rewrite workouts already on the person's calendar.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This plan changes workouts you already have, and a link can only bring new ones."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este plan cambia entrenamientos que ya tienes, y un enlace solo puede traer entrenamientos nuevos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este plan cambia entrenamientos que ya tienes, y un enlace solo puede traer entrenamientos nuevos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este plan cambia entrenamientos que ya tienes, y un enlace solo puede traer entrenamientos nuevos."
+          }
+        }
+      }
+    },
+    "coachLink.broken.note" : {
+      "comment" : "What to do about a coach's link that lost a part",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ask your coach to send it again. If it was copied by hand, make sure the whole link came along."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pide a tu coach que te lo envíe otra vez. Si se copió a mano, comprueba que esté el enlace entero."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pídele a tu coach que te lo mande otra vez. Si se copió a mano, revisa que esté el enlace completo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pídele a tu coach que te lo mande otra vez. Si se copió a mano, revisa que esté el enlace completo."
+          }
+        }
+      }
+    },
+    "coachLink.broken.sentence" : {
+      "comment" : "A coach's link that lost a part",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Part of it got lost on the way, so Fernlet can’t open it. Nothing was saved or changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una parte se perdió por el camino y Fernlet no puede abrirlo. No se ha guardado ni cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una parte se perdió en el camino y Fernlet no puede abrirlo. No se guardó ni cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una parte se perdió en el camino y Fernlet no puede abrirlo. No se guardó ni cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.broken.title" : {
+      "comment" : "Title of the page for a coach's link that lost a part",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This link is incomplete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este enlace está incompleto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este enlace está incompleto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este enlace está incompleto"
+          }
+        }
+      }
+    },
+    "coachLink.change.byCoach" : {
+      "comment" : "Under the coach's version of a workout. Arguments: the coach's first name, then a day such as 'Wed 9 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Changed by %1$@ on %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambio de %1$@, %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambio de %1$@, %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambio de %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "coachLink.change.byCoachToday" : {
+      "comment" : "Under the coach's version of a workout. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Changed by %@ today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambio de %@, hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambio de %@, hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambio de %@, hoy"
+          }
+        }
+      }
+    },
+    "coachLink.change.coachRemoved" : {
+      "comment" : "In place of the plan's version of a workout: the plan no longer has it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The new plan leaves this workout out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan nuevo ya no incluye este entrenamiento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan nuevo ya no incluye este entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan nuevo ya no incluye este entrenamiento."
+          }
+        }
+      }
+    },
+    "coachLink.change.different" : {
+      "comment" : "VoiceOver, one line of a workout that is not the same in the other version. Argument: 'Box squat 3 × 8'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, different"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, distinto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, diferente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, diferente"
+          }
+        }
+      }
+    },
+    "coachLink.change.keepMine" : {
+      "comment" : "Choice between two versions of a workout, and the button that saves it: the person's own",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep mine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar el mío"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar el mío"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar el mío"
+          }
+        }
+      }
+    },
+    "coachLink.change.legend" : {
+      "comment" : "Under the two versions of one workout",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What’s different is in bold. Only this day changes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que cambia está en negrita. Solo cambia este día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que cambia está en negritas. Solo cambia este día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que cambia está en negritas. Solo cambia este día."
+          }
+        }
+      }
+    },
+    "coachLink.change.title" : {
+      "comment" : "Title of the page when the person and their coach both changed one workout",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You both changed it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ambas partes lo cambiaron"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ambas partes lo cambiaron"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ambas partes lo cambiaron"
+          }
+        }
+      }
+    },
+    "coachLink.change.which" : {
+      "comment" : "The person and their coach both changed one workout. Arguments: a day such as 'Mon 14 Dec', then the workout's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@. Which one do you want?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@. ¿Cuál prefieres?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@. ¿Cuál prefieres?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@. ¿Cuál prefieres?"
+          }
+        }
+      }
+    },
+    "coachLink.change.youRemoved" : {
+      "comment" : "In place of the person's version of a workout: they deleted it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You took this workout out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitaste este entrenamiento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitaste este entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitaste este entrenamiento."
+          }
+        }
+      }
+    },
+    "coachLink.chose.backup" : {
+      "comment" : "What the person chose: the backup exercise, then the one it replaced. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, not %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, no %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, no %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, no %2$@"
+          }
+        }
+      }
+    },
+    "coachLink.chose.both" : {
+      "comment" : "What the person chose: their own workout stays beside the plan's. Argument: its name. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your %@ stays too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También se queda lo tuyo: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También se queda lo tuyo: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También se queda lo tuyo: %@"
+          }
+        }
+      }
+    },
+    "coachLink.chose.bothMany" : {
+      "comment" : "What the person chose: their own workouts stay beside the plan's. Argument: two or more names, 'Swim and Yoga'. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your %@ stay too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También se queda lo tuyo: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También se queda lo tuyo: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También se queda lo tuyo: %@"
+          }
+        }
+      }
+    },
+    "coachLink.chose.kept" : {
+      "comment" : "What the person chose: this exercise was kept although Fernlet asked about it. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ stays"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda: %@"
+          }
+        }
+      }
+    },
+    "coachLink.chose.leftOut" : {
+      "comment" : "What the person chose: this exercise was left out. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin %@"
+          }
+        }
+      }
+    },
+    "coachLink.chose.mine" : {
+      "comment" : "What the person chose between two versions of a workout: their own. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You kept yours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservaste el tuyo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservaste el tuyo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservaste el tuyo"
+          }
+        }
+      }
+    },
+    "coachLink.chose.new" : {
+      "comment" : "What the person chose between two versions of a workout: the plan's. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You took the new one"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegiste el nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegiste el nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegiste el nuevo"
+          }
+        }
+      }
+    },
+    "coachLink.chose.swapped" : {
+      "comment" : "What the person chose: the coach's workout took the place of theirs. Arguments: the coach's first name, then their workout's name. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@’s, not your %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El de %1$@, no lo tuyo: %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El de %1$@, no lo tuyo: %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El de %1$@, no lo tuyo: %2$@"
+          }
+        }
+      }
+    },
+    "coachLink.chose.swappedNew" : {
+      "comment" : "What the person chose: the plan's workout took the place of theirs. Argument: their workout's name. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The new one, not your %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nuevo, no lo tuyo: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nuevo, no lo tuyo: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nuevo, no lo tuyo: %@"
+          }
+        }
+      }
+    },
+    "coachLink.chose.theirs" : {
+      "comment" : "What the person chose between two versions of a workout: the coach's. Argument: the coach's first name. No full stop.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You took %@’s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegiste el de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegiste el de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegiste el de %@"
+          }
+        }
+      }
+    },
+    "coachLink.coachName" : {
+      "comment" : "A coach's name with their title. Argument: the name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Coach %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coach %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coach %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coach %@"
+          }
+        }
+      }
+    },
+    "coachLink.coachWord" : {
+      "comment" : "The title in front of a coach's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Coach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coach"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coach"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coach"
+          }
+        }
+      }
+    },
+    "coachLink.decide.backup" : {
+      "comment" : "Choice: do the plan's backup exercise instead. Argument: the exercise's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use the backup, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la alternativa: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la alternativa: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la alternativa: %@"
+          }
+        }
+      }
+    },
+    "coachLink.decide.chooseThese" : {
+      "comment" : "Heading over the exercises and days of a plan the person has to decide about. Needs a plural variation.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Choose what to do with this one"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Choose what to do with these %lld"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elige qué hacer con esto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elige qué hacer con estos %lld"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elige qué hacer con esto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elige qué hacer con estos %lld"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elige qué hacer con esto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elige qué hacer con estos %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachLink.decide.coachBackup" : {
+      "comment" : "Choice: do the coach's backup exercise instead. Arguments: the coach's first name, then the exercise's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use %1$@’s backup, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la alternativa de %1$@: %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la alternativa de %1$@: %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la alternativa de %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "coachLink.decide.dayByDay" : {
+      "comment" : "Heading over the days of a plan, each with its own choice, under one choice for all of them",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Or day by day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O día por día"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O día por día"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O día por día"
+          }
+        }
+      }
+    },
+    "coachLink.decide.dayTaken" : {
+      "comment" : "Title of the question about a day that is taken. Argument: a day such as 'Wed 23 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ already has a workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El %@ ya tiene un entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El %@ ya tiene un entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El %@ ya tiene un entrenamiento"
+          }
+        }
+      }
+    },
+    "coachLink.decide.daysIntro" : {
+      "comment" : "Over the questions about a coach's plan when they are all about days. Arguments: how many days, then the coach's first name. Needs a plural variation.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$lld of the days in %2$@’s plan already has a workout of yours."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$lld of the days in %2$@’s plan already have a workout of yours."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld de los días del plan de %2$@ ya tiene un entrenamiento tuyo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld de los días del plan de %2$@ ya tienen un entrenamiento tuyo."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld de los días del plan de %2$@ ya tiene un entrenamiento tuyo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld de los días del plan de %2$@ ya tienen un entrenamiento tuyo."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld de los días del plan de %2$@ ya tiene un entrenamiento tuyo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld de los días del plan de %2$@ ya tienen un entrenamiento tuyo."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachLink.decide.doneStays" : {
+      "comment" : "Under the days of a coach's plan that already have a workout",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Workouts you’ve already done never change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los entrenamientos que ya has hecho no cambian nunca."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los entrenamientos que ya hiciste nunca cambian."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los entrenamientos que ya hiciste nunca cambian."
+          }
+        }
+      }
+    },
+    "coachLink.decide.intro" : {
+      "comment" : "Over the questions about a coach's plan. Arguments: the coach's first name, then how many questions. Needs a plural variation.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "The rest of %1$@’s plan is fine. Choose this one and Fernlet saves it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "The rest of %1$@’s plan is fine. Choose these %2$lld and Fernlet saves it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "El resto del plan de %1$@ está bien. Elige esto y Fernlet lo guarda."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "El resto del plan de %1$@ está bien. Elige estas %2$lld cosas y Fernlet lo guarda."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "El resto del plan de %1$@ está bien. Elige esto y Fernlet lo guarda."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "El resto del plan de %1$@ está bien. Elige estas %2$lld cosas y Fernlet lo guarda."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "El resto del plan de %1$@ está bien. Elige esto y Fernlet lo guarda."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "El resto del plan de %1$@ está bien. Elige estas %2$lld cosas y Fernlet lo guarda."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachLink.decide.later" : {
+      "comment" : "Button: puts a coach's plan aside, to be decided from the Move page",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Decide later"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Decidir más tarde"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Decidir después"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Decidir después"
+          }
+        }
+      }
+    },
+    "coachLink.decide.left" : {
+      "comment" : "The button under a coach's plan while questions are open: how many are left. Needs a plural variation.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left to choose"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left to choose"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Falta %lld por elegir"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Faltan %lld por elegir"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Falta %lld por elegir"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Faltan %lld por elegir"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Falta %lld por elegir"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Faltan %lld por elegir"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachLink.decide.new" : {
+      "comment" : "The workout a plan brings to a day that has one, when nobody vouches for who made it. Argument: 'Upper, 6 exercises'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "New: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuevo: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuevo: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuevo: %@"
+          }
+        }
+      }
+    },
+    "coachLink.decide.nothingPlanned" : {
+      "comment" : "Under the day a coach's plan would start. Argument: a count such as '7 days'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, with nothing planned yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, aún sin nada planeado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, aún sin nada planeado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, aún sin nada planeado"
+          }
+        }
+      }
+    },
+    "coachLink.decide.sameForAll" : {
+      "comment" : "Heading over one choice that answers every day at once. Argument: how many days, two or more.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do the same for all %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer lo mismo con los %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer lo mismo con los %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer lo mismo con los %lld"
+          }
+        }
+      }
+    },
+    "coachLink.decide.save" : {
+      "comment" : "Button: puts a coach's plan on the calendar",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Save the plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardar el plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardar el plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardar el plan"
+          }
+        }
+      }
+    },
+    "coachLink.decide.start" : {
+      "comment" : "Heading over the day a plan would start",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "When should it start?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuándo empieza?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuándo empieza?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuándo empieza?"
+          }
+        }
+      }
+    },
+    "coachLink.decide.swap" : {
+      "comment" : "Choice: the coach's workout takes the place of the person's own. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Swap for %@’s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar por el de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar por el de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar por el de %@"
+          }
+        }
+      }
+    },
+    "coachLink.decide.swapNew" : {
+      "comment" : "Choice: the plan's workout takes the place of the person's own. Nobody vouches for who made the plan.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Swap for the new one"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar por el nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar por el nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar por el nuevo"
+          }
+        }
+      }
+    },
+    "coachLink.decide.theirs" : {
+      "comment" : "The coach's workout on a day that already has one. Arguments: the coach's first name, then 'Upper, 6 exercises'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@’s: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %1$@: %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %1$@: %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "coachLink.decide.title" : {
+      "comment" : "Title of the page with the questions about a coach's plan",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Needs your decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falta tu decisión"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falta tu decisión"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falta tu decisión"
+          }
+        }
+      }
+    },
+    "coachLink.decide.useNew" : {
+      "comment" : "Choice between two versions of a workout: the one the plan brings. Nobody vouches for who made it.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use the new one"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar el nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar el nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar el nuevo"
+          }
+        }
+      }
+    },
+    "coachLink.decide.useTheirs" : {
+      "comment" : "Choice between two versions of a workout: the coach's. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use %@’s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar el de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar el de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar el de %@"
+          }
+        }
+      }
+    },
+    "coachLink.decide.yours" : {
+      "comment" : "The person's own workout on a day a coach's plan also wants. Argument: 'Swim, 30 min'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yours: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tuyo: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tuyo: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tuyo: %@"
+          }
+        }
+      }
+    },
+    "coachLink.dontKeep" : {
+      "comment" : "Button: closes a plan or recipe without saving it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Don’t keep it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No conservarlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No conservarlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No conservarlo"
+          }
+        }
+      }
+    },
+    "coachLink.expired.note" : {
+      "comment" : "What to do about a coach's link that has run out",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ask your coach to send a new one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pide a tu coach que te envíe uno nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pídele a tu coach que te mande uno nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pídele a tu coach que te mande uno nuevo."
+          }
+        }
+      }
+    },
+    "coachLink.expired.sentence" : {
+      "comment" : "A coach's link that is too old to open. Argument: a count such as '90 days'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A link works for %@. Nothing was saved or changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace funciona durante %@. No se ha guardado ni cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace funciona durante %@. No se guardó ni cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace funciona durante %@. No se guardó ni cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.expired.title" : {
+      "comment" : "Title of the page for a coach's link that has run out",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This link is too old"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este enlace es demasiado antiguo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este enlace es demasiado antiguo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este enlace es demasiado antiguo"
+          }
+        }
+      }
+    },
+    "coachLink.from" : {
+      "comment" : "Who a saved plan or recipe is from. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From your coach, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %@"
+          }
+        }
+      }
+    },
+    "coachLink.fromNotForYou" : {
+      "comment" : "A plan or recipe from the person's own coach that was made for somebody else. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From your coach, %@, but not made for you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %@, pero no hecho para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %@, pero no hecho para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %@, pero no hecho para ti"
+          }
+        }
+      }
+    },
+    "coachLink.ifYouKeepIt" : {
+      "comment" : "Heading over what happens when the person keeps a plan",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If you keep it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si lo conservas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si lo conservas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si lo conservas"
+          }
+        }
+      }
+    },
+    "coachLink.keep.caution" : {
+      "comment" : "Under a plan the coach made for somebody else, before it is kept",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Made for someone else, so the sets and reps may be too much. Go lighter at first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Está hecho para otra persona, así que las series y las repeticiones pueden ser demasiadas. Empieza con menos peso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Está hecho para otra persona, así que las series y las repeticiones pueden ser demasiadas. Empieza con menos peso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Está hecho para otra persona, así que las series y las repeticiones pueden ser demasiadas. Empieza con menos peso."
+          }
+        }
+      }
+    },
+    "coachLink.keep.cautionStranger" : {
+      "comment" : "Under a plan from somebody nothing vouches for, before it is kept",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not made for you, so the sets and reps may be too much. Go lighter at first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No está hecho para ti, así que las series y las repeticiones pueden ser demasiadas. Empieza con menos peso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No está hecho para ti, así que las series y las repeticiones pueden ser demasiadas. Empieza con menos peso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No está hecho para ti, así que las series y las repeticiones pueden ser demasiadas. Empieza con menos peso."
+          }
+        }
+      }
+    },
+    "coachLink.keep.checked" : {
+      "comment" : "What happens when the person keeps a plan that was not made for them",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet checks it first against what you avoid and the equipment you have."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet lo revisa primero según lo que evitas y el equipo que tienes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet lo revisa primero según lo que evitas y el equipo que tienes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet lo revisa primero según lo que evitas y el equipo que tienes."
+          }
+        }
+      }
+    },
+    "coachLink.keep.start" : {
+      "comment" : "What happens when the person keeps a plan that was not made for them",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You pick the day it starts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú eliges el día en que empieza."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú eliges el día en que empieza."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú eliges el día en que empieza."
+          }
+        }
+      }
+    },
+    "coachLink.keep.title" : {
+      "comment" : "Title of the page with the questions about a plan that was not made for the person",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Before you keep it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Antes de conservarlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Antes de conservarlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Antes de conservarlo"
+          }
+        }
+      }
+    },
+    "coachLink.keepAnyway" : {
+      "comment" : "Button and choice: keeps a plan, a recipe or an exercise although Fernlet asked about it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep it anyway"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservarlo igualmente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservarlo de todos modos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservarlo de todos modos"
+          }
+        }
+      }
+    },
+    "coachLink.notSaved.note" : {
+      "comment" : "What to do when a coach's link could not be saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tap the link again in a moment. It will still work."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelve a tocar el enlace en un momento. Seguirá funcionando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelve a tocar el enlace en un momento. Va a seguir funcionando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelve a tocar el enlace en un momento. Va a seguir funcionando."
+          }
+        }
+      }
+    },
+    "coachLink.notSaved.sentence" : {
+      "comment" : "Fernlet could not read or write its own files on the phone while it opened a coach's link",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Something went wrong with saving on this iPhone. Nothing was changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo ha fallado al guardar en este iPhone. No se ha cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo falló al guardar en este iPhone. No se cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo falló al guardar en este iPhone. No se cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.notSaved.title" : {
+      "comment" : "Title of the page when Fernlet could not read or write its own files on the phone",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet couldn’t open this"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido abrirlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo abrirlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo abrirlo"
+          }
+        }
+      }
+    },
+    "coachLink.off.sentence" : {
+      "comment" : "Under 'Fernlet can’t open this link'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing was saved or changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha guardado ni cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se guardó ni cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se guardó ni cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.off.title" : {
+      "comment" : "Title of the page for a link this build of Fernlet doesn't open. Say nothing of why.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet can’t open this link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no puede abrir este enlace"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no puede abrir este enlace"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no puede abrir este enlace"
+          }
+        }
+      }
+    },
+    "coachLink.plan.aWeek" : {
+      "comment" : "A plan's size. Arguments: a count such as '14 days', then how many workouts each week.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld a week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld por semana"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld por semana"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld por semana"
+          }
+        }
+      }
+    },
+    "coachLink.plan.aWeekAndWalk" : {
+      "comment" : "A plan's size. Arguments: a count such as '7 days', then how many workouts each week; it has one walk a week too.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld a week and a walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld por semana y una caminata"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld por semana y una caminata"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld por semana y una caminata"
+          }
+        }
+      }
+    },
+    "coachLink.plan.fromCoachStarts" : {
+      "comment" : "Under a saved plan's name. Arguments: the coach's first name, then a day such as 'Mon 21 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From your coach, %1$@. Starts %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %1$@. Empieza el %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %1$@. Empieza el %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu coach, %1$@. Empieza el %2$@."
+          }
+        }
+      }
+    },
+    "coachLink.plan.starts" : {
+      "comment" : "Under a coach plan's name: the day it starts. Argument: a day such as 'Mon 21 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Starts %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empieza el %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empieza el %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empieza el %@"
+          }
+        }
+      }
+    },
+    "coachLink.problem.changed" : {
+      "comment" : "A coach's plan was not saved: a new question came up as it was being saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your calendar changed, so there is something new to choose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu calendario ha cambiado y hay algo nuevo que elegir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu calendario cambió y hay algo nuevo que elegir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu calendario cambió y hay algo nuevo que elegir."
+          }
+        }
+      }
+    },
+    "coachLink.problem.empty" : {
+      "comment" : "A coach's plan was not saved: the person's choices leave no workout in it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Everything is left out, so there is nothing to save."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No queda nada incluido, así que no hay nada que guardar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No queda nada incluido, así que no hay nada que guardar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No queda nada incluido, así que no hay nada que guardar."
+          }
+        }
+      }
+    },
+    "coachLink.problem.notSaved" : {
+      "comment" : "A coach's plan was not saved, or could not be put aside: the phone could not be written to",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet couldn’t save this. Nothing was changed, so you can try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido guardarlo. No se ha cambiado nada, así que puedes volver a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo guardarlo. No se cambió nada, así que puedes intentarlo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo guardarlo. No se cambió nada, así que puedes intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "coachLink.receive.detail" : {
+      "comment" : "Under the switch 'Receive plans and recipes'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %@, in person or as a link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %@, en persona o como enlace"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %@, en persona o como enlace"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %@, en persona o como enlace"
+          }
+        }
+      }
+    },
+    "coachLink.receive.title" : {
+      "comment" : "A switch on a coach's page: whether their plans and recipes may arrive",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Receive plans and recipes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recibir planes y recetas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recibir planes y recetas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recibir planes y recetas"
+          }
+        }
+      }
+    },
+    "coachLink.receiveOff.keepOff" : {
+      "comment" : "Button: leaves a coach's links switched off",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep it off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarlo desactivado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarlo desactivado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarlo desactivado"
+          }
+        }
+      }
+    },
+    "coachLink.receiveOff.note" : {
+      "comment" : "Where the switch for a coach's links is. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The switch is on %@’s page, in Settings under Your coach. If you turn it on now, the link still works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El interruptor está en la página de %@, en Ajustes, en Tu coach. Si lo activas ahora, el enlace sigue funcionando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El interruptor está en la página de %@, en Configuración, en Tu coach. Si lo activas ahora, el enlace sigue funcionando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El interruptor está en la página de %@, en Configuración, en Tu coach. Si lo activas ahora, el enlace sigue funcionando."
+          }
+        }
+      }
+    },
+    "coachLink.receiveOff.sentence" : {
+      "comment" : "A link from a coach whose links are off. Argument: the coach's first name. The quoted words are the switch's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You switched off “Receive plans and recipes” for %@. Nothing was opened or saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desactivaste “Recibir planes y recetas” para %@. No se ha abierto ni guardado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desactivaste “Recibir planes y recetas” para %@. No se abrió ni guardó nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desactivaste “Recibir planes y recetas” para %@. No se abrió ni guardó nada."
+          }
+        }
+      }
+    },
+    "coachLink.receiveOff.title" : {
+      "comment" : "Title of the page for a link from a coach whose links the person switched off. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Plans from %@ are off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes de %@ están desactivados"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes de %@ están desactivados"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes de %@ están desactivados"
+          }
+        }
+      }
+    },
+    "coachLink.receiveOff.turnOn" : {
+      "comment" : "Button: switches a coach's links on again and opens this one",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn on and open it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Activar y abrirlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Activar y abrirlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Activar y abrirlo"
+          }
+        }
+      }
+    },
+    "coachLink.recipe.check" : {
+      "comment" : "Heading over the ingredients of a recipe that was not picked for the person",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check what’s in it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa lo que lleva"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa lo que lleva"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa lo que lleva"
+          }
+        }
+      }
+    },
+    "coachLink.recipe.size" : {
+      "comment" : "Under a recipe's name. Arguments: a count such as '4 servings', then the calories in each.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld cal a serving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld kcal por ración"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld kcal por porción"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$lld kcal por porción"
+          }
+        }
+      }
+    },
+    "coachLink.saved.chose" : {
+      "comment" : "Heading over what the person decided about a coach's plan, day by day",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you chose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que elegiste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que elegiste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que elegiste"
+          }
+        }
+      }
+    },
+    "coachLink.saved.note" : {
+      "comment" : "Heading over what the coach wrote about the plan. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@’s note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nota de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nota de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nota de %@"
+          }
+        }
+      }
+    },
+    "coachLink.saved.plate" : {
+      "comment" : "Title of the page of a coach's plan that was just saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your new plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu plan nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu plan nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu plan nuevo"
+          }
+        }
+      }
+    },
+    "coachLink.saved.recipe" : {
+      "comment" : "Top of the page of a recipe that just came in a link",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved to your recipe book"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardada en tu recetario"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardada en tu recetario"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardada en tu recetario"
+          }
+        }
+      }
+    },
+    "coachLink.saved.title" : {
+      "comment" : "Top of a coach plan that was just saved. Argument: a count such as '4 workouts'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardado, %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardado, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardado, %@"
+          }
+        }
+      }
+    },
+    "coachLink.saved.videos" : {
+      "comment" : "On a saved plan. Arguments: the coach's first name, then how many videos. Needs a plural variation.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@ has %2$lld new video for this. It comes over next time you meet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@ has %2$lld new videos for this. They come over next time you meet."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$@ tiene %2$lld vídeo nuevo para esto. Llega la próxima vez que os veáis."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$@ tiene %2$lld vídeos nuevos para esto. Llegan la próxima vez que os veáis."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$@ tiene %2$lld video nuevo para esto. Llega la próxima vez que se vean."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$@ tiene %2$lld videos nuevos para esto. Llegan la próxima vez que se vean."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$@ tiene %2$lld video nuevo para esto. Llega la próxima vez que se vean."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$@ tiene %2$lld videos nuevos para esto. Llegan la próxima vez que se vean."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachLink.saved.workouts" : {
+      "comment" : "Heading over the workouts of a saved plan, one row each",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The workouts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los entrenamientos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los entrenamientos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los entrenamientos"
+          }
+        }
+      }
+    },
+    "coachLink.someoneElse.plan" : {
+      "comment" : "A plan the person's own coach made for somebody else",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This workout was intended for someone else and may not be what’s best for you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este entrenamiento se pensó para otra persona y puede que no sea lo mejor para ti."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este entrenamiento se pensó para otra persona y puede que no sea lo mejor para ti."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este entrenamiento se pensó para otra persona y puede que no sea lo mejor para ti."
+          }
+        }
+      }
+    },
+    "coachLink.someoneElse.recipe" : {
+      "comment" : "A recipe the person's own coach picked for somebody else",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This recipe was picked for someone else and may not be what’s best for you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta se eligió para otra persona y puede que no sea lo mejor para ti."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta se eligió para otra persona y puede que no sea lo mejor para ti."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta se eligió para otra persona y puede que no sea lo mejor para ti."
+          }
+        }
+      }
+    },
+    "coachLink.someoneElse.title" : {
+      "comment" : "Title of the page for a plan or recipe the person's own coach made for somebody else",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Meant for someone else"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pensado para otra persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pensado para otra persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pensado para otra persona"
+          }
+        }
+      }
+    },
+    "coachLink.stranger.name" : {
+      "comment" : "Under a plan or recipe from somebody unknown. Argument: the name the link gives, 'Coach Riley'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The link says “%@”. Anyone can type a name."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El enlace dice “%@”. Cualquiera puede escribir un nombre."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El enlace dice “%@”. Cualquiera puede escribir un nombre."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El enlace dice “%@”. Cualquiera puede escribir un nombre."
+          }
+        }
+      }
+    },
+    "coachLink.stranger.noName" : {
+      "comment" : "Under a plan or recipe from somebody unknown whose link gives no name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The link doesn’t say who made it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El enlace no dice quién lo hizo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El enlace no dice quién lo hizo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El enlace no dice quién lo hizo."
+          }
+        }
+      }
+    },
+    "coachLink.stranger.sentence" : {
+      "comment" : "A plan or recipe nobody vouches for",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You haven’t paired with this coach, so Fernlet can’t tell who made this. It may not be what’s best for you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No has vinculado Fernlet con este coach, así que Fernlet no puede saber quién hizo esto. Puede que no sea lo mejor para ti."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No vinculaste Fernlet con este coach, así que Fernlet no puede saber quién hizo esto. Puede que no sea lo mejor para ti."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No vinculaste Fernlet con este coach, así que Fernlet no puede saber quién hizo esto. Puede que no sea lo mejor para ti."
+          }
+        }
+      }
+    },
+    "coachLink.stranger.title" : {
+      "comment" : "Title of the page for a plan or recipe nobody vouches for, and the line under one that was saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not from your coach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No es de tu coach"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No es de tu coach"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No es de tu coach"
+          }
+        }
+      }
+    },
+    "coachLink.thisCoach" : {
+      "comment" : "Stands in for a coach's name inside a sentence when there is none: 'Plans from this coach are off'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "this coach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "este coach"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "este coach"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "este coach"
+          }
+        }
+      }
+    },
+    "coachLink.undo.edited" : {
+      "comment" : "Undo on a recipe that came in a link, after the person edited it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You changed this recipe since, so it stays. You can delete it from the recipe book."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiaste esta receta después, así que se queda. Puedes eliminarla desde el recetario."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiaste esta receta después, así que se queda. Puedes eliminarla desde el recetario."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiaste esta receta después, así que se queda. Puedes eliminarla desde el recetario."
+          }
+        }
+      }
+    },
+    "coachLink.undo.failed" : {
+      "comment" : "Undo on a coach's plan or recipe that was just saved could not write to the phone",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That couldn’t be undone. You can try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido deshacer. Puedes volver a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo deshacer. Puedes intentarlo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo deshacer. Puedes intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "coachLink.update.note" : {
+      "comment" : "What to do about a link a newer Fernlet made",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "After the update, go back to the message and tap the link again. It will still work."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Después de actualizar, vuelve al mensaje y toca el enlace otra vez. Seguirá funcionando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Después de actualizar, regresa al mensaje y toca el enlace otra vez. Va a seguir funcionando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Después de actualizar, regresa al mensaje y toca el enlace otra vez. Va a seguir funcionando."
+          }
+        }
+      }
+    },
+    "coachLink.update.openStore" : {
+      "comment" : "Button on the page for a link a newer Fernlet made",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open the App Store"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir el App Store"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir el App Store"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir el App Store"
+          }
+        }
+      }
+    },
+    "coachLink.update.plan" : {
+      "comment" : "A coach's plan link a newer Fernlet made",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This plan was made with a newer version. Nothing was saved or changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este plan se hizo con una versión más nueva. No se ha guardado ni cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este plan se hizo con una versión más nueva. No se guardó ni cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este plan se hizo con una versión más nueva. No se guardó ni cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.update.recipe" : {
+      "comment" : "A coach's recipe link a newer Fernlet made",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This recipe was made with a newer version. Nothing was saved or changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta se hizo con una versión más nueva. No se ha guardado ni cambiado nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta se hizo con una versión más nueva. No se guardó ni cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta se hizo con una versión más nueva. No se guardó ni cambió nada."
+          }
+        }
+      }
+    },
+    "coachLink.update.title" : {
+      "comment" : "Title of the page for a link a newer Fernlet made",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Update Fernlet to open this"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualiza Fernlet para abrirlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualiza Fernlet para abrirlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualiza Fernlet para abrirlo"
+          }
+        }
+      }
+    },
+    "coachLink.waiting.choose" : {
+      "comment" : "Button on the Move page's card for a coach's plan that waits: how many questions are open. Needs a plural variation.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Choose %lld thing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Choose %lld things"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elegir %lld cosa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elegir %lld cosas"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elegir %lld cosa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elegir %lld cosas"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elegir %lld cosa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Elegir %lld cosas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachLink.waiting.detail" : {
+      "comment" : "Under the Move page's card for a plan that waits. Argument: the plan's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@. It isn’t saved yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@. Aún no se ha guardado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@. Todavía no se guarda."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@. Todavía no se guarda."
+          }
+        }
+      }
+    },
+    "coachLink.waiting.title" : {
+      "comment" : "The Move page's card for a coach's plan the person put aside. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A plan from %@ is waiting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un plan de %@ en espera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un plan de %@ en espera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un plan de %@ en espera"
+          }
+        }
+      }
+    },
+    "coachLink.waiting.titleNoName" : {
+      "comment" : "The Move page's card for a coach's plan the person put aside, when it gives no name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A plan is waiting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un plan en espera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un plan en espera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un plan en espera"
+          }
+        }
+      }
+    },
     "coachPlan.count.adjusted" : {
       "comment" : "Coach plan review: how many planned workouts the plan adjusts, e.g. '1 adjusted'. Needs a plural variation.",
       "localizations" : {

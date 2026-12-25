@@ -440,6 +440,9 @@ import Testing
     ///
     /// RE-MEASURED 2026-12-19 (watch plan step 8): `s3-grep` 12 → 13, for `WatchBoundaryTests`, what the Apple Watch
     /// app may link, import and ask for. Pinned by name in ``wallLines`` too. Counted off the line.
+    ///
+    /// MEASURED 2026-12-24 (coach links): a line of its own, `coach-links` 5, the suites that hold the off switch and
+    /// what a link from Fernlet Coach may do. Pinned by name in ``wallLines`` too. Counted off the line.
     private static let measuredSuiteNameCounts: [String: Int] = [
         "s3-grep": 13,
         "no-tracking": 2,
@@ -456,6 +459,7 @@ import Testing
         "household-in-person": 8,
         "household": 207,
         "recipe-wire": 1,
+        "coach-links": 5,
         "food-search": 14,
         "ai-errors": 3,
         "ai-deadline": 1,
@@ -504,6 +508,8 @@ import Testing
                                 "HouseholdTodayTalkTests", "HouseholdCatchUpTagsTests", "HouseholdCatchUpTrustTests",
                                 "HouseholdCatchUpSealedChannelTests", "CatchUpReviewTests"],
         "recipe-wire": ["RecipeMultipartWireTests"],
+        "coach-links": ["CoachLinkFormatTests", "CoachLinkReceivingTests", "CoachLinkDecisionTests",
+                        "CoachLinkPagesTests", "CoachLinksBoundaryTests"],
         "ai-errors": ["AIModelFailureTests", "AIModelFailureIOS27Tests", "LongPageModelTextTests"],
         "ai-deadline": ["AIModelDeadlineTests"],
         "food-search": ["IngredientSearchCorpusTests", "CatalogDefaultUnitSweepTests", "FoodIngredientIdentityTests",
@@ -1418,7 +1424,8 @@ import Testing
     /// 842 → 843 on 2026-12-18 for `CoachPlanPasteTests` (on no line).
     /// 843 → 847 on 2026-12-19 for the four AI suites that came with the iOS 27 job's lines.
     /// 847 → 848 the same day for `WatchBoundaryTests`, which joined `s3-grep`.
-    static let measuredInventoryRows = 848
+    /// 848 → 853 on 2026-12-24 for the five suites the new `coach-links` line names.
+    static let measuredInventoryRows = 853
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

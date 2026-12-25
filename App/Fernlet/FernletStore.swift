@@ -366,6 +366,8 @@ final class FernletStore {
     @ObservationIgnored let milestoneLedgerService: MilestoneLedgerService
     @ObservationIgnored let proximityTrustVault: ProximityTrustVault
     @ObservationIgnored let aiRetryQueueService: AIRetryQueueService
+    /// Coach links: what waits, what was saved, whose are off. The app's one file; a test hands in its own.
+    @ObservationIgnored var coachLinkInbox = CoachLinkInbox.shared
     /// Fernlet's mesh features and the mesh engine they ride (FernletSocial's composition, ProximityKit
     /// plan step A0.5.5), built on the first touch of this property or of ``meshNetworkManager``: it
     /// asks this store for the device identity once, builds the mesh with it, and owns the mesh and
@@ -8498,6 +8500,8 @@ final class FernletStore {
         // The un-consumed deep-link request first: it is a pointer INTO the queues cleared below,
         // so leaving it behind would have the next launch present a review for a deleted record.
         FernletMessagesRecipeImportRequest.clearPendingRequest()
+        // A coach link tapped and not opened yet. In memory, but it would open after the wipe.
+        CoachLinkRequest.shared.clearPendingRequest()
         // A `.fernletrecipe` / `.fernletplan` opened but not yet reviewed, and the iMessage app's
         // outgoing attachment for an item too long for a card (2026-11-30).
         let filesCleared = ExchangeFileOpenRequest.clearPendingRequest()
@@ -8777,11 +8781,7 @@ final class FernletStore {
             incompleteStores.append("your milestone history")
         }
         aiRetryQueueService.reset()
-        do {
-            try ExchangeImportLedger.shared.reset()
-        } catch {
-            incompleteStores.append("your exchange import history")
-        }
+        if !clearReceivedItemRecordsForWipe() { incompleteStores.append("your exchange import history") }
         proximityTrustVault.apply(peers: [], audit: [])
         // The stress sidecar caches HealthKit-derived baselines on-device; "reset everything"
         // must not leave clinical derivatives behind. `!= true` like the sealed hooks below: a nil
@@ -8939,6 +8939,24 @@ final class FernletStore {
             incompleteStores.append("leftover traces in your local records")
         }
         return incompleteStores
+    }
+
+    /// The device-only records of what came in from somebody else: the exchange files' replay ledger, and the
+    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off). Both are tried; true
+    /// when neither is left.
+    private func clearReceivedItemRecordsForWipe() -> Bool {
+        var isClear = true
+        do {
+            try ExchangeImportLedger.shared.reset()
+        } catch {
+            isClear = false
+        }
+        do {
+            try coachLinkInbox.reset()
+        } catch {
+            isClear = false
+        }
+        return isClear
     }
 
     /// The settings-and-markers leg of ``resetAll()`` (G3, 2026-11-13), split out of it for the

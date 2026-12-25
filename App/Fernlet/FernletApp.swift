@@ -464,6 +464,8 @@ struct FernletApp: App {
                 await loader.startIfNeeded(healthKitService: healthKitService)
             }
             .onOpenURL { url in
+                // A coach's link (`fernlet://plan/#…`): kept until the shell can open it.
+                if CoachLinkRequest.shared.request(from: url) { return }
                 // A widget tap lands on Home or Water; a share opens its recipe review; a `.fernletrecipe` /
                 // `.fernletplan` opens the Messages review sheets from its file; anything else is a
                 // Messages card.
@@ -472,6 +474,10 @@ struct FernletApp: App {
                 // The share extension's link: something shared to Fernlet is waiting for its review.
                 if SharedRecipeReviewRequest.request(from: url) { return }
                 _ = FernletMessagesRecipeImportRequest.request(from: url)
+            }
+            // The same link as a web address, once iOS hands fernlet.com's plan and recipe pages to the app.
+            .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                if let url = activity.webpageURL { _ = CoachLinkRequest.shared.request(from: url) }
             }
             // Relock on background and on device lock
             .onChange(of: scenePhase) { _, newPhase in handleScenePhaseChange(newPhase) }
@@ -539,6 +545,8 @@ struct FernletApp: App {
             worldMapHarnessContent
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
+        } else if UITestSupport.coachLinkScene != nil {
+            coachLinkSceneContent
         } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdGroceryScene
                     ?? UITestSupport.householdTableScene ?? UITestSupport.householdFridgeScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdHouseScene ?? UITestSupport.householdPetsScene
                     ?? UITestSupport.householdScene,
@@ -600,6 +608,14 @@ struct FernletApp: App {
     private var worldMapHarnessContent: some View {
         #if DEBUG
         WorldMapHarnessView()
+        #endif
+    }
+
+    /// DEBUG-only: one coach link page with sample data (`FERNLET_UI_TEST_COACH_LINKS`).
+    @ViewBuilder
+    private var coachLinkSceneContent: some View {
+        #if DEBUG
+        CoachLinkTestScene(scene: UITestSupport.coachLinkScene ?? "")
         #endif
     }
 

@@ -51,6 +51,11 @@ ClothingShareCodecTests	Tests/FernletTests/ClothingShareCodecTests.swift	mesh-fe
 CloudKitDataServiceTests	Tests/FernletTests/CloudKitDataServiceTests.swift	-
 CloudKitExpectedSchemaTests	Tests/FernletTests/CloudKitExpectedSchemaTests.swift	-
 CloudKitSchemaDeployTests	Tests/FernletTests/CloudKitSchemaDeployTests.swift	-
+CoachLinkDecisionTests	Tests/FernletTests/CoachLinkDecisionTests.swift	coach-links
+CoachLinkFormatTests	Tests/FernletTests/CoachLinkFormatTests.swift	coach-links
+CoachLinkPagesTests	Tests/FernletTests/CoachLinkPagesTests.swift	coach-links
+CoachLinkReceivingTests	Tests/FernletTests/CoachLinkReceivingTests.swift	coach-links
+CoachLinksBoundaryTests	Tests/FernletTests/CoachLinksBoundaryTests.swift	coach-links
 CoachPlanExchangeTests	Tests/FernletTests/CoachPlanExchangeTests.swift	-
 CoachPlanPasteTests	Tests/FernletTests/CoachPlanPasteTests.swift	-
 CoachSessionHardeningTests	Tests/FernletTests/CoachSessionHardeningTests.swift	-

@@ -150,6 +150,10 @@ struct PrivacyWipeCoverageTests {
         // iMessage app's one outgoing attachment in the App Group. Same helper, same reasoning: the
         // tokens are the call sites, never the enclosing registered signature.
         "ExchangeFileOpenRequest.clearPendingRequest",
+        // Coach links (2026-12-24): the one tapped and not opened yet, and the device-only inbox (waiting plans,
+        // receipts of what was saved, the coaches whose links are off).
+        "CoachLinkRequest.shared.clearPendingRequest",
+        "coachLinkInbox.reset",
         "FernletMessagesRecipeInboxCoordinator.clearOutgoingAttachment",
         // The App Group catalog the app publishes FOR the extension. Cleared in
         // `clearDeviceLocalLedgers` (leg 10), after the second `cancelPending`, so a debounced
@@ -414,6 +418,9 @@ struct PrivacyWipeCoverageTests {
         // A sub-leg of `resetAll` (G3, 2026-11-13), split out for the 60-line rule: the
         // companion-feelings settings and the three run markers that used to be open gaps.
         "func clearSettingsAndRunMarkersForWipe()",
+        // A sub-leg of `resetAll` (2026-12-24), split out for the 60-line rule when the coach links' inbox joined
+        // the exchange import ledger.
+        "func clearReceivedItemRecordsForWipe() -> Bool",
         // A sub-leg of `resetAll` (owner bug 2026-12-01), split out for the 60-line rule when the
         // settings backup's replacement joined the device-local facts' clears.
         "func clearDeviceFactsAndSettingsBackupForWipe() -> [String]"
@@ -1104,7 +1111,7 @@ struct PrivacyWipeCoverageTests {
     }
 
     /// How many surfaces ``wipeManifest`` names.
-    private static let manifestCount = 120
+    private static let manifestCount = 122
 
     /// The Phase-6 prior-use marker (`FernletPriorUseMarker`) survives "delete everything" BY DESIGN: with
     /// it cleared, the next launch would take a wiped phone for a new one and adopt the excluded backup

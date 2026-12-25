@@ -145,7 +145,7 @@ jobs:
       - name: The Mac-ready set on native macOS (Scripts/macos-build-selftest.sh)
         # The Mac-ready set builds for iOS 27 and native macOS 26 (plan step A0.6). This step builds the
         # MacReady product, which names the set (FernletFoundation, FernletCrypto, FernletDomainModel,
-        # FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook and FernletExerciseArt, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
+        # FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook, FernletExerciseArt and FernletCoachLink, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
         # plan step A1.3, is built and tested on macOS by its own repository's CI since), for
         # generic/platform=macOS, arm64 and x86_64, with warnings as errors, after proving the check is
         # a macOS build: a planted `import UIKit` must fail it with "unable to resolve module dependency:
@@ -1860,6 +1860,19 @@ jobs:
         run: |
           set -euo pipefail
           Scripts/run-gated-suites.sh recipe-wire 23 RecipeMultipartWireTests
+
+      - name: Coach links (the plan and recipe links from Fernlet Coach, switched off in every shipping build)
+        # The off switch is a constant, and CoachLinksBoundaryTests is what notices it turned on or an entry point
+        # drawn past it. Beside it: the link format's bounds and goldens (an old link must keep opening), the inbox
+        # that saves a link once and refuses it when "Receive plans and recipes" is off, and the pages' decisions.
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh coach-links 64 \
+            CoachLinkFormatTests \
+            CoachLinkReceivingTests \
+            CoachLinkDecisionTests \
+            CoachLinkPagesTests \
+            CoachLinksBoundaryTests
 
       - name: AI model errors (an overflow, a refusal and a timeout each reach the person in their own words)
         # From the iOS 27 job (xcode-27.yml, 2026-12-12 to 2026-12-19), folded in here once S3 Wall ran on

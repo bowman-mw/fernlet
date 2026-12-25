@@ -233,6 +233,11 @@ for.
 app never talks to it. If a row for a developer-operated host ever appears here, that is the moment to
 ask what it carries.
 
+Fernlet does recognise links to it: a coach's plan or recipe can arrive as `https://fernlet.com/plan/#…` or
+`https://fernlet.com/recipe/#…` (`FernletCoachLink`). The app reads the content out of the link itself and
+requests nothing. Everything is after the `#`, which a browser never sends, so a person without the app who
+opens the page shows the web server only `/plan/` or `/recipe/`.
+
 ---
 
 ## 4. What the app actually talks to — the full inventory

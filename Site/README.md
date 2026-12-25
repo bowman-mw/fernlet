@@ -8,7 +8,8 @@ and as a header rule in `_headers`).
 Every page **renders completely with JavaScript disabled.** `app.js` is progressive
 enhancement only — the companion poke, the friend-mesh walkthrough and the collapsing nav. It sets no cookies, writes no storage, and makes no
 requests. Fonts, styles and script are all served from this origin. The temporary probe page has a
-second small script of its own, `probe/probe.js`, under the same rules.
+second small script of its own, `probe/probe.js`, under the same rules, and the two link pages share
+`link/link.js`. The link pages say what Fernlet is without it, but showing what is in a link needs it.
 
 ## Contents
 
@@ -18,13 +19,15 @@ second small script of its own, `probe/probe.js`, under the same rules.
 | `companion/`, `food/`, `workouts/`, `health/`, `friends/`, `your-data/` | The main pages, in nav order: Companion & map, Food, Workouts, Health, Friends & family (with the household section), Privacy. Short text with a piece of the real screen beside each point; each ends with a link to the next. `health/` says what can be tracked (`#cycle`, `#daily`, `#hard-days`, `#apple-health`). `your-data/` carries every privacy fact: cycle data (`#cycle`), the map and location (`#location`) and when Fernlet goes online (`#online`). A privacy fact cut from a feature page must still be stated there, on `technical/` or in the policy. |
 | `map/`, `cycle/` | Old addresses. Each is a small `noindex` page that forwards (a `<meta http-equiv="refresh">` and a visible link, like `testflight/`) to `/companion/#map` and `/health/#cycle`. Not in `sitemap.xml`. Keep them: the old links are out there. |
 | `beta/index.html` | The public beta: the TestFlight link, how to join and send feedback, what a tester needs, what TestFlight shows the developer, and what is next. It goes when the App Store release does. |
-| `testflight/index.html` | The public TestFlight link, all lowercase: `fernlet.com/testflight` forwards to `https://testflight.apple.com/join/JPSRJKU6` with a `<meta http-equiv="refresh">` (no script, no server), and shows a button to it in case the redirect doesn't fire. Instagram lowercases pasted links, which breaks the case-sensitive TestFlight code, so post this one there. `noindex`. The Pages workflow allows that exact invite address as an off-origin `href` (it is a link out that loads nothing), here and on the home and beta pages; a new invite code is changed everywhere it appears. |
+| `testflight/index.html` | The public TestFlight link, all lowercase: `fernlet.com/testflight` forwards to `https://testflight.apple.com/join/JPSRJKU6` with a `<meta http-equiv="refresh">` (no script, no server), and shows a button to it in case the redirect doesn't fire. Instagram lowercases pasted links, which breaks the case-sensitive TestFlight code, so post this one there. `noindex`. The Pages workflow allows that exact invite address as an off-origin `href` (it is a link out that loads nothing), here and on the home, beta, plan and recipe pages; a new invite code is changed everywhere it appears (`plan/` and `recipe/` too). |
 | `privacy/index.html` | The privacy policy — **generated from [`Docs/Privacy-Policy.md`](../Docs/Privacy-Policy.md)**, which stays the source of truth. When the policy changes, regenerate this page (and update `App/Fernlet/PrivacyPolicyView.swift`) so all three copies match. This URL goes in App Store Connect as the Privacy Policy URL. |
 | `technical/index.html` | How the privacy policy is kept, the map and location in full (`#map`), how the workout planner decides (`#workouts`), and the acknowledgments. Linked from the footer. |
 | `support/index.html` | Support/contact page — the ASC Support URL — and the FAQ (`/support/#faq`). |
 | `404.html` | Not-found page (both GitHub Pages and Cloudflare Pages pick it up automatically). |
 | `probe/index.html` | **Temporary.** The Phase 0 link probe's page: where a `fernlet.com/probe/` test link lands on a device with no probe app (a Mac, a browser). `noindex`, the same CSP as every page. It goes away with the probe. |
 | `probe/probe.js` | **Temporary.** The probe page's own script. It reads the page's address, measures the part after the `#` and says whether the test payload in it arrived whole, written into the page as text. Like `app.js`: no cookies, no storage, no requests. The page reads fine without it. |
+| `plan/index.html`, `recipe/index.html` | Where a Fernlet plan or recipe link lands when the app does not open it. With the script, the page shows what the link holds; without it (or in an old browser) it says what Fernlet is. `noindex`, not in `sitemap.xml`, the same CSP as every page, static social-card text that never names what is in a link. Their "Get Fernlet on the App Store" button goes to the TestFlight invite, like the home page's, until the app is on the App Store: change it then. |
+| `link/link.js`, `link/link.css` | The script and styles of those two pages. The script reads the address after the `#`, checks and inflates it in the browser and writes it into the page as text: no cookies, no storage, no requests. Its format follows the app's reader, so change them together. |
 | `.well-known/apple-app-site-association` | The universal-links association file. Right now it claims one path for one app: `/probe/*` for the link probe (`3RTUPF8FFH.MBO.FernletLinkProbe`). See *Universal links* below. |
 | `style.css` | The whole site's styling. One light look for everyone, whatever the device is set to (owner, 2026-12-18). Design tokens mirror the Fernlet Design System (Fraunces + DM Serif Display + Instrument Serif + DM Sans) on a near-white ground, with five soft tints (mint, butter, sky, blush, lilac) for the top of each page and behind the pictures. |
 | `app.js` | Progressive-enhancement interactions. Optional by construction. |
@@ -52,7 +55,7 @@ effective date in all three.
 1. **Add the font files** listed in [`fonts/README.md`](fonts/README.md). The site degrades to
    system serifs without them, so this is not blocking — but it is not on-brand until done.
 
-After editing `style.css`, `app.js`, `probe/probe.js` or the favicons, run
+After editing `style.css`, `app.js`, `probe/probe.js`, `link/link.js`, `link/link.css` or the favicons, run
 [`Scripts/site-asset-versions.py`](../Scripts/site-asset-versions.py). GitHub Pages caches the pages for
 10 minutes but stylesheets and scripts for 4 hours, so every page links them as `style.css?v=<content
 hash>`. A changed file then gets a new URL, and the new page never renders with a stale stylesheet. The
@@ -145,6 +148,23 @@ reserved until the coach work started. It exists now for **one path only**: `/pr
 the Phase 0 link probe (`3RTUPF8FFH.MBO.FernletLinkProbe`), a throwaway test app that checks whether
 a long link fragment survives Messages and a universal link. Fernlet itself claims nothing yet.
 
+**Plan and recipe links** (`fernlet.com/plan/#v1.…`, `fernlet.com/recipe/#v1.…`) carry everything after
+the `#`. A browser never sends that part to a server, so the host sees only a request for `/plan/` or
+`/recipe/` with the usual request details (IP address, time, browser), and then the page's own files.
+The pages send no referrer. The browser's own history does keep the whole address, as for any page.
+
+To open those links in the app, the association file needs a second entry beside the probe's:
+
+```json
+{
+  "appIDs": ["3RTUPF8FFH.MBO.Fernlet"],
+  "components": [{ "/": "/plan/*" }, { "/": "/recipe/*" }]
+}
+```
+
+It is not there yet: adding it, the workflow step's expected list and the app's associated-domains
+entitlement is one deliberate change.
+
 - **The Pages workflow pins the file's contents.** A step fails the deploy if the file claims
   anything other than the probe path, so widening it is a deliberate edit in
   [`pages.yml`](../.github/workflows/pages.yml) and here, in the same commit.
@@ -160,7 +180,4 @@ a long link fragment survives Messages and a universal link. Fernlet itself clai
 
 ## Still reserved for the coach track (do NOT add yet)
 
-- Fernlet's own entries in the association file: `/plan/*` and `/recipe/*` for
-  `3RTUPF8FFH.MBO.Fernlet` (and later `appclips`, if that returns). They wait for the probe's
-  result.
-- `/plan/` and `/recipe/`: the universal-link fallback pages with static OG card metadata.
+- Fernlet's own entry in the association file (above), and later `appclips`, if that returns.

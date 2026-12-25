@@ -2,7 +2,7 @@
 #
 # macos-build-selftest.sh — prove Scripts/macos-build-check.sh is LOAD-BEARING: that it really builds
 # the Mac-ready set for native macOS, not merely that it exits 0 (plan step A0.6, Mac readiness). It
-# plants a throwaway file holding `import UIKit` inside FernletFoundation, one of the nine modules the
+# plants a throwaway file holding `import UIKit` inside FernletFoundation, one of the ten modules the
 # check's `MacReady` product names (ProximityPlatformBoundaryTests pins the other two beside it),
 # runs the check, and asserts it FAILS on that import: native macOS has no UIKit, so only a native
 # macOS build can fail there, while an iOS build, a Mac Catalyst build (Catalyst has UIKit), a build of

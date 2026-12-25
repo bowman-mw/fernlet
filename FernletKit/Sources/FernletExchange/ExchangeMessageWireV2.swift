@@ -32,7 +32,10 @@ import Foundation
 /// **base64url, unpadded.** `-` and `_` instead of `+` and `/`, and no `=` — every character is
 /// URL-unreserved, so no layer that normalises or percent-encodes a URL can change the bytes. The
 /// decoder accepts that alphabet and nothing else.
-nonisolated enum ExchangeMessageWireV2 {
+///
+/// `FernletCoachLink` compresses and spells its links with the same four helpers, which is all that is
+/// `package` here; the frame is the Messages card's own.
+package nonisolated enum ExchangeMessageWireV2 {
     /// The version-2 URL prefix. A `data:` URL, like version 1, so no app — Fernlet included —
     /// is ever asked to open it; its body is the base64url text itself.
     static let dataURLPrefix = "data:application/vnd.fernlet.exchange.v2,"
@@ -76,7 +79,7 @@ nonisolated enum ExchangeMessageWireV2 {
     }
 
     /// Unpadded base64url of `data`.
-    static func base64URLEncoded(_ data: Data) -> String {
+    package static func base64URLEncoded(_ data: Data) -> String {
         data.base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
@@ -85,7 +88,7 @@ nonisolated enum ExchangeMessageWireV2 {
 
     /// Decodes unpadded base64url, refusing any character outside that alphabet — including the
     /// standard alphabet's `+`, `/` and `=` — so each frame has exactly one spelling.
-    static func base64URLDecoded(_ text: String) throws -> Data {
+    package static func base64URLDecoded(_ text: String) throws -> Data {
         let maximumCharacters = (ExchangeLimits.maxMessageFrameBytes * 4 + 2) / 3
         guard !text.isEmpty, text.utf8.count <= maximumCharacters,
               text.utf8.allSatisfy(isBase64URLCharacter), text.utf8.count % 4 != 1 else {
@@ -109,7 +112,7 @@ nonisolated enum ExchangeMessageWireV2 {
 
     /// Raw DEFLATE of the whole document. The output is at most the input plus a few block headers,
     /// and the caller has already bounded the input.
-    private static func deflate(_ document: Data) throws -> Data {
+    package static func deflate(_ document: Data) throws -> Data {
         guard !document.isEmpty else { throw ExchangePacketError.invalidPayload }
         var body = Data()
         do {
@@ -128,7 +131,7 @@ nonisolated enum ExchangeMessageWireV2 {
     /// appending a chunk that would pass it, which unwinds the filter mid-stream, so at most `limit`
     /// bytes plus one filter buffer are ever resident. A truncated or corrupt stream is refused by
     /// the filter itself (`finalize()` throws on an unterminated stream).
-    private static func inflate(_ body: Data, limit: Int) throws -> Data {
+    package static func inflate(_ body: Data, limit: Int) throws -> Data {
         guard limit > 0, !body.isEmpty else { throw ExchangePacketError.invalidPayload }
         var document = Data()
         do {
