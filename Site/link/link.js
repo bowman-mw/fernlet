@@ -4,6 +4,9 @@
    is in it into the page as text. No cookies, no storage, no network requests, and the link is never
    logged or sent anywhere. The pages say what Fernlet is without this file.
 
+   A plan is shown one day at a time. Which day is showing is kept in this script's own memory and
+   nowhere else: not in the address, and not in any storage.
+
    After the # comes "v1." and then base64url, with a "_" inserted after every 64 characters. Decoded:
    "C", frame version 1, "P" (plan) or "R" (recipe), the document's length (two bytes), the first four
    bytes of its SHA-256, then the document (JSON) as raw DEFLATE. The app applies the same rules. */
@@ -13,8 +16,9 @@
   var LIMITS = {
     packed: 5100, chunk: 64, header: 9, document: 12 * 1024,
     days: 30, sessions: 4, exercises: 20, ingredients: 100, steps: 60,
-    name: 80, ingredientName: 200, unit: 40, text: 2000,
-    sets: 20, rest: 900, minutes: 1440, servings: 99, quantity: 5000, grams: 10000
+    name: 80, ingredientName: 200, unit: 40, text: 2000, planText: 5000,
+    sets: 20, rest: 900, change: 30, group: 6, minutes: 1440, miles: 1000,
+    servings: 99, quantity: 5000, grams: 10000
   };
   var VERSION = 1, NEWEST_PLAN_SCHEMA = 2;
   var BROKEN = "broken", NEWER = "newer", CANT = "cant";
@@ -32,6 +36,8 @@
     note: document.getElementById("link-note")
   };
   var latest = 0;
+  /* The plan's day viewer while a plan is showing, for the arrow keys. */
+  var viewer = null;
 
   /* ── Reading the link ──────────────────────────── */
 
@@ -133,6 +139,11 @@
     return typeof value === "number" && isFinite(value) && value > 0 ? Math.min(Math.floor(value), max) : 0;
   }
 
+  /* Seconds from the link, 0 included; null when the link gives none. */
+  function seconds(value, max) {
+    return typeof value === "number" && isFinite(value) && value >= 0 ? Math.min(Math.floor(value), max) : null;
+  }
+
   function content(doc) {
     need(isObject(doc) && doc.format === "fernlet.coach.link" && typeof doc.version === "number");
     need(doc.version <= VERSION, NEWER);
@@ -154,7 +165,7 @@
       need(Number.isInteger(index) && index >= 1 && index <= 366);
       var title = clean(day.title, LIMITS.name);
       return {
-        index: index,
+        index: index, title: title,
         sessions: list(day.sessions, LIMITS.sessions).map(function (one) { return session(one, title); })
       };
     });
@@ -162,26 +173,49 @@
     var policy = isObject(raw.startPolicy) ? raw.startPolicy : {};
     return {
       title: clean(raw.title, LIMITS.name) || "Workout plan",
+      notes: clean(raw.notes, LIMITS.planText),
       start: policy.kind === "fixedDate" ? startDate(policy.dayKey) : null,
       days: read
     };
   }
 
   function session(raw, dayTitle) {
+    var miles = raw.distanceMiles;
     return {
       title: clean(raw.title, LIMITS.name) || dayTitle || "Workout",
       minutes: whole(raw.durationMinutes, LIMITS.minutes),
-      conditioning: clean(raw.conditioning, LIMITS.text),
-      exercises: list(raw.exercises, LIMITS.exercises).map(function (one) {
-        return {
-          name: clean(one.name, LIMITS.name),
-          sets: whole(one.sets, LIMITS.sets),
-          reps: clean(typeof one.reps === "number" ? String(one.reps) : one.reps, LIMITS.name),
-          rest: whole(one.restSeconds, LIMITS.rest),
-          group: clean(one.superset, 2).toUpperCase()
-        };
-      })
+      miles: typeof miles === "number" && miles > 0 && miles <= LIMITS.miles ? Math.round(miles * 100) / 100 : 0,
+      effort: whole(raw.effort, 10),
+      notes: clean(raw.notes, LIMITS.planText),
+      conditioning: clean(raw.conditioning, LIMITS.planText),
+      exercises: list(raw.exercises, LIMITS.exercises).map(exercise)
     };
+  }
+
+  /* One exercise as the link gives it. A superset label is one of the app's ten; anything else is none. */
+  function exercise(one) {
+    var group = clean(one.superset, 2).toUpperCase();
+    return {
+      name: clean(one.name, LIMITS.name),
+      sets: whole(one.sets, LIMITS.sets),
+      reps: clean(typeof one.reps === "number" ? String(one.reps) : one.reps, LIMITS.name),
+      rest: seconds(one.restSeconds, LIMITS.rest),
+      change: seconds(one.switchSeconds, LIMITS.change),
+      group: /^[A-HJK]$/.test(group) ? group : "",
+      drop: dropSet(one.dropSet),
+      cue: clean(one.guidance, LIMITS.planText),
+      how: clean(one.description, LIMITS.planText),
+      block: clean(one.block, LIMITS.name),
+      backup: isObject(one.backup) ? clean(one.backup.name, LIMITS.name) : ""
+    };
+  }
+
+  /* A drop set: `true` is half the weight to failure. The weight stays within 30 to 90 percent, as in the app. */
+  function dropSet(raw) {
+    if (raw !== true && !isObject(raw)) return null;
+    var given = isObject(raw) && typeof raw.weightPercent === "number" && isFinite(raw.weightPercent);
+    var percent = given ? Math.floor(raw.weightPercent) : 50;
+    return { percent: Math.min(90, Math.max(30, percent)), reps: isObject(raw) ? whole(raw.reps, 50) : 0 };
   }
 
   /* "2026-12-21" as a UTC date, or null for anything that is not a real day. */
@@ -271,57 +305,209 @@
     return length + from + ", " + counted(workouts, "workout");
   }
 
-  /* The lines of a session. A superset (neighbours with one label, six at most) goes straight from one
-     lift to the next, and rests after its last lift for as long as its first one says, as the app runs it. */
-  function exerciseRows(exercises) {
-    var rows = make("ul", "link-list"), members = 0, groupRest = 0;
+  /* ── A plan, one day at a time ─────────────────── */
+
+  function dayName(day) {
+    return day.title || (day.sessions.length ? day.sessions[0].title : "Rest");
+  }
+
+  /* "90 s", "2 min", "2 min 30 s". */
+  function restWords(time) {
+    if (time < 120) return time + " s";
+    return Math.floor(time / 60) + " min" + (time % 60 ? " " + (time % 60) + " s" : "");
+  }
+
+  /* A session's exercises as the app runs them: one at a time, or a superset (neighbours with one
+     label, six at most) that goes from lift to lift and rests after its last one for as long as its
+     first one says. */
+  function units(exercises) {
+    var found = [], open = null;
     exercises.forEach(function (exercise, i) {
       var next = exercises[i + 1];
-      if (!members) groupRest = exercise.rest;
-      members += 1;
-      var onward = exercise.group !== "" && next !== undefined && next.group === exercise.group && members < 6;
-      var rest = onward ? "no rest, then the next" : "";
-      var seconds = members > 1 ? groupRest : exercise.rest;
+      if (!open) open = { members: [], rest: exercise.rest, label: exercise.group, block: exercise.block };
+      open.members.push(exercise);
+      var onward = exercise.group !== "" && next !== undefined && next.group === exercise.group
+        && open.members.length < LIMITS.group;
       if (!onward) {
-        if (seconds) rest = "rest " + seconds + " s";
-        members = 0;
+        found.push(open);
+        open = null;
       }
-      add(rows, exerciseRow(exercise, rest));
     });
-    return rows;
+    return found;
   }
 
-  function exerciseRow(exercise, rest) {
-    var dose = exercise.sets && exercise.reps ? exercise.sets + " × " + exercise.reps : exercise.reps;
-    var right = add(make("span", "link-dose", dose), rest ? make("span", "link-rest", rest) : null);
-    return add(make("li"), make("span", "", exercise.name), right);
+  /* A large number or word with a small label under it. */
+  function stat(value, label) {
+    var cell = add(make("span", Array.from(value).length > 10 ? "link-stat long" : "link-stat"), make("b", "", value));
+    if (label) add(cell, document.createTextNode(" "), make("span", "", label));
+    return cell;
   }
 
-  function sessionBlock(one, when, open) {
-    var number = one.exercises.length;
-    var count = number ? counted(number, "exercise") : (one.minutes ? one.minutes + " min" : "");
-    var opens = number > 0 || one.conditioning !== "";
-    var row = add(make(opens ? "summary" : "div", "link-row"),
-      make("span", "link-when", when), make("span", "link-name", one.title), make("span", "link-count", count));
-    var block = make(opens ? "details" : "div", "link-day");
-    add(block, row);
-    if (!opens) return block;
-    block.open = open;
-    if (one.conditioning) add(block, make("p", "link-more", one.conditioning));
-    if (number) add(block, exerciseRows(one.exercises));
+  /* One exercise. `rest` is null inside a superset, whose rest is said once under it; `onward` is the
+     line that leads to the superset's next lift. */
+  function exerciseCard(exercise, rest, onward) {
+    var card = add(make("li", "link-ex"), make("p", "link-exname", exercise.name)), stats = make("p", "link-stats");
+    if (exercise.sets) add(stats, stat(String(exercise.sets), exercise.sets === 1 ? "set" : "sets"));
+    if (exercise.reps) {
+      var plain = /^\d+(\s*[-–]\s*\d+)?$/.test(exercise.reps);
+      add(stats, stat(exercise.reps, plain ? (exercise.reps === "1" ? "rep" : "reps") : ""));
+    }
+    if (rest !== null) add(stats, stat(restWords(rest), "rest"));
+    if (stats.firstChild) add(card, stats);
+    if (exercise.drop) {
+      add(card, make("p", "link-extra", "Drop set after each set: " + exercise.drop.percent + "% of the weight, "
+        + (exercise.drop.reps ? counted(exercise.drop.reps, "rep") : "to failure") + "."));
+    }
+    if (exercise.cue) add(card, make("p", "link-cue", exercise.cue));
+    if (exercise.how) add(card, make("p", "link-label", "How to do it"), make("p", "link-how", exercise.how));
+    if (exercise.backup) add(card, make("p", "link-extra", "Or instead: " + exercise.backup));
+    if (onward) add(card, make("p", "link-onward", onward));
+    return card;
+  }
+
+  function supersetCard(unit) {
+    var members = make("ol", "link-exlist");
+    unit.members.forEach(function (exercise, i) {
+      var onward = "";
+      if (i < unit.members.length - 1) {
+        onward = exercise.change === null ? "Then the next"
+          : (exercise.change ? exercise.change + " s to switch" : "Straight to the next");
+      }
+      add(members, exerciseCard(exercise, null, onward));
+    });
+    var card = add(make("li", "link-set"), make("p", "link-setname", "Superset " + unit.label), members);
+    if (unit.rest !== null) add(card, make("p", "link-setrest", "Rest " + restWords(unit.rest) + " after each round."));
+    return card;
+  }
+
+  /* The exercises of a session, under their blocks' names where the plan gives blocks. */
+  function exerciseLists(exercises, blockTag) {
+    var nodes = [], rows = null, block = null;
+    units(exercises).forEach(function (unit) {
+      if (!rows || unit.block !== block) {
+        block = unit.block;
+        if (block) nodes.push(make(blockTag, "link-blockname", block));
+        rows = make("ol", "link-exlist");
+        nodes.push(rows);
+      }
+      add(rows, unit.members.length > 1 ? supersetCard(unit) : exerciseCard(unit.members[0], unit.rest, ""));
+    });
+    return nodes;
+  }
+
+  function sessionBlock(one, titled) {
+    var block = make("div", "link-session"), facts = [];
+    if (titled) add(block, make("h3", "link-sessionname", one.title));
+    if (one.minutes) facts.push(one.minutes + " min");
+    if (one.miles) facts.push(one.miles + (one.miles === 1 ? " mile" : " miles"));
+    if (one.effort) facts.push("Effort " + one.effort + " of 10");
+    if (facts.length) add(block, make("p", "link-facts", facts.join(" · ")));
+    if (one.notes) add(block, make("p", "link-cue", one.notes));
+    if (one.conditioning) add(block, make("p", "link-cue", one.conditioning));
+    exerciseLists(one.exercises, titled ? "h4" : "h3").forEach(function (node) { add(block, node); });
     return block;
   }
 
-  function planCards(read) {
-    var card = make("div", "link-card"), shown = 0;
-    var openCount = window.matchMedia("(min-width: 961px)").matches ? 2 : 1;
-    read.days.forEach(function (day) {
-      day.sessions.forEach(function (one) {
-        add(card, sessionBlock(one, dayLabel(read.start, day.index, false), shown < openCount));
-        shown += 1;
-      });
+  function dayView(read, day) {
+    var when = dayLabel(read.start, day.index, true), name = dayName(day);
+    var title = add(make("h2", "link-daytitle"), make("span", "link-daywhen", when));
+    if (name.toLowerCase() !== when.toLowerCase()) add(title, document.createTextNode(" "), make("span", "", name));
+    title.id = "link-day-title";
+    title.tabIndex = -1;
+    var view = add(make("section", "link-dayview"), title);
+    view.setAttribute("aria-labelledby", title.id);
+    if (!day.sessions.length) add(view, make("p", "link-facts", "No workout this day."));
+    day.sessions.forEach(function (one) {
+      var titled = day.sessions.length > 1 || one.title.toLowerCase() !== name.toLowerCase();
+      add(view, sessionBlock(one, titled));
     });
-    return shown ? [card] : [];
+    return view;
+  }
+
+  /* The day list, the day that is showing, and Previous and Next. Opens on the first day. */
+  function planViewer(read) {
+    var days = read.days;
+    if (!days.length) return null;
+    var current = 0, chips = [], box = make("div", "link-viewer"), holder = make("div");
+    var strip = make("nav", "link-days"), pager = make("div", "link-pager");
+    var previous = make("button", "link-go"), next = make("button", "link-go next");
+    strip.setAttribute("aria-label", "Days");
+    previous.type = next.type = "button";
+
+    function chipName(day) {
+      var when = dayLabel(read.start, day.index, false), name = dayName(day);
+      return name.toLowerCase() === when.toLowerCase() ? [when] : [when, name];
+    }
+
+    function fill(button, word, day) {
+      button.hidden = !day;
+      button.replaceChildren();
+      if (day) add(button, make("b", "", word), document.createTextNode(" "), make("span", "", chipName(day).join(" · ")));
+    }
+
+    function draw() {
+      chips.forEach(function (chip, i) {
+        if (i === current) chip.setAttribute("aria-current", "true");
+        else chip.removeAttribute("aria-current");
+      });
+      holder.replaceChildren(dayView(read, days[current]));
+      fill(previous, "Previous", days[current - 1]);
+      fill(next, "Next", days[current + 1]);
+      var chip = chips[current];
+      if (!chip) return;
+      var left = chip.offsetLeft, right = left + chip.offsetWidth;
+      if (left < strip.scrollLeft) strip.scrollLeft = left - 12;
+      else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth + 12;
+    }
+
+    /* Shows day `to`. Focus goes to the day's heading, so a screen reader starts there; with the arrow
+       keys inside the day list it stays in the list. Nothing here is animated. */
+    function go(to, keys) {
+      if (to < 0 || to >= days.length || to === current) return false;
+      var inList = keys && strip.contains(document.activeElement);
+      current = to;
+      draw();
+      if (inList) {
+        chips[current].focus();
+        return true;
+      }
+      var title = holder.querySelector(".link-daytitle");
+      title.focus({ preventScroll: true });
+      var top = box.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.5) box.scrollIntoView({ block: "start", behavior: "instant" });
+      return true;
+    }
+
+    if (days.length > 1) {
+      var weeks = days[days.length - 1].index > 7, row = null, week = 0;
+      days.forEach(function (day, i) {
+        var number = weeks ? Math.ceil(day.index / 7) : 1;
+        if (number !== week) {
+          week = number;
+          row = make("ul");
+          var group = make("div", "link-week");
+          if (weeks) {
+            group.setAttribute("role", "group");
+            group.setAttribute("aria-label", "Week " + week);
+            add(group, make("p", "link-weekname", "Week " + week));
+          }
+          add(strip, add(group, row));
+        }
+        var words = chipName(day), chip = add(make("button", "link-chip"), make("span", "", words[0]));
+        if (words[1]) add(chip, document.createTextNode(" "), make("b", "", words[1]));
+        chip.type = "button";
+        chip.addEventListener("click", function () { go(i, false); });
+        chips.push(chip);
+        add(row, add(make("li"), chip));
+      });
+      previous.addEventListener("click", function () { go(current - 1, false); });
+      next.addEventListener("click", function () { go(current + 1, false); });
+      add(box, strip, holder, add(pager, previous, next));
+    } else {
+      add(box, holder);
+    }
+    draw();
+    return { node: box, step: function (by) { return go(current + by, true); } };
   }
 
   function recipeSummary(read) {
@@ -360,9 +546,12 @@
       var coach = /^coach\s/i.test(read.coach) ? read.coach : "Coach " + read.coach;
       add(head, make("p", "link-from", "The link says it’s from " + coach + ". This page can’t check that."));
     }
+    if (isPlan && value.notes) add(head, make("p", "link-notes", value.notes));
     add(head, parts.get.cloneNode(true));
     var cards = make("div", "link-cards");
-    (isPlan ? planCards(value) : recipeCards(value)).forEach(function (card) { add(cards, card); });
+    viewer = isPlan ? planViewer(value) : null;
+    if (viewer) add(cards, viewer.node);
+    if (!isPlan) recipeCards(value).forEach(function (card) { add(cards, card); });
     root.classList.add("has-content");
     root.replaceChildren(head, cards);
     if (parts.note) {
@@ -375,6 +564,7 @@
   /* The pages with nothing from the link to show. */
   function refuse(reason) {
     var head = parts.head.cloneNode(true), about = parts.about.cloneNode(true);
+    viewer = null;
     root.classList.remove("has-content");
     if (reason === CANT) {
       head.querySelector("#link-cant").hidden = false;
@@ -404,6 +594,13 @@
       if (turn === latest) refuse(reason === NEWER || reason === CANT ? reason : BROKEN);
     }
   }
+
+  /* Left and right arrows move between a plan's days. */
+  document.addEventListener("keydown", function (event) {
+    if (!viewer || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (viewer.step(event.key === "ArrowRight" ? 1 : -1)) event.preventDefault();
+  });
 
   window.addEventListener("hashchange", read);
   read();
