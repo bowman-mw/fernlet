@@ -472,10 +472,11 @@ public nonisolated struct ExchangeWorkoutWeight: Codable, Equatable, Sendable {
 /// ``RecipeExchangePacket`` does.
 ///
 /// **Version 3 carries structured exercises (2026-12-24).** A plan with a superset, a drop set, a switch, a
-/// block, a backup, a coach's video or a description (`CoachExercise/isStructured`), or with the id of the
+/// block, a backup, a coach's video, a description or a coach's weight (`CoachExercise/isStructured`), or with the id of the
 /// coach who wrote it (`CoachPlan/coachID`), writes keys a version 1
 /// or 2 reader would re-hash without, so it has a version of its own, and its plan's `schemaVersion` is 2.
-/// It never carries weights: those belong to a shared workout, whose exercises are text. The initializer
+/// It never carries ``weights``, what a sender lifted: those belong to a shared workout, whose exercises are
+/// text. The weight a coach prescribes is the exercise's own key (`CoachExercise/weight`). The initializer
 /// stamps the plan with the lowest `schemaVersion` that carries it, so a plan without structured exercises
 /// still goes out as version 1, byte for byte as before.
 public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendable {

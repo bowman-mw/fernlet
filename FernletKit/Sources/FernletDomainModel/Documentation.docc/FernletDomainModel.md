@@ -1381,7 +1381,9 @@ Two schema versions (2026-12-24). This build reads both and refuses a newer one
 Version 2 is any plan with its coach's id (``CoachPlan/coachID``) or a structured exercise
 (``CoachExercise/isStructured``): a `superset` letter and
 its `switchSeconds`, a `dropSet` (`weightPercent`, `reps`), a `block` label, a `backup`
-(``CoachBackupExercise``), a `coachVideoID` (opaque, never an address) or a `description`. They are read
+(``CoachBackupExercise``), a `coachVideoID` (opaque, never an address), a `description` or a `weight`
+(``CoachExerciseWeight``: a number and `kg` or `lb` as the coach entered them, never converted; in the
+imported line as " @ 60 kg", where the guided run reads its starting weight). They are read
 leniently whatever version a paste declares, and an exchange packet carries them only under a format
 version of its own. An exercise's `catalogID` is read before its name
 (``CoachPlan/resolvingCatalogIDs(in:)``), and the coach's own name for it is what screens draw.

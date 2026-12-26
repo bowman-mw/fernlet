@@ -73,8 +73,8 @@ nonisolated enum CoachLinkPlanSettler {
         return regrouped(stays, from: session.exercises, groups: groups)
     }
 
-    /// `backup` at the sets, reps, rests and cue of `exercise`. The coach's name, words and video were for
-    /// the other movement, so they don't come along.
+    /// `backup` at the sets, reps, rests and cue of `exercise`. The coach's name, words, video and weight
+    /// were for the other movement, so they don't come along.
     private static func swapped(_ exercise: CoachExercise, for backup: CoachBackupExercise) -> CoachExercise {
         var copy = exercise
         copy.name = backup.name
@@ -82,6 +82,7 @@ nonisolated enum CoachLinkPlanSettler {
         copy.coachName = nil
         copy.coachVideoID = nil
         copy.description = nil
+        copy.weight = nil
         return copy
     }
 

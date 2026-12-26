@@ -203,11 +203,22 @@
       change: seconds(one.switchSeconds, LIMITS.change),
       group: /^[A-HJK]$/.test(group) ? group : "",
       drop: dropSet(one.dropSet),
+      weight: weight(one.weight),
       cue: clean(one.guidance, LIMITS.planText),
       how: clean(one.description, LIMITS.planText),
       block: clean(one.block, LIMITS.name),
       backup: isObject(one.backup) ? clean(one.backup.name, LIMITS.name) : ""
     };
+  }
+
+  /* The coach's weight, as "60 kg": a number above 0, at most 5,000, with at most two decimals, in kg or
+     lb, shown as it was entered and never converted. Anything else is no weight, as in the app. */
+  function weight(raw) {
+    if (!isObject(raw) || typeof raw.value !== "number" || !isFinite(raw.value)) return "";
+    if (raw.unit !== "kg" && raw.unit !== "lb") return "";
+    var hundredths = raw.value * 100;
+    if (!(raw.value > 0) || raw.value > 5000 || Math.abs(hundredths - Math.round(hundredths)) > 1e-6) return "";
+    return String(Math.round(hundredths) / 100) + " " + raw.unit;
   }
 
   /* A drop set: `true` is half the weight to failure. The weight stays within 30 to 90 percent, as in the app. */
@@ -352,6 +363,7 @@
       var plain = /^\d+(\s*[-–]\s*\d+)?$/.test(exercise.reps);
       add(stats, stat(exercise.reps, plain ? (exercise.reps === "1" ? "rep" : "reps") : ""));
     }
+    if (exercise.weight) add(stats, stat(exercise.weight, "weight"));
     if (rest !== null) add(stats, stat(restWords(rest), "rest"));
     if (stats.firstChild) add(card, stats);
     if (exercise.drop) {
