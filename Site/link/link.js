@@ -491,9 +491,13 @@
     }
 
     if (days.length > 1) {
-      var weeks = days[days.length - 1].index > 7, row = null, week = 0;
+      /* With dates, a week runs Sunday to Saturday, so the first and last can be short. With day numbers
+         only there is no weekday to go by, and a week is seven days counted from day 1. */
+      var lead = read.start ? read.start.getUTCDay() : 0;
+      var weekOf = function (day) { return Math.floor((day.index - 1 + lead) / 7) + 1; };
+      var weeks = weekOf(days[days.length - 1]) > 1, row = null, week = 0;
       days.forEach(function (day, i) {
-        var number = weeks ? Math.ceil(day.index / 7) : 1;
+        var number = weeks ? weekOf(day) : 1;
         if (number !== week) {
           week = number;
           row = make("ul");
