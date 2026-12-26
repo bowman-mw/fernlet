@@ -366,8 +366,8 @@ public nonisolated struct CoachSession: Codable, Equatable, Sendable {
 /// with a drop set.
 ///
 /// **Structured keys (schema version 2, 2026-12-24).** `superset` ("A"), `switchSeconds`, `dropSet`
-/// (`{ "weightPercent": 50, "reps": 8 }`, reps left out for to failure), `block`, `backup`, `coachVideoID` and
-/// `description` are optional keys, read leniently whatever version the plan declares (an assistant writes the
+/// (`{ "weightPercent": 50, "reps": 8 }`, reps left out for to failure), `block`, `backup`, `coachVideoID`,
+/// `description` and `weight` (`{ "value": 60, "unit": "kg" }`, 2026-12-25) are optional keys, read leniently whatever version the plan declares (an assistant writes the
 /// first and third in a version 1 paste) and kept in bounds. Each is written only when set, and any of them
 /// makes the exercise ``isStructured`` and its plan version 2. That is what keeps old readers safe: a
 /// `WorkoutPlanExchangePacket` hashes the plan as encoded, an older reader re-hashes without keys it doesn't
@@ -375,8 +375,9 @@ public nonisolated struct CoachSession: Codable, Equatable, Sendable {
 /// (3) that an older reader turns away. An exercise without them encodes byte for byte as it always did.
 ///
 /// ``line`` writes what the guided run needs as FROZEN cues, " (rest 90 s) (switch 0 s) (drop set: 50%, to
-/// failure) (superset A)", so an imported calendar plan keeps it as text. The block, the backup, the video and
-/// the description are not in the line: no screen shows them yet.
+/// failure) (superset A)", so an imported calendar plan keeps it as text. The weight is in the line too,
+/// " @ 60 kg" after the reps, the form the guided run reads as its starting weight. The block, the backup,
+/// the video and the description are not in the line: no screen shows them yet.
 ///
 /// `reps` is a STRING, not an Int, because real programming says "8-10", "AMRAP", "30s each side" —
 /// and the shipped `PrescribedExercise.reps` is already a string for exactly that reason.
@@ -412,6 +413,9 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     /// The coach's own words on how to do it, in place of Fernlet's. Unlike ``guidance`` it says how the
     /// movement goes, not how today's sets go. At most ``CoachPlanLimits/maxTextCharacters``; the rest is cut.
     public var description: String?
+    /// The weight the coach prescribes, in the unit it was entered in; never converted
+    /// (``CoachExerciseWeight``). Nil leaves the weight to the person and the guided run.
+    public var weight: CoachExerciseWeight?
 
     /// The author's own name for it, when its `catalogID` made ``name`` Fernlet's
     /// (``CoachPlan/resolvingCatalogIDs(in:)``). Drawn in place of Fernlet's; NEVER encoded, matched or
@@ -421,13 +425,14 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     /// Whether it says anything version 1 can't carry (see the type's note).
     public var isStructured: Bool {
         superset != nil || dropSet != nil || switchSeconds != nil || block != nil || backup != nil
-            || coachVideoID != nil || description != nil
+            || coachVideoID != nil || description != nil || weight != nil
     }
 
     public init(name: String, catalogID: String? = nil, sets: Int, reps: String,
                 restSeconds: Int? = nil, guidance: String? = nil, superset: String? = nil,
                 dropSet: WorkoutDropSet? = nil, switchSeconds: Int? = nil, block: String? = nil,
-                backup: CoachBackupExercise? = nil, coachVideoID: UUID? = nil, description: String? = nil) {
+                backup: CoachBackupExercise? = nil, coachVideoID: UUID? = nil, description: String? = nil,
+                weight: CoachExerciseWeight? = nil) {
         self.name = name
         self.catalogID = catalogID
         self.sets = sets
@@ -441,6 +446,7 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         self.backup = backup
         self.coachVideoID = coachVideoID
         self.description = Self.bounded(description, to: CoachPlanLimits.maxTextCharacters)
+        self.weight = weight
     }
 
     public init(from decoder: Decoder) throws {
@@ -476,6 +482,8 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         coachVideoID = try? c.decodeIfPresent(UUID.self, forKey: .coachVideoID)
         description = Self.bounded(try? c.decodeIfPresent(String.self, forKey: .description),
                                    to: CoachPlanLimits.maxTextCharacters)
+        // Not a number with a unit, a unit that isn't kg or lb, or a value out of bounds: no weight.
+        weight = try? c.decodeIfPresent(CoachExerciseWeight.self, forKey: .weight)
     }
 
     /// `text` trimmed and cut to `limit` characters (R3: it arrives in someone else's plan); nil when blank.
@@ -506,13 +514,14 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         try c.encodeIfPresent(backup, forKey: .backup)
         try c.encodeIfPresent(coachVideoID, forKey: .coachVideoID)
         try c.encodeIfPresent(description, forKey: .description)
+        try c.encodeIfPresent(weight, forKey: .weight)
     }
 
     /// Wire JSON keys for one prescribed exercise. FROZEN. The export prompt describes the ones an
-    /// assistant may write; the last five are a coach's app's own.
+    /// assistant may write; the last six are a coach's app's own.
     private enum CodingKeys: String, CodingKey {
         case name, catalogID, sets, reps, restSeconds, guidance, superset, dropSet
-        case switchSeconds, block, backup, coachVideoID, description
+        case switchSeconds, block, backup, coachVideoID, description, weight
     }
 
     /// The keys of a `dropSet` object.
@@ -576,9 +585,11 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     /// The switch the line has to say: only a superset has one.
     var switchToSay: Int? { superset == nil ? nil : switchSeconds }
 
-    /// The line without its cues, naming the exercise `name`.
+    /// The line without its cues, naming the exercise `name`. The weight goes between the reps and the
+    /// guidance, " @ 60 kg", where the guided run reads its starting weight (`ExerciseLineParser`).
     func plainLine(naming name: String) -> String {
         var text = "\(name) - \(sets) x \(reps)"
+        if let weight { text += " @ \(weight.text)" }
         if let guidance, !guidance.isEmpty { text += " (\(withTempoSettled(guidance)))" }
         return text
     }

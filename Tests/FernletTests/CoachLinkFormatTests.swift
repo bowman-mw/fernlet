@@ -86,6 +86,24 @@ struct CoachLinkFormatTests {
         #expect(plan.schemaVersion == 2)
     }
 
+    @Test("A coach's weight is in the link as entered; a wrong one costs only itself, and no weight is no key")
+    func weights() throws {
+        let url = try CoachLinkWriter.url(for: CoachLinkSamples.weightedLink)
+        #expect(Self.outcome(url) == .success(CoachLinkSamples.weightedLink))
+        let text = try Self.documentText(of: CoachLinkSamples.weightedLink)
+        for key in [#""weight":{"unit":"kg","value":60}"#, #""weight":{"unit":"lb","value":45}"#,
+                    #""weight":{"unit":"kg","value":7.25}"#, #""schemaVersion":2"#] {
+            #expect(text.contains(key), "\(key)")
+        }
+        #expect(text.components(separatedBy: #""weight""#).count == 4, "the plank has none, and no key")
+        #expect(!(try Self.documentText(of: CoachLinkSamples.planLink)).contains(#""weight""#))
+        // The same document with one weight in a unit nobody reads: the plan opens, that exercise has none.
+        let broken = text.replacingOccurrences(of: #"{"unit":"lb","value":45}"#, with: #"{"unit":"stone","value":45}"#)
+        guard case .success(let link) = Self.outcome(try Self.url(Self.frame(Data(broken.utf8)))),
+              case .plan(let plan) = link.content else { Issue.record("the plan did not open"); return }
+        #expect(plan.days[0].sessions[0].exercises.map { $0.weight?.text } == ["60 kg", nil, "7.25 kg", nil])
+    }
+
     @Test("The pinned links still open, to exactly what they were made from")
     func pinnedLinks() throws {
         let plan = try #require(URL(string: CoachLinkFixtures.plan))

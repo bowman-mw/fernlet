@@ -68,6 +68,7 @@ import FernletFoundation
         CoachExercise(name: "Squat", sets: 3, reps: "5", backup: CoachBackupExercise(name: "Leg press")),
         CoachExercise(name: "Squat", sets: 3, reps: "5", coachVideoID: UUID()),
         CoachExercise(name: "Squat", sets: 3, reps: "5", description: "Sit back."),
+        CoachExercise(name: "Squat", sets: 3, reps: "5", weight: CoachExerciseWeight(value: 60, unit: .kg)),
     ])
     func eachKeyIsStructured(_ exercise: CoachExercise) throws {
         let packet = try WorkoutPlanExchangePacket(plan: Self.plan([exercise]))
@@ -134,6 +135,89 @@ import FernletFoundation
         #expect(found[0].backup == CoachBackupExercise(name: "Leg press"))
         #expect(!found[1].isStructured)
         #expect(CoachPlan.baseSchemaVersion == 1)
+    }
+
+    // MARK: Weight
+
+    @Test("A coach's weight travels as entered, in its own unit, and a plan without one is written as before")
+    func weightRoundTrip() throws {
+        let exercises = [
+            CoachExercise(name: "Bench press", sets: 3, reps: "8", weight: CoachExerciseWeight(value: 60, unit: .kg)),
+            CoachExercise(name: "Barbell row", sets: 3, reps: "8", weight: CoachExerciseWeight(value: 135, unit: .lb)),
+            CoachExercise(name: "Lateral raise", sets: 3, reps: "12", weight: CoachExerciseWeight(value: 7.25, unit: .kg)),
+            CoachExercise(name: "Calf raise", sets: 3, reps: "12", weight: CoachExerciseWeight(value: 62.55, unit: .kg)),
+        ]
+        let packet = try WorkoutPlanExchangePacket(plan: Self.plan(exercises))
+        #expect(packet.plan.schemaVersion == 2)
+        #expect(packet.formatVersion == 3)
+        let data = try packet.encodedData()
+        #expect(try WorkoutPlanExchangePacket.decode(data).plan == Self.plan(exercises))
+        let text = String(decoding: data, as: UTF8.self)
+        for key in [#""weight":{"unit":"kg","value":60}"#, #""weight":{"unit":"lb","value":135}"#,
+                    #""weight":{"unit":"kg","value":7.25}"#, #""weight":{"unit":"kg","value":62.55}"#] {
+            #expect(text.contains(key), "\(key)")
+        }
+        #expect(exercises.map { $0.weight?.text } == ["60 kg", "135 lb", "7.25 kg", "62.55 kg"], "never rounded or converted")
+        #expect(CoachExerciseWeight(value: 2.5, unit: .lb)?.text == "2.5 lb")
+        #expect(CoachExerciseWeight(value: 0.05, unit: .kg)?.text == "0.05 kg")
+        #expect(CoachExerciseWeight(value: 5_000, unit: .lb)?.text == "5000 lb")
+        // No weight, no key: the bytes of every plan written before.
+        let plain = try WorkoutPlanExchangePacket(plan: Self.plan([CoachExercise(name: "Bench press", sets: 3, reps: "8")]))
+        #expect(plain.formatVersion == 1)
+        #expect(!String(decoding: try plain.encodedData(), as: UTF8.self).contains("weight"))
+    }
+
+    @Test("A weight that isn't a number above 0 with a unit of kg or lb costs only the weight", arguments: [
+        #"{ "value": 60, "unit": "stone" }"#, #"{ "value": 60, "unit": "KG" }"#, #"{ "value": 60 }"#, #"{ "unit": "kg" }"#,
+        #"{ "value": 0, "unit": "kg" }"#, #"{ "value": -5, "unit": "kg" }"#, #"{ "value": 5000.5, "unit": "lb" }"#,
+        #"{ "value": 60.125, "unit": "kg" }"#, #"{ "value": "60", "unit": "kg" }"#,
+        "60", #""60 kg""#, "null", #"[60, "kg"]"#, "true",
+    ])
+    func malformedWeight(_ weight: String) throws {
+        let text = """
+        { "format": "\(CoachPlan.formatTag)", "schemaVersion": 2, "days": [ { "dayIndex": 1, "sessions": [ { "exercises": [
+          { "name": "Squat", "sets": 3, "reps": "5", "restSeconds": 90, "weight": \(weight) },
+          { "name": "Plank", "sets": 3, "reps": "30 s", "weight": { "value": 10, "unit": "kg" } }
+        ] } ] } ] }
+        """
+        let found = try CoachPlanImporter.decode(pastedText: text).get().days[0].sessions[0].exercises
+        #expect(found[0].weight == nil)
+        #expect(found[0].restSeconds == 90)
+        #expect(!found[0].isStructured)
+        #expect(found[1].weight == CoachExerciseWeight(value: 10, unit: .kg))
+        #expect(CoachExerciseWeight(value: .infinity, unit: .kg) == nil)
+        #expect(CoachExerciseWeight(value: .nan, unit: .kg) == nil)
+    }
+
+    @Test("The imported line says the weight after the reps, and the guided run starts at it as written")
+    func weightReachesTheRun() throws {
+        let store = makeTestStore()
+        let planned = try Self.imported(Self.plan([
+            CoachExercise(name: "Bench press", sets: 3, reps: "8", restSeconds: 90, guidance: "RPE 7",
+                          weight: CoachExerciseWeight(value: 62.5, unit: .kg)),
+            CoachExercise(name: "Barbell row", sets: 3, reps: "8-10", weight: CoachExerciseWeight(value: 135, unit: .lb)),
+            CoachExercise(name: "Lateral raise", sets: 3, reps: "12", weight: CoachExerciseWeight(value: 7.25, unit: .kg)),
+            CoachExercise(name: "Leg curl", sets: 3, reps: "12"),
+        ]), into: store)
+        let lines = planned.exercises.components(separatedBy: "\n")
+        #expect(lines == [
+            "Bench press - 3 x 8 @ 62.5 kg (RPE 7) (rest 90 s)",
+            "Barbell row - 3 x 8-10 @ 135 lb",
+            "Lateral raise - 3 x 12 @ 7.25 kg",
+            "Leg curl - 3 x 12",
+        ])
+        let parsed = lines.map(ExerciseLineParser.parse)
+        #expect(parsed.map { $0?.weight } == [62.5, 135, 7.25, nil])
+        #expect(parsed.map { $0?.weightUnit } == ["kg", "lb", "kg", nil])
+        let session = try #require(store.guidedSession(forPlanned: planned, date: store.todayKey))
+        #expect(session.exercises.map(\.restSecondsOverride) == [90, nil, nil, nil], "the rest is still read past the weight")
+        #expect(store.startGuidedRun(session))
+        let run = try #require(store.guidedRunState)
+        #expect(run.exercises.map { $0.tracking?.asWritten } == [true, true, true, nil])
+        #expect(run.exercises[0].tracking?.suggested == 62.5)
+        #expect(run.exercises[0].tracking?.unitRaw == "kg")
+        #expect(run.exercises[1].tracking?.suggested == 135)
+        #expect(run.exercises[1].tracking?.unitRaw == "lb")
     }
 
     // MARK: Catalog ids

@@ -62,6 +62,18 @@ nonisolated enum CoachLinkSamples {
             SharedRecipeComponent(name: "Chili oil", ingredientCount: 2, stepCount: 1),
         ])
 
+    /// A plan whose exercises carry the coach's weights, each in the unit it was entered in (2026-12-25).
+    static let weightedPlan = CoachPlan(
+        planID: id(3), title: "Heavier week", coachDisplayName: "Sam", coachID: coachID,
+        days: [CoachPlanDay(dayIndex: 1, title: "Push", sessions: [CoachSession(title: "Push", exercises: [
+            CoachExercise(name: "Bench press", sets: 3, reps: "8", restSeconds: 120, guidance: "RPE 7",
+                          backup: CoachBackupExercise(name: "Push-up"), weight: CoachExerciseWeight(value: 60, unit: .kg)),
+            CoachExercise(name: "Dumbbell row", sets: 3, reps: "10", weight: CoachExerciseWeight(value: 45, unit: .lb)),
+            CoachExercise(name: "Lateral raise", sets: 2, reps: "12", weight: CoachExerciseWeight(value: 7.25, unit: .kg)),
+            CoachExercise(name: "Plank", sets: 2, reps: "30 s"),
+        ])])])
+    static let weightedLink = CoachLink(id: id(0xA3), made: made, coach: coach, content: .plan(weightedPlan))
+
     static let planLink = CoachLink(id: id(0xA1), made: made, coach: coach, newVideoCount: 2, content: .plan(plan))
     static let recipeLink = CoachLink(id: id(0xA2), made: made, coach: coach, content: .recipe(recipe))
 

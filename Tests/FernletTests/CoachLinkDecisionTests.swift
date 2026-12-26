@@ -56,6 +56,28 @@ import Testing
         ])
     }
 
+    @Test("The coach's weight is saved in the line, and a backup swapped in doesn't take it")
+    func weightAndBackup() throws {
+        let bench = Bench()
+        bench.store.settings.workoutProfile.avoidedMovements = [.push]
+        let heavy = Self.with(Bench.bench) {
+            $0.weight = CoachExerciseWeight(value: 60, unit: .kg)
+            $0.backup = CoachBackupExercise(name: "Barbell row")
+        }
+        let row = Self.with(Bench.row) { $0.weight = CoachExerciseWeight(value: 135, unit: .lb) }
+        let decision = try bench.decide(try Bench.url(Bench.plan([
+            [Bench.session("One", [heavy, row])], [Bench.session("Two", [heavy, row])],
+        ])))
+        let questions = decision.exerciseQuestions
+        #expect(questions.count == 2)
+        decision.answer(questions[0], .useBackup)
+        decision.answer(questions[1], .keep)
+        _ = try #require(decision.save())
+        #expect(bench.rows(0).first?.exerciseLines == ["Barbell row - 3 x 8 (rest 90 s)", "Barbell row - 3 x 10 @ 135 lb (rest 60 s)"],
+                "60 kg was for the bench press")
+        #expect(bench.rows(1).first?.exerciseLines == ["Bench press - 3 x 8 @ 60 kg (rest 90 s)", "Barbell row - 3 x 10 @ 135 lb (rest 60 s)"])
+    }
+
     @Test("Half of a pair left alone is an ordinary exercise with the pair's rest")
     func halfAPair() throws {
         let slot = CoachLinkSlot(day: 1, session: 0)
