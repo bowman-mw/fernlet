@@ -288,6 +288,7 @@ final class CoachMeeting {
         if record == nil || goal != record.map({ .meet($0) }) { arrivals.forget() }
         let next = CoachMeetingAttempt(row, goal: goal, radio: radio, store: store, arrivals: arrivals, now: now)
         attempt = next
+        if goal == .pair, hasNoRoom(for: row.invitation.coachName) { return next.turnAway() }
         do {
             try next.start(as: owner)
         } catch ProximityHostedError.listingGone {
@@ -310,6 +311,13 @@ final class CoachMeeting {
         if let next = saved.first(where: { !refused.contains($0) }) { return .meet(next) }
         refused.subtract(saved)
         return .meet(first)
+    }
+
+    /// Whether this phone has as many coaches as it keeps, and none of that name. One of that name may be the coach who is paired with again,
+    /// and takes no room; the book decides about that once the device's key is known.
+    private func hasNoRoom(for name: ShownName) -> Bool {
+        let kept = store.coachBook.coaches
+        return kept.count >= CoachBook.maxCoaches && !kept.contains { ShownName($0.name) == name }
     }
 
     private func endAttempt() {

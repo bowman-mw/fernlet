@@ -115429,6 +115429,156 @@
         }
       }
     },
+    "coachMeet.full.nothing" : {
+      "comment" : "Under 'You already have 20 coaches'. The device is the one of the coach who can't be added.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing was shared with this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha compartido nada con este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se compartió nada con este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se compartió nada con este dispositivo."
+          }
+        }
+      }
+    },
+    "coachMeet.full.see" : {
+      "comment" : "Button: opens the list of the person's coaches, to remove one",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "See your coaches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ver tus coaches"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ver tus coaches"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ver tus coaches"
+          }
+        }
+      }
+    },
+    "coachMeet.full.sentence" : {
+      "comment" : "Under 'You already have 20 coaches'. Argument: the first name of the coach who can't be added.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That’s as many as Fernlet can keep. To pair with %@, remove one you don’t train with anymore."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es el máximo que Fernlet puede guardar. Para vincularte con %@, quita a alguien con quien ya no entrenes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es el máximo que Fernlet puede guardar. Para vincularte con %@, quita a alguien con quien ya no entrenes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es el máximo que Fernlet puede guardar. Para vincularte con %@, quita a alguien con quien ya no entrenes."
+          }
+        }
+      }
+    },
+    "coachMeet.full.stay" : {
+      "comment" : "Under 'You already have 20 coaches'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Plans and recipes stay when you remove a coach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas se quedan cuando quitas a un coach."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas se quedan cuando quitas a un coach."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas se quedan cuando quitas a un coach."
+          }
+        }
+      }
+    },
+    "coachMeet.full.title" : {
+      "comment" : "Heading: the person can't pair with one more coach. Argument: the most there can be, always 20.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You already have %@ coaches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya tienes %@ coaches"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya tienes %@ coaches"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya tienes %@ coaches"
+          }
+        }
+      }
+    },
     "coachMeet.handOver.all" : {
       "comment" : "Under 'Connected to Sam', once all came over. Argument: the coach's first name.",
       "extractionState" : "extracted_with_value",
@@ -116595,6 +116745,126 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Sin conexión con %@"
+          }
+        }
+      }
+    },
+    "coachMeet.notSaved.again" : {
+      "comment" : "After 'If your iPhone is almost full, free up some space first.' Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Then pair again. %@’s coach number is new when you start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luego vuelve a vincularte. El número de coach de %@ será nuevo cuando empecéis otra vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luego vuelve a vincularte. El número de coach de %@ será nuevo cuando empiecen otra vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luego vuelve a vincularte. El número de coach de %@ será nuevo cuando empiecen otra vez."
+          }
+        }
+      }
+    },
+    "coachMeet.notSaved.sentence" : {
+      "comment" : "Under 'This iPhone couldn’t save it'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You and %@ aren’t paired yet. Nothing else on your phone changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no tienes vinculación con %@. No ha cambiado nada más en tu teléfono."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no tienes vinculación con %@. No cambió nada más en tu teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no tienes vinculación con %@. No cambió nada más en tu teléfono."
+          }
+        }
+      }
+    },
+    "coachMeet.notSaved.space" : {
+      "comment" : "What to do when the phone couldn't save a pairing",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If your iPhone is almost full, free up some space first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si tu iPhone está casi lleno, primero libera espacio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si tu iPhone está casi lleno, primero libera espacio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si tu iPhone está casi lleno, primero libera espacio."
+          }
+        }
+      }
+    },
+    "coachMeet.notSaved.title" : {
+      "comment" : "Heading: the two people paired, and the phone failed to save it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This iPhone couldn’t save it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no ha podido guardarlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no pudo guardarlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no pudo guardarlo"
           }
         }
       }

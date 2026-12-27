@@ -6,10 +6,11 @@ import SwiftUI
 /// sentence, what to do, and up to two buttons.
 struct CoachMeetEnding {
     /// What a button does.
-    enum Act { case tryAgain, lookAgain, scanAgain, pairAgain, close }
+    enum Act { case tryAgain, lookAgain, scanAgain, pairAgain, seeCoaches, close }
 
-    /// The icon; nil draws "≠".
+    /// The icon; nil draws ``sign``.
     var sprite: WorldSprite?
+    var sign = "≠"
     let title: String
     let sentence: String
     let lines: [CoachMeetLines.Line]
@@ -27,7 +28,12 @@ struct CoachMeetEnding {
         case .pairingStopped(let mayComeBack):
             self.init(FriendsSprites.people, Copy.stopped, Copy.stoppedSentence(coach), [.check(Copy.standClose), .check(Copy.newNumber(coach))], (.tryAgain, .close))
             self.mayComeBack = mayComeBack
-        case .notSaved: self.init(FriendsSprites.people, Copy.stopped, CoachLinkCopy.savingFailed, [.check(Copy.newNumber(coach))], (.tryAgain, .close))
+        case .notSaved:
+            self.init(HouseholdPageSprites.phone, Copy.notSaved, Copy.notSavedSentence(coach), [.check(Copy.freeUpSpace), .check(Copy.thenPairAgain(coach))], (.tryAgain, .close))
+        case .coachesFull(let isUntold):
+            let most = CoachBook.maxCoaches.formatted()
+            self.init(nil, Copy.full(most), Copy.fullSentence(coach), [.plans(Copy.stayWhenRemoved)] + (isUntold ? [.check(Copy.nothingShared)] : []), (.seeCoaches, .close))
+            sign = most
         case .codeExpired:
             self.init(CoachMeetSprites.clock, Copy.ranOut, Copy.ranOutSentence, [.check(Copy.askNewCode(coach)), .check(Copy.scanThatOne)], (.scanAgain, .close))
         case .mismatch:
@@ -66,7 +72,7 @@ struct CoachMeetEndingPage: View {
     var body: some View {
         CoachMeetPage {
             CoachMeetHead(title: ending.title, coach: coach, sentence: ending.sentence) {
-                if let sprite = ending.sprite { WorldSpriteView(sprite: sprite, scale: 5) } else { CoachLinkMark(text: "≠", size: 46) }
+                if let sprite = ending.sprite { WorldSpriteView(sprite: sprite, scale: 5) } else { CoachLinkMark(text: ending.sign, size: ending.sign.count > 1 ? 34 : 46) }
             }
             if ending.mayComeBack { ProgressView().tint(WorldPalette.mossInk).frame(maxWidth: .infinity) }
             CoachMeetLines(lines: ending.lines)
@@ -82,6 +88,7 @@ struct CoachMeetEndingPage: View {
         case .lookAgain: (CoachMeetCopy.lookAgain, "coachMeet.lookAgain")
         case .scanAgain: (CoachMeetCopy.scanAgain, "coachMeet.scanAgain")
         case .pairAgain: (CoachMeetCopy.pairAgain, "coachMeet.pairAgain")
+        case .seeCoaches: (CoachMeetCopy.seeYourCoaches, "coachMeet.seeCoaches")
         case .close: (String(localized: "Close"), "coachMeet.close")
         }
         return CoachLinkButton(title: title, kind: kind, identifier: identifier) { onAct(act) }

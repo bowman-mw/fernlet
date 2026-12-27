@@ -13,6 +13,7 @@ struct CoachPage: View {
     @State private var isLater = false
     @State private var isConnecting = false
     @State private var isRemoving = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Group {
@@ -26,7 +27,7 @@ struct CoachPage: View {
         .onChange(of: coach) { _, _ in look() }
         .onChange(of: isConnecting) { _, isOpen in if !isOpen { look() } }
         .onChange(of: store.mayShowCoaches) { _, mayShow in if !mayShow { isRemoving = false } }
-        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store))
+        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, onSeeCoaches: { dismiss() }))
         .sheet(isPresented: $isRemoving) {
             CoachRemoveSheet(name: coach.name, remove: { try store.coachBook.remove(coach.id) }, onClose: { isRemoving = false })
                 .fernletSheet()

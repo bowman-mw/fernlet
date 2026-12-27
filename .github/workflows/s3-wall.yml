@@ -1898,7 +1898,7 @@ jobs:
         # that a decoy and a wipe end a meeting with nothing half saved, and that the passcode's lock leaves it alone.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-meeting 128 \
+          Scripts/run-gated-suites.sh coach-meeting 132 \
             CoachBookTests \
             CoachHandedOverTests \
             CoachKeychainTests \

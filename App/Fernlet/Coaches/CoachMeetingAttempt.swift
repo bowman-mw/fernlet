@@ -42,6 +42,8 @@ final class CoachMeetingAttempt {
     private var question: CoachMeetingQuestion?
     /// They said it is the coach they have, and that is saved.
     private var isSameAgain = false
+    /// There is no room for this coach.
+    private var isBookFull = false
 
     @ObservationIgnored private var pairingRules: PhoneSide?
     @ObservationIgnored private var handOverRules: HandOverPhone?
@@ -66,7 +68,7 @@ final class CoachMeetingAttempt {
     var page: CoachMeetingPage? {
         CoachMeetingFacts(pairing: pairing, handOver: handOver, radioEnd: radioEnd, hasMet: hasMet, hasItems: !arrivals.items.isEmpty,
                           needsUpdate: arrivals.needsUpdate, isCameraOff: isCameraOff, isScanningAgain: isScanningAgain, shownCode: shownCode,
-                          question: question, isSameAgain: isSameAgain).page
+                          question: question, isSameAgain: isSameAgain, isBookFull: isBookFull).page
     }
 
     /// A saved coach's device is dialled or proves who it is, which the list shows in its row.
@@ -102,6 +104,9 @@ final class CoachMeetingAttempt {
         refresh()
         try radio.dial(picked.id, as: owner.text)
     }
+
+    /// Instead of a dial: there is no room for another coach, so the device isn't asked for anything.
+    func turnAway() { isBookFull = true }
 
     /// The dial didn't come about.
     func couldNotDial() {
@@ -216,6 +221,8 @@ final class CoachMeetingAttempt {
             return [.pairing(.saved), .handOver(.connected(connection, afterPairing: true))]
         } catch {
             FernletAuditLog.log("coachMeeting.pairing.notSaved")
+            // Another coach under the name of a saved one is found out only now.
+            if error as? CoachBookProblem == .full { isBookFull = true }
             return [.pairing(.couldNotSave)]
         }
     }
