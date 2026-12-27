@@ -41,7 +41,7 @@ struct CoachLinkAgainView: View {
         String(localized: "coachLink.again.openPlan", defaultValue: "Open the plan", comment: "Button: opens a coach's plan")
     }
 
-    private static var openRecipe: String {
+    static var openRecipe: String {
         String(localized: "coachLink.again.openRecipe", defaultValue: "Open the recipe", comment: "Button: opens a recipe that was saved before")
     }
 

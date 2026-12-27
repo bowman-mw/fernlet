@@ -53,7 +53,8 @@ struct CoachLinkTestScene: View {
             }
             if scene == "receive" {
                 FernletFramedSection(header: nil) {
-                    CoachLinkReceivingRow(coachID: CoachLinkSceneStore.coachID, coachName: "Sam", choices: CoachLinkReceivingChoices(inbox: store.coachLinkInbox))
+                    let choices = CoachLinkReceivingChoices(inbox: store.coachLinkInbox), id = CoachLinkSceneStore.coachID
+                    CoachLinkReceivingRow(coachName: "Sam", read: { try choices.isReceiving(from: id) }, write: { try choices.setReceiving($0, from: id) })
                 }
             }
             Spacer(minLength: 0)
@@ -171,7 +172,7 @@ enum CoachLinkSceneStore {
         decision.answerAllDays(.keepBoth)
     }
 
-    private static func planOwn(_ name: String, _ type: WorkoutActivityType, on offset: Int, _ store: FernletStore) {
+    static func planOwn(_ name: String, _ type: WorkoutActivityType, on offset: Int, _ store: FernletStore) {
         store.planWorkout(PlannedWorkout(name: name, split: .cardio, source: .user, mode: .activity, activityType: type,
                                          exercises: name, notes: "", duration: 30), date: dayKey(offset, store))
     }
@@ -183,7 +184,7 @@ enum CoachLinkSceneStore {
                          startDayKey: store.todayKey, unansweredCount: left)
     }
 
-    private static func dayKey(_ offset: Int, _ store: FernletStore) -> String {
+    static func dayKey(_ offset: Int, _ store: FernletStore) -> String {
         FernletStore.dayKey(startingOn: store.todayKey, offsetBy: offset) ?? store.todayKey
     }
 
@@ -200,14 +201,14 @@ enum CoachLinkSceneStore {
     }
 
     /// A week with two exercises this gym can't do, one with a backup it can.
-    private static func winter(_ store: FernletStore) -> CoachPlan {
+    static func winter(_ store: FernletStore) -> CoachPlan {
         plan("Winter strength, part 2", store, lower: [
             CoachExercise(name: "Romanian deadlift", sets: 3, reps: "10", restSeconds: 120, backup: CoachBackupExercise(name: "Cable pull-through")),
         ], upper: [CoachExercise(name: "Bench press", sets: 3, reps: "8", restSeconds: 120)])
     }
 
     /// The same week with nothing to ask about.
-    private static func easy(_ store: FernletStore) -> CoachPlan {
+    static func easy(_ store: FernletStore) -> CoachPlan {
         plan("Winter strength, part 2", store, lower: [], upper: [])
     }
 
@@ -232,7 +233,7 @@ enum CoachLinkSceneStore {
         })
     }
 
-    private static let recipeLink = CoachLink(coach: CoachLinkCoach(id: coachID, name: "Sam"), content: .recipe(SharedRecipePayload(
+    static let recipeLink = CoachLink(coach: CoachLinkCoach(id: coachID, name: "Sam"), content: .recipe(SharedRecipePayload(
         name: "Lentil soup", servings: 4, notes: "Freeze half. It keeps for three months.", ingredients: [
             SharedRecipeIngredient(name: "Red lentils, dry", quantity: 1, unit: "cup", protein: 46, carbs: 121, fat: 4),
             SharedRecipeIngredient(name: "Crushed tomatoes", quantity: 1, unit: "can", protein: 7, carbs: 29, fat: 1),

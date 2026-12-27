@@ -1,0 +1,140 @@
+import FernletCoachPairing
+import FernletLook
+import FernletUI
+import ProximityKit
+import SwiftUI
+
+/// Meeting a coach near by, over the whole screen: the wooden plate, and the page ``CoachMeeting`` is on.
+///
+/// It makes the meeting as it opens and ends it as it closes. It closes itself when the meeting is stopped, by a
+/// lock, a decoy or a wipe, and where there must be none.
+struct CoachMeetView: View {
+    let store: FernletStore
+    /// Makes the meeting; a test scene brings its own radio.
+    var make: @MainActor (FernletStore) -> CoachMeeting? = { CoachMeeting.make(store: $0) }
+    /// Whether the camera may run; nil keeps its frame empty.
+    var readiness: () async -> HouseholdCameraReadiness? = { await HouseholdCodeCamera.readiness() }
+    let onClose: () -> Void
+    @State private var meeting: CoachMeeting?
+    @State private var presenter = CoachLinkPresenter(request: CoachLinkRequest())
+    @State private var question: CoachMeetQuestion?
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        WorldPanelFrame(panel: .settings, title: title, icon: FriendsSprites.people, onClose: close) {
+            if let meeting, !meeting.isStopped, store.mayShowCoaches {
+                page(of: meeting).id(meeting.page.id)
+            }
+        }
+        .modifier(CoachLinkHost(presenter: presenter, store: store, onMealsLogged: .none, onRecheck: {}, onClosed: closedQuestions))
+        .onAppear(perform: begin)
+        .onDisappear { if !presenter.isUp { meeting?.stop() } }
+        .onChange(of: meeting?.isStopped) { _, isStopped in if isStopped == true { close() } }
+        .onChange(of: store.mayShowCoaches) { _, mayShow in if !mayShow { close() } }
+        .onChange(of: scenePhase) { _, phase in follow(phase) }
+        .onChange(of: meeting?.items.map(\.reply)) { _, _ in lookForQuestion() }
+        .accessibilityIdentifier("coachMeet")
+    }
+
+    // MARK: Opening and closing
+
+    private func begin() {
+        guard meeting == nil else { return }
+        meeting = store.mayShowCoaches ? make(store) : nil
+        if meeting == nil { onClose() }
+    }
+
+    private func close() {
+        presenter.dismissAll()
+        meeting?.stop()
+        onClose()
+    }
+
+    private func follow(_ phase: ScenePhase) {
+        switch phase {
+        case .background: meeting?.appWentToBackground()
+        case .active:
+            meeting?.appBecameActive()
+            if meeting?.page == .cameraOff { Task { await lookAtCamera() } }
+        case .inactive: break
+        @unknown default: break
+        }
+    }
+
+    /// Back from the iPhone's Settings, the camera may be allowed.
+    private func lookAtCamera() async {
+        guard await readiness() == .ready, let meeting, meeting.page == .cameraOff else { return }
+        meeting.scanAgain()
+    }
+
+    // MARK: What the person has to decide
+
+    private func lookForQuestion() {
+        question = meeting.flatMap { CoachMeetQuestion($0.items, store: store) }
+    }
+
+    private func choose(_ question: CoachMeetQuestion) {
+        presenter.show(question.arrival, url: question.url, store: store)
+    }
+
+    /// The questions' sheet, and the plan's page after it, have closed.
+    private func closedQuestions() {
+        guard let question, question.isDecided(saidNo: presenter.saidNo, store: store) else { return lookForQuestion() }
+        meeting?.decisionMade(on: question.id)
+        lookForQuestion()
+    }
+
+    // MARK: The pages
+
+    private var title: String {
+        guard let meeting, let name = meeting.coachName.map(CoachMeetName.inSentence) else { return CoachMeetCopy.connect }
+        return switch meeting.page {
+        case .nobody, .list, .waitingForCoach, .declined, .unreached: CoachMeetCopy.connect
+        case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped: CoachMeetCopy.pairWith(name)
+        case .paired, .working, .arrived, .cutOff, .oldSelf, .oldCoach, .removedDevice, .notExpected: CoachLinkCopy.titled(name)
+        }
+    }
+
+    @ViewBuilder private func page(of meeting: CoachMeeting) -> some View {
+        let name = meeting.coachName ?? ""
+        switch meeting.page {
+        case .nobody: CoachMeetNobodyPage()
+        case .list(let knowsSomeone): CoachMeetListPage(rows: meeting.rows, knowsSomeone: knowsSomeone, onChoose: meeting.choose)
+        case .waitingForCoach:
+            CoachMeetWaitingPage(name: name, number: meeting.coachNumber ?? "", ownName: store.resolvedProximityDisplayName, onCancel: meeting.backToList)
+        case .scan(let isChecking):
+            CoachMeetScanPage(name: name, isChecking: isChecking, readiness: readiness, onCode: meeting.scanned, onRefused: meeting.cameraRefused,
+                              onCancel: meeting.backToList)
+        case .cameraOff: CoachMeetCameraOffPage(name: name, onClose: close)
+        case .compare(let code, let isWaiting):
+            CoachMeetCheckPage(name: name, code: code, isWaiting: isWaiting, onMatch: { meeting.theyMatch(code) }, onDifferent: meeting.theyAreDifferent)
+        case .paired: CoachMeetPairedPage(name: name, onDone: close)
+        default: laterPage(of: meeting, name: name)
+        }
+    }
+
+    @ViewBuilder private func laterPage(of meeting: CoachMeeting, name: String) -> some View {
+        let coach = CoachMeetName.inSentence(name)
+        if case .working = meeting.page {
+            CoachMeetWorkingPage(name: name, items: meeting.items, onStop: meeting.backToList)
+        } else if case .arrived = meeting.page {
+            CoachMeetArrivedPage(name: name, items: meeting.items, question: question, onChoose: choose, onDone: close)
+        } else if case .cutOff(let mayComeBack) = meeting.page {
+            CoachMeetCutOffPage(name: name, items: meeting.items, mayComeBack: mayComeBack, onAgain: meeting.tryAgain, onClose: close)
+        } else if case .oldSelf = meeting.page {
+            CoachMeetUpdatePage(name: name, items: meeting.items, onClose: close)
+        } else if let ending = CoachMeetEnding(meeting.page, coach: coach) {
+            CoachMeetEndingPage(ending: ending, coach: coach) { act($0, meeting) }
+        }
+    }
+
+    private func act(_ act: CoachMeetEnding.Act, _ meeting: CoachMeeting) {
+        switch act {
+        case .tryAgain: meeting.tryAgain()
+        case .lookAgain: meeting.backToList()
+        case .scanAgain: meeting.scanAgain()
+        case .pairAgain: meeting.pairAgain()
+        case .close: close()
+        }
+    }
+}

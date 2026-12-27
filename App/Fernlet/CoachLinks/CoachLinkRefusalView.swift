@@ -15,6 +15,10 @@ struct CoachLinkRefusalView: View {
     /// made-up address; its page's address goes here once it has one.
     static let appStore = URL(string: "itms-apps://apps.apple.com")
 
+    static var openStore: String {
+        String(localized: "coachLink.update.openStore", defaultValue: "Open the App Store", comment: "Button on the page for a link a newer Fernlet made")
+    }
+
     var body: some View {
         CoachLinkSheetPage(title: nil) {
             VStack(spacing: 14) {
@@ -51,9 +55,7 @@ struct CoachLinkRefusalView: View {
 
     @ViewBuilder private var footer: some View {
         if case .needsUpdate = refusal {
-            CoachLinkButton(title: String(localized: "coachLink.update.openStore", defaultValue: "Open the App Store",
-                                          comment: "Button on the page for a link a newer Fernlet made"),
-                            identifier: "coachLink.appStore") {
+            CoachLinkButton(title: Self.openStore, identifier: "coachLink.appStore") {
                 if let store = Self.appStore { openURL(store) }
             }
             CoachLinkButton(title: String(localized: "Not now"), kind: .secondary, identifier: "coachLink.close", action: onClose)
@@ -68,8 +70,7 @@ struct CoachLinkRefusalView: View {
         case .off:
             (String(localized: "coachLink.off.title", defaultValue: "Fernlet can’t open this link",
                     comment: "Title of the page for a link this build of Fernlet doesn't open. Say nothing of why."),
-             String(localized: "coachLink.off.sentence", defaultValue: "Nothing was saved or changed.",
-                    comment: "Under 'Fernlet can’t open this link'"), nil)
+             CoachLinkCopy.nothingChanged, nil)
         case .broken:
             (String(localized: "coachLink.broken.title", defaultValue: "This link is incomplete",
                     comment: "Title of the page for a coach's link that lost a part"),
@@ -79,7 +80,7 @@ struct CoachLinkRefusalView: View {
              String(localized: "coachLink.broken.note",
                     defaultValue: "Ask your coach to send it again. If it was copied by hand, make sure the whole link came along.",
                     comment: "What to do about a coach's link that lost a part"))
-        case .needsUpdate(let isRecipe): updateWords(isRecipe: isRecipe)
+        case .needsUpdate(let isRecipe): Self.updateWords(isRecipe: isRecipe)
         case .expired:
             (String(localized: "coachLink.expired.title", defaultValue: "This link is too old",
                     comment: "Title of the page for a coach's link that has run out"),
@@ -89,15 +90,13 @@ struct CoachLinkRefusalView: View {
         case .notSaved:
             (String(localized: "coachLink.notSaved.title", defaultValue: "Fernlet couldn’t open this",
                     comment: "Title of the page when Fernlet could not read or write its own files on the phone"),
-             String(localized: "coachLink.notSaved.sentence",
-                    defaultValue: "Something went wrong with saving on this iPhone. Nothing was changed.",
-                    comment: "Fernlet could not read or write its own files on the phone while it opened a coach's link"),
+             CoachLinkCopy.savingFailed,
              String(localized: "coachLink.notSaved.note", defaultValue: "Tap the link again in a moment. It will still work.",
                     comment: "What to do when a coach's link could not be saved"))
         }
     }
 
-    private func updateWords(isRecipe: Bool) -> (title: String, sentence: String, note: String?) {
+    static func updateWords(isRecipe: Bool) -> (title: String, sentence: String, note: String?) {
         (String(localized: "coachLink.update.title", defaultValue: "Update Fernlet to open this",
                 comment: "Title of the page for a link a newer Fernlet made"),
          isRecipe
