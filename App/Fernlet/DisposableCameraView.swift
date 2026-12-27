@@ -589,6 +589,10 @@ enum DisposableCameraOrientation {
 /// time, placed from the trip's road and handed to the friends on the trip at the next catch-up. In a hangout the
 /// camera stays the hangout's. A decoy has no trip on, so it never shoots onto the roll.
 ///
+/// **The iPhone's own buttons** (owner, 2026-12-27): either volume button, the Camera Control or the Action button
+/// takes the photo as the shutter does; before the film is wound a press only nudges the film wind
+/// (``DisposableCameraButtons``).
+///
 /// Owns a ``CameraCaptureController`` as `@State` and renders the wind-to-arm control, the shutter
 /// with a shared per-session film counter (`MeshSessionPhotos.filmRemaining`), and the develop flow:
 /// "Develop" stops the capture session and either leaves immediately (no photos — the keep-as-friend
@@ -669,6 +673,8 @@ struct DisposableCameraView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Whether the open iPhone Duo's outer screen is the viewfinder (`duo-camera-selfie`).
     @State private var isSelfieOn = false
+    /// Goes up each time an iPhone button was pressed before the film was wound: the film wind's nudge.
+    @State private var windNudges = 0
 
     // The camera surface is a standalone "hardware" scene rather than a parchment page, so its
     // colours are its own and the same in light and dark: the near-black housing (#050403), the
@@ -747,7 +753,8 @@ struct DisposableCameraView: View {
         ))
         .accessibilityAction(.escape) { close() }
         .fernletFullWidthOnFold()
-        .duoSelfie(isOn: $isSelfieOn, onCameraControl: { Task { await takePhoto() } }) { selfieScreen }
+        .disposableCameraButtons(isEnabled: listensForButtons, onPress: handleButtonPress)
+        .duoSelfie(isOn: $isSelfieOn) { selfieScreen }
         .onChange(of: selfieMayShow) { _, may in if !may { isSelfieOn = false } }
         .onChange(of: isSelfieOn) { _, isOn in
             if isOn { FernletAnnouncer.system.announce(.status, DuoCopy.selfieStarted) }
@@ -1402,6 +1409,7 @@ struct DisposableCameraView: View {
         let winding = !camera.isArmed && camera.windProgress > 0
         return VStack(spacing: 6) {
             windThumbwheel(active: winding)
+                .windFirstNudge(count: windNudges, glow: Self.filmGold, reduceMotion: reduceMotion)
             windProgressTrack(active: winding)
             Text(camera.isArmed ? "Ready" : isLandscape ? "Swipe →" : "Slide ↓")
                 .font(FernletFramedFont.buttonSmall)
@@ -1500,6 +1508,26 @@ struct DisposableCameraView: View {
     }
 
     // MARK: - Photo capture
+
+    /// Whether the volume buttons and the Camera Control are the shutter now (``DisposableCameraButtons``).
+    private var listensForButtons: Bool {
+        DisposableCameraButtons.listens(isInFront: scenePhase == .active, isCovered: ownPresentationIsUp || reviewCoordinator.isShowing,
+                                        canShoot: camera.canCapturePhoto && canShootHere, filmLeft: filmRemaining)
+    }
+
+    /// A press of a volume button, the Camera Control or the Action button: the photo, or the film wind's nudge
+    /// (seen, felt and spoken) while the film still has to be wound.
+    private func handleButtonPress() {
+        guard listensForButtons else { return }
+        switch DisposableCameraButtons.press(isArmed: camera.isArmed) {
+        case .shoot:
+            Task { await takePhoto() }
+        case .windFirst:
+            windNudges += 1
+            FernletFeedback.system.play(.limit)
+            FernletAnnouncer.system.announce(.status, LocalizedStringResource("Wind camera first"))
+        }
+    }
 
     private func takePhoto() async {
         guard camera.isArmed, filmRemaining > 0, camera.canCapturePhoto, canShootHere else { return }
