@@ -179,7 +179,7 @@ struct NoTrackingBoundaryTests {
     /// moved with its history to a repository of its own at plan step A1.3 and pinned at exactly 0.5.0
     /// since the re-pin of 2026-12-24: it depends on nothing, and its repository's CI holds its code to
     /// the same rules (no tracking SDK or symbol, no HTTP client, and Network.framework's local-link API
-    /// in its four radio files alone, the fourth a hosted session Fernlet never starts). That it names no internet host is its own no-tracking scan's to hold
+    /// in its four radio files alone, the fourth a hosted session, which Fernlet only joins as a guest, to meet a coach, behind a switch that is off in every shipping build). That it names no internet host is its own no-tracking scan's to hold
     /// (`Scripts/no-tracking-scan.py` there, which refuses a `scheme://` literal on any code line of its
     /// sources): ``hardcodedNetworkDestinationsAreExactlyTheAllowlist()`` reads Fernlet's code only. Any
     /// other package URL fails here, whether or not its name is on ``bannedSDKModules``: the banned
@@ -1290,7 +1290,7 @@ struct NoTrackingBoundaryTests {
     }
 
     /// The Bonjour service types of radios that no longer exist are gone from the app's plist, and
-    /// the four live QUIC ones are still declared.
+    /// the five live QUIC ones are still declared.
     ///
     /// `NSBonjourServices` is a **public claim about what this app does on the local network** — it
     /// is what the OS shows behind the Local Network prompt and what §4c's table is written
@@ -1309,7 +1309,8 @@ struct NoTrackingBoundaryTests {
     /// letter. The live set is now the QUIC types and nothing else (a fourth, `_fernlet-workout._udp`, since
     /// finished workouts nearby, 2026-12-12, retired on 2026-12-17 when workouts moved onto the recipe radio and
     /// now in ``retiredBonjourServiceTypes``, and `_fernlet-catchup._udp`, with a household's phones
-    /// catching up nearby, step 3a, 2026-12-13, whose radio nothing starts yet); deleting one of those is
+    /// catching up nearby, step 3a, 2026-12-13, whose radio nothing starts yet, and `_fernlet-trainee._udp`, meeting a coach's
+    /// device, 2026-12-26, whose radio starts only behind `CoachMeetingFeature`); deleting one of those is
     /// exactly the silent death this cell's presence half exists to catch — no log, no observable
     /// state, no other test.
     ///
@@ -1364,14 +1365,15 @@ struct NoTrackingBoundaryTests {
         "_fernlet-workout._udp"
     ]
 
-    /// The service types that must stay declared: the four QUIC radios (mesh, presence, recipe
-    /// share, which carries workouts too since 2026-12-17, and household catch-up), and nothing else since the deletion round. Frozen automation tokens, never display
+    /// The service types that must stay declared: the five QUIC radios (mesh, presence, recipe
+    /// share, which carries workouts too since 2026-12-17, household catch-up, and meeting a coach), and nothing else since the deletion round. Frozen automation tokens, never display
     /// strings.
     private static let liveBonjourServiceTypes: Set<String> = [
         "_fernlet-mesh2._udp",
         "_fernlet-near2._udp",
         "_fernlet-recipe2._udp",
-        "_fernlet-catchup._udp"
+        "_fernlet-catchup._udp",
+        "_fernlet-trainee._udp"
     ]
 
     /// Declared, but backed by no radio in this app: the coach channel's pair (plan §18 decision 4,

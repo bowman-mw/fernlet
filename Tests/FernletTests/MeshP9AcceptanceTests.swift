@@ -114,13 +114,14 @@ enum MeshP9Acceptance {
         "_fernlet-friend._tcp", "_fernlet-friend._udp", "_fernlet-workout._udp"
     ]
 
-    /// The four a radio advertises or browses: the mesh, presence and recipe QUIC radios, the household
-    /// catch-up's (step 3a, 2026-12-13, which nothing starts yet), and nothing else. A workout radio,
+    /// The five a radio advertises or browses: the mesh, presence and recipe QUIC radios, the household
+    /// catch-up's (step 3a, 2026-12-13, which nothing starts yet), the one a coach's device is met on
+    /// (2026-12-26, switched off in shipping builds), and nothing else. A workout radio,
     /// `_fernlet-workout._udp`, was a fifth from 2026-12-12 and was retired on 2026-12-17, when workouts moved
     /// onto the recipe radio.
     static let liveBonjour: Set<String> = [
         "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp",
-        "_fernlet-catchup._udp"
+        "_fernlet-catchup._udp", "_fernlet-trainee._udp"
     ]
 
     /// Declared, backed by no radio, plan §18 decision 4 still the owner's: pinned in neither
@@ -882,7 +883,7 @@ struct MeshP9McRetirementAcceptanceTests {
         }
     }
 
-    /// **The six retired Bonjour strings are gone and the four QUIC ones are still declared.**
+    /// **The six retired Bonjour strings are gone and the five QUIC ones are still declared.**
     ///
     /// Pinned in BOTH directions, because the failure mode that actually ships is a deleted line,
     /// not a surviving one: a missing service type kills discovery silently on device — no log, no
@@ -898,7 +899,7 @@ struct MeshP9McRetirementAcceptanceTests {
     /// `.liveBonjour` / `.heldBonjour`); only the plist READER is shared with
     /// `NoTrackingBoundaryTests`, which is the right seam to share — parsing is mechanics, the
     /// partition is the claim.
-    @Test func theSixRetiredBonjourStringsAreGoneAndTheFourQUICOnesAreDeclared() throws {
+    @Test func theSixRetiredBonjourStringsAreGoneAndTheQUICOnesAreDeclared() throws {
         let declared = try NoTrackingBoundaryTests.declaredBonjourServiceTypes()
         #expect(!declared.isEmpty, "the plist declared no NSBonjourServices — the reader is broken, not the plist clean")
 
@@ -925,7 +926,7 @@ struct MeshP9McRetirementAcceptanceTests {
             radio nobody reviewed, or a spelling that drifted
             """)
         #expect(declared.count == MeshP9Acceptance.liveBonjour.count + MeshP9Acceptance.heldBonjour.count,
-                "the plist declares exactly the live four and the held two: \(declared.sorted())")
+                "the plist declares exactly the live five and the held two: \(declared.sorted())")
     }
 }
 

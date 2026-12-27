@@ -16,6 +16,8 @@ Each side is a value that can't be copied. The app tells it what happened, with 
 
 ### Using it over a radio
 
+- Both apps meet under ``CoachMeetingNames``: the service type, which both list under `NSBonjourServices`, the ALPN, the four labels of ProximityKit's hosted session, and how many
+  characters of a name are kept. The coach's device hosts and is listed; the phone looks and dials.
 - The ``ConnectionMark`` is ProximityKit's `ProximityHostedPair.binding`: 32 bytes that the two devices know, nobody else does, and neither chose. Everything rests on it. It stays the same when
   the two come back to each other, so say `dropped` before the next `called` or `connected`, and leave out whatever still comes from the old connection.
 - The coach's name in ``CoachSide`` and in the ``Invitation`` is the name as the radio lists it. The version in the invitation is ``PairingVersion/current``: the list doesn't say it, and the first message does.
@@ -77,6 +79,7 @@ It builds for iOS 27 and native macOS 26 (it is in the package's `MacReady` prod
 
 ### On the wire
 
+- ``CoachMeetingNames``
 - ``CoachWireProtocol``
 - ``HandOverWire``
 - ``WireFailure``

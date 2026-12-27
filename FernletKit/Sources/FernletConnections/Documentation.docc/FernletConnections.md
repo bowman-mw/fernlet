@@ -344,6 +344,13 @@ before this ignores the key, so recipes go both ways. `ProximityPairProfile.work
 runs on ProximityKit's presence engine and needs no profile: Fernlet's namespace with the presence row changed to
 `_fernlet-catchup._udp` / `fernlet-catchup-v1`.
 
+**Meeting a coach.** `ProximityNamespace.coachMeeting` (`FernletCoachMeetingNamespace.swift`) is Fernlet's namespace with ProximityKit's hosted
+session stated, for the phone of a trainee who meets a coach's device. The radio (`_fernlet-trainee._udp` / `fernlet-trainee-v1`), the four labels and the
+63 characters of a name come from FernletCoachPairing's `CoachMeetingNames`, which the Coach app reads too: the coach's name is part of what the pairing
+signs, so both apps must cut it alike. `.fernlet` states no hosted session, so ProximityKit refuses to start one for anything else in the app. The app's
+`ProximityCoachRadio` is its one user, behind `CoachMeetingFeature`, which is off in every shipping build. `CoachMeetingNamespaceTests` holds the
+literals, the soundness and that no other namespace has the group.
+
 **The envelope's typed view.** ProximityKit's `ProximityIdentityEnvelope` carries its payload token
 raw (`payloadTypeToken`, the `payloadType` key on the wire): `verify` parks a token outside its
 namespace's `payloads.known`, and the engine reads and signs the raw token. Fernlet's features read
@@ -379,7 +386,8 @@ FernletKit after ProximityKit leaves for its own repository (plan A1), consuming
 
 **Position in the FernletKit graph and the S3 wall.** The target depends on `ProximityKit`; on
 `FernletCrypto`, for `DeviceBindingID`, which the binding adapter delegates to; on
-`FernletFoundation` (Layer 0, which `FernletAuditLog` lives in), for the audit bridge; and on
+`FernletFoundation` (Layer 0, which `FernletAuditLog` lives in), for the audit bridge; on
+`FernletCoachPairing` (Layer 0, no dependencies), for the names a coach's device is met under; and on
 `FernletDomainModel`, for the payload vocabulary and the session rules: `PayloadType` and
 `ProximityCapability`, whose raw values the vocabulary reads (and the audit conversion and the
 envelope's typed view read `PayloadType` too), `TrainerAuditEvent`, `ProximityMode` and `ProximityTrustedPeerRecord`, which the
