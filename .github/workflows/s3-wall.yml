@@ -145,7 +145,7 @@ jobs:
       - name: The Mac-ready set on native macOS (Scripts/macos-build-selftest.sh)
         # The Mac-ready set builds for iOS 27 and native macOS 26 (plan step A0.6). This step builds the
         # MacReady product, which names the set (FernletFoundation, FernletCrypto, FernletDomainModel,
-        # FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook, FernletExerciseArt and FernletCoachLink, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
+        # FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook, FernletExerciseArt, FernletCoachLink and FernletCoachPairing, the modules a Mac host of Fernlet's needs; ProximityKit, in it until
         # plan step A1.3, is built and tested on macOS by its own repository's CI since), for
         # generic/platform=macOS, arm64 and x86_64, with warnings as errors, after proving the check is
         # a macOS build: a planted `import UIKit` must fail it with "unable to resolve module dependency:
@@ -1873,6 +1873,23 @@ jobs:
             CoachLinkDecisionTests \
             CoachLinkPagesTests \
             CoachLinksBoundaryTests
+
+      - name: Coach pairing and hand-over (the rules and bytes Fernlet shares with Fernlet Coach)
+        # Pairing in person, what someone near by could try, and the bytes on the wire: a changed byte or label compiles
+        # clean and breaks pairing with every app that is out. Neither app runs any of it yet.
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh coach-pairing 100 \
+            CoachHandOverTests \
+            CoachHandOverWireTests \
+            CoachLinkDocumentsTests \
+            CoachPairingAttackTests \
+            CoachPairingCodeTests \
+            CoachPairingJoiningTests \
+            CoachPairingRulesTests \
+            CoachPairingSafetyCodeTests \
+            CoachPairingWaitingTests \
+            CoachPairingWireTests
 
       - name: AI model errors (an overflow, a refusal and a timeout each reach the person in their own words)
         # From the iOS 27 job (xcode-27.yml, 2026-12-12 to 2026-12-19), folded in here once S3 Wall ran on

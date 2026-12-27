@@ -1,0 +1,79 @@
+# ``FernletCoachPairing``
+
+How a coach's device and a trainee's phone pair in person, and how the coach then hands over plans and recipes: the rules for both sides, and the bytes they send.
+
+## Overview
+
+Fernlet runs the phone's side and the Fernlet Coach app the coach's. Both use this one module, so the two can't drift apart. There is no radio, camera, screen or store in it.
+**Neither app runs any of it yet, and an outside review comes before one does.**
+
+Each side is a value that can't be copied. The app tells it what happened, with a reading of the continuous clock, and does what comes back, in that order:
+
+- **Pairing**: ``CoachSide`` with ``CoachEvent``, ``CoachAction`` and ``CoachStage``; ``PhoneSide`` with ``PhoneEvent``, ``PhoneAction`` and ``PhoneStage``. ``PhoneJoining`` then puts the phone with a trainee.
+- **Handing over**: ``HandOverCoach`` and ``HandOverPhone``, each with its own events, actions and stage.
+
+<doc:PairingFormat> and <doc:HandOverFormat> say what each step proves and hold the bytes.
+
+### Using it over a radio
+
+- The ``ConnectionMark`` is 32 bytes that both ends of one encrypted connection know, nobody else does, and neither chose. Everything rests on it.
+- A pairing message is sent as its `bytes`. A hand-over's actions hold the bytes already. What arrives goes in with the event `received`, unread.
+- Give the radio ``HandOverWire/longestMessage`` as its limit for one message, in both apps.
+- After a pairing the hand-over goes on over the same connection. ``CoachWireProtocol/init(of:)`` says which of the two sides a message is for. Keep a hand-over message that arrives while the phone is still
+  saving the coach, and give it to the hand-over then.
+- Send `timePassed` every second or so while there is a connection.
+
+### Invariants
+
+- No lasting key is given out for saving before both people said that the safety codes match.
+- Nothing about a trainee, a coach's id or an item is said to a device that hasn't proved who it is.
+- Words that are signed, kinds and numbers on the wire are never changed or used again. Another meaning is another version, and both devices need the same one.
+- A name is only shown. A phone and a coach are known by key and id.
+
+### Position relative to the walls
+
+On the **S3 wall**: outside it. It imports Foundation and CryptoKit, depends on no module of the package, and nothing sealed can reach it. On the **no-tracking wall**: it holds no HTTP client and names no
+address. On the **localization wall**: every string here is a token. The companion background refresh may not import it.
+
+It builds for iOS 27 and native macOS 26 (it is in the package's `MacReady` product) and has a library product of its own, so the Coach app links it without the umbrella.
+
+## Topics
+
+### What is proved, and the bytes
+
+- <doc:PairingFormat>
+- <doc:HandOverFormat>
+
+### Pairing
+
+- ``CoachSide``
+- ``PhoneSide``
+- ``Invitation``
+- ``ConnectionMark``
+- ``SafetyCode``
+- ``PairingEnding``
+- ``PhoneMessage``
+- ``CoachMessage``
+
+### Which trainee it is
+
+- ``PhoneJoining``
+- ``KnownTrainee``
+- ``JoinConfirmation``
+
+### Handing over
+
+- ``HandOverCoach``
+- ``HandOverPhone``
+- ``HandOverItem``
+- ``HandOverReply``
+- ``HandOverEnding``
+- ``CoachStanding``
+- ``CoachDeviceMark``
+- ``KnownCoach``
+
+### On the wire
+
+- ``CoachWireProtocol``
+- ``HandOverWire``
+- ``WireFailure``
