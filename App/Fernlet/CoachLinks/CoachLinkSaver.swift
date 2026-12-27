@@ -273,7 +273,8 @@ enum CoachLinkSaver {
         let recipe = store.recipes.first { $0.id == imported.id } ?? imported
         let others = store.recipes.filter { !held.contains($0.id) && $0.id != recipe.id }
         let receipt = CoachLinkReceipt(digest: CoachLinkReader.digest(url), linkID: link.id, kind: .recipe, contentID: recipe.id,
-                                       title: recipe.name, coachID: link.coach?.id, coachName: standing.name ?? "", savedAt: Date())
+                                       title: recipe.name, coachID: link.coach?.id, isFromPairedCoach: standing.isStranger ? nil : true,
+                                       coachName: standing.name ?? "", savedAt: Date())
         guard store.flushPendingSnapshotSave(), write(receipt, today: store.todayKey, in: store) else {
             for added in [recipe] + others { store.deleteRecipe(added) }
             let isBack = store.flushPendingSnapshotSave()

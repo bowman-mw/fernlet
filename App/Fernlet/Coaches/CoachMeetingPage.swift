@@ -33,6 +33,10 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
     case oldCoach
     /// The coach's device didn't answer, or it isn't one this phone is paired with.
     case unreached
+    /// The coach has taken this device off their list.
+    case removedDevice
+    /// The coach's device answered, but doesn't know this phone.
+    case notExpected
 
     /// Tells one page from the next, with nothing of what is on it.
     var id: String {
@@ -54,6 +58,8 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
         case .oldSelf: "oldSelf"
         case .oldCoach: "oldCoach"
         case .unreached: "unreached"
+        case .removedDevice: "removedDevice"
+        case .notExpected: "notExpected"
         }
     }
 }
@@ -153,7 +159,9 @@ nonisolated struct CoachMeetingFacts {
         case .thisIsTooOld: side == .thisDevice ? .oldSelf : .oldCoach
         case .otherIsTooOld: side == .thisDevice ? .oldCoach : .oldSelf
         case .cancelled: .cutOff(mayComeBack: false)
-        case .noAnswer, .notGenuine, .unknownPhone, .removedDevice, .outOfTurn, .couldNotSign: .unreached
+        case .removedDevice: .removedDevice
+        case .unknownPhone: .notExpected
+        case .noAnswer, .notGenuine, .outOfTurn, .couldNotSign: .unreached
         }
     }
 }

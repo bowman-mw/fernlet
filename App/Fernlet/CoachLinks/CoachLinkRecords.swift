@@ -69,6 +69,9 @@ nonisolated struct CoachLinkReceipt: CoachLinkRecord, Codable, Equatable, Identi
     var title: String
     /// The coach's id as the link gave it.
     var coachID: UUID?
+    /// True when something vouched for that coach: they handed it over, or the link is really theirs. Nil when the
+    /// link only claims their id, and for anything saved before this was kept.
+    var isFromPairedCoach: Bool?
     /// The coach's name as the link gave it; empty when it gave none.
     var coachName: String
     /// When it was saved.

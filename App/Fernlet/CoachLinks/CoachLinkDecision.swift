@@ -283,7 +283,7 @@ extension CoachLinkDecision {
         let swapped = dayQuestions.filter { answers.days[$0.id] == .swap }.map { ($0.dayKey, CoachPlanCollisionPolicy.replace) }
         let receipt = CoachLinkReceipt(
             digest: digest, linkID: link.id, kind: .plan, contentID: plan.planID, title: plan.title, coachID: link.coach?.id,
-            coachName: standing.name ?? "", savedAt: Date(), startDayKey: start, sentStartDayKey: Self.fixedStart(of: plan))
+            isFromPairedCoach: standing.isStranger ? nil : true, coachName: standing.name ?? "", savedAt: Date(), startDayKey: start, sentStartDayKey: Self.fixedStart(of: plan))
         return CoachLinkSettlement(
             link: link, standing: standing, settled: settled, startDayKey: start, comparison: comparison, removals: removals,
             carried: comparison.carried + changeQuestions.filter { answers.changes[$0.id] == .keepMine }.map(\.record),

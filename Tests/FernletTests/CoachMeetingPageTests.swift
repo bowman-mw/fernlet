@@ -28,7 +28,7 @@ struct CoachMeetingPageTests {
     func handOverEndings() {
         let pages: [HandOverEnding: CoachMeetingPage] = [
             .cancelled: .cutOff(mayComeBack: false), .thisIsTooOld: .oldSelf, .otherIsTooOld: .oldCoach,
-            .noAnswer: .unreached, .notGenuine: .unreached, .unknownPhone: .unreached, .removedDevice: .unreached,
+            .noAnswer: .unreached, .notGenuine: .unreached, .unknownPhone: .notExpected, .removedDevice: .removedDevice,
             .outOfTurn: .unreached, .couldNotSign: .unreached,
         ]
         #expect(Set(pages.keys) == Set(HandOverEnding.allCases))

@@ -273,14 +273,18 @@ final class CoachBookBench {
         let bench = Bench(), sam = try bench.pair("Sam"), plan = UUID(), kept = UUID(), gone = UUID()
         #expect(try bench.book.counts(for: sam.id, recipeIDs: []) == CoachReceivedCounts())
         try bench.book.keep(HandOverSamples.standing(coach: 1), for: sam.id)
-        func receipt(_ kind: CoachLinkReceiptKind, _ content: UUID, from coach: UInt8 = 1) -> CoachLinkReceipt {
-            CoachLinkReceipt(digest: UUID().uuidString, kind: kind, contentID: content, title: "", coachID: HandOverSamples.id(coach), coachName: "Sam", savedAt: Date())
+        func receipt(_ kind: CoachLinkReceiptKind, _ content: UUID, from coach: UInt8 = 1, isVouchedFor: Bool? = true) -> CoachLinkReceipt {
+            CoachLinkReceipt(digest: UUID().uuidString, kind: kind, contentID: content, title: "", coachID: HandOverSamples.id(coach), isFromPairedCoach: isVouchedFor, coachName: "Sam", savedAt: Date())
         }
         try bench.inbox.update {
             $0.receipts = [receipt(.plan, plan), receipt(.plan, plan), receipt(.plan, UUID()), receipt(.plan, UUID(), from: 2),
                            receipt(.recipe, kept), receipt(.recipe, gone)]
         }
         #expect(try bench.book.counts(for: sam.id, recipeIDs: [kept, UUID()]) == CoachReceivedCounts(plans: 2, recipes: 1))
+        // Links that only say they are from this coach.
+        let claimed = UUID()
+        try bench.inbox.update { $0.receipts += [receipt(.plan, UUID(), isVouchedFor: nil), receipt(.recipe, claimed, isVouchedFor: nil)] }
+        #expect(try bench.book.counts(for: sam.id, recipeIDs: [kept, claimed]) == CoachReceivedCounts(plans: 2, recipes: 1))
     }
 
     // MARK: Delete everything

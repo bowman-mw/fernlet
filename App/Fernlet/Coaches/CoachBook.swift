@@ -73,12 +73,13 @@ final class CoachBook {
         }
     }
 
-    /// How much has come from the coach of the record `id`, by the receipts under their own id.
+    /// How much has come from the coach of the record `id`, by the receipts under their own id. A link that only
+    /// claims that id, without anything to vouch for it, doesn't count.
     ///
     /// - Parameter recipeIDs: The recipes in the book now.
     func counts(for id: UUID, recipeIDs: Set<UUID>) throws -> CoachReceivedCounts {
         guard let coachID = try record(id).coachID else { return CoachReceivedCounts() }
-        let receipts = try inbox.contents().receipts.filter { $0.coachID == coachID }
+        let receipts = try inbox.contents().receipts.filter { $0.coachID == coachID && $0.isFromPairedCoach == true }
         return CoachReceivedCounts(plans: Set(receipts.filter { $0.kind == .plan }.map(\.contentID)).count,
                                    recipes: Set(receipts.filter { $0.kind == .recipe }.map(\.contentID)).intersection(recipeIDs).count)
     }

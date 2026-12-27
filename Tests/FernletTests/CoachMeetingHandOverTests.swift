@@ -228,7 +228,7 @@ import Testing
         let forgotten = try Rig()
         try forgotten.book.pair(CoachBookBench.coach("Sam", key: forgotten.coach.key), key: .init())
         try forgotten.meet()
-        #expect(try forgotten.page == .unreached)
+        #expect(try forgotten.page == .notExpected)
 
         let old = try Rig()
         try old.save()
