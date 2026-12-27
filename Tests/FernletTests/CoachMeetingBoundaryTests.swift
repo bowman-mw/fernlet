@@ -39,7 +39,7 @@ struct CoachMeetingBoundaryTests {
 
     @Test("The doubles are in DEBUG builds only")
     func doubles() throws {
-        for name in ["CoachMeetingDouble", "CoachDeviceDouble"] {
+        for name in ["CoachMeetingDouble", "CoachDeviceDouble", "CoachMeetTestScenes"] {
             let source = try RepoRoot.source("App/Fernlet/Coaches/\(name).swift")
             #expect(source.hasPrefix("#if DEBUG\n") && source.hasSuffix("#endif\n"))
             #expect(source.components(separatedBy: "#endif").count == 2 && !source.contains("#else"))

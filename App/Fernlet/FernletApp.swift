@@ -545,7 +545,7 @@ struct FernletApp: App {
             worldMapHarnessContent
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
-        } else if UITestSupport.coachLinkScene != nil {
+        } else if UITestSupport.coachLinkScene != nil || UITestSupport.coachMeetScene != nil {
             coachLinkSceneContent
         } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdGroceryScene
                     ?? UITestSupport.householdTableScene ?? UITestSupport.householdFridgeScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdHouseScene ?? UITestSupport.householdPetsScene
@@ -611,11 +611,15 @@ struct FernletApp: App {
         #endif
     }
 
-    /// DEBUG-only: one coach link page with sample data (`FERNLET_UI_TEST_COACH_LINKS`).
+    /// DEBUG-only: one coach link page (`FERNLET_UI_TEST_COACH_LINKS`), or one page of meeting a coach (`FERNLET_UI_TEST_COACH_MEET`).
     @ViewBuilder
     private var coachLinkSceneContent: some View {
         #if DEBUG
-        CoachLinkTestScene(scene: UITestSupport.coachLinkScene ?? "")
+        if let scene = UITestSupport.coachMeetScene {
+            CoachMeetTestScene(scene: scene)
+        } else {
+            CoachLinkTestScene(scene: UITestSupport.coachLinkScene ?? "")
+        }
         #endif
     }
 

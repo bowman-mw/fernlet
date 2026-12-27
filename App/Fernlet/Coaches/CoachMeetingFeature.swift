@@ -17,7 +17,7 @@ nonisolated enum CoachMeetingFeature {
 
     /// Whether a coach can be met here.
     static var isOn: Bool {
-        testOverride ?? (isOnInShippingBuilds || ProcessInfo.processInfo.arguments.contains(launchArgument))
+        testOverride ?? (isOnInShippingBuilds || ProcessInfo.processInfo.arguments.contains(launchArgument) || UITestSupport.coachMeetScene != nil)
     }
     #else
     /// Whether a coach can be met here.
