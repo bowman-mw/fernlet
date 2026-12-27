@@ -118,7 +118,8 @@ import Testing
         meeting.appBecameActive()
         #expect(rig.background.open.isEmpty && !meeting.isStopped && rig.radio.timesBecameActive == 1)
 
-        let other = try #require(CoachMeeting.make(store: rig.store, radio: { rig.radio }, tickEvery: nil, background: tasks))
+        let otherMade = CoachMeeting.make(store: rig.store, radio: { rig.radio }, tickEvery: nil, background: tasks)
+        let other = try #require(otherMade)
         #expect(meeting.isStopped, "there is one at a time")
         other.appWentToBackground()
         #expect(!other.isStopped)
@@ -126,7 +127,8 @@ import Testing
         #expect(other.isStopped && tasks.ended == [7])
 
         tasks.token = 0
-        let third = try #require(CoachMeeting.make(store: rig.store, radio: { rig.radio }, tickEvery: nil, background: tasks))
+        let thirdMade = CoachMeeting.make(store: rig.store, radio: { rig.radio }, tickEvery: nil, background: tasks)
+        let third = try #require(thirdMade)
         third.appWentToBackground()
         #expect(third.isStopped, "iOS gives no time")
     }
@@ -165,7 +167,8 @@ import Testing
         let rig = try Rig()
         try rig.save()
         rig.coach.waitForKnownPhone()
-        let meeting = try #require(CoachMeeting.make(store: rig.store, radio: { rig.radio }, now: { rig.clock }, tickEvery: .milliseconds(1), background: rig.background))
+        let meetingMade = CoachMeeting.make(store: rig.store, radio: { rig.radio }, now: { rig.clock }, tickEvery: .milliseconds(1), background: rig.background)
+        let meeting = try #require(meetingMade)
         meeting.choose(try #require(meeting.rows.first).id)
         rig.radio.deliver(atMost: 1)
         rig.clock += .seconds(31)

@@ -256,7 +256,8 @@ import Testing
     @Test("A radio that has had too many joins broken off starts its list afresh")
     func tooManyJoins() throws {
         let rig = try Rig(), radio = FussyRadio()
-        let meeting = try #require(CoachMeeting.make(store: rig.store, radio: { radio }, tickEvery: nil, background: rig.background))
+        let meetingMade = CoachMeeting.make(store: rig.store, radio: { radio }, tickEvery: nil, background: rig.background)
+        let meeting = try #require(meetingMade)
         radio.failure = .tooManyUnfinishedJoins
         meeting.choose("a")
         #expect(meeting.page == .list(knowsSomeone: false) && radio.looks == 2 && radio.stops == 1)

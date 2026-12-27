@@ -31,14 +31,15 @@ final class CoachBook {
     /// A book over `fileURL`, or over the app's own file.
     ///
     /// - Parameters:
+    ///   - keys: Where the private keys are; nil for the keychain.
     ///   - inbox: Where the receiving choices and the receipts are; nil for the app's own.
     ///   - phoneMark: What stands for this phone; nil while that can't be read.
-    init(fileURL: URL? = nil, keys: any CoachKeys = CoachKeychain(), inbox: CoachLinkInbox? = nil,
+    init(fileURL: URL? = nil, keys: (any CoachKeys)? = nil, inbox: CoachLinkInbox? = nil,
          phoneMark: @escaping @MainActor () -> String? = { CoachBook.currentPhoneMark() }) {
         self.fileURL = fileURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent("Fernlet", isDirectory: true)
             .appendingPathComponent("Coaches.json", isDirectory: false)
-        (self.keys, self.inbox, self.phoneMark) = (keys, inbox ?? .shared, phoneMark)
+        (self.keys, self.inbox, self.phoneMark) = (keys ?? CoachKeychain(), inbox ?? .shared, phoneMark)
     }
 
     /// A digest of this install's random id, which never leaves the phone it was made on.
