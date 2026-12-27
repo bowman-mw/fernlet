@@ -124,7 +124,7 @@ import Foundation
     var keepsThePlace: Bool {
         if let handOverStage {
             switch handOverStage {
-            case .lost, .connected: return true
+            case .lost, .connected, .phoneAsks: return true
             case .waiting: return hasSaidYes
             case .finished, .ended: return false
             }

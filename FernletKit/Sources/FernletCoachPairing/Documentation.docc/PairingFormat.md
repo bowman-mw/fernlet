@@ -4,7 +4,7 @@ What each step of a pairing proves, what it doesn't, and the bytes it sends.
 
 ## Overview
 
-The rules are ``CoachSide`` and ``PhoneSide``. Neither app runs them yet, and there is no radio, camera, screen or store behind them.
+The rules are ``CoachSide`` and ``PhoneSide``. Fernlet runs the phone's side, switched off in every shipping build; the radio, the camera, the screens and the store are the app's.
 **An outside review comes before any of this ships.** <doc:HandOverFormat> says how two paired devices know each other again.
 
 ## The steps

@@ -48,4 +48,11 @@ struct CoachPairingJoiningTests {
         let new = try PhoneJoining.addSomeoneNew(phone, among: everyone)
         #expect(new.phone == phone && !everyone.map(\.id).contains(new.trainee))
     }
+
+    /// What the coach's app saved of a phone nobody was picked for yet.
+    @Test func aPhoneComesBackFromWhatWasSaved() throws {
+        #expect(PairedPhone(kept: phone.key, name: phone.name.text) == phone)
+        #expect(PairedPhone(kept: phone.key.dropLast(), name: "Alex") == nil && PairedPhone(kept: Data(), name: "Alex") == nil)
+        for name in ["", " ", "Al\nex", "\u{202E}xelA", String(repeating: "a", count: ShownName.longest + 1)] { #expect(PairedPhone(kept: phone.key, name: name) == nil) }
+    }
 }

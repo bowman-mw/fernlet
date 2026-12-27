@@ -29,7 +29,7 @@ struct CoachMeetingPageTests {
         let pages: [HandOverEnding: CoachMeetingPage] = [
             .cancelled: .cutOff(mayComeBack: false), .thisIsTooOld: .oldSelf, .otherIsTooOld: .oldCoach,
             .noAnswer: .unreached, .notGenuine: .unreached, .unknownPhone: .notExpected, .removedDevice: .removedDevice,
-            .outOfTurn: .unreached, .couldNotSign: .unreached,
+            .outOfTurn: .unreached, .couldNotSign: .unreached, .notKept: .unreached,
         ]
         #expect(Set(pages.keys) == Set(HandOverEnding.allCases))
         for (ending, page) in pages {

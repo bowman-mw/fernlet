@@ -5,7 +5,7 @@ How a paired coach's device and trainee's phone know each other again, and how a
 ## Overview
 
 The rules are ``HandOverCoach`` and ``HandOverPhone``. They run between two devices that saved each other's lasting key in a pairing
-(<doc:PairingFormat>), straight after it on the same connection or at any later meeting. Neither app runs them yet. **An outside review comes before any of this ships.**
+(<doc:PairingFormat>), straight after it on the same connection or at any later meeting. Fernlet runs the phone's side, switched off in every shipping build. **An outside review comes before any of this ships.**
 
 ## The steps
 
@@ -39,9 +39,23 @@ anything else, so a new receiving key or a removed device reaches the phone in p
 - The phone saves it only if its edition is higher than the one it has or is saving just then. One of the coach's devices that hasn't heard of the new key yet can't bring the old one back, and hands things over all the same.
 - Two devices may each make the same edition. Then the one with the larger mark counts, so every phone ends up with the same one.
 - A device that is on the list, the phone's or the new one, is refused.
-- The first hand-over is where the phone learns the id. The coach only says it: nothing proves whose it is. So an id that this phone has for another coach is refused, and later any other id under
-  this key. Fernlet gives the rules the ids of all its other coaches.
-- A coach who made a new key and was paired again has the same id as before. That looks just like somebody taking the id, so the trainee has to say that it is the same coach.
+- The first hand-over is where the phone learns the id. The coach only says it: nothing proves whose it is. Fernlet gives the rules the ids of all its other coaches, and
+  an id that belongs to one of them is never just taken. Once a coach's id is known, any other id under this key is refused.
+
+## A coach with a new key
+
+A coach who made a new key and was paired again has the same id as before. That looks just like somebody taking the id, so the trainee has to say that it is the same coach. It can only come up at the first
+hand-over after a pairing, in place of step 6:
+
+| | Who | What is sent | Then |
+| --- | --- | --- | --- |
+| 6a | Phone | "I'm asking the trainee" | Neither side counts the time. One item may have come already: the phone holds it, unread |
+| 6b | Phone | After yes, once the new key and this standing are saved in the place of the old ones: step 6 as always | The 60 seconds for the item start now |
+| 6c | Phone | After no, a closed question, a lock, "done" from the coach's device, or a save that failed: it stops, with "not kept" | Nothing of the pairing is left on the phone, and the earlier one is as it was |
+
+- A lost connection while the question is open is a no as well, and nobody can tell the coach's device so. If the same phone connects again, the trainee had said yes just before.
+- The new key is a new beginning. After yes the standing that the coach's device says now counts, also when its edition is lower than the one saved under the old key.
+- What the trainee is asked rests on nothing but the id. Whoever was paired in person and knows a coach's id can raise the question, and the trainee's yes is the only thing that puts them in that coach's place.
 
 ## What is handed over
 
@@ -81,17 +95,19 @@ The frame is the one in <doc:PairingFormat>, with `48` for the protocol. An id i
 | `02` | Phone | Proves | The key, a signature |
 | `03` | Phone | What it has saved | The mark of the standing |
 | `04` | Phone | What became of an item | Its id, the answer (1) |
+| `05` | Phone | It is asking the trainee | |
 | `0E` | Phone | Done | |
 | `0F` | Phone | Stops | Why (1) |
 
 Answers: 1 saved, 2 waiting, 3 left out, 4 already had it, 5 receiving is off, 6 no room, 7 couldn't save, 8 needs an update, 9 can't be read.
 
-Why it stops: 1 cancelled, 2 not genuine, 3 out of turn, 4 the sender is too old, 5 the other is too old, 6 no answer, 7 an unknown phone, 8 a removed device, 9 couldn't sign.
+Why it stops: 1 cancelled, 2 not genuine, 3 out of turn, 4 the sender is too old, 5 the other is too old, 6 no answer, 7 an unknown phone, 8 a removed device, 9 couldn't sign, 10 not kept.
 
 A message from the phone is at most 1,024 bytes, and so is one from a coach's device that hasn't proved itself. After that it is at most ``HandOverWire/longestMessage``, which both apps
 give the radio as its limit. The signed texts start with `fernlet-coach|hand-over|` and what they are for, and are otherwise built as in a pairing.
 
 **Room for later.** `10` to `2F` and `90` to `AF` are kept for large files, check-ins and copies. They are unknown now. Adding one raises ``HandOverVersion``.
+`05` and the reason 10 came before any app used the first version, so they didn't raise it. A coach's device without them ends the hand-over as out of turn when a phone asks, and everything else goes as before.
 
 ## Versions
 
@@ -109,7 +125,7 @@ A newer plan format isn't another version of the hand-over: that item alone is a
 | The coach's device doesn't prove it has the key, or is on the list of those taken off | It ends on the phone |
 | The coach's device says nothing for 30 seconds after the phone connected | It ends on the phone. Not straight after a pairing: the coach may still be saying who this is |
 | Anything out of turn, twice, or that can't be read, after step 4 | It ends on both |
-| No word about an item for 60 seconds | It ends on the coach's device |
+| No word about an item for 60 seconds, not counting a question to the trainee | It ends on the coach's device |
 | The connection is lost | Both wait. Only the same phone can come back |
 | "Done", and no goodbye within 5 seconds | It is finished all the same |
 
@@ -131,4 +147,5 @@ A newer plan format isn't another version of the hand-over: that item alone is a
 5. The rule for two standings with the same edition, and what a device with an old one can still do. A device with the coach's key can say the highest edition there is, and then no later one is saved.
 6. What is parsed after step 4 and by what: the frame here, then the JSON in `FernletCoachLink`.
 7. Two hand-overs that overlap with a slow save on the phone, and the rule that an app tells of a lost connection before it tells of the next.
-8. The small-order keys named in <doc:PairingFormat>, here for both lasting keys.
+8. The question about a coach with a new key: that nothing is kept or read before yes, and what a coach's device can still make of a phone that asks without end.
+9. The small-order keys named in <doc:PairingFormat>, here for both lasting keys.

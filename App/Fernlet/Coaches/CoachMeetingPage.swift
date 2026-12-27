@@ -143,6 +143,7 @@ nonisolated struct CoachMeetingFacts {
             if isNewAndEmpty { return .paired }
             guard everythingIsHere else { return .working }
             return needsUpdate ? .oldSelf : .arrived
+        case .asking: return .working
         case .finished:
             if needsUpdate { return .oldSelf }
             return isNewAndEmpty ? .paired : .arrived
@@ -161,7 +162,7 @@ nonisolated struct CoachMeetingFacts {
         case .cancelled: .cutOff(mayComeBack: false)
         case .removedDevice: .removedDevice
         case .unknownPhone: .notExpected
-        case .noAnswer, .notGenuine, .outOfTurn, .couldNotSign: .unreached
+        case .noAnswer, .notGenuine, .outOfTurn, .couldNotSign, .notKept: .unreached
         }
     }
 }

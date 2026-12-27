@@ -21,7 +21,7 @@ public enum HandOverWire {
 /// What stands for each message. The phone's are below 0x80 and the coach's above. 0x10 to 0x2F and 0x90 to 0xAF are kept for large files,
 /// check-ins and copies. **A number here is never changed or used again.**
 private enum HandOverKind {
-    static let answers: UInt8 = 0x01, phoneProves: UInt8 = 0x02, knows: UInt8 = 0x03, replies: UInt8 = 0x04, phoneDone: UInt8 = 0x0E, phoneStops: UInt8 = 0x0F
+    static let answers: UInt8 = 0x01, phoneProves: UInt8 = 0x02, knows: UInt8 = 0x03, replies: UInt8 = 0x04, asks: UInt8 = 0x05, phoneDone: UInt8 = 0x0E, phoneStops: UInt8 = 0x0F
     static let greets: UInt8 = 0x81, coachProves: UInt8 = 0x82, standing: UInt8 = 0x83, item: UInt8 = 0x84, allHere: UInt8 = 0x85
     static let coachDone: UInt8 = 0x8E, coachStops: UInt8 = 0x8F
 }
@@ -83,6 +83,9 @@ enum PhoneHandOverMessage: Equatable, Sendable {
     /// The standing that is saved on this phone, by its mark.
     case knows(Data)
     case replies(UUID, HandOverReply)
+    /// It has the id in the standing under another key, and asks the trainee whether this is the same coach. Yes is ``knows(_:)``, once that is
+    /// saved, and no is ``HandOverEnding/notKept``.
+    case asks
     case done
     case stops(HandOverEnding)
 
@@ -92,6 +95,7 @@ enum PhoneHandOverMessage: Equatable, Sendable {
         case .proves(let key, let signature): HandOverWire.bytes(HandOverKind.phoneProves, key, signature)
         case .knows(let mark): HandOverWire.bytes(HandOverKind.knows, mark)
         case .replies(let id, let reply): HandOverWire.bytes(HandOverKind.replies, id.wireBytes, Data([reply.wireNumber]))
+        case .asks: HandOverWire.bytes(HandOverKind.asks)
         case .done: HandOverWire.bytes(HandOverKind.phoneDone)
         case .stops(let ending): HandOverWire.bytes(HandOverKind.phoneStops, Data([ending.wireNumber]))
         }
@@ -104,6 +108,7 @@ enum PhoneHandOverMessage: Equatable, Sendable {
         case HandOverKind.phoneProves: self = .proves(key: try frame.rest.take(WireLength.key), signature: try frame.rest.take(WireLength.signature))
         case HandOverKind.knows: self = .knows(try frame.rest.take(WireLength.hash))
         case HandOverKind.replies: self = .replies(try frame.rest.id(), try frame.rest.reply())
+        case HandOverKind.asks: self = .asks
         case HandOverKind.phoneDone: self = .done
         case HandOverKind.phoneStops: self = .stops(try frame.rest.handOverEnding())
         default: throw .unknownKind
@@ -196,6 +201,7 @@ extension HandOverEnding {
         case .unknownPhone: 7
         case .removedDevice: 8
         case .couldNotSign: 9
+        case .notKept: 10
         }
     }
 }

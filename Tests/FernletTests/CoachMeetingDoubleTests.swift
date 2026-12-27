@@ -53,6 +53,7 @@ import Testing
                 case .send(let bytes, _): send(bytes)
                 case .hangUp: radio.leave()
                 case .keep(let standing): kept.append(standing); tell(.kept(standing))
+                case .ask(let coach): Issue.record("asked about \(coach)")
                 case .take(let item): taken.append(item); tell(.replies(item.id, .saved))
                 }
             }

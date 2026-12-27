@@ -5,7 +5,7 @@ How a coach's device and a trainee's phone pair in person, and how the coach the
 ## Overview
 
 Fernlet runs the phone's side and the Fernlet Coach app the coach's. Both use this one module, so the two can't drift apart. There is no radio, camera, screen or store in it.
-**Neither app runs any of it yet, and an outside review comes before one does.**
+**Fernlet runs the phone's side with the feature switched off in every shipping build, and an outside review comes before one has it on.**
 
 Each side is a value that can't be copied. The app tells it what happened, with a reading of the continuous clock, and does what comes back, in that order:
 
@@ -26,6 +26,9 @@ Each side is a value that can't be copied. The app tells it what happened, with 
 - Give the radio ``HandOverWire/longestMessage`` as its limit for one message, in both apps.
 - After a pairing the hand-over goes on over the same connection. ``CoachWireProtocol/init(of:)`` says which of the two sides a message is for. Keep a hand-over message that arrives while the phone is still
   saving the coach, and give it to the hand-over then.
+- When ``HandOverPhoneAction/ask(_:)`` comes, take the coach who was just paired out of the saved ones before the page is up, and hold their key in memory only. Until the trainee says yes they aren't a second
+  coach, and an app that is closed meanwhile has kept nothing.
+- The coach's app keeps ``PairedPhone/key`` and ``PairedPhone/name``, and makes the phone from them again with ``PairedPhone/init(kept:name:)``.
 - Send `timePassed` every second or so while there is a connection.
 
 ### Invariants

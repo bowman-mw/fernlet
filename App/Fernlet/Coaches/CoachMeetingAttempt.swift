@@ -180,6 +180,8 @@ final class CoachMeetingAttempt {
         case .send(let bytes, _): send(bytes)
         case .hangUp(let mark): hangUp(mark)
         case .keep(let standing): return [.handOver(keep(standing) ? .kept(standing) : .couldNotKeep(standing))]
+        // Nobody can be asked yet, and without an answer nothing changes on the phone.
+        case .ask(let coach): return [.handOver(.isAnotherCoach(coach))]
         case .take(let item): return [.handOver(.replies(item.id, arrivals.take(item, from: giver)))]
         }
         return []
@@ -282,7 +284,7 @@ final class CoachMeetingAttempt {
             hasMet = true
             noteMeeting()
         case .finished, .ended: handOverRules = nil
-        case .connecting, .connected, .lost: break
+        case .connecting, .connected, .asking, .lost: break
         }
     }
 

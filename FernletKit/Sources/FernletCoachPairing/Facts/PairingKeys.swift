@@ -52,7 +52,7 @@ public struct PhoneLastingKey: Sendable, Unprinted {
     public init(_ key: Curve25519.Signing.PrivateKey) { own = OwnKey(key) }
 }
 
-/// For the coach to save: the key of a phone that was paired. Only a pairing that went all the way makes one.
+/// For the coach to save: the key of a phone that was paired. A pairing that went all the way makes one, and what was saved of it.
 public struct PairedPhone: Hashable, Sendable {
     /// The public key, 32 bytes.
     public let key: Data
@@ -60,6 +60,13 @@ public struct PairedPhone: Hashable, Sendable {
     public let name: ShownName
 
     init(key: PublicHalf, name: ShownName) { (self.key, self.name) = (key.bytes, name) }
+
+    /// A phone from what the coach's app saved of it: its ``key`` and the text of its ``name``. Nil when either isn't one.
+    /// It proves nothing about the phone, so nothing that came over the air belongs in here.
+    public init?(kept key: Data, name: String) {
+        guard let key = PublicHalf(key), let name = ShownName(name) else { return nil }
+        self.init(key: key, name: name)
+    }
 }
 
 /// For the phone to save: the key of the coach it was paired with. Only a pairing that went all the way makes one.
