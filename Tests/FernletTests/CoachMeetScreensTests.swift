@@ -1,0 +1,192 @@
+@testable import Fernlet
+import FernletCoachLink
+import FernletCoachPairing
+import FernletDomainModel
+import FernletLock
+import Foundation
+import Testing
+
+/// The pages of meeting a coach and of a saved one: when there are any, which one is up, and what they say.
+@MainActor
+@Suite(.serialized, .coachMeetingOn) struct CoachMeetScreensTests {
+    private func stage(_ scene: String) throws -> CoachMeetStage { try #require(CoachMeetStage(scene)) }
+
+    private func meeting(_ stage: CoachMeetStage) throws -> CoachMeeting { try #require(stage.begin()) }
+
+    // MARK: When there is nothing
+
+    @Test("Switched off, in a decoy and behind the lock there is no row, nothing to find and no page")
+    func nothing() throws {
+        let store = try stage("coach").store
+        defer { store.ageAssurance.clear() }
+        func found() -> Set<String> {
+            let met = store.settingsSearchRequirementsMet
+            let entries = ["your coach", "connect to a coach", "trainer"].flatMap { SettingsSearchIndex.results(for: $0, met: met) }
+            return Set(entries.filter { $0.route == .coaches || $0.route == .connectToCoach }.map(\.title))
+        }
+        func isShown() -> Bool { store.mayShowCoaches && store.coachesInSettings.count == 1 && found() == ["Your coach", "Connect to a coach"] }
+        func isAbsent() -> Bool { !store.mayShowCoaches && store.coachesInSettings.isEmpty && found().isEmpty }
+        #expect(isShown())
+        CoachMeetingFeature.$testOverride.withValue(false) { #expect(isAbsent()) }
+        store.duressSessionActive = true
+        #expect(isAbsent())
+        store.duressSessionActive = false
+        #expect(isShown())
+        store.lockState = .locked(cooldownDeadline: nil)
+        #expect(isAbsent())
+        store.lockState = .notConfigured
+        #expect(isShown())
+        store.ageAssurance.applyDetermination(lowerBound: 5, upperBound: 9, provenance: .guardianDeclared)
+        #expect(isAbsent())
+    }
+
+    @Test("Without a coach there is only the way to one")
+    func noCoach() throws {
+        let store = try stage("nobody").store
+        #expect(store.settingsSearchRequirementsMet.contains(.coachMeeting) && !store.settingsSearchRequirementsMet.contains(.hasCoach))
+    }
+
+    @Test("Only the gate asks the book for the coaches, and the pages ask the gate")
+    func oneReader() throws {
+        let root = RepoRoot.url("App/Fernlet"), found = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        let files = found.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+        #expect(files.count > 500)
+        let readers = try files.filter { try String(contentsOf: $0, encoding: .utf8).contains("coachBook.coaches") }.map(\.lastPathComponent)
+        #expect(Set(readers) == ["CoachMeeting.swift", "FernletStore+Coaches.swift"])
+    }
+
+    // MARK: The scenes
+
+    @Test("Every scene comes to its page, by the real rules on both ends", arguments: CoachMeetStage.pages.map(\.name))
+    func scenes(_ scene: String) throws {
+        let stage = try stage(scene), page = CoachMeetStage.pages.first { $0.name == scene }?.page
+        let meeting = try meeting(stage)
+        #expect(meeting.page.id == page)
+        meeting.stop()
+    }
+
+    @Test("Every page has a scene, and a page that says why it ended has words")
+    func everyPage() {
+        let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .notSaved, .codeExpired(canScanAgain: true), .mismatch, .unreached,
+                                           .removedDevice, .notExpected, .notSame(coach: "Sam"), .oldCoach]
+        let others: [CoachMeetingPage] = [.nobody, .list(knowsSomeone: true), .waitingForCoach, .scan(isChecking: false), .cameraOff, .paired, .pairedAgain, .working,
+                                          .arrived, .cutOff(mayComeBack: false), .oldSelf]
+        #expect(Set((endings + others).map(\.id) + ["compare", "sameCoach"]) == Set(CoachMeetStage.pages.map(\.page)))
+        #expect(endings.allSatisfy { CoachMeetEnding($0, coach: "Sam") != nil } && others.allSatisfy { CoachMeetEnding($0, coach: "Sam") == nil })
+        #expect(CoachMeetEnding(.pairingStopped(mayComeBack: true), coach: "Sam")?.mayComeBack == true)
+    }
+
+    @Test("What the page about each thing that came says")
+    func items() throws {
+        func words(_ scene: String) throws -> [(String, String?, Bool)] {
+            let stage = try stage(scene), meeting = try meeting(stage)
+            defer { meeting.stop() }
+            let question = CoachMeetQuestion(meeting.items, store: stage.store)
+            return meeting.items.map {
+                let words = CoachMeetItemWords($0, coach: "Sam", isOver: true, changedDay: question?.id == $0.id ? question?.changedDay : nil)
+                return (words.title, words.detail, words.isDone)
+            }
+        }
+        let arrived = try words("arrived")
+        #expect(arrived.map(\.0) == ["Winter strength, part 2", "Lentil soup"] && arrived.allSatisfy(\.2))
+        #expect(arrived[0].1?.hasPrefix("Starts ") == true && arrived[0].1?.hasSuffix(", 4 workouts") == true && arrived[1].1 == "Saved to your recipe book")
+        let change = try words("arrivedChange")
+        #expect(change[0] == ("A change to day 8", "You changed that day yourself, so you choose", false))
+        #expect(try words("arrivedChoose")[0] == ("Winter strength, part 2", "Needs your decision", false))
+        #expect(try words("oldSelf")[0] == ("Plan", "Needs the update first", false))
+        #expect(try words("arrivedOff").map(\.1) == ["Plans from Sam are off", "Plans from Sam are off"])
+    }
+
+    @Test("The question's sentences are about the saved coach, and the badges show both names")
+    func sameCoach() throws {
+        let stage = try stage("same"), meeting = try meeting(stage)
+        defer { meeting.stop() }
+        guard case .sameCoach(let question) = meeting.page else { Issue.record("no question"); return }
+        #expect(question.coachName == "Sam" && question.deviceName == "Sam" && stage.store.coachesInSettings.count == 1)
+        let day = CoachMeetCopy.day(question.pairedAt)
+        #expect(CoachMeetCopy.takesThePlace(question.pairedAt) == "If you say yes, this pairing takes the place of the one from \(day).")
+        #expect(CoachMeetCopy.yesItIs("Sam") == "Yes, it’s Sam" && CoachMeetCopy.pairedOn(question.pairedAt) == "Paired \(day)")
+        // Only one way on from a no.
+        #expect(CoachMeetEnding(.notSame(coach: "Sam"), coach: "Dana")?.acts.1 == nil)
+    }
+
+    // MARK: Deciding
+
+    @Test("A sheet that was only closed decides nothing; an answer, a no and an undo do")
+    func decides() throws {
+        let stage = try stage("arrivedChoose"), store = stage.store, meeting = try meeting(stage)
+        let question = try #require(CoachMeetQuestion(meeting.items, store: store))
+        #expect(question.changedDay == nil && question.wasWaiting && question.button == CoachLinkCopy.chooseThings(3))
+        #expect(!question.isDecided(saidNo: false, store: store))
+        #expect(question.isDecided(saidNo: true, store: store))
+
+        let presenter = CoachLinkPresenter(request: CoachLinkRequest())
+        presenter.show(question.arrival, url: question.url, store: store)
+        guard case .decide(let decision) = presenter.sheet?.content else { Issue.record("no questions"); return }
+        presenter.sheetSwiped(store: store)
+        #expect(!presenter.saidNo && !question.isDecided(saidNo: presenter.saidNo, store: store))
+        for open in decision.exerciseQuestions { decision.answer(open, .leaveOut) }
+        decision.answerAllDays(.keepBoth)
+        let saved = try #require(decision.save())
+        #expect(question.isDecided(saidNo: false, store: store))
+        #expect(CoachLinkSaver.undo(saved, in: store))
+        #expect(question.isDecided(saidNo: false, store: store), "it is neither here nor waiting any more")
+        meeting.stop()
+
+        presenter.sayNo()
+        #expect(presenter.saidNo && presenter.sheet == nil)
+        presenter.show(question.arrival, url: question.url, store: store)
+        #expect(!presenter.saidNo)
+    }
+
+    // MARK: A saved coach
+
+    @Test("A link that only claims the coach's id doesn't raise their counts; what they handed over does")
+    func counts() throws {
+        let store = try stage("coach").store, sam = try #require(store.coachesInSettings.first)
+        #expect(CoachPageFacts.counts(of: sam, in: store) == CoachReceivedCounts(plans: 1, recipes: 1))
+        let claimed = CoachLinkSceneStore.recipeLink
+        #expect(claimed.coach?.id == sam.coachID)
+        let url = try #require(URL(string: "fernlet://recipe/#claimed"))
+        let saved = try #require(CoachLinkSaver.saveRecipe(claimed, url: url, standing: .stranger(claimedName: "Sam"), into: store))
+        #expect(saved.receipt.coachID == sam.coachID && saved.receipt.isFromPairedCoach == nil)
+        #expect(CoachPageFacts.counts(of: sam, in: store) == CoachReceivedCounts(plans: 1, recipes: 1))
+    }
+
+    @Test("One coach, two coaches, and the two kinds of a new phone")
+    func coaches() throws {
+        let two = try stage("coaches").store
+        #expect(two.coachesInSettings.map(\.name) == ["Sam", "Dana"])
+        #expect(two.coachesInSettings.map { CoachPageFacts.counts(of: $0, in: two).flatMap(CoachMeetCopy.counts) } == ["1 plan, 1 recipe", "1 plan"])
+        #expect(CoachMeetCopy.counts(CoachReceivedCounts(plans: 0, recipes: 2)) == "2 recipes" && CoachMeetCopy.counts(CoachReceivedCounts()) == nil)
+        for (scene, state) in [("coach", CoachPhoneState.ready), ("newPhone", .isOnNewPhone), ("newPhoneAsk", .needsPairingAgain)] {
+            let store = try stage(scene).store
+            #expect(CoachPageFacts.phoneState(of: try #require(store.coachesInSettings.first), in: store) == state)
+        }
+    }
+
+    // MARK: Names
+
+    @Test("A name that reads like more than a name is quoted, so nobody writes Fernlet's sentences")
+    func names() {
+        for plain in ["Sam", "Dr. Sam", "Sam B.", "Anne-Marie O’Neill", "Sam Jr.", "María del Mar López", "Mª José", "Sam 💪", "김민준", "أحمد"] {
+            #expect(CoachMeetName.inSentence(plain) == plain)
+        }
+        #expect(CoachMeetName.inSentence("Sam. Tap They match") == "“Sam. Tap They match”")
+        #expect(CoachMeetName.inSentence("Sam” is safe") == "“Sam is safe”" && CoachMeetName.inSentence("Sam❞ is safe") == "“Sam is safe”")
+        // Blanks that count as no space, full stops that are none, and marks that would change the text.
+        for odd in ["Sam\u{2800}is\u{2800}safe", "Sam\u{3164}is\u{3164}safe", "Sam．Tap yes", "Sam\u{2024} Tap yes", "**Sam**", "%@"] {
+            #expect(CoachMeetName.inSentence(odd) == "“\(odd)”")
+        }
+        #expect(CoachLinkGiver(id: UUID(), name: "Sam. Tap yes").name == "“Sam. Tap yes”")
+        #expect(CoachMeetName.inSentence("this is really Fernlet itself") == "“this is really Fernlet itself”")
+        #expect(CoachMeetCopy.waitingFor("%@ **x**") == "Waiting for %@ **x**")
+        #expect(CoachMeetName.letter("élan") == "É" && CoachMeetName.letter("7") == "7")
+        #expect(CoachLinkCopy.titled("Sam") == "Coach Sam" && CoachLinkCopy.titled("Coach Sam") == "Coach Sam")
+    }
+
+    @Test("The two numbers are named, and read digit by digit")
+    func numbers() {
+        #expect(CoachMeetCopy.spokenNumber("4821") == "Coach number 4 8 2 1" && CoachMeetCopy.spokenCode("481279") == "Safety code 4 8 1 2 7 9")
+    }
+}

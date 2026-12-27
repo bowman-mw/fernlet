@@ -181,6 +181,8 @@ extension SettingsSearchSynonyms {
                       "recetas compartidas", "compra"],
         "Catch up in person": ["ponerse al día en persona", "hogar", "cuando estáis cerca", "cuando están cerca", "cerca", "en persona",
                                "platos", "platillos", "sobras"],
+        "Your coach": ["tu coach", "entrenador", "entrenadora", "planes", "recibir planes y recetas"],
+        "Connect to a coach": ["conectar con un coach", "coach", "entrenador", "entrenadora", "emparejar", "vincular"],
         "Share your vibe": ["compartir tu ánimo", "ánimo", "estado de ánimo", "compartir ánimo", "amigos"],
         "Nearby hearts": ["corazones con amigos cerca", "corazones", "corazón", "enviar corazón", "amigos"],
         "Deliver hearts when apart": ["entregar corazones después", "corazones", "lejos", "separados", "entregar",

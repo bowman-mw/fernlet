@@ -23,6 +23,7 @@ struct CoachHandOverWireTests {
          (.proves(key: WireSamples.bytes(0x33), signature: signature), "4643 48 0001 02 00000060 33*32 aa*64"),
          (.knows(WireSamples.bytes(0x44)), "4643 48 0001 03 00000020 44*32"),
          (.replies(HandOverSamples.id(1), .leftOut), "4643 48 0001 04 00000011 01 00*5 40 00 80 00*6 01 03"),
+         (.asks, "4643 48 0001 05 00000000"),
          (.done, "4643 48 0001 0e 00000000"), (.stops(.cancelled), "4643 48 0001 0f 00000001 01")]
     }
 
@@ -48,13 +49,15 @@ struct CoachHandOverWireTests {
             let message = PhoneHandOverMessage.replies(HandOverSamples.id(1), reply)
             #expect(try message.bytes.last == answers[reply] && PhoneHandOverMessage(bytes: message.bytes) == message)
         }
-        let endings: [HandOverEnding: UInt8] = [.cancelled: 1, .notGenuine: 2, .outOfTurn: 3, .thisIsTooOld: 4, .otherIsTooOld: 5, .noAnswer: 6, .unknownPhone: 7, .removedDevice: 8, .couldNotSign: 9]
+        let endings: [HandOverEnding: UInt8] = [.cancelled: 1, .notGenuine: 2, .outOfTurn: 3, .thisIsTooOld: 4, .otherIsTooOld: 5, .noAnswer: 6, .unknownPhone: 7, .removedDevice: 8, .couldNotSign: 9, .notKept: 10]
         for ending in HandOverEnding.allCases {
             #expect(PhoneHandOverMessage.stops(ending).bytes.last == endings[ending])
             #expect(try CoachHandOverMessage(bytes: CoachHandOverMessage.stops(ending).bytes, most: 100) == .stops(ending))
         }
-        for byte: UInt8 in [0, 10, 255] {
+        for byte: UInt8 in [0, 11, 255] {
             #expect(throws: WireFailure.malformed) { try PhoneHandOverMessage(bytes: WireFrame.bytes(.handOver, version: 1, kind: 0x0F, Data([byte]))) }
+        }
+        for byte: UInt8 in [0, 10, 255] {
             #expect(throws: WireFailure.malformed) { try PhoneHandOverMessage(bytes: WireFrame.bytes(.handOver, version: 1, kind: 0x04, Data(count: 16), Data([byte]))) }
         }
     }
@@ -77,7 +80,7 @@ struct CoachHandOverWireTests {
         for kind in UInt8.min...UInt8.max {
             let bytes = WireFrame.bytes(.handOver, version: 1, kind: kind)
             if !(0x81...0x85).contains(kind), ![0x8E, 0x8F].contains(kind) { #expect(throws: WireFailure.unknownKind) { try CoachHandOverMessage(bytes: bytes, most: 100) } }
-            if !(0x01...0x04).contains(kind), ![0x0E, 0x0F].contains(kind) { #expect(throws: WireFailure.unknownKind) { try PhoneHandOverMessage(bytes: bytes) } }
+            if !(0x01...0x05).contains(kind), ![0x0E, 0x0F].contains(kind) { #expect(throws: WireFailure.unknownKind) { try PhoneHandOverMessage(bytes: bytes) } }
         }
     }
 

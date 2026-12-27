@@ -26,6 +26,10 @@ public enum HandOverPhoneEvent: Sendable {
     case couldNotKeep(CoachStanding)
     /// What became of an item, for ``HandOverPhoneAction/take(_:)``: at once, if only ``HandOverReply/waiting``, and later the final answer.
     case replies(UUID, HandOverReply)
+    /// The trainee's answer to ``HandOverPhoneAction/ask(_:)``: it is the coach with this id.
+    case isSameCoach(UUID)
+    /// It isn't, or they can't tell.
+    case isAnotherCoach(UUID)
     case cancel
     /// To be sent every second or so while connected.
     case timePassed
@@ -41,6 +45,10 @@ public enum HandOverPhoneAction: Equatable, Sendable {
     /// Read this item, and save it or ask the trainee. The app answers with ``HandOverPhoneEvent/replies(_:_:)``.
     /// The same item doesn't come twice while the app has said nothing about it, not even after a lost connection.
     case take(HandOverItem)
+    /// Ask the trainee whether this is their coach with this id, whom the phone has under another key. Until they say yes the coach who was paired
+    /// isn't that coach, and nothing of theirs is taken. After yes comes ``keep(_:)``, which then puts the new key and this standing in the place of
+    /// the old ones, all or nothing.
+    case ask(UUID)
 }
 
 /// What the phone's screen shows.
@@ -48,6 +56,8 @@ public enum HandOverPhoneStage: Equatable, Sendable {
     case connecting
     /// The coach's device has proved who it is. `everythingIsHere` once it says there is nothing more for now.
     case connected(everythingIsHere: Bool)
+    /// The trainee has to say whether this is their coach with this id, or said yes and it is being saved.
+    case asking(UUID)
     case lost
     /// The coach finished. What the trainee still has to decide stays with them.
     case finished
@@ -61,10 +71,10 @@ public struct KnownCoach: Equatable, Sendable {
     /// Nil until the first hand-over.
     public let standing: CoachStanding?
     /// The ids of all the other coaches this phone has. A coach says their own id, and nothing proves it, so one that belongs to
-    /// somebody else here is refused.
+    /// somebody else here is never just taken.
     ///
-    /// A coach who made a new key and was paired again comes with the id the phone has under the old key. Fernlet may leave that id out only
-    /// once the trainee has said that this is the same coach.
+    /// A coach who made a new key and was paired again comes with the id the phone has under the old key. The rules ask the trainee then
+    /// (``HandOverPhoneAction/ask(_:)``), so Fernlet leaves no id out.
     public let otherCoaches: Set<UUID>
 
     public init(key: Data, standing: CoachStanding?, otherCoaches: Set<UUID>) { (self.key, self.standing, self.otherCoaches) = (key, standing, otherCoaches) }
@@ -82,6 +92,10 @@ public struct HandOverPhone: ~Copyable, Sendable {
         /// Every item that came over this connection, and the last word on it.
         var came: [UUID: HandOverReply?] = [:]
         var everythingIsHere = false
+        /// The trainee hasn't answered yet whether this is a coach the phone has.
+        var isAsking = false
+        /// What came before their answer was saved.
+        var held: HandOverItem?
     }
 
     /// How far it has come over the connection there is now.
@@ -100,11 +114,13 @@ public struct HandOverPhone: ~Copyable, Sendable {
 
     private let coachKey: PublicHalf?
     private let key: OwnKey
-    private let otherCoaches: Set<UUID>
+    private var otherCoaches: Set<UUID>
     /// What this phone has saved.
     private var standing: CoachStanding?
     /// The newest one the app is still saving. It counts already: a slow save must not let an older one, or a removed device, in between.
     private var keeping: CoachStanding?
+    /// The trainee said that this is a coach the phone has, and the app is still putting the new key in place. Without it there is no pairing.
+    private var isReplacing = false
     /// Items the app has said nothing about yet, whichever connection they came over.
     private var withApp: Set<UUID> = []
     private var state = State.ready
@@ -116,9 +132,14 @@ public struct HandOverPhone: ~Copyable, Sendable {
         (coachKey, standing, otherCoaches, self.key) = (PublicHalf(coach.key), coach.standing, coach.otherCoaches, key.own)
     }
 
+    /// Empty, and needed: with it only this module takes one apart. Without it an optimised app does so itself, asks for the private `State`, and
+    /// doesn't link (Swift 6.4).
+    deinit {}
+
     public var stage: HandOverPhoneStage {
         switch state {
         case .ready, .greeting, .checking, .proved: .connecting
+        case .open(let open) where open.isAsking || isReplacing: .asking(open.said.coach)
         case .open(let open): .connected(everythingIsHere: open.everythingIsHere)
         case .lost: .lost
         case .finished: .finished
@@ -173,17 +194,20 @@ public struct HandOverPhone: ~Copyable, Sendable {
             guard connection == self.connection else { return [.hangUp(connection)] }
             return try hear(try read(bytes), now)
         case .dropped(let connection):
-            if connection == self.connection { state = .lost }
+            guard connection == self.connection else { return [] }
+            state = isAsking ? .ended(.notKept, .thisDevice) : .lost
             return []
         case .kept(let saved): return kept(saved)
-        case .couldNotKeep(let lost):
-            if keeping == lost { keeping = nil }
-            return []
+        case .couldNotKeep(let lost): return try couldNotKeep(lost)
+        case .isSameCoach(let coach): return isSame(coach)
+        case .isAnotherCoach(let coach):
+            guard isAsking, said?.coach == coach else { return [] }
+            throw .notKept
         case .replies(let id, let reply): return say(reply, about: id)
         case .cancel:
             switch state {
             case .finished, .ended: return []
-            default: throw .cancelled
+            default: throw isAsking ? .notKept : .cancelled
             }
         case .timePassed: return []
         }
@@ -201,15 +225,50 @@ public struct HandOverPhone: ~Copyable, Sendable {
     private mutating func kept(_ saved: CoachStanding) -> [HandOverPhoneAction] {
         if keeping == saved { keeping = nil }
         guard standing.map({ saved.coach == $0.coach && saved.replaces($0) }) ?? true else { return [] }
-        standing = saved
-        guard case .open(let open) = state, open.said == saved else { return [] }
-        return [.send(PhoneHandOverMessage.knows(saved.mark).bytes, over: open.connection)]
+        (standing, isReplacing) = (saved, false)
+        let held = takeHeld()
+        guard case .open(let open) = state, open.said == saved else { return held }
+        return [.send(PhoneHandOverMessage.knows(saved.mark).bytes, over: open.connection)] + held
+    }
+
+    /// A coach the phone has goes on under what is saved. For one with a new key nothing is, and then there is no pairing.
+    private mutating func couldNotKeep(_ lost: CoachStanding) throws(HandOverEnding) -> [HandOverPhoneAction] {
+        guard keeping == lost else { return [] }
+        keeping = nil
+        guard isReplacing else { return [] }
+        isReplacing = false
+        switch state {
+        case .finished, .ended: return []
+        default: throw .notKept
+        }
+    }
+
+    /// The question is open on the connection there is now.
+    private var isAsking: Bool { if case .open(let open) = state { open.isAsking } else { false } }
+    private var said: CoachStanding? { if case .open(let open) = state { open.said } else { nil } }
+
+    /// The new key is a new beginning: how the coach stands now counts, whatever the phone had under the old one.
+    private mutating func isSame(_ coach: UUID) -> [HandOverPhoneAction] {
+        guard case .open(var open) = state, open.isAsking, open.said.coach == coach else { return [] }
+        open.isAsking = false
+        state = .open(open)
+        otherCoaches.remove(coach)
+        isReplacing = true
+        return keep(open.said)
+    }
+
+    private mutating func takeHeld() -> [HandOverPhoneAction] {
+        guard case .open(var open) = state, let item = open.held else { return [] }
+        open.held = nil
+        state = .open(open)
+        return withApp.insert(item.id).inserted ? [.take(item)] : []
     }
 
     /// An answer about something that didn't come over this connection goes nowhere: the coach's device gives the item again next time.
     private mutating func say(_ reply: HandOverReply, about id: UUID) -> [HandOverPhoneAction] {
         withApp.remove(id)
-        guard case .open(var open) = state, let last = open.came[id] else { return [] }
+        // One that is held goes to the app after the yes, and only what is said then counts.
+        guard case .open(var open) = state, open.held?.id != id, let last = open.came[id] else { return [] }
         guard last == nil || last == .waiting && reply.isFinal else { return [] }
         open.came[id] = .some(reply)
         if open.underWay == id { open.underWay = nil }
@@ -238,6 +297,10 @@ public struct HandOverPhone: ~Copyable, Sendable {
             return [.send(PhoneHandOverMessage.answers(own).bytes, over: connection)]
         case (.proves(let signature), .checking(let greeting, _)): return try prove(greeting, signature, now)
         case (.standing(let theirs, let device), .proved(let connection, _)):
+            if try isQuestion(theirs, from: device) {
+                state = .open(Open(connection: connection, said: theirs, isAsking: true))
+                return [.send(PhoneHandOverMessage.asks.bytes, over: connection), .ask(theirs.coach)]
+            }
             let news = try look(at: theirs, from: device)
             state = .open(Open(connection: connection, said: theirs))
             return news ?? [.send(PhoneHandOverMessage.knows(theirs.mark).bytes, over: connection)]
@@ -245,12 +308,16 @@ public struct HandOverPhone: ~Copyable, Sendable {
             guard open.underWay == nil, open.came[item.id] == nil, open.came.count < HandOverCoach.mostItems else { throw .outOfTurn }
             open.came[item.id] = .some(nil)
             (open.underWay, open.everythingIsHere) = (item.id, false)
+            let isEarly = open.isAsking || isReplacing
+            if isEarly { open.held = item }
             state = .open(open)
+            guard !isEarly else { return [] }
             return withApp.insert(item.id).inserted ? [.take(item)] : []
         case (.allHere, .open(var open)) where open.underWay == nil && !open.everythingIsHere:
             open.everythingIsHere = true
             state = .open(open)
             return []
+        case (.done, .open) where isAsking: throw .notKept
         case (.done, .open(let open)):
             state = .finished
             return [.send(PhoneHandOverMessage.done.bytes, over: open.connection)]
@@ -271,10 +338,18 @@ public struct HandOverPhone: ~Copyable, Sendable {
         return [.send(PhoneHandOverMessage.proves(key: key.publicHalf.bytes, signature: own).bytes, over: greeting.connection)]
     }
 
+    /// Whether the trainee has to say first who this is: a coach whose id isn't known yet says one that the phone has under another key. One
+    /// whose id is known can't become somebody else.
+    private func isQuestion(_ theirs: CoachStanding, from device: CoachDeviceMark) throws(HandOverEnding) -> Bool {
+        guard otherCoaches.contains(theirs.coach) else { return false }
+        guard standing == nil, keeping == nil else { throw .notGenuine }
+        guard !theirs.removedDevices.contains(device) else { throw .removedDevice }
+        return true
+    }
+
     /// What to do about how the coach stands now: save it if it is newer, nothing if this phone has something newer or is saving the same, and
     /// nil if it has the same. A device the coach took off is refused, whether this phone knew it before or hears it now.
     private mutating func look(at theirs: CoachStanding, from device: CoachDeviceMark) throws(HandOverEnding) -> [HandOverPhoneAction]? {
-        guard !otherCoaches.contains(theirs.coach) else { throw .notGenuine }
         guard !theirs.removedDevices.contains(device) else { throw .removedDevice }
         guard let newest = keeping ?? standing else { return keep(theirs) }
         guard newest.coach == theirs.coach else { throw .notGenuine }

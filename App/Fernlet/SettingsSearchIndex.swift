@@ -69,6 +69,11 @@ nonisolated enum SettingsRoute: Hashable, CaseIterable {
     /// Household (household step 2c): its tile and its search entry show only where
     /// `HouseholdBuild.isInSettings` says so (every build since 2026-12-17), or where a household is on this device.
     case household
+    /// The coaches the person is paired with: a tile only once there is one, and only where
+    /// `FernletStore.mayShowCoaches` says so.
+    case coaches
+    /// "Connect to a coach": opens over Settings, never as one of its pages.
+    case connectToCoach
     case periodSensitive
 }
 
@@ -84,6 +89,10 @@ nonisolated enum SettingsSearchRequirement: CaseIterable, Sendable {
     case householdCatchUp
     /// A household is on this device, so its page is listed whatever the build says (`FernletStore.listsHouseholdInSettings`).
     case householdHere
+    /// Something about a coach may be shown (`FernletStore.mayShowCoaches`).
+    case coachMeeting
+    /// The same, and there is a coach (`FernletStore.coachesInSettings`).
+    case hasCoach
 }
 
 /// One searchable leaf: the frozen English label it is FOUND by, its search synonyms, a breadcrumb
@@ -1267,6 +1276,28 @@ nonisolated enum SettingsSearchIndex {
             requirement: .householdCatchUp
         ),
 
+        // Coaches: listed only where Settings has their rows.
+        SettingsSearchEntry(
+            title: "Your coach",
+            display: LocalizedStringResource(
+                "settings.search.title.yourCoach", defaultValue: "Your coach",
+                comment: "Settings search result: the page of the coach the person is paired with. Say it as the row does."),
+            keywords: ["coach", "trainer", "plans", "receive plans and recipes", "remove coach"],
+            breadcrumb: .coaches,
+            route: .coaches,
+            requirement: .hasCoach
+        ),
+        SettingsSearchEntry(
+            title: "Connect to a coach",
+            display: LocalizedStringResource(
+                "settings.search.title.connectToCoach", defaultValue: "Connect to a coach",
+                comment: "Settings search result: opens the page that looks for a coach near by. Say it as the row does."),
+            keywords: ["coach", "trainer", "pair", "nearby"],
+            breadcrumb: .coaches,
+            route: .connectToCoach,
+            requirement: .coachMeeting
+        ),
+
         // Period & sensitive content (the visibility gates as a first-class hub page, SETT-14)
         SettingsSearchEntry(
             title: "Period tracking",
@@ -1540,6 +1571,11 @@ nonisolated extension SettingsSearchBreadcrumb {
         token: "Household",
         display: LocalizedStringResource(
             "settings.search.breadcrumb.household", defaultValue: "Household",
+            comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
+    static let coaches = SettingsSearchBreadcrumb(
+        token: "Friends",
+        display: LocalizedStringResource(
+            "settings.search.breadcrumb.coaches", defaultValue: "Friends",
             comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
     static let periodSensitiveContent = SettingsSearchBreadcrumb(
         token: "Period & sensitive content",

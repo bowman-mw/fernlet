@@ -79,6 +79,8 @@ final class CoachLinkPresenter {
     var isWaitingForCover = false
     /// The page that opens once the sheet has gone.
     private(set) var next: CoachLinkPage?
+    /// Whether the person said no to what was last shown, and didn't only close it.
+    @ObservationIgnored private(set) var saidNo = false
     /// Whether a link was tapped and has not been asked for since.
     @ObservationIgnored private var hasNewRequest = false
     /// Where a tapped link waits.
@@ -112,6 +114,7 @@ final class CoachLinkPresenter {
 
     /// Shows what opening a link came to, in the sheet that is up or a new one.
     func show(_ arrival: CoachLinkArrival, url: URL, store: FernletStore) {
+        saidNo = false
         switch Self.destination(of: arrival, url: url, store: store) {
         case .sheet(let content): show(content)
         case .page(let page): show(page)
@@ -138,10 +141,10 @@ final class CoachLinkPresenter {
     }
 
     /// Opens a plan that waits, from the Move page's card: straight to its questions, since the person has seen
-    /// who it is from.
+    /// who it is from. One handed over opens as it would have then.
     func open(_ waiting: CoachLinkWaiting, store: FernletStore, isDecoy: Bool) {
-        let arrival = CoachLinkReceiver.open(waiting.url, store: store, isDecoy: isDecoy)
-        guard case .plan(let link, let standing, let url) = arrival else {
+        let arrival = CoachLinkReceiver.open(waiting, store: store, isDecoy: isDecoy)
+        guard waiting.document == nil, case .plan(let link, let standing, let url) = arrival else {
             show(arrival, url: waiting.url, store: store)
             return
         }
@@ -155,6 +158,12 @@ final class CoachLinkPresenter {
            store.coachLinkInbox.waitingPlans(isDecoy: store.duressSessionActive).contains(where: { $0.url == decision.url }) {
             decision.decideLater()
         }
+        sheet = nil
+    }
+
+    /// "Don't keep it".
+    func sayNo() {
+        saidNo = true
         sheet = nil
     }
 

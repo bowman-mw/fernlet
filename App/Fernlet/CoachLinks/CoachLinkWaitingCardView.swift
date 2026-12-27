@@ -2,8 +2,8 @@ import FernletLook
 import FernletUI
 import SwiftUI
 
-/// The plans the person put aside, at the top of the Move page. Nothing while coach links are off, in a decoy,
-/// or while none waits.
+/// The plans the person put aside, at the top of the Move page. Nothing while what brought them is off, in a
+/// decoy, or while none waits.
 struct CoachLinkWaitingSlot: View {
     let store: FernletStore
     @Environment(CoachLinkPresenter.self) private var presenter: CoachLinkPresenter?
@@ -26,7 +26,7 @@ struct CoachLinkWaitingCard: View {
         CoachLinkCard(fill: CoachLinkPalette.yellow) {
             HStack(spacing: 15) {
                 CoachLinkHexagon(height: 58, fill: WorldPalette.paperLight) {
-                    CoachLinkMark(text: String(waiting.coachName.prefix(1)).uppercased(), size: 21)
+                    CoachLinkMark(text: CoachMeetName.letter(waiting.coachName), size: 21)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: CoachLinkCopy.waiting(waiting.coachName))

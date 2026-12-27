@@ -525,14 +525,15 @@ let package = Package(
         // PayloadType also the envelope's typed view's cases; ItemNameModeration, whose name cap the
         // peer-name policy reads; and TrainerAuditEvent and ProximityTrustedPeerRecord with its
         // ProximityMode, the persisted records the vault builds and
-        // keeps and the policies and the review read). MainActor default: the vault and the two trust
+        // keeps and the policies and the review read) + FernletCoachPairing (`CoachMeetingNames`, the
+        // names both apps meet under, which `ProximityNamespace.coachMeeting` reads). MainActor default: the vault and the two trust
         // policies are main-actor classes, like the main-actor protocols, coordinator, managers and
         // store they serve, beside nonisolated value data and stateless seams (the namespace and its
         // vocabulary, the adapter, the bridge, the review, the export body, the audit and mode
         // conversions, the envelope's typed view and the name placeholders).
         .target(
             name: "FernletConnections",
-            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletCrypto", "FernletFoundation", "FernletDomainModel"],
+            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletCrypto", "FernletFoundation", "FernletDomainModel", "FernletCoachPairing"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]

@@ -33,6 +33,9 @@ public enum HandOverCoachStage: Equatable, Sendable {
     /// With the phone that has this lasting key, which it proved. `allHandedOver` once the phone has said something about
     /// everything given, if only that the trainee still has to decide.
     case connected(phone: Data, allHandedOver: Bool)
+    /// That phone has asked the trainee whether this is the coach it knows under an earlier key, and waits for them as long as it takes.
+    /// If the connection goes now, the phone keeps nothing of the pairing, unless the trainee had just said yes.
+    case phoneAsks(phone: Data)
     /// The connection to that phone was lost. Only the same phone can come back, and what has no final answer goes again.
     case lost(phone: Data)
     /// Which doesn't say that everything arrived. ``HandOverCoach/unanswered`` tells.
@@ -57,6 +60,8 @@ public struct HandOverCoach: ~Copyable, Sendable {
         var saidAllHere = false
         /// The phone has said that it has this standing. It says so once.
         var knows = false
+        /// The trainee has a question to answer first, and no clock runs. The phone asks once.
+        var asks = false, isAsking = false
     }
 
     /// How far it has come over the connection there is now.
@@ -95,9 +100,14 @@ public struct HandOverCoach: ~Copyable, Sendable {
         (self.key, self.device, self.standing, self.phones) = (key.own, device, standing, phones)
     }
 
+    /// Empty, and needed: with it only this module takes one apart. Without it an optimised app does so itself, asks for the private `State`, and
+    /// doesn't link (Swift 6.4).
+    deinit {}
+
     public var stage: HandOverCoachStage {
         switch state {
         case .waiting, .greeted, .proved: phone.map { .lost(phone: $0) } ?? .waiting
+        case .open(let open) where open.isAsking: phone.map { .phoneAsks(phone: $0) } ?? .waiting
         case .open, .closing: phone.map { .connected(phone: $0, allHandedOver: items.allSatisfy { replies[$0.id] != nil }) } ?? .waiting
         case .finished: .finished
         case .ended(let ending, let side): .ended(ending, by: side)
@@ -142,7 +152,7 @@ public struct HandOverCoach: ~Copyable, Sendable {
             guard clock.isGood(at: now) else { return sendAway(.noAnswer) }
             state = .proved(greeting, clock)
         case .open(var open):
-            guard var underWay = open.underWay else { return [] }
+            guard !open.isAsking, var underWay = open.underWay else { return [] }
             guard underWay.clock.isGood(at: now) else { return end(.noAnswer) }
             open.underWay = underWay
             state = .open(open)
@@ -261,12 +271,26 @@ public struct HandOverCoach: ~Copyable, Sendable {
             return open.map { [.hangUp($0)] } ?? []
         case (.knows(let mark), .open(var open)):
             try hearsKnown(mark, &open)
+            if open.isAsking {
+                open.isAsking = false
+                open.underWay?.clock = Countdown(HandOverWait.reply, from: now)
+            }
             state = .open(open)
             return [.phoneKnows(standing)]
         case (.knows(let mark), .closing(var open, let clock)):
             try hearsKnown(mark, &open)
+            open.isAsking = false
             state = .closing(open, clock)
             return [.phoneKnows(standing)]
+        case (.asks, .open(var open)):
+            try hearsQuestion(&open)
+            state = .open(open)
+            return []
+        case (.asks, .closing(var open, let clock)):
+            // It crossed with "Finish". The phone hears that next, and says that it keeps nothing.
+            try hearsQuestion(&open)
+            state = .closing(open, clock)
+            return []
         case (.replies(let id, let reply), .open(let open)): return try heard(reply, about: id, open, now)
         case (.replies(let id, let reply), .closing(var open, let clock)):
             try check(reply, about: id, &open)
@@ -313,9 +337,15 @@ public struct HandOverCoach: ~Copyable, Sendable {
         open.knows = true
     }
 
+    /// The phone asks before it says anything about the coach or an item.
+    private func hearsQuestion(_ open: inout Open) throws(HandOverEnding) {
+        guard !open.asks, !open.knows, open.underWay != nil || open.sent.isEmpty else { throw .outOfTurn }
+        (open.asks, open.isAsking) = (true, true)
+    }
+
     /// Only the item that is under way may be answered, or one that the trainee still had to decide about.
     private func check(_ reply: HandOverReply, about id: UUID, _ open: inout Open) throws(HandOverEnding) {
-        guard open.sent.contains(id) else { throw .outOfTurn }
+        guard open.sent.contains(id), !open.isAsking else { throw .outOfTurn }
         if open.underWay?.id == id { open.underWay = nil } else {
             guard replies[id] == .waiting, reply.isFinal else { throw .outOfTurn }
         }

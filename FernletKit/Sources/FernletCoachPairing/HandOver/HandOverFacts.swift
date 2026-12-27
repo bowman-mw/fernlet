@@ -126,7 +126,7 @@ public enum HandOverReply: Hashable, CaseIterable, Sendable {
 /// The other device can say any of these, true or not.
 public enum HandOverEnding: Error, Hashable, CaseIterable, Sendable {
     case cancelled
-    /// A signature or a key that isn't right, or another coach's id under this coach's key.
+    /// A signature or a key that isn't right, or another id than the one this coach had.
     case notGenuine
     /// Not what should come now, or nothing that can be read.
     case outOfTurn
@@ -141,6 +141,9 @@ public enum HandOverEnding: Error, Hashable, CaseIterable, Sendable {
     /// The coach took that device of theirs off.
     case removedDevice
     case couldNotSign
+    /// The phone had to ask whether this is a coach it knows, and keeps nothing of the pairing: the trainee said no or closed the question,
+    /// or it couldn't be saved. The coach's app may take the phone off again.
+    case notKept
 
     init(theirVersion: Int) { self = theirVersion > HandOverVersion.current ? .thisIsTooOld : .otherIsTooOld }
 }

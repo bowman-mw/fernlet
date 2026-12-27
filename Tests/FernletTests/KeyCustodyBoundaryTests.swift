@@ -22,7 +22,8 @@ import FernletFoundation
 /// - **Grep-walls** pin where the two sanctioned exceptions may live in shipping code:
 ///   `synchronizable: true` (the escrow promotion) only in `SealedBackupEscrowKey.swift`, and a bare
 ///   non-`ThisDeviceOnly` accessibility class only in `PrivateMediaKeyStore.swift` +
-///   `SealedBackupEscrowKey.swift`, over every shipping root of this repository (ProximityKit is a
+///   `SealedBackupEscrowKey.swift`, each also in `CoachKeychain.swift`, whose keys seal nothing (they
+///   sign to one paired coach, and follow the person to a new phone), over every shipping root of this repository (ProximityKit is a
 ///   package dependency, whose code its own package suite, `ProximitySourceWallTests`, holds to
 ///   neither exception, since plan step A1.1.15); and where a
 ///   device identity may be built, over the same roots: only in the app's factory in
@@ -559,7 +560,8 @@ struct KeyCustodyBoundaryTests {
     }
 
     // MARK: Wall: `synchronizable: true` may appear ONLY in SealedBackupEscrowKey.swift (the escrow
-    // key's promotion to iCloud Keychain — the one key whose entire purpose is to sync).
+    // key's promotion to iCloud Keychain — the one sealed-data key whose entire purpose is to sync) and
+    // CoachKeychain.swift (the keys a paired coach knows this person's phone by; they open nothing).
     // Exact-set both ways: a new syncing write fails, and a stale allowance fails.
     @Test func synchronizableTrueIsConfinedToTheEscrowService() throws {
         let files = shippingSwiftFiles()
@@ -569,13 +571,13 @@ struct KeyCustodyBoundaryTests {
             guard let source = try? String(contentsOf: url, encoding: .utf8) else { continue }
             if Self.containsSynchronizableTrue(source) { hitFiles.insert(url.lastPathComponent) }
         }
-        #expect(hitFiles == ["SealedBackupEscrowKey.swift"],
-                "iCloud-Keychain-synchronizable keychain writes must exist only in the escrow promotion; found \(hitFiles.sorted())")
+        #expect(hitFiles == ["CoachKeychain.swift", "SealedBackupEscrowKey.swift"],
+                "iCloud-Keychain-synchronizable keychain writes must exist only in the escrow promotion and the coach keys; found \(hitFiles.sorted())")
     }
 
-    // MARK: Wall: a bare non-ThisDeviceOnly accessibility class may appear ONLY in the two
+    // MARK: Wall: a bare non-ThisDeviceOnly accessibility class may appear ONLY in the three
     // sanctioned files (media key = backup-restorable by product decision; SealedBackupEscrowKey =
-    // the synced escrow slots). Everything else must be ThisDeviceOnly.
+    // the synced escrow slots; CoachKeychain = the synced coach keys). Everything else must be ThisDeviceOnly.
     @Test func bareAccessibilityClassesAreConfinedToTheSanctionedFiles() throws {
         let files = shippingSwiftFiles()
         #expect(files.count >= Self.scanFloor)
@@ -584,8 +586,8 @@ struct KeyCustodyBoundaryTests {
             guard let source = try? String(contentsOf: url, encoding: .utf8) else { continue }
             if !Self.bareAccessibilityTokens(in: source).isEmpty { hitFiles.insert(url.lastPathComponent) }
         }
-        #expect(hitFiles == ["PrivateMediaKeyStore.swift", "SealedBackupEscrowKey.swift"],
-                "non-device-bound accessibility classes must stay confined to the two sanctioned files; found \(hitFiles.sorted())")
+        #expect(hitFiles == ["CoachKeychain.swift", "PrivateMediaKeyStore.swift", "SealedBackupEscrowKey.swift"],
+                "non-device-bound accessibility classes must stay confined to the three sanctioned files; found \(hitFiles.sorted())")
     }
 
     // MARK: Wall: every shipping identity is built by its host's door. An identity that carries no

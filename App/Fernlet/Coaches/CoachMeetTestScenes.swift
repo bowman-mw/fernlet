@@ -1,0 +1,357 @@
+#if DEBUG
+import CryptoKit
+import FernletCoachLink
+import FernletCoachPairing
+import FernletDomainModel
+import FernletLook
+import FernletUI
+import SwiftUI
+
+/// DEBUG-only: one page of meeting a coach, or of a saved coach (`FERNLET_UI_TEST_COACH_MEET=<scene>`), on a store in
+/// memory. The coach's side runs the real rules, so a tap goes on as it would. `FERNLET_UI_TEST_COACH_MEET_END=1` starts
+/// it scrolled to its end, for a picture of what the largest text pushes down.
+struct CoachMeetTestScene: View {
+    let scene: String
+    private let startsAtEnd = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_COACH_MEET_END"] == "1"
+    @State private var stage: CoachMeetStage?
+
+    var body: some View {
+        ZStack {
+            WorldPageBackground().ignoresSafeArea()
+            if let stage {
+                if CoachMeetStage.savedScenes.contains(scene) { saved(stage) } else { meeting(stage) }
+            }
+        }
+        .defaultScrollAnchor(startsAtEnd ? .bottom : nil)
+        .worldDesignLanguage()
+        .task {
+            guard stage == nil else { return }
+            stage = CoachMeetStage(scene)
+            await stage?.goOn()
+        }
+    }
+
+    private func meeting(_ stage: CoachMeetStage) -> some View {
+        CoachMeetView(store: stage.store, make: { _ in stage.begin() }, readiness: { nil }, onClose: {})
+    }
+
+    private func saved(_ stage: CoachMeetStage) -> some View {
+        WorldPanelFrame(panel: .settings, onClose: {}) {
+            CoachMeetSavedScene(store: stage.store, isPage: scene != "settings")
+        }
+        .overlay {
+            if scene == "remove" {
+                Color.clear.sheet(isPresented: .constant(true)) {
+                    CoachRemoveSheet(name: "Sam", remove: { throw CoachBookProblem.notWritten }, onClose: {}).fernletSheet().worldDesignLanguage()
+                }
+            }
+        }
+    }
+}
+
+/// Settings with the coaches' rows, and their pages above it.
+private struct CoachMeetSavedScene: View {
+    let store: FernletStore
+    @State private var path: NavigationPath
+    @State private var isConnecting = false
+
+    init(store: FernletStore, isPage: Bool) {
+        self.store = store
+        _path = State(initialValue: isPage ? NavigationPath([SettingsRoute.coaches]) : NavigationPath())
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                SettingsHubGroup("Friends") { CoachSettingsRows(store: store, isTiles: true, path: $path, isConnecting: $isConnecting) }.padding(18)
+            }
+            .fernletPageBackground()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: SettingsRoute.self) { _ in CoachesPage(store: store) }
+        }
+        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store))
+    }
+}
+
+/// The store, the coach's device and the radio of a scene, brought to where the scene is.
+@MainActor final class CoachMeetStage {
+    /// The scenes of a meeting, each with the page it is on.
+    nonisolated static let pages: [(name: String, page: String)] = [
+        ("nobody", "nobody"), ("list", "list"), ("listSaved", "list"), ("listLongName", "list"), ("dialling", "list"),
+        ("waiting", "waitingForCoach"), ("scan", "scan"), ("checking", "scan"), ("cameraOff", "cameraOff"),
+        ("expired", "codeExpired"), ("compare", "compare"), ("compareWaiting", "compare"), ("compareLongName", "compare"),
+        ("declined", "declined"), ("mismatch", "mismatch"), ("stopped", "pairingStopped"), ("stoppedMayComeBack", "pairingStopped"),
+        ("notSaved", "notSaved"), ("paired", "paired"), ("working", "working"), ("arrived", "arrived"), ("arrivedChange", "arrived"), ("arrivedChoose", "arrived"),
+        ("arrivedOff", "arrived"), ("cutOff", "cutOff"), ("cutOffMayComeBack", "cutOff"), ("oldSelf", "oldSelf"), ("oldSelfVersion", "oldSelf"),
+        ("oldCoach", "oldCoach"), ("unreached", "unreached"), ("removedDevice", "removedDevice"), ("notExpected", "notExpected"),
+        ("same", "sameCoach"), ("sameLongName", "sameCoach"), ("sameYes", "pairedAgain"), ("sameNo", "notSame"),
+    ]
+    /// The scenes of the saved coaches' pages.
+    nonisolated static let savedScenes = ["settings", "coach", "coachLongName", "coaches", "newPhone", "newPhoneAsk", "remove"]
+    /// These stand still: what is on the line is what they show.
+    private static let still = ["dialling", "checking", "working"]
+    private static let mostSteps = 60
+    /// The coach was paired with before, and has another key now.
+    private static let withNewKey = ["same", "sameLongName", "sameYes", "sameNo"]
+
+    let scene: String
+    let store = CoachLinkSceneStore.make()
+    private(set) var coach: CoachDeviceDouble
+    private(set) var radio: CoachMeetingDouble
+    private let keys = Keys()
+
+    init?(_ scene: String) {
+        guard Self.pages.contains(where: { $0.name == scene }) || Self.savedScenes.contains(scene) else { return nil }
+        let long = "Maximiliana-Alexandrina Featherstonehaugh-Cholmondeley"
+        let name = scene.hasSuffix("LongName") ? long : "Sam"
+        guard let standing = CoachStanding(coach: CoachLinkSceneStore.coachID, edition: 1, receivingKey: nil, removedDevices: []),
+              let coach = CoachDeviceDouble(name: name, standing: standing) else { return nil }
+        (self.scene, self.coach, radio) = (scene, coach, CoachMeetingDouble(coach: coach))
+        store.ageAssurance.clear()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("coach-meet-scene-\(UUID().uuidString)", isDirectory: true)
+        store.coachBook = CoachBook(fileURL: folder.appendingPathComponent("Coaches.json"), keys: keys, inbox: store.coachLinkInbox,
+                                    phoneMark: { [keys] in keys.phone })
+        if Self.savedScenes.contains(scene) { stageSaved() }
+    }
+
+    /// Lets the radio go on by itself, for somebody who taps through a scene.
+    func goOn() async {
+        guard !Self.still.contains(scene) else { return }
+        for _ in 0..<36_000 {
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+            radio.deliver()
+        }
+    }
+
+    // MARK: A meeting
+
+    /// A meeting on the scene's page, for ``CoachMeetView``.
+    func begin() -> CoachMeeting? {
+        prepare()
+        guard let meeting = open() else { return nil }
+        switch scene {
+        case "nobody", "list", "listSaved", "listLongName": break
+        case "dialling": choose(meeting)
+        case "waiting", "declined", "scan", "checking", "cameraOff", "expired", "compare", "compareWaiting", "compareLongName", "mismatch",
+             "stopped", "stoppedMayComeBack", "paired", "notSaved", "oldCoach": pair(meeting)
+        case _ where Self.withNewKey.contains(scene): pairAnew(meeting)
+        default: meet(meeting)
+        }
+        return meeting
+    }
+
+    /// What was before the scene: a coach who is saved, and what the coach's device has.
+    private func prepare() {
+        let saved = ["listSaved", "dialling", "arrivedChange", "unreached", "removedDevice", "notExpected", "oldSelfVersion"] + Self.withNewKey
+        if saved.contains(scene) { pairBefore(handingOver: scene == "arrivedChange" ? [.plan(changed(isLater: false))] : []) }
+        switch scene {
+        case "nobody": return
+        case "list", "listLongName", "listSaved": radio.neighbours = [CoachListing(id: "dana", name: "Dana", number: "1067")]
+        case "removedDevice":
+            if let standing = CoachStanding(coach: CoachLinkSceneStore.coachID, edition: 2, receivingKey: nil, removedDevices: [coach.device]) { coach.standing = standing }
+        case "notExpected":
+            if let other = CoachDeviceDouble(key: coach.key, standing: coach.standing) { replace(with: other) }
+        case _ where Self.withNewKey.contains(scene):
+            if let other = CoachDeviceDouble(name: coach.name.text, standing: coach.standing) { replace(with: other) }
+            return coach.waitForNewPhone()
+        case "arrivedChange": changeMine()
+        case "arrivedChoose": CoachLinkSceneStore.planOwn("Swim", .swimmingPool, on: 6, store)
+        case "arrivedOff": switchOff()
+        default: break
+        }
+        if saved.contains(scene) { coach.waitForKnownPhone() } else { coach.waitForNewPhone() }
+    }
+
+    private func pair(_ meeting: CoachMeeting) {
+        if scene == "oldCoach" { coach.speaksVersion = 2 }
+        choose(meeting)
+        radio.deliver()
+        if scene == "waiting" { return }
+        if scene == "declined" { coach.decline() } else { coach.accept() }
+        radio.deliver()
+        switch scene {
+        case "declined", "scan", "oldCoach": return
+        case "cameraOff": return meeting.cameraRefused()
+        case "expired": coach.letTimePass(.seconds(301))
+        case "stopped", "stoppedMayComeBack": radio.drop()
+        default: meeting.scanned(coach.codeText?.text ?? "")
+        }
+        if scene == "stopped" { radio.neverComesBack() }
+        if scene == "checking" { return }
+        radio.deliver()
+        if scene == "mismatch" { coach.theyAreDifferent() }
+        if ["compareWaiting", "paired", "notSaved"].contains(scene) { match(meeting) }
+        if scene == "notSaved" { keys.isFull = true }
+        if scene == "paired" || scene == "notSaved" { coach.theyMatch() }
+        radio.deliver()
+    }
+
+    /// The row has a saved coach's name, so the first tap tries the old key, and "Pair again" pairs.
+    private func pairAnew(_ meeting: CoachMeeting) {
+        choose(meeting)
+        radio.deliver()
+        meeting.pairAgain()
+        radio.deliver()
+        coach.waitForNewPhone()
+        choose(meeting)
+        radio.deliver()
+        coach.accept()
+        radio.deliver()
+        meeting.scanned(coach.codeText?.text ?? "")
+        radio.deliver()
+        coach.theyMatch()
+        match(meeting)
+        radio.deliver()
+        guard case .sameCoach(let question) = meeting.page, ["sameYes", "sameNo"].contains(scene) else { return }
+        meeting.answer(question, isSame: scene == "sameYes")
+        radio.deliver()
+    }
+
+    /// Everything that comes over, straight after a pairing or from a saved coach.
+    private func meet(_ meeting: CoachMeeting) {
+        if scene == "unreached" { radio.answer = .isNotThere }
+        if scene == "oldSelfVersion" { coach.speaksVersion = 2 }
+        for item in things() { coach.give(item) }
+        choose(meeting)
+        guard coach.stage != nil else { return radio.deliver() }
+        radio.deliver()
+        coach.accept()
+        radio.deliver()
+        meeting.scanned(coach.codeText?.text ?? "")
+        radio.deliver()
+        coach.theyMatch()
+        match(meeting)
+        guard ["working", "cutOff", "cutOffMayComeBack"].contains(scene) else { return radio.deliver() }
+        for _ in 0..<Self.mostSteps where meeting.items.isEmpty { radio.deliver(atMost: 1) }
+        if scene == "working" { return }
+        radio.drop()
+        if scene == "cutOff" { radio.neverComesBack() }
+    }
+
+    private func things() -> [HandOverItem] {
+        let plan = CoachLinkSceneStore.easy(store)
+        let contents: [CoachLinkContent] = switch scene {
+        case "arrivedChange": [.plan(changed(isLater: true)), CoachLinkSceneStore.recipeLink.content]
+        case "arrivedChoose": [.plan(CoachLinkSceneStore.winter(store)), CoachLinkSceneStore.recipeLink.content]
+        case "unreached", "removedDevice", "notExpected", "oldSelfVersion": []
+        default: [.plan(plan), CoachLinkSceneStore.recipeLink.content]
+        }
+        let items = contents.compactMap { item($0) }
+        guard scene == "oldSelf", let first = items.first else { return items }
+        let newer = String(decoding: first.document, as: UTF8.self).replacingOccurrences(of: "\"version\":1", with: "\"version\":99")
+        return [HandOverItem(id: first.id, kind: .plan, document: Data(newer.utf8))].compactMap(\.self) + items.dropFirst()
+    }
+
+    private func item(_ content: CoachLinkContent) -> HandOverItem? {
+        let link = CoachLink(coach: CoachLinkCoach(id: coach.standing.coach, name: coach.name.text), content: content)
+        do {
+            return HandOverItem(id: link.id, kind: link.kind == .plan ? .plan : .recipe, document: try CoachLinkDocuments.data(for: link))
+        } catch {
+            return nil
+        }
+    }
+
+    // MARK: Before the scene
+
+    /// Pairs all the way, once, and closes that meeting again.
+    private func pairBefore(handingOver contents: [CoachLinkContent] = []) {
+        coach.waitForNewPhone()
+        for content in contents { if let item = item(content) { coach.give(item) } }
+        guard let meeting = open() else { return }
+        choose(meeting)
+        radio.deliver()
+        coach.accept()
+        radio.deliver()
+        meeting.scanned(coach.codeText?.text ?? "")
+        radio.deliver()
+        coach.theyMatch()
+        match(meeting)
+        radio.deliver()
+        coach.finish()
+        radio.deliver()
+        meeting.stop()
+        radio.deliver()
+        let phones = coach.phones
+        if let same = CoachDeviceDouble(name: coach.name.text, key: coach.key, standing: coach.standing) {
+            phones.forEach(same.know)
+            replace(with: same)
+        }
+    }
+
+    private func replace(with other: CoachDeviceDouble) {
+        coach = other
+        radio = CoachMeetingDouble(coach: other)
+    }
+
+    private func open() -> CoachMeeting? { CoachMeeting.make(store: store, radio: { radio }) }
+
+    private func choose(_ meeting: CoachMeeting) {
+        if let row = meeting.rows.first { meeting.choose(row.id) }
+    }
+
+    private func match(_ meeting: CoachMeeting) {
+        if case .compare(let code, _) = meeting.page { meeting.theyMatch(code) }
+    }
+
+    /// The plan with a day 8, and the same after the coach changed that day.
+    private func changed(isLater: Bool) -> CoachPlan {
+        var plan = CoachLinkSceneStore.easy(store)
+        plan.days[0].dayIndex = 8
+        if isLater { plan.days[0].sessions[0].exercises[0] = CoachExercise(name: "Leg press", sets: 3, reps: "8-10", restSeconds: 90) }
+        return plan
+    }
+
+    /// The person changes day 8 too.
+    private func changeMine() {
+        let day = CoachLinkSceneStore.dayKey(11, store)
+        guard var mine = store.loadDay(for: day).plannedWorkouts.first else { return }
+        mine.exercises = mine.exercises.replacingOccurrences(of: "Glute bridge - 3 x 15", with: "Glute bridge - 2 x 10")
+        store.planWorkout(mine, date: day)
+    }
+
+    /// "Receive plans and recipes" is off for this coach.
+    private func switchOff() {
+        do {
+            try CoachLinkReceivingChoices(inbox: store.coachLinkInbox).setReceiving(false, from: coach.standing.coach)
+        } catch {
+            return
+        }
+    }
+
+    // MARK: Saved coaches
+
+    private func stageSaved() {
+        store.coachBook.refresh()
+        guard scene != "newPhoneAsk" else {
+            pairBefore(handingOver: [.plan(CoachLinkSceneStore.easy(store)), CoachLinkSceneStore.recipeLink.content])
+            keys.kept = [:]
+            return
+        }
+        pairBefore(handingOver: [.plan(CoachLinkSceneStore.easy(store)), CoachLinkSceneStore.recipeLink.content])
+        if scene == "newPhone" { keys.phone = "the next phone" }
+        guard scene == "coaches", let standing = CoachStanding(coach: UUID(), edition: 1, receivingKey: nil, removedDevices: []),
+              let dana = CoachDeviceDouble(name: "Dana", number: "1067", standing: standing) else { return }
+        replace(with: dana)
+        var plan = CoachLinkSceneStore.easy(store)
+        plan.planID = UUID()
+        plan.title = "Easy return"
+        plan.startPolicy = .fixedDate(dayKey: CoachLinkSceneStore.dayKey(20, store))
+        pairBefore(handingOver: [.plan(plan)])
+    }
+
+    /// The keys of a scene, gone with it, and the phone they are on.
+    private final class Keys: CoachKeys {
+        var kept: [UUID: Curve25519.Signing.PrivateKey] = [:]
+        var phone = "this phone"
+        var isFull = false
+
+        func read(_ id: UUID) -> CoachKeyReading { kept[id].map { .found($0) } ?? .absent }
+        func save(_ key: Curve25519.Signing.PrivateKey, for id: UUID) throws {
+            if isFull { throw CoachBookProblem.keychain }
+            kept[id] = key
+        }
+        func delete(_ id: UUID) { kept[id] = nil }
+        func deleteAll() { kept = [:] }
+    }
+}
+#endif

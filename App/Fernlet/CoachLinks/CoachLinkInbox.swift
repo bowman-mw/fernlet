@@ -5,8 +5,9 @@ import Foundation
 /// coaches whose links are switched off.
 ///
 /// One JSON file with complete data protection, removed by the delete-everything funnel. Bounded: past
-/// ``maxWaiting`` the oldest waiting plan goes (its link still works), past ``maxReceipts`` the oldest
-/// receipt. A file that can't be read throws and is left alone, so a link is refused rather than saved twice.
+/// ``maxWaiting`` the oldest waiting plan goes (its link still works, or its coach can hand it over again),
+/// past ``maxReceipts`` the oldest receipt. A file that can't be read throws and is left alone, so a link is
+/// refused rather than saved twice.
 @MainActor
 @Observable
 final class CoachLinkInbox {
@@ -30,15 +31,16 @@ final class CoachLinkInbox {
         self.fileURL = fileURL ?? Self.defaultURL(fileManager: fileManager)
     }
 
-    /// The plans waiting for a decision, for a card to draw. None while links are off or in a decoy. Observed;
-    /// call ``refresh()`` when the screen appears.
+    /// The plans waiting for a decision, for a card to draw. None in a decoy, no link's while links are off, and
+    /// none handed over while meeting a coach is. Observed; call ``refresh()`` when the screen appears.
     func waitingPlans(isDecoy: Bool) -> [CoachLinkWaiting] {
-        CoachLinksFeature.isOn && !isDecoy ? waiting : []
+        guard !isDecoy else { return [] }
+        return waiting.filter { $0.document == nil ? CoachLinksFeature.isOn : CoachMeetingFeature.isOn }
     }
 
-    /// Reads the file again for ``waitingPlans(isDecoy:)``. Reads nothing while links are off.
+    /// Reads the file again for ``waitingPlans(isDecoy:)``. Reads nothing while links and meetings are off.
     func refresh() {
-        guard CoachLinksFeature.isOn else { return }
+        guard CoachLinksFeature.isOn || CoachMeetingFeature.isOn else { return }
         do {
             _ = try contents()
         } catch {

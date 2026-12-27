@@ -49,8 +49,7 @@ struct CoachLinkDecideView: View {
                           comment: "Title of the page when the person and their coach both changed one workout")
         }
         return isFromYourCoach
-            ? String(localized: "coachLink.decide.title", defaultValue: "Needs your decision",
-                     comment: "Title of the page with the questions about a coach's plan")
+            ? CoachLinkCopy.needsDecision
             : String(localized: "coachLink.keep.title", defaultValue: "Before you keep it",
                      comment: "Title of the page with the questions about a plan that was not made for the person")
     }
@@ -140,7 +139,7 @@ struct CoachLinkDecideView: View {
 
     /// Why the last tap did nothing.
     private var problem: String? {
-        if couldNotKeep { return Self.notWritten }
+        if couldNotKeep { return CoachLinkCopy.notWritten }
         switch decision.saveProblem {
         case nil, .blocked: return nil
         case .questionsLeft:
@@ -150,13 +149,8 @@ struct CoachLinkDecideView: View {
         case .nothingLeft:
             return String(localized: "coachLink.problem.empty", defaultValue: "Everything is left out, so there is nothing to save.",
                           comment: "A coach's plan was not saved: the person's choices leave no workout in it")
-        case .notSaved: return Self.notWritten
+        case .notSaved: return CoachLinkCopy.notWritten
         }
-    }
-
-    private static var notWritten: String {
-        String(localized: "coachLink.problem.notSaved", defaultValue: "Fernlet couldn’t save this. Nothing was changed, so you can try again.",
-               comment: "A coach's plan was not saved, or could not be put aside: the phone could not be written to")
     }
 }
 

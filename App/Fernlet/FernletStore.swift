@@ -270,7 +270,12 @@ final class FernletStore {
         return derivedSignalsService.signalDayProgress.filter { !Self.journalSignalNames.contains($0.signalName) }
     }
     var photowallSeeds: [PhotowallSeed] = []
-    var lockState: FernletLockState = .notConfigured
+    var lockState: FernletLockState = .notConfigured {
+        didSet {
+            // A lock takes every page about a coach away, and the radio with it.
+            if case .locked = lockState, lockState != oldValue { coachMeeting?.stop() }
+        }
+    }
     /// The tab `ContentView` currently presents — mirrored here from its `@State` exactly as
     /// ``lockState`` and ``duressSessionActive`` are (from `handleTabChange` and the launch wiring),
     /// because the run policy's funnel (network migration P7 item 2) reads the tab while the scene's
@@ -323,6 +328,8 @@ final class FernletStore {
             // a real edge: the flag is re-mirrored on every lock-state change, and a re-lock inside
             // one decoy must not drop what that decoy wrote.
             if oldValue != duressSessionActive {
+                // A meeting with a coach ends on both edges: neither side goes on with the other's.
+                coachMeeting?.stop()
                 // A guided run outdoors: neither side keeps the other's line, and the run isn't measured partway.
                 guidedOutdoor.decoyChanged(during: guidedRunState)
                 workoutRoutesChanged()
@@ -368,6 +375,10 @@ final class FernletStore {
     @ObservationIgnored let aiRetryQueueService: AIRetryQueueService
     /// Coach links: what waits, what was saved, whose are off. The app's one file; a test hands in its own.
     @ObservationIgnored var coachLinkInbox = CoachLinkInbox.shared
+    /// The coaches this phone is paired with. The app's one file and keychain service; a test hands in its own.
+    @ObservationIgnored var coachBook = CoachBook.shared
+    /// The meeting with a coach that is under way, so that a lock, a decoy and a wipe can stop it. Its page owns it.
+    @ObservationIgnored weak var coachMeeting: CoachMeeting?
     /// Fernlet's mesh features and the mesh engine they ride (FernletSocial's composition, ProximityKit
     /// plan step A0.5.5), built on the first touch of this property or of ``meshNetworkManager``: it
     /// asks this store for the device identity once, builds the mesh with it, and owns the mesh and
@@ -2524,7 +2535,10 @@ final class FernletStore {
     /// `deleteAllInProgress` fact (P7 item 2). Memory-only. Also the household's: its gate closes for good
     /// on the rising edge (`applyHouseholdGate()`).
     private(set) var deleteAllInProgress = false {
-        didSet { applyHouseholdGate() }
+        didSet {
+            if deleteAllInProgress { coachMeeting?.stop() }
+            applyHouseholdGate()
+        }
     }
 
     /// The fresh search's five-minute "found nobody" timeout — the tab's half of door 3 — armed and
@@ -2665,8 +2679,9 @@ final class FernletStore {
             duressSessionActive: duressSessionActive
         )
         proximityEdgeFacts = facts
-        // The age record moving reaches the household's gate on this same edge.
+        // The age record moving reaches the household's gate on this same edge, and a meeting with a coach.
         applyHouseholdGate()
+        if ProximityRunPolicy.belowMinimumAge(ageAssurance.record) { coachMeeting?.stop() }
         return runProximityPolicy(facts, now: now)
     }
 
@@ -8941,9 +8956,9 @@ final class FernletStore {
         return incompleteStores
     }
 
-    /// The device-only records of what came in from somebody else: the exchange files' replay ledger, and the
-    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off). Both are tried; true
-    /// when neither is left.
+    /// The device-only records of what came in from somebody else: the exchange files' replay ledger, the
+    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off), and the paired coaches
+    /// with their keys. All are tried; true when none is left.
     private func clearReceivedItemRecordsForWipe() -> Bool {
         var isClear = true
         do {
@@ -8953,6 +8968,11 @@ final class FernletStore {
         }
         do {
             try coachLinkInbox.reset()
+        } catch {
+            isClear = false
+        }
+        do {
+            try coachBook.reset()
         } catch {
             isClear = false
         }

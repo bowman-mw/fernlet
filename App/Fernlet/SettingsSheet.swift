@@ -108,6 +108,8 @@ struct SettingsSheet: View {
     /// Presents the typed-gate ``DeleteEverythingSheet`` for this screen's Danger-zone row (the
     /// pushed Privacy & Data screen owns its own presentation and its own flow).
     @State private var showDeleteEverything = false
+    /// Whether the pages that look for a coach near by are up, over Settings.
+    @State private var isConnectingToCoach = false
     /// Sub-labels drop at accessibility sizes (5a·AX3): the breadcrumb line is the first casualty.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The World's framed look (set at the app's root): Settings draws its own framed search field
@@ -240,6 +242,8 @@ struct SettingsSheet: View {
         }
         // The typed-gate confirm (artboard 5e). The offer and iCloud claims are computed at
         // presentation time; nothing mutates until the sheet's armed confirm calls `runWipe`.
+        .modifier(CoachConnectCover(isOpen: $isConnectingToCoach, store: store))
+        .task(id: store.mayShowCoaches) { if store.mayShowCoaches { store.coachBook.refresh() } }
         .sheet(isPresented: $showDeleteEverything) {
             DeleteEverythingSheet(
                 offer: deleteFlow.healthSampleOffer(
@@ -390,13 +394,11 @@ struct SettingsSheet: View {
                     .listRowBackground(Color.cream)
                 } else {
                     ForEach(results) { entry in
-                        SettingsListLink(route: entry.route, path: $settingsPath) {
-                            // Game feel, item 3: each result wears the icon of the tile it lives under.
-                            if framedLook != nil {
-                                SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: entry.route),
-                                                     title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+                        Group {
+                            if entry.route == .connectToCoach {
+                                Button { isConnectingToCoach = true } label: { searchResultLabel(entry) }
                             } else {
-                                FernletRowLabel(title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+                                SettingsListLink(route: entry.route, path: $settingsPath) { searchResultLabel(entry) }
                             }
                         }
                         .listRowBackground(Color.cream)
@@ -406,6 +408,17 @@ struct SettingsSheet: View {
         }
         .scrollContentBackground(.hidden)
         .fernletPageBackground()
+    }
+
+    /// Game feel, item 3: each result wears the icon of the tile it lives under.
+    @ViewBuilder
+    private func searchResultLabel(_ entry: SettingsSearchEntry) -> some View {
+        if framedLook != nil {
+            SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: entry.route),
+                                 title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+        } else {
+            FernletRowLabel(title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+        }
     }
 
     /// The route factory: the single place each sub-page destination is built, replacing the former
@@ -470,8 +483,8 @@ struct SettingsSheet: View {
                 .fernletPushedPage("Friends & Blocks")
                 // Someone you live with gets the household's Block and Report words (step 2c).
                 .environment(\.householdSafety, store.householdSafetyContext)
-        case .household:
-            householdPage
+        case .household, .coaches, .connectToCoach:
+            peoplePage(route)
         case .periodSensitive:
             PeriodSensitiveSettingsView(store: store)
         }
@@ -585,6 +598,7 @@ struct SettingsSheet: View {
             if store.listsHouseholdInSettings {
                 tileRow(single: true) { householdTile }
             }
+            CoachSettingsRows(store: store, isTiles: true, path: $settingsPath, isConnecting: $isConnectingToCoach)
         }
         SettingsHubGroup("Data & sources") {
             tileRow {
@@ -635,6 +649,13 @@ struct SettingsSheet: View {
     /// The Household tile's value: the household's name, or "Not in one".
     private var householdTileValue: Text {
         store.household.model.tileTitle?.label ?? Text(HouseholdCopy.notInOne)
+    }
+
+    /// The pages of the people the person lives or trains with. "Connect to a coach" opens over Settings
+    /// (`CoachConnectCover`), never as a page of it.
+    @ViewBuilder
+    private func peoplePage(_ route: SettingsRoute) -> some View {
+        if route == .household { householdPage } else { CoachesPage(store: store) }
     }
 
     /// Settings › Household (household step 2c): the page, its handlers and the sheets it opens
@@ -873,6 +894,7 @@ struct SettingsSheet: View {
                 }
                 .accessibilityIdentifier("settings.row.household")
             }
+            CoachSettingsRows(store: store, isTiles: false, path: $settingsPath, isConnecting: $isConnectingToCoach)
         } header: {
             hubSectionHeader("Friends")
         }

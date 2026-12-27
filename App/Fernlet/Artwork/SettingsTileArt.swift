@@ -43,6 +43,7 @@ enum SettingsTileArt {
         case .nearbyFriends, .nearbyCheck: WorldSprites.waves
         case .friendsBlocks: FriendsSprites.people
         case .household: YourSpacesSprites.house
+        case .coaches, .connectToCoach: FriendsSprites.people
         case .periodSensitive: WorldSprites.diary
         }
     }

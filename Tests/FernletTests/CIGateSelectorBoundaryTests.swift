@@ -446,6 +446,9 @@ import Testing
     ///
     /// MEASURED 2026-12-26 (coach pairing): a line of its own, `coach-pairing` 10, the rules and the bytes Fernlet shares
     /// with Fernlet Coach. Pinned by name in ``wallLines`` too. Counted off the line.
+    ///
+    /// MEASURED 2026-12-27 (meeting a coach): a line of its own, `coach-meeting` 13, the trainee's side in the app, and
+    /// `coach-pairing` 10 → 11 for `CoachHandOverQuestionTests`. Pinned by name in ``wallLines`` too. Counted off the lines.
     private static let measuredSuiteNameCounts: [String: Int] = [
         "s3-grep": 13,
         "no-tracking": 2,
@@ -463,7 +466,8 @@ import Testing
         "household": 207,
         "recipe-wire": 1,
         "coach-links": 5,
-        "coach-pairing": 10,
+        "coach-pairing": 11,
+        "coach-meeting": 13,
         "food-search": 14,
         "ai-errors": 3,
         "ai-deadline": 1,
@@ -514,10 +518,15 @@ import Testing
         "recipe-wire": ["RecipeMultipartWireTests"],
         "coach-links": ["CoachLinkFormatTests", "CoachLinkReceivingTests", "CoachLinkDecisionTests",
                         "CoachLinkPagesTests", "CoachLinksBoundaryTests"],
-        "coach-pairing": ["CoachHandOverTests", "CoachHandOverWireTests", "CoachLinkDocumentsTests",
+        "coach-pairing": ["CoachHandOverQuestionTests", "CoachHandOverTests", "CoachHandOverWireTests",
+                          "CoachLinkDocumentsTests",
                           "CoachPairingAttackTests", "CoachPairingCodeTests", "CoachPairingJoiningTests",
                           "CoachPairingRulesTests", "CoachPairingSafetyCodeTests", "CoachPairingWaitingTests",
                           "CoachPairingWireTests"],
+        "coach-meeting": ["CoachBookTests", "CoachHandedOverTests", "CoachKeychainTests", "CoachMeetScreensTests",
+                          "CoachMeetingBoundaryTests", "CoachMeetingDoubleTests", "CoachMeetingHandOverTests",
+                          "CoachMeetingNamespaceTests", "CoachMeetingPageTests", "CoachMeetingPairingTests",
+                          "CoachMeetingQuestionTests", "CoachMeetingStopTests", "CoachRadioTrailTests"],
         "ai-errors": ["AIModelFailureTests", "AIModelFailureIOS27Tests", "LongPageModelTextTests"],
         "ai-deadline": ["AIModelDeadlineTests"],
         "food-search": ["IngredientSearchCorpusTests", "CatalogDefaultUnitSweepTests", "FoodIngredientIdentityTests",
@@ -1434,7 +1443,8 @@ import Testing
     /// 847 → 848 the same day for `WatchBoundaryTests`, which joined `s3-grep`.
     /// 848 → 853 on 2026-12-24 for the five suites the new `coach-links` line names.
     /// 853 → 863 on 2026-12-26 for the ten suites the new `coach-pairing` line names.
-    static let measuredInventoryRows = 863
+    /// 863 → 877 on 2026-12-27 for `CoachHandOverQuestionTests` and the 13 suites the new `coach-meeting` line names.
+    static let measuredInventoryRows = 877
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

@@ -312,14 +312,14 @@ struct CoachHandOverTests {
         #expect(meeting.phoneStage == .ended(.notGenuine, by: .thisDevice) && meeting.kept.isEmpty)
     }
 
-    /// Nothing proves the id a coach says, so one that belongs to somebody else on this phone is refused at the first hand-over too.
-    @Test func anIdOfAnotherCoachOnThisPhoneIsRefused() throws {
+    /// Nothing proves the id a coach says. One whose id is known can't become somebody else on this phone, and nobody is asked.
+    @Test func aKnownCoachCantTakeAnotherCoachsId() throws {
         let keys = HandOverMeeting.Keys(), says = try HandOverSamples.standing(coach: 0xC1, edition: .max, key: 9)
-        let meeting = HandOverMeeting(keys, standing: says, device: try HandOverSamples.device(0xD1), otherCoaches: [HandOverSamples.id(0xC1)])
+        let meeting = HandOverMeeting(keys, standing: says, device: try HandOverSamples.device(0xD1), saved: try HandOverSamples.standing(), otherCoaches: [HandOverSamples.id(0xC1)])
         meeting.coach(.give(try HandOverSamples.item(1)))
         meeting.connect()
         meeting.deliver()
-        #expect(meeting.phoneStage == .ended(.notGenuine, by: .thisDevice) && meeting.kept.isEmpty && meeting.taken.isEmpty)
+        #expect(meeting.asked.isEmpty && meeting.phoneStage == .ended(.notGenuine, by: .thisDevice) && meeting.kept.isEmpty && meeting.taken.isEmpty)
     }
 
     /// The phone is still saving that a device was taken off when that device comes.

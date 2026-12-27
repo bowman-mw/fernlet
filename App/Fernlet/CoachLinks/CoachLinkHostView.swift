@@ -63,14 +63,16 @@ struct CoachLinkSheetView: View {
         case .reviewPlan(let decision):
             CoachLinkPlanReviewView(decision: decision, onDontKeep: {
                 decision.dontKeep()
-                close()
+                presenter.sayNo()
             }, onKeep: { presenter.show(.decide(decision)) })
         case .decide(let decision):
             CoachLinkDecideView(decision: decision, sex: store.effectiveUserProfile.sex,
-                                onSaved: { presenter.show(.savedPlan($0)) }, onLeave: close)
+                                onSaved: { presenter.show(.savedPlan($0)) }) {
+                if case .yourCoach = decision.standing { close() } else { presenter.sayNo() }
+            }
         case .reviewRecipe(let link, let standing, let url):
             if case .recipe(let payload) = link.content {
-                CoachLinkRecipeReviewView(recipe: payload, standing: standing, onDontKeep: close) {
+                CoachLinkRecipeReviewView(recipe: payload, standing: standing, onDontKeep: presenter.sayNo) {
                     guard let saved = CoachLinkSaver.saveRecipe(link, url: url, standing: standing, into: store) else {
                         presenter.show(.refusal(.notSaved))
                         return

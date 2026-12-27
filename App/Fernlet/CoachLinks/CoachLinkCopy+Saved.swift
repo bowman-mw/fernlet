@@ -36,12 +36,16 @@ extension CoachLinkCopy {
             return String(localized: "coachLink.stranger.noName", defaultValue: "The link doesn’t say who made it.",
                           comment: "Under a plan or recipe from somebody unknown whose link gives no name")
         }
-        let title = String(localized: "coachLink.coachName", defaultValue: "Coach \(name)",
-                           comment: "A coach's name with their title. Argument: the name.")
-        let word = String(localized: "coachLink.coachWord", defaultValue: "Coach", comment: "The title in front of a coach's name")
-        let shown = name.lowercased().hasPrefix(word.lowercased() + " ") ? name : title
-        return String(localized: "coachLink.stranger.name", defaultValue: "The link says “\(shown)”. Anyone can type a name.",
+        return String(localized: "coachLink.stranger.name", defaultValue: "The link says “\(titled(name))”. Anyone can type a name.",
                       comment: "Under a plan or recipe from somebody unknown. Argument: the name the link gives, 'Coach Riley'.")
+    }
+
+    /// "Coach Sam", or the name alone when it starts with the title already.
+    static func titled(_ name: String) -> String {
+        let word = String(localized: "coachLink.coachWord", defaultValue: "Coach", comment: "The title in front of a coach's name")
+        guard !name.lowercased().hasPrefix(word.lowercased() + " ") else { return name }
+        return String(localized: "coachLink.coachName", defaultValue: "Coach \(name)",
+                      comment: "A coach's name with their title. Argument: the name.")
     }
 
     // MARK: Saved
@@ -157,7 +161,27 @@ extension CoachLinkCopy {
                comment: "Where the switch for a coach's links is. Argument: the coach's first name.")
     }
 
+    // MARK: What didn't happen
+
+    static var nothingChanged: String {
+        String(localized: "coachLink.off.sentence", defaultValue: "Nothing was saved or changed.", comment: "Under 'Fernlet can’t open this link'")
+    }
+
+    static var savingFailed: String {
+        String(localized: "coachLink.notSaved.sentence", defaultValue: "Something went wrong with saving on this iPhone. Nothing was changed.",
+               comment: "Fernlet could not read or write its own files on the phone while it opened a coach's link")
+    }
+
+    static var notWritten: String {
+        String(localized: "coachLink.problem.notSaved", defaultValue: "Fernlet couldn’t save this. Nothing was changed, so you can try again.",
+               comment: "A coach's plan was not saved, or could not be put aside: the phone could not be written to")
+    }
+
     // MARK: Waiting, and the switch
+
+    static var needsDecision: String {
+        String(localized: "coachLink.decide.title", defaultValue: "Needs your decision", comment: "Title of the page with the questions about a coach's plan")
+    }
 
     static func waiting(_ coach: String) -> String {
         guard !coach.isEmpty else {

@@ -1876,10 +1876,11 @@ jobs:
 
       - name: Coach pairing and hand-over (the rules and bytes Fernlet shares with Fernlet Coach)
         # Pairing in person, what someone near by could try, and the bytes on the wire: a changed byte or label compiles
-        # clean and breaks pairing with every app that is out. Neither app runs any of it yet.
+        # clean and breaks pairing with every app that is out.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-pairing 144 \
+          Scripts/run-gated-suites.sh coach-pairing 162 \
+            CoachHandOverQuestionTests \
             CoachHandOverTests \
             CoachHandOverWireTests \
             CoachLinkDocumentsTests \
@@ -1890,6 +1891,27 @@ jobs:
             CoachPairingSafetyCodeTests \
             CoachPairingWaitingTests \
             CoachPairingWireTests
+
+      - name: Meeting a coach near by (the trainee's side in Fernlet, switched off in every shipping build)
+        # CoachMeetingBoundaryTests notices the switch turned on or a way in past it. Beside it: the coaches this phone
+        # knows (never a friend, known by id and not by name, only the key synced), what a coach hands over, the radio,
+        # and that a decoy, the lock and a wipe end a meeting with nothing half saved.
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh coach-meeting 128 \
+            CoachBookTests \
+            CoachHandedOverTests \
+            CoachKeychainTests \
+            CoachMeetScreensTests \
+            CoachMeetingBoundaryTests \
+            CoachMeetingDoubleTests \
+            CoachMeetingHandOverTests \
+            CoachMeetingNamespaceTests \
+            CoachMeetingPageTests \
+            CoachMeetingPairingTests \
+            CoachMeetingQuestionTests \
+            CoachMeetingStopTests \
+            CoachRadioTrailTests
 
       - name: AI model errors (an overflow, a refusal and a timeout each reach the person in their own words)
         # From the iOS 27 job (xcode-27.yml, 2026-12-12 to 2026-12-19), folded in here once S3 Wall ran on

@@ -38,6 +38,8 @@ final class CoachLinkDecision: Identifiable {
 
     /// The link's address, for the inbox.
     @ObservationIgnored let url: URL
+    /// The plan as it was handed over in person; nil for a link.
+    @ObservationIgnored private let document: Data?
     @ObservationIgnored private let store: FernletStore
     @ObservationIgnored private let digest: String
     private var start: String
@@ -54,7 +56,9 @@ final class CoachLinkDecision: Identifiable {
     ///
     /// Without `startDayKey` a plan starts on its own fixed day while that is ahead, else today; one sent
     /// again keeps the start it has here, unless the coach moved it.
-    init(link: CoachLink, standing: CoachLinkStanding, url: URL, store: FernletStore, startDayKey: String? = nil) {
+    ///
+    /// - Parameter document: The plan as it was handed over. Nil takes the one that waits under the same `url`.
+    init(link: CoachLink, standing: CoachLinkStanding, url: URL, store: FernletStore, startDayKey: String? = nil, document: Data? = nil) {
         self.link = link
         self.standing = standing
         self.url = url
@@ -62,6 +66,7 @@ final class CoachLinkDecision: Identifiable {
         digest = CoachLinkReader.digest(url)
         let kept = Self.contents(of: store.coachLinkInbox)
         let waiting = kept?.waiting.first { $0.isOf(digest: CoachLinkReader.digest(url), linkID: link.id) }
+        self.document = document ?? (waiting?.url == url ? waiting?.document : nil)
         let sent = Self.sentPlan(of: link)
         let earlier = Self.previous(of: link, plan: sent, in: kept)
         let first = startDayKey ?? waiting?.startDayKey ?? Self.defaultStart(of: sent, previous: earlier, today: store.todayKey)
@@ -167,7 +172,8 @@ final class CoachLinkDecision: Identifiable {
     @discardableResult func decideLater() -> Bool {
         let waiting = CoachLinkWaiting(digest: digest, linkID: link.id, url: url, keptAt: Date(), title: plan.title,
                                        coachName: standing.name ?? "", startDayKey: start,
-                                       unansweredCount: unansweredCount, answers: answers)
+                                       unansweredCount: unansweredCount, answers: answers,
+                                       document: document, coachID: document == nil ? nil : link.coach?.id)
         return changeInbox { kept in
             // The first time it was put aside is what keeps it readable.
             var entry = waiting
@@ -277,7 +283,7 @@ extension CoachLinkDecision {
         let swapped = dayQuestions.filter { answers.days[$0.id] == .swap }.map { ($0.dayKey, CoachPlanCollisionPolicy.replace) }
         let receipt = CoachLinkReceipt(
             digest: digest, linkID: link.id, kind: .plan, contentID: plan.planID, title: plan.title, coachID: link.coach?.id,
-            coachName: standing.name ?? "", savedAt: Date(), startDayKey: start, sentStartDayKey: Self.fixedStart(of: plan))
+            isFromPairedCoach: standing.isStranger ? nil : true, coachName: standing.name ?? "", savedAt: Date(), startDayKey: start, sentStartDayKey: Self.fixedStart(of: plan))
         return CoachLinkSettlement(
             link: link, standing: standing, settled: settled, startDayKey: start, comparison: comparison, removals: removals,
             carried: comparison.carried + changeQuestions.filter { answers.changes[$0.id] == .keepMine }.map(\.record),

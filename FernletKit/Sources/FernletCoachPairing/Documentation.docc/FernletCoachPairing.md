@@ -5,7 +5,7 @@ How a coach's device and a trainee's phone pair in person, and how the coach the
 ## Overview
 
 Fernlet runs the phone's side and the Fernlet Coach app the coach's. Both use this one module, so the two can't drift apart. There is no radio, camera, screen or store in it.
-**Neither app runs any of it yet, and an outside review comes before one does.**
+**Fernlet runs the phone's side with the feature switched off in every shipping build, and an outside review comes before one has it on.**
 
 Each side is a value that can't be copied. The app tells it what happened, with a reading of the continuous clock, and does what comes back, in that order:
 
@@ -16,6 +16,8 @@ Each side is a value that can't be copied. The app tells it what happened, with 
 
 ### Using it over a radio
 
+- Both apps meet under ``CoachMeetingNames``: the service type, which both list under `NSBonjourServices`, the ALPN, the four labels of ProximityKit's hosted session, and how many
+  characters of a name are kept. The coach's device hosts and is listed; the phone looks and dials.
 - The ``ConnectionMark`` is ProximityKit's `ProximityHostedPair.binding`: 32 bytes that the two devices know, nobody else does, and neither chose. Everything rests on it. It stays the same when
   the two come back to each other, so say `dropped` before the next `called` or `connected`, and leave out whatever still comes from the old connection.
 - The coach's name in ``CoachSide`` and in the ``Invitation`` is the name as the radio lists it. The version in the invitation is ``PairingVersion/current``: the list doesn't say it, and the first message does.
@@ -24,6 +26,9 @@ Each side is a value that can't be copied. The app tells it what happened, with 
 - Give the radio ``HandOverWire/longestMessage`` as its limit for one message, in both apps.
 - After a pairing the hand-over goes on over the same connection. ``CoachWireProtocol/init(of:)`` says which of the two sides a message is for. Keep a hand-over message that arrives while the phone is still
   saving the coach, and give it to the hand-over then.
+- When ``HandOverPhoneAction/ask(_:)`` comes, take the coach who was just paired out of the saved ones before the page is up, and hold their key in memory only. Until the trainee says yes they aren't a second
+  coach, and an app that is closed meanwhile has kept nothing.
+- The coach's app keeps ``PairedPhone/key`` and ``PairedPhone/name``, and makes the phone from them again with ``PairedPhone/init(kept:name:)``.
 - Send `timePassed` every second or so while there is a connection.
 
 ### Invariants
@@ -77,6 +82,7 @@ It builds for iOS 27 and native macOS 26 (it is in the package's `MacReady` prod
 
 ### On the wire
 
+- ``CoachMeetingNames``
 - ``CoachWireProtocol``
 - ``HandOverWire``
 - ``WireFailure``

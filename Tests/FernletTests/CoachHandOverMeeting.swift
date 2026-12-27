@@ -33,6 +33,8 @@ final class HandOverMeeting {
     /// Everything that was ever sent.
     private(set) var coachSaid: [Data] = [], phoneSaid: [Data] = []
     private(set) var taken: [HandOverItem] = [], kept: [CoachStanding] = [], known: [CoachStanding] = []
+    /// The ids the phone asked the trainee about.
+    private(set) var asked: [UUID] = []
     private(set) var answers: [(UUID, HandOverReply)] = []
     private(set) var hungUp: [ConnectionMark] = []
     /// What Fernlet says to every item. Nil leaves it to the test.
@@ -77,6 +79,7 @@ final class HandOverMeeting {
             case .take(let item):
                 taken.append(item)
                 if let answer { phone(.replies(item.id, answer)) }
+            case .ask(let coach): asked.append(coach)
             }
         }
         return actions
