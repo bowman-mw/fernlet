@@ -41,6 +41,8 @@ import ProximityKit
     var neighbours: [CoachListing] = [] { didSet { changed() } }
 
     private(set) var isLooking = false
+    /// Whether there is a connection or a dial, or the radio still waits for a lost one to come back.
+    var isHeld: Bool { trail.isUnderWay }
     /// What this phone called its owner in the last dial.
     private(set) var dialledAs: String?
     private(set) var timesBecameActive = 0

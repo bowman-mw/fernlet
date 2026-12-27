@@ -7,8 +7,8 @@ import Foundation
 /// The coaches this phone is paired with.
 ///
 /// One JSON file with complete data protection, and a key for each coach in ``CoachKeys``. The file is in no
-/// iCloud record and nothing else reads it; it goes along in the phone's own backup, which is how a new phone
-/// knows a coach's name. A file that can't be read throws and is left alone. Every change either happens whole
+/// iCloud record and nothing else reads it; it goes along in the phone's own backup, unless the person
+/// keeps local data out of that, which is how a new phone knows a coach's name. A file that can't be read throws and is left alone. Every change either happens whole
 /// or throws a ``CoachBookProblem`` with everything as it was.
 ///
 /// The rules of a hand-over decide which standing counts. This saves what they say, in the order they say it.
@@ -27,6 +27,7 @@ final class CoachBook {
     @ObservationIgnored private let keys: any CoachKeys
     @ObservationIgnored private let inbox: CoachLinkInbox
     @ObservationIgnored private let phoneMark: @MainActor () -> String?
+    @ObservationIgnored private let isKeptFromBackup: @MainActor () -> Bool
 
     /// A book over `fileURL`, or over the app's own file.
     ///
@@ -34,12 +35,15 @@ final class CoachBook {
     ///   - keys: Where the private keys are; nil for the keychain.
     ///   - inbox: Where the receiving choices and the receipts are; nil for the app's own.
     ///   - phoneMark: What stands for this phone; nil while that can't be read.
+    ///   - isKeptFromBackup: Whether the person keeps Fernlet's local data out of the phone's backup.
     init(fileURL: URL? = nil, keys: (any CoachKeys)? = nil, inbox: CoachLinkInbox? = nil,
-         phoneMark: @escaping @MainActor () -> String? = { CoachBook.currentPhoneMark() }) {
+         phoneMark: @escaping @MainActor () -> String? = { CoachBook.currentPhoneMark() },
+         isKeptFromBackup: @escaping @MainActor () -> Bool = { StoragePreferencesStore.currentPreferences().localBackupExcludedFromiOSBackup }) {
         self.fileURL = fileURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent("Fernlet", isDirectory: true)
             .appendingPathComponent("Coaches.json", isDirectory: false)
         (self.keys, self.inbox, self.phoneMark) = (keys ?? CoachKeychain(), inbox ?? .shared, phoneMark)
+        self.isKeptFromBackup = isKeptFromBackup
     }
 
     /// A digest of this install's random id, which never leaves the phone it was made on.
@@ -136,7 +140,7 @@ final class CoachBook {
         return record
     }
 
-    /// Takes a coach nothing is known of yet out again, key and all, and gives back what was there.
+    /// Takes a coach nothing is known of yet out again, key and all, and gives back what was there. When that fails the coach stays, without an id.
     func takeOut(_ id: UUID) throws -> CoachHeldPairing {
         let record = try record(id)
         guard record.standing == nil else { throw CoachBookProblem.notThisCoach }
@@ -304,6 +308,14 @@ final class CoachBook {
             throw CoachBookProblem.notWritten
         }
         shown = kept
+        // Every write makes a new file, and the mark stays behind on the old one.
+        if isKeptFromBackup() { applyBackupExclusion(excluded: true) }
+    }
+
+    /// Keeps the file out of the phone's backup, or lets it in again.
+    func applyBackupExclusion(excluded: Bool) {
+        guard let fileURL, fileManager.fileExists(atPath: fileURL.path) else { return }
+        BackupExclusion.apply(fileURL: fileURL, excluded: excluded)
     }
 
     /// Makes the keychain what it was before a step that failed.

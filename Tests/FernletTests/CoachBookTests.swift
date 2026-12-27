@@ -35,10 +35,12 @@ final class CoachBookBench {
     let inbox: CoachLinkInbox
     private(set) var book: CoachBook
     var phone: String? = "this phone"
+    /// The person keeps local data out of the phone's backup.
+    var isKeptFromBackup = false
 
     init() {
         inbox = CoachLinkInbox(fileURL: folder.appendingPathComponent("CoachLinkInbox.json"))
-        book = CoachBook(fileURL: folder.appendingPathComponent("Coaches.json"), keys: keys, inbox: inbox, phoneMark: { nil })
+        book = CoachBook(fileURL: folder.appendingPathComponent("Coaches.json"), keys: keys, inbox: inbox, phoneMark: { nil }, isKeptFromBackup: { false })
         relaunch()
     }
 
@@ -46,7 +48,8 @@ final class CoachBookBench {
 
     /// A new book over the same file, as after a relaunch.
     func relaunch() {
-        book = CoachBook(fileURL: fileURL, keys: keys, inbox: inbox, phoneMark: { [unowned self] in phone })
+        book = CoachBook(fileURL: fileURL, keys: keys, inbox: inbox, phoneMark: { [unowned self] in phone },
+                         isKeptFromBackup: { [unowned self] in isKeptFromBackup })
     }
 
     /// Makes writing `name` fail, or work again: an immutable file can be read and not replaced.
@@ -65,6 +68,27 @@ final class CoachBookBench {
 @MainActor
 @Suite(.serialized) struct CoachBookTests {
     private typealias Bench = CoachBookBench
+
+    @Test("The file follows the person's choice about the phone's backup, through every write")
+    func backup() throws {
+        let bench = Bench()
+        func isExcluded() throws -> Bool? {
+            var url = bench.fileURL
+            url.removeAllCachedResourceValues()
+            return try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+        }
+        bench.book.applyBackupExclusion(excluded: true)
+        #expect(!FileManager.default.fileExists(atPath: bench.fileURL.path))
+        try bench.pair("Sam")
+        #expect(try isExcluded() != true)
+        bench.book.applyBackupExclusion(excluded: true)
+        #expect(try isExcluded() == true)
+        bench.isKeptFromBackup = true
+        try bench.pair("Riley")
+        #expect(try isExcluded() == true)
+        bench.book.applyBackupExclusion(excluded: false)
+        #expect(try isExcluded() != true)
+    }
 
     // MARK: Pairing
 

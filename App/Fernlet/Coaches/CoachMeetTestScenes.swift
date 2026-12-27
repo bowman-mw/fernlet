@@ -81,7 +81,7 @@ private struct CoachMeetSavedScene: View {
         ("waiting", "waitingForCoach"), ("scan", "scan"), ("checking", "scan"), ("cameraOff", "cameraOff"),
         ("expired", "codeExpired"), ("compare", "compare"), ("compareWaiting", "compare"), ("compareLongName", "compare"),
         ("declined", "declined"), ("mismatch", "mismatch"), ("stopped", "pairingStopped"), ("stoppedMayComeBack", "pairingStopped"),
-        ("paired", "paired"), ("working", "working"), ("arrived", "arrived"), ("arrivedChange", "arrived"), ("arrivedChoose", "arrived"),
+        ("notSaved", "notSaved"), ("paired", "paired"), ("working", "working"), ("arrived", "arrived"), ("arrivedChange", "arrived"), ("arrivedChoose", "arrived"),
         ("arrivedOff", "arrived"), ("cutOff", "cutOff"), ("cutOffMayComeBack", "cutOff"), ("oldSelf", "oldSelf"), ("oldSelfVersion", "oldSelf"),
         ("oldCoach", "oldCoach"), ("unreached", "unreached"), ("removedDevice", "removedDevice"), ("notExpected", "notExpected"),
         ("same", "sameCoach"), ("sameLongName", "sameCoach"), ("sameYes", "pairedAgain"), ("sameNo", "notSame"),
@@ -133,7 +133,7 @@ private struct CoachMeetSavedScene: View {
         case "nobody", "list", "listSaved", "listLongName": break
         case "dialling": choose(meeting)
         case "waiting", "declined", "scan", "checking", "cameraOff", "expired", "compare", "compareWaiting", "compareLongName", "mismatch",
-             "stopped", "stoppedMayComeBack", "paired", "oldCoach": pair(meeting)
+             "stopped", "stoppedMayComeBack", "paired", "notSaved", "oldCoach": pair(meeting)
         case _ where Self.withNewKey.contains(scene): pairAnew(meeting)
         default: meet(meeting)
         }
@@ -180,8 +180,9 @@ private struct CoachMeetSavedScene: View {
         if scene == "checking" { return }
         radio.deliver()
         if scene == "mismatch" { coach.theyAreDifferent() }
-        if scene == "compareWaiting" || scene == "paired" { match(meeting) }
-        if scene == "paired" { coach.theyMatch() }
+        if ["compareWaiting", "paired", "notSaved"].contains(scene) { match(meeting) }
+        if scene == "notSaved" { keys.isFull = true }
+        if scene == "paired" || scene == "notSaved" { coach.theyMatch() }
         radio.deliver()
     }
 
@@ -342,9 +343,13 @@ private struct CoachMeetSavedScene: View {
     private final class Keys: CoachKeys {
         var kept: [UUID: Curve25519.Signing.PrivateKey] = [:]
         var phone = "this phone"
+        var isFull = false
 
         func read(_ id: UUID) -> CoachKeyReading { kept[id].map { .found($0) } ?? .absent }
-        func save(_ key: Curve25519.Signing.PrivateKey, for id: UUID) { kept[id] = key }
+        func save(_ key: Curve25519.Signing.PrivateKey, for id: UUID) throws {
+            if isFull { throw CoachBookProblem.keychain }
+            kept[id] = key
+        }
         func delete(_ id: UUID) { kept[id] = nil }
         func deleteAll() { kept = [:] }
     }

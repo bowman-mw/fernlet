@@ -933,14 +933,15 @@ struct FernletApp: App {
         }
     }
 
-    /// Immediately flags the two stores whose exclusion does not ride the Core Data reload — the
-    /// sealed `FernletPrivate` store and the local JSON day blob — so a gate/prompt decision (or a
+    /// Immediately flags the stores whose exclusion does not ride the Core Data reload — the
+    /// sealed `FernletPrivate` store, the local JSON day blob and the paired coaches' file — so a gate/prompt decision (or a
     /// toggle change) lands on disk in the same moment it is recorded. The synced store follows
     /// via `reloadPersistenceForPreferenceChange`, which re-applies exclusion at store load.
     @MainActor
     private func applyLocalBackupExclusionNow(_ excluded: Bool) {
         PrivatePersistenceController.shared.applyBackupExclusion(excluded: excluded)
         LocalFernletRepository().applyBackupExclusion(excluded: excluded)
+        CoachBook.shared.applyBackupExclusion(excluded: excluded)
     }
 
     /// Reloads the Core Data stack for a storage-preference change (iCloud sync on/off, backup

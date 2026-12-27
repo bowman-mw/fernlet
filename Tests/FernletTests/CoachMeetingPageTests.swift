@@ -18,7 +18,8 @@ struct CoachMeetingPageTests {
             for side in [PairingSide.thisDevice, .theOther] {
                 // The radio's end follows from it and changes nothing.
                 for end in [nil] + CoachRadioEnd.allCases.map(Optional.some) {
-                    #expect(CoachMeetingFacts(pairing: .ended(ending, by: side), radioEnd: end).page == page)
+                    let isHere = ending == .couldNotSave && side == .thisDevice
+                    #expect(CoachMeetingFacts(pairing: .ended(ending, by: side), radioEnd: end).page == (isHere ? .notSaved : page))
                 }
             }
         }

@@ -90,7 +90,7 @@ struct CoachMeetView: View {
         guard let meeting, let name = meeting.coachName.map(CoachMeetName.inSentence) else { return CoachMeetCopy.connect }
         return switch meeting.page {
         case .nobody, .list, .waitingForCoach, .declined, .unreached: CoachMeetCopy.connect
-        case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped, .sameCoach, .notSame: CoachMeetCopy.pairWith(name)
+        case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped, .notSaved, .sameCoach, .notSame: CoachMeetCopy.pairWith(name)
         case .paired, .pairedAgain, .working, .arrived, .cutOff, .oldSelf, .oldCoach, .removedDevice, .notExpected: CoachLinkCopy.titled(name)
         }
     }
@@ -120,7 +120,7 @@ struct CoachMeetView: View {
         if case .working = meeting.page {
             CoachMeetWorkingPage(name: name, items: meeting.items, onStop: meeting.backToList)
         } else if case .arrived = meeting.page {
-            CoachMeetArrivedPage(name: name, items: meeting.items, question: question, onChoose: choose, onDone: close)
+            CoachMeetArrivedPage(name: name, items: meeting.items, hasAll: meeting.isEverythingHere, question: question, onChoose: choose, onDone: close)
         } else if case .cutOff(let mayComeBack) = meeting.page {
             CoachMeetCutOffPage(name: name, items: meeting.items, mayComeBack: mayComeBack, onAgain: meeting.tryAgain, onClose: close)
         } else if case .oldSelf = meeting.page {

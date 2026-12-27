@@ -221,7 +221,7 @@ import Testing
         noKey.coach.theyMatch()
         try noKey.meeting.theyMatch(code)
         noKey.radio.deliver()
-        #expect(try noKey.page == .pairingStopped(mayComeBack: false) && noKey.saved().isEmpty)
+        #expect(try noKey.page == .notSaved && noKey.saved().isEmpty)
         #expect(noKey.coach.handOverStage != .connected(phone: noKey.coach.phones.first ?? Data(), allHandedOver: true))
 
         let noFile = try Rig()
@@ -231,7 +231,7 @@ import Testing
         noFile.coach.theyMatch()
         try noFile.meeting.theyMatch(second)
         noFile.radio.deliver()
-        #expect(try noFile.page == .pairingStopped(mayComeBack: false) && noFile.saved() == before)
+        #expect(try noFile.page == .notSaved && noFile.saved() == before)
         try noFile.bench.block("Coaches.json", false)
 
         let coachFails = try Rig(), third = try coachFails.reachCompare()

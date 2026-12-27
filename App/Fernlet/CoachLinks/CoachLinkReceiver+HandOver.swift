@@ -7,8 +7,10 @@ import Foundation
 nonisolated struct CoachLinkGiver: Equatable, Sendable {
     /// The coach's own id, proved at the hand-over.
     var id: UUID
-    /// The name in this phone's own record. The one in a document is never drawn.
-    var name: String
+    /// The name in this phone's own record, as it stands in a sentence. The one in a document is never drawn.
+    let name: String
+
+    init(id: UUID, name: String) { (self.id, self.name) = (id, CoachMeetName.inSentence(name)) }
 }
 
 /// Plans and recipes a coach hands over in person. They are the documents of text links and are saved the same way.

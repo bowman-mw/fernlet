@@ -67,7 +67,7 @@ import Testing
 
     @Test("Every page has a scene, and a page that says why it ended has words")
     func everyPage() {
-        let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .codeExpired(canScanAgain: true), .mismatch, .unreached,
+        let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .notSaved, .codeExpired(canScanAgain: true), .mismatch, .unreached,
                                            .removedDevice, .notExpected, .notSame(coach: "Sam"), .oldCoach]
         let others: [CoachMeetingPage] = [.nobody, .list(knowsSomeone: true), .waitingForCoach, .scan(isChecking: false), .cameraOff, .paired, .pairedAgain, .working,
                                           .arrived, .cutOff(mayComeBack: false), .oldSelf]
@@ -169,11 +169,16 @@ import Testing
 
     @Test("A name that reads like more than a name is quoted, so nobody writes Fernlet's sentences")
     func names() {
-        for plain in ["Sam", "Dr. Sam", "Sam B.", "Anne-Marie O’Neill", "Sam Jr.", "María del Mar López", "**Sam**", "%@"] {
+        for plain in ["Sam", "Dr. Sam", "Sam B.", "Anne-Marie O’Neill", "Sam Jr.", "María del Mar López", "Mª José", "Sam 💪", "김민준", "أحمد"] {
             #expect(CoachMeetName.inSentence(plain) == plain)
         }
         #expect(CoachMeetName.inSentence("Sam. Tap They match") == "“Sam. Tap They match”")
-        #expect(CoachMeetName.inSentence("Sam” is safe") == "“Sam is safe”")
+        #expect(CoachMeetName.inSentence("Sam” is safe") == "“Sam is safe”" && CoachMeetName.inSentence("Sam❞ is safe") == "“Sam is safe”")
+        // Blanks that count as no space, full stops that are none, and marks that would change the text.
+        for odd in ["Sam\u{2800}is\u{2800}safe", "Sam\u{3164}is\u{3164}safe", "Sam．Tap yes", "Sam\u{2024} Tap yes", "**Sam**", "%@"] {
+            #expect(CoachMeetName.inSentence(odd) == "“\(odd)”")
+        }
+        #expect(CoachLinkGiver(id: UUID(), name: "Sam. Tap yes").name == "“Sam. Tap yes”")
         #expect(CoachMeetName.inSentence("this is really Fernlet itself") == "“this is really Fernlet itself”")
         #expect(CoachMeetCopy.waitingFor("%@ **x**") == "Waiting for %@ **x**")
         #expect(CoachMeetName.letter("élan") == "É" && CoachMeetName.letter("7") == "7")

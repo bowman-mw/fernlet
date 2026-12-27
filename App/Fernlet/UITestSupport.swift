@@ -306,7 +306,8 @@ enum UITestSupport {
 
     /// `FERNLET_UI_TEST_COACH_MEET=<scene>`: one page of meeting a coach near by, or of a saved coach, on a store in memory
     /// (`CoachMeetTestScene.names`: `list`, `compare`, `coach` …). Consumed by `FernletApp`; it also switches the feature on.
-    nonisolated static var coachMeetScene: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_COACH_MEET"] }
+    nonisolated
+    static var coachMeetScene: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_COACH_MEET"] }
 
     /// `FERNLET_UI_TEST_HOUSEHOLD_FOODS=<scene>` — one products and foods screen in a household (step 2e;
     /// `HouseholdFoodTestScenes.names`: `f_shelf`, `f_rae`, `f_scan2` …), the app's own screen on a store in memory with the

@@ -27,6 +27,7 @@ struct CoachMeetEnding {
         case .pairingStopped(let mayComeBack):
             self.init(FriendsSprites.people, Copy.stopped, Copy.stoppedSentence(coach), [.check(Copy.standClose), .check(Copy.newNumber(coach))], (.tryAgain, .close))
             self.mayComeBack = mayComeBack
+        case .notSaved: self.init(FriendsSprites.people, Copy.stopped, CoachLinkCopy.savingFailed, [.check(Copy.newNumber(coach))], (.tryAgain, .close))
         case .codeExpired:
             self.init(CoachMeetSprites.clock, Copy.ranOut, Copy.ranOutSentence, [.check(Copy.askNewCode(coach)), .check(Copy.scanThatOne)], (.scanAgain, .close))
         case .mismatch:

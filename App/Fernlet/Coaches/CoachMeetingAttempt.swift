@@ -34,6 +34,8 @@ final class CoachMeetingAttempt {
     private var handOver: HandOverPhoneStage?
     private var radioEnd: CoachRadioEnd?
     private var hasMet = false
+    /// The coach's device said that there is nothing more, and gave nothing since.
+    private(set) var isEverythingHere = false
     private var isScanningAgain = false
     private var shownCode: SafetyCode?
     /// What the person was asked about who this is.
@@ -135,7 +137,7 @@ final class CoachMeetingAttempt {
         case .listings: break
         case .connected(let mark):
             connection = mark
-            run(handOverRules == nil ? .pairing(.connected(mark)) : .handOver(.connected(mark, afterPairing: false)))
+            run(handOverRules == nil ? .pairing(.connected(mark)) : .handOver(.connected(mark, afterPairing: goal == .pair && !hasMet)))
         case .received(let bytes, let mark):
             // Whatever comes now is news about the code: that another one ran out has to be shown again.
             isScanningAgain = false
@@ -143,6 +145,8 @@ final class CoachMeetingAttempt {
         case .dropped(let mark):
             connection = nil
             run(handOverRules == nil ? .pairing(.dropped(mark)) : .handOver(.dropped(mark)))
+            // An end over a connection that is gone says nothing about hanging up, and the radio would look for the device again.
+            if case .ended = handOver, !isOver { radio.leave() }
         case .ended(let end):
             radioEnd = end
             forget()
@@ -309,6 +313,7 @@ final class CoachMeetingAttempt {
         }
         guard let stage = handOverRules?.stage else { return }
         handOver = stage
+        if case .connected(let everythingIsHere) = stage { isEverythingHere = everythingIsHere }
         switch stage {
         case .connected where !hasMet:
             hasMet = true

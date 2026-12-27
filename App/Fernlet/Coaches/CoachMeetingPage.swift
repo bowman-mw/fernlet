@@ -30,6 +30,8 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
     case mismatch
     /// `mayComeBack`: the radio still looks for that device, and the page changes by itself when it is there again.
     case pairingStopped(mayComeBack: Bool)
+    /// This phone couldn't save the coach.
+    case notSaved
     /// Paired just now, and nothing has come yet.
     case paired
     /// The person has to say whether this is a coach they have.
@@ -67,6 +69,7 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
         case .declined: "declined"
         case .mismatch: "mismatch"
         case .pairingStopped: "pairingStopped"
+        case .notSaved: "notSaved"
         case .paired: "paired"
         case .sameCoach: "sameCoach"
         case .pairedAgain: "pairedAgain"
@@ -123,7 +126,7 @@ nonisolated struct CoachMeetingFacts {
     private func page(in stage: PhoneStage) -> CoachMeetingPage {
         switch stage {
         // The rules' own ending counts before the radio's, which only follows from it.
-        case .ended(let ending, _): return Self.page(for: ending)
+        case .ended(let ending, let side): return Self.page(for: ending, by: side)
         case .paired: return .paired
         case .lost: return radioEnd == .refused ? .declined : .pairingStopped(mayComeBack: mayComeBack)
         case .connecting, .waitingForCoach, .scanning, .checking, .comparing, .finishing: break
@@ -140,13 +143,14 @@ nonisolated struct CoachMeetingFacts {
         }
     }
 
-    /// The page for the end of a pairing, whichever device ended it.
-    static func page(for ending: PairingEnding) -> CoachMeetingPage {
+    /// The page for the end of a pairing. Which device ended it matters only when one couldn't save.
+    static func page(for ending: PairingEnding, by side: PairingSide) -> CoachMeetingPage {
         switch ending {
         case .declined: .declined
         case .codeExpired: .codeExpired(canScanAgain: false)
         case .saidDifferent, .notGenuine, .wrongProof: .mismatch
         case .otherVersion: .oldCoach
+        case .couldNotSave where side == .thisDevice: .notSaved
         case .cancelled, .noAnswer, .tooManyTries, .outOfTurn, .couldNotSign, .couldNotSave: .pairingStopped(mayComeBack: false)
         }
     }

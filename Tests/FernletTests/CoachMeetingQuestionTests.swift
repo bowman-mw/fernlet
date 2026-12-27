@@ -99,6 +99,7 @@ import Testing
         case .coachFinishes: rig.coach.finish()
         }
         rig.radio.deliver()
+        if way == .drop { #expect(!rig.radio.isHeld, "nothing is left to wait for") }
         if [.no, .drop, .gone, .coachStops, .coachFinishes].contains(way) { #expect(meeting.page == .notSame(coach: "Samuel")) }
         // A yes that comes too late.
         meeting.answer(asked, isSame: true)

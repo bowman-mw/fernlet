@@ -26,7 +26,7 @@ struct CoachLinkWaitingCard: View {
         CoachLinkCard(fill: CoachLinkPalette.yellow) {
             HStack(spacing: 15) {
                 CoachLinkHexagon(height: 58, fill: WorldPalette.paperLight) {
-                    CoachLinkMark(text: String(waiting.coachName.prefix(1)).uppercased(), size: 21)
+                    CoachLinkMark(text: CoachMeetName.letter(waiting.coachName), size: 21)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: CoachLinkCopy.waiting(waiting.coachName))

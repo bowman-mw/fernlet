@@ -100,6 +100,9 @@ final class CoachMeeting {
     var coachName: String? { attempt?.picked.name }
     var coachNumber: String? { attempt?.picked.number }
 
+    /// Whether the coach's device has given all it had. It may finish before that.
+    var isEverythingHere: Bool { attempt?.isEverythingHere ?? false }
+
     /// What came, in the order it came.
     var items: [CoachMeetingItem] { arrivals.items }
 

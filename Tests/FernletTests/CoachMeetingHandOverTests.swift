@@ -107,6 +107,33 @@ import Testing
         #expect(rig.coach.replies[recipe.id] == .leftOut)
     }
 
+    @Test("Dropped before the coach's side was done pairing, their device still gets the long wait")
+    func dropWhileTheCoachIsStillPairing() throws {
+        let rig = try Rig(), meeting = try rig.meeting, code = try rig.reachCompare()
+        rig.coach.theyMatch()
+        meeting.theyMatch(code)
+        for _ in 0..<20 where meeting.page != .paired { rig.radio.deliver(atMost: 1) }
+        #expect(meeting.page == .paired)
+        rig.radio.drop()
+        rig.radio.comeBack()
+        try rig.pass(40)
+        #expect(meeting.page == .paired, "thirty seconds are for a coach this phone has met before")
+    }
+
+    @Test("Finished before everything came, the page doesn't say that everything is here")
+    func finishedEarly() throws {
+        let rig = try Rig(), meeting = try rig.meeting
+        rig.coach.give(try rig.plan())
+        try rig.pair()
+        #expect(meeting.page == .arrived && meeting.isEverythingHere)
+        rig.coach.give(try rig.recipe())
+        rig.coach.give(try rig.plan("Lower"))
+        rig.coach.finish()
+        rig.radio.deliver()
+        let isAll = rig.coach.replies.count == 3
+        #expect(meeting.page == .arrived && meeting.isEverythingHere == isAll && !isAll)
+    }
+
     // MARK: A saved coach
 
     @Test("A saved coach connects from the list without a scan, with the row busy meanwhile")

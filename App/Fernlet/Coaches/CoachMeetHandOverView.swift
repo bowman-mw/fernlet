@@ -51,13 +51,15 @@ struct CoachMeetWorkingPage: View {
 struct CoachMeetArrivedPage: View {
     let name: String
     let items: [CoachMeetingItem]
+    /// The coach's device gave all it had.
+    let hasAll: Bool
     let question: CoachMeetQuestion?
     let onChoose: (CoachMeetQuestion) -> Void
     let onDone: () -> Void
 
-    /// Whether nothing that came was lost on the way in.
+    /// Whether everything came, and nothing was lost on the way in.
     private var isAllHere: Bool {
-        items.allSatisfy { [.saved, .alreadyHad, .waiting, .leftOut].contains($0.reply) }
+        hasAll && items.allSatisfy { [.saved, .alreadyHad, .waiting, .leftOut].contains($0.reply) }
     }
 
     var body: some View {

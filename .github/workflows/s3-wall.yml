@@ -1879,7 +1879,7 @@ jobs:
         # clean and breaks pairing with every app that is out.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-pairing 160 \
+          Scripts/run-gated-suites.sh coach-pairing 162 \
             CoachHandOverQuestionTests \
             CoachHandOverTests \
             CoachHandOverWireTests \
@@ -1898,7 +1898,7 @@ jobs:
         # and that a decoy, the lock and a wipe end a meeting with nothing half saved.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-meeting 125 \
+          Scripts/run-gated-suites.sh coach-meeting 128 \
             CoachBookTests \
             CoachHandedOverTests \
             CoachKeychainTests \
