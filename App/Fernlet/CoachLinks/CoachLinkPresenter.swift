@@ -138,10 +138,10 @@ final class CoachLinkPresenter {
     }
 
     /// Opens a plan that waits, from the Move page's card: straight to its questions, since the person has seen
-    /// who it is from.
+    /// who it is from. One handed over opens as it would have then.
     func open(_ waiting: CoachLinkWaiting, store: FernletStore, isDecoy: Bool) {
-        let arrival = CoachLinkReceiver.open(waiting.url, store: store, isDecoy: isDecoy)
-        guard case .plan(let link, let standing, let url) = arrival else {
+        let arrival = CoachLinkReceiver.open(waiting, store: store, isDecoy: isDecoy)
+        guard waiting.document == nil, case .plan(let link, let standing, let url) = arrival else {
             show(arrival, url: waiting.url, store: store)
             return
         }

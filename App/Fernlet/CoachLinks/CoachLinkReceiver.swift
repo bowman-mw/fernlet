@@ -61,13 +61,7 @@ enum CoachLinkReceiver {
                      now: Date = Date()) -> CoachLinkArrival {
         guard CoachLinksFeature.isOn, !isDecoy else { return .off }
         let digest = CoachLinkReader.digest(url)
-        let kept: CoachLinkInboxContents
-        do {
-            kept = try store.coachLinkInbox.contents()
-        } catch {
-            FernletAuditLog.log("coachLink.inbox.unreadable")
-            return .notSaved
-        }
+        guard let kept = contents(of: store) else { return .notSaved }
         if let receipt = kept.receipts.first(where: { $0.digest == digest }), isStillHere(receipt, in: store) {
             return .alreadyHave(receipt)
         }
@@ -103,7 +97,18 @@ enum CoachLinkReceiver {
         return open(url, store: store, isDecoy: isDecoy, standing: standing, now: now)
     }
 
-    private static func arrival(of link: CoachLink, from standing: CoachLinkStanding, url: URL, store: FernletStore) -> CoachLinkArrival {
+    /// What the inbox holds, or nil when it can't be read.
+    static func contents(of store: FernletStore) -> CoachLinkInboxContents? {
+        do {
+            return try store.coachLinkInbox.contents()
+        } catch {
+            FernletAuditLog.log("coachLink.inbox.unreadable")
+            return nil
+        }
+    }
+
+    /// Saves what the person's own coach sent with nothing to ask, and gives back anything else to be decided.
+    static func arrival(of link: CoachLink, from standing: CoachLinkStanding, url: URL, store: FernletStore) -> CoachLinkArrival {
         var savesByItself = false
         if case .yourCoach = standing { savesByItself = true }
         switch link.kind {
@@ -118,7 +123,8 @@ enum CoachLinkReceiver {
         }
     }
 
-    private static func refusal(for failure: CoachLinkReadFailure) -> CoachLinkArrival {
+    /// The page for a link or a document that can't be read.
+    static func refusal(for failure: CoachLinkReadFailure) -> CoachLinkArrival {
         switch failure {
         case .notACoachLink, .incomplete:
             FernletAuditLog.log("coachLink.open.refused", context: ["reason": "incomplete"])
@@ -133,7 +139,7 @@ enum CoachLinkReceiver {
     }
 
     /// A recipe the person deleted can be saved again. A plan's receipt always stands: its days go by.
-    private static func isStillHere(_ receipt: CoachLinkReceipt, in store: FernletStore) -> Bool {
+    static func isStillHere(_ receipt: CoachLinkReceipt, in store: FernletStore) -> Bool {
         receipt.kind == .plan || (store.recipes + store.savedRecipes).contains { $0.id == receipt.contentID }
     }
 }

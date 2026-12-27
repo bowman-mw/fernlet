@@ -154,6 +154,8 @@ struct PrivacyWipeCoverageTests {
         // receipts of what was saved, the coaches whose links are off).
         "CoachLinkRequest.shared.clearPendingRequest",
         "coachLinkInbox.reset",
+        // The paired coaches (2026-12-26): the device-only file and every key of `com.fernlet.coach-key`.
+        "coachBook.reset",
         "FernletMessagesRecipeInboxCoordinator.clearOutgoingAttachment",
         // The App Group catalog the app publishes FOR the extension. Cleared in
         // `clearDeviceLocalLedgers` (leg 10), after the second `cancelPending`, so a debounced
@@ -1111,7 +1113,7 @@ struct PrivacyWipeCoverageTests {
     }
 
     /// How many surfaces ``wipeManifest`` names.
-    private static let manifestCount = 122
+    private static let manifestCount = 123
 
     /// The Phase-6 prior-use marker (`FernletPriorUseMarker`) survives "delete everything" BY DESIGN: with
     /// it cleared, the next launch would take a wiped phone for a new one and adopt the excluded backup
@@ -1179,6 +1181,7 @@ struct PrivacyWipeCoverageTests {
         "com.fernlet.mesh-routed": .cleared(token: "MeshRoutedStore.wipeForDeleteAll"),
         "com.fernlet.world-map": .cleared(token: "worldFog.clearAll"),
         "com.fernlet.household": .cleared(token: "householdWipeHook"),
+        "com.fernlet.coach-key": .cleared(token: "coachBook.reset"),
         "com.fernlet.lock": .kept(
             reason: "Losing data must not silently un-lock the app. It goes with Settings → Reset app lock, or the duress wipe."
         ),

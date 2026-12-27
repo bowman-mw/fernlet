@@ -368,6 +368,8 @@ final class FernletStore {
     @ObservationIgnored let aiRetryQueueService: AIRetryQueueService
     /// Coach links: what waits, what was saved, whose are off. The app's one file; a test hands in its own.
     @ObservationIgnored var coachLinkInbox = CoachLinkInbox.shared
+    /// The coaches this phone is paired with. The app's one file and keychain service; a test hands in its own.
+    @ObservationIgnored var coachBook = CoachBook.shared
     /// Fernlet's mesh features and the mesh engine they ride (FernletSocial's composition, ProximityKit
     /// plan step A0.5.5), built on the first touch of this property or of ``meshNetworkManager``: it
     /// asks this store for the device identity once, builds the mesh with it, and owns the mesh and
@@ -8941,9 +8943,9 @@ final class FernletStore {
         return incompleteStores
     }
 
-    /// The device-only records of what came in from somebody else: the exchange files' replay ledger, and the
-    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off). Both are tried; true
-    /// when neither is left.
+    /// The device-only records of what came in from somebody else: the exchange files' replay ledger, the
+    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off), and the paired coaches
+    /// with their keys. All are tried; true when none is left.
     private func clearReceivedItemRecordsForWipe() -> Bool {
         var isClear = true
         do {
@@ -8953,6 +8955,11 @@ final class FernletStore {
         }
         do {
             try coachLinkInbox.reset()
+        } catch {
+            isClear = false
+        }
+        do {
+            try coachBook.reset()
         } catch {
             isClear = false
         }

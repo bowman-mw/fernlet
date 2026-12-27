@@ -84,8 +84,8 @@ nonisolated struct CoachLinkReceipt: CoachLinkRecord, Codable, Equatable, Identi
     var rows: [CoachLinkReceiptRow] = []
 }
 
-/// A plan the person will decide about later. It isn't saved anywhere else: this is the link itself, with
-/// what they had answered.
+/// A plan the person will decide about later. It isn't saved anywhere else: this is the link itself, or the
+/// document a coach handed over, with what they had answered.
 nonisolated struct CoachLinkWaiting: CoachLinkRecord, Codable, Equatable, Identifiable, Sendable {
     /// The link's digest.
     var id: String { digest }
@@ -93,7 +93,7 @@ nonisolated struct CoachLinkWaiting: CoachLinkRecord, Codable, Equatable, Identi
     var digest: String
     /// The link's own id (`CoachLink/id`). Two texts can hold one link, so the digest alone can miss it.
     var linkID: UUID?
-    /// The link.
+    /// The link. For something handed over only a stand-in (``CoachLinkReceiver/inPersonURL(_:id:)``).
     var url: URL
     /// When it was put aside. The link is read as of then, so it doesn't expire while it waits.
     var keptAt: Date
@@ -107,6 +107,10 @@ nonisolated struct CoachLinkWaiting: CoachLinkRecord, Codable, Equatable, Identi
     var unansweredCount: Int
     /// The answers given so far, by question id.
     var answers = CoachLinkAnswers()
+    /// The plan itself when a coach handed it over in person; nil for a link, which holds it.
+    var document: Data?
+    /// The id of the coach who handed it over; nil for a link.
+    var coachID: UUID?
 }
 
 /// The answers given to a plan's questions, by question id. A question's id changes with what it asks about,

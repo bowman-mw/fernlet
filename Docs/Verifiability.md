@@ -183,9 +183,11 @@ protected by keys that never leave the device:
 - **The two deliberate exceptions**, each of which exists to serve the user, not the developer:
   the **friend-wall media key** (`AfterFirstUnlock`, non-sync) rides the encrypted device backup so
   friends' shared photos survive onto a replacement phone — that is permanent, and it is now the
-  *only* media key with that property; the **backup-escrow key** is the *only* synchronizable key
+  *only* media key with that property; the **backup-escrow key** is the *only* synchronizable sealed-data key
   (iCloud Keychain E2EE) because cross-device restore of the opt-in sealed backup is its entire
-  purpose.
+  purpose. One key outside this list also syncs, because it seals nothing: the key a paired coach
+  knows your phone by (`com.fernlet.coach-key`, off in shipping builds) follows you to a new phone,
+  and its keychain item says nothing about the coach.
 - **Bound by the Phase-5 media-key split (§6.3 item 3, done):** the user's OWN photos — meal,
   recipe and gym-progress bytes plus the sealed progress index — moved to a second keychain row
   (`…ownContentKey`) that is re-bound in place to `AfterFirstUnlockThisDeviceOnly` once, and only
