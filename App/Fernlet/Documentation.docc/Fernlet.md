@@ -371,6 +371,7 @@ The app's front door and its conscience: first-run onboarding, the Settings hub 
 - ``WindowSceneReportingView``
 - ``PhotoSaveFailureAcknowledgement``
 - ``DisposableCameraView``
+- ``DisposableCameraButtons``
 - ``SoloCameraRoll``
 - ``SoloCameraRules``
 - ``SoloAlbumModel``
