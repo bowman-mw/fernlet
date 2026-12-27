@@ -20,8 +20,10 @@ public enum HandOverPhoneEvent: Sendable {
     /// Bytes as they came.
     case received(Data, over: ConnectionMark)
     case dropped(ConnectionMark)
-    /// What came of ``HandOverPhoneAction/keep(_:)``.
-    case kept, couldNotKeep
+    /// This standing is saved, for ``HandOverPhoneAction/keep(_:)``. It may come late, even after a lost connection.
+    case kept(CoachStanding)
+    /// This one couldn't be saved.
+    case couldNotKeep(CoachStanding)
     /// What became of an item, for ``HandOverPhoneAction/take(_:)``: at once, if only ``HandOverReply/waiting``, and later the final answer.
     case replies(UUID, HandOverReply)
     case cancel
@@ -33,9 +35,11 @@ public enum HandOverPhoneEvent: Sendable {
 public enum HandOverPhoneAction: Equatable, Sendable {
     case send(Data, over: ConnectionMark)
     case hangUp(ConnectionMark)
-    /// Save this with the coach, in place of what is there. The app answers with ``HandOverPhoneEvent/kept`` or ``HandOverPhoneEvent/couldNotKeep``.
+    /// Save this with the coach, in place of what is there. Several are saved in the order they come. The app answers each with
+    /// ``HandOverPhoneEvent/kept(_:)`` or ``HandOverPhoneEvent/couldNotKeep(_:)``.
     case keep(CoachStanding)
     /// Read this item, and save it or ask the trainee. The app answers with ``HandOverPhoneEvent/replies(_:_:)``.
+    /// The same item doesn't come twice while the app has said nothing about it, not even after a lost connection.
     case take(HandOverItem)
 }
 
@@ -56,8 +60,14 @@ public struct KnownCoach: Equatable, Sendable {
     public let key: Data
     /// Nil until the first hand-over.
     public let standing: CoachStanding?
+    /// The ids of all the other coaches this phone has. A coach says their own id, and nothing proves it, so one that belongs to
+    /// somebody else here is refused.
+    ///
+    /// A coach who made a new key and was paired again comes with the id the phone has under the old key. Fernlet may leave that id out only
+    /// once the trainee has said that this is the same coach.
+    public let otherCoaches: Set<UUID>
 
-    public init(key: Data, standing: CoachStanding?) { (self.key, self.standing) = (key, standing) }
+    public init(key: Data, standing: CoachStanding?, otherCoaches: Set<UUID>) { (self.key, self.standing, self.otherCoaches) = (key, standing, otherCoaches) }
 }
 
 /// The trainee's side of a hand-over: the rules alone, without a radio or a store. It can't be copied, as ``PhoneSide`` can't.
@@ -65,6 +75,8 @@ public struct HandOverPhone: ~Copyable, Sendable {
     /// With the coach, who has proved it.
     private struct Open {
         let connection: ConnectionMark
+        /// How the coach stands, as the device on this connection says.
+        let said: CoachStanding
         /// The app hasn't said anything about it yet, and until then nothing else may come.
         var underWay: UUID?
         /// Every item that came over this connection, and the last word on it.
@@ -88,17 +100,20 @@ public struct HandOverPhone: ~Copyable, Sendable {
 
     private let coachKey: PublicHalf?
     private let key: OwnKey
-    /// What this phone has saved, or is about to.
+    private let otherCoaches: Set<UUID>
+    /// What this phone has saved.
     private var standing: CoachStanding?
-    /// The one the app is saving now.
+    /// The newest one the app is still saving. It counts already: a slow save must not let an older one, or a removed device, in between.
     private var keeping: CoachStanding?
+    /// Items the app has said nothing about yet, whichever connection they came over.
+    private var withApp: Set<UUID> = []
     private var state = State.ready
 
     /// - Parameters:
     ///   - coach: The coach the trainee picked, or was paired with just now.
     ///   - key: The key this phone made for that coach.
     public init(coach: KnownCoach, key: PhoneLastingKey) {
-        (coachKey, standing, self.key) = (PublicHalf(coach.key), coach.standing, key.own)
+        (coachKey, standing, otherCoaches, self.key) = (PublicHalf(coach.key), coach.standing, coach.otherCoaches, key.own)
     }
 
     public var stage: HandOverPhoneStage {
@@ -160,9 +175,9 @@ public struct HandOverPhone: ~Copyable, Sendable {
         case .dropped(let connection):
             if connection == self.connection { state = .lost }
             return []
-        case .kept: return kept()
-        case .couldNotKeep:
-            keeping = nil
+        case .kept(let saved): return kept(saved)
+        case .couldNotKeep(let lost):
+            if keeping == lost { keeping = nil }
             return []
         case .replies(let id, let reply): return say(reply, about: id)
         case .cancel:
@@ -182,16 +197,18 @@ public struct HandOverPhone: ~Copyable, Sendable {
 
     // MARK: What Fernlet says
 
-    /// The coach's device is told only of what is saved.
-    private mutating func kept() -> [HandOverPhoneAction] {
-        guard let saved = keeping else { return [] }
-        (standing, keeping) = (saved, nil)
-        guard case .open(let open) = state else { return [] }
+    /// The coach's device is told only of what is saved, and only if that is what it said itself.
+    private mutating func kept(_ saved: CoachStanding) -> [HandOverPhoneAction] {
+        if keeping == saved { keeping = nil }
+        guard standing.map({ saved.coach == $0.coach && saved.replaces($0) }) ?? true else { return [] }
+        standing = saved
+        guard case .open(let open) = state, open.said == saved else { return [] }
         return [.send(PhoneHandOverMessage.knows(saved.mark).bytes, over: open.connection)]
     }
 
     /// An answer about something that didn't come over this connection goes nowhere: the coach's device gives the item again next time.
     private mutating func say(_ reply: HandOverReply, about id: UUID) -> [HandOverPhoneAction] {
+        withApp.remove(id)
         guard case .open(var open) = state, let last = open.came[id] else { return [] }
         guard last == nil || last == .waiting && reply.isFinal else { return [] }
         open.came[id] = .some(reply)
@@ -222,14 +239,14 @@ public struct HandOverPhone: ~Copyable, Sendable {
         case (.proves(let signature), .checking(let greeting, _)): return try prove(greeting, signature, now)
         case (.standing(let theirs, let device), .proved(let connection, _)):
             let news = try look(at: theirs, from: device)
-            state = .open(Open(connection: connection))
+            state = .open(Open(connection: connection, said: theirs))
             return news ?? [.send(PhoneHandOverMessage.knows(theirs.mark).bytes, over: connection)]
         case (.item(let item), .open(var open)):
             guard open.underWay == nil, open.came[item.id] == nil, open.came.count < HandOverCoach.mostItems else { throw .outOfTurn }
             open.came[item.id] = .some(nil)
             (open.underWay, open.everythingIsHere) = (item.id, false)
             state = .open(open)
-            return [.take(item)]
+            return withApp.insert(item.id).inserted ? [.take(item)] : []
         case (.allHere, .open(var open)) where open.underWay == nil && !open.everythingIsHere:
             open.everythingIsHere = true
             state = .open(open)
@@ -254,14 +271,16 @@ public struct HandOverPhone: ~Copyable, Sendable {
         return [.send(PhoneHandOverMessage.proves(key: key.publicHalf.bytes, signature: own).bytes, over: greeting.connection)]
     }
 
-    /// What to do about how the coach stands now: save it if it is newer, nothing if this phone has something newer, and nil if it has the same.
-    /// A device the coach took off is refused, whether this phone knew it before or hears it now.
+    /// What to do about how the coach stands now: save it if it is newer, nothing if this phone has something newer or is saving the same, and
+    /// nil if it has the same. A device the coach took off is refused, whether this phone knew it before or hears it now.
     private mutating func look(at theirs: CoachStanding, from device: CoachDeviceMark) throws(HandOverEnding) -> [HandOverPhoneAction]? {
-        guard standing.map({ $0.coach == theirs.coach }) ?? true else { throw .notGenuine }
-        guard standing?.removedDevices.contains(device) != true, !theirs.removedDevices.contains(device) else { throw .removedDevice }
-        guard let standing else { return keep(theirs) }
-        if standing == theirs { return nil }
-        return theirs.replaces(standing) ? keep(theirs) : []
+        guard !otherCoaches.contains(theirs.coach) else { throw .notGenuine }
+        guard !theirs.removedDevices.contains(device) else { throw .removedDevice }
+        guard let newest = keeping ?? standing else { return keep(theirs) }
+        guard newest.coach == theirs.coach else { throw .notGenuine }
+        guard !newest.removedDevices.contains(device) else { throw .removedDevice }
+        if theirs == newest { return keeping == nil ? nil : [] }
+        return theirs.replaces(newest) ? keep(theirs) : []
     }
 
     private mutating func keep(_ standing: CoachStanding) -> [HandOverPhoneAction] {

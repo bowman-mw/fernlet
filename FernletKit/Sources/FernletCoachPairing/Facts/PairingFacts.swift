@@ -33,18 +33,19 @@ struct PairingFacts: Equatable, Sendable {
     /// What the phone sends once it has read a code.
     func offer(_ number: OneTimeNumber, by secret: SymmetricKey) -> Offer {
         let commitment = commitment(to: number)
+        // Two purposes: the text starts with `phone-proof`, and the key is made for proofs alone.
         let proof = HMAC<SHA256>.authenticationCode(for: text(.phoneProof).adding(commitment).bytes, using: key(.proofKey, secret))
         return Offer(facts: self, commitment: commitment, proof: Data(proof))
     }
 
-    /// Takes the same time whatever the proof is.
+    /// Takes the same time whatever the proof is. The text starts with its purpose, as when it was made.
     func holds(_ proof: Data, commitment: Data, by secret: SymmetricKey) -> Bool {
         HMAC<SHA256>.isValidAuthenticationCode(proof, authenticating: text(.phoneProof).adding(commitment).bytes, using: key(.proofKey, secret))
     }
 
     /// The secret itself is no key. Each use gets its own.
-    func key(_ use: PairingUse, _ secret: SymmetricKey) -> SymmetricKey {
-        HKDF<SHA256>.deriveKey(inputKeyMaterial: secret, info: PairingText(use, version: opening.version).bytes, outputByteCount: 32)
+    func key(_ purpose: PairingUse, _ secret: SymmetricKey) -> SymmetricKey {
+        HKDF<SHA256>.deriveKey(inputKeyMaterial: secret, info: PairingText(purpose, version: opening.version).bytes, outputByteCount: 32)
     }
 }
 
@@ -66,6 +67,7 @@ struct Offer: Equatable, Sendable {
     ///
     /// The cover is no stand-in for the phone's number: whoever poses as the coach sees it before choosing a number.
     func safetyCode(coachNumber: OneTimeNumber, phoneNumber: OneTimeNumber, secret: SymmetricKey) -> SafetyCode {
+        // Two purposes again: `safety-code` in the text, and a key made for safety codes alone.
         let text = text(.safetyCode).adding(coachNumber.bytes, phoneNumber.bytes)
         return SafetyCode(from: Data(HMAC<SHA256>.authenticationCode(for: text.bytes, using: facts.key(.safetyCodeKey, secret))))
     }

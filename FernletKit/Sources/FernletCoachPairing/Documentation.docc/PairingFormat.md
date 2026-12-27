@@ -23,7 +23,13 @@ The rules are ``CoachSide`` and ``PhoneSide``. Neither app runs them yet, and th
 | 10 | Phone | Its lasting key, signed by the throwaway key and by itself | That the key belongs to the phone that read the code, and that the phone has it |
 | 11 | Coach | Saves the phone's key. Once that has worked, signs that it has it | The phone then saves the coach's key |
 
-**The facts** are the version, the connection's mark, the coach's name and number, the trainee's name, both throwaway keys and the
+**The mark** is ProximityKit's `binding`: 32 bytes that the two devices work out from the keys and random numbers of their first join. It belongs to the **pair**, so it
+is the same when they lose each other and connect again. A pairing starts over after a drop, with a new throwaway key of the coach's, a new code and a new cover, so
+nothing proved before the drop fits. The phone's own request does fit again, and lets in nobody but the phone the coach already said yes to. The coach's old yes fits too, and leads to a proof the coach refuses.
+
+**The coach's name** in the facts is the name as the radio lists it, cleaned and shortened, on both devices. With another one nothing fits, and the pairing ends.
+
+**The facts** are the version, the mark, the coach's name and number, the trainee's name, both throwaway keys and the
 fingerprint. Each device writes them down from what it saw itself. They are never sent together, so a difference shows as a proof or a
 signature that doesn't fit. Everything signed from step 9 on also names the proof, the cover and both numbers.
 
@@ -36,7 +42,7 @@ the screen, which holds its fingerprint, gives away as much. The secret is in no
 
 E is someone who is the phone to the real coach **and** the coach to the trainee's phone, both at once, and can see the coach's screen.
 
-- **The trainee reads the real coach's screen.** E's connection to the trainee's phone has other facts than E's to the coach. E needs the real
+- **The trainee reads the real coach's screen.** E's pair with the trainee's phone has another mark and other facts than E's to the coach. E needs the real
   coach's signature over them, and the real coach only signs its own. The trainee's phone shows no safety code.
 - **The trainee reads E's screen**, with E's key and a secret E chose. Now only the safety code is left, and E wants both screens to show the same six
   digits. On each side something that E can't know goes in after E has settled everything of its own:
@@ -50,7 +56,7 @@ E is someone who is the phone to the real coach **and** the coach to the trainee
   - *One side stopped halfway while the other goes on.* Stopped after a cover, the number under it can't change, and nothing about the other's
     number can be read from its cover. Stopped after step 6, all that E chooses there is chosen. Stopped before the cover, it is as if that side came second.
 - **Passing things on.** A cover, a proof, a number or a signature from one side doesn't fit on the other: each is made over the
-  facts of its own connection. A side's own bytes sent back to it fit nothing either: every use has its own label.
+  facts of its own pair. A side's own bytes sent back to it fit nothing either: every use has its own label.
 - **Trying again.** E may break off when the digits don't match. On the coach's side the next try takes the coach's yes
   and a new code. On the trainee's side it takes no yes: E can drop the connection, call the phone back and accept by itself, and the camera reads E's next
   code if it is held in front of it. So **the phone reads at most five coach's codes in one pairing**, over all connections, and the sixth ends it.
@@ -142,7 +148,7 @@ asked properly is hung up on, and after that the pairing ends.
   a character that can't be seen is let through beside ones that can.
 - **That the coach in the list is the coach.** Someone who sends out the same name and number and is picked learns the name the trainee's Fernlet
   gives, and a throwaway key.
-- **Anything, if the connection's mark isn't one.** It must come from the encrypted connection itself, be the same at both ends, and be chosen by
+- **Anything, if the mark isn't one.** It must come from the encryption between the two devices, be the same at both ends, and be chosen by
   neither. With a mark that someone can choose, the main protection against someone between the phones is gone.
 - **Anything about the digits, if nobody looks at them.** Someone who reads the coach's screen and is the phone the coach let in is stopped by the safety
   code alone, and so is someone whose own screen the trainee scans. A person who taps "They match" without looking pairs with the wrong device.
@@ -163,13 +169,14 @@ asked properly is hung up on, and after that the pairing ends.
 
 ## What an outside review must look at
 
-1. Where the connection's mark comes from in ProximityKit, and that it is the one of the connection the messages really came over.
+1. How ProximityKit makes `binding`: its join, that someone in between gets two different ones, that a device that comes back proves it is the same, and that what is sent is
+   encrypted under the same secret. Whether `binding` may stand in for keying material exported from TLS, also when somebody only passes the bytes on.
 2. Whether the proof, the cover and the signatures cover everything each step relies on, and whether steps 6 to 11 bind to one scan.
 3. The order in steps 5 to 7, and the section "Trying to be in the middle": whether an order of the two sides was missed.
 4. The small-order keys above.
 5. The phone's lasting key goes over the connection in the open to its other end. Whether it should also be sealed.
-6. The mark a coach's device sends out after a lost connection: it stays the same for one pairing, so someone listening can tell that it is
-   the same one. It holds no name or number.
+6. What the app does when two devices lose each other: the drop has to be told before the return, and nothing that belongs to the old connection after it. ProximityKit sends out its own
+   mark for coming back. ``ComeBackMark`` is for a radio that has none.
 7. "The bytes" above, and what is read before anything is proved.
 8. That the secret, the numbers and the keys stay out of logs, crash reports and screenshots, and how long they stay in memory.
 

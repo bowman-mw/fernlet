@@ -17,6 +17,8 @@ public nonisolated enum CoachLinkDocuments {
 
     /// The link written in `data`.
     ///
+    /// Whom it is addressed to isn't looked at here. The caller checks that, as for a text link.
+    ///
     /// - Parameters:
     ///   - kind: What the hand-over said it is.
     ///   - id: The id the hand-over gave it.

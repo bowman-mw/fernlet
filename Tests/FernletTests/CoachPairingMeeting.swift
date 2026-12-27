@@ -109,6 +109,13 @@ final class Meeting {
         }
     }
 
+    /// Both ends notice that the connection went, and what was under way is lost.
+    func drop() {
+        (toCoach, toPhone) = ([], [])
+        coach(.dropped(line))
+        phone(.dropped(line))
+    }
+
     /// How far the two have come.
     enum Step: Int, CaseIterable, Comparable {
         case asked, showing, comparing, coachSame, phoneSame

@@ -1,4 +1,5 @@
 @testable import FernletCoachPairing
+import CryptoKit
 import Foundation
 import Testing
 

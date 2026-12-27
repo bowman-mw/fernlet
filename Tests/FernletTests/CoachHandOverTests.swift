@@ -215,7 +215,7 @@ struct CoachHandOverTests {
             meeting.phone(.received(meeting.coachSaid[place], over: meeting.line))
             #expect(meeting.phoneStage == .ended(.outOfTurn, by: .thisDevice) && meeting.taken.count == 1, "the coach's message \(place)")
         }
-        for place in [0, 1, 3] {
+        for place in 0..<4 {
             let meeting = try Self.meeting()
             meeting.coach(.give(try HandOverSamples.item(1)))
             meeting.connect()
@@ -312,6 +312,116 @@ struct CoachHandOverTests {
         #expect(meeting.phoneStage == .ended(.notGenuine, by: .thisDevice) && meeting.kept.isEmpty)
     }
 
+    /// Nothing proves the id a coach says, so one that belongs to somebody else on this phone is refused at the first hand-over too.
+    @Test func anIdOfAnotherCoachOnThisPhoneIsRefused() throws {
+        let keys = HandOverMeeting.Keys(), says = try HandOverSamples.standing(coach: 0xC1, edition: .max, key: 9)
+        let meeting = HandOverMeeting(keys, standing: says, device: try HandOverSamples.device(0xD1), otherCoaches: [HandOverSamples.id(0xC1)])
+        meeting.coach(.give(try HandOverSamples.item(1)))
+        meeting.connect()
+        meeting.deliver()
+        #expect(meeting.phoneStage == .ended(.notGenuine, by: .thisDevice) && meeting.kept.isEmpty && meeting.taken.isEmpty)
+    }
+
+    /// The phone is still saving that a device was taken off when that device comes.
+    @Test func aSlowSaveLetsNothingOldInBetween() throws {
+        let three = try HandOverSamples.standing(edition: 3), five = try HandOverSamples.standing(edition: 5, removed: [0xD2])
+        for isRemoved in [true, false] {
+            let phone = SlowPhone(saved: three)
+            #expect(try phone.meets(says: five, device: 0xD1) == [.keep(five)])
+            phone.drops()
+            // An older standing from the device that was taken off, or from one that wasn't.
+            let four = try HandOverSamples.standing(edition: 4)
+            #expect(try phone.meets(says: four, device: isRemoved ? 0xD2 : 0xD3).contains(.keep(four)) == false)
+            #expect((phone.stage == .ended(.removedDevice, by: .thisDevice)) == isRemoved)
+            // The late word goes to nobody who said something else.
+            #expect(phone.handle(.kept(five)).isEmpty)
+            phone.drops()
+            guard !isRemoved else { continue }
+            #expect(try phone.meets(says: five, device: 0xD1) == [.send(PhoneHandOverMessage.knows(five.mark).bytes, over: phone.line)])
+        }
+    }
+
+    @Test func aSaveIsAnsweredForItself() throws {
+        let five = try HandOverSamples.standing(edition: 5), six = try HandOverSamples.standing(edition: 6), phone = SlowPhone(saved: nil)
+        #expect(try phone.meets(says: five, device: 0xD1) == [.keep(five)])
+        phone.drops()
+        // The same again while it is being saved: once is enough, and the coach hears of it when it is.
+        #expect(try phone.meets(says: five, device: 0xD1).isEmpty)
+        phone.drops()
+        #expect(try phone.meets(says: six, device: 0xD1) == [.keep(six)])
+        #expect(phone.handle(.kept(five)).isEmpty && phone.handle(.couldNotKeep(five)).isEmpty)
+        #expect(phone.handle(.kept(six)) == [.send(PhoneHandOverMessage.knows(six.mark).bytes, over: phone.line)])
+        #expect(phone.handle(.kept(six)).isEmpty && phone.handle(.kept(five)).isEmpty, "said twice, or out of order")
+        phone.drops()
+        // What couldn't be saved is asked for again.
+        let seven = try HandOverSamples.standing(edition: 7)
+        #expect(try phone.meets(says: seven, device: 0xD1) == [.keep(seven)] && phone.handle(.couldNotKeep(seven)).isEmpty)
+        phone.drops()
+        #expect(try phone.meets(says: seven, device: 0xD1) == [.keep(seven)])
+    }
+
+    /// The app is slow with an item, the connection goes and comes back: it isn't asked twice, and its one answer counts.
+    @Test func aSlowAnswerAboutAnItemCountsOnce() throws {
+        let meeting = try Self.meeting(), item = try HandOverSamples.item(1)
+        meeting.answer = nil
+        meeting.coach(.give(item))
+        meeting.connect()
+        meeting.deliver()
+        meeting.drop()
+        meeting.connect()
+        meeting.deliver()
+        #expect(meeting.taken == [item])
+        meeting.phone(.replies(item.id, .saved))
+        meeting.deliver()
+        #expect(meeting.replies == [item.id: .saved] && meeting.phoneStage == .connected(everythingIsHere: true))
+        // An answer while there is no connection is lost, so then the item comes again.
+        let other = try Self.meeting()
+        other.answer = nil
+        other.coach(.give(item))
+        other.connect()
+        other.deliver()
+        other.drop()
+        other.phone(.replies(item.id, .saved))
+        other.answer = .alreadyHad
+        other.connect()
+        other.deliver()
+        #expect(other.taken == [item, item] && other.replies == [item.id: .alreadyHad])
+    }
+
+    @Test func theMarkOfAnotherStandingIsRefused() throws {
+        let meeting = try Self.meeting()
+        meeting.saves = nil
+        meeting.connect()
+        meeting.deliver()
+        meeting.coach(.received(PhoneHandOverMessage.knows(try HandOverSamples.standing(edition: 2).mark).bytes, over: meeting.line))
+        #expect(meeting.coachStage == .ended(.outOfTurn, by: .thisDevice) && meeting.known.isEmpty)
+    }
+
+    /// "Finish" says what is left, and takes nothing more.
+    @Test func finishingLeavesWhatHasNoAnswer() throws {
+        let meeting = try Self.meeting(), items = try (1...3).map { try HandOverSamples.item($0) }
+        meeting.answer = nil
+        items.prefix(2).forEach { meeting.coach(.give($0)) }
+        meeting.connect()
+        meeting.deliver()
+        meeting.coach(.finish)
+        meeting.coach(.give(items[2]))
+        meeting.deliver()
+        #expect(meeting.coachStage == .finished && meeting.unanswered == Array(items.prefix(2)))
+    }
+
+    /// During the hello the phone is told, and doesn't wait for a coach who has gone.
+    @Test func finishingDuringTheHelloIsSaid() throws {
+        for steps in [1, 2] {
+            let meeting = try Self.meeting()
+            meeting.connect()
+            meeting.deliver(most: steps)
+            meeting.coach(.finish)
+            meeting.deliver()
+            #expect(meeting.coachStage == .finished && meeting.phoneStage == .ended(.cancelled, by: .theOther), "after \(steps)")
+        }
+    }
+
     // MARK: Waiting and ending
 
     @Test func nobodyWaitsForever() throws {
@@ -385,5 +495,31 @@ struct HandPhoneCaller {
         let greeting = Greeting(connection: meeting.line, coachNumber: theirs, phoneNumber: own), key = try #require(PublicHalf(says ?? phone.publicKey.rawRepresentation))
         let signature = try OwnKey(phone).sign(greeting.byPhone(key, to: try #require(PublicHalf(coach))))
         meeting.coach(.received(PhoneHandOverMessage.proves(key: key.bytes, signature: signature).bytes, over: meeting.line))
+    }
+}
+
+/// A phone whose app takes its time, and that meets several devices of one coach. The test says when something is saved.
+final class SlowPhone {
+    let line = ConnectionMark.random()
+    private let coach = OwnKey()
+    private var side: HandOverPhone
+
+    init(saved: CoachStanding?) {
+        side = HandOverPhone(coach: KnownCoach(key: coach.publicHalf.bytes, standing: saved, otherCoaches: []), key: PhoneLastingKey(Curve25519.Signing.PrivateKey()))
+    }
+
+    var stage: HandOverPhoneStage { side.stage }
+    @discardableResult func handle(_ event: HandOverPhoneEvent) -> [HandOverPhoneAction] { side.handle(event, at: .now) }
+    func drops() { handle(.dropped(line)) }
+
+    /// A device of the coach goes through the hello and says how the coach stands. Gives back what the phone does about that.
+    func meets(says standing: CoachStanding, device: UInt8) throws -> [HandOverPhoneAction] {
+        handle(.connected(line, afterPairing: false))
+        let own = OneTimeNumber()
+        guard case .send(let bytes, _) = handle(.received(CoachHandOverMessage.greets(own).bytes, over: line)).first,
+              case .answers(let theirs) = try PhoneHandOverMessage(bytes: bytes) else { throw Unexpected() }
+        let greeting = Greeting(connection: line, coachNumber: own, phoneNumber: theirs)
+        handle(.received(CoachHandOverMessage.proves(signature: try coach.sign(greeting.byCoach(coach.publicHalf))).bytes, over: line))
+        return handle(.received(CoachHandOverMessage.standing(standing, from: try HandOverSamples.device(device)).bytes, over: line))
     }
 }

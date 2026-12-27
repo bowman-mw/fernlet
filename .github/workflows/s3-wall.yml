@@ -1879,7 +1879,7 @@ jobs:
         # clean and breaks pairing with every app that is out. Neither app runs any of it yet.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-pairing 100 \
+          Scripts/run-gated-suites.sh coach-pairing 144 \
             CoachHandOverTests \
             CoachHandOverWireTests \
             CoachLinkDocumentsTests \

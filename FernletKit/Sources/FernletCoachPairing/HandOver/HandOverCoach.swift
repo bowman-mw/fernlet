@@ -7,9 +7,9 @@ public enum HandOverCoachEvent: Sendable {
     /// Bytes as they came.
     case received(Data, over: ConnectionMark)
     case dropped(ConnectionMark)
-    /// Something more to hand over. An id that was given before is given once.
+    /// Something more to hand over. An id that was given before is given once, and nothing is taken after "Finish".
     case give(HandOverItem)
-    /// The coach taps "Finish".
+    /// The coach taps "Finish". It doesn't wait for what is still going: ``HandOverCoach/unanswered`` says what is left.
     case finish
     case cancel
     /// To be sent every second or so while a phone is connected.
@@ -35,6 +35,7 @@ public enum HandOverCoachStage: Equatable, Sendable {
     case connected(phone: Data, allHandedOver: Bool)
     /// The connection to that phone was lost. Only the same phone can come back, and what has no final answer goes again.
     case lost(phone: Data)
+    /// Which doesn't say that everything arrived. ``HandOverCoach/unanswered`` tells.
     case finished
     case ended(HandOverEnding, by: PairingSide)
 }
@@ -54,6 +55,8 @@ public struct HandOverCoach: ~Copyable, Sendable {
         /// Sent over this connection.
         var sent: Set<UUID> = []
         var saidAllHere = false
+        /// The phone has said that it has this standing. It says so once.
+        var knows = false
     }
 
     /// How far it has come over the connection there is now.
@@ -86,7 +89,8 @@ public struct HandOverCoach: ~Copyable, Sendable {
     /// - Parameters:
     ///   - key: The key these phones were paired with. A coach who has two has to say which phones belong to which.
     ///   - device: This device, as ``CoachStanding/removedDevices`` would name it.
-    ///   - phones: ``PairedPhone/key`` of the trainees this hand-over is for: one of them, or all.
+    ///   - phones: ``PairedPhone/key`` of the trainees this hand-over is for. The first of them to prove who it is gets everything that
+    ///     is given, so what is meant for one trainee goes with that one key.
     public init(key: CoachLastingKey, device: CoachDeviceMark, standing: CoachStanding, phones: Set<Data>) {
         (self.key, self.device, self.standing, self.phones) = (key.own, device, standing, phones)
     }
@@ -100,8 +104,15 @@ public struct HandOverCoach: ~Copyable, Sendable {
         }
     }
 
-    /// Everything the phone has given no final answer about.
-    private var unanswered: [HandOverItem] { items.filter { replies[$0.id]?.isFinal != true } }
+    /// Everything the phone has given no final answer about, also after the end.
+    public var unanswered: [HandOverItem] { items.filter { replies[$0.id]?.isFinal != true } }
+
+    private var takesMore: Bool {
+        switch state {
+        case .waiting, .greeted, .proved, .open: true
+        case .closing, .finished, .ended: false
+        }
+    }
 
     private var connection: ConnectionMark? {
         switch state {
@@ -161,7 +172,7 @@ public struct HandOverCoach: ~Copyable, Sendable {
             if connection == self.connection { lose() }
             return []
         case .give(let item):
-            guard !items.contains(where: { $0.id == item.id }), items.count < Self.mostItems else { return [] }
+            guard takesMore, !items.contains(where: { $0.id == item.id }), items.count < Self.mostItems else { return [] }
             items.append(item)
             return goOn(now)
         case .finish: return finish(now)
@@ -204,12 +215,10 @@ public struct HandOverCoach: ~Copyable, Sendable {
             state = .closing(open, Countdown(HandOverWait.goodbye, from: now))
             return [.send(CoachHandOverMessage.done.bytes, over: open.connection)]
         case .waiting: state = .finished
-        case .greeted(let connection, _, _):
+        case .greeted, .proved:
+            let actions = sendAway(.cancelled)
             state = .finished
-            return [.hangUp(connection)]
-        case .proved(let greeting, _):
-            state = .finished
-            return [.hangUp(greeting.connection)]
+            return actions
         case .closing, .finished, .ended: break
         }
         return []
@@ -250,7 +259,14 @@ public struct HandOverCoach: ~Copyable, Sendable {
             let open = connection
             state = .ended(ending, .theOther)
             return open.map { [.hangUp($0)] } ?? []
-        case (.knows(let mark), .open), (.knows(let mark), .closing): return mark == standing.mark ? [.phoneKnows(standing)] : []
+        case (.knows(let mark), .open(var open)):
+            try hearsKnown(mark, &open)
+            state = .open(open)
+            return [.phoneKnows(standing)]
+        case (.knows(let mark), .closing(var open, let clock)):
+            try hearsKnown(mark, &open)
+            state = .closing(open, clock)
+            return [.phoneKnows(standing)]
         case (.replies(let id, let reply), .open(let open)): return try heard(reply, about: id, open, now)
         case (.replies(let id, let reply), .closing(var open, let clock)):
             try check(reply, about: id, &open)
@@ -289,6 +305,12 @@ public struct HandOverCoach: ~Copyable, Sendable {
         try check(reply, about: id, &open)
         state = .open(open)
         return note(reply, about: id) + goOn(now)
+    }
+
+    /// The phone says once that it has this very standing, and never names another.
+    private func hearsKnown(_ mark: Data, _ open: inout Open) throws(HandOverEnding) {
+        guard mark == standing.mark, !open.knows else { throw .outOfTurn }
+        open.knows = true
     }
 
     /// Only the item that is under way may be answered, or one that the trainee still had to decide about.

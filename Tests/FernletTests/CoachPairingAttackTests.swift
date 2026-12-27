@@ -128,6 +128,55 @@ struct CoachPairingAttackTests {
         #expect(meeting.coachStage == .ended(.wrongProof, by: .thisDevice))
     }
 
+    /// The same two find each other again with the same mark, for it belongs to the pair. What was said before the connection was lost still pairs nobody.
+    @Test func whatWasSaidBeforeADropPairsNobodyWithTheSameMark() throws {
+        // The coach's old yes fits, as the phone asks with the same key. But the coach has a new one, so the proof made with the old yes doesn't.
+        let accepted = Meeting()
+        accepted.go(to: .showing)
+        let accepts = try #require(accepted.coachSaid.first), oldCode = accepted.codeText
+        accepted.drop()
+        accepted.coach(.called(accepted.line))
+        accepted.phone(.connected(accepted.line))
+        accepted.phone(.heard(accepts, over: accepted.line))
+        #expect(accepted.phoneStage == .scanning(nil))
+        accepted.coach(.heard(accepted.toCoach.removeFirst(), over: accepted.line))
+        accepted.accept()
+        accepted.toPhone.removeAll()
+        #expect(!accepted.codeText.text.isEmpty && accepted.codeText != oldCode)
+        accepted.phone(.scanned(accepted.codeText))
+        accepted.deliver()
+        #expect(accepted.coachStage == .ended(.wrongProof, by: .thisDevice) && accepted.nothingSaved)
+        // Everything else the two said, to the one who heard it before.
+        for step in [Meeting.Step.comparing, .coachSame] {
+            let toCoach = Meeting(), toPhone = Meeting()
+            var oldCode = CodeText("")
+            for meeting in [toCoach, toPhone] {
+                meeting.go(to: .showing)
+                oldCode = meeting.codeText
+                meeting.phone(.scanned(oldCode))
+                meeting.deliver()
+                if step == .coachSame { meeting.coachSaysSame() }
+                meeting.deliver()
+                if step == .coachSame { meeting.phoneSaysSame() }
+                meeting.drop()
+            }
+            toCoach.coach(.called(toCoach.line))
+            for message in toCoach.phoneSaid {
+                toCoach.coach(.heard(message, over: toCoach.line))
+                toCoach.accept()
+            }
+            // The phone even reads the old code again. Its number is a new one.
+            toPhone.phone(.connected(toPhone.line))
+            toPhone.phone(.heard(try #require(toPhone.coachSaid.first), over: toPhone.line))
+            toPhone.phone(.scanned(oldCode))
+            #expect(toPhone.phoneStage == .checking)
+            for message in toPhone.coachSaid.dropFirst() { toPhone.phone(.heard(message, over: toPhone.line)) }
+            // The coach has seen that cover before, so the old proof isn't even checked.
+            #expect(toCoach.coachStage == .ended(.outOfTurn, by: .thisDevice) && toCoach.nothingSaved)
+            #expect(toPhone.nothingSaved && toPhone.phoneSafetyCode == nil)
+        }
+    }
+
     // MARK: Sent back
 
     /// The phone hears its own words again, as if they were the coach's.

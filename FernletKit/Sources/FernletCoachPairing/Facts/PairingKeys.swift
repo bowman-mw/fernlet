@@ -13,6 +13,7 @@ struct PublicHalf: Hashable, Sendable {
 
     init(of key: Curve25519.Signing.PrivateKey) { bytes = key.publicKey.rawRepresentation }
 
+    /// Only a text that starts with its purpose can be checked, never bare bytes.
     func signed(_ text: PairingText, by signature: Data) -> Bool {
         (try? Curve25519.Signing.PublicKey(rawRepresentation: bytes))?.isValidSignature(signature, for: text.bytes) ?? false
     }
@@ -31,6 +32,7 @@ struct OwnKey: Sendable, Unprinted {
 
     var publicHalf: PublicHalf { PublicHalf(of: key) }
 
+    /// Only a text that starts with its purpose can be signed, never bare bytes.
     func sign(_ text: PairingText) throws(PairingEnding) -> Data {
         do { return try key.signature(for: text.bytes) } catch { throw .couldNotSign }
     }

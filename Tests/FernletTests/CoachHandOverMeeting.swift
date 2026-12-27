@@ -37,17 +37,19 @@ final class HandOverMeeting {
     private(set) var hungUp: [ConnectionMark] = []
     /// What Fernlet says to every item. Nil leaves it to the test.
     var answer: HandOverReply? = .saved
-    var saves = true
+    /// Nil leaves it to the test.
+    var saves: Bool? = true
 
-    init(_ keys: Keys = Keys(), line: ConnectionMark = .random(), standing: CoachStanding, device: CoachDeviceMark, saved: CoachStanding? = nil, phones: Set<Data>? = nil) {
+    init(_ keys: Keys = Keys(), line: ConnectionMark = .random(), standing: CoachStanding, device: CoachDeviceMark, saved: CoachStanding? = nil, phones: Set<Data>? = nil, otherCoaches: Set<UUID> = []) {
         (self.line, self.keys) = (line, keys)
         coachSide = HandOverCoach(key: CoachLastingKey(keys.coach), device: device, standing: standing, phones: phones ?? [keys.phoneKey])
-        phoneSide = HandOverPhone(coach: KnownCoach(key: keys.coachKey, standing: saved), key: PhoneLastingKey(keys.phone))
+        phoneSide = HandOverPhone(coach: KnownCoach(key: keys.coachKey, standing: saved, otherCoaches: otherCoaches), key: PhoneLastingKey(keys.phone))
     }
 
     var coachStage: HandOverCoachStage { coachSide.stage }
     var phoneStage: HandOverPhoneStage { phoneSide.stage }
     var replies: [UUID: HandOverReply] { coachSide.replies }
+    var unanswered: [HandOverItem] { coachSide.unanswered }
     var lastSentAway: HandOverEnding? { coachSide.lastSentAway }
 
     @discardableResult func coach(_ event: HandOverCoachEvent) -> [HandOverCoachAction] {
@@ -70,8 +72,8 @@ final class HandOverMeeting {
             case .send(let bytes, _): toCoach.append(bytes); phoneSaid.append(bytes)
             case .hangUp(let connection): hungUp.append(connection)
             case .keep(let standing):
-                if saves { kept.append(standing) }
-                phone(saves ? .kept : .couldNotKeep)
+                if saves == true { kept.append(standing) }
+                if let saves { phone(saves ? .kept(standing) : .couldNotKeep(standing)) }
             case .take(let item):
                 taken.append(item)
                 if let answer { phone(.replies(item.id, answer)) }

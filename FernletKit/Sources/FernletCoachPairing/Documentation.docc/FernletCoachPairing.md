@@ -16,7 +16,10 @@ Each side is a value that can't be copied. The app tells it what happened, with 
 
 ### Using it over a radio
 
-- The ``ConnectionMark`` is 32 bytes that both ends of one encrypted connection know, nobody else does, and neither chose. Everything rests on it.
+- The ``ConnectionMark`` is ProximityKit's `ProximityHostedPair.binding`: 32 bytes that the two devices know, nobody else does, and neither chose. Everything rests on it. It stays the same when
+  the two come back to each other, so say `dropped` before the next `called` or `connected`, and leave out whatever still comes from the old connection.
+- The coach's name in ``CoachSide`` and in the ``Invitation`` is the name as the radio lists it. The version in the invitation is ``PairingVersion/current``: the list doesn't say it, and the first message does.
+- Show the ``SafetyCode`` of these rules and never the radio's own number.
 - A pairing message is sent as its `bytes`. A hand-over's actions hold the bytes already. What arrives goes in with the event `received`, unread.
 - Give the radio ``HandOverWire/longestMessage`` as its limit for one message, in both apps.
 - After a pairing the hand-over goes on over the same connection. ``CoachWireProtocol/init(of:)`` says which of the two sides a message is for. Keep a hand-over message that arrives while the phone is still

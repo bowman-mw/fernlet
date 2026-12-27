@@ -71,8 +71,11 @@ private enum Digits {
     }
 }
 
-/// What the transport gives both ends of one encrypted connection and no other, and neither end chose: keying material exported from
-/// its TLS session, for example.
+/// What the transport gives two connected devices and nobody else, and neither of them chose: `ProximityHostedPair.binding` in ProximityKit.
+///
+/// It belongs to the pair and not to one connection: when the two lose each other and find each other again, it is the same. So it doesn't tell
+/// something from before a drop apart. In a pairing the coach's throwaway key and the phone's cover are new after a drop, and in a hand-over both
+/// numbers are. The app has to say that a connection dropped before it says that the next one is there, and nothing of the old one after that.
 ///
 /// **Everything rests on this.** Someone between the phones has two connections, and so two marks. A mark either end could choose, such as a
 /// session name or a number sent in a message, would let them through.

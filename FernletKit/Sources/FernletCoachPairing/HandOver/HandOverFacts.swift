@@ -14,7 +14,7 @@ enum HandOverUse: String, CaseIterable {
     case standing = "standing"
 }
 
-/// What both devices know once each has sent its number. Both numbers are new for every connection, because the connection's mark isn't: it stays
+/// What both devices know once each has sent its number. Both numbers are new for every connection, because the mark isn't: it stays
 /// the same when two devices that lost each other connect again.
 struct Greeting: Equatable, Sendable {
     let connection: ConnectionMark
