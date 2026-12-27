@@ -73,5 +73,11 @@
   "path": "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationRasterFill.swift",
   "line_contains": "pixels.withUnsafeBytes { Data($0) }",
   "reason": "Exercise-animation image seam: hands the finished frame to CGDataProvider as Data. The closure copies the borrowed bytes of the [UInt32] pixel array (0xAABBGGRR values, which little-endian are the canvas's R,G,B,A bytes) into an owned Data INSIDE the callback, so no pointer or buffer escapes withUnsafeBytes; the copy is one memcpy where a per-byte Swift loop cost about 50 ms per frame in a Debug build."
+ },
+ {
+  "rule": "R9-UNSAFE",
+  "path": "FernletKit/Sources/FernletCoachPairing/Facts/Unprinted.swift",
+  "line_contains": "withUnsafeBytes { Data($0) }",
+  "reason": "CryptoKit seam, the one byte-export of a SymmetricKey in FernletCoachPairing, which imports nothing but Foundation and CryptoKit and so cannot use FernletFoundation's. SymmetricKey exposes its material only through ContiguousBytes.withUnsafeBytes. Invariant: the closure copies the borrowed buffer into an owned Data INSIDE the callback, so no pointer or buffer escapes and none is read after it returns."
  }
 ]

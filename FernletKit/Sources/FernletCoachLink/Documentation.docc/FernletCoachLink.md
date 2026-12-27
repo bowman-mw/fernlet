@@ -58,6 +58,11 @@ own code, and is found whole by `NSDataDetector` alone and in a sentence, or it 
 Punctuation typed straight after a long link ("….", "…,") still makes the detector cut it, whatever the
 format; put a space or a new line after a link.
 
+### Without an address
+
+``CoachLinkDocuments`` writes and reads the document alone, for a coach who hands a plan or a recipe over in person (`FernletCoachPairing`). It may be up to
+``CoachLinkDocuments/maxBytes`` long, never expires, and has to name the coach by the id of the one who is handing it over.
+
 ### Position relative to the walls
 
 On the **S3 wall**: a portable, non-walled target over `FernletDomainModel` and `FernletExchange` alone. It
@@ -84,3 +89,4 @@ product of its own, so the Coach app links it without the umbrella.
 - ``CoachLinkReader``
 - ``CoachLinkReadFailure``
 - ``CoachLinkLimits``
+- ``CoachLinkDocuments``

@@ -32,7 +32,7 @@ public nonisolated enum CoachLinkWriter {
 
     /// The document of `link`, after the reader's own code has opened it: a link is never made that a
     /// phone would call broken.
-    private static func checkedDocument(for link: CoachLink) throws(CoachLinkMakeFailure) -> Data {
+    static func checkedDocument(for link: CoachLink) throws(CoachLinkMakeFailure) -> Data {
         guard isValid(link.content), let document = CoachLinkDocument(link) else { throw .invalidContent }
         do {
             let data = try document.encoded()
