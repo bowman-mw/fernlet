@@ -93,8 +93,11 @@ import Foundation
     /// "Finish".
     func finish() { handingOver(.finish) }
 
-    /// Stops whatever is going on.
-    func cancel() { if handOver == nil { pairing(.cancel) } else { handingOver(.cancel) } }
+    /// Stops whatever is going on, and is listed no more.
+    func cancel() {
+        if handOver == nil { pairing(.cancel) } else { handingOver(.cancel) }
+        relist()
+    }
 
     /// Puts this device's clock forward. The code on the screen runs out after five minutes.
     func letTimePass(_ time: Duration) {
