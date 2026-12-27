@@ -116,6 +116,10 @@ public struct HandOverPhone: ~Copyable, Sendable {
         (coachKey, standing, otherCoaches, self.key) = (PublicHalf(coach.key), coach.standing, coach.otherCoaches, key.own)
     }
 
+    /// Empty, and needed: with it only this module takes one apart. Without it an optimised app does so itself, asks for the private `State`, and
+    /// doesn't link (Swift 6.4).
+    deinit {}
+
     public var stage: HandOverPhoneStage {
         switch state {
         case .ready, .greeting, .checking, .proved: .connecting

@@ -69,6 +69,10 @@ public struct CoachSide: ~Copyable, Sendable {
         return accepted.map { .comeBack(ComeBackMark(for: $0)) } ?? .open(invitation)
     }
 
+    /// Empty, and needed: with it only this module takes one apart. Without it an optimised app does so itself, asks for the private `State`, and
+    /// doesn't link (Swift 6.4).
+    deinit {}
+
     public var stage: CoachStage {
         switch state {
         case .waiting, .called: accepted == nil ? .waitingForPhone : .waitingForSamePhone

@@ -95,6 +95,10 @@ public struct HandOverCoach: ~Copyable, Sendable {
         (self.key, self.device, self.standing, self.phones) = (key.own, device, standing, phones)
     }
 
+    /// Empty, and needed: with it only this module takes one apart. Without it an optimised app does so itself, asks for the private `State`, and
+    /// doesn't link (Swift 6.4).
+    deinit {}
+
     public var stage: HandOverCoachStage {
         switch state {
         case .waiting, .greeted, .proved: phone.map { .lost(phone: $0) } ?? .waiting

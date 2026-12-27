@@ -100,6 +100,10 @@ public struct PhoneSide: ~Copyable, Sendable {
         if invitation.version != PairingVersion.current { state = .ended(.otherVersion, .thisDevice) }
     }
 
+    /// Empty, and needed: with it only this module takes one apart. Without it an optimised app does so itself, asks for the private `State`, and
+    /// doesn't link (Swift 6.4).
+    deinit {}
+
     public var stage: PhoneStage {
         switch state {
         case .ready: .connecting
