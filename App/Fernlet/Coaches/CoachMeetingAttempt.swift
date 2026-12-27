@@ -36,11 +36,17 @@ final class CoachMeetingAttempt {
     private var hasMet = false
     private var isScanningAgain = false
     private var shownCode: SafetyCode?
+    /// What the person was asked about who this is.
+    private var question: CoachMeetingQuestion?
+    /// They said it is the coach they have, and that is saved.
+    private var isSameAgain = false
 
     @ObservationIgnored private var pairingRules: PhoneSide?
     @ObservationIgnored private var handOverRules: HandOverPhone?
     /// The key made for this coach, until it is saved or the pairing ends.
     @ObservationIgnored private var newKey: Curve25519.Signing.PrivateKey?
+    /// The pairing that waits for the answer to ``question``.
+    @ObservationIgnored private var held: CoachHeldPairing?
     @ObservationIgnored private var connection: ConnectionMark?
     @ObservationIgnored private let radio: any CoachMeetingRadio
     @ObservationIgnored private let store: FernletStore
@@ -57,7 +63,8 @@ final class CoachMeetingAttempt {
     /// The page, or nil while the list stays up.
     var page: CoachMeetingPage? {
         CoachMeetingFacts(pairing: pairing, handOver: handOver, radioEnd: radioEnd, hasMet: hasMet, hasItems: !arrivals.items.isEmpty,
-                          needsUpdate: arrivals.needsUpdate, isCameraOff: isCameraOff, isScanningAgain: isScanningAgain, shownCode: shownCode).page
+                          needsUpdate: arrivals.needsUpdate, isCameraOff: isCameraOff, isScanningAgain: isScanningAgain, shownCode: shownCode,
+                          question: question, isSameAgain: isSameAgain).page
     }
 
     /// A saved coach's device is dialled or proves who it is, which the list shows in its row.
@@ -104,6 +111,12 @@ final class CoachMeetingAttempt {
     func scanAgain() { (isScanningAgain, isCameraOff) = (true, false) }
     func theyMatch(_ code: SafetyCode) { run(.pairing(.theyMatch(code))) }
     func theyAreDifferent() { run(.pairing(.theyAreDifferent)) }
+
+    /// The answer to the question on the page. One to another question counts for nothing.
+    func answer(_ asked: CoachMeetingQuestion, isSame: Bool) {
+        guard asked == question, case .asking(let coach) = handOver else { return }
+        run(.handOver(isSame ? .isSameCoach(coach) : .isAnotherCoach(coach)))
+    }
 
     /// The last word on something the person had to decide about.
     func answer(_ reply: HandOverReply, about id: UUID) { run(.handOver(.replies(id, reply))) }
@@ -180,8 +193,7 @@ final class CoachMeetingAttempt {
         case .send(let bytes, _): send(bytes)
         case .hangUp(let mark): hangUp(mark)
         case .keep(let standing): return [.handOver(keep(standing) ? .kept(standing) : .couldNotKeep(standing))]
-        // Nobody can be asked yet, and without an answer nothing changes on the phone.
-        case .ask(let coach): return [.handOver(.isAnotherCoach(coach))]
+        case .ask(let coach): return ask(about: coach)
         case .take(let item): return [.handOver(.replies(item.id, arrivals.take(item, from: giver)))]
         }
         return []
@@ -217,9 +229,27 @@ final class CoachMeetingAttempt {
         }
     }
 
+    /// Takes the new pairing out of the book before the page is up: until the person says yes there is no second coach, whatever happens to the app.
+    private func ask(about coach: UUID) -> [Step] {
+        do {
+            guard let recordID, let saved = try store.coachBook.records().first(where: { $0.coachID == coach }) else { return [.handOver(.isAnotherCoach(coach))] }
+            held = try store.coachBook.takeOut(recordID)
+            question = CoachMeetingQuestion(coachName: saved.name, pairedAt: saved.pairedAt, deviceName: picked.name)
+            return []
+        } catch {
+            FernletAuditLog.log("coachMeeting.question.notAsked")
+            return [.handOver(.isAnotherCoach(coach))]
+        }
+    }
+
     private func keep(_ standing: CoachStanding) -> Bool {
         guard let recordID else { return false }
         do {
+            if let held {
+                try store.coachBook.replace(with: held, standing: standing)
+                (self.held, isSameAgain) = (nil, true)
+                return true
+            }
             try store.coachBook.keep(standing, for: recordID)
             return true
         } catch {
@@ -283,7 +313,9 @@ final class CoachMeetingAttempt {
         case .connected where !hasMet:
             hasMet = true
             noteMeeting()
-        case .finished, .ended: handOverRules = nil
+        case .finished, .ended:
+            handOverRules = nil
+            held = nil
         case .connecting, .connected, .asking, .lost: break
         }
     }
@@ -292,6 +324,6 @@ final class CoachMeetingAttempt {
         refresh()
         pairingRules = nil
         handOverRules = nil
-        (newKey, shownCode, connection) = (nil, nil, nil)
+        (newKey, held, shownCode, connection) = (nil, nil, nil, nil)
     }
 }

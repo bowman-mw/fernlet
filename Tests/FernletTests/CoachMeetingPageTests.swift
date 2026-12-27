@@ -56,6 +56,19 @@ struct CoachMeetingPageTests {
         }
     }
 
+    @Test("A question that is open, answered yes, or never answered")
+    func question() {
+        let asked = CoachMeetingQuestion(coachName: "Sam", pairedAt: .distantPast, deviceName: "Sam B.")
+        #expect(CoachMeetingFacts(pairing: .finishing, handOver: .asking(UUID()), question: asked).page == .sameCoach(asked))
+        #expect(CoachMeetingFacts(handOver: .asking(UUID()), radioEnd: .lostForGood, question: asked).page == .notSame(coach: "Sam"))
+        for ending in HandOverEnding.allCases {
+            #expect(CoachMeetingFacts(handOver: .ended(ending, by: .theOther), question: asked).page == .notSame(coach: "Sam"))
+        }
+        #expect(CoachMeetingFacts(handOver: .connected(everythingIsHere: true), hasMet: true, question: asked, isSameAgain: true).page == .pairedAgain)
+        #expect(CoachMeetingFacts(handOver: .connected(everythingIsHere: true), hasMet: true, hasItems: true, question: asked, isSameAgain: true).page == .arrived)
+        #expect(CoachMeetingFacts(handOver: .ended(.removedDevice, by: .thisDevice), hasMet: true, question: asked, isSameAgain: true).page == .removedDevice)
+    }
+
     @Test("The stages of a pairing")
     func pairingStages() {
         #expect(CoachMeetingFacts().page == nil)

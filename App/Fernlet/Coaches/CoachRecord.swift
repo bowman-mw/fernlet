@@ -1,3 +1,4 @@
+import CryptoKit
 import FernletCoachPairing
 import Foundation
 
@@ -23,6 +24,13 @@ nonisolated struct CoachRecord: Codable, Equatable, Identifiable, Sendable {
 
     /// The coach's own id, once known.
     var coachID: UUID? { standing?.value.coach }
+}
+
+/// A pairing that isn't saved: the person has to say first whether it is a coach they have. Only in memory, so it is gone with the app.
+nonisolated struct CoachHeldPairing: Sendable {
+    let record: CoachRecord
+    /// The key this phone made for it.
+    let key: Curve25519.Signing.PrivateKey
 }
 
 /// A `CoachStanding` as it is written in the file. One that breaks the rules can't be read, and with it the

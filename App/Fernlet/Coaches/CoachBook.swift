@@ -136,6 +136,40 @@ final class CoachBook {
         return record
     }
 
+    /// Takes a coach nothing is known of yet out again, key and all, and gives back what was there.
+    func takeOut(_ id: UUID) throws -> CoachHeldPairing {
+        let record = try record(id)
+        guard record.standing == nil else { throw CoachBookProblem.notThisCoach }
+        guard case .found(let key) = keys.read(id) else { throw CoachBookProblem.keychain }
+        try remove(id)
+        return CoachHeldPairing(record: record, key: key)
+    }
+
+    /// Puts a pairing that was taken out in the place of the coach with the id in `standing`, who made a new key. The coach's id stays, and with
+    /// it their plans, their recipes and whether they are taken. The old key goes last: until the file is written the old pairing still works.
+    func replace(with held: CoachHeldPairing, standing: CoachStanding) throws {
+        var kept = try records()
+        guard let place = kept.firstIndex(where: { $0.coachID == standing.coach }) else { throw CoachBookProblem.unknownCoach }
+        guard let mark = phoneMark() else { throw CoachBookProblem.keychain }
+        let old = kept[place]
+        var record = held.record
+        (record.standing, record.phoneMark) = (CoachStoredStanding(standing), mark)
+        kept[place] = record
+        let choices = CoachLinkReceivingChoices(inbox: inbox)
+        let mustSwitchOff = try !record.isReceivingBeforeKnown && choices.isReceiving(from: standing.coach)
+        if mustSwitchOff { try choices.setReceiving(false, from: standing.coach) }
+        do {
+            try keys.save(held.key, for: record.id)
+            try write(kept)
+        } catch {
+            undo { try keys.delete(record.id) }
+            if mustSwitchOff { undo { try choices.setReceiving(true, from: standing.coach) } }
+            throw error
+        }
+        // Nothing asks for this one again. Should it stay, it opens nothing.
+        undo { try keys.delete(old.id) }
+    }
+
     /// The key this phone is known by to the coach of the record `id`.
     func key(for id: UUID) -> CoachKeyReading { keys.read(id) }
 

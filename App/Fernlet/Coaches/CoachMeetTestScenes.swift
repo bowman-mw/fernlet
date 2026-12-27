@@ -84,12 +84,15 @@ private struct CoachMeetSavedScene: View {
         ("paired", "paired"), ("working", "working"), ("arrived", "arrived"), ("arrivedChange", "arrived"), ("arrivedChoose", "arrived"),
         ("arrivedOff", "arrived"), ("cutOff", "cutOff"), ("cutOffMayComeBack", "cutOff"), ("oldSelf", "oldSelf"), ("oldSelfVersion", "oldSelf"),
         ("oldCoach", "oldCoach"), ("unreached", "unreached"), ("removedDevice", "removedDevice"), ("notExpected", "notExpected"),
+        ("same", "sameCoach"), ("sameLongName", "sameCoach"), ("sameYes", "pairedAgain"), ("sameNo", "notSame"),
     ]
     /// The scenes of the saved coaches' pages.
     nonisolated static let savedScenes = ["settings", "coach", "coachLongName", "coaches", "newPhone", "newPhoneAsk", "remove"]
     /// These stand still: what is on the line is what they show.
     private static let still = ["dialling", "checking", "working"]
     private static let mostSteps = 60
+    /// The coach was paired with before, and has another key now.
+    private static let withNewKey = ["same", "sameLongName", "sameYes", "sameNo"]
 
     let scene: String
     let store = CoachLinkSceneStore.make()
@@ -131,6 +134,7 @@ private struct CoachMeetSavedScene: View {
         case "dialling": choose(meeting)
         case "waiting", "declined", "scan", "checking", "cameraOff", "expired", "compare", "compareWaiting", "compareLongName", "mismatch",
              "stopped", "stoppedMayComeBack", "paired", "oldCoach": pair(meeting)
+        case _ where Self.withNewKey.contains(scene): pairAnew(meeting)
         default: meet(meeting)
         }
         return meeting
@@ -138,7 +142,7 @@ private struct CoachMeetSavedScene: View {
 
     /// What was before the scene: a coach who is saved, and what the coach's device has.
     private func prepare() {
-        let saved = ["listSaved", "dialling", "arrivedChange", "unreached", "removedDevice", "notExpected", "oldSelfVersion"]
+        let saved = ["listSaved", "dialling", "arrivedChange", "unreached", "removedDevice", "notExpected", "oldSelfVersion"] + Self.withNewKey
         if saved.contains(scene) { pairBefore(handingOver: scene == "arrivedChange" ? [.plan(changed(isLater: false))] : []) }
         switch scene {
         case "nobody": return
@@ -147,6 +151,9 @@ private struct CoachMeetSavedScene: View {
             if let standing = CoachStanding(coach: CoachLinkSceneStore.coachID, edition: 2, receivingKey: nil, removedDevices: [coach.device]) { coach.standing = standing }
         case "notExpected":
             if let other = CoachDeviceDouble(key: coach.key, standing: coach.standing) { replace(with: other) }
+        case _ where Self.withNewKey.contains(scene):
+            if let other = CoachDeviceDouble(name: coach.name.text, standing: coach.standing) { replace(with: other) }
+            return coach.waitForNewPhone()
         case "arrivedChange": changeMine()
         case "arrivedChoose": CoachLinkSceneStore.planOwn("Swim", .swimmingPool, on: 6, store)
         case "arrivedOff": switchOff()
@@ -175,6 +182,27 @@ private struct CoachMeetSavedScene: View {
         if scene == "mismatch" { coach.theyAreDifferent() }
         if scene == "compareWaiting" || scene == "paired" { match(meeting) }
         if scene == "paired" { coach.theyMatch() }
+        radio.deliver()
+    }
+
+    /// The row has a saved coach's name, so the first tap tries the old key, and "Pair again" pairs.
+    private func pairAnew(_ meeting: CoachMeeting) {
+        choose(meeting)
+        radio.deliver()
+        meeting.pairAgain()
+        radio.deliver()
+        coach.waitForNewPhone()
+        choose(meeting)
+        radio.deliver()
+        coach.accept()
+        radio.deliver()
+        meeting.scanned(coach.codeText?.text ?? "")
+        radio.deliver()
+        coach.theyMatch()
+        match(meeting)
+        radio.deliver()
+        guard case .sameCoach(let question) = meeting.page, ["sameYes", "sameNo"].contains(scene) else { return }
+        meeting.answer(question, isSame: scene == "sameYes")
         radio.deliver()
     }
 

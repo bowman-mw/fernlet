@@ -68,10 +68,10 @@ import Testing
     @Test("Every page has a scene, and a page that says why it ended has words")
     func everyPage() {
         let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .codeExpired(canScanAgain: true), .mismatch, .unreached,
-                                           .removedDevice, .notExpected, .oldCoach]
-        let others: [CoachMeetingPage] = [.nobody, .list(knowsSomeone: true), .waitingForCoach, .scan(isChecking: false), .cameraOff, .paired, .working,
+                                           .removedDevice, .notExpected, .notSame(coach: "Sam"), .oldCoach]
+        let others: [CoachMeetingPage] = [.nobody, .list(knowsSomeone: true), .waitingForCoach, .scan(isChecking: false), .cameraOff, .paired, .pairedAgain, .working,
                                           .arrived, .cutOff(mayComeBack: false), .oldSelf]
-        #expect(Set((endings + others).map(\.id) + ["compare"]) == Set(CoachMeetStage.pages.map(\.page)))
+        #expect(Set((endings + others).map(\.id) + ["compare", "sameCoach"]) == Set(CoachMeetStage.pages.map(\.page)))
         #expect(endings.allSatisfy { CoachMeetEnding($0, coach: "Sam") != nil } && others.allSatisfy { CoachMeetEnding($0, coach: "Sam") == nil })
         #expect(CoachMeetEnding(.pairingStopped(mayComeBack: true), coach: "Sam")?.mayComeBack == true)
     }
@@ -95,6 +95,19 @@ import Testing
         #expect(try words("arrivedChoose")[0] == ("Winter strength, part 2", "Needs your decision", false))
         #expect(try words("oldSelf")[0] == ("Plan", "Needs the update first", false))
         #expect(try words("arrivedOff").map(\.1) == ["Plans from Sam are off", "Plans from Sam are off"])
+    }
+
+    @Test("The question's sentences are about the saved coach, and the badges show both names")
+    func sameCoach() throws {
+        let stage = try stage("same"), meeting = try meeting(stage)
+        defer { meeting.stop() }
+        guard case .sameCoach(let question) = meeting.page else { Issue.record("no question"); return }
+        #expect(question.coachName == "Sam" && question.deviceName == "Sam" && stage.store.coachesInSettings.count == 1)
+        let day = CoachMeetCopy.day(question.pairedAt)
+        #expect(CoachMeetCopy.takesThePlace(question.pairedAt) == "If you say yes, this pairing takes the place of the one from \(day).")
+        #expect(CoachMeetCopy.yesItIs("Sam") == "Yes, it’s Sam" && CoachMeetCopy.pairedOn(question.pairedAt) == "Paired \(day)")
+        // Only one way on from a no.
+        #expect(CoachMeetEnding(.notSame(coach: "Sam"), coach: "Dana")?.acts.1 == nil)
     }
 
     // MARK: Deciding

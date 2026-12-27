@@ -14,7 +14,7 @@ struct CoachMeetEnding {
     let sentence: String
     let lines: [CoachMeetLines.Line]
     /// The main button and the one under it.
-    let acts: (Act, Act)
+    let acts: (Act, Act?)
     /// The radio still looks for that device.
     var mayComeBack = false
 
@@ -41,13 +41,16 @@ struct CoachMeetEnding {
         case .notExpected:
             self.init(FriendsSprites.people, Copy.notConnected(coach), Copy.notExpectedSentence(coach),
                       [.check(Copy.startFromPage(coach)), .check(Copy.ifAlready(coach)), .plans(Copy.plansStay(coach))], (.tryAgain, .pairAgain))
+        case .notSame(let saved):
+            let kept = CoachMeetName.inSentence(saved)
+            self.init(FriendsSprites.people, Copy.notPairedTitle, Copy.notSameSentence, [.check(Copy.stillThere(kept)), .check(Copy.sayYesNextTime(kept))], (.close, nil))
         case .oldCoach:
             self.init(WorldSprites.flag, Copy.coachIsOld(coach), Copy.coachIsOldSentence(coach), [.check(Copy.stillWorks(coach)), .check(Copy.onceUpdated(coach))], (.lookAgain, .close))
-        case .nobody, .list, .waitingForCoach, .scan, .cameraOff, .compare, .paired, .working, .arrived, .cutOff, .oldSelf: return nil
+        case .nobody, .list, .waitingForCoach, .scan, .cameraOff, .compare, .paired, .sameCoach, .pairedAgain, .working, .arrived, .cutOff, .oldSelf: return nil
         }
     }
 
-    private init(_ sprite: WorldSprite?, _ title: String, _ sentence: String, _ lines: [CoachMeetLines.Line], _ acts: (Act, Act)) {
+    private init(_ sprite: WorldSprite?, _ title: String, _ sentence: String, _ lines: [CoachMeetLines.Line], _ acts: (Act, Act?)) {
         (self.sprite, self.title, self.sentence, self.lines, self.acts) = (sprite, title, sentence, lines, acts)
     }
 }
@@ -68,7 +71,7 @@ struct CoachMeetEndingPage: View {
             CoachMeetLines(lines: ending.lines)
         } footer: {
             button(ending.acts.0, kind: .primary)
-            button(ending.acts.1, kind: .secondary)
+            if let second = ending.acts.1 { button(second, kind: .secondary) }
         }
     }
 

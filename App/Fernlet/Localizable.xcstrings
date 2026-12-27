@@ -117259,6 +117259,456 @@
         }
       }
     },
+    "coachMeet.same.again.sentence" : {
+      "comment" : "Under 'You’re paired with Sam again'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next time, just pick %@’s coach number."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La próxima vez, solo tienes que elegir el número de coach de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La próxima vez, solo tienes que elegir el número de coach de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La próxima vez, solo tienes que elegir el número de coach de %@."
+          }
+        }
+      }
+    },
+    "coachMeet.same.again.stay" : {
+      "comment" : "Under 'You’re paired with Sam again'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@’s plans and recipes are still on your phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas de %@ siguen en tu teléfono."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas de %@ siguen en tu teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas de %@ siguen en tu teléfono."
+          }
+        }
+      }
+    },
+    "coachMeet.same.again.title" : {
+      "comment" : "Heading once a coach with a new key is paired. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You’re paired with %@ again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelves a tener vinculación con %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelves a tener vinculación con %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelves a tener vinculación con %@"
+          }
+        }
+      }
+    },
+    "coachMeet.same.badge.device" : {
+      "comment" : "Over the name of the device in front of the person, beside the coach they have",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo"
+          }
+        }
+      }
+    },
+    "coachMeet.same.badge.paired" : {
+      "comment" : "Over the name of the coach the person has, beside the device in front of them. Argument: the day of the pairing, such as '12 Sep'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paired %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculación: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculación: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculación: %@"
+          }
+        }
+      }
+    },
+    "coachMeet.same.no" : {
+      "comment" : "Button, answers 'Is this your coach Sam?'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No, it isn’t"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, no es"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, no es"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, no es"
+          }
+        }
+      }
+    },
+    "coachMeet.same.not.again" : {
+      "comment" : "Under 'Not paired', after the person said that it isn't their coach. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If it was %@ after all, pair again and say yes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si al final era %@, vuelve a vincularte y di que sí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si al final era %@, vuelve a vincularte y di que sí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si al final era %@, vuelve a vincularte y di que sí."
+          }
+        }
+      }
+    },
+    "coachMeet.same.not.sentence" : {
+      "comment" : "Under 'Not paired', after the person said that it isn't their coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing from this device was saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha guardado nada de este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se guardó nada de este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se guardó nada de este dispositivo."
+          }
+        }
+      }
+    },
+    "coachMeet.same.not.still" : {
+      "comment" : "Under 'Not paired', after the person said that it isn't their coach. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your coach %@ is still in Fernlet, as before."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, tu coach, sigue en Fernlet como antes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, tu coach, sigue en Fernlet como antes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, tu coach, sigue en Fernlet como antes."
+          }
+        }
+      }
+    },
+    "coachMeet.same.notSure" : {
+      "comment" : "Under 'Is this your coach Sam?'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not sure? Say no. You can pair again any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Tienes dudas? Di que no. Puedes volver a vincularte cuando quieras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Tienes dudas? Di que no. Puedes volver a vincularte cuando quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Tienes dudas? Di que no. Puedes volver a vincularte cuando quieras."
+          }
+        }
+      }
+    },
+    "coachMeet.same.place" : {
+      "comment" : "Under 'Is this your coach Sam?'. Argument: the day of the earlier pairing, such as '12 Sep'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If you say yes, this pairing takes the place of the one from %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si dices que sí, esta vinculación ocupa el lugar de la del %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si dices que sí, esta vinculación ocupa el lugar de la del %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si dices que sí, esta vinculación ocupa el lugar de la del %@."
+          }
+        }
+      }
+    },
+    "coachMeet.same.sentence" : {
+      "comment" : "Under 'Is this your coach Sam?'. 'So' means that it is that coach.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This device says so, but Fernlet doesn’t recognize it. You can see who’s in front of you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo dice que sí, pero Fernlet no lo reconoce. Tú puedes ver a quién tienes delante."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo dice que sí, pero Fernlet no lo reconoce. Tú puedes ver a quién tienes enfrente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo dice que sí, pero Fernlet no lo reconoce. Tú puedes ver a quién tienes enfrente."
+          }
+        }
+      }
+    },
+    "coachMeet.same.stay" : {
+      "comment" : "Under 'Is this your coach Sam?'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@’s plans and recipes stay on your phone either way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas de %@ se quedan en tu teléfono en cualquier caso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas de %@ se quedan en tu teléfono en cualquier caso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los planes y las recetas de %@ se quedan en tu teléfono en cualquier caso."
+          }
+        }
+      }
+    },
+    "coachMeet.same.title" : {
+      "comment" : "Heading: a device says it is a coach the person has, but has another key. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Is this your coach %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Es %@, tu coach?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Es %@, tu coach?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Es %@, tu coach?"
+          }
+        }
+      }
+    },
+    "coachMeet.same.yes" : {
+      "comment" : "Button, answers 'Is this your coach Sam?'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yes, it’s %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sí, es %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sí, es %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sí, es %@"
+          }
+        }
+      }
+    },
     "coachMeet.scan.camera" : {
       "comment" : "VoiceOver, for the camera's picture. Argument: the coach's first name.",
       "extractionState" : "extracted_with_value",

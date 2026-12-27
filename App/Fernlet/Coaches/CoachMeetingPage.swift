@@ -1,4 +1,14 @@
 import FernletCoachPairing
+import Foundation
+
+/// Whether the device in front of the person is a coach they have, whom the phone knows under another key.
+nonisolated struct CoachMeetingQuestion: Equatable, Sendable {
+    /// The saved coach's name, and the day they were paired.
+    let coachName: String
+    let pairedAt: Date
+    /// What the device lists itself as. It may be another name.
+    let deviceName: String
+}
 
 /// Which page is up while Fernlet meets a coach. Who it is about is in ``CoachMeeting/coachName`` and ``CoachMeeting/coachNumber``, and what
 /// came in ``CoachMeeting/items``.
@@ -22,6 +32,12 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
     case pairingStopped(mayComeBack: Bool)
     /// Paired just now, and nothing has come yet.
     case paired
+    /// The person has to say whether this is a coach they have.
+    case sameCoach(CoachMeetingQuestion)
+    /// It is, and nothing has come yet.
+    case pairedAgain
+    /// It isn't, or they never said so, or it couldn't be saved. The coach they have, with this name, is as before.
+    case notSame(coach: String)
     /// Things are coming over.
     case working
     case arrived
@@ -52,6 +68,9 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
         case .mismatch: "mismatch"
         case .pairingStopped: "pairingStopped"
         case .paired: "paired"
+        case .sameCoach: "sameCoach"
+        case .pairedAgain: "pairedAgain"
+        case .notSame: "notSame"
         case .working: "working"
         case .arrived: "arrived"
         case .cutOff: "cutOff"
@@ -86,6 +105,10 @@ nonisolated struct CoachMeetingFacts {
     var isScanningAgain = false
     /// The code on the screen, kept for the moment between both people's yes and the pairing being saved.
     var shownCode: SafetyCode?
+    /// What the person was asked about who this is, also once it is answered.
+    var question: CoachMeetingQuestion?
+    /// They said yes, and the new pairing is in the place of the old one.
+    var isSameAgain = false
 
     /// The page, or nil while the list stays up.
     var page: CoachMeetingPage? {
@@ -130,23 +153,30 @@ nonisolated struct CoachMeetingFacts {
 
     // MARK: A hand-over
 
-    private var isNewAndEmpty: Bool { pairing != nil && !hasItems }
+    private var isNewAndEmpty: Bool { (pairing != nil || isSameAgain) && !hasItems }
+    private var justPaired: CoachMeetingPage { isSameAgain ? .pairedAgain : .paired }
 
     private func page(in stage: HandOverPhoneStage) -> CoachMeetingPage? {
+        if let question, !isSameAgain {
+            // Without a yes there is no pairing, whatever became of the connection.
+            if case .asking = stage, radioEnd == nil { return .sameCoach(question) }
+            return .notSame(coach: question.coachName)
+        }
         switch stage {
         case .connecting:
             if radioEnd != nil { return .unreached }
-            if isNewAndEmpty { return .paired }
+            if isNewAndEmpty { return justPaired }
             // Back after a drop, it starts with the greeting again.
             return hasMet || pairing != nil ? .working : nil
         case .connected(let everythingIsHere):
-            if isNewAndEmpty { return .paired }
+            if isNewAndEmpty { return justPaired }
             guard everythingIsHere else { return .working }
             return needsUpdate ? .oldSelf : .arrived
+        // Only for the moment before the question is up.
         case .asking: return .working
         case .finished:
             if needsUpdate { return .oldSelf }
-            return isNewAndEmpty ? .paired : .arrived
+            return isNewAndEmpty ? justPaired : .arrived
         case .lost:
             // A device that never proved who it is has nothing to be cut off from.
             return hasMet || pairing != nil ? .cutOff(mayComeBack: mayComeBack) : .unreached

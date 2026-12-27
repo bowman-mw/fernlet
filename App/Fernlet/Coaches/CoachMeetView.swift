@@ -90,8 +90,8 @@ struct CoachMeetView: View {
         guard let meeting, let name = meeting.coachName.map(CoachMeetName.inSentence) else { return CoachMeetCopy.connect }
         return switch meeting.page {
         case .nobody, .list, .waitingForCoach, .declined, .unreached: CoachMeetCopy.connect
-        case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped: CoachMeetCopy.pairWith(name)
-        case .paired, .working, .arrived, .cutOff, .oldSelf, .oldCoach, .removedDevice, .notExpected: CoachLinkCopy.titled(name)
+        case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped, .sameCoach, .notSame: CoachMeetCopy.pairWith(name)
+        case .paired, .pairedAgain, .working, .arrived, .cutOff, .oldSelf, .oldCoach, .removedDevice, .notExpected: CoachLinkCopy.titled(name)
         }
     }
 
@@ -109,6 +109,8 @@ struct CoachMeetView: View {
         case .compare(let code, let isWaiting):
             CoachMeetCheckPage(name: name, code: code, isWaiting: isWaiting, onMatch: { meeting.theyMatch(code) }, onDifferent: meeting.theyAreDifferent)
         case .paired: CoachMeetPairedPage(name: name, onDone: close)
+        case .sameCoach(let question): CoachMeetSamePage(question: question) { meeting.answer(question, isSame: $0) }
+        case .pairedAgain: CoachMeetPairedAgainPage(name: name, onDone: close)
         default: laterPage(of: meeting, name: name)
         }
     }

@@ -369,7 +369,7 @@ import Testing
         #expect(try rig.page == .paired && rig.book.records().map(\.id) == [record.id])
     }
 
-    @Test("Another coach's id is refused, and neither coach hears of the other")
+    @Test("Another coach's id is never just taken, and neither coach hears of the other")
     func twoCoaches() throws {
         let rig = try Rig(), riley = try rig.save("Riley", coachKey: .init()), rileysID = UUID()
         try rig.book.keep(try #require(CoachStanding(coach: rileysID, edition: 1, receivingKey: nil, removedDevices: [])), for: riley.id)
@@ -391,8 +391,11 @@ import Testing
         try liar.save()
         liar.coach.give(try liar.plan())
         try liar.meet()
-        #expect(try liar.page == .unreached && liar.meeting.items.isEmpty && liar.links.rows(0).isEmpty)
-        #expect(try liar.book.records().compactMap(\.coachID) == [rileysID])
+        guard case .sameCoach(let question) = try liar.page else { throw Unexpected() }
+        #expect(question.coachName == "Riley" && question.deviceName == "Sam")
+        try liar.meeting.answer(question, isSame: false)
+        #expect(try liar.page == .notSame(coach: "Riley") && liar.meeting.items.isEmpty && liar.links.rows(0).isEmpty)
+        #expect(try liar.book.records() == [liar.book.records().first { $0.id == known.id }].compactMap(\.self))
     }
 
     @Test("Two hundred things and no more")

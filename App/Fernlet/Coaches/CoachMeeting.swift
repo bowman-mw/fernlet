@@ -170,6 +170,12 @@ final class CoachMeeting {
         look()
     }
 
+    /// "Yes, it’s Sam" and "No, it isn’t". `question` is the one the page showed.
+    func answer(_ question: CoachMeetingQuestion, isSame: Bool) {
+        guard mayGoOn() else { return }
+        attempt?.answer(question, isSame: isSame)
+    }
+
     /// The person decided about the thing `id` in its questions' sheet. A sheet that was only closed is no decision, so this isn't called then.
     func decisionMade(on id: CoachMeetingItem.ID) {
         guard mayGoOn(), let reply = arrivals.decided(id) else { return }
