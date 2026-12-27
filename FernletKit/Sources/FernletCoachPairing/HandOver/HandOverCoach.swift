@@ -279,6 +279,7 @@ public struct HandOverCoach: ~Copyable, Sendable {
             return [.phoneKnows(standing)]
         case (.knows(let mark), .closing(var open, let clock)):
             try hearsKnown(mark, &open)
+            open.isAsking = false
             state = .closing(open, clock)
             return [.phoneKnows(standing)]
         case (.asks, .open(var open)):

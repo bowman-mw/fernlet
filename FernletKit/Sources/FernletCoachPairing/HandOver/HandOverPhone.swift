@@ -267,7 +267,8 @@ public struct HandOverPhone: ~Copyable, Sendable {
     /// An answer about something that didn't come over this connection goes nowhere: the coach's device gives the item again next time.
     private mutating func say(_ reply: HandOverReply, about id: UUID) -> [HandOverPhoneAction] {
         withApp.remove(id)
-        guard case .open(var open) = state, let last = open.came[id] else { return [] }
+        // One that is held goes to the app after the yes, and only what is said then counts.
+        guard case .open(var open) = state, open.held?.id != id, let last = open.came[id] else { return [] }
         guard last == nil || last == .waiting && reply.isFinal else { return [] }
         open.came[id] = .some(reply)
         if open.underWay == id { open.underWay = nil }

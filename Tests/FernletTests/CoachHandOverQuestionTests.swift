@@ -144,6 +144,44 @@ struct CoachHandOverQuestionTests {
     // MARK: Who may ask, and about whom
 
     /// Only a coach the phone has just been paired with raises the question. Every other id is as before.
+    /// "Yes" is on its way when the coach finishes: what came is still answered, and both sides finish.
+    @Test func yesMayCrossFinish() throws {
+        let meeting = try Self.asking()
+        meeting.coach(.finish)
+        meeting.phone(.isSameCoach(Self.sam))
+        meeting.deliver()
+        #expect(meeting.coachStage == .finished && meeting.phoneStage == .finished)
+        #expect(meeting.known == meeting.kept && meeting.taken.count == 1 && meeting.replies.values.map(\.self) == [.saved])
+    }
+
+    /// The app still had this item from before a drop. What it says during the question isn't told, and after yes the item goes to it again.
+    @Test func aLateReplyWaitsForTheAnswer() throws {
+        let item = try HandOverSamples.item(1), other = try HandOverSamples.standing(coach: 0xC9), keys = HandOverMeeting.Keys(), now = ContinuousClock.now
+        let device = try HandOverSamples.device(0xD1), line = ConnectionMark.random()
+        var phone = HandOverPhone(coach: KnownCoach(key: keys.coachKey, standing: nil, otherCoaches: [Self.sam]), key: PhoneLastingKey(keys.phone))
+        func meet(_ standing: CoachStanding) -> [HandOverPhoneAction] {
+            var coach = HandOverCoach(key: CoachLastingKey(keys.coach), device: device, standing: standing, phones: [keys.phoneKey])
+            _ = coach.handle(.give(item), at: now)
+            _ = phone.handle(.connected(line, afterPairing: false), at: now)
+            var asked: [HandOverPhoneAction] = [], says = coach.handle(.connected(line), at: now)
+            for _ in 0..<32 where !says.isEmpty {
+                guard case .send(let bytes, _) = says.removeFirst() else { continue }
+                for action in phone.handle(.received(bytes, over: line), at: now) {
+                    if case .send(let back, _) = action { says += coach.handle(.received(back, over: line), at: now) } else { asked.append(action) }
+                }
+            }
+            return asked
+        }
+        #expect(meet(other) == [.keep(other), .take(item)])
+        _ = phone.handle(.couldNotKeep(other), at: now)
+        _ = phone.handle(.dropped(line), at: now)
+        let sams = try HandOverSamples.standing()
+        #expect(meet(sams) == [.ask(Self.sam)])
+        #expect(phone.handle(.replies(item.id, .saved), at: now).isEmpty)
+        #expect(phone.handle(.isSameCoach(Self.sam), at: now) == [.keep(sams)])
+        #expect(phone.handle(.kept(sams), at: now).contains(.take(item)))
+    }
+
     @Test func onlyANewCoachRaisesIt() throws {
         let stranger = try Self.meeting(try HandOverSamples.standing(coach: 0xC9))
         stranger.connect()

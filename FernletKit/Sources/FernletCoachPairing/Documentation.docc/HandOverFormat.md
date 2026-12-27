@@ -51,9 +51,9 @@ hand-over after a pairing, in place of step 6:
 | --- | --- | --- | --- |
 | 6a | Phone | "I'm asking the trainee" | Neither side counts the time. One item may have come already: the phone holds it, unread |
 | 6b | Phone | After yes, once the new key and this standing are saved in the place of the old ones: step 6 as always | The 60 seconds for the item start now |
-| 6c | Phone | After no, a closed question, a lock, "done" from the coach's device, or a save that failed: it stops, with "not kept" | Nothing of the pairing is left on the phone, and the earlier one is as it was |
+| 6c | Phone | After no, a closed question, a lock, "done" from the coach's device, or a save that failed: it stops, with "not kept" | Nothing of the pairing is left on the phone, and the earlier one is as it was. Only where the phone couldn't take the pairing out before it asked, it says "not kept" at once and still knows the new key, without an id |
 
-- A lost connection while the question is open is a no as well, and nobody can tell the coach's device so. If the same phone connects again, the trainee had said yes just before.
+- A lost connection while the question is open is a no as well, and nobody can tell the coach's device so. If the same phone proves who it is again, the trainee had said yes just before.
 - The new key is a new beginning. After yes the standing that the coach's device says now counts, also when its edition is lower than the one saved under the old key.
 - What the trainee is asked rests on nothing but the id. Whoever was paired in person and knows a coach's id can raise the question, and the trainee's yes is the only thing that puts them in that coach's place.
 
