@@ -15,7 +15,7 @@ import Testing
 
     // MARK: When there is nothing
 
-    @Test("Switched off, in a decoy and behind the lock there is no row, nothing to find and no page")
+    @Test("Switched off or in a decoy there is no row, nothing to find and no page; the passcode's lock changes nothing")
     func nothing() throws {
         let store = try stage("coach").store
         defer { store.ageAssurance.clear() }
@@ -33,9 +33,10 @@ import Testing
         store.duressSessionActive = false
         #expect(isShown())
         store.lockState = .locked(cooldownDeadline: nil)
-        #expect(isAbsent())
-        store.lockState = .notConfigured
         #expect(isShown())
+        store.duressSessionActive = true
+        #expect(isAbsent(), "a decoy hides them, locked or not")
+        store.duressSessionActive = false
         store.ageAssurance.applyDetermination(lowerBound: 5, upperBound: 9, provenance: .guardianDeclared)
         #expect(isAbsent())
     }

@@ -20,7 +20,7 @@ final class CoachMeeting {
     /// Seconds a hand-over may take, all in all.
     nonisolated private static let mostTicks = 4 * 60 * 60
 
-    /// Whether ``stop()`` was called, by the page or by a lock, a decoy or a wipe. The pages close then.
+    /// Whether ``stop()`` was called, by the page or by a decoy or a wipe. The pages close then.
     private(set) var isStopped = false
     /// The devices listed now, as rows.
     private var nearby: [CoachMeetingRow] = []
@@ -185,7 +185,7 @@ final class CoachMeeting {
         attempt?.answer(reply, about: id)
     }
 
-    /// "Close" and "Done", and what a lock, a decoy or a wipe calls: ends everything, now and for good. No event, tick or tap after it does
+    /// "Close" and "Done", and what a decoy or a wipe calls: ends everything, now and for good. No event, tick or tap after it does
     /// anything.
     func stop() {
         guard !isStopped else { return }

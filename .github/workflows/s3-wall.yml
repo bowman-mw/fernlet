@@ -1895,7 +1895,7 @@ jobs:
       - name: Meeting a coach near by (the trainee's side in Fernlet, switched off in every shipping build)
         # CoachMeetingBoundaryTests notices the switch turned on or a way in past it. Beside it: the coaches this phone
         # knows (never a friend, known by id and not by name, only the key synced), what a coach hands over, the radio,
-        # and that a decoy, the lock and a wipe end a meeting with nothing half saved.
+        # that a decoy and a wipe end a meeting with nothing half saved, and that the passcode's lock leaves it alone.
         run: |
           set -euo pipefail
           Scripts/run-gated-suites.sh coach-meeting 128 \

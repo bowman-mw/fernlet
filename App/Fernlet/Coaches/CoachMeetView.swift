@@ -7,7 +7,7 @@ import SwiftUI
 /// Meeting a coach near by, over the whole screen: the wooden plate, and the page ``CoachMeeting`` is on.
 ///
 /// It makes the meeting as it opens and ends it as it closes. It closes itself when the meeting is stopped, by a
-/// lock, a decoy or a wipe, and where there must be none.
+/// decoy or a wipe, and where there must be none.
 struct CoachMeetView: View {
     let store: FernletStore
     /// Makes the meeting; a test scene brings its own radio.

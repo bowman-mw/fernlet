@@ -270,12 +270,7 @@ final class FernletStore {
         return derivedSignalsService.signalDayProgress.filter { !Self.journalSignalNames.contains($0.signalName) }
     }
     var photowallSeeds: [PhotowallSeed] = []
-    var lockState: FernletLockState = .notConfigured {
-        didSet {
-            // A lock takes every page about a coach away, and the radio with it.
-            if case .locked = lockState, lockState != oldValue { coachMeeting?.stop() }
-        }
-    }
+    var lockState: FernletLockState = .notConfigured
     /// The tab `ContentView` currently presents — mirrored here from its `@State` exactly as
     /// ``lockState`` and ``duressSessionActive`` are (from `handleTabChange` and the launch wiring),
     /// because the run policy's funnel (network migration P7 item 2) reads the tab while the scene's
@@ -377,7 +372,7 @@ final class FernletStore {
     @ObservationIgnored var coachLinkInbox = CoachLinkInbox.shared
     /// The coaches this phone is paired with. The app's one file and keychain service; a test hands in its own.
     @ObservationIgnored var coachBook = CoachBook.shared
-    /// The meeting with a coach that is under way, so that a lock, a decoy and a wipe can stop it. Its page owns it.
+    /// The meeting with a coach that is under way, so that a decoy and a wipe can stop it. Its page owns it.
     @ObservationIgnored weak var coachMeeting: CoachMeeting?
     /// Fernlet's mesh features and the mesh engine they ride (FernletSocial's composition, ProximityKit
     /// plan step A0.5.5), built on the first touch of this property or of ``meshNetworkManager``: it
