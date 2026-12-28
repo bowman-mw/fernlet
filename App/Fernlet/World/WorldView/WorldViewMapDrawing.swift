@@ -273,7 +273,7 @@ nonisolated struct WorldViewMapDrawing: Sendable {
         // Bounded: the road kinds.
         return AtlasRoadKind.allCases.compactMap { kind in
             let pieces = facts.roads.pieces.filter { $0.kind == kind }
-            let path = WorldRoadPainter.path(pieces, size: camera.size, projection: projection)
+            let path = WorldRoadPainter.path(pieces, size: camera.size, projection: projection, joined: true)
             return path.isEmpty ? nil : RoadPath(kind: kind, path: path)
         }
     }

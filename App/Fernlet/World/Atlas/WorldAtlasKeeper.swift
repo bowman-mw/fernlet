@@ -103,10 +103,13 @@ final class WorldAtlasKeeper {
     @ObservationIgnored private var shore: WorldShoreMask??
     /// ``drawnShore``, once made for the regions in ``mapRegions``.
     @ObservationIgnored private var drawn: WorldDrawnShore?
+    /// ``drawnRoads``, once made for the regions in ``mapRegions``.
+    @ObservationIgnored private var roads: WorldDrawnRoads?
     /// The downloaded regions the maps may draw, none in a decoy. The passport never reads them.
     var mapRegions: [WorldMapRegion] = [] {
         didSet {
             drawn = nil
+            roads = nil
             mapRegionsChange += 1
         }
     }
@@ -261,6 +264,17 @@ final class WorldAtlasKeeper {
         if let drawn { return drawn }
         let made = WorldDrawnShore(base: base, regions: regions)
         drawn = made
+        return made
+    }
+
+    /// The major roads for the maps that draw and count them (Home, Your world, the city card): the downloaded regions'
+    /// in their squares, else the atlas's. Nil when ``openedAtlas`` is. A trip's geography reads the atlas itself.
+    var drawnRoads: WorldDrawnRoads? {
+        let regions = mapRegions
+        guard let atlas = openedAtlas else { return nil }
+        if let roads { return roads }
+        let made = WorldDrawnRoads(atlas: atlas, regions: regions)
+        roads = made
         return made
     }
 

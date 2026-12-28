@@ -235,7 +235,7 @@ struct WorldMapHome: View {
         .task { await applyTestScenes() }
         // Again once the atlas, opening off the main actor at launch, is open, and when the downloaded regions change.
         .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange]) { makeTerrain() }
-        .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, atlas: store.worldFog.atlas.openedAtlas) }
+        .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, roads: store.worldFog.atlas.drawnRoads) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.
         .onChange(of: store.worldFog.wornWays) { updateWorn() }
         // A subway hop changes no counter: the kept trips say when one came or went.
@@ -709,10 +709,11 @@ struct WorldMapHome: View {
                            worn: wornScene?.drawing ?? worn.drawing, hops: subwayHops.map { [$0.from, $0.to] })
     }
 
-    /// What the crossed roads are worked out from: the lifted cells' count, whether a decoy shows, and the atlas.
+    /// What the crossed roads are worked out from: the lifted cells' count, whether a decoy shows, the atlas, and the
+    /// downloaded regions.
     private var roadsSource: [Int] {
         [store.worldFog.visibleCells.count, store.worldFog.isDecoy ? 1 : 0, store.duressSessionActive ? 1 : 0,
-         store.worldFog.atlas.isOpeningAtlas ? 1 : 0]
+         store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange]
     }
 
     /// Whether the crossed roads draw over the fog: Home zoomed in on a found city (the city view, `ex-city-view`).

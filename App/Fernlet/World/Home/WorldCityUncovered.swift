@@ -44,8 +44,8 @@ nonisolated enum WorldCityUncovered {
 
     /// The major roads crossed inside the city (the card's "Major roads crossed"): the roads the lifted cells inside
     /// `area` lie on (`AtlasRoadCrossings`), so a road counts for the city it was crossed in.
-    static func roadsCrossed(in area: Area, lifted: Set<HexCell>, atlas: WorldAtlas) -> Int {
-        AtlasRoadCrossings(cells: insideCells(area, lifted: lifted), atlas: atlas).count
+    static func roadsCrossed(in area: Area, lifted: Set<HexCell>, roads: WorldDrawnRoads) -> Int {
+        AtlasRoadCrossings(cells: insideCells(area, lifted: lifted), roads: roads).count
     }
 
     /// The cells of `lifted` that lie in `area` (by bucket).
@@ -135,14 +135,22 @@ final class WorldCityUncoveredCache {
 
     private var shares: [String: (cells: Int, share: Double)] = [:]
     private var roads: [String: (cells: Int, count: Int)] = [:]
+    /// The roads ``roads`` counted: a downloaded region changes them, and the counts with them.
+    private var counted: WorldDrawnRoads?
 
-    /// How many major roads were crossed inside `city` with `lifted` (from memory when the count is unchanged).
-    func roadsCrossed(in city: AtlasCity, atlas: WorldAtlas, lifted: Set<HexCell>) async -> Int {
+    /// How many major roads were crossed inside `city` with `lifted` (from memory when the count and the roads
+    /// are unchanged).
+    func roadsCrossed(in city: AtlasCity, atlas: WorldAtlas, among drawn: WorldDrawnRoads, lifted: Set<HexCell>) async -> Int {
+        if counted !== drawn {
+            counted = drawn
+            roads.removeAll(keepingCapacity: true)
+        }
         if let kept = roads[city.token], kept.cells == lifted.count { return kept.count }
         let area = WorldCityUncovered.area(of: city, in: atlas)
         let count = await Task.detached(priority: .utility) {
-            WorldCityUncovered.roadsCrossed(in: area, lifted: lifted, atlas: atlas)
+            WorldCityUncovered.roadsCrossed(in: area, lifted: lifted, roads: drawn)
         }.value
+        guard counted === drawn else { return count }
         if roads.count >= Self.maxCities { roads.removeAll(keepingCapacity: true) }
         roads[city.token] = (lifted.count, count)
         return count

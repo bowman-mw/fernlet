@@ -165,11 +165,10 @@ final class WorldViewModel {
             let shore = content.shore
             raster = await Task.detached(priority: .userInitiated) { WorldViewLandRaster(atlas: atlas, shore: shore) }.value
         }
-        if roads.generation == 0, let atlas = content.atlas, !content.liftedCells.isEmpty {
+        if roads.generation == 0, let drawn = content.roads ?? content.atlas.map({ WorldDrawnRoads(atlas: $0) }), !content.liftedCells.isEmpty {
             let cells = content.liftedCells
             roads = await Task.detached(priority: .userInitiated) {
-                let crossed = AtlasRoadCrossings(cells: cells, atlas: atlas)
-                return WorldRoadDrawing.make(roads: crossed.roads(in: atlas), generation: 1)
+                WorldRoadDrawing.make(roads: AtlasRoadCrossings(cells: cells, roads: drawn).roads, generation: 1)
             }.value
         }
         if wornRoads.generation == 0, !content.wornWays.isEmpty {

@@ -5,7 +5,7 @@ import Foundation
 // is stored for it: the answer is derived from the lifted cells each time they change, so it follows every wipe and
 // a decoy's own cells by itself, and needs no file, key or backup of its own.
 
-/// Which major roads (``WorldAtlas/roads``) the lifted fog cells lie on: a cell lies on a road when its centre is
+/// Which major roads (``WorldDrawnRoads``) the lifted fog cells lie on: a cell lies on a road when its centre is
 /// within one cell radius (``MercatorHexGrid/radius``, centre to corner) of one of the road's segments, measured in
 /// Web Mercator, which keeps shapes. A route that goes from one side of a road's line to the other lifts a chain of
 /// touching cells, so one of them always lies on the line; the gap-closer fills the single cells a fast walk skips.
@@ -14,8 +14,9 @@ import Foundation
 /// cell holding their centre (and its neighbour when the centre sits within a cell radius of the line between
 /// them), only one-degree cells that hold road segments are read, and inside each the segments are bucketed on a
 /// ``fineSide`` × ``fineSide`` grid so a cell is measured against the few segments near it. Each one-degree cell's
-/// answer is kept with a signature of its lifted cells, so the next ``update(cells:atlas:)`` re-reads only the
-/// one-degree cells whose lifted cells changed. A value type: the app keeps one, hands a copy and the cells to a
+/// answer is kept with a signature of its lifted cells, so the next ``update(cells:roads:)`` re-reads only the
+/// one-degree cells whose lifted cells changed, and all of them when the roads themselves are others (a region arrived).
+/// A road in parts, one side of a downloaded region's edge and the other, is crossed whole when any part is. A value type: the app keeps one, hands a copy and the cells to a
 /// background task, and takes the updated copy back.
 ///
 /// Bounded (Power of 10): at most ``maxCells`` lifted cells are read; each segment is listed in at most
@@ -27,7 +28,7 @@ public nonisolated struct AtlasRoadCrossings: Sendable {
     public static let fineSide = 32
 
     /// One one-degree cell's answer: a signature of the lifted cells read there, their count, and the roads they
-    /// lie on (indices into ``WorldAtlas/roads``, ascending).
+    /// lie on (indices into the table's roads, ascending).
     struct Entry: Sendable, Equatable {
         let signature: UInt64
         let count: Int
@@ -42,19 +43,20 @@ public nonisolated struct AtlasRoadCrossings: Sendable {
 
     /// Each read one-degree cell's answer, by the road index's key (row × 360 + column).
     private(set) var entries: [Int: Entry] = [:]
-    /// The crossed roads, as indices into ``WorldAtlas/roads``, ascending, each once.
+    /// The crossed roads with every part of each, as indices into the table's roads, ascending, each once.
     public private(set) var roadIndices: [Int32] = []
+    /// How many roads are crossed, one in parts counted once.
+    public private(set) var count = 0
+    /// The roads the answers are about.
+    private var source: WorldDrawnRoads?
 
     /// No road crossed.
     public init() {}
 
-    /// The roads `cells` lie on in `atlas`, worked out afresh.
-    public init(cells: some Sequence<HexCell>, atlas: WorldAtlas) {
-        update(cells: cells, atlas: atlas)
+    /// The roads of `roads` that `cells` lie on, worked out afresh.
+    public init(cells: some Sequence<HexCell>, roads: WorldDrawnRoads) {
+        update(cells: cells, roads: roads)
     }
-
-    /// How many roads are crossed.
-    public var count: Int { roadIndices.count }
 
     /// Whether no road is crossed.
     public var isEmpty: Bool { roadIndices.isEmpty }
@@ -62,20 +64,26 @@ public nonisolated struct AtlasRoadCrossings: Sendable {
     /// How many one-degree cells were read (the cache's size; tests).
     var readCellCount: Int { entries.count }
 
-    /// The crossed roads themselves, in table order.
-    public func roads(in atlas: WorldAtlas) -> [AtlasRoad] {
-        roadIndices.compactMap { atlas.roads.indices.contains(Int($0)) ? atlas.roads[Int($0)] : nil }
+    /// The crossed roads themselves, every part of each, in table order.
+    public var roads: [AtlasRoad] {
+        guard let all = source?.table.roads else { return [] }
+        return roadIndices.compactMap { all.indices.contains(Int($0)) ? all[Int($0)] : nil }
     }
 
-    /// The crossed roads' frozen tokens.
-    public func tokens(in atlas: WorldAtlas) -> Set<String> {
-        Set(roads(in: atlas).map(\.token))
-    }
+    /// The crossed roads' tokens.
+    public var tokens: Set<String> { Set(roads.map(\.token)) }
+
+    /// Whether these answers are about `roads`.
+    public func isAbout(_ roads: WorldDrawnRoads) -> Bool { source === roads }
 
     /// Works the crossed roads out for `cells` (the whole lifted history, or a decoy's own cells), re-reading only
-    /// the one-degree cells whose lifted cells changed since the last update. An empty sequence empties it.
-    public mutating func update(cells: some Sequence<HexCell>, atlas: WorldAtlas) {
-        let groups = Self.group(cells, index: atlas.roadGrid)
+    /// the one-degree cells whose lifted cells changed since the last update, or everything for other `roads`. An empty
+    /// sequence empties it.
+    public mutating func update(cells: some Sequence<HexCell>, roads drawn: WorldDrawnRoads) {
+        if !isAbout(drawn) { entries = [:] }
+        source = drawn
+        let table = drawn.table
+        let groups = Self.group(cells, index: table.grid)
         var next: [Int: Entry] = [:]
         // Bounded: one entry per one-degree cell holding lifted cells and road segments.
         for (key, group) in groups {
@@ -83,11 +91,13 @@ public nonisolated struct AtlasRoadCrossings: Sendable {
                 next[key] = kept
                 continue
             }
-            let roads = Self.roadsUnder(group.points, key: key, atlas: atlas)
+            let roads = Self.roadsUnder(group.points, key: key, table: table)
             next[key] = Entry(signature: group.signature, count: group.points.count, roads: roads)
         }
         entries = next
-        roadIndices = Array(Set(next.values.flatMap(\.roads))).sorted()
+        let wholes = Set(next.values.flatMap(\.roads).map { table.whole[Int($0)] })
+        count = wholes.count
+        roadIndices = wholes.flatMap { table.parts[$0] ?? [$0] }.sorted()
     }
 
     // MARK: Grouping
@@ -132,17 +142,16 @@ public nonisolated struct AtlasRoadCrossings: Sendable {
     }
 
     /// The roads whose segments in one-degree cell `key` lie within a cell radius of any of `points`, ascending.
-    static func roadsUnder(_ points: [(x: Double, y: Double)], key: Int, atlas: WorldAtlas) -> [Int32] {
-        guard let listed = atlas.roadGrid.cells[key], !points.isEmpty else { return [] }
-        let segments = mercatorSegments(listed, roads: atlas.roads)
+    static func roadsUnder(_ points: [(x: Double, y: Double)], key: Int, table: WorldDrawnRoads.Table) -> [Int32] {
+        guard let listed = table.grid.cells[key], !points.isEmpty else { return [] }
+        let segments = mercatorSegments(listed, roads: table.roads)
         let box = mercatorBox(key: key)
         let radius = MercatorHexGrid.radius
         let buckets = bucket(segments, box: box, radius: radius)
         var found = Set<Int32>()
         // Bounded: the group's points (at most maxCells), each against one bucket's segments.
         for point in points {
-            guard let slot = slot(of: point, in: box) else { continue }
-            for index in buckets[slot] ?? [] where !found.contains(segments[index].road) {
+            for index in buckets[slot(of: point, in: box)] ?? [] where !found.contains(segments[index].road) {
                 let segment = segments[index]
                 if distance(point, segment.a, segment.b) <= radius { found.insert(segment.road) }
             }
@@ -171,12 +180,11 @@ public nonisolated struct AtlasRoadCrossings: Sendable {
         return (north.x, north.y, max(south.x - north.x, 1e-12), max(south.y - north.y, 1e-12))
     }
 
-    /// The fine bucket (row × fineSide + column) holding `point`, or nil outside the box.
-    static func slot(of point: (x: Double, y: Double), in box: (x: Double, y: Double, width: Double, height: Double)) -> Int? {
-        let column = Int(((point.x - box.x) / box.width * Double(fineSide)).rounded(.down))
-        let row = Int(((point.y - box.y) / box.height * Double(fineSide)).rounded(.down))
-        guard (0..<fineSide).contains(column), (0..<fineSide).contains(row) else { return nil }
-        return row * fineSide + column
+    /// The fine bucket (row × fineSide + column) holding `point`; the nearest one for a point just over the box's edge,
+    /// whose cell may still lie on a road inside it (``keys(near:radius:)``).
+    static func slot(of point: (x: Double, y: Double), in box: (x: Double, y: Double, width: Double, height: Double)) -> Int {
+        func clamp(_ share: Double) -> Int { min(max(Int((share * Double(fineSide)).rounded(.down)), 0), fineSide - 1) }
+        return clamp((point.y - box.y) / box.height) * fineSide + clamp((point.x - box.x) / box.width)
     }
 
     /// Each segment listed in every fine bucket its box, grown by `radius`, touches (clamped to the box).
