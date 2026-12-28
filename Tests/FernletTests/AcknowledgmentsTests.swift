@@ -165,7 +165,8 @@ struct AcknowledgmentsTests {
     @Test func theMapDataSectionCreditsOpenStreetMapUnderTheODbL() throws {
         let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
         let map = try #require(screen.range(of: "private var mapDataSection"))
-        let section = screen[map.lowerBound...].prefix(1_500)
+        let end = try #require(screen.range(of: "private var airportsSection"))
+        let section = screen[map.lowerBound..<end.lowerBound]
         #expect(section.contains("© OpenStreetMap contributors, under the Open Database License (ODbL)"),
                 "the Map data section lost OpenStreetMap's credit or the licence's name")
         #expect(section.contains("WorldOpenStreetMapCredit()"), "the Map data section lost the © OpenStreetMap link")
@@ -177,6 +178,20 @@ struct AcknowledgmentsTests {
             #expect(folded.contains("© OpenStreetMap contributors"), "\(path) lacks OpenStreetMap's credit")
             #expect(folded.contains("ODbL") || folded.contains("Open Database License"), "\(path) does not name the ODbL")
         }
+    }
+
+    /// Downloaded map regions are OpenStreetMap's under the ODbL too: the screen and NOTICE say where they come from and
+    /// where their public copy is, and neither says any more that the app never downloads map data.
+    @Test func theMapDataSectionCreditsTheDownloadedRegions() throws {
+        let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
+        #expect(screen.contains("With Download maps on, Fernlet downloads map regions from maps.fernlet.com."))
+        #expect(screen.contains("highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL"))
+        #expect(screen.contains("from the releases of Fernlet's source repository"))
+        let notice = try RepoRoot.source("NOTICE").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(notice.contains("the app downloads from maps.fernlet.com when Download maps is on"))
+        #expect(notice.contains("https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1"))
+        // R2: bounded by the two texts.
+        for text in [screen, notice] { #expect(!text.contains("never downloads map data")) }
     }
 
     // MARK: - Settings
