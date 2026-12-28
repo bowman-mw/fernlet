@@ -309,6 +309,10 @@ enum UITestSupport {
     nonisolated
     static var coachMeetScene: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_COACH_MEET"] }
 
+    /// `FERNLET_UI_TEST_COACH_EXERCISE=<scene>`: a coach's exercise page, its swap or its day, on a store in memory
+    /// (`CoachExerciseTestScene.names`: `video`, `swap`, `day` …). Consumed by `FernletApp`; it needs `-coachMeetingOn` too.
+    static var coachExerciseScene: String? { env["FERNLET_UI_TEST_COACH_EXERCISE"] }
+
     /// `FERNLET_UI_TEST_HOUSEHOLD_FOODS=<scene>` — one products and foods screen in a household (step 2e;
     /// `HouseholdFoodTestScenes.names`: `f_shelf`, `f_rae`, `f_scan2` …), the app's own screen on a store in memory with the
     /// drawing's foods. Consumed by `FernletApp`.
@@ -420,6 +424,7 @@ enum UITestSupport {
     static var householdRecipeScene: String? { nil }
     static var coachLinkScene: String? { nil }
     static var coachMeetScene: String? { nil }
+    static var coachExerciseScene: String? { nil }
     static var householdFoodScene: String? { nil }
     static var householdGroceryScene: String? { nil }
     static var householdTableScene: String? { nil }

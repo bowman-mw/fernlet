@@ -26,6 +26,8 @@ import FernletUI
 struct ExerciseHowToRequest: Identifiable, Equatable {
     /// The frozen catalog name (`ExerciseTarget.name`), never a display name.
     let name: String
+    /// The planned workout it is in, when it was opened from one: its coach may have something to say.
+    var plannedIn: PlannedExerciseSource?
     var id: String { name }
 }
 
@@ -41,7 +43,7 @@ extension View {
     ) -> some View {
         sheet(item: request) { shown in
             // World build: full height in the sheet frame, like every sheet (Batch 3).
-            ExerciseHowToSheet(exerciseName: shown.name, sex: sex, preferences: preferences)
+            CoachExerciseHowToPage(request: shown, sex: sex, store: preferences)
                 .fernletSheet()
         }
     }

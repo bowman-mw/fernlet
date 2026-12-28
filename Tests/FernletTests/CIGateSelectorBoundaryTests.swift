@@ -1447,7 +1447,7 @@ import Testing
     /// 853 → 863 on 2026-12-26 for the ten suites the new `coach-pairing` line names.
     /// 863 → 877 on 2026-12-27 for `CoachHandOverQuestionTests` and the 13 suites the new `coach-meeting` line names.
     /// 877 → 882 the same day for the four suites that joined `coach-pairing` and `CoachLinkOriginTests` on `coach-links`.
-    static let measuredInventoryRows = 882
+    static let measuredInventoryRows = 889
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

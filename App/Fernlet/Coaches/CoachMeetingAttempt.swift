@@ -6,7 +6,8 @@ import Observation
 
 /// One dial of one coach's device, from the tap to the end: a pairing and the hand-over that follows it, or a hand-over alone.
 ///
-/// ``PhoneSide`` and ``HandOverPhone`` decide everything. This gives them what happens, does what they say, and shows their stages.
+/// ``PhoneSide`` and ``HandOverPhone`` decide everything. This gives them what happens, does what they say, and shows their stages. What
+/// they want of a file is ``CoachMeetingFiles``' to do.
 @MainActor
 @Observable
 final class CoachMeetingAttempt {
@@ -44,6 +45,8 @@ final class CoachMeetingAttempt {
     private var isSameAgain = false
     /// There is no room for this coach.
     private var isBookFull = false
+    /// The coach's own id, once it is saved here.
+    private(set) var coachID: UUID?
 
     @ObservationIgnored private var pairingRules: PhoneSide?
     @ObservationIgnored private var handOverRules: HandOverPhone?
@@ -55,19 +58,23 @@ final class CoachMeetingAttempt {
     @ObservationIgnored private let radio: any CoachMeetingRadio
     @ObservationIgnored private let store: FernletStore
     @ObservationIgnored private let arrivals: CoachMeetingArrivals
+    @ObservationIgnored private let files: CoachMeetingFiles
+    /// Counts the connections. The disk's answer to something that came over an earlier one is no answer to what the rules ask now.
+    @ObservationIgnored private var connections = 0
     @ObservationIgnored private let now: () -> ContinuousClock.Instant
 
     init(_ picked: CoachMeetingRow, goal: Goal, radio: any CoachMeetingRadio, store: FernletStore, arrivals: CoachMeetingArrivals,
-         now: @escaping () -> ContinuousClock.Instant) {
-        (self.picked, self.goal, self.radio, self.store, self.arrivals, self.now) = (picked, goal, radio, store, arrivals, now)
+         files: CoachMeetingFiles, now: @escaping () -> ContinuousClock.Instant) {
+        (self.picked, self.goal, self.radio, self.store, self.arrivals, self.files, self.now) = (picked, goal, radio, store, arrivals, files, now)
     }
 
     // MARK: What the meeting reads
 
     /// The page, or nil while the list stays up.
     var page: CoachMeetingPage? {
-        CoachMeetingFacts(pairing: pairing, handOver: handOver, radioEnd: radioEnd, hasMet: hasMet, hasItems: !arrivals.items.isEmpty,
-                          needsUpdate: arrivals.needsUpdate, isCameraOff: isCameraOff, isScanningAgain: isScanningAgain, shownCode: shownCode,
+        CoachMeetingFacts(pairing: pairing, handOver: handOver, radioEnd: radioEnd, hasMet: hasMet, hasItems: !arrivals.items.isEmpty || !files.files.isEmpty,
+                          needsUpdate: arrivals.needsUpdate, lacksRoom: files.videos.contains { $0.reply == .noRoom } && !arrivals.isWaiting,
+                          isCameraOff: isCameraOff, isScanningAgain: isScanningAgain, shownCode: shownCode,
                           question: question, isSameAgain: isSameAgain, isBookFull: isBookFull).page
     }
 
@@ -83,6 +90,9 @@ final class CoachMeetingAttempt {
     var isLost: Bool { !isOver && (handOver == .lost || handOver == nil && pairing == .lost) }
     /// The device that listed itself under a saved coach's name has another key than that coach.
     var isSomebodyElse: Bool { handOver == .ended(.notGenuine, by: .thisDevice) }
+
+    /// The coach's device is connected, has proved who it is, and nothing is to be asked first.
+    var isConnected: Bool { if case .connected = handOver, !isOver { true } else { false } }
 
     // MARK: What the person does
 
@@ -128,8 +138,12 @@ final class CoachMeetingAttempt {
     /// The last word on something the person had to decide about.
     func answer(_ reply: HandOverReply, about id: UUID) { run(.handOver(.replies(id, reply))) }
 
+    /// Gives the coach's device a check-in, whose bytes ``CoachMeetingFiles`` holds.
+    func give(_ file: HandOverFile) { run(.handOver(.file(.give(file)))) }
+
     /// Says goodbye and leaves the radio.
     func cancel() {
+        files.endAttempt()
         run(handOverRules == nil ? .pairing(.cancel) : .handOver(.cancel))
         radio.leave()
         forget()
@@ -142,6 +156,8 @@ final class CoachMeetingAttempt {
         case .listings: break
         case .connected(let mark):
             connection = mark
+            connections += 1
+            files.connected()
             run(handOverRules == nil ? .pairing(.connected(mark)) : .handOver(.connected(mark, afterPairing: goal == .pair && !hasMet)))
         case .received(let bytes, let mark):
             // Whatever comes now is news about the code: that another one ran out has to be shown again.
@@ -204,9 +220,23 @@ final class CoachMeetingAttempt {
         case .keep(let standing): return [.handOver(keep(standing) ? .kept(standing) : .couldNotKeep(standing))]
         case .ask(let coach): return ask(about: coach)
         case .take(let item): return [.handOver(.replies(item.id, arrivals.take(item, from: giver)))]
-        // This Fernlet has no place for a file yet, and none for the id the coach gives this phone. The coach's device offers both again.
-        case .file(.look(let file)): return [.handOver(.file(.replies(file.id, .needsUpdate)))]
-        case .file, .keepAddress: break
+        case .keepAddress(let id): return keep(address: id)
+        case .file(let action): return perform(action)
+        }
+        return []
+    }
+
+    /// A check-in is read out of memory at once. Everything about a file that comes takes its time.
+    private func perform(_ action: HandOverFileAction) -> [Step] {
+        switch action {
+        case .read(let file, let offset, let count): return [.handOver(.file(files.read(file, from: offset, count: count)))]
+        case .answered(let file, let reply): files.answered(file, reply)
+        case .look, .write, .check, .take, .discard, .takenBack:
+            let connection = connections
+            files.perform(action, from: coachID) { [weak self] event in
+                guard let self, connection == connections else { return }
+                run(.handOver(.file(event)))
+            }
         }
         return []
     }
@@ -272,6 +302,18 @@ final class CoachMeetingAttempt {
         }
     }
 
+    /// If it can't be saved the rules hear nothing, and the coach's device says it again next time.
+    private func keep(address: UUID) -> [Step] {
+        guard let recordID else { return [] }
+        do {
+            try store.coachBook.keepAddress(address, for: recordID)
+            return [.handOver(.keptAddress(address))]
+        } catch {
+            FernletAuditLog.log("coachMeeting.address.notSaved")
+            return []
+        }
+    }
+
     /// The coach under the id and the name that are saved. Nil until an id is.
     private var giver: CoachLinkGiver? {
         do {
@@ -323,6 +365,8 @@ final class CoachMeetingAttempt {
         }
         guard let stage = handOverRules?.stage else { return }
         handOver = stage
+        files.noteSending(handOverRules?.sending)
+        if coachID == nil, case .connected = stage { coachID = giver?.id }
         if case .connected(let everythingIsHere) = stage { isEverythingHere = everythingIsHere }
         switch stage {
         case .connected where !hasMet:
@@ -337,6 +381,7 @@ final class CoachMeetingAttempt {
 
     private func forget() {
         refresh()
+        files.letGoOfCheckIn()
         pairingRules = nil
         handOverRules = nil
         (newKey, held, shownCode, connection) = (nil, nil, nil, nil)

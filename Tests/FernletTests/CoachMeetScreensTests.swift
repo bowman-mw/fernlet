@@ -59,9 +59,10 @@ import Testing
     // MARK: The scenes
 
     @Test("Every scene comes to its page, by the real rules on both ends", arguments: CoachMeetStage.pages.map(\.name))
-    func scenes(_ scene: String) throws {
+    func scenes(_ scene: String) async throws {
         let stage = try stage(scene), page = CoachMeetStage.pages.first { $0.name == scene }?.page
         let meeting = try meeting(stage)
+        await stage.bringFiles()
         #expect(meeting.page.id == page)
         meeting.stop()
     }
@@ -71,7 +72,7 @@ import Testing
         let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .notSaved, .coachesFull(isUntold: true), .codeExpired(canScanAgain: true), .mismatch, .unreached,
                                            .removedDevice, .notExpected, .notSame(coach: "Sam"), .oldCoach]
         let others: [CoachMeetingPage] = [.nobody, .list(knowsSomeone: true), .waitingForCoach, .scan(isChecking: false), .cameraOff, .paired, .pairedAgain, .working,
-                                          .arrived, .cutOff(mayComeBack: false), .oldSelf]
+                                          .arrived, .cutOff(mayComeBack: false), .noRoom, .oldSelf]
         #expect(Set((endings + others).map(\.id) + ["compare", "sameCoach"]) == Set(CoachMeetStage.pages.map(\.page)))
         #expect(endings.allSatisfy { CoachMeetEnding($0, coach: "Sam") != nil } && others.allSatisfy { CoachMeetEnding($0, coach: "Sam") == nil })
         #expect(CoachMeetEnding(.pairingStopped(mayComeBack: true), coach: "Sam")?.mayComeBack == true)
@@ -110,6 +111,43 @@ import Testing
         #expect(try words("arrivedChoose")[0] == ("Winter strength, part 2", "Needs your decision", false))
         #expect(try words("oldSelf")[0] == ("Plan", "Needs the update first", false))
         #expect(try words("arrivedOff").map(\.1) == ["Plans from Sam are off", "Plans from Sam are off"])
+    }
+
+    @Test("What the rows say about videos and a copy, coming, here, cut off and without room")
+    func files() async throws {
+        func rows(_ scene: String, _ moment: CoachMeetMoment) async throws -> (things: CoachMeetThings, words: [CoachMeetItemWords]) {
+            let stage = try stage(scene), meeting = try meeting(stage)
+            defer { meeting.stop() }
+            await stage.bringFiles()
+            let things = meeting.things, copies = things.items.compactMap(\.copy).map { CoachMeetItemWords(copy: $0, in: things, coach: "Sam", moment: moment) }
+            return (things, CoachMeetVideoRow.rows(things.videos, coach: "Sam", moment: moment).map(\.words) + copies)
+        }
+        let coming = try await rows("workingVideos", .comingOver)
+        #expect(coming.words.map(\.title) == ["2 videos"] && coming.words.map(\.detail) == ["14 of 21 MB"])
+        #expect(coming.words[0].amount.map { (0.66...0.69).contains($0.part) } == true)
+        let arrived = try await rows("arrivedVideos", .over)
+        #expect(arrived.words.map(\.detail) == ["Goblet squat and glute bridge"] && arrived.words[0].isDone && arrived.things.isAllHere)
+        let cutOff = try await rows("cutOffVideos", .cutOff)
+        #expect(cutOff.words.map(\.title) == ["Goblet squat video", "Glute bridge video"])
+        #expect(cutOff.words.map(\.detail) == ["Saved", "Half of it is here. It carries on next time"] && cutOff.words.map(\.isDone) == [true, false])
+        #expect(cutOff.things.exerciseWithoutVideo == "glute bridge")
+        let full = try await rows("noRoom", .over)
+        #expect(full.words.map(\.title) == ["2 videos from Sam"] && full.words.map(\.detail) == ["Waiting for room"] && full.things.withoutRoom.count == 2)
+        let copy = try await rows("arrivedCopy", .over), day = CoachLinkCopy.day(Date(timeIntervalSince1970: 1_796_990_400))
+        #expect(copy.words.map(\.title) == ["2 videos", "Your copy of \(day)"] && copy.words[1].isDone)
+        #expect(copy.words[1].detail == "3 clips, what to work on, 5 measurements" && copy.things.copyToSee != nil)
+        let half = try await rows("workingCopy", .comingOver)
+        #expect(half.words.last?.amount != nil && half.words.last?.detail?.hasSuffix(" MB") == true)
+    }
+
+    @Test("Another part than about half is said in megabytes, and names stay as they are written")
+    func amounts() {
+        #expect(CoachMeetCopy.amount(5_000, of: 5_000) == "1 of 1 MB" && CoachMeetCopy.amount(20_100_000, of: 20_100_000) == "21 of 21 MB")
+        #expect(CoachMeetCopy.partHere(CoachMeetCopy.amount(14_900_000, of: 20_100_000)) == "14 of 21 MB. It carries on next time")
+        let names = ["Romanian deadlift", "Glute bridge", "T-bar row"].map { CoachVideoExercise(stored: $0, coachName: nil).nameInSentence }
+        #expect(names == ["Romanian deadlift", "glute bridge", "T-bar row"])
+        #expect(CoachVideoExercise(stored: "Goblet squat", coachName: "Sam’s squat").nameInSentence == "Sam’s squat")
+        #expect(!CoachVideoExercise(stored: "Sam’s own thing", coachName: nil).hasOwnVersion)
     }
 
     @Test("The question's sentences are about the saved coach, and the badges show both names")
@@ -178,6 +216,59 @@ import Testing
             let store = try stage(scene).store
             #expect(CoachPageFacts.phoneState(of: try #require(store.coachesInSettings.first), in: store) == state)
         }
+    }
+
+    // MARK: Videos and copies
+
+    @Test("A coach's page counts their videos, and the copies' pages say what is in each")
+    func copies() async throws {
+        let stage = try stage("coachFiles")
+        await stage.keepFiles()
+        let store = stage.store, id = CoachLinkSceneStore.coachID, copies = store.copiesToShow(from: id)
+        #expect(store.coachFiles.videos(from: id).count == 2 && store.coachNameInSentence(id) == "Sam")
+        #expect(copies.map(CoachCopyContent.counts) == ["3 clips, 2 things to work on", "1 clip, 1 thing to work on"])
+        let newest = try #require(copies.first), content = CoachCopyContent(newest)
+        #expect(content.film == "You, on film: 3 clips, the goblet squat from 2 sides")
+        #expect(content.clips.map(\.label) == ["Goblet squat, clip 1 of 2", "Goblet squat, clip 2 of 2", "Dumbbell row, clip 1 of 1"])
+        #expect(content.advice.map(\.exercise) == ["Goblet squat", "Dumbbell row"] && content.advice.first?.text == "Push your left knee out on the way up.")
+        #expect(content.measurements.map(\.name) == ["Body weight", "Waist", "Upper arm", "Plank", "Push-ups in a minute"])
+        #expect(content.measurements.map(\.value) == ["167 lb", "33.5 in", "12.5 in", "1:10", "22"])
+        let without = CoachCopyContent(newest, unreadable: Set(newest.clips.values.filter { $0.id == content.clips.first?.id }))
+        #expect(without.film == "You, on film: 2 clips" && without.clips.count == 2, "a clip that can't be opened isn't counted")
+        #expect(try CoachCopyContent(#require(copies.last)).film == "You, on film: 1 clip")
+        store.duressSessionActive = true
+        #expect(store.copiesToShow(from: id).isEmpty)
+        CoachMeetingFeature.$testOverride.withValue(false) { #expect(store.copiesToShow(from: id).isEmpty && store.coachFiles.videos(from: id).isEmpty) }
+    }
+
+    @Test("Before a copy goes, the sheet says what goes and what the coach still has")
+    func deletingWords() async throws {
+        let stage = try stage("copies")
+        await stage.keepFiles()
+        let copies = stage.store.copiesToShow(from: CoachLinkSceneStore.coachID)
+        let one = CoachCopyDeleteSheet.Words.one(try #require(copies.first), coach: "Sam"), both = CoachCopyDeleteSheet.Words.all(copies, coach: "Sam")
+        #expect(one.title == "Delete this copy?" && one.goes == "The 3 clips, what to work on and the measurements go from this phone.")
+        #expect(one.theirs == "Sam still has theirs. To have the clips deleted there too, ask Sam." && one.delete == "Delete this copy" && one.keep == "Keep it")
+        #expect(CoachCopyDeleteSheet.Words.one(try #require(copies.last), coach: "Sam").goes == "Everything in it goes from this phone.", "nothing was measured in that one")
+        #expect(both.title == "Delete both copies?" && both.delete == "Delete both copies" && both.goes == "Everything in them goes from this phone.")
+        #expect(CoachMeetCopy.deleteCopies(3) == "Delete all 3 copies")
+    }
+
+    @Test("Removing a coach takes their videos and copies, and leaves their plans; when it can't be done nothing is gone")
+    func removing() async throws {
+        let stage = try stage("coachFiles")
+        await stage.keepFiles()
+        let store = stage.store, id = CoachLinkSceneStore.coachID, sam = try #require(store.coachesInSettings.first)
+        let another = UUID(), workouts = store.loadDays().values.flatMap(\.plannedWorkouts).count
+        _ = try store.coachFiles.keepCopy(try CopyDocument(id: UUID(), made: 1_796_990_400).item(), from: another)
+        stage.lockKeys()
+        #expect(throws: CoachBookProblem.keychain) { try store.removeCoach(sam) }
+        #expect(store.coachesInSettings == [sam] && store.coachFiles.videos(from: id).count == 2 && store.coachFiles.copies(from: id).count == 2)
+        stage.lockKeys(false)
+        try store.removeCoach(sam)
+        #expect(store.coachesInSettings.isEmpty)
+        #expect(try store.coachFiles.vault.files().map(\.coachID) == [another], "also what no page shows")
+        #expect(workouts > 0 && store.loadDays().values.flatMap(\.plannedWorkouts).count == workouts)
     }
 
     // MARK: Names

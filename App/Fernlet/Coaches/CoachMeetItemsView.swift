@@ -6,18 +6,25 @@ import SwiftUI
 
 /// What a row says about one thing that came over.
 struct CoachMeetItemWords {
-    /// The plan's or recipe's own name, which is somebody else's text.
+    /// Mostly the plan's or recipe's own name, which is somebody else's text.
     let title: String
     let detail: String?
     /// Whether there is nothing left to do about it.
     let isDone: Bool
+    /// How far it has come, while it comes. The row has a bar then, in place of the tick or the cross.
+    let amount: CoachMeetAmount?
+
+    init(title: String, detail: String?, isDone: Bool, amount: CoachMeetAmount? = nil) {
+        (self.title, self.detail, self.isDone, self.amount) = (title, detail, isDone, amount)
+    }
 
     /// - Parameters:
     ///   - coach: The coach's name in a sentence.
     ///   - isOver: Everything is here: a plan then says when it starts.
     ///   - changedDay: The day of the plan, when all there is to decide is a workout both changed.
     @MainActor init(_ item: CoachMeetingItem, coach: String, isOver: Bool, changedDay: Int? = nil) {
-        let name = item.title ?? (item.kind == .plan ? String(localized: "Plan") : String(localized: "Recipe"))
+        let name = item.title ?? Self.name(of: item.kind)
+        amount = nil
         switch item.reply {
         case .saved, .alreadyHad: (title, detail, isDone) = (name, Self.saved(item, isOver: isOver), true)
         case .waiting:
@@ -27,7 +34,17 @@ struct CoachMeetItemWords {
         case .receivingOff: (title, detail, isDone) = (name, CoachLinkCopy.offTitle(coach), false)
         case .leftOut: (title, detail, isDone) = (name, String(localized: "Left out"), true)
         case .couldNotSave: (title, detail, isDone) = (name, CoachLinkCopy.savingFailed, false)
+        case .noRoom where item.kind == .copy: (title, detail, isDone) = (name, CoachMeetCopy.waitingForRoom, false)
         case .cannotRead, .noRoom: (title, detail, isDone) = (name, CoachLinkCopy.nothingChanged, false)
+        }
+    }
+
+    /// For one whose own name isn't known. A copy that can't be read has no day either.
+    @MainActor private static func name(of kind: HandOverItem.Kind) -> String {
+        switch kind {
+        case .plan: String(localized: "Plan")
+        case .recipe: String(localized: "Recipe")
+        case .copy: CoachMeetCopy.copiesFromSessions
         }
     }
 
@@ -38,29 +55,65 @@ struct CoachMeetItemWords {
     }
 }
 
-/// The plans and recipes of a hand-over, a row each. Nothing without any.
+/// Everything of a hand-over: the plans and recipes, then the videos, then the copies. Nothing without any.
 struct CoachMeetItemsSection: View {
-    let items: [CoachMeetingItem]
+    let things: CoachMeetThings
     let coach: String
-    let isOver: Bool
+    let moment: CoachMeetMoment
     /// The plan a person changed a day of, and the day's number.
     var changed: CoachMeetQuestion?
 
     var body: some View {
-        if !items.isEmpty {
-            FernletFramedSection(header: Text(verbatim: isOver ? CoachMeetCopy.whatYouHave : CoachMeetCopy.comingOver)) {
-                ForEach(items) { item in
+        let videos = CoachMeetVideoRow.rows(things.videos, coach: coach, moment: moment)
+        if !things.items.isEmpty || !videos.isEmpty {
+            FernletFramedSection(header: Text(verbatim: moment == .comingOver ? CoachMeetCopy.comingOver : CoachMeetCopy.whatYouHave)) {
+                ForEach(things.items.filter { $0.kind != .copy }) { item in
                     let day = changed?.id == item.id ? changed?.changedDay : nil
-                    row(CoachMeetItemWords(item, coach: coach, isOver: isOver, changedDay: day),
-                        sprite: day != nil ? CoachMeetSprites.pencil : item.kind == .plan ? WorldSprites.dumbbell : WorldSprites.bowl)
+                    CoachMeetItemRow(words: CoachMeetItemWords(item, coach: coach, isOver: moment != .comingOver, changedDay: day),
+                                     sprite: day != nil ? CoachMeetSprites.pencil : item.kind == .plan ? WorldSprites.dumbbell : WorldSprites.bowl)
                 }
+                ForEach(videos) { CoachMeetItemRow(words: $0.words, sprite: WorldSprites.disposableCamera, tint: nil) }
+                ForEach(things.items.filter { $0.kind == .copy }) { CoachMeetItemRow(words: words(of: $0), sprite: WorldSprites.flag, tint: nil) }
             }
         }
     }
 
-    private func row(_ words: CoachMeetItemWords, sprite: WorldSprite) -> some View {
+    private func words(of item: CoachMeetingItem) -> CoachMeetItemWords {
+        guard let copy = item.copy else { return CoachMeetItemWords(item, coach: coach, isOver: moment != .comingOver) }
+        return CoachMeetItemWords(copy: copy, in: things, coach: coach, moment: moment)
+    }
+}
+
+/// One row, with a tick or a cross, or with a bar while it comes.
+struct CoachMeetItemRow: View {
+    let words: CoachMeetItemWords
+    let sprite: WorldSprite
+    /// Nil for a sprite with colours of its own.
+    var tint: Color? = CoachLinkPalette.icon
+
+    var body: some View {
+        if let amount = words.amount {
+            VStack(alignment: .leading, spacing: 9) {
+                line
+                CoachMeetBar(part: amount.part)
+            }
+            .padding(.vertical, 11)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: words.title))
+            .accessibilityValue(Text(verbatim: words.detail ?? ""))
+            .accessibilityAddTraits(.updatesFrequently)
+            .accessibilityIdentifier("coachMeet.item")
+        } else {
+            line
+                .padding(.vertical, 11)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("coachMeet.item")
+        }
+    }
+
+    private var line: some View {
         HStack(spacing: 14) {
-            WorldSpriteView(sprite: sprite, scale: 2, tint: CoachLinkPalette.icon).frame(width: 24)
+            CoachMeetIcon(sprite: sprite, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: words.title).font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark).fernletWrappingText()
                 if let detail = words.detail {
@@ -68,11 +121,25 @@ struct CoachMeetItemsSection: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            CoachMeetBox(isDone: words.isDone)
+            if words.amount == nil { CoachMeetBox(isDone: words.isDone) }
         }
-        .padding(.vertical, 11)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("coachMeet.item")
+    }
+}
+
+/// How far something has come. Decoration: the words over it say the same.
+struct CoachMeetBar: View {
+    /// From none to all, 0 to 1.
+    let part: Double
+
+    var body: some View {
+        GeometryReader { place in
+            Rectangle().fill(WorldPalette.moss).frame(width: place.size.width * part)
+        }
+        .frame(height: 12)
+        .background(WorldPalette.paperLight)
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(WorldPalette.ink, lineWidth: 2))
+        .accessibilityHidden(true)
     }
 }
 

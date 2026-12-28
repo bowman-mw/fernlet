@@ -19,6 +19,11 @@ nonisolated struct CoachRecord: Codable, Equatable, Identifiable, Sendable {
     var standing: CoachStoredStanding?
     /// "Receive plans and recipes" until the coach's id is known. After that only ``CoachLinkReceivingChoices`` counts.
     var isReceivingBeforeKnown = true
+    /// What the coach calls this person, a random id of theirs: a link with it is for this phone. Nil until a hand-over said it.
+    var address: UUID?
+    /// The receiving key that a notice brought and the person typed the number of. It stands beside ``standing``, never in it: which of the two
+    /// counts is for `AcceptedKey.current(for:_:)` to say.
+    var acceptedKey: CoachStoredKey?
     /// Which phone the coach was last met on (``CoachBook/currentPhoneMark()``). Another one means a new phone.
     var phoneMark: String
 
@@ -67,6 +72,37 @@ nonisolated struct CoachStoredStanding: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey { case coach, edition, receivingKey, removedDevices }
 }
 
+/// An `AcceptedKey` as it is written in the file, with the coach's key that vouched for it. As with ``CoachStoredStanding``, one that can't be right
+/// makes the whole file unreadable: read as "none", check-ins would go on being locked to an older key.
+nonisolated struct CoachStoredKey: Codable, Equatable, Sendable {
+    /// The key.
+    let value: AcceptedKey
+
+    init(_ value: AcceptedKey) { self.value = value }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        let signer = try fields.decode(Data.self, forKey: .coachKey)
+        guard signer.count == Self.signerBytes, let key = ReceivingKey(try fields.decode(Data.self, forKey: .key)) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Not a key"))
+        }
+        value = AcceptedKey(signedBy: signer, coach: try fields.decode(UUID.self, forKey: .coach),
+                            edition: try fields.decode(UInt32.self, forKey: .edition), key: key)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(value.coachKey, forKey: .coachKey)
+        try fields.encode(value.coach, forKey: .coach)
+        try fields.encode(value.edition, forKey: .edition)
+        try fields.encode(value.key.bytes, forKey: .key)
+    }
+
+    private static let signerBytes = 32
+    /// The file's keys. FROZEN.
+    private enum CodingKeys: String, CodingKey { case coachKey, coach, edition, key }
+}
+
 /// Why ``CoachBook`` did nothing. Nothing changed in any of these.
 nonisolated enum CoachBookProblem: Error, Equatable, Sendable {
     /// The file is there and can't be read. It is left alone.
@@ -79,9 +115,9 @@ nonisolated enum CoachBookProblem: Error, Equatable, Sendable {
     case full
     /// No such record.
     case unknownCoach
-    /// The standing names another coach's id, or not the one this coach had.
+    /// The standing or the key names another coach's id, or not the one this coach had.
     case notThisCoach
-    /// The standing is older than the saved one.
+    /// The standing or the key is older than the saved one.
     case olderStanding
 }
 

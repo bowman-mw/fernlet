@@ -611,6 +611,12 @@ public nonisolated enum FernletCryptoPurpose {
         /// vault's when-unlocked store key, kept on this iPhone. Its own domain, so a corner file can never
         /// open as the fog, the passport or any other map file.
         public static let worldMapCornerV1 = CryptographicPurpose("fernlet.world-map.corner.aead.v1")
+        /// One piece of a file a paired coach handed over: their video of an exercise, or a clip or the document of a copy
+        /// (`CoachFileVault`). The coach's id, the kind, the stored file and the piece's number follow it, so a piece
+        /// opens only in its own place.
+        public static let coachFilePieceV1 = CryptographicPurpose("fernlet.coach-files.piece.aead.v1")
+        /// The list of those files. Its own domain, so a piece never opens as the list.
+        public static let coachFileIndexV1 = CryptographicPurpose("fernlet.coach-files.index.aead.v1")
         /// **World build only.** A photo taken with the disposable camera on your own
         /// (`SoloCameraPhotoStore`, owner 2026-10-24: kept in the Friends area, ten a day, shown after
         /// the companion sleeps), sealed under the device-bound solo-camera media key. Its own domain,

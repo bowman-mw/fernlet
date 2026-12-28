@@ -20,6 +20,10 @@ extension CoachMeetCopy {
         String(localized: "coachMeet.coach.plans", defaultValue: "Plans", comment: "Row on a coach's page, with how many plans came from them")
     }
 
+    static var videosRow: String {
+        String(localized: "coachMeet.coach.videos", defaultValue: "Videos", comment: "Row on a coach's page, with how many of their own videos of exercises are on this phone")
+    }
+
     static func neverSees(_ coach: String) -> String {
         String(localized: "coachMeet.coach.never", defaultValue: "\(coach) never sees your journal, periods, intimacy, friends or places.", comment: "On a coach's page. Argument: the coach's first name.")
     }
@@ -64,6 +68,11 @@ extension CoachMeetCopy {
         String(localized: "coachMeet.remove.title", defaultValue: "Remove \(coach)?", comment: "Title of the question before a coach is removed. Argument: the coach's first name.")
     }
 
+    static func filesGo(_ coach: String) -> String {
+        String(localized: "coachMeet.remove.files", defaultValue: "\(coach)’s videos, and any copies \(coach) gave you, go from this phone.",
+               comment: "What happens when a coach is removed: their videos of exercises, and what they gave the person of their sessions. Both arguments: the coach's first name.")
+    }
+
     static var plansAreYours: String {
         String(localized: "coachMeet.remove.stay", defaultValue: "Plans and recipes stay. They’re yours.", comment: "What happens when a coach is removed")
     }
@@ -84,6 +93,11 @@ extension CoachMeetCopy {
 
     static var noPairing: String {
         String(localized: "coachMeet.newPhone.noPairing", defaultValue: "You don’t pair again on this phone.", comment: "After 'Sam is still your coach.'")
+    }
+
+    static func filesStayed(_ coach: String) -> String {
+        String(localized: "coachMeet.newPhone.files", defaultValue: "\(coach)’s videos come over next time you meet. Your copies from sessions stayed on your old phone.",
+               comment: "On a coach's page on a new phone. Argument: the coach's first name. 'Copies from sessions' is a row on the coach's page.")
     }
 
     static func pairWithAgain(_ coach: String) -> String {

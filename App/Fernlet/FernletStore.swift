@@ -374,6 +374,8 @@ final class FernletStore {
     @ObservationIgnored var coachLinkInbox = CoachLinkInbox.shared
     /// The coaches this phone is paired with. The app's one file and keychain service; a test hands in its own.
     @ObservationIgnored var coachBook = CoachBook.shared
+    /// The videos and copies coaches handed over, sealed on this phone. The app's one folder; a test hands in its own.
+    @ObservationIgnored var coachFiles = CoachFiles.shared
     /// The meeting with a coach that is under way, so that a decoy and a wipe can stop it. Its page owns it.
     @ObservationIgnored weak var coachMeeting: CoachMeeting?
     /// Fernlet's mesh features and the mesh engine they ride (FernletSocial's composition, ProximityKit
@@ -8976,8 +8978,8 @@ final class FernletStore {
     }
 
     /// The device-only records of what came in from somebody else: the exchange files' replay ledger, the
-    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off), and the paired coaches
-    /// with their keys. All are tried; true when none is left.
+    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off), the paired coaches
+    /// with their keys, and their videos and copies. All are tried; true when none is left.
     private func clearReceivedItemRecordsForWipe() -> Bool {
         var isClear = true
         do {
@@ -8992,6 +8994,11 @@ final class FernletStore {
         }
         do {
             try coachBook.reset()
+        } catch {
+            isClear = false
+        }
+        do {
+            try coachFiles.reset()
         } catch {
             isClear = false
         }

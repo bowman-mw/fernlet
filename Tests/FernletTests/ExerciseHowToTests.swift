@@ -341,7 +341,9 @@ struct ExerciseHowToTests {
         #expect(sheet.contains("sex: BiologicalSex, preferences: FernletStore? = nil"),
                 "a presenter that passes no store must get the read-only sheet")
         #expect(sheet.contains("if let preferences, ExerciseHowToHideControl.isOffered(for: exerciseName) {"))
-        #expect(sheet.contains("ExerciseHowToSheet(exerciseName: shown.name, sex: sex, preferences: preferences)"))
+        #expect(sheet.contains("CoachExerciseHowToPage(request: shown, sex: sex, store: preferences)"))
+        #expect(try RepoRoot.source("App/Fernlet/Coaches/Exercise/CoachExercisePageView.swift")
+            .contains("ExerciseHowToSheet(exerciseName: request.name, sex: sex, preferences: store)"))
     }
 
     /// The saved preference decides; this sheet's own mark only decides whether Undo is offered.

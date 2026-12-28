@@ -34,13 +34,14 @@ struct CoachMeetConnectedCard: View {
 /// Things are coming over.
 struct CoachMeetWorkingPage: View {
     let name: String
-    let items: [CoachMeetingItem]
+    let things: CoachMeetThings
     let onStop: () -> Void
 
     var body: some View {
         CoachMeetPage {
             CoachMeetConnectedCard(name: name, detail: CoachMeetCopy.keepClose)
-            CoachMeetItemsSection(items: items, coach: CoachMeetName.inSentence(name), isOver: false)
+            CoachMeetItemsSection(things: things, coach: CoachMeetName.inSentence(name), moment: .comingOver)
+            if things.videos.contains(where: { $0.reply == nil }) { CoachMeetFoot(text: CoachMeetCopy.carryOn) }
         } footer: {
             CoachLinkButton(title: String(localized: "Stop"), kind: .secondary, identifier: "coachMeet.stop", action: onStop)
         }
@@ -50,28 +51,29 @@ struct CoachMeetWorkingPage: View {
 /// Everything is here, and what is left to choose.
 struct CoachMeetArrivedPage: View {
     let name: String
-    let items: [CoachMeetingItem]
+    let things: CoachMeetThings
     /// The coach's device gave all it had.
     let hasAll: Bool
     let question: CoachMeetQuestion?
     let onChoose: (CoachMeetQuestion) -> Void
+    /// Opens the copy with this id. Nil where nobody can show it.
+    var onSeeCopy: ((UUID) -> Void)?
     let onDone: () -> Void
-
-    /// Whether everything came, and nothing was lost on the way in.
-    private var isAllHere: Bool {
-        hasAll && items.allSatisfy { [.saved, .alreadyHad, .waiting, .leftOut].contains($0.reply) }
-    }
 
     var body: some View {
         let coach = CoachMeetName.inSentence(name)
         CoachMeetPage {
-            CoachMeetConnectedCard(name: name, detail: isAllHere ? CoachMeetCopy.everythingIsHere(coach) : nil)
-            CoachMeetItemsSection(items: items, coach: coach, isOver: true, changed: question)
+            CoachMeetConnectedCard(name: name, detail: hasAll && things.isAllHere ? CoachMeetCopy.everythingIsHere(coach) : nil)
+            CoachMeetItemsSection(things: things, coach: coach, moment: .over, changed: question)
+            if things.copyToSee != nil { CoachMeetFoot(text: CoachMeetCopy.whereCopyIs(coach)) }
         } footer: {
             if let question {
                 CoachLinkButton(title: question.button, identifier: "coachMeet.choose") { onChoose(question) }
             }
-            CoachLinkButton(title: String(localized: "Done"), kind: question == nil ? .primary : .secondary, identifier: "coachMeet.done", action: onDone)
+            if let copy = things.copyToSee, let onSeeCopy {
+                CoachLinkButton(title: CoachMeetCopy.seeCopy, kind: question == nil ? .primary : .secondary, identifier: "coachMeet.seeCopy") { onSeeCopy(copy) }
+            }
+            CoachLinkButton(title: String(localized: "Done"), kind: question == nil && !(things.copyToSee != nil && onSeeCopy != nil) ? .primary : .secondary, identifier: "coachMeet.done", action: onDone)
         }
     }
 }
@@ -79,7 +81,7 @@ struct CoachMeetArrivedPage: View {
 /// "Lost the connection to Sam", with what had come.
 struct CoachMeetCutOffPage: View {
     let name: String
-    let items: [CoachMeetingItem]
+    let things: CoachMeetThings
     /// The radio still looks for that device.
     let mayComeBack: Bool
     let onAgain: () -> Void
@@ -90,7 +92,8 @@ struct CoachMeetCutOffPage: View {
         CoachMeetPage {
             CoachMeetHead(sprite: FriendsSprites.people, title: CoachMeetCopy.lost(coach), coach: coach, sentence: CoachMeetCopy.standCloser)
             if mayComeBack { ProgressView().tint(WorldPalette.mossInk).frame(maxWidth: .infinity) }
-            CoachMeetItemsSection(items: items, coach: coach, isOver: true)
+            CoachMeetItemsSection(things: things, coach: coach, moment: .cutOff)
+            if let exercise = things.exerciseWithoutVideo { CoachMeetFoot(text: CoachMeetCopy.ownVersion(of: exercise)) }
         } footer: {
             CoachLinkButton(title: CoachMeetCopy.connectAgain, identifier: "coachMeet.connectAgain", action: onAgain)
             CoachLinkButton(title: CoachMeetCopy.fineForNow, kind: .secondary, identifier: "coachMeet.close", action: onClose)
@@ -98,17 +101,39 @@ struct CoachMeetCutOffPage: View {
     }
 }
 
+/// "Not enough room for 2 videos". What else came is saved.
+struct CoachMeetNoRoomPage: View {
+    let name: String
+    let things: CoachMeetThings
+    let onAgain: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        let coach = CoachMeetName.inSentence(name), videos = things.withoutRoom
+        let missing = videos.reduce(0) { $0 + $1.file.bytes - $1.here }
+        CoachMeetPage {
+            CoachMeetHead(sprite: WorldSprites.disposableCamera, title: CoachMeetCopy.noRoom(videos.count),
+                          sentence: CoachMeetCopy.noRoomSentence(CoachMeetCopy.size(missing), isOne: videos.count == 1))
+            CoachMeetItemsSection(things: things, coach: coach, moment: .over)
+            CoachLinkText(CoachMeetCopy.freeUpThenAgain(coach, isOne: videos.count == 1))
+        } footer: {
+            CoachLinkButton(title: String(localized: "Try again"), identifier: "coachMeet.tryAgain", action: onAgain)
+            CoachLinkButton(title: CoachMeetCopy.nextTime, kind: .secondary, identifier: "coachMeet.close", action: onClose)
+        }
+    }
+}
+
 /// Something needs a newer Fernlet. What else came is saved.
 struct CoachMeetUpdatePage: View {
     let name: String
-    let items: [CoachMeetingItem]
+    let things: CoachMeetThings
     let onClose: () -> Void
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         CoachMeetPage {
             CoachMeetHead(sprite: HouseholdPageSprites.phone, title: title, sentence: sentence)
-            CoachMeetItemsSection(items: items, coach: CoachMeetName.inSentence(name), isOver: true)
+            CoachMeetItemsSection(things: things, coach: CoachMeetName.inSentence(name), moment: .over)
             CoachMeetFoot(text: CoachMeetCopy.updateNow)
         } footer: {
             CoachLinkButton(title: CoachLinkRefusalView.openStore, identifier: "coachMeet.appStore") {
@@ -120,12 +145,12 @@ struct CoachMeetUpdatePage: View {
 
     /// "…to get this plan" only where a plan is what can't be read.
     private var title: String {
-        items.contains { $0.reply == .needsUpdate && $0.kind == .plan } ? CoachMeetCopy.updateForPlan : CoachLinkRefusalView.updateWords(isRecipe: false).title
+        things.items.contains { $0.reply == .needsUpdate && $0.kind == .plan } ? CoachMeetCopy.updateForPlan : CoachLinkRefusalView.updateWords(isRecipe: false).title
     }
 
     /// Says that nothing was saved, so only where that is so.
     private var sentence: String? {
-        guard items.count == 1, let only = items.first else { return nil }
+        guard things.items.count == 1, things.files.isEmpty, let only = things.items.first, only.kind != .copy else { return nil }
         return CoachLinkRefusalView.updateWords(isRecipe: only.kind == .recipe).sentence
     }
 }

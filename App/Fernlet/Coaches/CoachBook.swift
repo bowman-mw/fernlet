@@ -22,6 +22,10 @@ final class CoachBook {
 
     /// The coaches as last read or written.
     private var shown: [CoachRecord] = []
+    /// The planned workouts that really came from a paired coach, as last read: each one's id, and the coach's own.
+    private var givers: [UUID: UUID] = [:]
+    /// Every workout a coach's plan put on this phone, also of a coach who isn't paired, as last read.
+    private var fromPlans: Set<UUID> = []
     @ObservationIgnored private let fileManager = FileManager.default
     @ObservationIgnored private let fileURL: URL?
     @ObservationIgnored private let keys: any CoachKeys
@@ -65,7 +69,25 @@ final class CoachBook {
         } catch {
             FernletAuditLog.log("coachBook.unreadable")
         }
+        do {
+            let all = try inbox.contents().receipts, receipts = all.filter { $0.isFromPairedCoach == true }
+            let pairs = receipts.flatMap { receipt in receipt.coachID.map { coach in receipt.rows.map { ($0.rowID, coach) } } ?? [] }
+            let found = Dictionary(pairs, uniquingKeysWith: { newest, _ in newest })
+            if givers != found { givers = found }
+            let rows = Set(all.flatMap { $0.rows.map(\.rowID) })
+            if fromPlans != rows { fromPlans = rows }
+        } catch {
+            FernletAuditLog.log("coachBook.receipts.unreadable")
+        }
     }
+
+    /// Whether the planned workout `row` came from the paired coach `coachID`, as of the last ``refresh()``. The id a plan carries proves
+    /// nothing: a pasted plan or a stranger's link can hold any. Only workouts from today on are known.
+    func isPlan(_ row: UUID, from coachID: UUID) -> Bool { CoachMeetingFeature.isOn && givers[row] == coachID }
+
+    /// Whether the workout planned as `row` came with any coach's plan, as of the last ``refresh()``. Still true once it is done, when the plan no
+    /// longer has it.
+    func isFromPlan(_ row: UUID) -> Bool { CoachMeetingFeature.isOn && fromPlans.contains(row) }
 
     /// The name of the coach whose own id is `coachID`, or nil when no record has it or the file can't be read.
     func name(ofCoach coachID: UUID) -> String? {
@@ -158,6 +180,9 @@ final class CoachBook {
         let old = kept[place]
         var record = held.record
         (record.standing, record.phoneMark) = (CoachStoredStanding(standing), mark)
+        // The coach says it again under the new key, and until then what they called this person still holds. A key that the old one vouched for
+        // counts no more, so it doesn't come along.
+        record.address = record.address ?? old.address
         kept[place] = record
         let choices = CoachLinkReceivingChoices(inbox: inbox)
         let mustSwitchOff = try !record.isReceivingBeforeKnown && choices.isReceiving(from: standing.coach)
@@ -183,7 +208,26 @@ final class CoachBook {
     func known(_ id: UUID) throws -> KnownCoach {
         let kept = try records()
         guard let record = kept.first(where: { $0.id == id }) else { throw CoachBookProblem.unknownCoach }
-        return KnownCoach(key: record.coachKey, standing: record.standing?.value, otherCoaches: Self.coachIDs(in: kept, except: id))
+        return KnownCoach(key: record.coachKey, standing: record.standing?.value, otherCoaches: Self.coachIDs(in: kept, except: id),
+                          address: record.address)
+    }
+
+    /// Saves what the coach of the record `id` calls this person, in place of what was there.
+    func keepAddress(_ address: UUID, for id: UUID) throws {
+        guard try record(id).address != address else { return }
+        try change(id) { $0.address = address }
+    }
+
+    /// The receiving key that a notice brought for the coach of the record `id`, or nil when there was none. For `NewKeyNotice.answer(for:accepted:)` and
+    /// `AcceptedKey.current(for:_:)`, which always want it said.
+    func acceptedKey(for id: UUID) throws -> AcceptedKey? { try record(id).acceptedKey?.value }
+
+    /// Saves a receiving key that the person typed the number of, beside the standing.
+    func keep(_ key: AcceptedKey, for id: UUID) throws {
+        let record = try record(id)
+        guard key.coachKey == record.coachKey, key.coach == record.coachID else { throw CoachBookProblem.notThisCoach }
+        if let earlier = record.acceptedKey?.value, earlier.coachKey == key.coachKey, earlier.edition > key.edition { throw CoachBookProblem.olderStanding }
+        try change(id) { $0.acceptedKey = CoachStoredKey(key) }
     }
 
     /// Saves what the coach's device says about them. The first one says who they are, and takes a switched-off
@@ -248,7 +292,7 @@ final class CoachBook {
 
     /// Removes the file and every key, for the delete-everything funnel. Both are tried; it throws when either is left.
     func reset() throws {
-        shown = []
+        (shown, givers, fromPlans) = ([], [:], [])
         var problem: (any Error)?
         do {
             guard let fileURL else { throw CoachBookProblem.notWritten }

@@ -1867,7 +1867,8 @@ jobs:
         # that saves a link once and refuses it when "Receive plans and recipes" is off, and the pages' decisions.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-links 75 \
+          Scripts/run-gated-suites.sh coach-links 85 \
+            CoachExerciseRecordTests \
             CoachLinkFormatTests \
             CoachLinkOriginTests \
             CoachLinkReceivingTests \
@@ -1903,20 +1904,26 @@ jobs:
         # that a decoy and a wipe end a meeting with nothing half saved, and that the passcode's lock leaves it alone.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-meeting 132 \
+          Scripts/run-gated-suites.sh coach-meeting 187 \
             CoachBookTests \
+            CoachExercisePageTests \
+            CoachFileVaultTests \
+            CoachFilesTests \
+            CoachGivesCheckInTests \
             CoachHandedOverTests \
             CoachKeychainTests \
             CoachMeetScreensTests \
             CoachMeetingBoundaryTests \
             CoachMeetingDoubleTests \
+            CoachMeetingFilesTests \
             CoachMeetingHandOverTests \
             CoachMeetingNamespaceTests \
             CoachMeetingPageTests \
             CoachMeetingPairingTests \
             CoachMeetingQuestionTests \
             CoachMeetingStopTests \
-            CoachRadioTrailTests
+            CoachRadioTrailTests \
+            CoachVideoSourceTests
 
       - name: AI model errors (an overflow, a refusal and a timeout each reach the person in their own words)
         # From the iOS 27 job (xcode-27.yml, 2026-12-12 to 2026-12-19), folded in here once S3 Wall ran on

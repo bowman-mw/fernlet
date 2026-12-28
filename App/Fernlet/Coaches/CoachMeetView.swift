@@ -16,6 +16,8 @@ struct CoachMeetView: View {
     var readiness: () async -> HouseholdCameraReadiness? = { await HouseholdCodeCamera.readiness() }
     /// "See your coaches": called just before ``onClose``, for whoever can show them.
     var onSeeCoaches: (() -> Void)?
+    /// "See the copy", with the coach's own id and the copy's: called just before ``onClose``, for whoever can show it. Without it there is no such button.
+    var onSeeCopy: ((UUID, UUID) -> Void)?
     let onClose: () -> Void
     @State private var meeting: CoachMeeting?
     @State private var presenter = CoachLinkPresenter(request: CoachLinkRequest())
@@ -94,7 +96,7 @@ struct CoachMeetView: View {
         case .nobody, .list, .waitingForCoach, .declined, .unreached: CoachMeetCopy.connect
         case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped, .notSaved, .coachesFull, .sameCoach, .notSame:
             CoachMeetCopy.pairWith(name)
-        case .paired, .pairedAgain, .working, .arrived, .cutOff, .oldSelf, .oldCoach, .removedDevice, .notExpected: CoachLinkCopy.titled(name)
+        case .paired, .pairedAgain, .working, .arrived, .cutOff, .noRoom, .oldSelf, .oldCoach, .removedDevice, .notExpected: CoachLinkCopy.titled(name)
         }
     }
 
@@ -121,15 +123,26 @@ struct CoachMeetView: View {
     @ViewBuilder private func laterPage(of meeting: CoachMeeting, name: String) -> some View {
         let coach = CoachMeetName.inSentence(name)
         if case .working = meeting.page {
-            CoachMeetWorkingPage(name: name, items: meeting.items, onStop: meeting.backToList)
+            CoachMeetWorkingPage(name: name, things: meeting.things, onStop: meeting.backToList)
         } else if case .arrived = meeting.page {
-            CoachMeetArrivedPage(name: name, items: meeting.items, hasAll: meeting.isEverythingHere, question: question, onChoose: choose, onDone: close)
+            CoachMeetArrivedPage(name: name, things: meeting.things, hasAll: meeting.isEverythingHere, question: question, onChoose: choose,
+                                 onSeeCopy: seeCopy(from: meeting), onDone: close)
         } else if case .cutOff(let mayComeBack) = meeting.page {
-            CoachMeetCutOffPage(name: name, items: meeting.items, mayComeBack: mayComeBack, onAgain: meeting.tryAgain, onClose: close)
+            CoachMeetCutOffPage(name: name, things: meeting.things, mayComeBack: mayComeBack, onAgain: meeting.tryAgain, onClose: close)
+        } else if case .noRoom = meeting.page {
+            CoachMeetNoRoomPage(name: name, things: meeting.things, onAgain: meeting.tryAgain, onClose: close)
         } else if case .oldSelf = meeting.page {
-            CoachMeetUpdatePage(name: name, items: meeting.items, onClose: close)
+            CoachMeetUpdatePage(name: name, things: meeting.things, onClose: close)
         } else if let ending = CoachMeetEnding(meeting.page, coach: coach) {
             CoachMeetEndingPage(ending: ending, coach: coach) { act($0, meeting) }
+        }
+    }
+
+    private func seeCopy(from meeting: CoachMeeting) -> ((UUID) -> Void)? {
+        guard let onSeeCopy, let coach = meeting.coachID else { return nil }
+        return { copy in
+            onSeeCopy(coach, copy)
+            close()
         }
     }
 

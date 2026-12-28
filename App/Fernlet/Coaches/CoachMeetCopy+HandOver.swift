@@ -16,11 +16,11 @@ extension CoachMeetCopy {
     }
 
     static var comingOver: String {
-        String(localized: "coachMeet.handOver.coming", defaultValue: "Coming over", comment: "Heading over the plans and recipes that are arriving from a coach's device")
+        String(localized: "coachMeet.handOver.coming", defaultValue: "Coming over", comment: "Heading over the plans, recipes and videos that are arriving from a coach's device")
     }
 
     static var whatYouHave: String {
-        String(localized: "coachMeet.handOver.have", defaultValue: "What you have", comment: "Heading over the plans and recipes that arrived from a coach's device")
+        String(localized: "coachMeet.handOver.have", defaultValue: "What you have", comment: "Heading over the plans, recipes and videos that arrived from a coach's device")
     }
 
     // MARK: One thing
@@ -35,7 +35,7 @@ extension CoachMeetCopy {
     }
 
     static var needsUpdate: String {
-        String(localized: "coachMeet.item.update", defaultValue: "Needs the update first", comment: "Under a plan or recipe this version of Fernlet can't read")
+        String(localized: "coachMeet.item.update", defaultValue: "Needs the update first", comment: "Under a plan, a recipe or a copy this version of Fernlet can't read")
     }
 
     static func change(_ day: Int) -> String {
@@ -75,7 +75,7 @@ extension CoachMeetCopy {
     }
 
     static var nextTime: String {
-        String(localized: "coachMeet.oldSelf.nextTime", defaultValue: "Next time", comment: "Button: closes the page that asks for an update")
+        String(localized: "coachMeet.oldSelf.nextTime", defaultValue: "Next time", comment: "Button: closes the page that asks for an update, or for more room on the iPhone")
     }
 
     static func coachIsOld(_ coach: String) -> String {
