@@ -1867,7 +1867,7 @@ jobs:
         # that saves a link once and refuses it when "Receive plans and recipes" is off, and the pages' decisions.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-links 66 \
+          Scripts/run-gated-suites.sh coach-links 75 \
             CoachLinkFormatTests \
             CoachLinkOriginTests \
             CoachLinkReceivingTests \
@@ -1880,7 +1880,7 @@ jobs:
         # clean and breaks pairing with every app that is out.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-pairing 162 \
+          Scripts/run-gated-suites.sh coach-pairing 219 \
             CoachCheckInFileTests \
             CoachCopyTests \
             CoachHandOverFileTests \
