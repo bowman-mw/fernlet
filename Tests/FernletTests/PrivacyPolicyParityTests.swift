@@ -351,7 +351,13 @@ struct PrivacyPolicyParityTests {
         "it keeps the meal's name with that place so it can offer the meal there again",
         "It keeps no time or day with it",
         // Place buildings (2026-12-02, owner-approved word for word): the workouts noted at a gym or workout space.
-        "it keeps which workout it was, so the map can pick that place's building"
+        "it keeps which workout it was, so the map can pick that place's building",
+        // Coaches (2026-12-27, owner-approved): the one pairing key in iCloud Keychain, when a new iPhone knows the
+        // coach, the name pairing sends, and the coach's name in a planned workout's notes.
+        "Unlike the keys for friends, this key is stored in iCloud Keychain.",
+        "if your coach list comes over too, in a device backup",
+        "only the name you go by nearby in Fernlet",
+        "Their notes also say your coach's name."
     ]
 
     /// Loads each copy's text, keyed by its repo-relative path.
