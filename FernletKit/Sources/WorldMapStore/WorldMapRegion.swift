@@ -14,6 +14,8 @@ public nonisolated struct WorldMapRegion: Sendable {
     public struct River: Sendable, Equatable {
         /// The whole river's length in kilometres, past the region's edge too. Far zooms draw only long rivers.
         public let kilometres: Int
+        /// Its typical width in metres: half its length is at least this wide. 0 when most of it is mapped as a line alone.
+        public let metresWide: Int
         /// Its course, in order: at least two points.
         public let points: [GeoPoint]
     }
@@ -27,7 +29,7 @@ public nonisolated struct WorldMapRegion: Sendable {
     }
 
     /// The file's first four bytes.
-    public static let magic: [UInt8] = Array("FWR2".utf8)
+    public static let magic: [UInt8] = Array("FWR3".utf8)
     /// Bytes before the rivers: the mark, their length unpacked, their length in the file.
     static let headerBytes = 12
     /// The most bytes a region's rivers may unpack to.
@@ -114,7 +116,8 @@ public nonisolated struct WorldMapRegion: Sendable {
             var rivers: [River] = []
             // Bounded: maxFeatures rivers and maxPoints points in all.
             for _ in 0..<count {
-                guard let kilometres = number(), let length = self.count(limit: WorldMapRegion.maxPoints - pointsRead),
+                guard let kilometres = number(), let width = number(),
+                      let length = self.count(limit: WorldMapRegion.maxPoints - pointsRead),
                       length >= 2 else { return nil }
                 pointsRead += length
                 var last = (east: 0, north: 0), points: [GeoPoint] = []
@@ -122,7 +125,7 @@ public nonisolated struct WorldMapRegion: Sendable {
                     guard let point = point(after: &last) else { return nil }
                     points.append(point)
                 }
-                rivers.append(River(kilometres: kilometres, points: points))
+                rivers.append(River(kilometres: kilometres, metresWide: width, points: points))
             }
             return rivers
         }

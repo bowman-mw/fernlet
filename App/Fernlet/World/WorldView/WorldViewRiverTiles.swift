@@ -29,10 +29,12 @@ nonisolated enum WorldViewRiverTiles {
         var isEmpty: Bool { rivers.isEmpty && lakes.isEmpty }
     }
 
-    /// The colours of a ground's rivers.
-    static func ink(found: Bool, dark: Bool) -> (water: UInt32, bank: UInt32) {
+    /// The colours of a ground's rivers. Lakes take the map's own water. So do rivers, but for the fog at night, where
+    /// that is too dark to follow as a line: there they are lighter than the fog, and still fainter than uncovered ones
+    /// (owner, 2026-12-27).
+    static func ink(found: Bool, dark: Bool) -> (river: UInt32, lake: UInt32, bank: UInt32) {
         let water = WorldViewInk.hex(land: false, found: found, dark: dark).fill
-        return (water, found ? 0xD9CF9C : dark ? 0x6B6149 : 0xE6DABA)
+        return (!found && dark ? 0x5F8099 : water, water, found ? 0xD9CF9C : dark ? 0x6B6149 : 0xE6DABA)
     }
 
     /// Adds the tile with `sides` (bit `i` is side `i` of `WorldRiverTiles/steps`), and a lake if `lake`, of the hex
@@ -137,9 +139,9 @@ extension WorldViewMapCanvas {
             context.fill(layer.lakeBanks, with: .color(bank))
         }
         for layer in drawing.rivers {
-            let water = WorldPalette.rgb(WorldViewRiverTiles.ink(found: layer.found, dark: drawing.key.dark).water)
-            context.stroke(layer.rivers, with: .color(water), style: line(WorldViewRiverTiles.riverWidth))
-            context.fill(layer.lakes, with: .color(water))
+            let ink = WorldViewRiverTiles.ink(found: layer.found, dark: drawing.key.dark)
+            context.stroke(layer.rivers, with: .color(WorldPalette.rgb(ink.river)), style: line(WorldViewRiverTiles.riverWidth))
+            context.fill(layer.lakes, with: .color(WorldPalette.rgb(ink.lake)))
         }
     }
 }
