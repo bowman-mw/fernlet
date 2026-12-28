@@ -446,6 +446,9 @@ nonisolated enum DeleteAllStoreNames {
         "your map history": LocalizedStringResource(
             "deleteAll.store.mapHistory", defaultValue: "your map history",
             comment: "Delete everything, the failure alert: one item in the list of what could not be deleted, read mid-sentence after 'couldn't finish:'. The World map's record of where the person has been (its uncovered fog). Keep it lowercase unless it is a name."),
+        "your downloaded maps": LocalizedStringResource(
+            "deleteAll.store.downloadedMaps", defaultValue: "your downloaded maps",
+            comment: "Delete everything, the failure alert: one item in the list of what could not be deleted, read mid-sentence after 'couldn't finish:'. The detailed map regions downloaded to this iPhone. Keep it lowercase unless it is a name."),
         "your Worry Box notes": LocalizedStringResource(
             "deleteAll.store.worryBoxNotes", defaultValue: "your Worry Box notes",
             comment: "Delete everything, the failure alert: one item in the list of what could not be deleted, read mid-sentence after 'couldn't finish:'. Keep it lowercase unless it is a name."),

@@ -23,6 +23,7 @@ import WorldMapStore
 ///   counting drives stops with background mapping, F13 owner 2026-11-19), "Log my bike
 ///   rides" (off by default; round 7), how many routes are stored on this iPhone, and Delete all stored
 ///   routes (the walks and runs stay in Move).
+/// - **Download maps** (``MapDownloadsSwitch``, owner 2026-12-27): off until the person says yes, here or in setup.
 /// - **Log my bike rides** asks for Motion & Fitness only when it is turned on (decided 2026-10-22) and
 ///   shows the store's answer: on only while Motion is allowed. Once Motion was declined or is restricted,
 ///   iOS won't ask again, so turning it on opens Fernlet's page in the Settings app, and coming back with
@@ -138,6 +139,7 @@ struct HomeMapSettingsView: View {
                                   isOn: $showsWornPaths, identifier: "settings.homeMap.wornPaths")
                 .onChange(of: showsWornPaths) { _, on in WorldMapPreferences.setShowWornPaths(on) }
             LivePlanesSwitch()
+            MapDownloadsSwitch(maps: store.worldMaps) { store.wantWorldMaps() }
             Toggle(isOn: bikeRidesBinding) {
                 bikeRidesLabel.padding(.vertical, 7)
             }

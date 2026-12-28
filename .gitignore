@@ -54,4 +54,6 @@ xcuserdata/
 !/Docs/World-Shore-Pack.md
 
 # An edition of the downloadable maps holds their key. It goes to phones through Apple, and is never committed.
-edition.bin
+edition*.bin
+MapEditionPack/Maps/
+MapEditionPack/*.aar

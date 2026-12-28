@@ -579,6 +579,16 @@ nonisolated enum SettingsSearchIndex {
             breadcrumb: .homeMap,
             route: .homeMap
         ),
+        // Downloaded maps (owner 2026-12-27): Home map's switch for detailed regions, and its offer to delete them.
+        SettingsSearchEntry(
+            title: "Download maps",
+            display: LocalizedStringResource(
+                "settings.search.title.downloadMaps", defaultValue: "Download maps",
+                comment: "Settings search result: the name of a setting a search can find, on the Home map page. Short, sentence case, like the row it leads to."),
+            keywords: ["download maps", "downloads", "better maps", "standard maps", "offline maps", "rivers", "trails", "delete maps", "cloudflare"],
+            breadcrumb: .homeMap,
+            route: .homeMap
+        ),
         // The tracker diary (owner 2026-11-21): Home map's switch and its page of what background mapping did.
         SettingsSearchEntry(
             title: "Tracker diary",

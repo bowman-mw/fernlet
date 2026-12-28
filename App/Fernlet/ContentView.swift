@@ -578,6 +578,8 @@ struct ContentView: View {
             fog?.transitGeography = geography
         }
         store.worldFog.atlas.beginOpening()
+        // The downloaded map regions kept here, read off the main actor. This asks for none.
+        Task { await store.worldMaps.loadIfNeeded() }
         #if DEBUG
         UITestPrivateHubSeed.applyLaunchHooks(lockService: lockService)
         #endif
@@ -2000,6 +2002,8 @@ struct ContentView: View {
         // The recovery lock keeps the recoverable corpus but not where someone has been: the World
         // map's sealed location history and its keys go (design page answer 16; World build only).
         lockService.installRecoveryLockPurgeHook { [store] in
+            // The downloaded maps too: which regions are here says where the person has been.
+            if !store.worldMaps.forgetEverything() { FernletAuditLog.log("worldMap.mapStore.recoveryLockPurge.incomplete") }
             if !store.worldFog.clearAll() { FernletAuditLog.log("worldMap.recoveryLockPurge.incomplete") }
             if !store.forgetMapOnWatch() { FernletAuditLog.log("watch.map.recoveryLockPurge.incomplete") }
             if !store.deleteAllBodyTalliesForWipe() { FernletAuditLog.log("bodyTally.recoveryLockPurge.incomplete") }

@@ -88,6 +88,8 @@ extension FernletStore {
         upgradeUnconfirmedCalendarFlights()
         // Tier-2's travel snapshot, now that the passport is loaded (launch and each return to the front).
         publishTierTwoTravel()
+        // The map regions of the homes and flights, if the person chose "Download maps".
+        wantWorldMaps()
     }
 
     /// The app went to the background: the map's own updates stop (a walk and background mapping keep

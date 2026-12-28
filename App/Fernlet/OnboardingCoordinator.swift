@@ -194,6 +194,9 @@ struct OnboardingCloudDataDetectorFactory {
 /// The goal step has a second page too (the owner's note, 2026-12-02): the goal cards fill a screen, so
 /// the level, interests and constraints that used to sit under them were easy to leave unseen. They are
 /// a page of their own now (``isShowingGoalDetails``), reached by the goal page's Continue.
+///
+/// The eating step's second page asks "Download better maps?" (``isShowingMapsChoice``, owner 2026-12-27). Its answer is
+/// draft too, so nothing is downloaded during setup.
 @MainActor
 @Observable
 final class OnboardingCoordinatorModel {
@@ -260,6 +263,10 @@ final class OnboardingCoordinatorModel {
     /// Whether the goal step is showing its second page: level, interests and constraints. Raised only
     /// by ``goalChosen()``.
     private(set) var isShowingGoalDetails = false
+    /// Whether the eating step is showing its second page, "Download better maps?". Raised only by ``dietChosen()``.
+    private(set) var isShowingMapsChoice = false
+    /// The answer to it: nil until given. Only ``complete()`` commits it.
+    private(set) var mapsDraft: MapsChoice?
 
     @ObservationIgnored private let store: FernletStore
     @ObservationIgnored private let onComplete: () -> Void
@@ -331,6 +338,7 @@ final class OnboardingCoordinatorModel {
     /// - the already-set-up screen: nothing;
     /// - the intimacy page: back to the personal-details form (``leaveIntimacyChoice()``);
     /// - the goal step's second page: back to the goal cards (``leaveGoalDetails()``);
+    /// - the eating step's second page: back to the eating choices (``leaveMapsChoice()``);
     /// - step 1: nothing, except after "Set up as a new person", when it returns to the
     ///   already-set-up screen (``returnToExistingSetup()``);
     /// - every other step: ``back()``.
@@ -338,6 +346,7 @@ final class OnboardingCoordinatorModel {
         guard !isShowingExistingSetup, !isFinishing else { return nil }
         if isShowingIntimacyChoice { return { self.leaveIntimacyChoice() } }
         if isShowingGoalDetails { return { self.leaveGoalDetails() } }
+        if isShowingMapsChoice { return { self.leaveMapsChoice() } }
         if canGoBack { return { self.back() } }
         guard existingSetup else { return nil }
         return { self.returnToExistingSetup() }
@@ -447,6 +456,26 @@ final class OnboardingCoordinatorModel {
         isShowingGoalDetails = false
     }
 
+    // MARK: - The eating step's second page
+
+    /// The eating page's Continue: on to "Download better maps?". The count and Sprout's stone stay where they are.
+    func dietChosen() {
+        isShowingMapsChoice = true
+    }
+
+    /// Either answer: recorded as draft, and the flow moves on.
+    func answerMaps(_ choice: MapsChoice) {
+        guard isShowingMapsChoice else { return }
+        mapsDraft = choice
+        isShowingMapsChoice = false
+        advance()
+    }
+
+    /// The second page's Back: returns to the eating choices.
+    func leaveMapsChoice() {
+        isShowingMapsChoice = false
+    }
+
     // MARK: - Intimacy tracking choice (right after the age gate)
 
     /// Whether the intimacy choice applies to this user: only when Apple's own answer placed them at 16
@@ -515,7 +544,7 @@ final class OnboardingCoordinatorModel {
     ///
     /// - Important: This is the single persistence point for the flow — profile, preferences, goal,
     ///   default workout goals/profile, proximity display name, companion name, the starter body
-    ///   color, and the intimacy answer all land here, so a flow abandoned before this call leaves
+    ///   color, and the intimacy and maps answers all land here, so a flow abandoned before this call leaves
     ///   the store untouched.
     func complete() {
         // Never over a finished setup (owner's bug 2026-11-20): if anything already says onboarding
@@ -528,6 +557,7 @@ final class OnboardingCoordinatorModel {
         }
         store.completeOnboarding(profile: profile, preferences: nutritionPreferences, goal: goal)
         applyIntimacyTrackingChoice()
+        if let mapsDraft { store.worldMaps.choose(mapsDraft) }
         store.replaceGoals(WorkoutPlanner.defaultGoals(
             level: goalPlanningLevel,
             interests: goalPlanningInterests,
@@ -645,6 +675,7 @@ struct OnboardingCoordinator: View {
                 // The personal-details step's second page swaps in with the same spring as a step change.
                 .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingIntimacyChoice)
                 .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingGoalDetails)
+                .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingMapsChoice)
                 .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingExistingSetup)
                 .offset(y: isSlidingAway ? screenHeight - mapHeight : 0)
                 .disabled(model.isFinishing)
@@ -773,7 +804,11 @@ struct OnboardingCoordinator: View {
         case .personalDetails:
             personalDetailsStep
         case .dietaryPattern:
-            OnboardingDietaryPatternScreen(preferences: $model.nutritionPreferences, continueAction: model.advance)
+            if model.isShowingMapsChoice {
+                OnboardingMapsScreen(answer: model.answerMaps)
+            } else {
+                OnboardingDietaryPatternScreen(preferences: $model.nutritionPreferences, continueAction: model.dietChosen)
+            }
         case .permissions:
             OnboardingPermissionsView(finishAction: startFernlet)
         }

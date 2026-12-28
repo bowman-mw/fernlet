@@ -306,6 +306,8 @@ final class FernletStore {
             if duressSessionActive { lookBackRequest = nil }
             // The World map's fog follows the decoy on the same flag: history hidden, nothing written.
             worldFog.setDecoy(duressSessionActive)
+            // The downloaded maps say where the person has been: a decoy draws none of them.
+            if worldMapsStarted { showWorldMapRegions() }
             // The watch's ask for the map isn't answered in a decoy, nor kept for after it.
             if duressSessionActive, watchMapStarted { watchMap.forget() }
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
@@ -990,7 +992,11 @@ final class FernletStore {
         // The saved lines go with the vault. ``worldLocation`` takes this over with its diary's part added.
         keeper.onCleared = { [weak self] in self?.workoutRoutesChanged() }
         // The passport's own Sealed backup owes an upload after a saved first visit or a wipe (round 7).
-        keeper.atlas.onPassportChanged = { [weak self] in self?.markSealedBackupDirty(.worldPassport) }
+        // A flight added also asks for the map where it lands, if the person chose "Download maps".
+        keeper.atlas.onPassportChanged = { [weak self] in
+            self?.markSealedBackupDirty(.worldPassport)
+            self?.wantWorldMaps()
+        }
         // A ride a cycling workout overlaps is no drive (F13 2B): the log holds Fernlet's own bike rides and Health's.
         keeper.cyclingWorkouts = { [weak self] interval in self?.worldCyclingWorkouts(during: interval) ?? [] }
         // Rides count only while background mapping is on as Settings shows it: the switch AND Always still allowed
@@ -1001,6 +1007,21 @@ final class FernletStore {
         }
         return keeper
     }()
+    /// Whether ``worldMaps`` exists yet, so a decoy's edges don't make it.
+    @ObservationIgnored private(set) var worldMapsStarted = false
+    /// The downloaded maps (`MapStoreKeeper`; `FernletStore+MapRegions` says which are asked for). Its folder is beside
+    /// this store's map vault, so a test store's stays in its own temporary place; a test may put its own keeper here.
+    @ObservationIgnored lazy var worldMaps: MapStoreKeeper = adoptWorldMaps(
+        MapStoreKeeper(shelf: .beside(worldMapVault), source: AppleHostedMapEdition(),
+                       isDecoy: { [weak self] in self?.duressSessionActive ?? true })) {
+        didSet { _ = adoptWorldMaps(worldMaps) }
+    }
+    /// Wires `keeper` to the maps that draw its regions.
+    private func adoptWorldMaps(_ keeper: MapStoreKeeper) -> MapStoreKeeper {
+        worldMapsStarted = true
+        keeper.onRegionsChanged = { [weak self] in self?.showWorldMapRegions() }
+        return keeper
+    }
     /// Whether ``worldLocation`` exists yet. Observed, so a reader that must never start CoreLocation itself
     /// (Settings' Home map tile, which can draw under the launch screen) shows the permission once it does.
     private(set) var worldLocationStarted = false
@@ -1025,6 +1046,7 @@ final class FernletStore {
         }
         source.onFix = { [weak self] fix in
             self?.liftWorldFog(fix)
+            self?.wantWorldMapsAhead(of: fix)
             self?.recordWorldWalk(fix)
             self?.guidedOutdoor.record(fix, in: self?.guidedRunState)
             self?.noteWorldPlace(from: fix)
@@ -8811,6 +8833,8 @@ final class FernletStore {
         // The World map's sealed location history (fog cells, its locked-phone buffer, the saved walk
         // lines, the workout-space pins, Where you've been's log and device side, and the solo photos'
         // places, one folder) and both of its device keys, plus its device-only settings. World build only.
+        // The downloaded maps and the answer to them first: clearing the passport must not ask for them again.
+        if !worldMaps.forgetEverything() { incompleteStores.append("your downloaded maps") }
         if !worldFog.clearAll() { incompleteStores.append("your map history") }
         // Tier-2's in-memory travel snapshot (cities by day key) goes with the vault it was read from.
         tierTwoTravel.publish(.none)

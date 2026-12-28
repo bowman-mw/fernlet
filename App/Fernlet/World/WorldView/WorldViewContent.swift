@@ -69,6 +69,7 @@ extension WorldViewContent {
                            start: home ?? store.worldLocation.latest?.point,
                            airports: flown ? store.worldLocation.flights.airportsShelf.pack() : nil)
         content.shore = fog.atlas.drawnShore
+        content.rivers = fog.atlas.mapRegions
         content.wornWays = decoy ? [:] : store.wornYourWorldTallies()
         content.wornToday = WornDay.number(for: Date())
         return content
