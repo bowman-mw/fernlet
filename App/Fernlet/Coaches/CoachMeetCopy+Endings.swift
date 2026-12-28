@@ -24,8 +24,8 @@ extension CoachMeetCopy {
     }
 
     static func stoppedSentence(_ coach: String) -> String {
-        String(localized: "coachMeet.stopped.sentence", defaultValue: "\(coach) tapped Stop, or the two of you got too far apart. Nothing was shared.",
-               comment: "Under 'Pairing stopped'. Argument: the coach's first name. Stop is a button in the coach's app.")
+        String(localized: "coachMeet.stopped.sentence", defaultValue: "The connection to \(coach)’s device ended before you were paired. Nothing was shared.",
+               comment: "Under 'Pairing stopped'. Argument: the coach's first name.")
     }
 
     static var standClose: String {

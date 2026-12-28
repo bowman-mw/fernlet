@@ -48,7 +48,7 @@ nonisolated struct CoachPlannedSets: Equatable, Sendable {
     let rest: Int?
 
     /// Reads a plan's `line`; nil when it isn't sets and reps.
-    init?(line: String) {
+    @MainActor init?(line: String) {
         guard let parsed = PlannedWorkoutRun.parsedLine(line) else { return nil }
         (sets, reps, rest) = (parsed.sets, parsed.reps, WorkoutPacingCue.restSeconds(inLine: line))
     }

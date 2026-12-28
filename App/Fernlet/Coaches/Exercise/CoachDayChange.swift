@@ -5,7 +5,7 @@ import Foundation
 ///
 /// A planned workout holds its exercises as lines of text, so this does to the lines what ``CoachLinkPlanSettler`` does to a
 /// plan before it is saved. An exercise is meant by the name Fernlet stores for it, on every line that starts with it.
-nonisolated enum CoachDayChange {
+@MainActor enum CoachDayChange {
     /// Whether `line` is one of the exercise stored as `name`.
     static func isLine(_ line: String, of name: String) -> Bool { line.hasPrefix("\(name) - ") }
 
