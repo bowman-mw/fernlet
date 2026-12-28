@@ -72,8 +72,9 @@ def absorb(ways):
 
 
 def near_groups(lines):
-    """The indices of `lines` in groups: two lines are together when they come within about NEAR_CELL of each other."""
-    parent = list(range(len(lines)))
+    """The indices of `lines` in groups: two lines are together when they come within about NEAR_CELL of each other.
+    180 degrees east is 180 west, so a line that ends there goes on across it."""
+    parent, around = list(range(len(lines))), round(360 / NEAR_CELL)
 
     def root(i):
         while parent[i] != i:
@@ -83,12 +84,12 @@ def near_groups(lines):
     first = {}
     for i, line in enumerate(lines):
         for x, y in line:
-            cx, cy = math.floor(x / NEAR_CELL), math.floor(y / NEAR_CELL)
+            cx, cy = math.floor(x / NEAR_CELL) % around, math.floor(y / NEAR_CELL)
             if first.setdefault((cx, cy), i) != i:
                 parent[root(i)] = root(first[cx, cy])
     for (cx, cy), i in first.items():
         for d in ((1, 0), (0, 1), (1, 1), (1, -1)):
-            j = first.get((cx + d[0], cy + d[1]))
+            j = first.get(((cx + d[0]) % around, cy + d[1]))
             if j is not None:
                 parent[root(i)] = root(j)
     groups = defaultdict(list)
