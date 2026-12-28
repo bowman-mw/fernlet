@@ -10,4 +10,14 @@ extension FernletStore {
 
     /// The coaches Settings lists. The book isn't asked where nothing about a coach may be shown.
     var coachesInSettings: [CoachRecord] { mayShowCoaches ? coachBook.coaches : [] }
+
+    /// Removes a coach, with their videos and the copies they gave. Plans and recipes stay.
+    ///
+    /// The files go first, so that nothing of theirs is left behind a coach who is no longer listed. When it throws the coach is still
+    /// there, and removing them again finishes it.
+    func removeCoach(_ coach: CoachRecord) throws {
+        if case .unreadable = coachBook.key(for: coach.id) { throw CoachBookProblem.keychain }
+        if let coachID = coach.coachID { try coachFiles.deleteAll(from: coachID) }
+        try coachBook.remove(coach.id)
+    }
 }

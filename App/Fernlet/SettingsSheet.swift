@@ -110,6 +110,8 @@ struct SettingsSheet: View {
     @State private var showDeleteEverything = false
     /// Whether the pages that look for a coach near by are up, over Settings.
     @State private var isConnectingToCoach = false
+    /// A coach's copy that came in that meeting, until its page is up.
+    @State private var copyToShow: CoachCopyPlace?
     /// Sub-labels drop at accessibility sizes (5a·AX3): the breadcrumb line is the first casualty.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The World's framed look (set at the app's root): Settings draws its own framed search field
@@ -242,7 +244,10 @@ struct SettingsSheet: View {
         }
         // The typed-gate confirm (artboard 5e). The offer and iCloud claims are computed at
         // presentation time; nothing mutates until the sheet's armed confirm calls `runWipe`.
-        .modifier(CoachConnectCover(isOpen: $isConnectingToCoach, store: store, onSeeCoaches: { takeRequestedRoute(.coaches) }))
+        .modifier(CoachConnectCover(isOpen: $isConnectingToCoach, store: store, onSeeCoaches: { takeRequestedRoute(.coaches) }, onSeeCopy: { copy in
+            copyToShow = copy
+            takeRequestedRoute(.coaches)
+        }))
         .task(id: store.mayShowCoaches) { if store.mayShowCoaches { store.coachBook.refresh() } }
         .sheet(isPresented: $showDeleteEverything) {
             DeleteEverythingSheet(
@@ -655,7 +660,7 @@ struct SettingsSheet: View {
     /// (`CoachConnectCover`), never as a page of it.
     @ViewBuilder
     private func peoplePage(_ route: SettingsRoute) -> some View {
-        if route == .household { householdPage } else { CoachesPage(store: store) }
+        if route == .household { householdPage } else { CoachesPage(store: store, copyToShow: $copyToShow) }
     }
 
     /// Settings › Household (household step 2c): the page, its handlers and the sheets it opens

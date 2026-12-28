@@ -87,7 +87,7 @@ struct CoachExerciseTestScene: View {
         }
         store.refreshShownCoaches()
         do {
-            if ["video", "swap", "day"].contains(scene) { try keep(try await CoachTestMovie.data(), id: videoID, from: coachID, in: store.coachFiles.vault) }
+            if ["video", "swap", "day"].contains(scene) { try CoachTestMovie.keep(try await CoachTestMovie.data(), as: .coachVideo, id: videoID, from: coachID, in: store.coachFiles.vault) }
         } catch {
             return nil
         }
@@ -95,16 +95,6 @@ struct CoachExerciseTestScene: View {
         let source = PlannedExerciseSource(workoutID: row.id, dayKey: store.todayKey)
         if scene == "daySwapped", !store.swapForDay("Goblet squat", in: source) { return nil }
         return CoachExerciseStage(store: store, source: source)
-    }
-
-    /// Puts a video where a hand-over would.
-    private static func keep(_ movie: Data, id: UUID, from coach: UUID, in vault: CoachFileVault) throws {
-        guard let file = HandOverFile(id: id, kind: .coachVideo, bytes: movie.count, hash: Data(SHA256.hash(data: movie))) else { return }
-        try vault.begin(file, from: coach)
-        for offset in stride(from: 0, to: movie.count, by: HandOverFile.pieceBytes) {
-            try vault.write(Data(movie.dropFirst(offset).prefix(HandOverFile.pieceBytes)), to: file, from: coach, at: offset)
-        }
-        try vault.finish(file, from: coach)
     }
 }
 
@@ -135,6 +125,16 @@ nonisolated enum CoachTestMovie {
         let movie = try Data(contentsOf: url)
         try FileManager.default.removeItem(at: url)
         return movie
+    }
+
+    /// Puts a movie where a hand-over would.
+    static func keep(_ movie: Data, as kind: HandOverFile.Kind, id: UUID, from coach: UUID, in vault: CoachFileVault) throws {
+        guard let file = HandOverFile(id: id, kind: kind, bytes: movie.count, hash: Data(SHA256.hash(data: movie))) else { throw NotMade() }
+        try vault.begin(file, from: coach)
+        for offset in stride(from: 0, to: movie.count, by: HandOverFile.pieceBytes) {
+            try vault.write(Data(movie.dropFirst(offset).prefix(HandOverFile.pieceBytes)), to: file, from: coach, at: offset)
+        }
+        try vault.finish(file, from: coach)
     }
 
     private static func picture(_ number: Int) throws -> CVReadOnlyPixelBuffer {

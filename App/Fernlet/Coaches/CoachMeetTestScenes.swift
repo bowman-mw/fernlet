@@ -26,8 +26,10 @@ struct CoachMeetTestScene: View {
         .worldDesignLanguage()
         .task {
             guard stage == nil else { return }
-            stage = CoachMeetStage(scene)
-            await stage?.goOn()
+            let made = CoachMeetStage(scene)
+            await made?.keepFiles()
+            stage = made
+            await made?.goOn()
         }
     }
 
@@ -54,10 +56,12 @@ private struct CoachMeetSavedScene: View {
     let stage: CoachMeetStage
     @State private var path: NavigationPath
     @State private var isConnecting = false
+    @State private var copyToShow: CoachCopyPlace?
     private var store: FernletStore { stage.store }
 
     init(stage: CoachMeetStage, isPage: Bool) {
         self.stage = stage
+        _copyToShow = State(initialValue: stage.copyToShow)
         _path = State(initialValue: isPage ? NavigationPath([SettingsRoute.coaches]) : NavigationPath())
     }
 
@@ -68,9 +72,12 @@ private struct CoachMeetSavedScene: View {
             }
             .fernletPageBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: SettingsRoute.self) { _ in CoachesPage(store: store) }
+            .navigationDestination(for: SettingsRoute.self) { _ in CoachesPage(store: store, copyToShow: $copyToShow) }
         }
-        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, make: { _ in stage.begin() }, onSeeCoaches: { path.append(SettingsRoute.coaches) }))
+        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, make: { _ in stage.begin() }, onSeeCoaches: { path.append(SettingsRoute.coaches) }, onSeeCopy: { copy in
+            copyToShow = copy
+            path.append(SettingsRoute.coaches)
+        }))
     }
 }
 
@@ -90,11 +97,13 @@ private struct CoachMeetSavedScene: View {
         ("same", "sameCoach"), ("sameLongName", "sameCoach"), ("sameYes", "pairedAgain"), ("sameNo", "notSame"),
     ]
     /// The scenes of the saved coaches' pages.
-    nonisolated static let savedScenes = ["settings", "settingsFull", "coach", "coachLongName", "coaches", "newPhone", "newPhoneAsk", "remove"]
+    nonisolated static let savedScenes = ["settings", "settingsFull", "coach", "coachLongName", "coaches", "newPhone", "newPhoneAsk", "remove", "settingsCopy", "coachFiles", "copies", "copyOne", "copy"]
+    /// Of those, the ones with a coach's videos and copies on the phone, and how many copies.
+    private static let withKeptFiles = ["coachFiles": 2, "copies": 2, "copyOne": 1, "copy": 2]
     /// These stand still: what is on the line is what they show.
     private static let still = ["dialling", "checking", "working", "workingVideos", "workingCopy", "cutOffVideos"]
     /// Files come over in these, which takes until ``bringFiles()`` has returned.
-    private static let withFiles = ["workingVideos", "workingCopy", "arrivedVideos", "arrivedCopy", "cutOffVideos", "noRoom"]
+    private static let withFiles = ["workingVideos", "workingCopy", "arrivedVideos", "arrivedCopy", "cutOffVideos", "noRoom", "settingsCopy"]
     private static let mostSteps = 60, mostFileSteps = 4_000
     /// The coach was paired with before, and has another key now.
     private static let withNewKey = ["same", "sameLongName", "sameYes", "sameNo"]
@@ -128,7 +137,7 @@ private struct CoachMeetSavedScene: View {
     /// Lets the radio go on by itself, for somebody who taps through a scene.
     func goOn() async {
         // The view makes the meeting as it appears, which may be later than this.
-        for _ in 0..<100 where Self.withFiles.contains(scene) && meeting == nil {
+        for _ in 0..<(scene == "settingsCopy" ? 6_000 : 100) where Self.withFiles.contains(scene) && meeting == nil {
             do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
         }
         await bringFiles()
@@ -178,7 +187,7 @@ private struct CoachMeetSavedScene: View {
         case "arrivedOff": switchOff()
         default: break
         }
-        if saved.contains(scene) { coach.waitForKnownPhone() } else { coach.waitForNewPhone() }
+        if saved.contains(scene) || scene == "settingsCopy" { coach.waitForKnownPhone() } else { coach.waitForNewPhone() }
     }
 
     private func pair(_ meeting: CoachMeeting) {
@@ -259,7 +268,7 @@ private struct CoachMeetSavedScene: View {
         default: [.plan(plan), CoachLinkSceneStore.recipeLink.content]
         }
         var items = contents.compactMap { item($0) }
-        if ["arrivedCopy", "workingCopy"].contains(scene), let copy = sessionCopy() { items.append(copy) }
+        if ["arrivedCopy", "workingCopy", "settingsCopy"].contains(scene), let copy = sessionCopy() { items.append(copy) }
         guard scene == "oldSelf", let first = items.first else { return items }
         let newer = String(decoding: first.document, as: UTF8.self).replacingOccurrences(of: "\"version\":1", with: "\"version\":99")
         return [HandOverItem(id: first.id, kind: .plan, document: Data(newer.utf8))].compactMap(\.self) + items.dropFirst()
@@ -320,11 +329,40 @@ private struct CoachMeetSavedScene: View {
     private func sessionCopy() -> HandOverItem? {
         guard let day = CalendarDay(year: 2026, month: 12, day: 11) else { return nil }
         let sides = CopyDocument.Clip.Angle.allCases
-        let clips = clipIDs.enumerated().map { CopyDocument.Clip(id: $1, day: day, angle: sides[$0 % sides.count], milliseconds: 9_000) }
+        let clips = clipIDs.enumerated().map { CopyDocument.Clip(id: $1, day: day, angle: sides[$0 % 2], milliseconds: 9_000) }
         let amounts: [(Measured.What, Int, Amount.Unit)] = [(.bodyWeight, 167_000, .pound), (.waist, 33_500, .inch), (.upperArm, 12_500, .inch), (.plank, 70_000, .second), (.pushUps, 22_000, .count)]
         let measured = amounts.compactMap { what, count, unit in Amount(thousandths: count, unit: unit).flatMap { Measured(what, $0, on: day) } }
-        let copy = CopyDocument(id: UUID(), made: 1_796_990_400, exercises: [.init(name: "Goblet squat", workOn: "Push your left knee out on the way up.", clips: clips)], measurements: measured)
+        let copy = CopyDocument(id: UUID(), made: 1_796_990_400, exercises: [.init(name: "Goblet squat", workOn: "Push your left knee out on the way up.", clips: Array(clips.prefix(2))),
+                                                                              .init(name: "Dumbbell row", workOn: "Keep your hips still at the top.", clips: Array(clips.suffix(1)))], measurements: measured)
         do { return try copy.item() } catch { return nil }
+    }
+
+    // MARK: Files that are here already
+
+    /// The keychain can't be read, as on a locked phone.
+    func lockKeys(_ isLocked: Bool = true) { keys.isLocked = isLocked }
+
+    /// The copy a scene opens on.
+    private(set) var copyToShow: CoachCopyPlace?
+
+    /// Puts videos that play and copies on the phone, as earlier meetings would have.
+    func keepFiles() async {
+        guard let copies = Self.withKeptFiles[scene] else { return }
+        let files = store.coachFiles, coachID = CoachLinkSceneStore.coachID
+        do {
+            let movie = try await CoachTestMovie.data()
+            for id in videoIDs.values { try CoachTestMovie.keep(movie, as: .coachVideo, id: id, from: coachID, in: files.vault) }
+            for id in clipIDs { try CoachTestMovie.keep(movie, as: .clip, id: id, from: coachID, in: files.vault) }
+            guard let newest = sessionCopy(), let day = CalendarDay(year: 2026, month: 11, day: 27), let clip = clipIDs.last else { return }
+            _ = try files.keepCopy(newest, from: coachID)
+            let earlier = CopyDocument(id: UUID(), made: 1_795_780_800, exercises: [.init(name: "Glute bridge", workOn: "Push through your heels.",
+                                                                                          clips: [.init(id: clip, day: day, angle: .side, milliseconds: 9_000)])])
+            if copies > 1 { _ = try files.keepCopy(try earlier.item(), from: coachID) }
+            files.refresh()
+            if scene == "copy" { copyToShow = CoachCopyPlace(coachID: coachID, id: newest.id) }
+        } catch {
+            return
+        }
     }
 
     private func item(_ content: CoachLinkContent) -> HandOverItem? {
@@ -442,8 +480,9 @@ private struct CoachMeetSavedScene: View {
         var kept: [UUID: Curve25519.Signing.PrivateKey] = [:]
         var phone = "this phone"
         var isFull = false
+        var isLocked = false
 
-        func read(_ id: UUID) -> CoachKeyReading { kept[id].map { .found($0) } ?? .absent }
+        func read(_ id: UUID) -> CoachKeyReading { isLocked ? .unreadable : kept[id].map { .found($0) } ?? .absent }
         func save(_ key: Curve25519.Signing.PrivateKey, for id: UUID) throws {
             if isFull { throw CoachBookProblem.keychain }
             kept[id] = key

@@ -13,6 +13,7 @@ struct CoachPage: View {
     @State private var isLater = false
     @State private var isConnecting = false
     @State private var isRemoving = false
+    @State private var shownCopy: CoachCopyPlace?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -27,9 +28,10 @@ struct CoachPage: View {
         .onChange(of: coach) { _, _ in look() }
         .onChange(of: isConnecting) { _, isOpen in if !isOpen { look() } }
         .onChange(of: store.mayShowCoaches) { _, mayShow in if !mayShow { isRemoving = false } }
-        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, onSeeCoaches: { dismiss() }))
+        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, onSeeCoaches: { dismiss() }, onSeeCopy: { shownCopy = $0 }))
+        .modifier(CoachCopyDestination(store: store, place: $shownCopy))
         .sheet(isPresented: $isRemoving) {
-            CoachRemoveSheet(name: coach.name, remove: { try store.coachBook.remove(coach.id) }, onClose: { isRemoving = false })
+            CoachRemoveSheet(name: coach.name, remove: { try store.removeCoach(coach) }, onClose: { isRemoving = false })
                 .fernletSheet()
                 .worldDesignLanguage()
         }
@@ -38,6 +40,7 @@ struct CoachPage: View {
 
     private func look() {
         guard store.mayShowCoaches else { return }
+        store.coachFiles.refresh()
         counts = CoachPageFacts.counts(of: coach, in: store)
         phoneState = CoachPageFacts.phoneState(of: coach, in: store)
     }
@@ -49,8 +52,13 @@ struct CoachPage: View {
         if let counts {
             FernletFramedSection(header: Text(verbatim: CoachMeetCopy.from(name))) {
                 CoachCountRow(sprite: WorldSprites.calendar, title: CoachMeetCopy.plans, count: counts.plans)
+                CoachCountRow(sprite: FoodSprites.camera, title: CoachMeetCopy.videosRow, count: videos)
                 CoachCountRow(sprite: WorldSprites.bowl, tint: CoachLinkPalette.icon, title: String(localized: "Recipes"), count: counts.recipes)
+                if copies > 0 { copiesRow }
             }
+        }
+        if phoneState == .isOnNewPhone {
+            CoachLinkNote(text: CoachMeetCopy.filesStayed(name), fill: CoachLinkPalette.yellow) { CoachMeetIcon(sprite: FoodSprites.camera) }
         }
         FernletFramedSection(header: nil) {
             CoachLinkReceivingRow(coachName: name, read: { try store.coachBook.isReceiving(from: coach.id) },
@@ -65,6 +73,21 @@ struct CoachPage: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("coach.remove")
+    }
+
+    /// The videos that are all here. They are watched on the pages of their exercises.
+    private var videos: Int { coach.coachID.map { store.coachFiles.videos(from: $0).count } ?? 0 }
+    private var copies: Int { coach.coachID.map { store.coachFiles.copies(from: $0).count } ?? 0 }
+
+    /// Only while there is a copy: the page behind it is never empty.
+    @ViewBuilder private var copiesRow: some View {
+        if let coachID = coach.coachID {
+            NavigationLink { CoachCopiesPage(store: store, coachID: coachID) } label: {
+                CoachCountRow(sprite: WorldSprites.flag, title: CoachMeetCopy.copiesFromSessions, count: copies, isInButton: true)
+            }
+            .buttonStyle(FernletRowButtonStyle())
+            .accessibilityIdentifier("coach.copies")
+        }
     }
 
     /// On a phone the coach hasn't met yet, with the key that came along.
@@ -108,12 +131,14 @@ struct CoachPageHeader: View {
     }
 }
 
-/// "Plans, 2". It opens nothing.
+/// "Plans, 2". By itself it opens nothing; "Copies from sessions, 2" is the words of a row that does.
 struct CoachCountRow: View {
     let sprite: WorldSprite
     var tint: Color?
     let title: String
     let count: Int
+    /// The button around it brings the space above and below.
+    var isInButton = false
 
     var body: some View {
         HStack(spacing: 14) {
@@ -122,7 +147,7 @@ struct CoachCountRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(verbatim: count.formatted()).font(FernletFramedFont.rowValue).foregroundStyle(WorldPalette.dim)
         }
-        .padding(.vertical, 13)
+        .padding(.vertical, isInButton ? 0 : 13)
         .accessibilityElement(children: .combine)
     }
 }
@@ -145,10 +170,10 @@ struct CoachNewPhonePage: View {
     }
 }
 
-/// "Remove Sam?": what stays, and what it takes to connect again.
+/// "Remove Sam?": what goes, what stays, and what it takes to connect again.
 struct CoachRemoveSheet: View {
     let name: String
-    /// Throws, with everything as it was, when it can't be done.
+    /// Throws, with the coach still there, when it can't be done.
     let remove: () throws -> Void
     let onClose: () -> Void
     @State private var hasFailed = false
@@ -156,7 +181,8 @@ struct CoachRemoveSheet: View {
     var body: some View {
         let coach = CoachMeetName.inSentence(name)
         CoachLinkSheetPage(title: CoachMeetCopy.removeQuestion(coach)) {
-            CoachMeetLines(lines: [.plans(CoachMeetCopy.plansAreYours),
+            CoachMeetLines(lines: [.init(sprite: FoodSprites.camera, tint: nil, text: CoachMeetCopy.filesGo(coach)),
+                                   .plans(CoachMeetCopy.plansAreYours),
                                    .init(sprite: FriendsSprites.people, tint: nil, text: CoachMeetCopy.doesNotTell(coach))])
         } footer: {
             if hasFailed { CoachLinkNote(CoachLinkCopy.notWritten, fill: CoachLinkPalette.yellow) }

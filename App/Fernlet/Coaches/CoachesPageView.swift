@@ -8,6 +8,8 @@ import SwiftUI
 /// none, or when nothing about a coach may be shown.
 struct CoachesPage: View {
     let store: FernletStore
+    /// A copy to open above this page, for whoever met the coach before it was up.
+    var copyToShow: Binding<CoachCopyPlace?> = .constant(nil)
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -23,6 +25,7 @@ struct CoachesPage: View {
         }
         .fernletPageBackground()
         .fernletPushedPage(verbatim: coaches.count > 1 ? CoachMeetCopy.yourCoaches : CoachMeetCopy.yourCoach)
+        .modifier(CoachCopyDestination(store: store, place: copyToShow))
         .onAppear {
             if store.mayShowCoaches { store.coachBook.refresh() }
             if store.coachesInSettings.isEmpty { dismiss() }
@@ -53,6 +56,7 @@ struct CoachListPage: View {
     let store: FernletStore
     let coaches: [CoachRecord]
     @State private var isConnecting = false
+    @State private var shownCopy: CoachCopyPlace?
 
     var body: some View {
         ScrollView {
@@ -71,7 +75,8 @@ struct CoachListPage: View {
             }
             .padding(18)
         }
-        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store))
+        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, onSeeCopy: { shownCopy = $0 }))
+        .modifier(CoachCopyDestination(store: store, place: $shownCopy))
         .accessibilityIdentifier("coaches.list")
     }
 }
@@ -124,19 +129,25 @@ struct CoachConnectCover: ViewModifier {
     var make: @MainActor (FernletStore) -> CoachMeeting? = { CoachMeeting.make(store: $0) }
     /// Shows the list of the person's coaches, after "See your coaches". Nothing to do where it is what the cover closes to.
     var onSeeCoaches: () -> Void = {}
+    /// Shows a copy that came, after "See the copy".
+    let onSeeCopy: (CoachCopyPlace) -> Void
     @State private var wantsCoaches = false
+    @State private var wantedCopy: CoachCopyPlace?
 
     func body(content: Content) -> some View {
         // Only once the cover is gone: a page pushed while it closes can be lost.
-        content.fullScreenCover(isPresented: $isOpen, onDismiss: showCoaches) {
-            CoachMeetView(store: store, make: { make($0) }, onSeeCoaches: { wantsCoaches = true }, onClose: { isOpen = false }).worldDesignLanguage()
+        content.fullScreenCover(isPresented: $isOpen, onDismiss: goOn) {
+            CoachMeetView(store: store, make: { make($0) }, onSeeCoaches: { wantsCoaches = true },
+                          onSeeCopy: { wantedCopy = CoachCopyPlace(coachID: $0, id: $1) }, onClose: { isOpen = false })
+                .worldDesignLanguage()
         }
     }
 
-    private func showCoaches() {
-        guard wantsCoaches else { return }
-        wantsCoaches = false
-        if store.mayShowCoaches { onSeeCoaches() }
+    private func goOn() {
+        let (coaches, copy) = (wantsCoaches, wantedCopy)
+        (wantsCoaches, wantedCopy) = (false, nil)
+        guard store.mayShowCoaches else { return }
+        if let copy { onSeeCopy(copy) } else if coaches { onSeeCoaches() }
     }
 }
 

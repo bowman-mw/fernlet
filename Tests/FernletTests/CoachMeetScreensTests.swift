@@ -218,6 +218,59 @@ import Testing
         }
     }
 
+    // MARK: Videos and copies
+
+    @Test("A coach's page counts their videos, and the copies' pages say what is in each")
+    func copies() async throws {
+        let stage = try stage("coachFiles")
+        await stage.keepFiles()
+        let store = stage.store, id = CoachLinkSceneStore.coachID, copies = store.copiesToShow(from: id)
+        #expect(store.coachFiles.videos(from: id).count == 2 && store.coachNameInSentence(id) == "Sam")
+        #expect(copies.map(CoachCopyContent.counts) == ["3 clips, 2 things to work on", "1 clip, 1 thing to work on"])
+        let newest = try #require(copies.first), content = CoachCopyContent(newest)
+        #expect(content.film == "You, on film: 3 clips, the goblet squat from 2 sides")
+        #expect(content.clips.map(\.label) == ["Goblet squat, clip 1 of 2", "Goblet squat, clip 2 of 2", "Dumbbell row, clip 1 of 1"])
+        #expect(content.advice.map(\.exercise) == ["Goblet squat", "Dumbbell row"] && content.advice.first?.text == "Push your left knee out on the way up.")
+        #expect(content.measurements.map(\.name) == ["Body weight", "Waist", "Upper arm", "Plank", "Push-ups in a minute"])
+        #expect(content.measurements.map(\.value) == ["167 lb", "33.5 in", "12.5 in", "1:10", "22"])
+        let without = CoachCopyContent(newest, unreadable: Set(newest.clips.values.filter { $0.id == content.clips.first?.id }))
+        #expect(without.film == "You, on film: 2 clips" && without.clips.count == 2, "a clip that can't be opened isn't counted")
+        #expect(try CoachCopyContent(#require(copies.last)).film == "You, on film: 1 clip")
+        store.duressSessionActive = true
+        #expect(store.copiesToShow(from: id).isEmpty)
+        CoachMeetingFeature.$testOverride.withValue(false) { #expect(store.copiesToShow(from: id).isEmpty && store.coachFiles.videos(from: id).isEmpty) }
+    }
+
+    @Test("Before a copy goes, the sheet says what goes and what the coach still has")
+    func deletingWords() async throws {
+        let stage = try stage("copies")
+        await stage.keepFiles()
+        let copies = stage.store.copiesToShow(from: CoachLinkSceneStore.coachID)
+        let one = CoachCopyDeleteSheet.Words.one(try #require(copies.first), coach: "Sam"), both = CoachCopyDeleteSheet.Words.all(copies, coach: "Sam")
+        #expect(one.title == "Delete this copy?" && one.goes == "The 3 clips, what to work on and the measurements go from this phone.")
+        #expect(one.theirs == "Sam still has theirs. To have the clips deleted there too, ask Sam." && one.delete == "Delete this copy" && one.keep == "Keep it")
+        #expect(CoachCopyDeleteSheet.Words.one(try #require(copies.last), coach: "Sam").goes == "Everything in it goes from this phone.", "nothing was measured in that one")
+        #expect(both.title == "Delete both copies?" && both.delete == "Delete both copies" && both.goes == "Everything in them goes from this phone.")
+        #expect(CoachMeetCopy.deleteCopies(3) == "Delete all 3 copies")
+    }
+
+    @Test("Removing a coach takes their videos and copies, and leaves their plans; when it can't be done nothing is gone")
+    func removing() async throws {
+        let stage = try stage("coachFiles")
+        await stage.keepFiles()
+        let store = stage.store, id = CoachLinkSceneStore.coachID, sam = try #require(store.coachesInSettings.first)
+        let another = UUID(), workouts = store.loadDays().values.flatMap(\.plannedWorkouts).count
+        _ = try store.coachFiles.keepCopy(try CopyDocument(id: UUID(), made: 1_796_990_400).item(), from: another)
+        stage.lockKeys()
+        #expect(throws: CoachBookProblem.keychain) { try store.removeCoach(sam) }
+        #expect(store.coachesInSettings == [sam] && store.coachFiles.videos(from: id).count == 2 && store.coachFiles.copies(from: id).count == 2)
+        stage.lockKeys(false)
+        try store.removeCoach(sam)
+        #expect(store.coachesInSettings.isEmpty)
+        #expect(try store.coachFiles.vault.files().map(\.coachID) == [another], "also what no page shows")
+        #expect(workouts > 0 && store.loadDays().values.flatMap(\.plannedWorkouts).count == workouts)
+    }
+
     // MARK: Names
 
     @Test("A name that reads like more than a name is quoted, so nobody writes Fernlet's sentences")
