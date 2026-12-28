@@ -34,6 +34,8 @@ nonisolated struct WorldViewContent: Sendable {
     /// The downloaded regions' rivers and small lakes (owner 2026-12-27), none until the person chose "Download maps".
     /// Only the picture reads them: the passport and the lines keep to the bundled map.
     var rivers: [WorldMapRegion] = []
+    /// The major roads it may draw (`WorldDrawnRoads`), or nil for the atlas's own.
+    var roads: WorldDrawnRoads?
 
     /// Nothing at all: no atlas, no cities, no fog.
     static let empty = WorldViewContent(atlas: nil, pins: [], cityCount: 0, countryCount: 0, liftedCells: [], start: nil)
@@ -70,6 +72,7 @@ extension WorldViewContent {
                            airports: flown ? store.worldLocation.flights.airportsShelf.pack() : nil)
         content.shore = fog.atlas.drawnShore
         content.rivers = fog.atlas.mapRegions
+        content.roads = fog.atlas.drawnRoads
         content.wornWays = decoy ? [:] : store.wornYourWorldTallies()
         content.wornToday = WornDay.number(for: Date())
         return content

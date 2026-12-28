@@ -30,6 +30,9 @@ struct WorldRoadCrossingTests {
         throw RoadTestError.notFound
     }
 
+    /// `atlas`'s own roads, with no region downloaded.
+    static func plain(_ atlas: WorldAtlas) -> WorldDrawnRoads { WorldDrawnRoads(atlas: atlas) }
+
     enum RoadTestError: Error { case notFound }
 
     // MARK: The rule
@@ -38,16 +41,16 @@ struct WorldRoadCrossingTests {
     @Test func aLiftedCellOnTheLineCountsTheRoad() throws {
         let atlas = try WorldExploreTests.shippedAtlas()
         let i5 = try Self.interstate5(atlas)
-        let on = AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: i5.point)], atlas: atlas)
-        #expect(on.tokens(in: atlas).contains(i5.road.token), "a cell on I-5")
+        let on = AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: i5.point)], roads: Self.plain(atlas))
+        #expect(on.tokens.contains(i5.road.token), "a cell on I-5")
         #expect(i5.road.kind == .highway)
         for side in [-1.0, 1.0] {
             let off = i5.point.offset(east: side * 200 * i5.along.1, north: -side * 200 * i5.along.0)
-            let crossings = AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: off)], atlas: atlas)
-            #expect(!crossings.tokens(in: atlas).contains(i5.road.token), "200 m off I-5 (side \(side))")
+            let crossings = AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: off)], roads: Self.plain(atlas))
+            #expect(!crossings.tokens.contains(i5.road.token), "200 m off I-5 (side \(side))")
         }
-        #expect(AtlasRoadCrossings(cells: [], atlas: atlas).isEmpty)
-        #expect(AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: GeoPoint(23.0, 10.0))], atlas: atlas).isEmpty,
+        #expect(AtlasRoadCrossings(cells: [], roads: Self.plain(atlas)).isEmpty)
+        #expect(AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: GeoPoint(23.0, 10.0))], roads: Self.plain(atlas)).isEmpty,
                 "the Sahara has no major road")
     }
 
@@ -55,10 +58,10 @@ struct WorldRoadCrossingTests {
     /// joins only the straightest pair where a named route branches three ways, so I-84 is no longer part of I-5).
     @Test func aWalkAcrossPortlandCrossesBothInterstates() throws {
         let atlas = try WorldExploreTests.shippedAtlas()
-        let crossed = AtlasRoadCrossings(cells: WorldRoadTestScenes.cells, atlas: atlas)
+        let crossed = AtlasRoadCrossings(cells: WorldRoadTestScenes.cells, roads: Self.plain(atlas))
         let i5 = try Self.interstate5(atlas).road
         let i84 = try #require(atlas.roadsCrossed(from: GeoPoint(45.52, -122.62), to: GeoPoint(45.56, -122.62)).first)
-        let tokens = crossed.tokens(in: atlas)
+        let tokens = crossed.tokens
         #expect(tokens.contains(i5.token) && tokens.contains(i84.token))
         #expect(i5.token != i84.token, "I-84 is its own road")
         #expect(Set(crossed.roadIndices).count == crossed.roadIndices.count && crossed.roadIndices == crossed.roadIndices.sorted())
@@ -71,13 +74,14 @@ struct WorldRoadCrossingTests {
         let walk = WorldRoadTestScenes.cells
         let i5 = try Self.interstate5(atlas)
         let elsewhere = Set(MercatorHexGrid.cells(around: GeoPoint(47.6062, -122.3321), within: 50))
+        let drawn = Self.plain(atlas)
         var kept = AtlasRoadCrossings()
-        kept.update(cells: walk, atlas: atlas)
-        kept.update(cells: walk.union(elsewhere), atlas: atlas)
-        #expect(kept.roadIndices == AtlasRoadCrossings(cells: walk.union(elsewhere), atlas: atlas).roadIndices)
-        kept.update(cells: [MercatorHexGrid.cell(containing: i5.point)], atlas: atlas)
-        #expect(kept.tokens(in: atlas) == AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: i5.point)], atlas: atlas).tokens(in: atlas))
-        kept.update(cells: [], atlas: atlas)
+        kept.update(cells: walk, roads: drawn)
+        kept.update(cells: walk.union(elsewhere), roads: drawn)
+        #expect(kept.roadIndices == AtlasRoadCrossings(cells: walk.union(elsewhere), roads: Self.plain(atlas)).roadIndices)
+        kept.update(cells: [MercatorHexGrid.cell(containing: i5.point)], roads: drawn)
+        #expect(kept.tokens == AtlasRoadCrossings(cells: [MercatorHexGrid.cell(containing: i5.point)], roads: Self.plain(atlas)).tokens)
+        kept.update(cells: [], roads: drawn)
         #expect(kept.isEmpty)
     }
 
@@ -92,7 +96,7 @@ struct WorldRoadCrossingTests {
         let keeper = WorldFogKeeper(vault: vault, defaults: defaults, isProtectedDataAvailable: { true })
         keeper.load()
         #expect(keeper.handle(WorldFix(point: i5.point, accuracy: 10, at: Date(), isPrecise: true)) > 0)
-        func crossed() -> Set<String> { AtlasRoadCrossings(cells: keeper.visibleCells, atlas: atlas).tokens(in: atlas) }
+        func crossed() -> Set<String> { AtlasRoadCrossings(cells: keeper.visibleCells, roads: Self.plain(atlas)).tokens }
         #expect(crossed().contains(i5.road.token))
         keeper.setDecoy(true)
         #expect(crossed().isEmpty, "a decoy shows no crossed road")
@@ -111,18 +115,19 @@ struct WorldRoadCrossingTests {
         let cells = WorldRoadTestScenes.cells
         #expect(cells.count > 1_000)
         let start = Date()
-        _ = AtlasRoadCrossings(cells: cells, atlas: atlas)
+        _ = AtlasRoadCrossings(cells: cells, roads: Self.plain(atlas))
         #expect(Date().timeIntervalSince(start) < 3)
     }
 
     /// Home's model works the drawing out off the main actor and empties it with the cells.
     @Test func homesModelFollowsTheCells() async throws {
         let atlas = try WorldExploreTests.shippedAtlas()
+        let drawn = Self.plain(atlas)
         let model = WorldCrossedRoadsModel()
-        model.update(cells: WorldRoadTestScenes.cells, atlas: atlas)
+        model.update(cells: WorldRoadTestScenes.cells, roads: drawn)
         try await Self.wait { model.drawing.roadCount >= 1 }
         #expect(!model.drawing.pieces.isEmpty)
-        model.update(cells: [], atlas: atlas)
+        model.update(cells: [], roads: drawn)
         try await Self.wait { model.drawing.roadCount == 0 }
         #expect(model.drawing.pieces.isEmpty)
     }
@@ -197,16 +202,17 @@ struct WorldRoadCrossingTests {
         let portland = try #require(atlas.city(at: WorldExploreTests.portland))
         let area = WorldCityUncovered.area(of: portland, in: atlas)
         let inside = WorldCityUncovered.insideCells(area, lifted: WorldRoadTestScenes.cells)
-        let expected = AtlasRoadCrossings(cells: inside, atlas: atlas).count
+        let expected = AtlasRoadCrossings(cells: inside, roads: Self.plain(atlas)).count
         #expect(expected >= 1 && inside.count <= WorldRoadTestScenes.cells.count)
-        #expect(WorldCityUncovered.roadsCrossed(in: area, lifted: WorldRoadTestScenes.cells, atlas: atlas) == expected)
-        #expect(WorldCityUncovered.roadsCrossed(in: area, lifted: [], atlas: atlas) == 0)
+        #expect(WorldCityUncovered.roadsCrossed(in: area, lifted: WorldRoadTestScenes.cells, roads: Self.plain(atlas)) == expected)
+        #expect(WorldCityUncovered.roadsCrossed(in: area, lifted: [], roads: Self.plain(atlas)) == 0)
         let seattle = Set(MercatorHexGrid.cells(around: GeoPoint(47.6062, -122.3321), within: 400))
-        #expect(WorldCityUncovered.roadsCrossed(in: area, lifted: seattle, atlas: atlas) == 0)
+        #expect(WorldCityUncovered.roadsCrossed(in: area, lifted: seattle, roads: Self.plain(atlas)) == 0)
+        let drawn = Self.plain(atlas)
         let cache = WorldCityUncoveredCache()
-        let first = await cache.roadsCrossed(in: portland, atlas: atlas, lifted: WorldRoadTestScenes.cells)
+        let first = await cache.roadsCrossed(in: portland, atlas: atlas, among: drawn, lifted: WorldRoadTestScenes.cells)
         #expect(first == expected)
-        #expect(await cache.roadsCrossed(in: portland, atlas: atlas, lifted: WorldRoadTestScenes.cells) == first)
+        #expect(await cache.roadsCrossed(in: portland, atlas: atlas, among: drawn, lifted: WorldRoadTestScenes.cells) == first)
         #expect(WorldExploreCopy.roadsCrossed(4) == 4.formatted() && WorldExploreCopy.roadsCrossed(-1) == 0.formatted())
     }
 

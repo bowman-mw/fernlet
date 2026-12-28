@@ -72,7 +72,7 @@ final class WorldCrossedRoadsModel {
 
     @ObservationIgnored private var crossings = AtlasRoadCrossings()
     @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var pending: (cells: Set<HexCell>, atlas: WorldAtlas)?
+    @ObservationIgnored private var pending: (cells: Set<HexCell>, roads: WorldDrawnRoads)?
     /// The city the view is in, for the city view's roads over the fog (its own memo, so Home's explore layer
     /// keeps its own answers).
     @ObservationIgnored let cityMemo = WorldExploreMemo()
@@ -82,29 +82,29 @@ final class WorldCrossedRoadsModel {
         task?.cancel()
     }
 
-    /// Works the crossed roads out for `cells` over `atlas` (nil: none crossed).
-    func update(cells: Set<HexCell>, atlas: WorldAtlas?) {
-        guard let atlas else {
+    /// Works the crossed roads out for `cells` among `roads` (nil: none crossed).
+    func update(cells: Set<HexCell>, roads: WorldDrawnRoads?) {
+        guard let roads else {
             crossings = AtlasRoadCrossings()
             if drawing.roadCount > 0 { drawing = WorldRoadDrawing(generation: drawing.generation &+ 1, pieces: [], roadCount: 0) }
             return
         }
         guard task == nil else {
-            pending = (cells, atlas)
+            pending = (cells, roads)
             return
         }
-        run(cells: cells, atlas: atlas)
+        run(cells: cells, roads: roads)
     }
 
     /// One update off the main actor, then the newest waiting one.
-    private func run(cells: Set<HexCell>, atlas: WorldAtlas) {
+    private func run(cells: Set<HexCell>, roads: WorldDrawnRoads) {
         let start = crossings, generation = drawing.generation &+ 1
         task = Task { [weak self] in
             let (updated, made) = await Task.detached(priority: .utility) {
                 var next = start
-                next.update(cells: cells, atlas: atlas)
-                let changed = next.roadIndices != start.roadIndices
-                return (next, changed ? WorldRoadDrawing.make(roads: next.roads(in: atlas), generation: generation) : nil)
+                next.update(cells: cells, roads: roads)
+                let changed = next.roadIndices != start.roadIndices || !start.isAbout(roads)
+                return (next, changed ? WorldRoadDrawing.make(roads: next.roads, generation: generation) : nil)
             }.value
             guard let self, !Task.isCancelled else { return }
             self.finish(updated, drawing: made)
@@ -118,7 +118,7 @@ final class WorldCrossedRoadsModel {
         if let made { drawing = made }
         guard let next = pending else { return }
         pending = nil
-        run(cells: next.cells, atlas: next.atlas)
+        run(cells: next.cells, roads: next.roads)
     }
 }
 

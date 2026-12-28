@@ -74,10 +74,10 @@ private let alps = MapStoreSquare(layer: .world, south: 90, west: 10, side: 10)
 private let corvallis = GeoPoint(44.56, -123.26)
 private let zurich = GeoPoint(47.37, 8.54)
 
-/// A real region file with one river of `kilometres`, 40 m wide, and no land.
+/// A real region file with one river of `kilometres`, 40 m wide, no road and no land.
 private func regionFile(kilometres: UInt8 = 9) throws -> Data {
     let little = { (value: Int) in MapStoreTestEdition.little(value, 4) }
-    let body = Data([1, kilometres, 40, 2, 0, 0, 10, 10, 0])
+    let body = Data([1, kilometres, 40, 2, 0, 0, 10, 10, 0, 0])
     let packed = try (body as NSData).compressed(using: .zlib) as Data
     return Data(WorldMapRegion.magic) + little(body.count) + little(packed.count) + packed + Data(count: 50)
 }
