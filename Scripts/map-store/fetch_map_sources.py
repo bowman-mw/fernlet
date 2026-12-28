@@ -4,10 +4,11 @@
     Scripts/map-store/fetch_map_sources.py [--out ~/Library/Caches/Fernlet/map-build/sources]
 
 Only the build machine does this; the app never fetches any of it. The files are Geofabrik's (ODbL), 87 GB in all. Each is
-downloaded, checked against map-sources.md5, filtered to <continent>.kept.osm.pbf and deleted; Europe alone is 36 GB. Two
-download at a time, one from Geofabrik's mirror, which holds the biggest and is quicker, and one from Geofabrik. A file
-starts only when there is room for it beside the others under way, and everything pauses below KEEP_FREE. Run it again after
-any stop: a half download carries on, a finished continent is skipped.
+downloaded in pieces, checked against map-sources.md5, filtered to <continent>.kept.osm.pbf and deleted; Europe alone is
+36 GB. Pieces come from Geofabrik and, for the files it holds, its mirror, PER_HOST connections to each, and a connection
+that slows down is dropped and made anew. A file starts only when there is room for it beside the others under way, and
+everything pauses below KEEP_FREE. Run it again after any stop: a half download carries on (<file>.pieces lists what is
+there), a finished continent is skipped.
 
 All files are one day's data, so a way or a lake that two of them hold is the same in both. For newer data change the date
 and the sums in map-sources.md5 together (Geofabrik keeps a dated file for some days, its sum beside it as <file>.md5) and
@@ -23,11 +24,15 @@ KEEP = ["w/highway=motorway,trunk,primary", "wr/waterway=river,riverbank", "wr/n
 KEEP_FREE = 15_300_000_000
 FILTERED_SHARE = 0.05           # room set aside for a file's filtered copy
 SMALL = 1_000_000_000           # a file under this filters in seconds, without the Mac's one-heavy-job lock
-TRIES = 200
+PIECE = 64 << 20
+PER_HOST = 3
+SLOW = "400000"                 # bytes a second; a connection under this for 30 seconds is dropped
+TRIES = 3_000                   # pieces that may fail before a file is given up
 
 state = threading.Condition()
 room = {}                       # bytes still to be written, by file under way
 failed = []
+hosts = {SITE: threading.Semaphore(PER_HOST), MIRROR: threading.Semaphore(PER_HOST)}
 
 
 def say(text):
@@ -45,10 +50,21 @@ def length(url):
     return int(found[-1]) if ran.returncode == 0 and found else None
 
 
-def source(name, want):
-    """Where to take `name` from now: the mirror while its newest day is still ours, else Geofabrik."""
-    latest = MIRROR + re.sub(r"-\d{6}\.", "-latest.", name)
-    return latest if length(latest) == want else SITE + name
+def address(host, name):
+    return host + (name if host == SITE else re.sub(r"-\d{6}\.", "-latest.", name))
+
+
+def pieces_here(raw):
+    """The pieces of `raw` already written."""
+    if os.path.exists(raw + ".pieces"):
+        with open(raw + ".pieces") as fh:
+            return {int(line) for line in fh if line.endswith("\n")}
+    return set(range(size(raw) // PIECE))       # written from the front, by an ordinary download
+
+
+def left(raw, want):
+    """Bytes of `raw` still to come."""
+    return sum(min(PIECE, want - n * PIECE) for n in set(range(-(-want // PIECE))) - pieces_here(raw))
 
 
 def md5(path):
@@ -60,33 +76,54 @@ def md5(path):
 
 
 def download(name, raw, want):
-    for _ in range(TRIES):
-        if size(raw) >= want:
-            return
-        while shutil.disk_usage(raw if os.path.exists(raw) else os.path.dirname(raw)).free < KEEP_FREE:
-            time.sleep(60)
-        curl = subprocess.Popen(["curl", "-fsSL", "-C", "-", "--speed-limit", "50000", "--speed-time", "60", "-o", raw, source(name, want)])
-        try:
-            while curl.poll() is None:
-                time.sleep(5)
-                with state:
-                    room[name] = max(0, want - size(raw)) + int(want * FILTERED_SHARE)
-                if shutil.disk_usage(os.path.dirname(raw)).free < KEEP_FREE:
-                    say(f"{name}: paused, free space is low")
-                    curl.terminate()
-        finally:
-            if curl.poll() is None:
-                curl.terminate()
-        if curl.returncode:
-            time.sleep(20)
-    raise RuntimeError("the download keeps stopping")
+    """Every missing piece of `raw`, each from whichever host has a connection free."""
+    here = pieces_here(raw)
+    todo, guard = [n for n in range(-(-want // PIECE)) if n not in here], threading.Lock()
+    misses, folder = [0], os.path.dirname(raw)
+    with open(raw + ".pieces", "w") as fh:
+        fh.writelines(f"{n}\n" for n in sorted(here))
+    out, log = os.open(raw, os.O_RDWR | os.O_CREAT, 0o644), open(raw + ".pieces", "a", buffering=1)
+
+    def take(host):
+        while misses[0] < TRIES:
+            while shutil.disk_usage(folder).free < KEEP_FREE:
+                time.sleep(30)
+            with guard:
+                if not todo:
+                    return
+                n = todo.pop(0)
+            start, count = n * PIECE, min(PIECE, want - n * PIECE)
+            with hosts[host]:
+                got = subprocess.run(["curl", "-fsSL", "-D", "/dev/stderr", "-r", f"{start}-{start + count - 1}", "--connect-timeout", "20",
+                                      "--speed-limit", SLOW, "--speed-time", "30", address(host, name)], capture_output=True)
+            # The mirror moves on to a new day's file: only pieces of a file as long as ours are taken.
+            if len(got.stdout) == count and f"/{want}".encode() in got.stderr.replace(b"\r", b"").lower():
+                os.pwrite(out, got.stdout, start)
+                with guard:
+                    log.write(f"{n}\n"); room[name] = room.get(name, 0) - count
+                continue
+            with guard:
+                todo.insert(0, n); misses[0] += 1
+            if host == MIRROR and length(address(host, name)) != want:
+                return
+            time.sleep(5)
+
+    takers = [threading.Thread(target=take, args=(host,)) for host in hosts for _ in range(PER_HOST)
+              if host == SITE or length(address(host, name)) == want]
+    for t in takers:
+        t.start()
+    for t in takers:
+        t.join()
+    os.close(out); log.close()
+    if todo or left(raw, want):
+        raise RuntimeError("the download keeps stopping")
 
 
 def one(name, total, want, folder):
     """Fetches, checks and filters one file."""
     raw = os.path.join(folder, name)
     kept = raw.replace(".osm.pbf", ".kept.osm.pbf")
-    need, told = want - size(raw) + int(want * FILTERED_SHARE), False
+    need, told = left(raw, want) + int(want * FILTERED_SHARE), False
     while True:
         with state:
             if shutil.disk_usage(folder).free - sum(room.values()) >= need + KEEP_FREE:
@@ -101,7 +138,7 @@ def one(name, total, want, folder):
     began = time.time()
     download(name, raw, want)
     if md5(raw) != total:
-        raise RuntimeError(f"wrong checksum; look at {raw}, then delete it to start again")
+        raise RuntimeError(f"wrong checksum; look at {raw}, then delete it and {raw}.pieces to start again")
     say(f"{name}: downloaded and checked, {(time.time() - began) / 60:.0f} min")
     # Version numbers are left out: one day's data has one version of each object.
     lock = ["lockf", "-k", LOCK, "nice"] if want > SMALL else []
@@ -110,6 +147,7 @@ def one(name, total, want, folder):
     subprocess.run(["osmium", "fileinfo", "-F", "pbf", kept + ".partial"], check=True, stdout=subprocess.DEVNULL)
     os.replace(kept + ".partial", kept)
     os.remove(raw)
+    os.remove(raw + ".pieces")
     say(f"{name}: kept {size(kept) / 1e6:.0f} MB, {shutil.disk_usage(folder).free / 1e9:.0f} GB free")
 
 
@@ -131,7 +169,7 @@ def lane(files, folder):
     for item in files:
         landed, raw = threading.Event(), os.path.join(folder, item[0])
         job = threading.Thread(target=work, args=(item, landed)); job.start(); filters.append(job)
-        while not landed.is_set() and size(raw) < item[2]:
+        while not landed.is_set() and left(raw, item[2]):
             landed.wait(10)
     for job in filters:
         job.join()
@@ -142,7 +180,7 @@ def main():
     ap.add_argument("--out", default=os.path.expanduser("~/Library/Caches/Fernlet/map-build/sources"))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    near, far = [], []
+    files = []
     with open(os.path.join(HERE, "map-sources.md5")) as fh:
         for total, name in (line.split() for line in fh if line.strip()):
             if os.path.exists(os.path.join(a.out, name.replace(".osm.pbf", ".kept.osm.pbf"))):
@@ -151,11 +189,12 @@ def main():
             want = length(SITE + name)
             if want is None:
                 sys.exit(f"{name}: Geofabrik has no such file any more; see the top of this script")
-            (far if source(name, want).startswith(SITE) else near).append((name, total, want))
-    lanes = [threading.Thread(target=lane, args=(files, a.out)) for files in (near, far) if files]
+            files.append((name, total, want))
+    # Two at a time; which is first in map-sources.md5 takes its room first.
+    lanes = [threading.Thread(target=lane, args=(files[n::2], a.out)) for n in range(2)]
     for t in lanes:
         t.start()
-        time.sleep(20)          # the mirror's file, the biggest, takes its room first
+        time.sleep(5)
     for t in lanes:
         t.join()
     if failed:

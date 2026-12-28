@@ -7,8 +7,8 @@
     4. Scripts/map-store/build_edition.py --packs WORK/packs --number N --out OUT
 
 --work defaults to ~/Library/Caches/Fernlet/map-build, where step 1 puts its `sources`. Step 3 sorts each continent into
-WORK/split (split_sources.py), measures its rivers, so that a river has one size on both sides of a region's edge, then runs
-build_world_region.py for each region into WORK/packs/world. A region is made in a folder of its own, opened with the app's reader, and moved into place only when that accepts it, so everything in
+WORK/split (split_sources.py), measures every river over the whole world (river_sizes.py), so that it has one size on both
+sides of a region's edge, then runs build_world_region.py for each region into WORK/packs/world. A region is made in a folder of its own, opened with the app's reader, and moved into place only when that accepts it, so everything in
 WORK/packs is good. WORK/report.csv has a row for each: size, files, what is in it, seconds.
 
 --only n100e010,s040w360 builds those regions alone. --partial builds from the continents sorted so far, for a trial:
@@ -17,19 +17,21 @@ A region with nothing in it is left out: no river, lake or road, and all of it s
 own map there. Regions already made are kept only while the sources and the scripts are the same (WORK/stamp.json).
 It holds the Mac's one-heavy-job lock for a few minutes at a time and lets it go in between.
 """
-import argparse, csv, fcntl, hashlib, json, os, re, shutil, struct, subprocess, sys, time, zlib
+import argparse, csv, fcntl, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, time, zlib
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
+from multiprocessing import Pool
 
 import build_world_region as region
-from split_sources import RIVERS, region_name
+import river_sizes
+from split_sources import region_name
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(HERE, "../../App/Fernlet/World/Atlas")
 LOCK = os.path.expanduser(os.environ.get("HEAVY_JOB_LOCK", "~/Library/Caches/heavy-job.lock"))    # another file only for a tiny trial
 MAX_PARTS, PART_BYTES = 64, 500_000
 JOBS = 8
-INPUT_AT_ONCE = 350 << 20       # source text being read at one time: Python needs many times this in memory
+INPUT_AT_ONCE = 80 << 20        # packed source being read at one time: Python needs many times this in memory
 HOLD_SECONDS, REST_SECONDS = 180, 5
 KEEP_FREE = 16_000_000_000
 RIVER_WAY = re.compile(rb'^\{"type":"Feature","id":"(w\d+)","geometry":\{"type":"LineString"')
@@ -74,17 +76,21 @@ def ground(shore_pack):
     return out
 
 
-def river_sizes(split, continents):
-    """Way id to (km, width) over every continent. A way two of them hold takes the longer river's."""
-    sizes = {}
-    for n in continents:
-        with open(os.path.join(split, n, "sizes.tsv")) as fh:
-            for line in fh:
-                way, km, wide = line.split()
-                size = (int(km), int(wide))
-                if size > sizes.get(way, (-1, -1)):
-                    sizes[way] = size
-    return sizes
+def corner(name):
+    """A region's south-west corner in half degrees, from its name."""
+    m = re.match(r"([ns])(\d+)([ew])(\d+)", name)
+    return int(m[2]) * (1 if m[1] == "n" else -1), int(m[4]) * (1 if m[3] == "e" else -1)
+
+
+def river_table(path, files):
+    """Way id to (km, width), measured once and kept at `path`."""
+    if not os.path.exists(path):
+        jobs = [(tuple(v // region.SIDE for v in corner(name)), paths) for name, paths in files.items()]
+        jobs.sort(key=lambda job: -sum(map(os.path.getsize, job[1])))
+        with heavy_lock(), Pool(4) as pool:
+            river_sizes.write(river_sizes.whole(pool.imap_unordered(river_sizes.partial, jobs)), path)
+    with open(path) as fh:
+        return {way: (int(km), int(wide)) for way, km, wide in (line.split("\t") for line in fh)}
 
 
 def free(path):
@@ -93,22 +99,24 @@ def free(path):
 
 def build(name, inputs, a, packs):
     """Makes, checks and files one region; its row for the report."""
-    m = re.match(r"([ns])(\d+)([ew])(\d+)", name)
-    south, west = int(m[2]) * (1 if m[1] == "n" else -1), int(m[4]) * (1 if m[3] == "e" else -1)
+    south, west = corner(name)
     room = os.path.join(a.work, "making", name)
     shutil.rmtree(room, ignore_errors=True)
     os.makedirs(room)
     began, sizes = time.time(), os.path.join(room, "sizes.tsv")
+    texts = []
     with open(sizes, "w") as out:
-        for path in inputs:
-            with open(path, "rb") as fh:
+        for n, path in enumerate(inputs):
+            texts.append(os.path.join(room, f"{n}.geojsonseq"))
+            with gzip.open(path) as fh, open(texts[-1], "wb") as text:
                 for line in fh:
+                    text.write(line)
                     m = RIVER_WAY.match(line)
                     way = m and m[1].decode()
                     if way in a.sizes:
                         out.write("{}\t{}\t{}\n".format(way, *a.sizes[way]))
     ran = subprocess.run([sys.executable, os.path.join(HERE, "build_world_region.py"), "--south", str(south), "--west", str(west),
-                          "--shore", a.shore, "--atlas", a.atlas, "--out", room, "--rivers", sizes, *(inputs or [os.devnull])],
+                          "--shore", a.shore, "--atlas", a.atlas, "--out", room, "--rivers", sizes, *(texts or [os.devnull])],
                          capture_output=True, text=True)
     if ran.returncode:
         raise RuntimeError(f"{name}: {ran.stderr[-1500:]}")
@@ -122,7 +130,7 @@ def build(name, inputs, a, packs):
     said = ran.stdout
     count = lambda what: int(re.search(rf"(\d+) {what}", said)[1])
     row = dict(region=name, bytes=size, files=-(-size // PART_BYTES), rivers=count("river lines"), lakes=count("lakes"),
-               roads=count("roads"), shore_bytes=count("bytes of land"), source_bytes=sum(map(os.path.getsize, inputs)),
+               roads=count("roads"), shore_bytes=count("bytes of land"), source_bytes=sum(map(os.path.getsize, texts)),
                seconds=round(time.time() - began, 1))
     row["empty"] = not (row["rivers"] or row["lakes"] or row["roads"] or name in a.ground)
     if not row["empty"]:
@@ -150,36 +158,29 @@ def main():
         sys.exit(f"missing continents: {', '.join(sorted(set(wanted) - set(here)))}")
     for n in here:
         if not os.path.isdir(os.path.join(split, n)):
-            if free(a.work) < KEEP_FREE + 5 * os.path.getsize(os.path.join(sources, n + ".kept.osm.pbf")):
+            if free(a.work) < KEEP_FREE + 2 * os.path.getsize(os.path.join(sources, n + ".kept.osm.pbf")):
                 sys.exit(f"{n}: too little free space to sort it")
             with heavy_lock():
                 subprocess.run([sys.executable, os.path.join(HERE, "split_sources.py"), "--out", split,
                                 "--source", os.path.join(sources, n + ".kept.osm.pbf")], check=True)
             time.sleep(REST_SECONDS)
-        sizes = os.path.join(split, n, "sizes.tsv")
-        if not os.path.exists(sizes):
-            with heavy_lock():
-                subprocess.run([sys.executable, os.path.join(HERE, "build_world_region.py"), "--measure-rivers", sizes + ".partial",
-                                os.path.join(split, n, RIVERS + ".geojsonseq")], check=True)
-            os.replace(sizes + ".partial", sizes)
-            time.sleep(REST_SECONDS)
 
     stamp = {"sources": here, "made by": digest([os.path.join(HERE, "build_world_region.py"), os.path.join(HERE, "region_roads.py"),
-                                                 os.path.join(HERE, "split_sources.py"), a.shore, a.atlas])}
+                                                 os.path.join(HERE, "split_sources.py"), os.path.join(HERE, "river_sizes.py"), a.shore, a.atlas])}
     stamp_path = os.path.join(a.work, "stamp.json")
     if os.path.exists(stamp_path):
         with open(stamp_path) as fh:
             if json.load(fh) != stamp:
-                sys.exit(f"{packs} was made from other sources or by other scripts. Move it, report.csv and stamp.json away to start again.")
+                sys.exit(f"{packs} was made from other sources or by other scripts. Move it, rivers.tsv, report.csv and stamp.json away to start again.")
     with open(stamp_path, "w") as fh:
         json.dump(stamp, fh)
 
-    a.ground, a.sizes = ground(a.shore), river_sizes(split, here)
+    a.ground = ground(a.shore)
     files = {}
     for n in here:
         for f in os.scandir(os.path.join(split, n)):
-            if f.name.endswith(".geojsonseq") and not f.name.startswith(RIVERS):
-                files.setdefault(f.name.split(".")[0], []).append(f.path)
+            files.setdefault(f.name.split(".")[0], []).append(f.path)
+    a.sizes = river_table(os.path.join(a.work, "rivers.tsv"), files)
     names = sorted(a.only.split(",") if a.only else a.ground | set(files))
     done = {}
     if os.path.exists(report):

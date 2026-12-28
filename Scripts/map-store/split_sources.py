@@ -3,16 +3,15 @@
 
     Scripts/map-store/split_sources.py --source europe-261227.kept.osm.pbf --out WORK/split
 
-Writes WORK/split/<continent>/<region>.geojsonseq, one feature a line, what build_world_region.py reads. Every feature is
+Writes WORK/split/<continent>/<region>.geojsonseq.gz, one feature a line: unpacked, what build_world_region.py reads. Every feature is
 whole, past the region's edge too, and is written to each region its box touches. Left out here, by that script's own
 rules: water below ground or seasonal, and lakes too small or too big for the map; most of the data is small ponds.
-rivers.geojsonseq beside them holds the continent's rivers once, lines and areas, thinned to THIN_M so that
-build_world_region.py --measure-rivers, which holds them all in memory, can take a whole continent.
 Works in WORK/split/<continent>.partial and renames it at the end, so a folder without that ending is complete.
 Needs osmium-tool. It streams: no continent is held in memory.
 """
-import argparse, json, math, os, shutil, subprocess, sys, tempfile
+import argparse, gzip, json, math, os, shutil, subprocess, sys, tempfile
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
 
 import build_world_region as region
@@ -27,8 +26,6 @@ EXPORT = {"linear_tags": ["highway", "waterway=river"],
 BLOCK = 4 << 20
 FLUSH = 256 << 20
 WORKERS = 6
-THIN_M = 5.0
-RIVERS = "rivers"
 
 
 def region_name(south, west):
@@ -65,22 +62,6 @@ def wanted(g, p):
     return [c for q in polygons for c in q[0]]
 
 
-def thinned(f):
-    """A river's line or area as a line of text, its points thinned."""
-    g, thin = f["geometry"], lambda line: region.simplify(line, THIN_M) if len(line) > 4 else line
-    if g["type"] == "LineString":
-        g["coordinates"] = thin(g["coordinates"])
-    else:
-        polygons = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
-        g.update(type="MultiPolygon", coordinates=[[thin(ring) for ring in q] for q in polygons])
-    return json.dumps(f, ensure_ascii=False, separators=(",", ":")).encode()
-
-
-def is_river(g, p):
-    return (p.get("waterway") == "river" if g["type"] == "LineString"
-            else p.get("water") == "river" or p.get("waterway") == "riverbank")
-
-
 def sort_block(block):
     """One block of lines, as the bytes to add to each region, and how many features were read and kept."""
     out, read, kept = defaultdict(list), 0, 0
@@ -95,8 +76,6 @@ def sort_block(block):
             kept += 1
             for name in regions_of(points):
                 out[name].append(line)
-            if is_river(f["geometry"], f["properties"]) and region_roads.major(f["properties"], f["geometry"]) is None:
-                out[RIVERS].append(thinned(f))
     return {name: b"\n".join(lines) + b"\n" for name, lines in out.items()}, read, kept
 
 
@@ -117,10 +96,15 @@ def blocks(stream):
         yield rest
 
 
-def flush(held, folder):
-    for name, parts in held.items():
-        with open(os.path.join(folder, name + ".geojsonseq"), "ab") as fh:
-            fh.write(b"".join(parts))
+def pack(item):
+    """Adds one region's text to its file. Gzip files written one after another read as one."""
+    path, parts = item
+    with open(path, "ab") as fh:
+        fh.write(gzip.compress(b"".join(parts), 3))
+
+
+def flush(held, folder, pool):
+    list(pool.map(pack, [(os.path.join(folder, name + ".geojsonseq.gz"), parts) for name, parts in held.items()]))
     held.clear()
 
 
@@ -134,7 +118,6 @@ def main():
     partial = final + ".partial"
     shutil.rmtree(partial, ignore_errors=True)      # only ever this script's own unfinished work
     os.makedirs(partial)
-    open(os.path.join(partial, RIVERS + ".geojsonseq"), "w").close()      # there even when there are none
     with tempfile.TemporaryDirectory(dir=a.out) as scratch:
         config, problems = os.path.join(scratch, "export.json"), os.path.join(scratch, "export.err")
         with open(config, "w") as fh:
@@ -144,20 +127,20 @@ def main():
                 ["osmium", "export", a.source, "-c", config, "-f", "geojsonseq", "--add-unique-id=type_id", "--no-progress",
                  "-i", f"sparse_file_array,{os.path.join(scratch, 'nodes')}"], stdout=subprocess.PIPE, stderr=err)
             held, size, read, kept = defaultdict(list), 0, 0, 0
-            with Pool(WORKERS) as pool:
+            with Pool(WORKERS) as pool, ThreadPoolExecutor(4) as packers:
                 for out, r, k in pool.imap(sort_block, blocks(export.stdout), 1):
                     read += r; kept += k
                     for name, data in out.items():
                         held[name].append(data); size += len(data)
                     if size > FLUSH:
-                        flush(held, partial); size = 0
-            flush(held, partial)
+                        flush(held, partial, packers); size = 0
+                flush(held, partial, packers)
         if export.wait():
             with open(problems) as fh:
                 sys.exit(f"osmium export failed: {fh.read()[-2000:]}")
     os.rename(partial, final)
     total = sum(e.stat().st_size for e in os.scandir(final))
-    print(f"{os.path.basename(final)}: {read} features, {kept} kept, {len([n for n in os.listdir(final) if not n.startswith(RIVERS)])} regions, {total / 1e6:.0f} MB")
+    print(f"{os.path.basename(final)}: {read} features, {kept} kept, {len(os.listdir(final))} regions, {total / 1e6:.0f} MB")
 
 
 if __name__ == "__main__":
