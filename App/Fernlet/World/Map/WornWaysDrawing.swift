@@ -194,61 +194,6 @@ nonisolated enum WornWaysBuilder {
         }
     }
 
-    // MARK: Roads, railways and wakes
-
-    /// An edge between two neighbouring cells, smaller cell first.
-    struct Edge: Hashable {
-        let a: HexCell, b: HexCell
-        init(_ one: HexCell, _ two: HexCell) { (a, b) = one < two ? (one, two) : (two, one) }
-    }
-
-    /// The joints of the cells' spine: a spanning forest grown depth first from each band's end, preferring to carry
-    /// straight on, with every one-cell stub off a through cell pruned (a real road's end, a leaf whose cell carries
-    /// on in one direction only, stays). Bounded: each cell is visited once and pushes at most its six neighbours, at
-    /// most `WornWayRuns/maxCells` cells.
-    static func spine(_ levels: [HexCell: WornLevel]) -> [Edge] {
-        let cells = levels.keys.sorted().prefix(WornWayRuns.maxCells)
-        var degree: [HexCell: Int] = [:]
-        for cell in cells { degree[cell] = MercatorHexGrid.neighbours(of: cell).filter { levels[$0] != nil }.count }
-        var visited = Set<HexCell>()
-        var tree: [Edge] = []
-        for seed in cells.sorted(by: { (degree[$0] ?? 0, $0) < (degree[$1] ?? 0, $1) }) where !visited.contains(seed) {
-            var stack: [(cell: HexCell, from: HexCell?, direction: Int)] = [(seed, nil, 0)]
-            for _ in 0..<(6 * cells.count + 1) {
-                guard let top = stack.popLast() else { break }
-                guard visited.insert(top.cell).inserted else { continue }
-                if let from = top.from { tree.append(Edge(from, top.cell)) }
-                let around = MercatorHexGrid.neighbours(of: top.cell)
-                // Pushed most-turning first, so the straightest is popped next.
-                for direction in (0..<6).sorted(by: { turn($0, top.direction) > turn($1, top.direction) })
-                where levels[around[direction]] != nil && !visited.contains(around[direction]) {
-                    stack.append((around[direction], top.cell, direction))
-                }
-            }
-        }
-        return pruned(tree)
-    }
-
-    /// How far direction `a` turns from `b` round the hex's six (0 straight on, 3 back).
-    private static func turn(_ a: Int, _ b: Int) -> Int {
-        let step = abs(a - b) % 6
-        return min(step, 6 - step)
-    }
-
-    /// `tree` without its one-cell stubs: a leaf whose only neighbour has three joints or more. Bounded: the joints.
-    private static func pruned(_ tree: [Edge]) -> [Edge] {
-        var count: [HexCell: Int] = [:]
-        for edge in tree {
-            count[edge.a, default: 0] += 1
-            count[edge.b, default: 0] += 1
-        }
-        return tree.filter { edge in
-            let stubA = count[edge.a] == 1 && (count[edge.b] ?? 0) >= 3
-            let stubB = count[edge.b] == 1 && (count[edge.a] ?? 0) >= 3
-            return !(stubA || stubB)
-        }
-    }
-
     // MARK: Trails
 
     /// `trails` with every stretch over a cell of `worn` taken out, split into the runs left (two points or more).

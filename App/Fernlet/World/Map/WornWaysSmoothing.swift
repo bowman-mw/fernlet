@@ -7,11 +7,10 @@ import WorldMapStore
 ///
 /// - **The gaps** (``pooledLevels(_:kind:today:)``): a drive's passes split between neighbouring cells, so some cells of
 ///   a worn road stay under level 1 and the band breaks. A closing of radius two fills those gaps and nothing else.
-/// - **The waves** (``smoothedLines(_:weights:)``): the band's spine (``WornWaysBuilder/spine(_:)``)
-///   joins hex centres, a staircase on any road off the hex axes. Side branches that only run alongside the spine are
-///   pruned, each cell's point is pulled to where its neighbourhood's trips went, and each chain
-///   of centres is averaged over about 150 m (never across a street corner), simplified (Douglas–Peucker) and rounded
-///   (one Chaikin pass, each corner cut at most 5 m).
+/// - **The waves** (``smoothedLines(_:weights:)``): the band's middle line (``WornWaysSkeleton``), loops closed and
+///   junctions at one point, lies where its neighbourhood's trips went, and each chain of its points is averaged over
+///   about 75 m (never across a street corner), simplified (Douglas–Peucker) and rounded (one Chaikin pass, each
+///   corner cut at most 5 m).
 /// - **The dashes, zoomed out** (``zoomedOutLines(_:)``, 2026-12-19): a road's level moves every 70 m or so, because
 ///   neighbouring cells share its trips unevenly. Close up that reads as wear; zoomed out it reads as a dashed line, so
 ///   there each stretch of at least ``zoomedOutStretch`` metres takes one level.
@@ -21,20 +20,17 @@ nonisolated enum WornWaysSmoothing {
     /// A point in Mercator units.
     typealias Point = (x: Double, y: Double)
 
-    /// The moving average's window, in spine points (cell centres about 30 m apart, so about 150 m).
+    /// The moving average's window, in points of the middle line (about 15 m apart, so about 75 m).
     static let averageWindow = 5
     /// Douglas–Peucker tolerance for the smoothed spine, in metres.
-    static let spineTolerance = 8.0
+    static let spineTolerance = 6.0
     /// The most a corner is cut by the Chaikin pass, in metres.
     static let maxCornerCut = 5.0
     /// A chain's corners: where its shape, simplified to this many metres, turns by ``cornerAngle`` degrees or more
     /// between stretches of at least ``cornerLeg`` metres (a street corner, not the hex staircase).
     static let cornerTolerance = 20.0
     static let cornerAngle = 45.0
-    static let cornerLeg = 60.0
-    /// The longest side branch looked at for pruning, in cells (about 360 m); only branches that run alongside the
-    /// rest of the spine are pruned (``prunedSpurs(_:)``).
-    static let maxSpurCells = 12
+    static let cornerLeg = 45.0
     /// The shortest stretch of a road that keeps a level of its own zoomed out, in metres (``zoomedOutLines(_:)``):
     /// over 200 pt on screen at Home's farthest zoom.
     static let zoomedOutStretch = 1_000.0
@@ -105,19 +101,17 @@ nonisolated enum WornWaysSmoothing {
         return Array(pieces.prefix(WornWaysDrawing.maxPieces))
     }
 
-    /// The smoothed lines of pooled `levels`: the band's spine without the side branches that run alongside it,
-    /// walked into chains of cells; each cell's point is the centroid of the counted cells touching it, weighted by
-    /// `weights` (its trips; 1 for a pooled cell missing from them), so the line follows where the trips went across
-    /// a band two cells wide, not whichever strand the spine took; each chain is then averaged over
-    /// ``averageWindow`` points between its corners (``cornerKeepingAverage(_:)``), cut
-    /// where the level changes (each joint at the lower of its two cells' levels), then Douglas–Peucker at
-    /// ``spineTolerance`` and one Chaikin pass. A cell with no pooled neighbour draws nothing. Bounded: the spine's
-    /// joints (at most `WornWayRuns/maxCells` cells).
+    /// The smoothed lines of pooled `levels`: the band's middle line (``WornWaysSkeleton``: loops and junctions kept,
+    /// two roads too close to tell apart as one), each point where the counted trips near it went (`weights`; 1 for a
+    /// pooled cell missing from them); each chain is then averaged over ``averageWindow`` points between its corners
+    /// (``cornerKeepingAverage(_:)``), cut where the level changes (each joint at the lower of its two points' levels),
+    /// then Douglas–Peucker at ``spineTolerance`` and one Chaikin pass. Chains that meet share their end point. A cell
+    /// with no pooled neighbour draws nothing. Bounded: at most `WornWayRuns/maxCells` cells.
     static func smoothedLines(_ levels: [HexCell: WornLevel], weights: [HexCell: Double] = [:]) -> [Line] {
         var lines: [Line] = []
-        for (index, chain) in chains(prunedSpurs(WornWaysBuilder.spine(levels))).enumerated() {
-            let averaged = cornerKeepingAverage(chain.map { centroid(of: $0, levels: levels, weights: weights) })
-            for run in levelRuns(chain, levels: levels) {
+        for (index, chain) in WornWaysSkeleton.chains(levels, weights: weights).enumerated() {
+            let averaged = chain.isLoop ? loopAverage(chain.points) : cornerKeepingAverage(chain.points)
+            for run in levelRuns(chain.levels) {
                 let points = Array(averaged[run.range])
                 let tolerance = metres(spineTolerance, near: points[0]), cut = metres(maxCornerCut, near: points[0])
                 lines.append(Line(level: run.level, points: chaikin(douglasPeucker(points, tolerance: tolerance), maxCut: cut), chain: index))
@@ -187,60 +181,6 @@ nonisolated enum WornWaysSmoothing {
         return units / metres(1, near: first)
     }
 
-    /// `tree` without its side branches (up to ``maxSpurCells`` cells, from a leaf to a junction) that run alongside
-    /// the rest of the spine: every cell of the branch touches a cell of the rest, the junction not counted. That is
-    /// the braid a band two cells wide leaves; a side street that leaves the road keeps its cells off the spine, so
-    /// it stays however short. A junction that would lose every branch but one keeps its longest, so a road whose
-    /// end forks keeps its end. Two rounds, so a branch left behind by the first goes too. Bounded: two rounds over
-    /// the joints, each branch at most ``maxSpurCells`` cells with six neighbours each.
-    static func prunedSpurs(_ tree: [WornWaysBuilder.Edge]) -> [WornWaysBuilder.Edge] {
-        var edges = Set(tree)
-        for _ in 0..<2 {
-            let next = adjacency(edges)
-            var spurs: [HexCell: [(edges: [WornWaysBuilder.Edge], cells: [HexCell])]] = [:]
-            for (leaf, around) in next where around.count == 1 {
-                var path = [WornWaysBuilder.Edge(leaf, around[0])], cells = [leaf]
-                var previous = leaf, tip = around[0]
-                while (next[tip]?.count ?? 0) == 2, path.count <= maxSpurCells {
-                    guard let step = next[tip]?.first(where: { $0 != previous }) else { break }
-                    cells.append(tip)
-                    path.append(WornWaysBuilder.Edge(tip, step))
-                    (previous, tip) = (tip, step)
-                }
-                guard (next[tip]?.count ?? 0) >= 3, path.count <= maxSpurCells else { continue }
-                let own = Set(cells), junction = tip
-                let alongside = cells.allSatisfy { cell in
-                    MercatorHexGrid.neighbours(of: cell).contains { $0 != junction && !own.contains($0) && next[$0] != nil }
-                }
-                if alongside { spurs[junction, default: []].append((path, cells)) }
-            }
-            var cut = Set<WornWaysBuilder.Edge>()
-            for (junction, branches) in spurs {
-                var sorted = branches.sorted { $0.edges.count < $1.edges.count }
-                if (next[junction]?.count ?? 0) - sorted.count <= 1 { sorted.removeLast() }
-                for branch in sorted { cut.formUnion(branch.edges) }
-            }
-            guard !cut.isEmpty else { break }
-            edges.subtract(cut)
-        }
-        return Array(edges)
-    }
-
-    /// The centroid of `cell` and its six neighbours that are counted, each weighted by `weights` (1 for a pooled
-    /// cell missing from them, 0 for one neither pooled nor counted).
-    static func centroid(of cell: HexCell, levels: [HexCell: WornLevel], weights: [HexCell: Double]) -> Point {
-        var x = 0.0, y = 0.0, total = 0.0
-        for near in [cell] + MercatorHexGrid.neighbours(of: cell) {
-            let weight = weights[near] ?? (levels[near] == nil ? 0 : 1)
-            guard weight > 0 else { continue }
-            let centre = MercatorHexGrid.centre(of: near)
-            x += centre.x * weight
-            y += centre.y * weight
-            total += weight
-        }
-        return total > 0 ? (x / total, y / total) : MercatorHexGrid.centre(of: cell)
-    }
-
     /// `centres` averaged over ``averageWindow`` points, but never across a turn: the chain's corners (where its
     /// shape, simplified at ``cornerTolerance``, turns by ``cornerAngle`` or more between stretches of at least
     /// ``cornerLeg``) are kept, and each stretch between them is averaged on its own, so a right-angle street corner
@@ -266,56 +206,31 @@ nonisolated enum WornWaysSmoothing {
         return out
     }
 
-    /// Each cell's neighbours over `edges`.
-    private static func adjacency(_ edges: some Sequence<WornWaysBuilder.Edge>) -> [HexCell: [HexCell]] {
-        var next: [HexCell: [HexCell]] = [:]
-        for edge in edges {
-            next[edge.a, default: []].append(edge.b)
-            next[edge.b, default: []].append(edge.a)
-        }
-        return next
-    }
-
-    /// `edges` walked into chains of cells from end or junction to end or junction (a loop is walked from any of its
-    /// cells). Bounded: each joint is walked once.
-    static func chains(_ edges: [WornWaysBuilder.Edge]) -> [[HexCell]] {
-        let next = adjacency(edges)
-        var used = Set<WornWaysBuilder.Edge>()
-        var chains: [[HexCell]] = []
-        let starts = next.keys.sorted { (next[$0]?.count == 2 ? 1 : 0, $0) < (next[$1]?.count == 2 ? 1 : 0, $1) }
-        for start in starts {
-            for first in next[start] ?? [] where !used.contains(WornWaysBuilder.Edge(start, first)) {
-                used.insert(WornWaysBuilder.Edge(start, first))
-                var chain = [start, first]
-                var previous = start, tip = first
-                for _ in 0..<edges.count {
-                    guard next[tip]?.count == 2, let step = next[tip]?.first(where: { $0 != previous }),
-                          used.insert(WornWaysBuilder.Edge(tip, step)).inserted else { break }
-                    chain.append(step)
-                    (previous, tip) = (tip, step)
-                }
-                chains.append(chain)
-            }
-        }
-        return chains
-    }
-
-    /// The runs of `chain`'s joints at one level (each joint at the lower of its cells' levels), as point ranges that
-    /// share their end points.
-    static func levelRuns(_ chain: [HexCell], levels: [HexCell: WornLevel]) -> [(level: WornLevel, range: ClosedRange<Int>)] {
+    /// The runs of a chain's joints at one level (each joint at the lower of its two points' `levels`), as point ranges
+    /// that share their end points.
+    static func levelRuns(_ levels: [WornLevel]) -> [(level: WornLevel, range: ClosedRange<Int>)] {
         var runs: [(level: WornLevel, range: ClosedRange<Int>)] = []
         var start = 0
         var current: WornLevel?
-        for index in 0..<max(0, chain.count - 1) {
-            let level = min(levels[chain[index]] ?? .abandoned, levels[chain[index + 1]] ?? .abandoned)
+        for index in 0..<max(0, levels.count - 1) {
+            let level = min(levels[index], levels[index + 1])
             if let current, current != level {
                 runs.append((current, start...index))
                 start = index
             }
             current = level
         }
-        if let current, chain.count >= 2 { runs.append((current, start...(chain.count - 1))) }
+        if let current, levels.count >= 2 { runs.append((current, start...(levels.count - 1))) }
         return runs
+    }
+
+    /// ``cornerKeepingAverage(_:)`` round a closed loop (its first and last points the same), so where the walk began does not show.
+    static func loopAverage(_ loop: [Point]) -> [Point] {
+        let ring = Array(loop.dropLast()), lap = min(ring.count, 2 * averageWindow)
+        guard ring.count > 2 else { return loop }
+        let averaged = cornerKeepingAverage(ring.suffix(lap) + ring + ring.prefix(lap))
+        let own = Array(averaged[lap..<(lap + ring.count)])
+        return own + [own[0]]
     }
 
     // MARK: Line tools

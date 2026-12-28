@@ -118,23 +118,76 @@ struct WornPathsSmoothingTests {
         WornWaysBuilder.make(index: WornFootpathIndex(), ways: ways(drives), today: today, trails: [], trailStamp: 0, generation: 1)
     }
 
+    /// An edge between two neighbouring cells, smaller cell first.
+    nonisolated struct Edge: Hashable {
+        let a: HexCell, b: HexCell
+        init(_ one: HexCell, _ two: HexCell) { (a, b) = one < two ? (one, two) : (two, one) }
+    }
+
+    /// The joints of the cells' spine: a spanning forest grown depth first from each band's end, preferring to carry
+    /// straight on, with every one-cell stub off a through cell pruned (a real road's end, a leaf whose cell carries
+    /// on in one direction only, stays). Bounded: each cell is visited once and pushes at most its six neighbours, at
+    /// most `WornWayRuns/maxCells` cells.
+    nonisolated static func spine(_ levels: [HexCell: WornLevel]) -> [Edge] {
+        let cells = levels.keys.sorted().prefix(WornWayRuns.maxCells)
+        var degree: [HexCell: Int] = [:]
+        for cell in cells { degree[cell] = MercatorHexGrid.neighbours(of: cell).filter { levels[$0] != nil }.count }
+        var visited = Set<HexCell>()
+        var tree: [Edge] = []
+        for seed in cells.sorted(by: { (degree[$0] ?? 0, $0) < (degree[$1] ?? 0, $1) }) where !visited.contains(seed) {
+            var stack: [(cell: HexCell, from: HexCell?, direction: Int)] = [(seed, nil, 0)]
+            for _ in 0..<(6 * cells.count + 1) {
+                guard let top = stack.popLast() else { break }
+                guard visited.insert(top.cell).inserted else { continue }
+                if let from = top.from { tree.append(Edge(from, top.cell)) }
+                let around = MercatorHexGrid.neighbours(of: top.cell)
+                // Pushed most-turning first, so the straightest is popped next.
+                for direction in (0..<6).sorted(by: { turn($0, top.direction) > turn($1, top.direction) })
+                where levels[around[direction]] != nil && !visited.contains(around[direction]) {
+                    stack.append((around[direction], top.cell, direction))
+                }
+            }
+        }
+        return pruned(tree)
+    }
+
+    /// How far direction `a` turns from `b` round the hex's six (0 straight on, 3 back).
+    private nonisolated static func turn(_ a: Int, _ b: Int) -> Int {
+        let step = abs(a - b) % 6
+        return min(step, 6 - step)
+    }
+
+    /// `tree` without its one-cell stubs: a leaf whose only neighbour has three joints or more. Bounded: the joints.
+    private nonisolated static func pruned(_ tree: [Edge]) -> [Edge] {
+        var count: [HexCell: Int] = [:]
+        for edge in tree {
+            count[edge.a, default: 0] += 1
+            count[edge.b, default: 0] += 1
+        }
+        return tree.filter { edge in
+            let stubA = count[edge.a] == 1 && (count[edge.b] ?? 0) >= 3
+            let stubB = count[edge.b] == 1 && (count[edge.a] ?? 0) >= 3
+            return !(stubA || stubB)
+        }
+    }
+
     /// The road drawing until 2026-11-19, for the "before" renders and measures only: hex centre to hex centre
     /// along the raw counter's spine, joined per level.
     nonisolated static func legacyPieces(_ ways: [WornWayKey: WornTally]) -> [WornPiece] {
         let levels = WornWaysBuilder.wayLevels(ways, kind: .road, today: today)
         var next: [HexCell: [HexCell]] = [:]
-        for joint in WornWaysBuilder.spine(levels) {
+        for joint in spine(levels) {
             next[joint.a, default: []].append(joint.b)
             next[joint.b, default: []].append(joint.a)
         }
-        var used = Set<WornWaysBuilder.Edge>()
+        var used = Set<Edge>()
         func extend(_ from: HexCell, level: WornLevel) -> [HexCell] {
             var cells: [HexCell] = [], tip = from
             for _ in 0..<levels.count {
                 guard let mine = levels[tip], let step = next[tip]?.first(where: { candidate in
-                    levels[candidate].map { min(mine, $0) == level } == true && !used.contains(WornWaysBuilder.Edge(tip, candidate))
+                    levels[candidate].map { min(mine, $0) == level } == true && !used.contains(Edge(tip, candidate))
                 }) else { break }
-                used.insert(WornWaysBuilder.Edge(tip, step))
+                used.insert(Edge(tip, step))
                 cells.append(step)
                 tip = step
             }
@@ -143,7 +196,7 @@ struct WornPathsSmoothingTests {
         var pieces: [WornPiece] = []
         for cell in next.keys.sorted(by: { (next[$0]?.count ?? 0, $0) < (next[$1]?.count ?? 0, $1) }) {
             for other in next[cell] ?? [] {
-                guard let mine = levels[cell], let theirs = levels[other], used.insert(WornWaysBuilder.Edge(cell, other)).inserted else { continue }
+                guard let mine = levels[cell], let theirs = levels[other], used.insert(Edge(cell, other)).inserted else { continue }
                 let level = min(mine, theirs)
                 let forward = extend(other, level: level), backward = extend(cell, level: level)
                 let cells = backward.reversed() + [cell, other] + forward
