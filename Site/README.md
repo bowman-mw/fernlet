@@ -27,8 +27,9 @@ second small script of its own, `probe/probe.js`, under the same rules, and the 
 | `probe/index.html` | **Temporary.** The Phase 0 link probe's page: where a `fernlet.com/probe/` test link lands on a device with no probe app (a Mac, a browser). `noindex`, the same CSP as every page. It goes away with the probe. |
 | `probe/probe.js` | **Temporary.** The probe page's own script. It reads the page's address, measures the part after the `#` and says whether the test payload in it arrived whole, written into the page as text. Like `app.js`: no cookies, no storage, no requests. The page reads fine without it. |
 | `plan/index.html`, `recipe/index.html` | Where a Fernlet plan or recipe link lands when the app does not open it. With the script, the page shows what the link holds; without it (or in an old browser) it says what Fernlet is. `noindex`, not in `sitemap.xml`, the same CSP as every page, static social-card text that never names what is in a link. Their "Get Fernlet on the App Store" button goes to the TestFlight invite, like the home page's, until the app is on the App Store: change it then. |
-| `link/link.js`, `link/link.css` | The script and styles of those two pages. The script reads the address after the `#`, checks and inflates it in the browser and writes it into the page as text: no cookies, no storage, no requests. Its format follows the app's reader, so change them together. A plan is shown one day at a time (a day list in weeks, Sunday to Saturday when the plan has dates and sevens from day 1 when it has not; Previous and Next; the left and right arrow keys), with each exercise's sets, reps and rest in large type, its superset, drop set, backup and the coach's words as typed. Which day is showing lives only in the script's memory: never in the address or in storage. Nothing in it moves, and it has no timers, no ticking off and no pictures. |
-| `.well-known/apple-app-site-association` | The universal-links association file. Right now it claims one path for one app: `/probe/*` for the link probe (`3RTUPF8FFH.MBO.FernletLinkProbe`). See *Universal links* below. |
+| `coach-key/index.html` | Where the link with a coach's new key for check-ins lands when the app does not open it. It says what the link is for and has no script: nothing on it looks at the key. `noindex`, not in `sitemap.xml`, the same CSP as every page. |
+| `link/link.js`, `link/link.css` | The script of the plan and recipe pages, and the styles of all three link pages. The script reads the address after the `#`, checks and inflates it in the browser and writes it into the page as text: no cookies, no storage, no requests. Its format follows the app's reader, so change them together. A plan is shown one day at a time (a day list in weeks, Sunday to Saturday when the plan has dates and sevens from day 1 when it has not; Previous and Next; the left and right arrow keys), with each exercise's sets, reps and rest in large type, its superset, drop set, backup and the coach's words as typed. Which day is showing lives only in the script's memory: never in the address or in storage. Nothing in it moves, and it has no timers, no ticking off and no pictures. |
+| `.well-known/apple-app-site-association` | The universal-links association file. It claims `/plan/*`, `/recipe/*` and `/coach-key/*` for Fernlet (`3RTUPF8FFH.MBO.Fernlet`), and `/probe/*` for the link probe (`3RTUPF8FFH.MBO.FernletLinkProbe`). See *Universal links* below. |
 | `style.css` | The whole site's styling. One light look for everyone, whatever the device is set to (owner, 2026-12-18). Design tokens mirror the Fernlet Design System (Fraunces + DM Serif Display + Instrument Serif + DM Sans) on a near-white ground, with five soft tints (mint, butter, sky, blush, lilac) for the top of each page and behind the pictures. |
 | `app.js` | Progressive-enhancement interactions. Optional by construction. |
 | `assets/` | The brand mark and the favicons. `fernlet-mark-header.svg` is the nav/footer logo, the pixel fern; `fernlet-mark-header-dark.svg` is the same mark with the bark-brown stem recoloured to pale sage (`#C8DBC2`, the app's own dark-icon treatment) for a dark ground; the pages no longer use it. `favicon.svg` is the tab icon, the pixel fern drawn on a 16-pixel grid with no background (its stem turns pale sage in a dark browser), with `favicon-32.png` / `favicon-16.png` as the raster fallback; `apple-touch-icon.png` (180px) is the App Store icon's pixel Sprout, for iOS home screens. These and the two header marks are drawn by [`Scripts/render-pixel-icons.py`](../Scripts/render-pixel-icons.py) along with the app icon set: rerun it, never hand-edit them. `assets/companion/` is the pixel companion, five states × three frames (resting, in-breath, settled), drawn by the app's own painter through [`Scripts/render-site-companion.sh`](../Scripts/render-site-companion.sh): rerun it when the painter changes. `assets/screens/` holds the app screenshots, 600 px wide JPEGs, and `assets/bits/` holds 6:5 pieces of them for the picture cards. All are captured on a simulator from the DEBUG demo data and the household's test scenes only, never from anyone's own phone, and none shows a person. |
@@ -140,30 +141,23 @@ forwarding rule (Cloudflare → Rules → Redirect Rules) is optional.
 
 ## Universal links
 
-`.well-known/apple-app-site-association` tells iOS which paths on fernlet.com open an app. It was
-reserved until the coach work started. It exists now for **one path only**: `/probe/*`, claimed by
-the Phase 0 link probe (`3RTUPF8FFH.MBO.FernletLinkProbe`), a throwaway test app that checks whether
-a long link fragment survives Messages and a universal link. Fernlet itself claims nothing yet.
+`.well-known/apple-app-site-association` tells iOS which paths on fernlet.com open an app. Fernlet
+(`3RTUPF8FFH.MBO.Fernlet`) claims the three a coach's links use, and the Phase 0 link probe
+(`3RTUPF8FFH.MBO.FernletLinkProbe`), a throwaway test app that checks whether a long link fragment
+survives Messages and a universal link, claims `/probe/*`.
 
-**Plan and recipe links** (`fernlet.com/plan/#v1.…`, `fernlet.com/recipe/#v1.…`) carry everything after
-the `#`. A browser never sends that part to a server, so the host sees only a request for `/plan/` or
-`/recipe/` with the usual request details (IP address, time, browser), and then the page's own files.
-The pages send no referrer. The browser's own history does keep the whole address, as for any page.
+**The file is only half of it.** iOS opens the app only when the app names the site too, with
+`applinks:fernlet.com` in its associated-domains entitlement. No build of Fernlet has that yet, because
+coach links are switched off in every shipping build: until both change, the links open these pages.
 
-To open those links in the app, the association file needs a second entry beside the probe's:
-
-```json
-{
-  "appIDs": ["3RTUPF8FFH.MBO.Fernlet"],
-  "components": [{ "/": "/plan/*" }, { "/": "/recipe/*" }]
-}
-```
-
-It is not there yet: adding it, the workflow step's expected list and the app's associated-domains
-entitlement is one deliberate change.
+**A coach's links** (`fernlet.com/plan/#v1.…`, `/recipe/#v1.…`, `/coach-key/#v1.…`) carry everything after
+the `#`. A browser never sends that part to a server, so the host sees only a request for `/plan/`,
+`/recipe/` or `/coach-key/` with the usual request details (IP address, time, browser), and then the
+page's own files. The pages send no referrer. The browser's own history does keep the whole address, as
+for any page.
 
 - **The Pages workflow pins the file's contents.** A step fails the deploy if the file claims
-  anything other than the probe path, so widening it is a deliberate edit in
+  anything other than those paths, so widening it is a deliberate edit in
   [`pages.yml`](../.github/workflows/pages.yml) and here, in the same commit.
 - **Keep `actions/upload-pages-artifact` at `@v3`.** v4 leaves dot-folders out of the artifact
   without saying so, which drops `.well-known/`. A workflow step reads the uploaded artifact and
@@ -172,9 +166,9 @@ entitlement is one deliberate change.
   `_headers` rule that sets `application/json` only takes effect on Cloudflare. Apple's association
   CDN is reported to accept the GitHub Pages form. Confirm it after a deploy at
   `https://app-site-association.cdn-apple.com/a/v1/fernlet.com`.
-- **Removing the probe.** When the probe is finished, delete `probe/` and either delete the
-  association file or replace its entry with Fernlet's, and update the workflow step to match.
+- **Removing the probe.** When the probe is finished, delete `probe/` and its entry in the association
+  file, and update the workflow steps to match.
 
 ## Still reserved for the coach track (do NOT add yet)
 
-- Fernlet's own entry in the association file (above), and later `appclips`, if that returns.
+- `appclips` in the association file, if that returns.
