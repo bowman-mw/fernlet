@@ -3,9 +3,16 @@
 
     Scripts/map-store/build_world_region.py --south 80 --west -250 --shore App/Fernlet/World/Atlas/WorldShore.pack --atlas App/Fernlet/World/Atlas/WorldAtlas.pack --out OUT/world EXTRACT.geojsonseq ...
 
+    Scripts/map-store/build_world_region.py --measure-rivers SIZES.tsv EXTRACT.geojsonseq ...
+
 --south and --west are the square's south-west corner in half degrees, multiples of 10. The extracts are OpenStreetMap
 water and major roads as line-delimited GeoJSON (`osmium export -f geojsonseq`), each way whole, past the square's edge. Writes <n|s>LLL<e|w>LLL-10.pack, the name
 build_edition.py reads. Standard library only. The data is OpenStreetMap's, under the ODbL.
+
+A river is the pieces of one name that come within about a kilometre of each other, so two River Avons stay two. Its length
+and width are measured over the extracts given, which for one square end near its edge. So for a world of squares, export
+with `--add-unique-id=type_id`, measure once over whole continents with --measure-rivers (a line per way: its id, km, width),
+and pass the result to every square as --rivers: then a river has one size on both sides of an edge.
 
 What is kept: `waterway=river` lines above ground that are not intermittent, joined where one river's pieces meet, cut
 at the square's edge and simplified to 40 m; and lakes, ponds and reservoirs of 1.5 hectares up to 150 square kilometres,
@@ -22,7 +29,7 @@ The file (the reader is FernletKit/Sources/WorldMapStore/WorldMapRegion.swift):
           east, north
 Every number is a LEB128 varint. east and north are zigzag steps of 0.0001 degree from the river's point before; a
 river's first point, and the first lake, step from the square's south-west corner, a later lake from the lake before.
-km is the whole river's length, past the square's edge too when the extract holds it.
+km is the whole river's length, past the square's edge too when --rivers or the extract holds it.
 A road's kind is 1 for a highway (motorway, trunk) and 2 for a main road (primary), whichever most of it is. Its mark is
 the CRC-32 of its ref or name, 0 with neither: a road with the same mark that ends at the same place on the edge of the
 next square is the same road. Its atlas numbers are the roads of WorldAtlas.pack ("ne:road:N") it replaces, ascending, each
@@ -72,7 +79,7 @@ def ring_area(ring):
 
 
 def read(paths):
-    """Rivers by name (unnamed ones each alone), lakes, the areas of rivers, and major roads, each feature once."""
+    """Rivers by name (unnamed ones each alone) as (id, points), lakes, the areas of rivers, and major roads, each feature once."""
     ways, lakes, areas, roads, seen = defaultdict(list), [], [], [], set()
     for path in paths:
         with open(path) as fh:
@@ -90,7 +97,7 @@ def read(paths):
                     roads.append((*road, [tuple(c[:2]) for c in g["coordinates"]]))
                     continue
                 if g["type"] == "LineString" and p.get("waterway") == "river":
-                    ways[p.get("name") or f"?{len(ways)}"].append([tuple(c[:2]) for c in g["coordinates"]])
+                    ways[p.get("name") or f"?{len(ways)}"].append((f.get("id"), [tuple(c[:2]) for c in g["coordinates"]]))
                 elif g["type"] in ("Polygon", "MultiPolygon") and (p.get("water") == "river" or p.get("waterway") == "riverbank"):
                     areas += [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
                 elif g["type"] in ("Polygon", "MultiPolygon") and p.get("water") not in NOT_LAKES and p.get("waterway") is None:
@@ -133,6 +140,21 @@ def widths(ways, areas):
             if left <= 0:
                 out[name] = max(0, round(width))
                 break
+    return out
+
+
+def rivers(named, areas, sizes):
+    """Each river as (name, km, width, pieces with their ids): pieces of one name near each other. `sizes` (way id to km and
+    width) says how long and wide it is; one with no way in it is measured here."""
+    groups = {}
+    for name, pieces in sorted(named.items()):
+        for n, group in enumerate(region_roads.near_groups([line for _, line in pieces])):
+            groups[name, n] = [pieces[i] for i in group]
+    wide, out = widths({key: [line for _, line in g] for key, g in groups.items()}, areas), []
+    for key, group in groups.items():
+        known = [sizes[i] for i, _ in group if i in sizes]
+        km = round(sum(metres(p, q) for _, w in group for p, q in zip(w, w[1:])) / 1000)
+        out.append((key[0], *(max(known) if known else (km, wide[key])), group))
     return out
 
 
@@ -235,29 +257,39 @@ def shore(path, south, west):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--south", type=int, required=True); ap.add_argument("--west", type=int, required=True)
-    ap.add_argument("--shore", required=True); ap.add_argument("--atlas", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("extracts", nargs="+")
+    ap.add_argument("--south", type=int); ap.add_argument("--west", type=int)
+    ap.add_argument("--shore"); ap.add_argument("--atlas"); ap.add_argument("--out"); ap.add_argument("--rivers")
+    ap.add_argument("--measure-rivers", metavar="SIZES"); ap.add_argument("extracts", nargs="+")
     a = ap.parse_args()
+    if a.measure_rivers:
+        ways, _, areas, _ = read(a.extracts)
+        with open(a.measure_rivers, "w") as fh:
+            for _, km, wide, group in rivers(ways, areas, {}):
+                fh.writelines(f"{i}\t{km}\t{wide}\n" for i, _ in group if i is not None)
+        return
+    if None in (a.south, a.west, a.shore, a.atlas, a.out):
+        ap.error("a square needs --south, --west, --shore, --atlas and --out")
     if a.south % SIDE or a.west % SIDE or not (-180 <= a.south <= 170 and -360 <= a.west <= 350):
         sys.exit("--south and --west are half degrees, multiples of 10, on the globe")
     west, south = a.west / 2, a.south / 2
     box = (west, south, west + SIDE / 2, south + SIDE / 2)
     grid = lambda p: (round((p[0] - west) / STEP), round((p[1] - south) / STEP))
     ways, lakes, areas, highways = read(a.extracts)
-    wide = widths(ways, areas)
-    rivers, points = [], 0
-    for name, pieces in sorted(ways.items()):
-        km = round(sum(metres(p, q) for w in pieces for p, q in zip(w, w[1:])) / 1000)
-        for piece in (c for line in join(pieces) for c in clip(line, box)):
+    sizes = {}
+    if a.rivers:
+        with open(a.rivers) as fh:
+            sizes = {i: (int(km), int(wide)) for i, km, wide in (line.split("\t") for line in fh)}
+    courses, points = [], 0
+    for _, km, wide, group in rivers(ways, areas, sizes):
+        for piece in (c for line in join([w for _, w in group]) for c in clip(line, box)):
             steps, last = [], (0, 0)
             for p in map(grid, simplify(piece)):
                 if not steps or p != last:
                     steps.append(signed(p[0] - last[0]) + signed(p[1] - last[1])); last = p
             if len(steps) > 1:
-                rivers.append(varint(km) + varint(wide[name]) + varint(len(steps)) + b"".join(steps)); points += len(steps)
+                courses.append(varint(km) + varint(wide) + varint(len(steps)) + b"".join(steps)); points += len(steps)
     inside = sorted((grid(c), area) for c, area in lakes if box[0] <= c[0] < box[2] and box[1] <= c[1] < box[3])
-    body, last = varint(len(rivers)) + b"".join(rivers) + varint(len(inside)), (0, 0)
+    body, last = varint(len(courses)) + b"".join(courses) + varint(len(inside)), (0, 0)
     for p, area in inside:
         body += signed(p[0] - last[0]) + signed(p[1] - last[1]) + varint(round(area / 1000)); last = p
     roads = region_roads.gather(highways, join, simplify, clip, box)
@@ -272,7 +304,7 @@ def main():
     name = f"{'n' if a.south >= 0 else 's'}{abs(a.south):03d}{'e' if a.west >= 0 else 'w'}{abs(a.west):03d}-{SIDE:02d}.pack"
     with open(os.path.join(a.out, name), "wb") as fh:
         fh.write(data)
-    print(f"{name}: {len(rivers)} river lines, {points} points, {len(inside)} lakes, {len(roads)} roads ({sum(map(len, matched))} of the atlas's matched), {road_points} road points, {len(ground)} bytes of land and water, {len(data)} bytes")
+    print(f"{name}: {len(courses)} river lines, {points} points, {len(inside)} lakes, {len(roads)} roads ({sum(map(len, matched))} of the atlas's matched), {road_points} road points, {len(ground)} bytes of land and water, {len(data)} bytes")
 
 
 if __name__ == "__main__":
