@@ -142,9 +142,11 @@ struct WorldDrawnRoadsTests {
     /// A road along a whole degree counts for cells centred on either side of it.
     @Test func aRoadOnADegreeLineCountsFromBothSides() throws {
         let roads = WorldDrawnRoads(atlas: try Self.atlas(), regions: [try Self.region([Road(lines: [[(103, 10.5), (103, 11.5)]])])])
-        for side in [-10.0, 10] {
-            let cells = stride(from: 10.6, to: 11.4, by: 0.05).map { MercatorHexGrid.cell(containing: GeoPoint($0, 103).offset(east: side, north: 0)) }
-            #expect(cells.allSatisfy { AtlasRoadCrossings(cells: [$0], roads: roads).count == 1 }, "\(side) m")
+        let reach = MercatorHexGrid.groundRadius(at: 11) * 0.95
+        let near = stride(from: 10.6, to: 11.4, by: 0.05).flatMap { MercatorHexGrid.cells(around: GeoPoint($0, 103), within: 60) }
+        let east = near.map { ($0, (MercatorHexGrid.centreGeo(of: $0).longitude - 103) * GeoPoint(11, 103).metresPerDegreeLongitude) }
+        for (side, cells) in [("west", east.filter { $0.1 < -1 && $0.1 > -reach }), ("east", east.filter { $0.1 > 1 && $0.1 < reach })] {
+            #expect(!cells.isEmpty && cells.allSatisfy { AtlasRoadCrossings(cells: [$0.0], roads: roads).count == 1 }, "\(side)")
         }
     }
 

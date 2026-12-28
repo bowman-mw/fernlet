@@ -174,7 +174,7 @@ enum WorldRoadPainter {
                      projection: Projection, width: (AtlasRoadKind) -> CGFloat) {
         guard projection.scale.isFinite, projection.scale > 0, size.width > 0, size.height > 0 else { return }
         for kind in AtlasRoadKind.allCases {
-            let path = self.path(drawing.pieces.filter { $0.kind == kind }, size: size, projection: projection)
+            let path = self.path(drawing.pieces.filter { $0.kind == kind }, size: size, projection: projection, joined: true)
             guard !path.isEmpty else { continue }
             stroke(path, width: width(kind), in: &context)
         }
@@ -192,14 +192,19 @@ enum WorldRoadPainter {
 
     /// The path of the visible `pieces`, clipped. Bounded: the pieces (at most ``WorldRoadDrawing/maxPieces``),
     /// each at most ``WorldRoadDrawing/maxPiecePoints`` points.
-    nonisolated static func path(_ pieces: [WorldRoadPiece], size: CGSize, projection: Projection) -> Path {
+    ///
+    /// `joined` keeps the pen down along a line, so the dashes run on through its points and a region's thousands of
+    /// points build in about a millisecond. Without it (the worn ways) the pen lifts at almost every point: the path
+    /// keeps its points in single precision, so its `currentPoint` seldom equals the next start, and asking for it
+    /// costs more the longer the path is.
+    nonisolated static func path(_ pieces: [WorldRoadPiece], size: CGSize, projection: Projection, joined: Bool = false) -> Path {
         let limit = WorldLayerGuard.viewMultiple * Double(max(size.width, size.height))
         let reach = CGRect(origin: .zero, size: size).insetBy(dx: -limit, dy: -limit)
         let margin = 40 / projection.scale
         let view = (minX: projection.originX - margin, minY: projection.originY - margin,
                     maxX: projection.originX + Double(size.width) / projection.scale + margin,
                     maxY: projection.originY + Double(size.height) / projection.scale + margin)
-        var path = Path()
+        var path = Path(), pen: CGPoint?
         for piece in pieces {
             let shift = projection.shift(piece)
             guard piece.maxX + shift >= view.minX, piece.minX + shift <= view.maxX,
@@ -211,8 +216,10 @@ enum WorldRoadPainter {
                 defer { previous = point }
                 guard let from = previous else { continue }
                 guard let clipped = clip(from, point, to: reach) else { continue }
-                if path.currentPoint != clipped.0 { path.move(to: clipped.0) }
+                let isOn = joined ? pen == clipped.0 : path.currentPoint == clipped.0
+                if !isOn { path.move(to: clipped.0) }
                 path.addLine(to: clipped.1)
+                pen = clipped.1
             }
         }
         return path

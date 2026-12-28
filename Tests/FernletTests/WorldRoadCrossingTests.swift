@@ -177,6 +177,21 @@ struct WorldRoadCrossingTests {
         #expect(reach.insetBy(dx: -1, dy: -1).contains(path.boundingRect))
     }
 
+    /// A crossed road's path keeps the pen down along a line and on into its next piece, so its dashes run on.
+    @Test func aCrossedRoadIsOneRunOfThePen() {
+        func piece(_ range: ClosedRange<Int>) -> WorldRoadPiece {
+            let xs = range.map { Double($0) / 7 }, ys = range.map { Double($0) / 3 }
+            return WorldRoadPiece(kind: .highway, xs: xs, ys: ys, minX: xs[0], minY: ys[0], maxX: xs[xs.count - 1], maxY: ys[ys.count - 1])
+        }
+        let path = WorldRoadPainter.path([piece(0...47), piece(47...80), piece(90...95)], size: CGSize(width: 402, height: 874),
+                                         projection: .init(originX: 0, originY: 0, scale: 1.1), joined: true)
+        var moves = 0, lines = 0
+        path.forEach { element in
+            if case .move = element { moves += 1 } else { lines += 1 }
+        }
+        #expect(moves == 2 && lines == 85, "two runs, every segment")
+    }
+
     /// The world view draws crossed roads from Country in, wider closer in, a main road half a point thinner from
     /// State; Home's are 5 pt, 4 pt a step out; the style's colours are the mockup's.
     @Test func theWorldViewLevelRuleAndWidths() {
