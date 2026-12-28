@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build every World region from the sorted sources, ready for build_edition.py. Stop it at any time and run it again.
 
-    1. Scripts/map-store/fetch-map-sources.sh                     87 GB from Geofabrik, about 7 GB kept
+    1. Scripts/map-store/fetch_map_sources.py                     87 GB from Geofabrik, about 7 GB kept
     2. Scripts/map-store/check-maps.sh CHECK                      the app's own reader, as a program for this Mac
     3. Scripts/map-store/build_world.py --work WORK --check CHECK
     4. Scripts/map-store/build_edition.py --packs WORK/packs --number N --out OUT
