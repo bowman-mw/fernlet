@@ -24,6 +24,7 @@ extension Trait where Self == CoachMeetingOn {
 @MainActor
 final class CoachMeetingRig {
     let links = CoachLinkTestBench(), bench = CoachBookBench(), background = RecordingBackgroundTasks()
+    let files = CoachFileBench()
     let coach: CoachDeviceDouble, radio: CoachMeetingDouble
     var clock = ContinuousClock.now
     var store: FernletStore { links.store }
@@ -35,6 +36,7 @@ final class CoachMeetingRig {
         radio = CoachMeetingDouble(coach: self.coach)
         store.coachLinkInbox = bench.inbox
         store.coachBook = bench.book
+        store.coachFiles = CoachFiles(vault: files.vault())
     }
 
     /// The meeting, begun at the first use.

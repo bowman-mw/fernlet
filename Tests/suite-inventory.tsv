@@ -54,6 +54,8 @@ CloudKitSchemaDeployTests	Tests/FernletTests/CloudKitSchemaDeployTests.swift	-
 CoachBookTests	Tests/FernletTests/CoachBookTests.swift	coach-meeting
 CoachCheckInFileTests	Tests/FernletTests/CoachCheckInFileTests.swift	coach-pairing
 CoachCopyTests	Tests/FernletTests/CoachCopyTests.swift	coach-pairing
+CoachFileVaultTests	Tests/FernletTests/CoachFileVaultTests.swift	coach-meeting
+CoachFilesTests	Tests/FernletTests/CoachFileVaultTests.swift	coach-meeting
 CoachHandOverFileTests	Tests/FernletTests/CoachHandOverFileTests.swift	coach-pairing
 CoachHandOverQuestionTests	Tests/FernletTests/CoachHandOverQuestionTests.swift	coach-pairing
 CoachHandOverTests	Tests/FernletTests/CoachHandOverTests.swift	coach-pairing
