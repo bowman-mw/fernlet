@@ -25,11 +25,11 @@ public nonisolated struct WorldRiverTiles: Sendable, Equatable {
 
     /// The tiles of `regions` on `detail`'s hexes; none farther out than State. Runs off the main actor.
     public init(regions: [WorldMapRegion], detail: AtlasZoomDetail) {
-        guard let shortest = Self.shortestRiver(at: detail) else { return }
+        guard Self.shortestRiver(at: detail) != nil else { return }
         let grid = detail.hexGrid
         // Bounded: the regions held, each with its own caps.
         for region in regions {
-            for river in region.rivers where river.kilometres >= shortest { add(river.points, in: grid) }
+            for river in region.rivers where Self.draws(river, at: detail) { add(river.points, in: grid) }
         }
         removeTriangles()
         findLakes(in: regions, grid: grid)
@@ -39,11 +39,23 @@ public nonisolated struct WorldRiverTiles: Sendable, Equatable {
     public static func shortestRiver(at detail: AtlasZoomDetail) -> Int? {
         switch detail.halfSteps {
         case ..<3: nil
-        case 3...4: 60
-        case 5...6: 15
+        case 3...6: 15
         case 7: 5
         default: 0
         }
+    }
+
+    /// The least typical width, in metres, of the rivers State draws.
+    public static let stateWidth = 30
+    /// A river this many kilometres long shows at State however its width is mapped.
+    public static let stateLength = 200
+
+    /// Whether `detail` draws `river`: long enough for it, and at State one of the bigger rivers (owner, 2026-12-27:
+    /// "only the bigger rivers at State zoom"). Length alone won't do: a short, wide river joins two longer ones, and
+    /// many long ones are streams.
+    public static func draws(_ river: WorldMapRegion.River, at detail: AtlasZoomDetail) -> Bool {
+        guard let shortest = shortestRiver(at: detail), river.kilometres >= shortest else { return false }
+        return detail.level != .state || river.metresWide >= stateWidth || river.kilometres >= stateLength
     }
 
     /// Adds one river's course. A side crossed an even number of times is not crossed at all, so a bend that dips into a

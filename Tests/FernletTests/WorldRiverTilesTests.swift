@@ -18,11 +18,11 @@ struct WorldRiverTilesTests {
     private static func signed(_ value: Int) -> [UInt8] { varint(value >= 0 ? value * 2 : -value * 2 - 1) }
 
     /// A region file as the script writes one: points are ten-thousandths of a degree from 40 N 125 W.
-    private static func file(rivers: [(km: Int, points: [(Int, Int)])], lakes: [(Int, Int, Int)] = [], extra: [UInt8] = [],
+    private static func file(rivers: [(km: Int, points: [(Int, Int)])], width: Int = 40, lakes: [(Int, Int, Int)] = [], extra: [UInt8] = [],
                              shore: Data = allSea) throws -> Data {
         var body = varint(rivers.count)
         for river in rivers {
-            body += varint(river.km) + varint(river.points.count)
+            body += varint(river.km) + varint(width) + varint(river.points.count)
             var last = (0, 0)
             for point in river.points { body += signed(point.0 - last.0) + signed(point.1 - last.1); last = point }
         }
@@ -46,8 +46,9 @@ struct WorldRiverTilesTests {
             + tiles.reduce(Data()) { $0 + number($1.count) } + tiles.reduce(Data(), +)
     }
 
-    private static func region(_ rivers: [(km: Int, points: [(Int, Int)])], lakes: [(Int, Int, Int)] = []) throws -> WorldMapRegion {
-        try #require(WorldMapRegion(data: file(rivers: rivers, lakes: lakes), square: square))
+    private static func region(_ rivers: [(km: Int, points: [(Int, Int)])], width: Int = 40,
+                               lakes: [(Int, Int, Int)] = []) throws -> WorldMapRegion {
+        try #require(WorldMapRegion(data: file(rivers: rivers, width: width, lakes: lakes), square: square))
     }
 
     /// A finest-zoom detail (hexes about 360 m across at 45 degrees).
@@ -55,7 +56,7 @@ struct WorldRiverTilesTests {
 
     @Test func readsRiversAndLakes() throws {
         let region = try Self.region([(12, [(0, 0), (20_000, 10_000), (50_000, 50_000)])], lakes: [(10_000, 30_000, 40), (9_000, 31_000, 7)])
-        #expect(region.rivers.map(\.kilometres) == [12])
+        #expect(region.rivers.map(\.kilometres) == [12] && region.rivers.map(\.metresWide) == [40])
         #expect(region.rivers[0].points.map { [$0.latitude, $0.longitude] } == [[40, -125], [41, -123], [45, -120]])
         #expect(region.lakes.map(\.area) == [40_000, 7_000])
         #expect(abs(region.lakes[1].centre.latitude - 43.1) < 1e-9 && abs(region.lakes[1].centre.longitude + 124.1) < 1e-9)
@@ -169,6 +170,37 @@ struct WorldRiverTilesTests {
         for detail in AtlasZoomDetail.all {
             let drawn = !WorldRiverTiles(regions: [region], detail: detail).sides.isEmpty
             #expect(drawn == (WorldRiverTiles.shortestRiver(at: detail).map { $0 <= 10 } ?? false), "at \(detail.halfSteps)")
+        }
+    }
+
+    /// State draws the bigger rivers alone: wide ones even when short, and very long ones however they are mapped. City
+    /// and closer don't look at width.
+    @Test func stateKeepsOnlyBiggerRivers() throws {
+        let cases: [(km: Int, width: Int, state: Bool, city: Bool)] = [
+            (190, 130, true, true), (20, 90, true, true), (15, 30, true, true), (14, 90, false, false),
+            (129, 0, false, true), (129, 29, false, true), (199, 0, false, true), (200, 0, true, true)
+        ]
+        for (km, width, state, city) in cases {
+            let river = try #require(try Self.region([(km, [(0, 0), (9_000, 9_000)])], width: width).rivers.first)
+            #expect(WorldRiverTiles.draws(river, at: AtlasZoomLevel.city.detail) == city, "\(km) km, \(width) m at City")
+            for detail in AtlasZoomDetail.all where detail.level == .state {
+                #expect(WorldRiverTiles.draws(river, at: detail) == state, "\(km) km, \(width) m at \(detail.halfSteps)")
+            }
+        }
+    }
+
+    /// At night a fogged river is lighter than the fog and darker than an uncovered river; everywhere else, and for every
+    /// lake, the water is the map's own.
+    @Test func foggedRiversShowAtNight() {
+        let light = { (hex: UInt32) -> Double in
+            zip([16, 8, 0], [0.2126, 0.7152, 0.0722]).reduce(0) { $0 + pow(Double(hex >> UInt32($1.0) & 255) / 255, 2.2) * $1.1 }
+        }
+        let river = light(WorldViewRiverTiles.ink(found: false, dark: true).river)
+        #expect((river + 0.05) / (light(WorldViewInk.hex(land: true, found: false, dark: true).fill) + 0.05) > 1.7)
+        #expect(river < light(WorldViewRiverTiles.ink(found: true, dark: true).river) * 0.75)
+        for (found, dark) in [(false, false), (true, false), (true, true), (false, true)] {
+            let ink = WorldViewRiverTiles.ink(found: found, dark: dark), water = WorldViewInk.hex(land: false, found: found, dark: dark).fill
+            #expect(ink.lake == water && (ink.river == water) == (found || !dark))
         }
     }
 

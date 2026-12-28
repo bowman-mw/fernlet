@@ -61,21 +61,40 @@ final class MapStoreTestHost: MapStoreTransporting {
     private let files: [String: Data]
     private let failures: Mutex<[MapStoreError]>
     private let seen = Mutex<[URLRequest]>([])
+    private let times = Mutex<[Duration]>([])
+    private let clock: MapStoreTestClock?
 
-    /// `failures` are thrown first, one a request.
-    init(_ files: [String: Data], failures: [MapStoreError] = []) {
+    /// `failures` are thrown first, one a request. With a `clock`, it notes when each request came.
+    init(_ files: [String: Data], failures: [MapStoreError] = [], clock: MapStoreTestClock? = nil) {
+        self.clock = clock
         self.files = files
         self.failures = Mutex(failures)
     }
 
     var requests: [URLRequest] { seen.withLock { $0 } }
+    var requestTimes: [Duration] { times.withLock { $0 } }
 
     func file(for request: URLRequest, bytes: Int) async throws -> Data {
         seen.withLock { $0.append(request) }
+        if let clock { times.withLock { $0.append(clock.now) } }
         if let failure = failures.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { throw failure }
         guard let file = request.url.flatMap({ files[$0.lastPathComponent] }) else { throw MapStoreError.retired }
         guard file.count == bytes else { throw MapStoreError.wrongSize }
         return file
+    }
+}
+
+/// A clock that moves only when something waits on it. Two waits for the same moment move it once.
+final class MapStoreTestClock: Sendable {
+    private let time = Mutex<Duration>(.zero)
+
+    var now: Duration { time.withLock { $0 } }
+    var clock: MapStoreClock {
+        MapStoreClock(now: { self.now }, sleepUntil: { end in
+            try Task.checkCancellation()
+            await Task.yield()
+            self.time.withLock { $0 = max($0, end) }
+        })
     }
 }
 
@@ -143,8 +162,9 @@ struct MapStoreEditionTests {
 struct MapStoreClientTests {
     private let map = MapStoreTestEdition(squares: [(oregon, Data((0..<250).map { UInt8($0) })), (alps, Data(repeating: 5, count: 40))])
 
-    private func client(_ host: MapStoreTestHost) throws -> MapStoreClient {
-        try #require(MapStoreClient(choice: .download, edition: MapStoreEdition(data: map.file), transport: host))
+    private func client(_ host: MapStoreTestHost, clock: MapStoreTestClock = MapStoreTestClock()) throws -> MapStoreClient {
+        try #require(MapStoreClient(choice: .download, edition: MapStoreEdition(data: map.file), transport: host,
+                                    pace: MapStorePace(clock: clock.clock)))
     }
 
     /// Unanswered and "Use standard maps" make no client, so nothing can be asked for.
@@ -186,7 +206,8 @@ struct MapStoreClientTests {
         // Sealed with the right key, but not the content the list names.
         let edition = try MapStoreEdition(data: map.file)
         let other = try MapStoreTestEdition(number: map.number, key: map.key, squares: [(alps, Data(repeating: 6, count: 40))]).hosted()
-        let swapped = await MapStoreClient(choice: .download, edition: edition, transport: MapStoreTestHost(other))?.fetch([alps])
+        let swapped = await MapStoreClient(choice: .download, edition: edition, transport: MapStoreTestHost(other),
+                                           pace: MapStorePace())?.fetch([alps])
         #expect(swapped?.failure == .notGenuine && swapped?.squares.isEmpty == true)
     }
 
@@ -201,6 +222,78 @@ struct MapStoreClientTests {
         let blocked = MapStoreTestHost(try map.hosted(), failures: [.refused(status: 403)])
         #expect(try await client(blocked).fetch([alps]).failure == .refused(status: 403))
         #expect(blocked.requests.count == 1)
+    }
+
+    /// The host's rate limit holds the whole fetch back for as long as it asks, 10 seconds when it doesn't say, and never
+    /// more than a minute.
+    @Test(arguments: [(10, 10), (nil, 10), (3, 3), (0, 1), (-5, 1), (86_400, 60)] as [(Int?, Int)])
+    func waitsOutTheRateLimit(asked: Int?, waited: Int) async throws {
+        let clock = MapStoreTestClock(), host = MapStoreTestHost(try map.hosted(), failures: [.slowDown(seconds: asked)], clock: clock)
+        let fetch = try await client(host, clock: clock).fetch([oregon, alps])
+        #expect(fetch.failure == nil && fetch.squares.count == 2 && host.requests.count == 5)
+        let later = host.requestTimes.filter { $0 > .zero }
+        #expect(!later.isEmpty, "the refused file is asked for again")
+        #expect(later.allSatisfy { $0 >= .seconds(waited) && $0 <= .seconds(waited + 1) }, "\(later)")
+    }
+
+    /// A host that never stops refusing ends the fetch, after a file's three tries.
+    @Test func givesUpWhenTheLimitNeverLifts() async throws {
+        let clock = MapStoreTestClock()
+        let host = MapStoreTestHost(try map.hosted(), failures: Array(repeating: .slowDown(seconds: 10), count: 50), clock: clock)
+        #expect(try await client(host, clock: clock).fetch([alps]).failure == .slowDown(seconds: 10))
+        #expect(host.requests.count == MapStoreClient.tries && clock.now >= .seconds(20) && clock.now <= .seconds(22))
+    }
+
+    /// 200 files arrive, with never more than 80 started in any 10 seconds, also when two fetches share the pace.
+    @Test func staysUnderTheRateLimit() async throws {
+        let squares = [oregon, alps, MapStoreSquare(layer: .world, south: 0, west: 0, side: 10),
+                       MapStoreSquare(layer: .world, south: 10, west: 0, side: 10)]
+        let big = MapStoreTestEdition(squares: squares.map { ($0, Data(repeating: 1, count: 5_000)) })
+        let clock = MapStoreTestClock(), host = MapStoreTestHost(try big.hosted(), clock: clock)
+        let client = try #require(MapStoreClient(choice: .download, edition: MapStoreEdition(data: big.file), transport: host,
+                                                 pace: MapStorePace(clock: clock.clock)))
+        async let first = client.fetch(Set(squares[..<2]))
+        async let second = client.fetch(Set(squares[2...]))
+        let fetches = await [first, second]
+        #expect(fetches.allSatisfy { $0.failure == nil && $0.squares.count == 2 })
+        let times = host.requestTimes.sorted()
+        #expect(times.count == 200)
+        for (index, start) in times.enumerated().dropFirst(MapStorePace.startsPerWindow) {
+            #expect(start - times[index - MapStorePace.startsPerWindow] >= MapStorePace.window, "file \(index)")
+        }
+        #expect(clock.now >= .seconds(20) && clock.now < .seconds(30))
+    }
+
+    /// Cancelling ends a fetch that is waiting out the limit, and nothing more is asked for.
+    @Test func cancellingEndsTheWait() async throws {
+        let (waiting, isWaiting) = AsyncStream.makeStream(of: Void.self)
+        let clock = MapStoreClock(now: { .zero }, sleepUntil: { _ in
+            isWaiting.yield()
+            try await Task.sleep(for: .seconds(600))
+        })
+        let host = MapStoreTestHost(try map.hosted(), failures: [.slowDown(seconds: 10)])
+        let client = try #require(MapStoreClient(choice: .download, edition: MapStoreEdition(data: map.file), transport: host,
+                                                 pace: MapStorePace(clock: clock)))
+        let fetch = Task { await client.fetch([alps]) }
+        for await _ in waiting { break }
+        fetch.cancel()
+        let ended = await fetch.value
+        #expect(ended.failure == .unreachable && ended.squares.isEmpty && host.requests.count == 1)
+    }
+
+    /// The wait is read from the answer's `Retry-After`; a date or nonsense counts as no answer.
+    @Test func readsHowLongToWait() throws {
+        let url = try #require(URL(string: MapStoreClient.base))
+        let cases: [(status: Int, wait: String?, error: MapStoreError)] = [
+            (429, "10", .slowDown(seconds: 10)), (429, nil, .slowDown(seconds: nil)),
+            (429, "Sun, 27 Dec 2026 22:00:00 GMT", .slowDown(seconds: nil)), (404, nil, .retired),
+            (503, "10", .refused(status: 503)), (403, nil, .refused(status: 403))
+        ]
+        for (status, wait, error) in cases {
+            let answer = try #require(HTTPURLResponse(url: url, statusCode: status, httpVersion: nil,
+                                                      headerFields: wait.map { ["Retry-After": $0] }))
+            #expect(EphemeralMapStoreTransport.error(for: answer) == error, "\(status) \(wait ?? "none")")
+        }
     }
 
     @Test func asksForNothingItCannotUse() async throws {

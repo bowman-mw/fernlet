@@ -9,22 +9,25 @@ build_edition.py reads. Standard library only. The data is OpenStreetMap's, unde
 
 What is kept: `waterway=river` lines above ground that are not intermittent, joined where one river's pieces meet, cut
 at the square's edge and simplified to 40 m; and lakes, ponds and reservoirs of 1.5 hectares up to 150 square kilometres,
-as a centre and an area. Rivers mapped as areas are left out as lakes: their centre line is there.
+as a centre and an area. Rivers mapped as areas are left out as lakes: their centre line is there, and the areas give
+its width.
 
 The file (the reader is FernletKit/Sources/WorldMapStore/WorldMapRegion.swift):
-    "FWR2" | body length u32 | length of the DEFLATE u32 | body as raw DEFLATE | shore       (u32 little-endian)
+    "FWR3" | body length u32 | length of the DEFLATE u32 | body as raw DEFLATE | shore       (u32 little-endian)
     shore: 25 coast kinds | 25 water codes | a u32 length per stored tile | the tiles, coast then water. The square's own
            1 degree tiles, copied unchanged from the shore pack (Docs/World-Shore-Pack.md), north to south, west to east.
-    body: rivers, then per river: km, points, then per point: east, north
+    body: rivers, then per river: km, width, points, then per point: east, north
           lakes, then per lake: east, north, area in 1,000 m2
 Every number is a LEB128 varint. east and north are zigzag steps of 0.0001 degree from the river's point before; a
 river's first point, and the first lake, step from the square's south-west corner, a later lake from the lake before.
 km is the whole river's length, past the square's edge too when the extract holds it.
+width is its typical width in whole metres, the size mark far zooms choose by: half of its length lies in water mapped
+at least this wide. 0 when less than half of it is mapped as an area.
 """
 import argparse, json, math, os, struct, sys, zlib
 from collections import defaultdict
 
-SIDE, STEP, TOLERANCE_M = 10, 1e-4, 40.0
+SIDE, STEP, TOLERANCE_M, ROW = 10, 1e-4, 40.0, 0.002
 LAKE_M2 = (15_000, 150_000_000)
 NOT_LAKES = {"river", "canal", "stream", "ditch", "drain", "lock", "wastewater", "fishpond_basin"}
 
@@ -60,8 +63,8 @@ def ring_area(ring):
 
 
 def read(paths):
-    """Rivers by name (unnamed ones each alone) and lakes, each feature once."""
-    ways, lakes, seen = defaultdict(list), [], set()
+    """Rivers by name (unnamed ones each alone), lakes, and the areas of rivers, each feature once."""
+    ways, lakes, areas, seen = defaultdict(list), [], [], set()
     for path in paths:
         with open(path) as fh:
             for line in fh:
@@ -75,13 +78,49 @@ def read(paths):
                 seen.add(key)
                 if g["type"] == "LineString" and p.get("waterway") == "river":
                     ways[p.get("name") or f"?{len(ways)}"].append([tuple(c[:2]) for c in g["coordinates"]])
+                elif g["type"] in ("Polygon", "MultiPolygon") and (p.get("water") == "river" or p.get("waterway") == "riverbank"):
+                    areas += [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
                 elif g["type"] in ("Polygon", "MultiPolygon") and p.get("water") not in NOT_LAKES and p.get("waterway") is None:
                     for poly in [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]:
                         area, centre = ring_area([c[:2] for c in poly[0]])
                         area -= sum(ring_area([c[:2] for c in hole])[0] for hole in poly[1:])
                         if LAKE_M2[0] <= area <= LAKE_M2[1]:
                             lakes.append((centre, area))
-    return ways, lakes
+    return ways, lakes, areas
+
+
+def widths(ways, areas):
+    """Each river's typical width in metres. An area's width is its size over the length of river lines inside it."""
+    rows, sizes = defaultdict(lambda: defaultdict(list)), []
+    for i, poly in enumerate(areas):
+        rings = [[c[:2] for c in ring] for ring in poly]
+        sizes.append(ring_area(rings[0])[0] - sum(ring_area(hole)[0] for hole in rings[1:]))
+        for (x0, y0), (x1, y1) in (pair for ring in rings for pair in zip(ring, ring[1:])):
+            for row in range(math.floor(min(y0, y1) / ROW), math.floor(max(y0, y1) / ROW) + 1):
+                rows[row][i].append((x0, y0, x1, y1))
+
+    def area_at(x, y):
+        for i, edges in rows.get(math.floor(y / ROW), {}).items():
+            if sum((y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0 for x0, y0, x1, y1 in edges) % 2:
+                return i
+        return None
+
+    inside, held, total = defaultdict(lambda: defaultdict(float)), defaultdict(float), defaultdict(float)
+    for name, pieces in ways.items():
+        for p, q in (pair for w in pieces for pair in zip(w, w[1:])):
+            length, i = metres(p, q), area_at((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            total[name] += length
+            if i is not None:
+                inside[name][i] += length; held[i] += length
+    out = {}
+    for name in ways:
+        left, out[name] = total[name] / 2, 0
+        for width, length in sorted(((sizes[i] / held[i], n) for i, n in inside[name].items() if held[i]), reverse=True):
+            left -= length
+            if left <= 0:
+                out[name] = max(0, round(width))
+                break
+    return out
 
 
 def join(ways):
@@ -191,7 +230,8 @@ def main():
     west, south = a.west / 2, a.south / 2
     box = (west, south, west + SIDE / 2, south + SIDE / 2)
     grid = lambda p: (round((p[0] - west) / STEP), round((p[1] - south) / STEP))
-    ways, lakes = read(a.extracts)
+    ways, lakes, areas = read(a.extracts)
+    wide = widths(ways, areas)
     rivers, points = [], 0
     for name, pieces in sorted(ways.items()):
         km = round(sum(metres(p, q) for w in pieces for p, q in zip(w, w[1:])) / 1000)
@@ -201,7 +241,7 @@ def main():
                 if not steps or p != last:
                     steps.append(signed(p[0] - last[0]) + signed(p[1] - last[1])); last = p
             if len(steps) > 1:
-                rivers.append(varint(km) + varint(len(steps)) + b"".join(steps)); points += len(steps)
+                rivers.append(varint(km) + varint(wide[name]) + varint(len(steps)) + b"".join(steps)); points += len(steps)
     inside = sorted((grid(c), area) for c, area in lakes if box[0] <= c[0] < box[2] and box[1] <= c[1] < box[3])
     body, last = varint(len(rivers)) + b"".join(rivers) + varint(len(inside)), (0, 0)
     for p, area in inside:
@@ -209,7 +249,7 @@ def main():
     packer = zlib.compressobj(9, zlib.DEFLATED, -15)
     packed = packer.compress(body) + packer.flush()
     ground = shore(a.shore, a.south // 2, a.west // 2)
-    data = b"FWR2" + struct.pack("<II", len(body), len(packed)) + packed + ground
+    data = b"FWR3" + struct.pack("<II", len(body), len(packed)) + packed + ground
     os.makedirs(a.out, exist_ok=True)
     name = f"{'n' if a.south >= 0 else 's'}{abs(a.south):03d}{'e' if a.west >= 0 else 'w'}{abs(a.west):03d}-{SIDE:02d}.pack"
     with open(os.path.join(a.out, name), "wb") as fh:

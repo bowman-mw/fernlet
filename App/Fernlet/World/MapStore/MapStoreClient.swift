@@ -21,7 +21,8 @@ import WorldMapStore
 ///
 /// **Bounds:** every file is one fixed size, and an answer of any other size is refused; a 15 s idle timeout; at most
 /// ``filesAtOnce`` files at a time, ``maxFilesPerFetch`` a fetch and ``tries`` tries a file, only for a busy host or a
-/// dropped connection; redirects refused outright.
+/// dropped connection; redirects refused outright. ``MapStorePace`` keeps the files under the host's rate limit, and holds
+/// them all back when the host answers 429.
 ///
 /// **Gate:** ``init(choice:edition:transport:)`` is nil unless the person chose "Download maps".
 nonisolated struct MapStoreClient: Sendable {
@@ -43,12 +44,15 @@ nonisolated struct MapStoreClient: Sendable {
     /// The edition the files belong to.
     let edition: MapStoreEdition
     private let transport: any MapStoreTransporting
+    private let pace: MapStorePace
 
     /// The client, or nil when the person has not chosen "Download maps".
-    init?(choice: MapsChoice, edition: MapStoreEdition, transport: any MapStoreTransporting = EphemeralMapStoreTransport()) {
+    init?(choice: MapsChoice, edition: MapStoreEdition, transport: any MapStoreTransporting = EphemeralMapStoreTransport(),
+          pace: MapStorePace = .shared) {
         guard choice == .download else { return nil }
         self.edition = edition
         self.transport = transport
+        self.pace = pace
     }
 
     /// Fetches whole squares, all their files mixed together in a random order. The first failure stops the rest;
@@ -119,7 +123,7 @@ nonisolated struct MapStoreClient: Sendable {
         return fetch
     }
 
-    /// One file, opened; asked for again only when the host was busy or the connection dropped.
+    /// One file, opened, once its turn comes; asked for again only when the host was busy or the connection dropped.
     private func file(_ job: Job) async -> Result<Data, MapStoreError> {
         guard let request = Self.request(folder: edition.folder, name: edition.fileName(of: job.square, part: job.part)) else {
             return .failure(.unreachable)
@@ -128,6 +132,11 @@ nonisolated struct MapStoreClient: Sendable {
         // Bounded: tries.
         for attempt in 1...Self.tries {
             do {
+                try await pace.turn()
+            } catch {
+                return .failure(.unreachable)
+            }
+            do {
                 let sealed = try await transport.file(for: request, bytes: edition.fileBytes)
                 return .success(try edition.open(sealed, as: job.square, part: job.part, of: job.parts))
             } catch let error as MapStoreError {
@@ -135,9 +144,14 @@ nonisolated struct MapStoreClient: Sendable {
             } catch {
                 return .failure(.notGenuine)
             }
+            if case .slowDown(let seconds) = last {
+                // The next turn waits this out, and so does every other file's.
+                await pace.pause(seconds: seconds)
+                continue
+            }
             guard last.isWorthRetrying, attempt < Self.tries else { break }
             do {
-                try await Task.sleep(for: .milliseconds(200 * attempt))
+                try await pace.rest(.milliseconds(200 * attempt))
             } catch {
                 return .failure(.unreachable)
             }
@@ -175,6 +189,8 @@ nonisolated enum MapStoreError: Error, Equatable, Sendable {
     case tooMany
     /// The host no longer has the edition (404): ask Apple for the newest list.
     case retired
+    /// The host's rate limit (429), and the wait it asks for in seconds, if it said.
+    case slowDown(seconds: Int?)
     /// Any other answer that is not a file.
     case refused(status: Int)
     /// The answer is not exactly one file long.
@@ -187,8 +203,8 @@ nonisolated enum MapStoreError: Error, Equatable, Sendable {
     /// Whether asking again may help: a busy host or a dropped connection, never a file that is wrong.
     var isWorthRetrying: Bool {
         switch self {
-        case .unreachable: true
-        case .refused(let status): status == 429 || status >= 500
+        case .unreachable, .slowDown: true
+        case .refused(let status): status >= 500
         case .notOffered, .tooMany, .retired, .wrongSize, .notGenuine: false
         }
     }
@@ -213,7 +229,7 @@ nonisolated struct EphemeralMapStoreTransport: MapStoreTransporting {
             guard let http = response as? HTTPURLResponse else { throw MapStoreError.unreachable }
             guard http.statusCode == 200 else {
                 stream.task.cancel()
-                throw http.statusCode == 404 ? MapStoreError.retired : MapStoreError.refused(status: http.statusCode)
+                throw Self.error(for: http)
             }
             guard http.expectedContentLength == Int64(size) else {
                 stream.task.cancel()
@@ -231,6 +247,17 @@ nonisolated struct EphemeralMapStoreTransport: MapStoreTransporting {
             throw error
         } catch {
             throw MapStoreError.unreachable
+        }
+    }
+}
+
+nonisolated extension EphemeralMapStoreTransport {
+    /// What an answer other than 200 means. A `Retry-After` that is not whole seconds counts as none.
+    static func error(for answer: HTTPURLResponse) -> MapStoreError {
+        switch answer.statusCode {
+        case 404: .retired
+        case 429: .slowDown(seconds: answer.value(forHTTPHeaderField: "Retry-After").flatMap { Int($0) })
+        default: .refused(status: answer.statusCode)
         }
     }
 }
