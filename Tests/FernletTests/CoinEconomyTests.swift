@@ -305,7 +305,7 @@ struct CoinEconomyTests {
 
 /// The coin pill's rendering is locale-formatted, deliberately and visibly.
 ///
-/// `CoinBalancePill` drew `Text("\(balance)")` — which is a `LocalizedStringKey`, so it minted a
+/// The coin pill once drew `Text("\(balance)")` — which is a `LocalizedStringKey`, so it minted a
 /// pointless `"%lld"` catalog entry — and now draws `balance.formatted(.number)`. That is a
 /// VISIBLE change and worth stating rather than letting someone "fix" later: at four digits the
 /// pill reads "1,200" in `en_US` and "1.200" in `de_DE`, where it previously read "1200"

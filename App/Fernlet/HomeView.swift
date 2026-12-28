@@ -47,8 +47,8 @@ nonisolated enum HomePresentation: Equatable, Sendable {
 /// then one section per entry in `settings.homeWidgets` — companion, today summary/intent, quick
 /// log, macros, hygiene, ambient cards, milestones shelf, First Aid door, meal-photo strip, and
 /// plain action rows. The companion section owns the pet interaction (tap to pet, governed by
-/// `PetInteractionGovernor`'s anti-compulsion pacing; the Customize chip — or the legacy
-/// long-press — opens `CompanionCustomizationSheet`) and composes ``CompanionAmbienceLayer``
+/// `PetInteractionGovernor`'s anti-compulsion pacing; the Customize chip pushes
+/// ``CompanionCustomizationPage``) and composes ``CompanionAmbienceLayer``
 /// behind it.
 ///
 /// Privacy-relevant detail: `refreshRecentPeriodActivity` uses the app-lifetime HealthKit client,
@@ -152,8 +152,7 @@ struct HomeView: View {
             // A Recent bites polaroid pushes its photo under the plate ("‹ Today", `b2-meal-photo`).
             .navigationDestination(item: $selectedBite) { bite in recentBiteDetail(bite) }
             // Customize is a page inside the Today panel (design `b2-customize`): Customize → a slot,
-            // Wardrobe, Creation Studio → Save item all push under the plate. The map's hold still opens
-            // it as a sheet (`CompanionCustomizationSheet`).
+            // Wardrobe, Creation Studio → Save item all push under the plate.
             .navigationDestination(isPresented: $isCompanionSheetPresented) {
                 CompanionCustomizationPage(store: store, petCount: $companionPetCount,
                                            isStudioDraftDirty: .constant(false))
