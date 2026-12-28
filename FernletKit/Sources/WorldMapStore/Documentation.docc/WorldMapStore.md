@@ -228,6 +228,12 @@ This module holds location history (the lifted fog cells, saved walk and run lin
 - ``AtlasDiscovery``
 - ``AtlasDiscoveryKind``
 
+### Downloaded maps
+
+- ``MapStoreEdition``
+- ``MapStoreSquare``
+- ``MapStoreFormatError``
+
 ### Landmarks
 
 - ``WorldLandmarks``
