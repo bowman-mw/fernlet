@@ -33,6 +33,10 @@ import Foundation
     /// The row this device is listed as. Nil while it is with a phone, holds the place for one, or is done.
     private(set) var listing: CoachListing?
 
+    /// The clock of the rules, before ``letTimePass(_:)``. A test that waits for things to arrive stops it, or a machine that is slow for
+    /// longer than a step may take ends the hand-over.
+    var clock: () -> ContinuousClock.Instant = { .now }
+
     /// Set by the radio.
     var onSend: ((Data) -> Void)?, onHangUp: (() -> Void)?, onListing: (() -> Void)?
 
@@ -152,7 +156,7 @@ import Foundation
 
     // MARK: Inside
 
-    private var now: ContinuousClock.Instant { .now + ahead }
+    private var now: ContinuousClock.Instant { clock() + ahead }
 
     /// Gives the pairing rules one event, and then whatever follows from it on this device.
     private func pairing(_ first: CoachEvent) {
