@@ -28,6 +28,8 @@ import Foundation
     private(set) var phones: Set<Data> = []
     /// What the hand-over brings, also one that hasn't begun.
     private(set) var items: [HandOverItem] = []
+    /// What this coach calls the trainee, whichever phone it is with.
+    var trainee = UUID()
     /// The standing a phone said it has saved.
     private(set) var phoneKnows: CoachStanding?
     /// The row this device is listed as. Nil while it is with a phone, holds the place for one, or is done.
@@ -196,7 +198,7 @@ import Foundation
     }
 
     private func startHandOver(with phones: Set<Data>) {
-        handOver = HandOverCoach(key: CoachLastingKey(key), device: device, standing: standing, phones: phones)
+        handOver = HandOverCoach(key: CoachLastingKey(key), device: device, standing: standing, phones: Dictionary(uniqueKeysWithValues: phones.map { ($0, trainee) }))
         for item in items { handingOver(.give(item)) }
     }
 
@@ -206,7 +208,8 @@ import Foundation
             case .send(let bytes, _): send(bytes)
             case .hangUp: hangUp()
             case .phoneKnows(let standing): phoneKnows = standing
-            case .answered: break
+            // It hands no files over, and takes none.
+            case .answered, .phoneHasAddress, .file: break
             }
         }
     }

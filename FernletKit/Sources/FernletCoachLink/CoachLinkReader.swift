@@ -3,7 +3,8 @@ import Foundation
 
 /// Reads a coach link. It opens nothing, stores nothing and asks nothing of the network.
 ///
-/// What comes back is still only what the link SAYS: whole and well formed, from nobody in particular.
+/// What comes back is still only what the link SAYS: whole and well formed. ``CoachLink/origin(among:)`` says whether it is from a coach the
+/// phone knows, and for whom.
 public nonisolated enum CoachLinkReader {
     /// Whether `url` has a coach link's address. It looks at nothing after the "#", so it is cheap, and a
     /// damaged link still counts.

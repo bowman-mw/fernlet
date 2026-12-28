@@ -2,8 +2,10 @@ import CryptoKit
 import Foundation
 
 /// The version of the hand-over's rules and bytes. As with ``PairingVersion``, both devices must have the same one.
+///
+/// 1 had plans, recipes and the coach's standing. 2 has files, check-ins, copies, the trainee's id and a real receiving key as well.
 public enum HandOverVersion {
-    public static let current = 1
+    public static let current = 2
 }
 
 /// What a signed or hashed text of a hand-over is for. **A word here is never changed.**
@@ -53,16 +55,20 @@ public struct CoachStanding: Equatable, Sendable {
 
     /// The coach's stable id. The phone knows a coach by this and by the key, never by a name.
     public let coach: UUID
-    /// One higher each time the coach changes something in here, on whichever device.
+    /// One higher each time the coach changes something in here, on whichever device: when the receiving key is made or replaced, and when a
+    /// device is taken off. Nothing else raises it.
+    ///
+    /// Two devices that hadn't heard of each other may make the same edition with different things in it. The device that finds out makes one more, higher
+    /// than both, with the newest key and every device that was taken off.
     public let edition: UInt32
-    /// The public key that check-ins are locked to, 32 bytes. Nil while the coach has none.
+    /// The public key that check-ins are locked to, ``ReceivingKey/bytes``. Nil while the coach has none.
     public let receivingKey: Data?
     /// In one order, so that the same standing is always the same bytes.
     public let removedDevices: [CoachDeviceMark]
 
-    /// Nil when the key isn't 32 bytes or there are too many devices.
+    /// Nil when the key isn't a ``ReceivingKey`` or there are too many devices.
     public init?(coach: UUID, edition: UInt32, receivingKey: Data?, removedDevices: Set<CoachDeviceMark>) {
-        guard receivingKey.map({ $0.count == WireLength.key }) ?? true, removedDevices.count <= Self.mostRemoved else { return nil }
+        guard receivingKey.map({ ReceivingKey($0) != nil }) ?? true, removedDevices.count <= Self.mostRemoved else { return nil }
         (self.coach, self.edition, self.receivingKey) = (coach, edition, receivingKey.map { Data($0) })
         self.removedDevices = removedDevices.sorted()
     }
@@ -77,11 +83,13 @@ public struct CoachStanding: Equatable, Sendable {
     }
 }
 
-/// A plan or a recipe on its way to the phone.
+/// A plan, a recipe or a copy on its way to the phone, small enough for one message.
 public struct HandOverItem: Equatable, Sendable {
     /// What it is. The same bytes as in a text link.
     public enum Kind: UInt8, Sendable {
         case plan = 0x50, recipe = 0x52
+        /// What the trainee gets of their own: a ``CopyDocument``. Its clips follow as files. There is no text link for one.
+        case copy = 0x43
     }
 
     /// The largest document that fits in one message.
@@ -90,7 +98,8 @@ public struct HandOverItem: Equatable, Sendable {
     /// The id of the document. The phone knows by it that it has something already, so handing over the same thing again keeps it.
     public let id: UUID
     public let kind: Kind
-    /// The document of a text link, as `CoachLinkDocuments` writes and reads it. Nothing here looks inside.
+    /// For a plan or a recipe the document of a text link, as `CoachLinkDocuments` writes and reads it, and for a copy what
+    /// ``CopyDocument/data()`` makes. The hand-over doesn't look inside.
     public let document: Data
 
     /// Nil when the document is empty or too large.

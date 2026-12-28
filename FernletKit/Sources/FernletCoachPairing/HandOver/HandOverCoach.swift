@@ -9,6 +9,8 @@ public enum HandOverCoachEvent: Sendable {
     case dropped(ConnectionMark)
     /// Something more to hand over. An id that was given before is given once, and nothing is taken after "Finish".
     case give(HandOverItem)
+    /// A file to send, or the app's answer about one that is sent or comes. The phone's check-ins come as files.
+    case file(HandOverFileEvent)
     /// The coach taps "Finish". It doesn't wait for what is still going: ``HandOverCoach/unanswered`` says what is left.
     case finish
     case cancel
@@ -22,6 +24,10 @@ public enum HandOverCoachAction: Equatable, Sendable {
     case hangUp(ConnectionMark)
     /// The phone has this standing saved.
     case phoneKnows(CoachStanding)
+    /// The phone has saved the id this coach calls its owner by, so a link with that id is known there. Until then it isn't.
+    case phoneHasAddress(UUID)
+    /// Something to do for a file.
+    case file(HandOverFileAction)
     /// What the phone says became of an item. A ``HandOverReply/waiting`` may be followed by another.
     case answered(UUID, HandOverReply)
 }
@@ -45,7 +51,8 @@ public enum HandOverCoachStage: Equatable, Sendable {
 
 /// The coach's side of a hand-over: the rules alone, without a radio or a store. It can't be copied, as ``CoachSide`` can't.
 ///
-/// One item goes at a time, and the next once the phone has said something about it.
+/// One item goes at a time, and the next once the phone has said something about it. Files go after the items, also one at a time, so a
+/// copy is always there before its clips. What the phone sends goes its own way beside them.
 public struct HandOverCoach: ~Copyable, Sendable {
     /// Items one hand-over takes, as many as ``HandOverPhone`` lets come.
     public static let mostItems = 200
@@ -62,6 +69,8 @@ public struct HandOverCoach: ~Copyable, Sendable {
         var knows = false
         /// The trainee has a question to answer first, and no clock runs. The phone asks once.
         var asks = false, isAsking = false
+        /// The phone has said that it saved what this coach calls its owner. It says so once.
+        var hasAddress = false
     }
 
     /// How far it has come over the connection there is now.
@@ -80,8 +89,9 @@ public struct HandOverCoach: ~Copyable, Sendable {
     private let device: CoachDeviceMark
     private let standing: CoachStanding
     private var state = State.waiting
-    /// The phones this hand-over is for. Once one has proved who it is, only that one.
-    private var phones: Set<Data>
+    /// The phones this hand-over is for, and what the coach calls the owner of each. Once one has proved who it is, only that one.
+    private var phones: [Data: UUID]
+    private var sender = FileSender(kinds: CoachHandOverMessage.files), receiver = FileReceiver()
     private var phone: Data?
 
     /// Everything given, in the order it goes.
@@ -95,8 +105,9 @@ public struct HandOverCoach: ~Copyable, Sendable {
     ///   - key: The key these phones were paired with. A coach who has two has to say which phones belong to which.
     ///   - device: This device, as ``CoachStanding/removedDevices`` would name it.
     ///   - phones: ``PairedPhone/key`` of the trainees this hand-over is for. The first of them to prove who it is gets everything that
-    ///     is given, so what is meant for one trainee goes with that one key.
-    public init(key: CoachLastingKey, device: CoachDeviceMark, standing: CoachStanding, phones: Set<Data>) {
+    ///     is given, so what is meant for one trainee goes with that one key. Beside each the id this coach's app calls that trainee by: random,
+    ///     always the same for one trainee, and the only thing an addressed link says about whom it is for.
+    public init(key: CoachLastingKey, device: CoachDeviceMark, standing: CoachStanding, phones: [Data: UUID]) {
         (self.key, self.device, self.standing, self.phones) = (key.own, device, standing, phones)
     }
 
@@ -108,7 +119,7 @@ public struct HandOverCoach: ~Copyable, Sendable {
         switch state {
         case .waiting, .greeted, .proved: phone.map { .lost(phone: $0) } ?? .waiting
         case .open(let open) where open.isAsking: phone.map { .phoneAsks(phone: $0) } ?? .waiting
-        case .open, .closing: phone.map { .connected(phone: $0, allHandedOver: items.allSatisfy { replies[$0.id] != nil }) } ?? .waiting
+        case .open, .closing: phone.map { .connected(phone: $0, allHandedOver: items.allSatisfy { replies[$0.id] != nil } && sender.unanswered.isEmpty) } ?? .waiting
         case .finished: .finished
         case .ended(let ending, let side): .ended(ending, by: side)
         }
@@ -116,6 +127,14 @@ public struct HandOverCoach: ~Copyable, Sendable {
 
     /// Everything the phone has given no final answer about, also after the end.
     public var unanswered: [HandOverItem] { items.filter { replies[$0.id]?.isFinal != true } }
+
+    /// Every file the phone has said nothing final about, also after the end. They go on at the next meeting.
+    public var unansweredFiles: [HandOverFile] { sender.unanswered }
+    /// What the phone, or this app, last said about each file.
+    public var fileReplies: [UUID: HandOverFileReply] { sender.replies }
+    /// The file that is going, and the one that is coming.
+    public var sending: HandOverFileProgress? { sender.progress }
+    public var receiving: HandOverFileProgress? { receiver.progress }
 
     private var takesMore: Bool {
         switch state {
@@ -152,7 +171,9 @@ public struct HandOverCoach: ~Copyable, Sendable {
             guard clock.isGood(at: now) else { return sendAway(.noAnswer) }
             state = .proved(greeting, clock)
         case .open(var open):
-            guard !open.isAsking, var underWay = open.underWay else { return [] }
+            guard !open.isAsking else { return [] }
+            guard sender.isInTime(at: now), receiver.isInTime(at: now) else { return end(.noAnswer) }
+            guard var underWay = open.underWay else { return [] }
             guard underWay.clock.isGood(at: now) else { return end(.noAnswer) }
             open.underWay = underWay
             state = .open(open)
@@ -185,6 +206,7 @@ public struct HandOverCoach: ~Copyable, Sendable {
             guard takesMore, !items.contains(where: { $0.id == item.id }), items.count < Self.mostItems else { return [] }
             items.append(item)
             return goOn(now)
+        case .file(let event): return hear(event, now)
         case .finish: return finish(now)
         case .cancel:
             switch state {
@@ -198,6 +220,8 @@ public struct HandOverCoach: ~Copyable, Sendable {
     // MARK: Going away, and ending
 
     private mutating func lose() {
+        sender.drop()
+        receiver.drop()
         switch state {
         case .greeted, .proved, .open: state = .waiting
         case .closing: state = .finished
@@ -236,11 +260,36 @@ public struct HandOverCoach: ~Copyable, Sendable {
 
     // MARK: Handing over
 
-    /// Sends the next item if nothing is under way, or says once that there are no more.
+    /// What the app says about files. Before a phone is there, and after the end, a file can still be given or taken back.
+    private mutating func hear(_ event: HandOverFileEvent, _ now: ContinuousClock.Instant) -> [HandOverCoachAction] {
+        if case .give(let file) = event, !takesMore { return [.file(.answered(file, .takenBack))] }
+        let steps = FileDesk.take(event, &sender, &receiver, now)
+        guard case .open(let open) = state else { return steps.compactMap { if case .app(let action) = $0 { .file(action) } else { nil } } }
+        return actions(steps, over: open.connection) + goOn(now)
+    }
+
+    private func actions(_ steps: [FileStep], over connection: ConnectionMark) -> [HandOverCoachAction] {
+        steps.map { step in
+            switch step {
+            case .say(let word): .send(CoachHandOverMessage.file(word).bytes, over: connection)
+            case .app(let action): .file(action)
+            }
+        }
+    }
+
+    /// Sends the next item if nothing is under way, then the next file, or says once that there are no more.
     private mutating func goOn(_ now: ContinuousClock.Instant) -> [HandOverCoachAction] {
         guard case .open(var open) = state, open.underWay == nil else { return [] }
         let next = unanswered.first { !open.sent.contains($0.id) }
-        guard next != nil || !open.saidAllHere else { return [] }
+        if next == nil {
+            let steps = sender.goOn(now)
+            if sender.isGoing {
+                open.saidAllHere = false
+                state = .open(open)
+                return actions(steps, over: open.connection)
+            }
+            guard !open.saidAllHere else { return [] }
+        }
         open.saidAllHere = next == nil
         if let next {
             open.sent.insert(next.id)
@@ -254,7 +303,10 @@ public struct HandOverCoach: ~Copyable, Sendable {
 
     private mutating func read(_ bytes: Data, _ now: ContinuousClock.Instant) throws(HandOverEnding) -> [HandOverCoachAction] {
         let message: PhoneHandOverMessage
-        do throws(WireFailure) { message = try PhoneHandOverMessage(bytes: bytes) } catch {
+        let isProven = switch state { case .open, .closing: true default: false }
+        do throws(WireFailure) {
+            message = try PhoneHandOverMessage(bytes: bytes, most: isProven ? HandOverWire.longestMessage : HandOverWire.mostBeforeProof)
+        } catch {
             let ending = if case .otherVersion(let theirs) = error { HandOverEnding(theirVersion: theirs) } else { HandOverEnding.outOfTurn }
             return try refuse(ending)
         }
@@ -269,33 +321,30 @@ public struct HandOverCoach: ~Copyable, Sendable {
             let open = connection
             state = .ended(ending, .theOther)
             return open.map { [.hangUp($0)] } ?? []
-        case (.knows(let mark), .open(var open)):
-            try hearsKnown(mark, &open)
-            if open.isAsking {
-                open.isAsking = false
+        case (.knows, .open(var open)), (.asks, .open(var open)), (.hasAddress, .open(var open)):
+            let wasAsking = open.isAsking, actions = try hearsAboutItself(message, &open)
+            // It was the trainee's turn until now, and whatever waited for them waits again from here.
+            if wasAsking, !open.isAsking {
                 open.underWay?.clock = Countdown(HandOverWait.reply, from: now)
+                sender.waitAgain(from: now)
             }
             state = .open(open)
-            return [.phoneKnows(standing)]
-        case (.knows(let mark), .closing(var open, let clock)):
-            try hearsKnown(mark, &open)
-            open.isAsking = false
+            return actions
+        case (.knows, .closing(var open, let clock)), (.asks, .closing(var open, let clock)), (.hasAddress, .closing(var open, let clock)):
+            // It crossed with "Finish". A phone that asks hears that next, and says that it keeps nothing.
+            let actions = try hearsAboutItself(message, &open)
             state = .closing(open, clock)
-            return [.phoneKnows(standing)]
-        case (.asks, .open(var open)):
-            try hearsQuestion(&open)
-            state = .open(open)
-            return []
-        case (.asks, .closing(var open, let clock)):
-            // It crossed with "Finish". The phone hears that next, and says that it keeps nothing.
-            try hearsQuestion(&open)
-            state = .closing(open, clock)
-            return []
+            return actions
         case (.replies(let id, let reply), .open(let open)): return try heard(reply, about: id, open, now)
         case (.replies(let id, let reply), .closing(var open, let clock)):
             try check(reply, about: id, &open)
             state = .closing(open, clock)
             return note(reply, about: id)
+        case (.file(let word), .open(let open)):
+            // Until the trainee has said who this is, the phone neither sends nor takes a file.
+            guard !open.isAsking else { throw .outOfTurn }
+            return actions(try FileDesk.hear(word, &sender, &receiver, now), over: open.connection) + goOn(now)
+        case (.file(let word), .closing): return try hearLate(word, now)
         case (.done, .closing(let open, _)):
             state = .finished
             return [.hangUp(open.connection)]
@@ -315,13 +364,19 @@ public struct HandOverCoach: ~Copyable, Sendable {
         do throws(PairingEnding) { return try key.sign(greeting.byCoach(key.publicHalf)) } catch { throw .couldNotSign }
     }
 
+    /// After "Finish" no file goes on. What became of one still counts, and the rest may have crossed.
+    private mutating func hearLate(_ word: FileWord, _ now: ContinuousClock.Instant) throws(HandOverEnding) -> [HandOverCoachAction] {
+        guard case .replies = word else { return [] }
+        return try sender.hear(word, now).compactMap { if case .app(let action) = $0 { .file(action) } else { nil } }
+    }
+
     /// The phone's proof. Only then does it hear anything about the coach that isn't in the pairing.
     private mutating func open(_ greeting: Greeting, _ bytes: Data, _ signature: Data, _ now: ContinuousClock.Instant) throws(HandOverEnding) -> [HandOverCoachAction] {
         guard let theirs = PublicHalf(bytes), theirs.signed(greeting.byPhone(theirs, to: key.publicHalf), by: signature) else { return try refuse(.notGenuine) }
-        guard phones.contains(theirs.bytes) else { return try refuse(.unknownPhone) }
-        (phone, phones, lastSentAway) = (theirs.bytes, [theirs.bytes], nil)
+        guard let address = phones[theirs.bytes] else { return try refuse(.unknownPhone) }
+        (phone, phones, lastSentAway) = (theirs.bytes, [theirs.bytes: address], nil)
         state = .open(Open(connection: greeting.connection))
-        return [.send(CoachHandOverMessage.standing(standing, from: device).bytes, over: greeting.connection)] + goOn(now)
+        return [CoachHandOverMessage.standing(standing, from: device), .address(address)].map { .send($0.bytes, over: greeting.connection) } + goOn(now)
     }
 
     private mutating func heard(_ reply: HandOverReply, about id: UUID, _ open: Open, _ now: ContinuousClock.Instant) throws(HandOverEnding) -> [HandOverCoachAction] {
@@ -331,16 +386,25 @@ public struct HandOverCoach: ~Copyable, Sendable {
         return note(reply, about: id) + goOn(now)
     }
 
-    /// The phone says once that it has this very standing, and never names another.
-    private func hearsKnown(_ mark: Data, _ open: inout Open) throws(HandOverEnding) {
-        guard mark == standing.mark, !open.knows else { throw .outOfTurn }
-        open.knows = true
-    }
-
-    /// The phone asks before it says anything about the coach or an item.
-    private func hearsQuestion(_ open: inout Open) throws(HandOverEnding) {
-        guard !open.asks, !open.knows, open.underWay != nil || open.sent.isEmpty else { throw .outOfTurn }
-        (open.asks, open.isAsking) = (true, true)
+    /// What the phone has saved of what this device says about the coach, or that it has to ask first.
+    private func hearsAboutItself(_ message: PhoneHandOverMessage, _ open: inout Open) throws(HandOverEnding) -> [HandOverCoachAction] {
+        switch message {
+        case .knows(let mark):
+            // It says once that it has this very standing, and never names another.
+            guard mark == standing.mark, !open.knows else { throw .outOfTurn }
+            (open.knows, open.isAsking) = (true, false)
+            return [.phoneKnows(standing)]
+        case .asks:
+            // It asks before it says anything about the coach or an item.
+            guard !open.asks, !open.knows, open.underWay != nil || open.sent.isEmpty else { throw .outOfTurn }
+            (open.asks, open.isAsking) = (true, true)
+            return []
+        case .hasAddress(let id):
+            guard let phone, phones[phone] == id, !open.hasAddress, !open.isAsking else { throw .outOfTurn }
+            open.hasAddress = true
+            return [.phoneHasAddress(id)]
+        default: throw .outOfTurn
+        }
     }
 
     /// Only the item that is under way may be answered, or one that the trainee still had to decide about.

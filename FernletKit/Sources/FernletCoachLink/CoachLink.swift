@@ -9,7 +9,8 @@ public nonisolated enum CoachLinkKind: Equatable, Hashable, Sendable, CaseIterab
     case recipe
 }
 
-/// The coach a link says it is from. Nothing proves it: anyone can type a name, and no link is signed yet.
+/// The coach a link says it is from. Only ``CoachLink/origin(among:)`` says whether it is, and it vouches for the id alone. Anyone can type a name, one of this
+/// phone's other coaches too, so an app shows the name it has saved for that id.
 public nonisolated struct CoachLinkCoach: Codable, Equatable, Sendable {
     /// The coach's stable id, when the link gives one. An id, never a name.
     public var id: UUID?
@@ -65,12 +66,14 @@ public nonisolated struct CoachLink: Equatable, Identifiable, Sendable {
     public let made: Date
     /// Who the link says it is from. See ``CoachLinkCoach``.
     public let coach: CoachLinkCoach?
-    /// Who it was made for, as an id and never a name. Reserved: nothing writes it yet.
+    /// The trainee it was made for, by the id the coach gives them and never a name. Nil for a link anyone may use.
     public let addressee: UUID?
     /// How many new videos the coach has for this, to come over at the next meeting.
     public let newVideoCount: Int
     /// The plan or the recipe.
     public let content: CoachLinkContent
+    /// The signature the link came with, good or not. Only the reader fills it: a link that was just made has none.
+    public internal(set) var proof: CoachLinkProof?
 
     /// Which of the two it holds.
     public var kind: CoachLinkKind {
@@ -123,6 +126,8 @@ public nonisolated enum CoachLinkMakeFailure: Error, Equatable, Sendable {
     case notRecognised
     /// The plan or recipe is one the reader would refuse.
     case invalidContent
+    /// The coach's key didn't sign it, or the link names no coach by id.
+    case notSigned
 }
 
 /// Why a link could not be read. Carries nothing of the link's content, so it is safe to log.

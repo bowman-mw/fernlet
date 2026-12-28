@@ -449,6 +449,7 @@ import Testing
     ///
     /// MEASURED 2026-12-27 (meeting a coach): a line of its own, `coach-meeting` 13, the trainee's side in the app, and
     /// `coach-pairing` 10 → 11 for `CoachHandOverQuestionTests`. Pinned by name in ``wallLines`` too. Counted off the lines.
+    /// The same day (files, check-ins and copies): `coach-pairing` 11 → 15 and `coach-links` 5 → 6 for signed links.
     private static let measuredSuiteNameCounts: [String: Int] = [
         "s3-grep": 13,
         "no-tracking": 2,
@@ -465,8 +466,8 @@ import Testing
         "household-in-person": 8,
         "household": 207,
         "recipe-wire": 1,
-        "coach-links": 5,
-        "coach-pairing": 11,
+        "coach-links": 6,
+        "coach-pairing": 15,
         "coach-meeting": 13,
         "food-search": 14,
         "ai-errors": 3,
@@ -516,9 +517,10 @@ import Testing
                                 "HouseholdTodayTalkTests", "HouseholdCatchUpTagsTests", "HouseholdCatchUpTrustTests",
                                 "HouseholdCatchUpSealedChannelTests", "CatchUpReviewTests"],
         "recipe-wire": ["RecipeMultipartWireTests"],
-        "coach-links": ["CoachLinkFormatTests", "CoachLinkReceivingTests", "CoachLinkDecisionTests",
+        "coach-links": ["CoachLinkFormatTests", "CoachLinkOriginTests", "CoachLinkReceivingTests", "CoachLinkDecisionTests",
                         "CoachLinkPagesTests", "CoachLinksBoundaryTests"],
-        "coach-pairing": ["CoachHandOverQuestionTests", "CoachHandOverTests", "CoachHandOverWireTests",
+        "coach-pairing": ["CoachCheckInFileTests", "CoachCopyTests", "CoachHandOverFileTests", "CoachNewKeyTests",
+                          "CoachHandOverQuestionTests", "CoachHandOverTests", "CoachHandOverWireTests",
                           "CoachLinkDocumentsTests",
                           "CoachPairingAttackTests", "CoachPairingCodeTests", "CoachPairingJoiningTests",
                           "CoachPairingRulesTests", "CoachPairingSafetyCodeTests", "CoachPairingWaitingTests",
@@ -1444,7 +1446,8 @@ import Testing
     /// 848 → 853 on 2026-12-24 for the five suites the new `coach-links` line names.
     /// 853 → 863 on 2026-12-26 for the ten suites the new `coach-pairing` line names.
     /// 863 → 877 on 2026-12-27 for `CoachHandOverQuestionTests` and the 13 suites the new `coach-meeting` line names.
-    static let measuredInventoryRows = 877
+    /// 877 → 882 the same day for the four suites that joined `coach-pairing` and `CoachLinkOriginTests` on `coach-links`.
+    static let measuredInventoryRows = 882
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

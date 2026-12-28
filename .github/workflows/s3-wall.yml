@@ -1869,6 +1869,7 @@ jobs:
           set -euo pipefail
           Scripts/run-gated-suites.sh coach-links 66 \
             CoachLinkFormatTests \
+            CoachLinkOriginTests \
             CoachLinkReceivingTests \
             CoachLinkDecisionTests \
             CoachLinkPagesTests \
@@ -1880,10 +1881,14 @@ jobs:
         run: |
           set -euo pipefail
           Scripts/run-gated-suites.sh coach-pairing 162 \
+            CoachCheckInFileTests \
+            CoachCopyTests \
+            CoachHandOverFileTests \
             CoachHandOverQuestionTests \
             CoachHandOverTests \
             CoachHandOverWireTests \
             CoachLinkDocumentsTests \
+            CoachNewKeyTests \
             CoachPairingAttackTests \
             CoachPairingCodeTests \
             CoachPairingJoiningTests \

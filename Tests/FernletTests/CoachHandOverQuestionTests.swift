@@ -160,7 +160,7 @@ struct CoachHandOverQuestionTests {
         let device = try HandOverSamples.device(0xD1), line = ConnectionMark.random()
         var phone = HandOverPhone(coach: KnownCoach(key: keys.coachKey, standing: nil, otherCoaches: [Self.sam]), key: PhoneLastingKey(keys.phone))
         func meet(_ standing: CoachStanding) -> [HandOverPhoneAction] {
-            var coach = HandOverCoach(key: CoachLastingKey(keys.coach), device: device, standing: standing, phones: [keys.phoneKey])
+            var coach = HandOverCoach(key: CoachLastingKey(keys.coach), device: device, standing: standing, phones: [keys.phoneKey: HandOverMeeting.address])
             _ = coach.handle(.give(item), at: now)
             _ = phone.handle(.connected(line, afterPairing: false), at: now)
             var asked: [HandOverPhoneAction] = [], says = coach.handle(.connected(line), at: now)

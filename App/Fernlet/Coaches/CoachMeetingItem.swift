@@ -20,8 +20,8 @@ struct CoachMeetingItem: Identifiable, CoachUnprinted {
     /// While the person has to decide: what ``CoachLinkPresenter/show(_:url:store:)`` opens the questions from.
     fileprivate(set) var question: CoachLinkArrival?
 
-    fileprivate init(_ item: HandOverItem, reply: HandOverReply) {
-        (id, kind, self.reply) = (item.id, CoachLinkKind(item.kind), reply)
+    fileprivate init(_ item: HandOverItem, _ kind: CoachLinkKind, reply: HandOverReply) {
+        (id, self.kind, self.reply) = (item.id, kind, reply)
     }
 
     fileprivate mutating func show(_ arrival: CoachLinkArrival) {
@@ -49,11 +49,12 @@ struct CoachMeetingItem: Identifiable, CoachUnprinted {
 }
 
 extension CoachLinkKind {
-    /// The same two kinds, as the hand-over's rules call them.
-    nonisolated init(_ kind: HandOverItem.Kind) {
-        self = switch kind {
-        case .plan: .plan
-        case .recipe: .recipe
+    /// The same two kinds, as the hand-over's rules call them. Nil for a copy, which is in no link.
+    nonisolated init?(_ kind: HandOverItem.Kind) {
+        switch kind {
+        case .plan: self = .plan
+        case .recipe: self = .recipe
+        case .copy: return nil
         }
     }
 }
@@ -79,16 +80,18 @@ final class CoachMeetingArrivals {
     /// - Parameter coach: Who hands it over. Nil when their id isn't saved here: then nothing is taken, because nobody could tell whether
     ///   the person switched this coach off.
     func take(_ item: HandOverItem, from coach: CoachLinkGiver?) -> HandOverReply {
+        // A copy has no place to go to in this Fernlet yet.
+        guard let kind = CoachLinkKind(item.kind) else { return .needsUpdate }
         let place = items.firstIndex { $0.id == item.id }, earlier = place.map { items[$0].reply }
         // It comes again when the answer was lost with the connection. A no stays a no.
         if earlier == .leftOut { return .leftOut }
         guard place != nil || items.count < Self.most else { return .noRoom }
-        guard let coach else { return put(CoachMeetingItem(item, reply: .couldNotSave), at: place) }
-        let arrival = CoachLinkReceiver.take(item.document, kind: CoachLinkKind(item.kind), id: item.id, from: coach,
+        guard let coach else { return put(CoachMeetingItem(item, kind, reply: .couldNotSave), at: place) }
+        let arrival = CoachLinkReceiver.take(item.document, kind: kind, id: item.id, from: coach,
                                              store: store, isDecoy: store.duressSessionActive)
         // Saved in this very meeting, the coach hears so.
         let wasSavedHere = arrival.handOverReply == .alreadyHad && (earlier == .saved || earlier == .waiting)
-        var shown = CoachMeetingItem(item, reply: wasSavedHere ? .saved : arrival.handOverReply)
+        var shown = CoachMeetingItem(item, kind, reply: wasSavedHere ? .saved : arrival.handOverReply)
         shown.show(arrival)
         if case .plan = arrival { shown.startDayKey = waitingStart(of: item.id) }
         return put(shown, at: place)

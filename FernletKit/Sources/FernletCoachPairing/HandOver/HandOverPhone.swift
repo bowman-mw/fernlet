@@ -26,6 +26,10 @@ public enum HandOverPhoneEvent: Sendable {
     case couldNotKeep(CoachStanding)
     /// What became of an item, for ``HandOverPhoneAction/take(_:)``: at once, if only ``HandOverReply/waiting``, and later the final answer.
     case replies(UUID, HandOverReply)
+    /// A file to send, which is a check-in, or the app's answer about one that is sent or comes.
+    case file(HandOverFileEvent)
+    /// This id is saved, for ``HandOverPhoneAction/keepAddress(_:)``. If it couldn't be, the app says nothing, and hears it again next time.
+    case keptAddress(UUID)
     /// The trainee's answer to ``HandOverPhoneAction/ask(_:)``: it is the coach with this id.
     case isSameCoach(UUID)
     /// It isn't, or they can't tell.
@@ -45,6 +49,11 @@ public enum HandOverPhoneAction: Equatable, Sendable {
     /// Read this item, and save it or ask the trainee. The app answers with ``HandOverPhoneEvent/replies(_:_:)``.
     /// The same item doesn't come twice while the app has said nothing about it, not even after a lost connection.
     case take(HandOverItem)
+    /// Save this with the coach, in place of what is there: the id they call this trainee by. A link with it is for this phone.
+    /// It comes after ``keep(_:)`` has been answered, and at every hand-over until it is saved.
+    case keepAddress(UUID)
+    /// Something to do for a file. A coach's video or a clip comes after everything else.
+    case file(HandOverFileAction)
     /// Ask the trainee whether this is their coach with this id, whom the phone has under another key. Until they say yes the coach who was paired
     /// isn't that coach, and nothing of theirs is taken. After yes comes ``keep(_:)``, which then puts the new key and this standing in the place of
     /// the old ones, all or nothing.
@@ -76,8 +85,13 @@ public struct KnownCoach: Equatable, Sendable {
     /// A coach who made a new key and was paired again comes with the id the phone has under the old key. The rules ask the trainee then
     /// (``HandOverPhoneAction/ask(_:)``), so Fernlet leaves no id out.
     public let otherCoaches: Set<UUID>
+    /// What this coach calls the trainee, as ``HandOverPhoneAction/keepAddress(_:)`` said. Nil before the first hand-over that said it, which
+    /// for a phone paired by an earlier version is its next one.
+    public let address: UUID?
 
-    public init(key: Data, standing: CoachStanding?, otherCoaches: Set<UUID>) { (self.key, self.standing, self.otherCoaches) = (key, standing, otherCoaches) }
+    public init(key: Data, standing: CoachStanding?, otherCoaches: Set<UUID>, address: UUID? = nil) {
+        (self.key, self.standing, self.otherCoaches, self.address) = (key, standing, otherCoaches, address)
+    }
 }
 
 /// The trainee's side of a hand-over: the rules alone, without a radio or a store. It can't be copied, as ``PhoneSide`` can't.
@@ -96,6 +110,9 @@ public struct HandOverPhone: ~Copyable, Sendable {
         var isAsking = false
         /// What came before their answer was saved.
         var held: HandOverItem?
+        var heldFile: HandOverFile?
+        /// What the coach's device calls the trainee, and whether the app has it already.
+        var address: UUID?, isAddressDone = false
     }
 
     /// How far it has come over the connection there is now.
@@ -123,6 +140,9 @@ public struct HandOverPhone: ~Copyable, Sendable {
     private var isReplacing = false
     /// Items the app has said nothing about yet, whichever connection they came over.
     private var withApp: Set<UUID> = []
+    /// What this phone has saved as the coach's id for the trainee.
+    private var address: UUID?
+    private var sender = FileSender(kinds: PhoneHandOverMessage.files), receiver = FileReceiver()
     private var state = State.ready
 
     /// - Parameters:
@@ -130,6 +150,7 @@ public struct HandOverPhone: ~Copyable, Sendable {
     ///   - key: The key this phone made for that coach.
     public init(coach: KnownCoach, key: PhoneLastingKey) {
         (coachKey, standing, otherCoaches, self.key) = (PublicHalf(coach.key), coach.standing, coach.otherCoaches, key.own)
+        address = coach.address
     }
 
     /// Empty, and needed: with it only this module takes one apart. Without it an optimised app does so itself, asks for the private `State`, and
@@ -146,6 +167,12 @@ public struct HandOverPhone: ~Copyable, Sendable {
         case .ended(let ending, let side): .ended(ending, by: side)
         }
     }
+
+    /// Every check-in the coach's device has said nothing final about, also after the end.
+    public var unansweredFiles: [HandOverFile] { sender.unanswered }
+    /// The file that is going, and the one that is coming.
+    public var sending: HandOverFileProgress? { sender.progress }
+    public var receiving: HandOverFileProgress? { receiver.progress }
 
     private var connection: ConnectionMark? {
         switch state {
@@ -177,6 +204,8 @@ public struct HandOverPhone: ~Copyable, Sendable {
         case .proved(let connection, var clock):
             guard clock.isGood(at: now) else { throw .noAnswer }
             state = .proved(connection, clock)
+        case .open:
+            guard sender.isInTime(at: now), receiver.isInTime(at: now) else { throw .noAnswer }
         default: break
         }
     }
@@ -196,8 +225,12 @@ public struct HandOverPhone: ~Copyable, Sendable {
         case .dropped(let connection):
             guard connection == self.connection else { return [] }
             state = isAsking ? .ended(.notKept, .thisDevice) : .lost
+            sender.drop()
+            receiver.drop()
             return []
-        case .kept(let saved): return kept(saved)
+        case .kept(let saved): return kept(saved) + goOn(now)
+        case .keptAddress(let id): return keptAddress(id)
+        case .file(let event): return hear(event, now)
         case .couldNotKeep(let lost): return try couldNotKeep(lost)
         case .isSameCoach(let coach): return isSame(coach)
         case .isAnotherCoach(let coach):
@@ -257,11 +290,76 @@ public struct HandOverPhone: ~Copyable, Sendable {
         return keep(open.said)
     }
 
+    /// What waited until it was saved who this is.
     private mutating func takeHeld() -> [HandOverPhoneAction] {
-        guard case .open(var open) = state, let item = open.held else { return [] }
+        guard case .open(var open) = state else { return [] }
+        let item = open.held
         open.held = nil
         state = .open(open)
-        return withApp.insert(item.id).inserted ? [.take(item)] : []
+        return lookAtAddress() + (item.map { withApp.insert($0.id).inserted ? [.take($0)] : [] } ?? [])
+    }
+
+    /// Whether nothing is sent or taken yet, because the trainee hasn't said who this is, or it isn't saved.
+    private var isUnsure: Bool { isAsking || isReplacing }
+
+    /// Has the app save the id, unless this phone has it already.
+    private mutating func lookAtAddress() -> [HandOverPhoneAction] {
+        guard case .open(var open) = state, !isUnsure, let said = open.address, !open.isAddressDone else { return [] }
+        // The standing first: without it there is no coach to save this with.
+        guard standing != nil, keeping == nil else { return [] }
+        open.isAddressDone = true
+        state = .open(open)
+        guard address == said else { return [.keepAddress(said)] }
+        return [.send(PhoneHandOverMessage.hasAddress(said).bytes, over: open.connection)]
+    }
+
+    private mutating func keptAddress(_ id: UUID) -> [HandOverPhoneAction] {
+        guard address != id else { return [] }
+        address = id
+        guard case .open(let open) = state, open.address == id, open.isAddressDone else { return [] }
+        return [.send(PhoneHandOverMessage.hasAddress(id).bytes, over: open.connection)]
+    }
+
+    // MARK: Files
+
+    /// What Fernlet says about files. Before it is connected, and after the end, a check-in can still be given or taken back.
+    private mutating func hear(_ event: HandOverFileEvent, _ now: ContinuousClock.Instant) -> [HandOverPhoneAction] {
+        let steps = FileDesk.take(event, &sender, &receiver, now)
+        guard case .open(let open) = state else { return steps.compactMap { if case .app(let action) = $0 { .file(action) } else { nil } } }
+        return actions(steps, over: open.connection) + goOn(now)
+    }
+
+    /// Offers the next check-in once it is sure who this is.
+    private mutating func goOn(_ now: ContinuousClock.Instant) -> [HandOverPhoneAction] {
+        guard case .open(var open) = state, !isUnsure else { return [] }
+        var steps: [FileStep] = []
+        if let file = open.heldFile {
+            open.heldFile = nil
+            state = .open(open)
+            steps = [.app(.look(file))]
+        }
+        return actions(steps + sender.goOn(now), over: open.connection)
+    }
+
+    private func actions(_ steps: [FileStep], over connection: ConnectionMark) -> [HandOverPhoneAction] {
+        steps.map { step in
+            switch step {
+            case .say(let word): .send(PhoneHandOverMessage.file(word).bytes, over: connection)
+            case .app(let action): .file(action)
+            }
+        }
+    }
+
+    /// While it isn't sure who this is, the app isn't asked about a file. Nothing of one comes until it has answered.
+    private mutating func hear(_ word: FileWord, _ now: ContinuousClock.Instant) throws(HandOverEnding) -> [HandOverPhoneAction] {
+        let steps = try FileDesk.hear(word, &sender, &receiver, now)
+        guard case .open(var open) = state else { return [] }
+        if case .offers = word { open.everythingIsHere = false }
+        let isUnsure = isUnsure
+        for case .app(.look(let file)) in steps where isUnsure { open.heldFile = file }
+        for case .app(.takenBack) in steps { open.heldFile = nil }
+        state = .open(open)
+        return isUnsure ? [] : actions(steps, over: open.connection) + goOn(now)
     }
 
     /// An answer about something that didn't come over this connection goes nowhere: the coach's device gives the item again next time.
@@ -303,7 +401,13 @@ public struct HandOverPhone: ~Copyable, Sendable {
             }
             let news = try look(at: theirs, from: device)
             state = .open(Open(connection: connection, said: theirs))
-            return news ?? [.send(PhoneHandOverMessage.knows(theirs.mark).bytes, over: connection)]
+            return (news ?? [.send(PhoneHandOverMessage.knows(theirs.mark).bytes, over: connection)]) + goOn(now)
+        case (.address(let id), .open(var open)):
+            guard open.address == nil else { throw .outOfTurn }
+            open.address = id
+            state = .open(open)
+            return lookAtAddress()
+        case (.file(let word), .open): return try hear(word, now)
         case (.item(let item), .open(var open)):
             guard open.underWay == nil, open.came[item.id] == nil, open.came.count < HandOverCoach.mostItems else { throw .outOfTurn }
             open.came[item.id] = .some(nil)
@@ -313,7 +417,7 @@ public struct HandOverPhone: ~Copyable, Sendable {
             state = .open(open)
             guard !isEarly else { return [] }
             return withApp.insert(item.id).inserted ? [.take(item)] : []
-        case (.allHere, .open(var open)) where open.underWay == nil && !open.everythingIsHere:
+        case (.allHere, .open(var open)) where open.underWay == nil && receiver.isIdle && !open.everythingIsHere:
             open.everythingIsHere = true
             state = .open(open)
             return []

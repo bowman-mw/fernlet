@@ -154,7 +154,7 @@ struct CoachHandOverTests {
         let meeting = try Self.meeting(), stranger = OwnKey()
         meeting.phone(.connected(meeting.line, afterPairing: false))
         meeting.phone(.received(CoachHandOverMessage.greets(try WireSamples.number(1)).bytes, over: meeting.line))
-        guard case .answers(let theirs) = try PhoneHandOverMessage(bytes: try #require(meeting.phoneSaid.last)) else { throw Unexpected() }
+        guard case .answers(let theirs) = try PhoneHandOverMessage(bytes: try #require(meeting.phoneSaid.last), most: 1_024) else { throw Unexpected() }
         let greeting = Greeting(connection: meeting.line, coachNumber: try WireSamples.number(1), phoneNumber: theirs)
         let real = try #require(PublicHalf(meeting.keys.coachKey))
         meeting.phone(.received(CoachHandOverMessage.proves(signature: try stranger.sign(greeting.byCoach(real))).bytes, over: meeting.line))
@@ -240,7 +240,7 @@ struct CoachHandOverTests {
     // MARK: Versions
 
     @Test func anotherVersionIsNamedOnBothSides() throws {
-        for (version, ending) in [(2, HandOverEnding.thisIsTooOld), (0xFFFF, .thisIsTooOld)] {
+        for (version, ending) in [(1, HandOverEnding.otherIsTooOld), (3, .thisIsTooOld), (0xFFFF, .thisIsTooOld)] {
             let other = Data("FCH".utf8) + WireBytes.number(version, in: 2) + Data([0x81, 9, 9]), meeting = try Self.meeting()
             meeting.connect()
             meeting.phone(.received(other, over: meeting.line))
@@ -517,7 +517,7 @@ final class SlowPhone {
         handle(.connected(line, afterPairing: false))
         let own = OneTimeNumber()
         guard case .send(let bytes, _) = handle(.received(CoachHandOverMessage.greets(own).bytes, over: line)).first,
-              case .answers(let theirs) = try PhoneHandOverMessage(bytes: bytes) else { throw Unexpected() }
+              case .answers(let theirs) = try PhoneHandOverMessage(bytes: bytes, most: 1_024) else { throw Unexpected() }
         let greeting = Greeting(connection: line, coachNumber: own, phoneNumber: theirs)
         handle(.received(CoachHandOverMessage.proves(signature: try coach.sign(greeting.byCoach(coach.publicHalf))).bytes, over: line))
         return handle(.received(CoachHandOverMessage.standing(standing, from: try HandOverSamples.device(device)).bytes, over: line))

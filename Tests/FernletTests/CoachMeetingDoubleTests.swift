@@ -57,6 +57,8 @@ import Testing
                 case .keep(let standing): kept.append(standing); tell(.kept(standing))
                 case .ask(let coach): Issue.record("asked about \(coach)")
                 case .take(let item): taken.append(item); tell(.replies(item.id, .saved))
+                case .keepAddress(let id): tell(.keptAddress(id))
+                case .file: break
                 }
             }
         }
@@ -280,14 +282,14 @@ import Testing
     func otherVersion() throws {
         let (radio, phone) = try Self.meeting()
         radio.coach.know(phone.key.publicKey.rawRepresentation)
-        radio.coach.speaksVersion = 2
+        radio.coach.speaksVersion = 9
         radio.coach.waitForKnownPhone()
         try phone.dial(known: true)
         radio.deliver()
         #expect(phone.handOverStage == .ended(.thisIsTooOld, by: .thisDevice))
 
         let (other, stranger) = try Self.meeting(isWilling: true)
-        other.coach.speaksVersion = 2
+        other.coach.speaksVersion = 9
         other.coach.waitForNewPhone()
         try stranger.dial()
         other.deliver()

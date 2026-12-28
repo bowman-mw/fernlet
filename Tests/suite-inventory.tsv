@@ -8,6 +8,11 @@
 # commit; the wall's row count changes only with an argued, measured change. A new suite needs a row only when a line
 # names it. ProximityKit's package tests, which held rows here from A0.8.2 to A1.3, are its own repository's since
 # plan step A1.3, counted in that repository's own inventory.
+CoachCheckInFileTests	Tests/FernletTests/CoachCheckInFileTests.swift	coach-pairing
+CoachCopyTests	Tests/FernletTests/CoachCopyTests.swift	coach-pairing
+CoachHandOverFileTests	Tests/FernletTests/CoachHandOverFileTests.swift	coach-pairing
+CoachLinkOriginTests	Tests/FernletTests/CoachLinkOriginTests.swift	coach-links
+CoachNewKeyTests	Tests/FernletTests/CoachNewKeyTests.swift	coach-pairing
 suite	file	lines
 AIAuditLogScreenTests	Tests/FernletTests/AIAuditLogScreenTests.swift	-
 AIAuditLogTests	Tests/FernletTests/AIAuditLogTests.swift	-

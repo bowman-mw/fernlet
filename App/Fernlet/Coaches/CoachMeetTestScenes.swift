@@ -166,7 +166,7 @@ private struct CoachMeetSavedScene: View {
     }
 
     private func pair(_ meeting: CoachMeeting) {
-        if scene == "oldCoach" { coach.speaksVersion = 2 }
+        if scene == "oldCoach" { coach.speaksVersion = 9 }
         choose(meeting)
         radio.deliver()
         if scene == "waiting" { return }
@@ -213,7 +213,7 @@ private struct CoachMeetSavedScene: View {
     /// Everything that comes over, straight after a pairing or from a saved coach.
     private func meet(_ meeting: CoachMeeting) {
         if scene == "unreached" { radio.answer = .isNotThere }
-        if scene == "oldSelfVersion" { coach.speaksVersion = 2 }
+        if scene == "oldSelfVersion" { coach.speaksVersion = 9 }
         for item in things() { coach.give(item) }
         choose(meeting)
         guard coach.stage != nil else { return radio.deliver() }

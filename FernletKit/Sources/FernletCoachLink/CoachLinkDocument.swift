@@ -19,6 +19,8 @@ nonisolated struct CoachLinkDocument: Codable {
     var to: UUID?
     var newVideos: Int?
     var plan: CoachPlan?
+    /// See ``CoachLinkProof``. A reader from before it was there leaves it out.
+    var proof: String?
     var recipe: SharedRecipePayload?
 
     /// `link` as it is written, or nil when its date is no whole number of seconds.
@@ -80,9 +82,14 @@ nonisolated extension CoachLinkDocument {
         // A plan without an id would be given a new one at every tap, and look new each time.
         guard versions.plan == nil || versions.plan?.planID != nil else { throw .incomplete }
         let document: CoachLinkDocument = try decoded(data, with: decoder)
-        return CoachLink(id: document.id, made: Date(timeIntervalSince1970: TimeInterval(document.made)),
+        var link = CoachLink(id: document.id, made: Date(timeIntervalSince1970: TimeInterval(document.made)),
                          coach: document.coach, addressee: document.to, newVideoCount: document.newVideos ?? 0,
                          content: try document.content(of: kind))
+        if let written = document.proof {
+            guard let proof = CoachLinkProof(written, in: data) else { throw .incomplete }
+            link.proof = proof
+        }
+        return link
     }
 
     /// The plan or recipe, whichever `kind` asks for. Anything else is refused.

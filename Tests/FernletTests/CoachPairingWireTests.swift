@@ -166,7 +166,7 @@ struct CoachPairingWireTests {
     }
 
     private static let proofFixture = "364a64bb57a063c839105f2f9d94c28c2205446c7cfd9f34db87b6b27a0501a6", lastTextFixture = "96ef9ba5313640a713f1b96854618ea6826f4cb762ed5c1c719d356598d32f54", digitsFixture = "519290"
-    private static let coachProvesFixture = "9baf22709660e9264635d26bd1324d504bf3fa8e21ac87df59d38f33d6ed86bd", phoneProvesFixture = "9067c3f40f8f07669baf0150a8ef8d7f2ce02116fbe383fbeeeba216bc5a0208"
+    private static let coachProvesFixture = "4584eda5469795382925e0483b7159631a989e7c664b6f6b51e9955643d2ed99", phoneProvesFixture = "df4c4e00c4e93a4fd75d8858ef5cd249ac960b5da4bf3c92fcfa79a10ffdd5ac"
 
     // MARK: The two sides over bytes
 

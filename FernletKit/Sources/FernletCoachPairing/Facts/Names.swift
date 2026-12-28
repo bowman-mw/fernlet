@@ -19,7 +19,7 @@ public struct ShownName: Hashable, Sendable {
     }
 
     /// Whether a character draws something by itself. An accent, a joiner or a blank with another name doesn't.
-    private static func isSeen(_ scalar: Unicode.Scalar) -> Bool {
+    static func isSeen(_ scalar: Unicode.Scalar) -> Bool {
         let kind = scalar.properties, brailleBlank: Unicode.Scalar = "\u{2800}"
         guard !kind.isWhitespace, !kind.isDefaultIgnorableCodePoint, scalar != brailleBlank else { return false }
         return ![.control, .format, .nonspacingMark, .enclosingMark, .spacingMark, .spaceSeparator, .surrogate, .privateUse, .unassigned].contains(kind.generalCategory)
@@ -56,14 +56,17 @@ public struct SafetyCode: Hashable, Sendable {
     public let digits: String
 
     /// - Parameter mark: At least eight bytes, evenly spread.
-    init(from mark: Data) { digits = Digits.of(mark.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) } % 1_000_000, 6) }
+    init(from mark: Data) { digits = Digits.six(from: mark) }
 }
 
 /// Plain digits, with zeros in front.
-private enum Digits {
+enum Digits {
     static func are(_ text: String, _ count: Int) -> Bool {
         text.utf8.count == count && text.utf8.allSatisfy { (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }
     }
+
+    /// Six digits that stand for `mark`, which has at least eight bytes, evenly spread.
+    static func six(from mark: Data) -> String { of(mark.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) } % 1_000_000, 6) }
 
     static func of(_ value: UInt64, _ count: Int) -> String {
         let digits = String(value)
