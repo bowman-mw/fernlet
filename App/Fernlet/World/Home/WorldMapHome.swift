@@ -235,7 +235,7 @@ struct WorldMapHome: View {
         .task { await applyTestScenes() }
         // Again once the atlas, opening off the main actor at launch, is open.
         .task(id: store.worldFog.atlas.isOpeningAtlas) {
-            terrain = terrain ?? NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: store.worldFog.atlas.openedShore)
+            terrain = terrain ?? NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: store.worldFog.atlas.drawnShore)
         }
         .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, atlas: store.worldFog.atlas.openedAtlas) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.

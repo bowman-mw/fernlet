@@ -11,6 +11,14 @@ extension UITestSupport {
     #if DEBUG
     /// The world view screen to open at launch (`FERNLET_UI_TEST_WORLD_VIEW`: `world`, `city` or `preview`), or nil.
     static var worldViewScreen: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_VIEW"] }
+
+    /// `FERNLET_UI_TEST_WORLD_RIVERS=<path>`: a region file `Scripts/map-store/build_world_region.py` made for the 5 x 5
+    /// degrees north-east of 40 N 125 W, drawn on the demo world view as if downloaded.
+    static var worldViewRivers: [WorldMapRegion] {
+        guard let path = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_RIVERS"],
+              let data = FileManager.default.contents(atPath: path) else { return [] }
+        return WorldMapRegion(data: data, square: MapStoreSquare(layer: .world, south: 80, west: -250, side: 10)).map { [$0] } ?? []
+    }
     #else
     static var worldViewScreen: String? { nil }
     #endif
@@ -34,6 +42,8 @@ enum WorldAtlasMapDebugScreen: String, Identifiable {
     case state
     /// The passport's small world map (`ps-world`), which opens the world view.
     case preview
+    /// State, City and closer over the Willamette Valley, for the river tiles.
+    case riversState, riversCity, riversClose
     /// Country over the south-east US, with flights: the world view's flight marks and labels (demo seed only).
     case flights
 
@@ -43,7 +53,8 @@ enum WorldAtlasMapDebugScreen: String, Identifiable {
     var level: AtlasZoomLevel {
         switch self {
         case .city: .city
-        case .state: .state
+        case .state, .riversState: .state
+        case .riversCity, .riversClose: .city
         case .flights: .country
         case .world, .preview: .world
         }
@@ -54,6 +65,8 @@ enum WorldAtlasMapDebugScreen: String, Identifiable {
         case .city: GeoPoint(45.42, -122.63)
         case .state: GeoPoint(45.6, -122.6)
         case .flights: GeoPoint(34.5, -82)
+        case .riversState, .riversCity: GeoPoint(44.6, -123.1)
+        case .riversClose: GeoPoint(44.63, -123.1)
         case .world, .preview: nil
         }
     }
@@ -82,7 +95,7 @@ private struct WorldAtlasMapHook: ViewModifier {
                 screen = wanted
             }
             .fullScreenCover(item: $screen) { wanted in
-                let shore = store.worldFog.atlas.openedShore
+                let shore = store.worldFog.atlas.openedShore.map { WorldDrawnShore(base: $0, regions: UITestSupport.worldViewRivers) }
                 let source: WorldAtlasMapView.Source = UITestSupport.shouldSeedDemoContent
                     ? .content(wanted == .flights ? WorldAtlasMapDemo.flightContent(atlas: store.worldFog.atlas.openedAtlas,
                                                                                     airports: store.worldLocation.flights.airportsShelf.pack(),
@@ -121,7 +134,7 @@ enum WorldAtlasMapDemo {
     /// Patches: centre and radius in metres (two in Portland, as the closest-zoom drawing's).
     static let patches: [(GeoPoint, Double)] = [
         (GeoPoint(45.515, -122.625), 9_000), (GeoPoint(45.525, -122.68), 5_500), (GeoPoint(47.61, -122.33), 4_000),
-        (GeoPoint(49.28, -123.12), 4_000), (GeoPoint(35.68, 139.65), 5_000)
+        (GeoPoint(49.28, -123.12), 4_000), (GeoPoint(35.68, 139.65), 5_000), (GeoPoint(44.6, -123.2), 16_000)
     ]
     /// Walks out of Portland (the drawing's trails).
     static let trails: [[GeoPoint]] = [
@@ -131,12 +144,12 @@ enum WorldAtlasMapDemo {
     ]
 
     /// The demo content over `atlas` (nil: the sea alone), its hexes drawn from `shore`.
-    static func content(atlas: WorldAtlas?, shore: WorldShoreMask? = nil) -> WorldViewContent {
+    static func content(atlas: WorldAtlas?, shore: (any WorldShoreReading)? = nil) -> WorldViewContent {
         let cities = cityPoints.compactMap { atlas?.city(at: $0) }
         let pins = cities.map { WorldViewCityPin(city: $0, name: WorldViewNames.city($0)) }
         return WorldViewContent(atlas: atlas, pins: pins, cityCount: pins.count,
                                 countryCount: Set(cities.map(\.countryCode)).count, liftedCells: fogCells(),
-                                start: cityPoints.first, shore: shore)
+                                start: cityPoints.first, shore: shore, rivers: UITestSupport.worldViewRivers)
     }
 
     /// The airports of the demo flights: found ones first, then the ones only flown through.
@@ -150,7 +163,7 @@ enum WorldAtlasMapDemo {
     /// Atlanta and Pensacola found, with their airports, and a flight from Atlanta to each airport: the owner's
     /// 2026-11-02 view of the map. The last two (Jacksonville, Boston) are still to come, so they draw as planned
     /// and stay out of the plate's count. Bounded: fixed lists.
-    static func flightContent(atlas: WorldAtlas?, airports: WorldAirports?, shore: WorldShoreMask? = nil) -> WorldViewContent {
+    static func flightContent(atlas: WorldAtlas?, airports: WorldAirports?, shore: (any WorldShoreReading)? = nil) -> WorldViewContent {
         let places = [GeoPoint(33.749, -84.388), GeoPoint(30.4213, -87.2169)]
         let cities = places.compactMap { atlas?.city(at: $0) }
         let cells = places.flatMap { MercatorHexGrid.cells(around: $0, within: 4_000) }

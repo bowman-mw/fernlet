@@ -101,6 +101,12 @@ final class WorldAtlasKeeper {
     @ObservationIgnored private let openShore: (@Sendable () -> ShoreOpening)?
     /// The shore mask once its opening was tried: `.some(nil)` when there is none this session.
     @ObservationIgnored private var shore: WorldShoreMask??
+    /// ``drawnShore``, once made for the regions in ``mapRegions``.
+    @ObservationIgnored private var drawn: WorldDrawnShore?
+    /// The downloaded regions the maps may draw, none in a decoy. The passport never reads them.
+    var mapRegions: [WorldMapRegion] = [] {
+        didSet { drawn = nil }
+    }
     @ObservationIgnored private var atlas: AtlasState = .notOpened
     /// Whether ``beginOpening()``'s background open is running: readers get nil meanwhile. Observed, so a view
     /// that read ``openedAtlas`` while it ran draws again when it ends.
@@ -242,7 +248,18 @@ final class WorldAtlasKeeper {
         }
     }
 
-    /// The shore mask for the screens that draw land and water (the fog, Your world), opened on first use like the
+    /// The land and water for the screens that draw them (the fog, Your world, the watch's map): the downloaded regions,
+    /// else the shore file in the app. Nil when ``openedShore`` is.
+    var drawnShore: WorldDrawnShore? {
+        let regions = mapRegions
+        guard let base = openedShore else { return nil }
+        if let drawn { return drawn }
+        let made = WorldDrawnShore(base: base, regions: regions)
+        drawn = made
+        return made
+    }
+
+    /// The shore mask in the app, which the passport and a trip's geography read, opened on first use like the
     /// atlas. Nil with none: they draw the atlas's land. Nil too while the atlas is opening, as ``openedAtlas`` is.
     /// Public data that ships in the app, so a decoy draws from it too.
     var openedShore: WorldShoreMask? {

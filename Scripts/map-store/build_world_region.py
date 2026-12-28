@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Build one World region: the rivers, small lakes, land and water of a 5 x 5 degree square.
+
+    Scripts/map-store/build_world_region.py --south 80 --west -250 --shore App/Fernlet/World/Atlas/WorldShore.pack --out OUT/world EXTRACT.geojsonseq ...
+
+--south and --west are the square's south-west corner in half degrees, multiples of 10. The extracts are OpenStreetMap
+water as line-delimited GeoJSON (`osmium export -f geojsonseq`). Writes <n|s>LLL<e|w>LLL-10.pack, the name
+build_edition.py reads. Standard library only. The data is OpenStreetMap's, under the ODbL.
+
+What is kept: `waterway=river` lines above ground that are not intermittent, joined where one river's pieces meet, cut
+at the square's edge and simplified to 40 m; and lakes, ponds and reservoirs of 1.5 hectares up to 150 square kilometres,
+as a centre and an area. Rivers mapped as areas are left out as lakes: their centre line is there.
+
+The file (the reader is FernletKit/Sources/WorldMapStore/WorldMapRegion.swift):
+    "FWR2" | body length u32 | length of the DEFLATE u32 | body as raw DEFLATE | shore       (u32 little-endian)
+    shore: 25 coast kinds | 25 water codes | a u32 length per stored tile | the tiles, coast then water. The square's own
+           1 degree tiles, copied unchanged from the shore pack (Docs/World-Shore-Pack.md), north to south, west to east.
+    body: rivers, then per river: km, points, then per point: east, north
+          lakes, then per lake: east, north, area in 1,000 m2
+Every number is a LEB128 varint. east and north are zigzag steps of 0.0001 degree from the river's point before; a
+river's first point, and the first lake, step from the square's south-west corner, a later lake from the lake before.
+km is the whole river's length, past the square's edge too when the extract holds it.
+"""
+import argparse, json, math, os, struct, sys, zlib
+from collections import defaultdict
+
+SIDE, STEP, TOLERANCE_M = 10, 1e-4, 40.0
+LAKE_M2 = (15_000, 150_000_000)
+NOT_LAKES = {"river", "canal", "stream", "ditch", "drain", "lock", "wastewater", "fishpond_basin"}
+
+
+def varint(v):
+    out = bytearray()
+    while v > 127:
+        out.append(v & 127 | 128); v >>= 7
+    out.append(v)
+    return bytes(out)
+
+
+def signed(v):
+    return varint(v * 2 if v >= 0 else -v * 2 - 1)
+
+
+def metres(a, b):
+    k = math.cos(math.radians((a[1] + b[1]) / 2))
+    return math.hypot((a[0] - b[0]) * 111_320 * k, (a[1] - b[1]) * 111_320)
+
+
+def ring_area(ring):
+    k = math.cos(math.radians(ring[0][1])) * 111_320 * 111_320
+    x0, y0 = ring[0]
+    s = cx = cy = 0.0
+    for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+        ax, ay, bx, by = ax - x0, ay - y0, bx - x0, by - y0
+        c = ax * by - bx * ay
+        s += c; cx += (ax + bx) * c; cy += (ay + by) * c
+    if abs(s) < 1e-15:
+        return 0.0, ring[0]
+    return abs(s) / 2 * k, (x0 + cx / (3 * s), y0 + cy / (3 * s))
+
+
+def read(paths):
+    """Rivers by name (unnamed ones each alone) and lakes, each feature once."""
+    ways, lakes, seen = defaultdict(list), [], set()
+    for path in paths:
+        with open(path) as fh:
+            for line in fh:
+                f = json.loads(line.strip().lstrip("\x1e"))
+                g, p = f["geometry"], f["properties"]
+                if p.get("intermittent") == "yes" or p.get("tunnel") not in (None, "no"):
+                    continue
+                key = hash(json.dumps(g["coordinates"]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                if g["type"] == "LineString" and p.get("waterway") == "river":
+                    ways[p.get("name") or f"?{len(ways)}"].append([tuple(c[:2]) for c in g["coordinates"]])
+                elif g["type"] in ("Polygon", "MultiPolygon") and p.get("water") not in NOT_LAKES and p.get("waterway") is None:
+                    for poly in [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]:
+                        area, centre = ring_area([c[:2] for c in poly[0]])
+                        area -= sum(ring_area([c[:2] for c in hole])[0] for hole in poly[1:])
+                        if LAKE_M2[0] <= area <= LAKE_M2[1]:
+                            lakes.append((centre, area))
+    return ways, lakes
+
+
+def join(ways):
+    """One river's pieces as few lines: ends that meet exactly two pieces are joined."""
+    lines = [w for w in ways if len(w) > 1]
+    ends = defaultdict(list)
+    for i, w in enumerate(lines):
+        ends[w[0]].append(i); ends[w[-1]].append(i)
+    used, out = set(), []
+    for i in range(len(lines)):
+        if i in used:
+            continue
+        used.add(i)
+        line = list(lines[i])
+        for _ in range(2):
+            for _ in range(len(lines)):
+                nxt = [j for j in ends[line[-1]] if j not in used]
+                if len(ends[line[-1]]) != 2 or not nxt:
+                    break
+                w = lines[nxt[0]]
+                used.add(nxt[0])
+                line += (w if w[0] == line[-1] else w[::-1])[1:]
+            line.reverse()
+        out.append(line)
+    return out
+
+
+def clip(line, box):
+    """The pieces of `line` inside `box` (west, south, east, north), ending exactly on its edge."""
+    pieces, now = [], []
+    for a, b in zip(line, line[1:]):
+        t0, t1, d = 0.0, 1.0, (b[0] - a[0], b[1] - a[1])
+        for axis in (0, 1):
+            for bound, sign in ((box[axis], -1), (box[axis + 2], 1)):
+                den, num = sign * d[axis], sign * (bound - a[axis])
+                if den == 0:
+                    if num < 0:
+                        t0, t1 = 1.0, 0.0
+                elif den > 0:
+                    t1 = min(t1, num / den)
+                else:
+                    t0 = max(t0, num / den)
+        if t0 >= t1:
+            if len(now) > 1:
+                pieces.append(now)
+            now = []
+            continue
+        p, q = ((a[0] + d[0] * t, a[1] + d[1] * t) for t in (t0, t1))
+        if not now or t0 > 0:
+            if len(now) > 1:
+                pieces.append(now)
+            now = [p]
+        now.append(q)
+        if t1 < 1:
+            pieces.append(now); now = []
+    if len(now) > 1:
+        pieces.append(now)
+    return pieces
+
+
+def simplify(line):
+    """Douglas-Peucker at TOLERANCE_M."""
+    k = math.cos(math.radians(line[0][1])) * 111_320
+    pts = [(x * k, y * 111_320) for x, y in line]
+    keep, stack = {0, len(pts) - 1}, [(0, len(pts) - 1)]
+    while stack:
+        i, j = stack.pop()
+        (ax, ay), (bx, by) = pts[i], pts[j]
+        n, far, at = math.hypot(bx - ax, by - ay), TOLERANCE_M, None
+        for m in range(i + 1, j):
+            x, y = pts[m]
+            off = abs((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / n if n else math.hypot(x - ax, y - ay)
+            if off > far:
+                far, at = off, m
+        if at is not None:
+            keep.add(at); stack += [(i, at), (at, j)]
+    return [line[i] for i in sorted(keep)]
+
+
+def shore(path, south, west):
+    """The square's land and water, cut from the shore pack at `path`."""
+    with open(path, "rb") as fh:
+        pack = fh.read()
+    table_len, _, over_len, meta_len = struct.unpack("<4I", pack[8:24])
+    table, world = zlib.decompress(pack[24:24 + table_len], -15), 180 * 360
+    kinds, codes = table[:world], table[world:2 * world]
+    lengths = struct.unpack(f"<{(len(table) - 2 * world) // 4}I", table[2 * world:])
+    starts = [24 + table_len + over_len + meta_len]
+    for n in lengths:
+        starts.append(starts[-1] + n)
+    coast = [i for i in range(world) if kinds[i] == 2]
+    slot = {("c", i): n for n, i in enumerate(coast)}
+    slot.update({("w", i): len(coast) + n for n, i in enumerate(i for i in range(world) if codes[i])})
+    square = [(89 - (south + 4 - r)) * 360 + west + c + 180 for r in range(5) for c in range(5)]
+    kept = [slot["c", i] for i in square if kinds[i] == 2] + [slot["w", i] for i in square if codes[i]]
+    return (bytes(kinds[i] for i in square) + bytes(codes[i] for i in square)
+            + b"".join(struct.pack("<I", lengths[k]) for k in kept) + b"".join(pack[starts[k]:starts[k + 1]] for k in kept))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--south", type=int, required=True); ap.add_argument("--west", type=int, required=True)
+    ap.add_argument("--shore", required=True); ap.add_argument("--out", required=True); ap.add_argument("extracts", nargs="+")
+    a = ap.parse_args()
+    if a.south % SIDE or a.west % SIDE or not (-180 <= a.south <= 170 and -360 <= a.west <= 350):
+        sys.exit("--south and --west are half degrees, multiples of 10, on the globe")
+    west, south = a.west / 2, a.south / 2
+    box = (west, south, west + SIDE / 2, south + SIDE / 2)
+    grid = lambda p: (round((p[0] - west) / STEP), round((p[1] - south) / STEP))
+    ways, lakes = read(a.extracts)
+    rivers, points = [], 0
+    for name, pieces in sorted(ways.items()):
+        km = round(sum(metres(p, q) for w in pieces for p, q in zip(w, w[1:])) / 1000)
+        for piece in (c for line in join(pieces) for c in clip(line, box)):
+            steps, last = [], (0, 0)
+            for p in map(grid, simplify(piece)):
+                if not steps or p != last:
+                    steps.append(signed(p[0] - last[0]) + signed(p[1] - last[1])); last = p
+            if len(steps) > 1:
+                rivers.append(varint(km) + varint(len(steps)) + b"".join(steps)); points += len(steps)
+    inside = sorted((grid(c), area) for c, area in lakes if box[0] <= c[0] < box[2] and box[1] <= c[1] < box[3])
+    body, last = varint(len(rivers)) + b"".join(rivers) + varint(len(inside)), (0, 0)
+    for p, area in inside:
+        body += signed(p[0] - last[0]) + signed(p[1] - last[1]) + varint(round(area / 1000)); last = p
+    packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+    packed = packer.compress(body) + packer.flush()
+    ground = shore(a.shore, a.south // 2, a.west // 2)
+    data = b"FWR2" + struct.pack("<II", len(body), len(packed)) + packed + ground
+    os.makedirs(a.out, exist_ok=True)
+    name = f"{'n' if a.south >= 0 else 's'}{abs(a.south):03d}{'e' if a.west >= 0 else 'w'}{abs(a.west):03d}-{SIDE:02d}.pack"
+    with open(os.path.join(a.out, name), "wb") as fh:
+        fh.write(data)
+    print(f"{name}: {len(rivers)} river lines, {points} points, {len(inside)} lakes, {len(ground)} bytes of land and water, {len(data)} bytes")
+
+
+if __name__ == "__main__":
+    main()
