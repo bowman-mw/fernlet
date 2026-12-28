@@ -48,6 +48,8 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
     case arrived
     /// `mayComeBack`: as for ``pairingStopped(mayComeBack:)``.
     case cutOff(mayComeBack: Bool)
+    /// Videos of the coach's don't fit on this phone. Everything else is here.
+    case noRoom
     /// This Fernlet can't read what the coach has.
     case oldSelf
     /// The two apps have other versions of the rules, and as far as this phone can tell the coach's is older.
@@ -81,6 +83,7 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
         case .working: "working"
         case .arrived: "arrived"
         case .cutOff: "cutOff"
+        case .noRoom: "noRoom"
         case .oldSelf: "oldSelf"
         case .oldCoach: "oldCoach"
         case .unreached: "unreached"
@@ -107,6 +110,8 @@ nonisolated struct CoachMeetingFacts {
     var hasItems = false
     /// Something came that this Fernlet is too old for.
     var needsUpdate = false
+    /// The phone has no room for a video, and nothing waits for the person's decision, which comes first.
+    var lacksRoom = false
     var isCameraOff = false
     /// "Scan again" was tapped after a code ran out.
     var isScanningAgain = false
@@ -167,6 +172,9 @@ nonisolated struct CoachMeetingFacts {
     private var isNewAndEmpty: Bool { (pairing != nil || isSameAgain) && !hasItems }
     private var justPaired: CoachMeetingPage { isSameAgain ? .pairedAgain : .paired }
 
+    /// Nothing more comes.
+    private var over: CoachMeetingPage { needsUpdate ? .oldSelf : lacksRoom ? .noRoom : .arrived }
+
     private func page(in stage: HandOverPhoneStage) -> CoachMeetingPage? {
         if let question, !isSameAgain {
             // Without a yes there is no pairing, whatever became of the connection.
@@ -182,12 +190,11 @@ nonisolated struct CoachMeetingFacts {
         case .connected(let everythingIsHere):
             if isNewAndEmpty { return justPaired }
             guard everythingIsHere else { return .working }
-            return needsUpdate ? .oldSelf : .arrived
+            return over
         // Only for the moment before the question is up.
         case .asking: return .working
         case .finished:
-            if needsUpdate { return .oldSelf }
-            return isNewAndEmpty ? justPaired : .arrived
+            return isNewAndEmpty ? justPaired : over
         case .lost:
             // A device that never proved who it is has nothing to be cut off from.
             return hasMet || pairing != nil ? .cutOff(mayComeBack: mayComeBack) : .unreached

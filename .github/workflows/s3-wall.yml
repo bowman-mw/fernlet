@@ -1909,11 +1909,13 @@ jobs:
             CoachExercisePageTests \
             CoachFileVaultTests \
             CoachFilesTests \
+            CoachGivesCheckInTests \
             CoachHandedOverTests \
             CoachKeychainTests \
             CoachMeetScreensTests \
             CoachMeetingBoundaryTests \
             CoachMeetingDoubleTests \
+            CoachMeetingFilesTests \
             CoachMeetingHandOverTests \
             CoachMeetingNamespaceTests \
             CoachMeetingPageTests \

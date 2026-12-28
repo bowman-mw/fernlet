@@ -85,13 +85,17 @@ private struct CoachMeetSavedScene: View {
         ("notSaved", "notSaved"), ("coachesFull", "coachesFull"), ("paired", "paired"), ("working", "working"), ("arrived", "arrived"), ("arrivedChange", "arrived"), ("arrivedChoose", "arrived"),
         ("arrivedOff", "arrived"), ("cutOff", "cutOff"), ("cutOffMayComeBack", "cutOff"), ("oldSelf", "oldSelf"), ("oldSelfVersion", "oldSelf"),
         ("oldCoach", "oldCoach"), ("unreached", "unreached"), ("removedDevice", "removedDevice"), ("notExpected", "notExpected"),
+        ("workingVideos", "working"), ("workingCopy", "working"), ("arrivedVideos", "arrived"), ("arrivedCopy", "arrived"), ("cutOffVideos", "cutOff"),
+        ("noRoom", "noRoom"),
         ("same", "sameCoach"), ("sameLongName", "sameCoach"), ("sameYes", "pairedAgain"), ("sameNo", "notSame"),
     ]
     /// The scenes of the saved coaches' pages.
     nonisolated static let savedScenes = ["settings", "settingsFull", "coach", "coachLongName", "coaches", "newPhone", "newPhoneAsk", "remove"]
     /// These stand still: what is on the line is what they show.
-    private static let still = ["dialling", "checking", "working"]
-    private static let mostSteps = 60
+    private static let still = ["dialling", "checking", "working", "workingVideos", "workingCopy", "cutOffVideos"]
+    /// Files come over in these, which takes until ``bringFiles()`` has returned.
+    private static let withFiles = ["workingVideos", "workingCopy", "arrivedVideos", "arrivedCopy", "cutOffVideos", "noRoom"]
+    private static let mostSteps = 60, mostFileSteps = 4_000
     /// The coach was paired with before, and has another key now.
     private static let withNewKey = ["same", "sameLongName", "sameYes", "sameNo"]
 
@@ -100,6 +104,10 @@ private struct CoachMeetSavedScene: View {
     private(set) var coach: CoachDeviceDouble
     private(set) var radio: CoachMeetingDouble
     private let keys = Keys()
+    private weak var meeting: CoachMeeting?
+    /// The exercises with a video of the coach's, and the videos.
+    private let videoIDs = ["Goblet squat": UUID(), "Glute bridge": UUID()]
+    private let clipIDs = [UUID(), UUID(), UUID()]
 
     init?(_ scene: String) {
         guard Self.pages.contains(where: { $0.name == scene }) || Self.savedScenes.contains(scene) else { return nil }
@@ -112,11 +120,18 @@ private struct CoachMeetSavedScene: View {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("coach-meet-scene-\(UUID().uuidString)", isDirectory: true)
         store.coachBook = CoachBook(fileURL: folder.appendingPathComponent("Coaches.json"), keys: keys, inbox: store.coachLinkInbox,
                                     phoneMark: { [keys] in keys.phone })
+        let free: Int64? = scene == "noRoom" ? 0 : nil
+        store.coachFiles = CoachFiles(vault: CoachFileVault(folder: folder.appendingPathComponent("Files", isDirectory: true), key: .inMemory(), freeBytes: { free }))
         if Self.savedScenes.contains(scene) { stageSaved() }
     }
 
     /// Lets the radio go on by itself, for somebody who taps through a scene.
     func goOn() async {
+        // The view makes the meeting as it appears, which may be later than this.
+        for _ in 0..<100 where Self.withFiles.contains(scene) && meeting == nil {
+            do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
+        }
+        await bringFiles()
         guard !Self.still.contains(scene) else { return }
         for _ in 0..<36_000 {
             do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
@@ -130,6 +145,7 @@ private struct CoachMeetSavedScene: View {
     func begin() -> CoachMeeting? {
         prepare()
         guard let meeting = open() else { return nil }
+        self.meeting = meeting
         switch scene {
         case "nobody", "list", "listSaved", "listLongName": break
         case "settings", "settingsFull": break
@@ -215,6 +231,7 @@ private struct CoachMeetSavedScene: View {
         if scene == "unreached" { radio.answer = .isNotThere }
         if scene == "oldSelfVersion" { coach.speaksVersion = 9 }
         for item in things() { coach.give(item) }
+        giveFiles()
         choose(meeting)
         guard coach.stage != nil else { return radio.deliver() }
         radio.deliver()
@@ -224,6 +241,7 @@ private struct CoachMeetSavedScene: View {
         radio.deliver()
         coach.theyMatch()
         match(meeting)
+        if Self.withFiles.contains(scene) { return }
         guard ["working", "cutOff", "cutOffMayComeBack"].contains(scene) else { return radio.deliver() }
         for _ in 0..<Self.mostSteps where meeting.items.isEmpty { radio.deliver(atMost: 1) }
         if scene == "working" { return }
@@ -232,17 +250,81 @@ private struct CoachMeetSavedScene: View {
     }
 
     private func things() -> [HandOverItem] {
-        let plan = CoachLinkSceneStore.easy(store)
+        var plan = CoachLinkSceneStore.easy(store)
+        if Self.withFiles.contains(scene) { plan = withVideos(plan) }
         let contents: [CoachLinkContent] = switch scene {
         case "arrivedChange": [.plan(changed(isLater: true)), CoachLinkSceneStore.recipeLink.content]
         case "arrivedChoose": [.plan(CoachLinkSceneStore.winter(store)), CoachLinkSceneStore.recipeLink.content]
         case "unreached", "removedDevice", "notExpected", "oldSelfVersion": []
         default: [.plan(plan), CoachLinkSceneStore.recipeLink.content]
         }
-        let items = contents.compactMap { item($0) }
+        var items = contents.compactMap { item($0) }
+        if ["arrivedCopy", "workingCopy"].contains(scene), let copy = sessionCopy() { items.append(copy) }
         guard scene == "oldSelf", let first = items.first else { return items }
         let newer = String(decoding: first.document, as: UTF8.self).replacingOccurrences(of: "\"version\":1", with: "\"version\":99")
         return [HandOverItem(id: first.id, kind: .plan, document: Data(newer.utf8))].compactMap(\.self) + items.dropFirst()
+    }
+
+    // MARK: Files
+
+    /// Lets everything come over that the scene shows, a message at a time, as the disk takes its time.
+    func bringFiles() async {
+        guard Self.withFiles.contains(scene), let meeting else { return }
+        for _ in 0..<Self.mostFileSteps where !isThere(meeting) {
+            radio.deliver(atMost: 1)
+            await meeting.files.settle()
+        }
+        guard scene == "cutOffVideos" else { return }
+        radio.drop()
+        radio.neverComesBack()
+    }
+
+    private func isThere(_ meeting: CoachMeeting) -> Bool {
+        let here = meeting.things.videos.reduce(0) { $0 + $1.here }
+        return switch scene {
+        case "workingVideos": here >= 14_000_000
+        case "cutOffVideos": here >= 16_000_000
+        case "workingCopy": meeting.things.files.contains { !$0.isVideo && $0.here > 0 }
+        default: meeting.isEverythingHere
+        }
+    }
+
+    /// Two videos of the exercises in the plan, 21 MB together, or the clips of the copy.
+    private func giveFiles() {
+        guard Self.withFiles.contains(scene) else { return }
+        if let squat = videoIDs["Goblet squat"], let bridge = videoIDs["Glute bridge"] {
+            let sizes = scene.hasSuffix("Copy") ? (2_000, 3_000) : (11_000_000, 10_000_000)
+            coach.give(Self.movie(sizes.0), as: .coachVideo, id: squat)
+            coach.give(Self.movie(sizes.1), as: .coachVideo, id: bridge)
+        }
+        for (place, clip) in clipIDs.enumerated() where scene.hasSuffix("Copy") { coach.give(Self.movie(4_000_000 + place), as: .clip, id: clip) }
+    }
+
+    /// So many bytes that begin as a movie does. No player opens it.
+    private static func movie(_ count: Int) -> Data { Data([0, 0, 0, 24]) + Data("ftyp".utf8) + Data(repeating: UInt8(truncatingIfNeeded: count), count: count - 8) }
+
+    private func withVideos(_ plan: CoachPlan) -> CoachPlan {
+        var plan = plan
+        for day in plan.days.indices {
+            for session in plan.days[day].sessions.indices {
+                for place in plan.days[day].sessions[session].exercises.indices {
+                    let name = plan.days[day].sessions[session].exercises[place].name
+                    plan.days[day].sessions[session].exercises[place].coachVideoID = videoIDs[name]
+                }
+            }
+        }
+        return plan
+    }
+
+    /// Three clips, what to work on, and five measurements.
+    private func sessionCopy() -> HandOverItem? {
+        guard let day = CalendarDay(year: 2026, month: 12, day: 11) else { return nil }
+        let sides = CopyDocument.Clip.Angle.allCases
+        let clips = clipIDs.enumerated().map { CopyDocument.Clip(id: $1, day: day, angle: sides[$0 % sides.count], milliseconds: 9_000) }
+        let amounts: [(Measured.What, Int, Amount.Unit)] = [(.bodyWeight, 167_000, .pound), (.waist, 33_500, .inch), (.upperArm, 12_500, .inch), (.plank, 70_000, .second), (.pushUps, 22_000, .count)]
+        let measured = amounts.compactMap { what, count, unit in Amount(thousandths: count, unit: unit).flatMap { Measured(what, $0, on: day) } }
+        let copy = CopyDocument(id: UUID(), made: 1_796_990_400, exercises: [.init(name: "Goblet squat", workOn: "Push your left knee out on the way up.", clips: clips)], measurements: measured)
+        do { return try copy.item() } catch { return nil }
     }
 
     private func item(_ content: CoachLinkContent) -> HandOverItem? {

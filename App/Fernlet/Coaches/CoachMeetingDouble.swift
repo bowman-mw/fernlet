@@ -46,6 +46,8 @@ import ProximityKit
     /// What this phone called its owner in the last dial.
     private(set) var dialledAs: String?
     private(set) var timesBecameActive = 0
+    /// Nothing is on its way.
+    var isQuiet: Bool { waiting.isEmpty }
     /// Everything either side sent, in order, whether it arrived or not.
     private(set) var saidByCoach: [Data] = [], saidByPhone: [Data] = []
 

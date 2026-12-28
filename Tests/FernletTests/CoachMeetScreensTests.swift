@@ -59,9 +59,10 @@ import Testing
     // MARK: The scenes
 
     @Test("Every scene comes to its page, by the real rules on both ends", arguments: CoachMeetStage.pages.map(\.name))
-    func scenes(_ scene: String) throws {
+    func scenes(_ scene: String) async throws {
         let stage = try stage(scene), page = CoachMeetStage.pages.first { $0.name == scene }?.page
         let meeting = try meeting(stage)
+        await stage.bringFiles()
         #expect(meeting.page.id == page)
         meeting.stop()
     }
@@ -71,7 +72,7 @@ import Testing
         let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .notSaved, .coachesFull(isUntold: true), .codeExpired(canScanAgain: true), .mismatch, .unreached,
                                            .removedDevice, .notExpected, .notSame(coach: "Sam"), .oldCoach]
         let others: [CoachMeetingPage] = [.nobody, .list(knowsSomeone: true), .waitingForCoach, .scan(isChecking: false), .cameraOff, .paired, .pairedAgain, .working,
-                                          .arrived, .cutOff(mayComeBack: false), .oldSelf]
+                                          .arrived, .cutOff(mayComeBack: false), .noRoom, .oldSelf]
         #expect(Set((endings + others).map(\.id) + ["compare", "sameCoach"]) == Set(CoachMeetStage.pages.map(\.page)))
         #expect(endings.allSatisfy { CoachMeetEnding($0, coach: "Sam") != nil } && others.allSatisfy { CoachMeetEnding($0, coach: "Sam") == nil })
         #expect(CoachMeetEnding(.pairingStopped(mayComeBack: true), coach: "Sam")?.mayComeBack == true)
@@ -110,6 +111,43 @@ import Testing
         #expect(try words("arrivedChoose")[0] == ("Winter strength, part 2", "Needs your decision", false))
         #expect(try words("oldSelf")[0] == ("Plan", "Needs the update first", false))
         #expect(try words("arrivedOff").map(\.1) == ["Plans from Sam are off", "Plans from Sam are off"])
+    }
+
+    @Test("What the rows say about videos and a copy, coming, here, cut off and without room")
+    func files() async throws {
+        func rows(_ scene: String, _ moment: CoachMeetMoment) async throws -> (things: CoachMeetThings, words: [CoachMeetItemWords]) {
+            let stage = try stage(scene), meeting = try meeting(stage)
+            defer { meeting.stop() }
+            await stage.bringFiles()
+            let things = meeting.things, copies = things.items.compactMap(\.copy).map { CoachMeetItemWords(copy: $0, in: things, coach: "Sam", moment: moment) }
+            return (things, CoachMeetVideoRow.rows(things.videos, coach: "Sam", moment: moment).map(\.words) + copies)
+        }
+        let coming = try await rows("workingVideos", .comingOver)
+        #expect(coming.words.map(\.title) == ["2 videos"] && coming.words.map(\.detail) == ["14 of 21 MB"])
+        #expect(coming.words[0].amount.map { (0.66...0.69).contains($0.part) } == true)
+        let arrived = try await rows("arrivedVideos", .over)
+        #expect(arrived.words.map(\.detail) == ["Goblet squat and glute bridge"] && arrived.words[0].isDone && arrived.things.isAllHere)
+        let cutOff = try await rows("cutOffVideos", .cutOff)
+        #expect(cutOff.words.map(\.title) == ["Goblet squat video", "Glute bridge video"])
+        #expect(cutOff.words.map(\.detail) == ["Saved", "Half of it is here. It carries on next time"] && cutOff.words.map(\.isDone) == [true, false])
+        #expect(cutOff.things.exerciseWithoutVideo == "glute bridge")
+        let full = try await rows("noRoom", .over)
+        #expect(full.words.map(\.title) == ["2 videos from Sam"] && full.words.map(\.detail) == ["Waiting for room"] && full.things.withoutRoom.count == 2)
+        let copy = try await rows("arrivedCopy", .over), day = CoachLinkCopy.day(Date(timeIntervalSince1970: 1_796_990_400))
+        #expect(copy.words.map(\.title) == ["2 videos", "Your copy of \(day)"] && copy.words[1].isDone)
+        #expect(copy.words[1].detail == "3 clips, what to work on, 5 measurements" && copy.things.copyToSee != nil)
+        let half = try await rows("workingCopy", .comingOver)
+        #expect(half.words.last?.amount != nil && half.words.last?.detail?.hasSuffix(" MB") == true)
+    }
+
+    @Test("Another part than about half is said in megabytes, and names stay as they are written")
+    func amounts() {
+        #expect(CoachMeetCopy.amount(5_000, of: 5_000) == "1 of 1 MB" && CoachMeetCopy.amount(20_100_000, of: 20_100_000) == "21 of 21 MB")
+        #expect(CoachMeetCopy.partHere(CoachMeetCopy.amount(14_900_000, of: 20_100_000)) == "14 of 21 MB. It carries on next time")
+        let names = ["Romanian deadlift", "Glute bridge", "T-bar row"].map { CoachVideoExercise(stored: $0, coachName: nil).nameInSentence }
+        #expect(names == ["Romanian deadlift", "glute bridge", "T-bar row"])
+        #expect(CoachVideoExercise(stored: "Goblet squat", coachName: "Sam’s squat").nameInSentence == "Sam’s squat")
+        #expect(!CoachVideoExercise(stored: "Sam’s own thing", coachName: nil).hasOwnVersion)
     }
 
     @Test("The question's sentences are about the saved coach, and the badges show both names")

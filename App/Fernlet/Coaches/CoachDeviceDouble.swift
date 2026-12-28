@@ -28,8 +28,21 @@ import Foundation
     private(set) var phones: Set<Data> = []
     /// What the hand-over brings, also one that hasn't begun.
     private(set) var items: [HandOverItem] = []
+    /// The files it hands over after the items, and what is in them.
+    private(set) var files: [(file: HandOverFile, content: Data)] = []
+    /// How much of each file went out, over every connection.
+    private(set) var bytesSent: [UUID: Int] = [:]
+    /// Files whose first piece goes out wrong once.
+    var damagesOnce: Set<UUID> = []
+    /// The check-ins that came whole, and what there is of the others.
+    private(set) var checkIns: [UUID: Data] = [:]
+    private var checkInParts: [HandOverFile: Data] = [:]
+    /// What this device says to a check-in before any of it comes. Nil takes it.
+    var refusesCheckIns: HandOverFileReply?
     /// What this coach calls the trainee, whichever phone it is with.
     var trainee = UUID()
+    /// The id a phone said it has saved for its owner.
+    private(set) var phoneHasAddress: UUID?
     /// The standing a phone said it has saved.
     private(set) var phoneKnows: CoachStanding?
     /// The row this device is listed as. Nil while it is with a phone, holds the place for one, or is done.
@@ -96,6 +109,15 @@ import Foundation
         handingOver(.give(item))
     }
 
+    /// Hands over a file, now or as soon as a phone is there. Nil when the rules don't take it.
+    @discardableResult func give(_ content: Data, as kind: HandOverFile.Kind, id: UUID = UUID()) -> HandOverFile? {
+        guard let file = HandOverFile(id: id, kind: kind, bytes: content.count, hash: Data(SHA256.hash(data: content))) else { return nil }
+        files.removeAll { $0.file.id == id }
+        files.append((file, content))
+        handingOver(.file(.give(file)))
+        return file
+    }
+
     /// "Finish".
     func finish() { handingOver(.finish) }
 
@@ -119,6 +141,8 @@ import Foundation
     var handOverStage: HandOverCoachStage? { handOver?.stage }
     /// What the phone last said of each item.
     var replies: [UUID: HandOverReply] { handOver?.replies ?? [:] }
+    /// What the phone said of each file.
+    var fileReplies: [UUID: HandOverFileReply] { handOver?.fileReplies ?? [:] }
     /// The text of the code on the screen, for the phone's camera.
     var codeText: CodeText? { if case .showingCode(let text) = stage { text } else { nil } }
     /// The six digits on the screen.
@@ -200,18 +224,49 @@ import Foundation
     private func startHandOver(with phones: Set<Data>) {
         handOver = HandOverCoach(key: CoachLastingKey(key), device: device, standing: standing, phones: Dictionary(uniqueKeysWithValues: phones.map { ($0, trainee) }))
         for item in items { handingOver(.give(item)) }
+        for (file, _) in files { handingOver(.file(.give(file))) }
     }
 
-    private func handingOver(_ event: HandOverCoachEvent) {
-        for action in handOver?.handle(event, at: now) ?? [] {
-            switch action {
-            case .send(let bytes, _): send(bytes)
-            case .hangUp: hangUp()
-            case .phoneKnows(let standing): phoneKnows = standing
-            // It hands no files over, and takes none.
-            case .answered, .phoneHasAddress, .file: break
+    /// Gives the hand-over's rules one event, and then the answers to what they ask about files.
+    private func handingOver(_ first: HandOverCoachEvent) {
+        var events = [first]
+        for _ in 0..<Self.mostAtOnce {
+            guard !events.isEmpty else { return }
+            for action in handOver?.handle(events.removeFirst(), at: now) ?? [] {
+                switch action {
+                case .send(let bytes, _): send(bytes)
+                case .hangUp: hangUp()
+                case .phoneKnows(let standing): phoneKnows = standing
+                case .phoneHasAddress(let id): phoneHasAddress = id
+                case .file(let action): if let answer = answer(to: action) { events.append(.file(answer)) }
+                case .answered: break
+                }
             }
         }
+    }
+
+    private func answer(to action: HandOverFileAction) -> HandOverFileEvent? {
+        switch action {
+        case .read(let file, let offset, let count):
+            guard let content = files.first(where: { $0.file == file })?.content else { return .takeBack(file.id) }
+            var piece = Data(content.dropFirst(offset).prefix(count))
+            bytesSent[file.id, default: 0] += piece.count
+            if damagesOnce.remove(file.id) != nil, let last = piece.indices.last { piece[last] ^= 0xFF }
+            return .read(piece, of: file.id, from: offset)
+        case .look(let file):
+            if let refusesCheckIns { return .replies(file.id, refusesCheckIns) }
+            return checkIns[file.id] == nil ? .has(file.id, bytes: checkInParts[file]?.count ?? 0) : .replies(file.id, .alreadyHad)
+        case .write(let bytes, let file, let offset):
+            checkInParts[file] = Data((checkInParts[file] ?? Data()).prefix(offset)) + bytes
+            return .wrote(file.id, upTo: offset + bytes.count)
+        case .check(let file): return .hashed(file.id, Data(SHA256.hash(data: checkInParts[file] ?? Data())))
+        case .take(let file):
+            checkIns[file.id] = checkInParts.removeValue(forKey: file)
+            return .replies(file.id, .saved)
+        case .discard(let file), .takenBack(let file): checkInParts[file] = nil
+        case .answered: break
+        }
+        return nil
     }
 
     private func send(_ bytes: Data) {

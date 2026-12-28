@@ -123,9 +123,13 @@ nonisolated final class CoachFileVault: Sendable {
     }
 
     /// Makes room for a new file, in place of anything unfinished under its id.
-    func begin(_ file: HandOverFile, from coach: UUID, now: Date = Date()) throws {
+    ///
+    /// - Parameter mayWrite: Asked once nobody else is at the files. Everything else finds nothing to write to after a ``reset()``, but this would
+    ///   begin a new list.
+    func begin(_ file: HandOverFile, from coach: UUID, now: Date = Date(), if mayWrite: () -> Bool = { true }) throws {
         guard let kind = CoachKeptFile.Kind(file.kind) else { throw CoachFileProblem.gone }
         try kept.withLock { kept in
+            guard mayWrite() else { throw CoachFileProblem.gone }
             var files = try list(&kept)
             guard !files.contains(where: { $0.isOf(file, from: coach) && !$0.isSaved }) else { return }
             files.removeAll { $0.coachID == coach && $0.kind == kind && $0.id == file.id && !$0.isSaved }

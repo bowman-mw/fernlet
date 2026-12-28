@@ -180,6 +180,9 @@ final class CoachBook {
         let old = kept[place]
         var record = held.record
         (record.standing, record.phoneMark) = (CoachStoredStanding(standing), mark)
+        // The coach says it again under the new key, and until then what they called this person still holds. A key that the old one vouched for
+        // counts no more, so it doesn't come along.
+        record.address = record.address ?? old.address
         kept[place] = record
         let choices = CoachLinkReceivingChoices(inbox: inbox)
         let mustSwitchOff = try !record.isReceivingBeforeKnown && choices.isReceiving(from: standing.coach)
@@ -205,7 +208,26 @@ final class CoachBook {
     func known(_ id: UUID) throws -> KnownCoach {
         let kept = try records()
         guard let record = kept.first(where: { $0.id == id }) else { throw CoachBookProblem.unknownCoach }
-        return KnownCoach(key: record.coachKey, standing: record.standing?.value, otherCoaches: Self.coachIDs(in: kept, except: id))
+        return KnownCoach(key: record.coachKey, standing: record.standing?.value, otherCoaches: Self.coachIDs(in: kept, except: id),
+                          address: record.address)
+    }
+
+    /// Saves what the coach of the record `id` calls this person, in place of what was there.
+    func keepAddress(_ address: UUID, for id: UUID) throws {
+        guard try record(id).address != address else { return }
+        try change(id) { $0.address = address }
+    }
+
+    /// The receiving key that a notice brought for the coach of the record `id`, or nil when there was none. For `NewKeyNotice.answer(for:accepted:)` and
+    /// `AcceptedKey.current(for:_:)`, which always want it said.
+    func acceptedKey(for id: UUID) throws -> AcceptedKey? { try record(id).acceptedKey?.value }
+
+    /// Saves a receiving key that the person typed the number of, beside the standing.
+    func keep(_ key: AcceptedKey, for id: UUID) throws {
+        let record = try record(id)
+        guard key.coachKey == record.coachKey, key.coach == record.coachID else { throw CoachBookProblem.notThisCoach }
+        if let earlier = record.acceptedKey?.value, earlier.coachKey == key.coachKey, earlier.edition > key.edition { throw CoachBookProblem.olderStanding }
+        try change(id) { $0.acceptedKey = CoachStoredKey(key) }
     }
 
     /// Saves what the coach's device says about them. The first one says who they are, and takes a switched-off

@@ -58,6 +58,7 @@ CoachExercisePageTests	Tests/FernletTests/CoachExercisePageTests.swift	coach-mee
 CoachExerciseRecordTests	Tests/FernletTests/CoachExerciseRecordTests.swift	coach-links
 CoachFileVaultTests	Tests/FernletTests/CoachFileVaultTests.swift	coach-meeting
 CoachFilesTests	Tests/FernletTests/CoachFileVaultTests.swift	coach-meeting
+CoachGivesCheckInTests	Tests/FernletTests/CoachGivesCheckInTests.swift	coach-meeting
 CoachHandOverFileTests	Tests/FernletTests/CoachHandOverFileTests.swift	coach-pairing
 CoachHandOverQuestionTests	Tests/FernletTests/CoachHandOverQuestionTests.swift	coach-pairing
 CoachHandOverTests	Tests/FernletTests/CoachHandOverTests.swift	coach-pairing
@@ -74,6 +75,7 @@ CoachLinksBoundaryTests	Tests/FernletTests/CoachLinksBoundaryTests.swift	coach-l
 CoachMeetScreensTests	Tests/FernletTests/CoachMeetScreensTests.swift	coach-meeting
 CoachMeetingBoundaryTests	Tests/FernletTests/CoachMeetingBoundaryTests.swift	coach-meeting
 CoachMeetingDoubleTests	Tests/FernletTests/CoachMeetingDoubleTests.swift	coach-meeting
+CoachMeetingFilesTests	Tests/FernletTests/CoachMeetingFilesTests.swift	coach-meeting
 CoachMeetingHandOverTests	Tests/FernletTests/CoachMeetingHandOverTests.swift	coach-meeting
 CoachMeetingNamespaceTests	Tests/FernletTests/CoachMeetingNamespaceTests.swift	coach-meeting
 CoachMeetingPageTests	Tests/FernletTests/CoachMeetingPageTests.swift	coach-meeting

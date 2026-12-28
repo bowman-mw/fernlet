@@ -53,7 +53,7 @@ struct CoachMeetEnding {
             self.init(FriendsSprites.people, Copy.notPairedTitle, Copy.notSameSentence, [.check(Copy.stillThere(kept)), .check(Copy.sayYesNextTime(kept))], (.close, nil))
         case .oldCoach:
             self.init(WorldSprites.flag, Copy.coachIsOld(coach), Copy.coachIsOldSentence(coach), [.check(Copy.stillWorks(coach)), .check(Copy.onceUpdated(coach))], (.lookAgain, .close))
-        case .nobody, .list, .waitingForCoach, .scan, .cameraOff, .compare, .paired, .sameCoach, .pairedAgain, .working, .arrived, .cutOff, .oldSelf: return nil
+        case .nobody, .list, .waitingForCoach, .scan, .cameraOff, .compare, .paired, .sameCoach, .pairedAgain, .working, .arrived, .cutOff, .noRoom, .oldSelf: return nil
         }
     }
 

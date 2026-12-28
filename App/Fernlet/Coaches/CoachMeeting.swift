@@ -8,8 +8,8 @@ import UIKit
 /// Meeting a coach near by: the one object behind the pages, from the list to what arrived.
 ///
 /// It holds the radio and one ``CoachMeetingAttempt``. ``page`` is worked out from what the rules and the radio say; the pages show it and call
-/// the verbs below. Nothing here is kept: the coach goes to ``CoachBook``, and what came to the person's own plans and recipes or to
-/// ``CoachLinkInbox``.
+/// the verbs below. Nothing here is kept: the coach goes to ``CoachBook``, and what came to the person's own plans and recipes, to
+/// ``CoachLinkInbox`` or to ``CoachFiles``.
 ///
 /// There is none while ``CoachMeetingFeature`` is off, in a decoy or during a wipe, and ``stop()`` ends one for good.
 @MainActor
@@ -25,8 +25,9 @@ final class CoachMeeting {
     /// The devices listed now, as rows.
     private var nearby: [CoachMeetingRow] = []
     private var attempt: CoachMeetingAttempt?
-    /// What came.
+    /// What came, and the files both ways.
     private let arrivals: CoachMeetingArrivals
+    @ObservationIgnored let files: CoachMeetingFiles
 
     /// Records whose key a device with their name didn't have. The next try is for another of that name.
     @ObservationIgnored private var refused: Set<UUID> = []
@@ -56,6 +57,7 @@ final class CoachMeeting {
         let meeting = CoachMeeting(store: store, radio: radio(), now: now, tickEvery: tickEvery, background: background ?? SealedBackupUIKitBackgroundTasks())
         store.coachMeeting = meeting
         store.coachBook.refresh()
+        meeting.files.begin()
         meeting.look()
         return meeting
     }
@@ -64,6 +66,7 @@ final class CoachMeeting {
                  background: any SealedBackupBackgroundTaskAsserting) {
         (self.store, self.radio, self.now, self.tickEvery, self.background) = (store, radio, now, tickEvery, background)
         arrivals = CoachMeetingArrivals(store: store)
+        files = CoachMeetingFiles(store: store, arrivals: arrivals)
         radio.onEvent = { [weak self] in self?.hear($0) }
     }
 
@@ -106,6 +109,38 @@ final class CoachMeeting {
     /// What came, in the order it came.
     var items: [CoachMeetingItem] { arrivals.items }
 
+    /// The same with the files, for the pages.
+    var things: CoachMeetThings {
+        var clips = Set(files.files.filter { !$0.isVideo && $0.isSaved }.map(\.id))
+        if let coachID, items.contains(where: { $0.copy != nil }) { clips.formUnion(store.coachFiles.copies(from: coachID).flatMap(\.clips.keys)) }
+        return CoachMeetThings(items: items, files: files.files, clipsHere: clips)
+    }
+
+    /// The own id of the coach the page is about, once it is saved here.
+    var coachID: UUID? { attempt?.coachID }
+
+    // MARK: Giving the coach a check-in
+
+    /// The own id of the coach whose device is connected now and has proved to be theirs.
+    var connectedCoachID: UUID? { attempt?.isConnected == true ? coachID : nil }
+
+    /// Whether ``giveCheckIn(_:id:)`` would take one: a coach is connected, and no other check-in is on its way.
+    var isGivingPossible: Bool { !isStopped && connectedCoachID != nil && files.isFreeForCheckIn }
+
+    /// The check-in that goes, or went last, with the coach's answer. Nil again when the meeting ended before there was one.
+    var checkIn: CoachMeetingCheckIn? { files.checkIn }
+
+    /// Gives the connected coach a check-in: a whole `CheckInFile`, already locked for them. ``checkIn`` tells how it goes. A connection that is
+    /// lost and comes back goes on by itself.
+    ///
+    /// - Returns: False when nothing was done: ``isGivingPossible`` is false, it is empty or too large, or its id has had an answer in this
+    ///   meeting that isn't one of those after which it `canBeTriedAgain`.
+    @discardableResult func giveCheckIn(_ bytes: Data, id: UUID) -> Bool {
+        guard mayGoOn(), isGivingPossible, let file = files.hold(bytes, id: id) else { return false }
+        attempt?.give(file)
+        return true
+    }
+
     // MARK: What the person does
 
     /// Taps a row of the list: connects to a saved coach, pairs with anybody else. Another tap on the row that is dialled does nothing.
@@ -113,7 +148,7 @@ final class CoachMeeting {
         guard mayGoOn(), attempt?.isDialling ?? true, let row = nearby.first(where: { $0.id == id }) else { return }
         if let attempt, attempt.picked.id == id { return }
         endAttempt()
-        arrivals.forget()
+        forgetThings()
         begin(row)
     }
 
@@ -169,7 +204,7 @@ final class CoachMeeting {
     func backToList() {
         guard mayGoOn() else { return }
         endAttempt()
-        arrivals.forget()
+        forgetThings()
         look()
     }
 
@@ -196,6 +231,7 @@ final class CoachMeeting {
         radio.stopLooking()
         (nearby, refused, pairsAnew) = ([], [], nil)
         arrivals.forget()
+        files.stop()
         endGrace()
         if store.coachMeeting === self { store.coachMeeting = nil }
     }
@@ -285,8 +321,8 @@ final class CoachMeeting {
     private func begin(_ row: CoachMeetingRow, preferring record: UUID? = nil) {
         guard let owner = ShownName(store.resolvedProximityDisplayName) ?? ShownName(UIDevice.current.model) else { return }
         let goal = goal(for: row.invitation.coachName, preferring: record)
-        if record == nil || goal != record.map({ .meet($0) }) { arrivals.forget() }
-        let next = CoachMeetingAttempt(row, goal: goal, radio: radio, store: store, arrivals: arrivals, now: now)
+        if record == nil || goal != record.map({ .meet($0) }) { forgetThings() }
+        let next = CoachMeetingAttempt(row, goal: goal, radio: radio, store: store, arrivals: arrivals, files: files, now: now)
         attempt = next
         if goal == .pair, hasNoRoom(for: row.invitation.coachName) { return next.turnAway() }
         do {
@@ -318,6 +354,11 @@ final class CoachMeeting {
     private func hasNoRoom(for name: ShownName) -> Bool {
         let kept = store.coachBook.coaches
         return kept.count >= CoachBook.maxCoaches && !kept.contains { ShownName($0.name) == name }
+    }
+
+    private func forgetThings() {
+        arrivals.forget()
+        files.forget()
     }
 
     private func endAttempt() {
