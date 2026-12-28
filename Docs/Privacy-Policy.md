@@ -394,7 +394,13 @@
      owner that day): §7's "Looking up a barcode" no longer says one tap per lookup, never automatically. What is sent is
      unchanged. Sending without a tap is less protective under §13, so it needs a fresh yes: someone who had already
      allowed Web nutrition lookup is asked once (`BarcodeAutoLookupChoice`), and until they agree the button stays as
-     it was. The effective date stays December 23, 2026. -->
+     it was. The effective date stays December 23, 2026.
+     And 2026-12-27 (pairing with a coach in person, built switched off): §6 gains "Coaches.", and §1 names pairing
+     with a coach beside what puts something in iCloud and what goes phone to phone. The passage was approved by the
+     owner, then changed with the owner's approval after it was checked against the code: a new iPhone knows the coach
+     only if the coach list came over in a backup; pairing sends the name used nearby in Fernlet; and a planned
+     workout's notes carry the coach's name as well as the ID. Unlike the friends' keys, a coach's pairing key is in
+     iCloud Keychain. The effective date is unchanged. -->
 
 **Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay
@@ -420,9 +426,9 @@ This policy explains, in plain language, exactly what data Fernlet handles and w
 Fernlet has no backend that we operate. Your data lives in three places, all under your control:
 
 1. **On your device** — the default home for nearly everything you log.
-2. **Your personal iCloud account** — if you turn on iCloud sync, encrypted backup or a household's sharing (Section 6). This is
+2. **Your personal iCloud account** — if you turn on iCloud sync, encrypted backup or a household's sharing, or pair with a coach (Section 6). This is
    Apple's infrastructure tied to your Apple ID, not ours. We never receive a copy.
-3. **Directly between phones, in person** — for the optional friend features, which work over a
+3. **Directly between phones, in person** — for the optional friend features and coaches, which work over a
    short-range peer-to-peer connection when two people are physically near each other.
 
 When you choose to send a recipe or a workout in Messages, that copy goes to the people you
@@ -754,6 +760,14 @@ each part; for a workout, its name, exercises, sets and reps, its day and any no
 conversation, and anyone they forward it to, can read what the card carries; we never see it, and
 Fernlet cannot take it back once sent. A card you receive is only a suggestion: nothing is saved
 until you open it in Fernlet, review it, and confirm.
+
+**Coaches.** If you pair with a coach in person, Fernlet keeps a pairing key for that coach, one per coach. Unlike the keys for friends, this key is stored in iCloud Keychain. A new iPhone signed in to your Apple Account still recognizes your coach if your coach list comes over too, in a device backup with "Include local data in iOS backup" on. Apple encrypts iCloud Keychain end to end; we cannot read it.
+
+Fernlet also keeps a short list of your coaches on your phone: each coach's name, an ID and the day you paired. This list is not synced to iCloud. It is part of your device backup only if "Include local data in iOS backup" is on.
+
+A plan a coach hands you becomes planned workouts in your calendar. Each one carries that coach's ID (a random identifier, not a name), and syncs with your workouts if iCloud sync is on. Their notes also say your coach's name. Both stay on those workouts after you remove the coach.
+
+A coach can hand you plans and recipes. They never see your journal, periods, intimacy, friends or places. Pairing sends your coach's device only the name you go by nearby in Fernlet ("iPhone" if you haven't set one) and a pairing key.
 
 **Location and the map.** Location is optional. If you allow it, Fernlet uses it on your phone to
 place your companion on the map and to uncover the map as you go, and, as before, for gentle
