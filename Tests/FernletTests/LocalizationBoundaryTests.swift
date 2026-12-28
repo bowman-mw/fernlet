@@ -9273,6 +9273,7 @@ struct LocalizationBoundaryTests {
         "Rep %lld barely moved. Something to aim past next time.": "the rep's number",
         // One thing is drawn another way, so this only ever reads two or more.
         "%lld meals logged": "the toast names a single meal instead",
+        "coachCopy.film.sides": "CoachCopyContent says it only for an exercise filmed from more than one side",
         "coachCopy.deleteAll*": "only for three or more copies; one and two have words of their own",
         "%lld pieces · %lld m · %@ rowing · %@ /\u{2060}500\u{00A0}m average": "RowingWords.summary says it only for intervals (two or more pieces)",
         "%@, stamp, %lld trips": "only when trips > 1", "%lld trips": "always more than one trip",
