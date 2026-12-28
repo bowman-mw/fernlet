@@ -56,6 +56,8 @@ nonisolated struct WornWaysSkeleton {
     static let strayShare = 0.55
     /// The longest link looked at, in lattice steps.
     static let maxStraySteps = 9
+    /// How far both roads must carry on past such a link each way, in lattice steps: past a stub, the link is the road.
+    static let carriesOn = 5
     /// The longest spur taken off, and the longest link between two junctions drawn as one, in lattice steps (about 15 m).
     static let maxSpurSteps = 3
     static let maxLinkSteps = 3
@@ -341,10 +343,22 @@ nonisolated struct WornWaysSkeleton {
                 let link = path[1..<(path.count - 1)]
                 let busiest = max(density[node], density[end])
                 guard link.contains(where: { trips[$0] < Self.roadTrips && density[$0] < Self.strayShare * busiest }) else { continue }
+                guard doesCarryOn(past: node, without: link), doesCarryOn(past: end, without: link) else { continue }
                 for own in link { kept[own] = false }
             }
         }
         thin()
+    }
+
+    /// Whether every line out of `junction` but `link` runs at least ``carriesOn`` steps.
+    private func doesCarryOn(past junction: Int, without link: ArraySlice<Int>) -> Bool {
+        around(junction).filter { !link.contains($0) }.allSatisfy { arm in
+            var seen = Set(link).union([junction, arm]), edge = [arm]
+            for _ in 1..<Self.carriesOn {
+                edge = edge.flatMap(around).filter { seen.insert($0).inserted }
+            }
+            return !edge.isEmpty
+        }
     }
 
     private func isKept(_ node: HexCell) -> Bool { index[node].map { kept[$0] } ?? false }

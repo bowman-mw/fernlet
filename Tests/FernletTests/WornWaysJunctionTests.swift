@@ -299,7 +299,9 @@ struct WornWaysJunctionTests {
 
     /// A right turn, a short run and a left are drawn as that, in line with the road, never one slanted crossing.
     @Test(arguments: [twoTurns, twoTurns.south, offsetCrossing, offsetCrossing.south]) func twoTurnsKeepTheirRun(scene: Scene) {
-        let kept = Self.seeds.filter { Drawn(scene, seed: $0).hasRun(from: (0, 0), to: (0, -50)) }.count
+        let drawn = Self.seeds.map { Drawn(scene, seed: $0) }
+        let kept = drawn.filter { $0.hasRun(from: (0, 0), to: (0, -50)) }.count
+        #expect(drawn.allSatisfy { $0.looseEnds == scene.roads.count + (scene.roads.count == 2 ? 1 : 0) }, "no road breaks: \(drawn.map(\.looseEnds))")
         #expect(kept >= Self.seeds.count - 1, "\(kept) of \(Self.seeds.count)")
     }
 
