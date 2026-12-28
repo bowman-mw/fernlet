@@ -259,7 +259,7 @@ import Testing
 
         let old = try Rig()
         try old.save()
-        old.coach.speaksVersion = 2
+        old.coach.speaksVersion = 9
         try old.meet()
         #expect(try old.page == .oldSelf)
 
@@ -300,7 +300,7 @@ import Testing
         try rig.meet()
         #expect(rig.coach.phoneKnows == rig.coach.standing && meeting.items.map(\.reply) == [.saved])
 
-        let newer = try #require(CoachStanding(coach: rig.coach.standing.coach, edition: 2, receivingKey: Data(repeating: 7, count: 32), removedDevices: []))
+        let newer = try #require(CoachStanding(coach: rig.coach.standing.coach, edition: 2, receivingKey: Data(repeating: 7, count: ReceivingKey.length), removedDevices: []))
         rig.coach.standing = newer
         meeting.backToList()
         rig.radio.deliver()

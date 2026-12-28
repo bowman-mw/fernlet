@@ -204,6 +204,9 @@ final class CoachMeetingAttempt {
         case .keep(let standing): return [.handOver(keep(standing) ? .kept(standing) : .couldNotKeep(standing))]
         case .ask(let coach): return ask(about: coach)
         case .take(let item): return [.handOver(.replies(item.id, arrivals.take(item, from: giver)))]
+        // This Fernlet has no place for a file yet, and none for the id the coach gives this phone. The coach's device offers both again.
+        case .file(.look(let file)): return [.handOver(.file(.replies(file.id, .needsUpdate)))]
+        case .file, .keepAddress: break
         }
         return []
     }

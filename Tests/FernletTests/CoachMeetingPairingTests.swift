@@ -119,7 +119,7 @@ import Testing
         #expect(try stops.page == .pairingStopped(mayComeBack: false))
 
         let old = try Rig(coach: CoachDeviceDouble(isWilling: true))
-        old.coach.speaksVersion = 2
+        old.coach.speaksVersion = 9
         old.coach.waitForNewPhone()
         try old.choose()
         old.radio.deliver()

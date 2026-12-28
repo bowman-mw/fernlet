@@ -1,18 +1,20 @@
 # ``FernletCoachPairing``
 
-How a coach's device and a trainee's phone pair in person, and how the coach then hands over plans and recipes: the rules for both sides, and the bytes they send.
+How a coach's device and a trainee's phone pair in person, and how the coach then hands things over: the rules for both sides, and the bytes they send.
 
 ## Overview
 
 Fernlet runs the phone's side and the Fernlet Coach app the coach's. Both use this one module, so the two can't drift apart. There is no radio, camera, screen or store in it.
-**Fernlet runs the phone's side with the feature switched off in every shipping build, and an outside review comes before one has it on.**
+**Fernlet runs the phone's side with the feature switched off in every shipping build.**
 
 Each side is a value that can't be copied. The app tells it what happened, with a reading of the continuous clock, and does what comes back, in that order:
 
 - **Pairing**: ``CoachSide`` with ``CoachEvent``, ``CoachAction`` and ``CoachStage``; ``PhoneSide`` with ``PhoneEvent``, ``PhoneAction`` and ``PhoneStage``. ``PhoneJoining`` then puts the phone with a trainee.
-- **Handing over**: ``HandOverCoach`` and ``HandOverPhone``, each with its own events, actions and stage.
+- **Handing over**: ``HandOverCoach`` and ``HandOverPhone``, each with its own events, actions and stage. Files in pieces go by ``HandOverFileEvent`` and ``HandOverFileAction``, the same on both.
 
-<doc:PairingFormat> and <doc:HandOverFormat> say what each step proves and hold the bytes.
+Beside them are the things that also go without a meeting: ``CheckInFile``, ``NewKeyNotice`` and the ``LinkSignature``.
+
+<doc:PairingFormat>, <doc:HandOverFormat> and <doc:CheckInFormat> say what each step proves and hold the bytes.
 
 ### Using it over a radio
 
@@ -29,6 +31,8 @@ Each side is a value that can't be copied. The app tells it what happened, with 
 - When ``HandOverPhoneAction/ask(_:)`` comes, take the coach who was just paired out of the saved ones before the page is up, and hold their key in memory only. Until the trainee says yes they aren't a second
   coach, and an app that is closed meanwhile has kept nothing.
 - The coach's app keeps ``PairedPhone/key`` and ``PairedPhone/name``, and makes the phone from them again with ``PairedPhone/init(kept:name:)``.
+- For a file, do each ``HandOverFileAction`` in turn and answer it, those of one file in the order they came. Write a piece where it says, and cut off what is behind it. Keep what is there of a file under all of its
+  ``HandOverFile``, and never open it before ``HandOverFileAction/take(_:)``.
 - Send `timePassed` every second or so while there is a connection.
 
 ### Invariants
@@ -51,6 +55,7 @@ It builds for iOS 27 and native macOS 26 (it is in the package's `MacReady` prod
 
 - <doc:PairingFormat>
 - <doc:HandOverFormat>
+- <doc:CheckInFormat>
 
 ### Pairing
 
@@ -79,6 +84,34 @@ It builds for iOS 27 and native macOS 26 (it is in the package's `MacReady` prod
 - ``CoachStanding``
 - ``CoachDeviceMark``
 - ``KnownCoach``
+
+### Files in pieces
+
+- ``HandOverFile``
+- ``HandOverFileEvent``
+- ``HandOverFileAction``
+- ``HandOverFileReply``
+- ``HandOverFileProgress``
+- ``HandOverFileHash``
+
+### Check-ins and copies
+
+- ``CheckIn``
+- ``CheckInFile``
+- ``CheckInLimits``
+- ``CopyDocument``
+- ``Measured``
+- ``Amount``
+- ``CalendarDay``
+
+### The receiving key, and what the coach signs
+
+- ``ReceivingKey``
+- ``ReceivingPrivateKey``
+- ``NewKeyNotice``
+- ``AcceptedKey``
+- ``KeyNumber``
+- ``LinkSignature``
 
 ### On the wire
 

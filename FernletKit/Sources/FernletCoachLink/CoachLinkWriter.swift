@@ -1,3 +1,4 @@
+import FernletCoachPairing
 import FernletDomainModel
 import FernletExchange
 import Foundation
@@ -8,8 +9,11 @@ public nonisolated enum CoachLinkWriter {
     ///
     /// Everything is after the "#", so a web server sees only `/plan/` or `/recipe/`. The finished address
     /// is measured and looked for in a message before it is handed back.
-    public static func url(for link: CoachLink) throws(CoachLinkMakeFailure) -> URL {
-        let document = try checkedDocument(for: link)
+    ///
+    /// - Parameter key: The coach's lasting key, to sign it with. The link has to name the coach by id then. Without one the link is from nobody in
+    ///   particular, as links were before.
+    public static func url(for link: CoachLink, signedBy key: CoachLastingKey? = nil) throws(CoachLinkMakeFailure) -> URL {
+        let document = try checkedDocument(for: link, signedBy: key)
         guard document.count <= CoachLinkLimits.maxMeasurableDocumentBytes else {
             // Not packed at all, so the count is the document's own.
             throw .tooLong(characters: document.count)
@@ -32,8 +36,12 @@ public nonisolated enum CoachLinkWriter {
 
     /// The document of `link`, after the reader's own code has opened it: a link is never made that a
     /// phone would call broken.
-    static func checkedDocument(for link: CoachLink) throws(CoachLinkMakeFailure) -> Data {
-        guard isValid(link.content), let document = CoachLinkDocument(link) else { throw .invalidContent }
+    static func checkedDocument(for link: CoachLink, signedBy key: CoachLastingKey? = nil) throws(CoachLinkMakeFailure) -> Data {
+        guard isValid(link.content), var document = CoachLinkDocument(link) else { throw .invalidContent }
+        if let key {
+            guard link.coach?.id != nil, let proof = CoachLinkProof.text(for: document, by: key) else { throw .notSigned }
+            document.proof = proof
+        }
         do {
             let data = try document.encoded()
             _ = try CoachLinkDocument.link(from: data, kind: link.kind)

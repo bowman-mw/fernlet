@@ -153,11 +153,11 @@ let package = Package(
         ),
         // Layer 1 — a coach's plan or recipe as a fernlet.com link, written by the Coach app and read by
         // Fernlet. It reuses FernletExchange's DEFLATE and base64url (`package` there) and its recipe
-        // validator, and must never depend on any `Private*`, `AIProviders`, `CloudKitSync` or
-        // HealthKit-holding module. Builds for iOS and the Mac; in `MacReady`. Nonisolated.
+        // validator, and FernletCoachPairing signs and checks with the coach's key. It must never depend on
+        // any `Private*`, `AIProviders`, `CloudKitSync` or HealthKit-holding module. Builds for iOS and the Mac; in `MacReady`. Nonisolated.
         .target(
             name: "FernletCoachLink",
-            dependencies: ["FernletDomainModel", "FernletExchange"]
+            dependencies: ["FernletDomainModel", "FernletExchange", "FernletCoachPairing"]
         ),
         // Layer 0 — the rules by which a coach's device and a trainee's phone pair in person and then hand
         // things over, for both sides, and the bytes they send: Fernlet runs the phone's side, the Coach

@@ -141,4 +141,18 @@ nonisolated enum CoachLinkFixtures {
         _Ej8L_JSz8_WMYKWtjLVTvYtOE568nej9hvvQLIX6wi8Z0rEbvHMBvILVQu4R8CmQPYD1B_F5BQ4xVpjA61TzqngDugB3w_i842gw2q1okgjd5AaXTVNZB3T\
         r7wP8gzJAf41end_yKaBri6czHPcNRG6GjZE2r6NKIrshFJEWOFC0k_y0to8qh3kUBmX1td6PA4dJaBD_anBs0GCN0UQGgu9gbNJP-ADO4wj6Py8-_AM
         """
+
+    /// The same plan for one trainee and signed by the key of 32 times the byte 2, as the writer wrote it on 2026-12-27.
+    static let signedPlan = """
+        https://fernlet.com/plan/#v1.QwFQByL0iEOhlVTbUtswEP0VjZ5txnYISXgLSSjl0qZAoZfpdBRrHWsiS64kJ6QM__96VSXASSqF-ktZHe_bs7Z6mmq\
+        U5PbyngtNDenAc9XuD1ihMjjrDcH8U98PeoN0O_o6dvENGAKlYAoq9YQR8CmmlTMIf3DIyS4PZqn3tSqBli3-g36iG2YBz9xp1ep5Ps_d6MooKVkykdXuxwK\
+        i_flh0d2xHO2tPTw-70_vFcc7vAxMtpLsG7IlvQwY9JCQC1Y_K7R6xMIdmFSgqb5NpE5n6O2CCUUW2viQU-aY1NP3Q7S_0xOUROyvCiUGj3HcCA66__vu6ru\
+        O4ydeOLwMlxkC7YRzVN-uuINWKo7EX-aAdnlp4qEoweENsH4F2IVyaP0Gj_h-DvKtaksnJAJkbwKTSkcZu-xFD7Y-msKn3iV14GDEMnZSVl6HKjq2nuKz-tB\
+        Gcq_9YDL8Yh0GtZLXTAlmCIcGJci29D7XG2cNHI9Oze6vPLR3K_edAO6ADHN3RhLBwr__HKDsJjaZEcOwpA1J8oxkv73mSGoOsKkRpcO2QPgYoZYsdWWI1As\
+        wxCeACOU0cTmQ_TGpt9hp1QxRFJtV0o4gEsDGIxc7YJW5FDfGPgM6E8hNhnQE1dTminXDSez33zNRj_dizBZoMnWw3uTLXd3xuvPWjnces_p2Ol9wgUiit9k\
+        jYkv1bGdbKqYjIBKYnRi391_wUbP_ztPn8tyJ08ry5bUzqtSWerEXDj8SxdMIp-vJ68M801xIRTOzap8kOGOc3X6_NvPTRJkyw4XeiPEWHW6F-GQALtzq8Qu\
+        Ls9552GuwGG2TKV1H5PcuED9UNiAMDw4p_SA5sLsDskTOAsu7akglDCj1HYb53vds3Lq3ILy2b5lCwG1wM9Yxg31nHjBtrKdKl_n03M9Rks62FLDsI4CRP_b\
+        JWRTNwBHzIHfk88JQEnCodrXdMAQzSOJB5SGq0zhITt_xa939iic563JqP_l4sPFx-uyk53cdn4fdz91Z-NyJj7enM1PdHE-OL2q7rrfypPL_qbl1UqUx3z-\
+        9_spPu1q4_kAcnWd6Np_8HPi16fSbpPeHiJ2vRccPfwA
+        """
 }

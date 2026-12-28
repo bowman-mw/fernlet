@@ -13,6 +13,8 @@ import Testing
         var events: [CoachRadioEvent] = []
         private(set) var saved: PairedCoach?, taken: [HandOverItem] = [], kept: [CoachStanding] = []
         private(set) var couldNotSend = 0
+        /// The clock of the rules on this phone.
+        var clock: () -> ContinuousClock.Instant = { .now }
         private var side: PhoneSide?
         private var handOver: HandOverPhone?
 
@@ -34,7 +36,7 @@ import Testing
         }
 
         func tell(_ event: PhoneEvent) {
-            for action in side?.handle(event, at: .now) ?? [] {
+            for action in side?.handle(event, at: clock()) ?? [] {
                 switch action {
                 case .send(let message, _): send(message.bytes)
                 case .hangUp: radio.leave()
@@ -48,13 +50,15 @@ import Testing
         }
 
         func tell(_ event: HandOverPhoneEvent) {
-            for action in handOver?.handle(event, at: .now) ?? [] {
+            for action in handOver?.handle(event, at: clock()) ?? [] {
                 switch action {
                 case .send(let bytes, _): send(bytes)
                 case .hangUp: radio.leave()
                 case .keep(let standing): kept.append(standing); tell(.kept(standing))
                 case .ask(let coach): Issue.record("asked about \(coach)")
                 case .take(let item): taken.append(item); tell(.replies(item.id, .saved))
+                case .keepAddress(let id): tell(.keptAddress(id))
+                case .file: break
                 }
             }
         }
@@ -278,23 +282,27 @@ import Testing
     func otherVersion() throws {
         let (radio, phone) = try Self.meeting()
         radio.coach.know(phone.key.publicKey.rawRepresentation)
-        radio.coach.speaksVersion = 2
+        radio.coach.speaksVersion = 9
         radio.coach.waitForKnownPhone()
         try phone.dial(known: true)
         radio.deliver()
         #expect(phone.handOverStage == .ended(.thisIsTooOld, by: .thisDevice))
 
         let (other, stranger) = try Self.meeting(isWilling: true)
-        other.coach.speaksVersion = 2
+        other.coach.speaksVersion = 9
         other.coach.waitForNewPhone()
         try stranger.dial()
         other.deliver()
         #expect(stranger.stage == .ended(.otherVersion, by: .thisDevice))
     }
 
+    /// The clock of the rules stands still on both ends. A step of a hand-over may take 10 seconds, and on a busy machine the main actor can be
+    /// taken for longer than that between two messages: with a real clock the hand-over then ends, as it should, and never gets there.
     @Test("By itself, with a willing coach, as a test scene uses it")
     func byItself() async throws {
         let (radio, phone) = try Self.meeting(isWilling: true, pace: .byItself(after: .milliseconds(1)))
+        let start = ContinuousClock.now
+        (radio.coach.clock, phone.clock) = ({ start }, { start })
         radio.coach.waitForNewPhone()
         try phone.dial()
         try await Self.wait { phone.stage == .scanning(nil) }
@@ -306,7 +314,7 @@ import Testing
         #expect(phone.saved != nil)
     }
 
-    /// Turns, not seconds: a busy machine may take long over each.
+    /// Turns, not seconds: a busy machine may take long over each. The clock of the rules has to stand still meanwhile.
     private static func wait(for isThere: () -> Bool) async throws {
         for _ in 0..<5_000 where !isThere() { try await Task.sleep(for: .milliseconds(2)) }
         #expect(isThere())

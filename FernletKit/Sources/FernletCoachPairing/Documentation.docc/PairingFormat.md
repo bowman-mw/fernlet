@@ -5,7 +5,7 @@ What each step of a pairing proves, what it doesn't, and the bytes it sends.
 ## Overview
 
 The rules are ``CoachSide`` and ``PhoneSide``. Fernlet runs the phone's side, switched off in every shipping build; the radio, the camera, the screens and the store are the app's.
-**An outside review comes before any of this ships.** <doc:HandOverFormat> says how two paired devices know each other again.
+<doc:HandOverFormat> says how two paired devices know each other again.
 
 ## The steps
 
@@ -165,9 +165,9 @@ asked properly is hung up on, and after that the pairing ends.
 - **An old proof just after a new code ends the pairing.** If a proof for the old code is still on its way when the coach taps "Show a new code", it is a
   wrong proof for the new one. It fails on the safe side, and they start over.
 - **Ed25519 keys of small order aren't looked for.** CryptoKit takes them. A phone that uses one harms only its own pairing, as far as was seen: the
-  coach's key is held by its fingerprint. The outside review should confirm it.
+  coach's key is held by its fingerprint. A review should confirm it.
 
-## What an outside review must look at
+## What a review must look at
 
 1. How ProximityKit makes `binding`: its join, that someone in between gets two different ones, that a device that comes back proves it is the same, and that what is sent is
    encrypted under the same secret. Whether `binding` may stand in for keying material exported from TLS, also when somebody only passes the bytes on.

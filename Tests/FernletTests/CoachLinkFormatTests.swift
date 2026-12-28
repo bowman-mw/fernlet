@@ -359,9 +359,9 @@ struct CoachLinkFormatTests {
 
     // MARK: The module
 
-    @Test("The module reaches the domain values and the exchange core, and nothing else")
+    @Test("The module reaches the domain values, the exchange core and the pairing rules, and nothing else")
     func dependencies() throws {
         #expect(try MessagesExtensionBoundaryTests.linkedModuleClosure(of: ["FernletCoachLink"]).sorted()
-                == ["FernletCoachLink", "FernletDomainModel", "FernletExchange", "FernletFoundation"])
+                == ["FernletCoachLink", "FernletCoachPairing", "FernletDomainModel", "FernletExchange", "FernletFoundation"])
     }
 }

@@ -4,7 +4,8 @@ import Foundation
 ///
 /// `https://fernlet.com/plan/#…` and `https://fernlet.com/recipe/#…`, or the app's own scheme,
 /// `fernlet://plan/#…` and `fernlet://recipe/#…`. A browser never sends what follows the "#", so a web
-/// server sees only `/plan/` or `/recipe/`. Fernlet itself never requests either address.
+/// server sees only `/plan/` or `/recipe/`. Fernlet itself never requests either address. ``CoachKeyLink`` has a
+/// third one, `/coach-key/`, for something that is no ``CoachLink``.
 nonisolated enum CoachLinkAddress {
     /// The website's host. A link's name for itself, not a place the app connects to.
     static let host = "fernlet.com"
@@ -14,32 +15,33 @@ nonisolated enum CoachLinkAddress {
     static let versionPrefix = "v1."
 
     /// The https address carrying `packed`, or nil if it is no URL.
-    static func url(kind: CoachLinkKind, packed: String) -> URL? {
+    static func url(kind: CoachLinkKind, packed: String) -> URL? { url(path: kind.pathName, packed: packed) }
+
+    /// As ``url(kind:packed:)``, for anything that has a path segment of its own.
+    static func url(path: String, packed: String) -> URL? {
         var parts = URLComponents()
         parts.scheme = "https"
         parts.host = host
-        parts.path = "/\(kind.pathName)/"
+        parts.path = "/\(path)/"
         parts.percentEncodedFragment = versionPrefix + packed
         return parts.url
     }
 
-    /// What `url`'s scheme, host and path say it is, or nil when it is no coach link. Only an exact address
+    /// What `url`'s scheme, host and path say it is, or nil when it is no coach link.
+    static func kind(of url: URL) -> CoachLinkKind? { CoachLinkKind.allCases.first { has(url, path: $0.pathName) } }
+
+    /// Whether `url`'s scheme, host and path are the ones for this path segment. Only an exact address
     /// counts: https or the app's scheme, no port, user or query, the final slash optional.
-    static func kind(of url: URL) -> CoachLinkKind? {
+    static func has(_ url: URL, path wanted: String) -> Bool {
         guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
               parts.percentEncodedQuery == nil, parts.port == nil,
               parts.percentEncodedUser == nil, parts.percentEncodedPassword == nil,
-              let urlHost = parts.percentEncodedHost?.lowercased() else { return nil }
+              let urlHost = parts.percentEncodedHost?.lowercased() else { return false }
         let path = parts.percentEncodedPath
         switch parts.scheme?.lowercased() {
-        case "https":
-            guard urlHost == host else { return nil }
-            return CoachLinkKind.allCases.first { path == "/\($0.pathName)/" || path == "/\($0.pathName)" }
-        case appScheme:
-            guard path.isEmpty || path == "/" else { return nil }
-            return CoachLinkKind.allCases.first { urlHost == $0.pathName }
-        default:
-            return nil
+        case "https": return urlHost == host && (path == "/\(wanted)/" || path == "/\(wanted)")
+        case appScheme: return urlHost == wanted && (path.isEmpty || path == "/")
+        default: return false
         }
     }
 

@@ -28,10 +28,16 @@ import Foundation
     private(set) var phones: Set<Data> = []
     /// What the hand-over brings, also one that hasn't begun.
     private(set) var items: [HandOverItem] = []
+    /// What this coach calls the trainee, whichever phone it is with.
+    var trainee = UUID()
     /// The standing a phone said it has saved.
     private(set) var phoneKnows: CoachStanding?
     /// The row this device is listed as. Nil while it is with a phone, holds the place for one, or is done.
     private(set) var listing: CoachListing?
+
+    /// The clock of the rules, before ``letTimePass(_:)``. A test that waits for things to arrive stops it, or a machine that is slow for
+    /// longer than a step may take ends the hand-over.
+    var clock: () -> ContinuousClock.Instant = { .now }
 
     /// Set by the radio.
     var onSend: ((Data) -> Void)?, onHangUp: (() -> Void)?, onListing: (() -> Void)?
@@ -152,7 +158,7 @@ import Foundation
 
     // MARK: Inside
 
-    private var now: ContinuousClock.Instant { .now + ahead }
+    private var now: ContinuousClock.Instant { clock() + ahead }
 
     /// Gives the pairing rules one event, and then whatever follows from it on this device.
     private func pairing(_ first: CoachEvent) {
@@ -192,7 +198,7 @@ import Foundation
     }
 
     private func startHandOver(with phones: Set<Data>) {
-        handOver = HandOverCoach(key: CoachLastingKey(key), device: device, standing: standing, phones: phones)
+        handOver = HandOverCoach(key: CoachLastingKey(key), device: device, standing: standing, phones: Dictionary(uniqueKeysWithValues: phones.map { ($0, trainee) }))
         for item in items { handingOver(.give(item)) }
     }
 
@@ -202,7 +208,8 @@ import Foundation
             case .send(let bytes, _): send(bytes)
             case .hangUp: hangUp()
             case .phoneKnows(let standing): phoneKnows = standing
-            case .answered: break
+            // It hands no files over, and takes none.
+            case .answered, .phoneHasAddress, .file: break
             }
         }
     }

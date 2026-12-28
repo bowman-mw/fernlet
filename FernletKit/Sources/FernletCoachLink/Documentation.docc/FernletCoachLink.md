@@ -14,9 +14,18 @@ reads. Both are pure functions over values: nothing here opens a page, saves a p
 
 ### What a link proves
 
-Nothing. ``CoachLink/coach`` is what the link says, and anyone can type a name. The checksum catches a link
-that was cut or changed by accident, not one made up on purpose. There is no signature yet, so an app must
-treat every link as coming from a stranger.
+By itself, nothing. ``CoachLink/coach`` is what the link says, and anyone can type a name. The checksum catches a link
+that was cut or changed by accident, not one made up on purpose.
+
+A link the coach signed proves more to a phone that was paired with them. ``CoachLink/origin(among:)`` looks at the signature with the key from the pairing, and then at ``CoachLink/addressee``:
+
+- **Yours, someone else's, or anyone's**: it is this coach's, and made for the trainee whose phone this is, for another one, or for nobody in particular. A link that is sent on to another trainee's phone is someone else's there.
+- **Can't tell whose**: it is this coach's and made for one trainee, and this phone hasn't heard yet what the coach calls its own. The next hand-over says it.
+- **Nobody known**: not signed, or not with the key of the coach it names. An app treats it as coming from a stranger.
+
+None of it vouches for the name. An app shows the one it has saved for the coach's id, also on the plan or recipe itself.
+
+All of a coach's devices sign with one key. So a link from a device the coach has taken off since still counts, and one signed with a key the coach had before is from nobody known.
 
 ### The format, version 1
 
@@ -29,9 +38,11 @@ treat every link as coming from a stranger.
 - **Frame.** `0x43`, the frame version `0x01`, the kind (`0x50` plan, `0x52` recipe), the document's length
   as a big-endian `UInt16`, the first four bytes of the document's SHA-256, then the document as raw DEFLATE.
 - **Document.** JSON with sorted keys: `format` (`fernlet.coach.link`), `version`, `id`, `made` (whole
-  seconds since 1970), `coach` (`id`, `name`), `to`, `newVideos`, and one of `plan` and `recipe`. The coach
+  seconds since 1970), `coach` (`id`, `name`), `to`, `newVideos`, `proof`, and one of `plan` and `recipe`. The coach
   is written once, so a plan's own coach fields are empty in the link and filled from `coach` when it is
-  read. `to` is an id, never a name, and nothing writes it yet.
+  read. `to` is the trainee's id, never a name.
+- **Proof.** `proof` is an Ed25519 signature in unpadded base64url. It is over the whole document as it is sent, with nothing between the quotes of `proof`, which has to be there exactly once. A
+  Fernlet or a website from before it leaves the key out and opens the link as it always did. Signing and naming a trainee take about 150 characters of a link.
 
 These names and bytes are frozen: links already sent have to keep opening, and the website reads the same
 ones. `CoachLinkFormatTests` pins one link of each kind.
@@ -63,9 +74,13 @@ format; put a space or a new line after a link.
 ``CoachLinkDocuments`` writes and reads the document alone, for a coach who hands a plan or a recipe over in person (`FernletCoachPairing`). It may be up to
 ``CoachLinkDocuments/maxBytes`` long, never expires, and has to name the coach by the id of the one who is handing it over.
 
+### A coach's new receiving key
+
+``CoachKeyLink`` packs a `NewKeyNotice` in the same way behind `/coach-key/`. It isn't a ``CoachLink``, and a Fernlet from before it doesn't open one.
+
 ### Position relative to the walls
 
-On the **S3 wall**: a portable, non-walled target over `FernletDomainModel` and `FernletExchange` alone. It
+On the **S3 wall**: a portable, non-walled target over `FernletDomainModel`, `FernletExchange` and `FernletCoachPairing` alone. It
 must never depend on a `Private*` store, `AIProviders`, `CloudKitSync` or a module that holds HealthKit. On
 the **no-tracking wall**: it names `fernlet.com` to recognise its own links and holds no HTTP client. On the
 **localization wall**: every string here is a token. The companion background refresh may not import it.
@@ -90,3 +105,10 @@ product of its own, so the Coach app links it without the umbrella.
 - ``CoachLinkReadFailure``
 - ``CoachLinkLimits``
 - ``CoachLinkDocuments``
+
+### Who it is from
+
+- ``CoachLinkOrigin``
+- ``CoachLinkKnownCoach``
+- ``CoachLinkProof``
+- ``CoachKeyLink``

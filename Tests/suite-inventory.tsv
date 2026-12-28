@@ -52,6 +52,9 @@ CloudKitDataServiceTests	Tests/FernletTests/CloudKitDataServiceTests.swift	-
 CloudKitExpectedSchemaTests	Tests/FernletTests/CloudKitExpectedSchemaTests.swift	-
 CloudKitSchemaDeployTests	Tests/FernletTests/CloudKitSchemaDeployTests.swift	-
 CoachBookTests	Tests/FernletTests/CoachBookTests.swift	coach-meeting
+CoachCheckInFileTests	Tests/FernletTests/CoachCheckInFileTests.swift	coach-pairing
+CoachCopyTests	Tests/FernletTests/CoachCopyTests.swift	coach-pairing
+CoachHandOverFileTests	Tests/FernletTests/CoachHandOverFileTests.swift	coach-pairing
 CoachHandOverQuestionTests	Tests/FernletTests/CoachHandOverQuestionTests.swift	coach-pairing
 CoachHandOverTests	Tests/FernletTests/CoachHandOverTests.swift	coach-pairing
 CoachHandOverWireTests	Tests/FernletTests/CoachHandOverWireTests.swift	coach-pairing
@@ -60,6 +63,7 @@ CoachKeychainTests	Tests/FernletTests/CoachBookTests.swift	coach-meeting
 CoachLinkDecisionTests	Tests/FernletTests/CoachLinkDecisionTests.swift	coach-links
 CoachLinkDocumentsTests	Tests/FernletTests/CoachLinkDocumentsTests.swift	coach-pairing
 CoachLinkFormatTests	Tests/FernletTests/CoachLinkFormatTests.swift	coach-links
+CoachLinkOriginTests	Tests/FernletTests/CoachLinkOriginTests.swift	coach-links
 CoachLinkPagesTests	Tests/FernletTests/CoachLinkPagesTests.swift	coach-links
 CoachLinkReceivingTests	Tests/FernletTests/CoachLinkReceivingTests.swift	coach-links
 CoachLinksBoundaryTests	Tests/FernletTests/CoachLinksBoundaryTests.swift	coach-links
@@ -72,6 +76,7 @@ CoachMeetingPageTests	Tests/FernletTests/CoachMeetingPageTests.swift	coach-meeti
 CoachMeetingPairingTests	Tests/FernletTests/CoachMeetingPairingTests.swift	coach-meeting
 CoachMeetingQuestionTests	Tests/FernletTests/CoachMeetingQuestionTests.swift	coach-meeting
 CoachMeetingStopTests	Tests/FernletTests/CoachMeetingStopTests.swift	coach-meeting
+CoachNewKeyTests	Tests/FernletTests/CoachNewKeyTests.swift	coach-pairing
 CoachPairingAttackTests	Tests/FernletTests/CoachPairingAttackTests.swift	coach-pairing
 CoachPairingCodeTests	Tests/FernletTests/CoachPairingCodeTests.swift	coach-pairing
 CoachPairingJoiningTests	Tests/FernletTests/CoachPairingJoiningTests.swift	coach-pairing

@@ -24,6 +24,19 @@ enum PairingUse: String, CaseIterable {
     case comeBack = "come-back"
 }
 
+/// What a text is for that outlives the meeting. As with ``PairingUse``, each use has its own words and none of them is ever changed.
+enum KeptUse: String, CaseIterable {
+    /// The coach signs a text link.
+    case link = "link|coach-signs"
+    /// The coach signs the news of a new receiving key.
+    case newKey = "receiving-key|coach-signs"
+    /// The phone signs a check-in.
+    case checkIn = "check-in|phone-signs"
+    // Worked out, never signed.
+    case keyNumber = "receiving-key|number"
+    case checkInLock = "check-in|lock"
+}
+
 /// Bytes to sign, prove or hash. Every part comes with its length, so two different lists of parts never give the same bytes.
 /// The first two parts say what they are for and in which version.
 struct PairingText {
@@ -33,6 +46,9 @@ struct PairingText {
 
     /// For a hand-over. Its words start differently, so nothing made for one holds for the other.
     init(_ use: HandOverUse, version: Int) { self.init("fernlet-coach|hand-over|\(use.rawValue)", version: version) }
+
+    /// For something that is kept or sent by itself, outside any meeting.
+    init(_ use: KeptUse, version: Int) { self.init("fernlet-coach|\(use.rawValue)", version: version) }
 
     private init(_ use: String, version: Int) {
         add(Data(use.utf8))
