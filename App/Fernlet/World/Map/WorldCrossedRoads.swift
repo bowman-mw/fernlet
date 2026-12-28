@@ -72,7 +72,7 @@ final class WorldCrossedRoadsModel {
 
     @ObservationIgnored private var crossings = AtlasRoadCrossings()
     @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var pending: (cells: Set<HexCell>, atlas: WorldAtlas)?
+    @ObservationIgnored private var pending: (cells: Set<HexCell>, roads: WorldDrawnRoads)?
     /// The city the view is in, for the city view's roads over the fog (its own memo, so Home's explore layer
     /// keeps its own answers).
     @ObservationIgnored let cityMemo = WorldExploreMemo()
@@ -82,29 +82,29 @@ final class WorldCrossedRoadsModel {
         task?.cancel()
     }
 
-    /// Works the crossed roads out for `cells` over `atlas` (nil: none crossed).
-    func update(cells: Set<HexCell>, atlas: WorldAtlas?) {
-        guard let atlas else {
+    /// Works the crossed roads out for `cells` among `roads` (nil: none crossed).
+    func update(cells: Set<HexCell>, roads: WorldDrawnRoads?) {
+        guard let roads else {
             crossings = AtlasRoadCrossings()
             if drawing.roadCount > 0 { drawing = WorldRoadDrawing(generation: drawing.generation &+ 1, pieces: [], roadCount: 0) }
             return
         }
         guard task == nil else {
-            pending = (cells, atlas)
+            pending = (cells, roads)
             return
         }
-        run(cells: cells, atlas: atlas)
+        run(cells: cells, roads: roads)
     }
 
     /// One update off the main actor, then the newest waiting one.
-    private func run(cells: Set<HexCell>, atlas: WorldAtlas) {
+    private func run(cells: Set<HexCell>, roads: WorldDrawnRoads) {
         let start = crossings, generation = drawing.generation &+ 1
         task = Task { [weak self] in
             let (updated, made) = await Task.detached(priority: .utility) {
                 var next = start
-                next.update(cells: cells, atlas: atlas)
-                let changed = next.roadIndices != start.roadIndices
-                return (next, changed ? WorldRoadDrawing.make(roads: next.roads(in: atlas), generation: generation) : nil)
+                next.update(cells: cells, roads: roads)
+                let changed = next.roadIndices != start.roadIndices || !start.isAbout(roads)
+                return (next, changed ? WorldRoadDrawing.make(roads: next.roads, generation: generation) : nil)
             }.value
             guard let self, !Task.isCancelled else { return }
             self.finish(updated, drawing: made)
@@ -118,7 +118,7 @@ final class WorldCrossedRoadsModel {
         if let made { drawing = made }
         guard let next = pending else { return }
         pending = nil
-        run(cells: next.cells, atlas: next.atlas)
+        run(cells: next.cells, roads: next.roads)
     }
 }
 
@@ -174,7 +174,7 @@ enum WorldRoadPainter {
                      projection: Projection, width: (AtlasRoadKind) -> CGFloat) {
         guard projection.scale.isFinite, projection.scale > 0, size.width > 0, size.height > 0 else { return }
         for kind in AtlasRoadKind.allCases {
-            let path = self.path(drawing.pieces.filter { $0.kind == kind }, size: size, projection: projection)
+            let path = self.path(drawing.pieces.filter { $0.kind == kind }, size: size, projection: projection, joined: true)
             guard !path.isEmpty else { continue }
             stroke(path, width: width(kind), in: &context)
         }
@@ -192,14 +192,19 @@ enum WorldRoadPainter {
 
     /// The path of the visible `pieces`, clipped. Bounded: the pieces (at most ``WorldRoadDrawing/maxPieces``),
     /// each at most ``WorldRoadDrawing/maxPiecePoints`` points.
-    nonisolated static func path(_ pieces: [WorldRoadPiece], size: CGSize, projection: Projection) -> Path {
+    ///
+    /// `joined` keeps the pen down along a line, so the dashes run on through its points and a region's thousands of
+    /// points build in about a millisecond. Without it (the worn ways) the pen lifts at almost every point: the path
+    /// keeps its points in single precision, so its `currentPoint` seldom equals the next start, and asking for it
+    /// costs more the longer the path is.
+    nonisolated static func path(_ pieces: [WorldRoadPiece], size: CGSize, projection: Projection, joined: Bool = false) -> Path {
         let limit = WorldLayerGuard.viewMultiple * Double(max(size.width, size.height))
         let reach = CGRect(origin: .zero, size: size).insetBy(dx: -limit, dy: -limit)
         let margin = 40 / projection.scale
         let view = (minX: projection.originX - margin, minY: projection.originY - margin,
                     maxX: projection.originX + Double(size.width) / projection.scale + margin,
                     maxY: projection.originY + Double(size.height) / projection.scale + margin)
-        var path = Path()
+        var path = Path(), pen: CGPoint?
         for piece in pieces {
             let shift = projection.shift(piece)
             guard piece.maxX + shift >= view.minX, piece.minX + shift <= view.maxX,
@@ -211,8 +216,10 @@ enum WorldRoadPainter {
                 defer { previous = point }
                 guard let from = previous else { continue }
                 guard let clipped = clip(from, point, to: reach) else { continue }
-                if path.currentPoint != clipped.0 { path.move(to: clipped.0) }
+                let isOn = joined ? pen == clipped.0 : path.currentPoint == clipped.0
+                if !isOn { path.move(to: clipped.0) }
                 path.addLine(to: clipped.1)
+                pen = clipped.1
             }
         }
         return path

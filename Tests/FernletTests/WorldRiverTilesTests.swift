@@ -18,7 +18,7 @@ struct WorldRiverTilesTests {
     private static func signed(_ value: Int) -> [UInt8] { varint(value >= 0 ? value * 2 : -value * 2 - 1) }
 
     /// A region file as the script writes one: points are ten-thousandths of a degree from 40 N 125 W.
-    private static func file(rivers: [(km: Int, points: [(Int, Int)])], width: Int = 40, lakes: [(Int, Int, Int)] = [], extra: [UInt8] = [],
+    private static func file(rivers: [(km: Int, points: [(Int, Int)])], width: Int = 40, lakes: [(Int, Int, Int)] = [], extra: [UInt8] = [], roads: [UInt8] = [0],
                              shore: Data = allSea) throws -> Data {
         var body = varint(rivers.count)
         for river in rivers {
@@ -29,7 +29,7 @@ struct WorldRiverTilesTests {
         body += varint(lakes.count)
         var last = (0, 0)
         for lake in lakes { body += signed(lake.0 - last.0) + signed(lake.1 - last.1) + varint(lake.2); last = (lake.0, lake.1) }
-        body += extra
+        body += roads + extra
         let packed = try (Data(body) as NSData).compressed(using: .zlib) as Data
         return Data(WorldMapRegion.magic) + number(body.count) + number(packed.count) + packed + shore
     }
@@ -118,9 +118,9 @@ struct WorldRiverTilesTests {
     @Test func thePassportNeverReadsARegion() throws {
         let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "FernletKit/Sources/WorldMapStore")
-        for name in ["PassportStore.swift", "PassportBook.swift", "WorldAtlasShore.swift", "WorldAtlasTypes.swift"] {
+        for name in ["PassportStore.swift", "PassportBook.swift", "WorldAtlasShore.swift", "WorldAtlasTypes.swift", "WorldAtlasNearRoad.swift"] {
             let source = try String(contentsOf: root.appending(path: name), encoding: .utf8)
-            for word in ["WorldShoreReading", "WorldDrawnShore", "WorldMapRegion"] { #expect(!source.contains(word), "\(name) names \(word)") }
+            for word in ["WorldShoreReading", "WorldDrawnShore", "WorldMapRegion", "WorldDrawnRoads"] { #expect(!source.contains(word), "\(name) names \(word)") }
         }
     }
 

@@ -164,19 +164,41 @@ nonisolated struct AtlasRoadIndex: Sendable {
     /// The index of `roads`, or ``WorldAtlasPackError/malformed(_:_:)`` for a segment too long to index.
     init(roads: [AtlasRoad]) throws {
         var cells: [Int: [Segment]] = [:]
-        // Bounded: every road's points, capped at decode (maxRoadPointsTotal), each once.
-        for (roadIndex, road) in roads.enumerated() {
-            var start = 0
-            for end in road.lineEnds {
-                for point in start..<max(start, end - 1) {
-                    let keys = try Self.keys(lon0: road.lons[point], lat0: road.lats[point],
-                                             lon1: road.lons[point + 1], lat1: road.lats[point + 1])
-                    for key in keys { cells[key, default: []].append(Segment(road: Int32(roadIndex), point: Int32(point))) }
-                }
-                start = end
-            }
+        // Bounded: every road, capped at decode (maxRoads).
+        for (index, road) in roads.enumerated() { try Self.visit(road, as: Int32(index)) { cells[$0, default: []].append($1) } }
+        self.cells = cells
+    }
+
+    /// `old`, the index of `was`, for `roads`: the same ones except those numbered in `changed`, then more after them.
+    /// Only the changed and the added are read, so putting a downloaded region in costs its own roads.
+    init(_ old: AtlasRoadIndex, of was: [AtlasRoad], for roads: [AtlasRoad], changed: Set<Int32>) throws {
+        var cells = old.cells, touched = Set<Int>()
+        // Bounded: the changed roads, then the cells they touched.
+        for index in changed where was.indices.contains(Int(index)) {
+            try Self.visit(was[Int(index)], as: index) { key, _ in touched.insert(key) }
+        }
+        for key in touched {
+            let kept = (cells[key] ?? []).filter { !changed.contains($0.road) }
+            cells[key] = kept.isEmpty ? nil : kept
+        }
+        // Bounded: the changed and the added roads, capped at decode.
+        for index in changed.sorted() + (was.count..<max(was.count, roads.count)).map(Int32.init) {
+            try Self.visit(roads[Int(index)], as: index) { cells[$0, default: []].append($1) }
         }
         self.cells = cells
+    }
+
+    /// Hands `body` each segment of `road`, numbered `index`, with each cell its box touches. Bounded: the road's points,
+    /// each at most ``maxCellsPerSegment`` cells.
+    private static func visit(_ road: AtlasRoad, as index: Int32, _ body: (Int, Segment) -> Void) throws {
+        var start = 0
+        for end in road.lineEnds {
+            for point in start..<max(start, end - 1) {
+                let keys = try keys(lon0: road.lons[point], lat0: road.lats[point], lon1: road.lons[point + 1], lat1: road.lats[point + 1])
+                for key in keys { body(key, Segment(road: index, point: Int32(point))) }
+            }
+            start = end
+        }
     }
 
     /// The cells the box of a segment from (`lon0`, `lat0`) to (`lon1`, `lat1`) touches, in 1e-5 degrees.

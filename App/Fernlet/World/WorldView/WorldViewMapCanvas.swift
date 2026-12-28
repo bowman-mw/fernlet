@@ -94,6 +94,9 @@ struct WorldViewMapCanvas: View {
         .task(id: request) { await build() }
         .onAppear { refresh() }
         .onChange(of: wanted) { refresh() }
+        // Here, not at the end of `build()`: that runs on the view as it was when the build began, so what
+        // arrived meanwhile (the crossed roads, last of all) would be missed until the map next moved.
+        .onChange(of: finished) { refresh() }
     }
 
     /// One drawing where it falls on screen, over the sea.
@@ -120,7 +123,7 @@ struct WorldViewMapCanvas: View {
         self.request = wanted
     }
 
-    /// Builds the requested drawing off the main actor, shows it, and looks again (the view may have moved on). A
+    /// Builds the requested drawing off the main actor and shows it (`finished` changing then looks again). A
     /// new detail's drawing waits while places are being looked up: their arrival asks for a fresh one, with lines,
     /// and the old drawing keeps scaling with the fingers until then.
     private func build() async {
@@ -136,7 +139,6 @@ struct WorldViewMapCanvas: View {
         model.keepLands(built.lands, at: detail)
         finished = key
         if drawing?.key.camera.detail == detail || !model.isLookingUpPlaces || drawing == nil { show(built.drawing) }
-        refresh()
     }
 
     /// Puts `new` on screen, fading the old drawing out over it when the hexes changed.

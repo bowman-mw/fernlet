@@ -12,12 +12,15 @@ extension UITestSupport {
     /// The world view screen to open at launch (`FERNLET_UI_TEST_WORLD_VIEW`: `world`, `city` or `preview`), or nil.
     static var worldViewScreen: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_VIEW"] }
 
-    /// `FERNLET_UI_TEST_WORLD_RIVERS=<path>`: a region file `Scripts/map-store/build_world_region.py` made for the 5 x 5
-    /// degrees north-east of 40 N 125 W, drawn on the demo world view as if downloaded.
+    /// `FERNLET_UI_TEST_WORLD_RIVERS=<path>`: a region file `Scripts/map-store/build_world_region.py` made, under the name
+    /// it gave it (n080w250-10.pack), drawn on Home and the demo world view as if downloaded.
     static var worldViewRivers: [WorldMapRegion] {
         guard let path = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_RIVERS"],
-              let data = FileManager.default.contents(atPath: path) else { return [] }
-        return WorldMapRegion(data: data, square: MapStoreSquare(layer: .world, south: 80, west: -250, side: 10)).map { [$0] } ?? []
+              let data = FileManager.default.contents(atPath: path),
+              let name = path.split(separator: "/").last?.wholeMatch(of: /([ns])(\d{3})([ew])(\d{3})-10\.pack/),
+              let south = Int(name.2), let west = Int(name.4) else { return [] }
+        let square = MapStoreSquare(layer: .world, south: name.1 == "n" ? south : -south, west: name.3 == "e" ? west : -west, side: 10)
+        return WorldMapRegion(data: data, square: square).map { [$0] } ?? []
     }
     #else
     static var worldViewScreen: String? { nil }
@@ -44,6 +47,8 @@ enum WorldAtlasMapDebugScreen: String, Identifiable {
     case preview
     /// State, City and closer over the Willamette Valley, for the river tiles.
     case riversState, riversCity, riversClose
+    /// State and City over the demo walk (`FERNLET_UI_TEST_ROADS`), for the crossed roads.
+    case roadsState, roadsCity
     /// Country over the south-east US, with flights: the world view's flight marks and labels (demo seed only).
     case flights
 
@@ -53,8 +58,8 @@ enum WorldAtlasMapDebugScreen: String, Identifiable {
     var level: AtlasZoomLevel {
         switch self {
         case .city: .city
-        case .state, .riversState: .state
-        case .riversCity, .riversClose: .city
+        case .state, .riversState, .roadsState: .state
+        case .riversCity, .riversClose, .roadsCity: .city
         case .flights: .country
         case .world, .preview: .world
         }
@@ -67,6 +72,7 @@ enum WorldAtlasMapDebugScreen: String, Identifiable {
         case .flights: GeoPoint(34.5, -82)
         case .riversState, .riversCity: GeoPoint(44.6, -123.1)
         case .riversClose: GeoPoint(44.63, -123.1)
+        case .roadsState, .roadsCity: WorldRoadTestScenes.corners[1]
         case .world, .preview: nil
         }
     }
@@ -80,6 +86,8 @@ private struct WorldAtlasMapHook: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task {
+                let regions = UITestSupport.worldViewRivers
+                if !regions.isEmpty { store.worldFog.atlas.mapRegions = regions }
                 guard screen == nil, let raw = UITestSupport.worldViewScreen,
                       let wanted = WorldAtlasMapDebugScreen(rawValue: raw) else { return }
                 do {
@@ -149,7 +157,8 @@ enum WorldAtlasMapDemo {
         let pins = cities.map { WorldViewCityPin(city: $0, name: WorldViewNames.city($0)) }
         return WorldViewContent(atlas: atlas, pins: pins, cityCount: pins.count,
                                 countryCount: Set(cities.map(\.countryCode)).count, liftedCells: fogCells(),
-                                start: cityPoints.first, shore: shore, rivers: UITestSupport.worldViewRivers)
+                                start: cityPoints.first, shore: shore, rivers: UITestSupport.worldViewRivers,
+                                roads: atlas.map { WorldDrawnRoads(atlas: $0, regions: UITestSupport.worldViewRivers) })
     }
 
     /// The airports of the demo flights: found ones first, then the ones only flown through.
@@ -193,7 +202,8 @@ enum WorldAtlasMapDemo {
     /// every 25 m, so the walks cross the major roads they meet). Bounded: fixed lists.
     static func fogCells() -> [HexCell] {
         var cells = Set<HexCell>()
-        for (centre, radius) in patches {
+        let walk = UITestSupport.roadsDemo ? WorldRoadTestScenes.corners : []
+        for (centre, radius) in patches + walk.prefix(1).map({ _ in (walk[1], 16_000) }) {
             let steps = Int(radius / 1_200)
             for north in -steps...steps {
                 for east in -steps...steps where Double(north * north + east * east) * 1_440_000 <= radius * radius {
@@ -202,7 +212,7 @@ enum WorldAtlasMapDemo {
                 }
             }
         }
-        for trail in trails {
+        for trail in trails + [walk] {
             for (from, to) in zip(trail, trail.dropFirst()) {
                 let pieces = min(max(Int(from.distance(to: to) / 25), 1), 2_000)
                 for piece in 0...pieces {

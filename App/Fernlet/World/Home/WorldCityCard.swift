@@ -7,7 +7,7 @@ import WorldMapStore
 /// A found city's card (`ex-city-card`, World-Exploration-Spec §2): a full-height sheet with Done top right; the
 /// name, its size class and country; its skyline (decoration); when it was discovered; its landmarks found of its
 /// list, found ones as small icons with their names and the rest as question marks, never named; and how much of
-/// the major roads crossed inside it (derived from the lifted fog, ``WorldCityUncovered/roadsCrossed(in:lifted:atlas:)``);
+/// the major roads crossed inside it (derived from the lifted fog, ``WorldCityUncovered/roadsCrossed(in:lifted:roads:)``);
 /// how much of the city the person has uncovered. Kept on this iPhone only (the passport and the fog are device-only
 /// data).
 ///
@@ -41,7 +41,7 @@ struct WorldCityCard: View {
         }
         .fernletSheet()
         .task { await readShare() }
-        .task { await readRoads() }
+        .task(id: store.worldFog.atlas.mapRegionsChange) { await readRoads() }
         .accessibilityIdentifier("world.city.card")
     }
 
@@ -104,11 +104,11 @@ struct WorldCityCard: View {
 
     /// Counts the major roads crossed inside the city (off the main actor, kept per city).
     private func readRoads() async {
-        guard let atlas = store.worldFog.atlas.openedAtlas else {
+        guard let atlas = store.worldFog.atlas.openedAtlas, let roads = store.worldFog.atlas.drawnRoads else {
             roadsCrossed = 0
             return
         }
-        roadsCrossed = await explore.uncovered.roadsCrossed(in: model.city, atlas: atlas, lifted: store.worldRoadCells)
+        roadsCrossed = await explore.uncovered.roadsCrossed(in: model.city, atlas: atlas, among: roads, lifted: store.worldRoadCells)
     }
 }
 
