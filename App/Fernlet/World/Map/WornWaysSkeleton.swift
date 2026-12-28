@@ -10,8 +10,9 @@ import WorldMapStore
 /// - Each point's density is its nearby cells' trips. Points come off from the faintest and outermost in, never one that
 ///   would cut the band, so what stays is its ridge.
 /// - First the band opens where the density dips between two roads. Once thinned, stray links between two roads go; a loop
-///   narrow all along (a roundabout, or two directions under about 65 m apart, too close for the counter to tell apart)
-///   closes to its middle; short spurs go; and junctions a few points apart become one shared point.
+///   narrow all along (a roundabout, or two directions under about 60 m apart, too close for the counter to tell apart)
+///   closes to its middle; short spurs go; and junctions a few points apart become one shared point, or two with a short
+///   run between where two side roads leave a road on opposite sides a little apart.
 ///
 /// Pure and bounded by the band's cells; the counter alone goes in, so it works for all history.
 nonisolated struct WornWaysSkeleton {
@@ -41,17 +42,18 @@ nonisolated struct WornWaysSkeleton {
     /// How far a road's middle stands above its sides.
     static let ridgeShare = 1.1
     /// A long loop closes to its middle when no point inside is this far from its line, in metres at the reference
-    /// latitude: two roads under about 65 m apart. A short one (at most ``compactLoop`` lattice steps from end to end
-    /// inside) closes only under ``tinyReach``, a roundabout, so a downtown block of 80 m stays open.
-    static let narrowReach = 32.0
-    static let tinyReach = 30.0
+    /// latitude: two roads under about 60 m apart at 45 degrees north, 70 m at 33 (the counter's cells are wider there).
+    /// A short one (at most ``compactLoop`` lattice steps from end to end inside) closes only under ``tinyReach``, a
+    /// roundabout, so a downtown block of 80 m stays open.
+    static let narrowReach = 30.0
+    static let tinyReach = 26.0
     static let compactLoop = 6
     /// The most points of a loop looked at.
     static let maxNarrowLoop = 4_000
     /// A link between two roads that both carry on past it is stray readings, not a street, when it runs over a cell with
     /// fewer trips than make a road, and is fainter there than this share of the busier road.
     static let roadTrips = 3.0
-    static let strayShare = 0.4
+    static let strayShare = 0.55
     /// The longest link looked at, in lattice steps.
     static let maxStraySteps = 9
     /// The longest spur taken off, and the longest link between two junctions drawn as one, in lattice steps (about 15 m).
@@ -60,6 +62,14 @@ nonisolated struct WornWaysSkeleton {
     /// How far from a junction its arms are read, in metres, and the most the junction moves to meet them.
     static let armReach = 30.0...100.0
     static let maxJunctionMove = 25.0
+    /// How far from a junction its arms are read to tell two turns from one crossing: past the corners the drives cut.
+    static let sideReach = 50.0...130.0
+    /// How far apart two side roads on opposite sides of a road leave it to be drawn as two turns with a run between, in
+    /// metres (nearer is one crossing), and how nearly opposite they are (the cosine).
+    static let sideGap = 25.0...80.0
+    static let opposite = 0.85
+    /// How near square they leave the road (the sine): at a sharper angle a small error moves the point far along it.
+    static let square = 0.8
 
     private var nodes: [HexCell] = []
     private var index: [HexCell: Int] = [:]
@@ -452,21 +462,34 @@ nonisolated struct WornWaysSkeleton {
             path.count - 1 <= 2 * Self.maxLinkSteps && isJunction[path[0]] && isJunction[path[path.count - 1]]
                 && root(path[0]) == root(path[path.count - 1])
         }
-        var arms: [Int: [[Point]]] = [:]
-        for path in walked {
-            let points = path.map { places[$0] }
-            if isJunction[path[0]] { arms[root(path[0]), default: []].append(points) }
-            if isJunction[path[path.count - 1]] { arms[root(path[path.count - 1]), default: []].append(points.reversed()) }
+        let arms = arms(of: walked, isJunction: isJunction, root: root)
+        var members: [Int: [Int]] = [:]
+        for node in nodes.indices where isJunction[node] { members[root(node), default: []].append(node) }
+        var starts: [Int: End] = [:], ends: [Int: End] = [:], runs: [Chain] = []
+        for (group, own) in members.sorted(by: { $0.key < $1.key }) {
+            let meeting = Meeting(own.map { places[$0] }, arms: arms[group] ?? [])
+            let clear = meeting.run == nil ? Self.armReach.lowerBound : Self.sideReach.lowerBound
+            for (arm, place) in zip(arms[group] ?? [], meeting.places) {
+                if arm.isStart { starts[arm.path] = (place, clear) } else { ends[arm.path] = (place, clear) }
+            }
+            if let run = meeting.run {
+                let level = own.map { levels[$0] }.max() ?? .one
+                runs.append(Chain(points: [run.0, run.1], levels: [level, level], isLoop: false))
+            }
         }
-        var members: [Int: [Point]] = [:]
-        for node in nodes.indices where isJunction[node] { members[root(node), default: []].append(places[node]) }
-        var meets: [Int: Point] = [:]
-        for (group, own) in members { meets[group] = Self.meeting(own, arms: arms[group] ?? []) }
-        let chains = walked.map { path in
-            chain(path, from: isJunction[path[0]] ? meets[root(path[0])] : nil,
-                  to: isJunction[path[path.count - 1]] ? meets[root(path[path.count - 1])] : nil)
-        }
+        let chains = walked.enumerated().map { number, path in chain(path, from: starts[number], to: ends[number]) } + runs
         return chains + loops(isJunction: isJunction, used: used)
+    }
+
+    /// The arms of each junction, under its shared point (`root`).
+    private func arms(of walked: [[Int]], isJunction: [Bool], root: (Int) -> Int) -> [Int: [Arm]] {
+        var arms: [Int: [Arm]] = [:]
+        for (number, path) in walked.enumerated() {
+            let points = path.map { places[$0] }, end = path[path.count - 1]
+            if isJunction[path[0]] { arms[root(path[0]), default: []].append(Arm(path: number, isStart: true, points: points)) }
+            if isJunction[end] { arms[root(end), default: []].append(Arm(path: number, isStart: false, points: points.reversed())) }
+        }
+        return arms
     }
 
     /// The loops with no junction on them: the kept points no other chain `used`.
@@ -484,16 +507,19 @@ nonisolated struct WornWaysSkeleton {
         return loops
     }
 
+    /// A chain's end at a junction: the meeting point, and how near it the chain's own points are dropped, in metres.
+    private typealias End = (place: Point, clear: Double)
+
     /// `path` as a chain that starts and ends at the given meeting points, its own points right beside them dropped.
-    private func chain(_ path: [Int], from: Point?, to: Point?) -> Chain {
+    private func chain(_ path: [Int], from start: End?, to end: End?) -> Chain {
         var points = path.map { places[$0] }, own = path.map { levels[$0] }
-        if let from {
-            let clear = WornWaysSmoothing.metres(Self.armReach.lowerBound, near: from)
+        if let (from, near) = start {
+            let clear = WornWaysSmoothing.metres(near, near: from)
             while points.count > 2, hypot(points[1].x - from.x, points[1].y - from.y) < clear { points.remove(at: 1); own.remove(at: 1) }
             points[0] = from
         }
-        if let to {
-            let clear = WornWaysSmoothing.metres(Self.armReach.lowerBound, near: to)
+        if let (to, near) = end {
+            let clear = WornWaysSmoothing.metres(near, near: to)
             while points.count > 2, hypot(points[points.count - 2].x - to.x, points[points.count - 2].y - to.y) < clear {
                 points.remove(at: points.count - 2)
                 own.remove(at: own.count - 2)
@@ -503,28 +529,99 @@ nonisolated struct WornWaysSkeleton {
         return Chain(points: points, levels: own, isLoop: false)
     }
 
-    /// Where a junction's `arms` meet: the point nearest the lines they run along, near its own points' middle.
-    private static func meeting(_ own: [Point], arms: [[Point]]) -> Point {
-        let count = Double(own.count)
-        let middle = (x: own.reduce(0) { $0 + $1.x } / count, y: own.reduce(0) { $0 + $1.y } / count)
-        let unit = WornWaysSmoothing.metres(1, near: middle)
-        var a = 0.15, b = 0.0, c = 0.15, u = 0.0, v = 0.0
-        for arm in arms {
+    /// One road's end at a junction: which walked path, which end of it, and its points from the junction out.
+    private struct Arm {
+        let path: Int
+        let isStart: Bool
+        let points: [Point]
+    }
+
+    /// Where a junction's arms meet: one point, or two with a short run between them where two side roads leave the same
+    /// road on opposite sides a little apart (a right turn, a short run, then a left).
+    private struct Meeting {
+        /// Each arm's own meeting point, in the arms' order.
+        private(set) var places: [Point] = []
+        /// The ends of the short run between two points, if there are two.
+        private(set) var run: (Point, Point)?
+
+        /// The line an arm runs along over a stretch of its way out, in metres from its middle.
+        private struct Line {
+            /// The middle of the points read, and the way out from the junction.
+            let x, y, east, north: Double
+
+            /// How far along `other` this line crosses it, from `other`'s own middle (nil: not near square).
+            func crossing(_ other: Line) -> Double? {
+                let turn = other.east * north - other.north * east
+                guard abs(turn) > square else { return nil }
+                return ((x - other.x) * north - (y - other.y) * east) / turn
+            }
+
+            func dot(_ other: Line) -> Double { east * other.east + north * other.north }
+        }
+
+        init(_ own: [Point], arms: [Arm]) {
+            let count = Double(own.count)
+            let middle = (x: own.reduce(0) { $0 + $1.x } / count, y: own.reduce(0) { $0 + $1.y } / count)
+            let unit = WornWaysSmoothing.metres(1, near: middle)
+            let lines = arms.map { Self.line($0.points, from: middle, unit: unit, over: armReach) }
+            let one = Self.nearest(lines.compactMap { $0 })
+            places = arms.map { _ in (middle.x + one.x * unit, middle.y + one.y * unit) }
+            guard let split = Self.split(arms.map { Self.line($0.points, from: middle, unit: unit, over: sideReach) }) else { return }
+            let ends = split.ends.map { (x: middle.x + $0.x * unit, y: middle.y + $0.y * unit) }
+            places = split.sides.map { ends[$0] }
+            run = (ends[0], ends[1])
+        }
+
+        /// The line through an arm's points, or nil with too few to tell.
+        private static func line(_ arm: [Point], from middle: Point, unit: Double, over span: ClosedRange<Double>) -> Line? {
             let reach = arm.map { hypot($0.x - middle.x, $0.y - middle.y) / unit }
-            let end = reach.firstIndex { $0 > armReach.upperBound } ?? arm.count
-            let read = (0..<end).filter { reach[$0] >= armReach.lowerBound }.map { (x: (arm[$0].x - middle.x) / unit, y: (arm[$0].y - middle.y) / unit) }
-            guard read.count >= 3 else { continue }
+            let end = reach.firstIndex { $0 > span.upperBound } ?? arm.count
+            let read = (0..<end).filter { reach[$0] >= span.lowerBound }.map { (x: (arm[$0].x - middle.x) / unit, y: (arm[$0].y - middle.y) / unit) }
+            guard read.count >= 3 else { return nil }
             let mx = read.reduce(0) { $0 + $1.x } / Double(read.count), my = read.reduce(0) { $0 + $1.y } / Double(read.count)
             var xx = 0.0, xy = 0.0, yy = 0.0
             for p in read { xx += (p.x - mx) * (p.x - mx); xy += (p.x - mx) * (p.y - my); yy += (p.y - my) * (p.y - my) }
-            let angle = atan2(2 * xy, xx - yy) / 2, nx = -sin(angle), ny = cos(angle), along = nx * mx + ny * my
-            a += nx * nx; b += nx * ny; c += ny * ny
-            u += nx * along; v += ny * along
+            let angle = atan2(2 * xy, xx - yy) / 2, out = cos(angle) * mx + sin(angle) * my < 0 ? -1.0 : 1
+            return Line(x: mx, y: my, east: out * cos(angle), north: out * sin(angle))
         }
-        let determinant = a * c - b * b
-        guard determinant > 0 else { return middle }
-        let x = (c * u - b * v) / determinant, y = (a * v - b * u) / determinant
-        let far = max(1, hypot(x, y) / maxJunctionMove)
-        return (middle.x + x / far * unit, middle.y + y / far * unit)
+
+        /// The point nearest all the lines, in metres from the middle and never far from it.
+        private static func nearest(_ lines: [Line]) -> Point {
+            var a = 0.15, b = 0.0, c = 0.15, u = 0.0, v = 0.0
+            for line in lines {
+                let nx = -line.north, ny = line.east, along = nx * line.x + ny * line.y
+                a += nx * nx; b += nx * ny; c += ny * ny
+                u += nx * along; v += ny * along
+            }
+            let determinant = a * c - b * b
+            guard determinant > 0 else { return (0, 0) }
+            let x = (c * u - b * v) / determinant, y = (a * v - b * u) / determinant, far = max(1, hypot(x, y) / maxJunctionMove)
+            return (x / far, y / far)
+        }
+
+        /// The two points of a road (one arm, or two in line) that two opposite side roads leave ``sideGap`` metres apart,
+        /// and which of them each arm goes to; nil where the arms meet at one.
+        private static func split(_ found: [Line?]) -> (ends: [Point], sides: [Int])? {
+            let lines = found.compactMap { $0 }
+            guard lines.count == found.count, (3...4).contains(lines.count) else { return nil }
+            var best: (gap: Double, ends: [Point], sides: [Int])?
+            for one in lines.indices {
+                for other in lines.indices where other > one && lines[one].dot(lines[other]) < -opposite {
+                    let stems = lines.indices.filter { $0 != one && $0 != other }
+                    let road = lines[stems[0]]
+                    guard stems.count == 1 || road.dot(lines[stems[1]]) < -opposite,
+                          let first = lines[one].crossing(road), let second = lines[other].crossing(road) else { continue }
+                    let gap = abs(first - second)
+                    guard sideGap.contains(gap), gap > best?.gap ?? 0 else { continue }
+                    let ends = [first, second].map { (x: road.x + $0 * road.east, y: road.y + $0 * road.north) }
+                    var sides = lines.indices.map { $0 == other ? 1 : 0 }
+                    // The road leaves from the side road nearer it; a second stretch of it leaves from the other.
+                    sides[stems[0]] = first > second ? 0 : 1
+                    if stems.count == 2 { sides[stems[1]] = 1 - sides[stems[0]] }
+                    best = (gap, ends, sides)
+                }
+            }
+            return best.map { ($0.ends, $0.sides) }
+        }
     }
 }

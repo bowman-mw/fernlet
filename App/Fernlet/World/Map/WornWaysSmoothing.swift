@@ -6,7 +6,8 @@ import WorldMapStore
 /// Counter only, so it works for all history:
 ///
 /// - **The gaps** (``pooledLevels(_:kind:today:)``): a drive's passes split between neighbouring cells, so some cells of
-///   a worn road stay under level 1 and the band breaks. A closing of radius two fills those gaps and nothing else.
+///   a worn road stay under level 1 and the band breaks. A closing of radius two fills those gaps and nothing else;
+///   on a road, ``WornWaysGaps`` then joins the longer breaks left where it was driven only about three times.
 /// - **The waves** (``smoothedLines(_:weights:)``): the band's middle line (``WornWaysSkeleton``), loops closed and
 ///   junctions at one point, lies where its neighbourhood's trips went, and each chain of its points is averaged over
 ///   about 75 m (never across a street corner), simplified (Douglas–Peucker) and rounded (one Chaikin pass, each
@@ -48,7 +49,8 @@ nonisolated enum WornWaysSmoothing {
     /// The pooled levels of `kind` on `today`: the cells that reached level 1, plus every cell with a pass inside a
     /// gap of up to about four cells along a worn band, at the highest level within two cells. The gaps close by a
     /// morphological closing of radius two (grow the worn cells two rings, shrink back two rings), so a cell a few
-    /// trips short in the middle of a worn road joins it while the band's sides stay as they were (no fattening).
+    /// trips short in the middle of a worn road joins it while the band's sides stay as they were (no fattening). A
+    /// road's longer breaks are then joined by ``WornWaysGaps``.
     /// A drive's passes split between neighbouring cells, so without this the band breaks. Bounded: at most
     /// `WornWayRuns/maxCells` worn cells, each growing over its 18 cells within two rings, and each grown cell
     /// checked over its own 18.
@@ -64,7 +66,7 @@ nonisolated enum WornWaysSmoothing {
             // Shrink back: a gap cell is surrounded by grown cells two rings out; a cell beside the band is not.
             if ring2(cell).allSatisfy({ grown[$0] != nil }) { pooled[cell] = level }
         }
-        return pooled
+        return kind == .road ? WornWaysGaps.closed(pooled, trips: weights(ways, kind: kind)) : pooled
     }
 
     /// `cell` and the 18 cells within two rings of it.
