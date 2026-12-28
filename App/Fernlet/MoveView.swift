@@ -5312,49 +5312,9 @@ private struct SearchRowFrame: ViewModifier {
     }
 }
 
-/// A read-only added-exercise row in the Log sheet, with a remove button.
-///
-/// Shows the entry's name, its summary minus the name, and its muscles; corrections happen by
-/// removing the row and re-adding it through the builder.
-struct LoggedExerciseRow: View {
-    var entry: WorkoutExerciseEntry
-    var onRemove: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: entry.exercise.displayName)
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.bark)
-                Text(WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailSummary))
-                    .font(.fernlet(.labelSmall))
-                    .foregroundStyle(Color.slate)
-                Text(entry.exercise.muscles.joined(separator: ", "))
-                    .font(.fernlet(.labelSmall))
-                    .foregroundStyle(entry.exercise.category.color)
-            }
-            Spacer()
-            Button(action: onRemove) {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.slate)
-            }
-            .buttonStyle(.plain)
-            .fernletIconButton("Remove \(entry.exercise.displayName)")
-            // T2-12: the spoken name interpolates the exercise, so a Voice Control user had to
-            // say "tap remove barbell back squat". Duplicate short names across rows are fine —
-            // Voice Control numbers ambiguous matches.
-            .accessibilityInputLabels([Text("Remove")])
-        }
-        .padding(14)
-        .background(Color.cream, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.bark.opacity(0.10), lineWidth: 1))
-    }
-}
-
 /// An in-place editable exercise row in the plan sheet — fields vary by the exercise's input kind.
 ///
-/// Unlike ``LoggedExerciseRow`` its fields stay live; every keystroke calls `onChange` so
+/// Its fields stay live; every keystroke calls `onChange` so
 /// ``WorkoutPlanSheet`` can re-fold the rows into its plan-steps text.
 struct EditablePlannedExerciseRow: View {
     @Binding var entry: WorkoutExerciseEntry
@@ -5409,7 +5369,7 @@ struct EditablePlannedExerciseRow: View {
                     }
                     .buttonStyle(.plain)
                     .fernletIconButton("Remove \(entry.exercise.displayName)")
-                    // T2-12, as on ``LoggedExerciseRow``.
+                    // T2-12.
                     .accessibilityInputLabels([Text("Remove")])
                 }
             }

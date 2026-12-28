@@ -853,31 +853,6 @@ struct NutritionTargetsSheet: View {
     }
 }
 
-/// A small labeled stat tile (title over value) for macro and calorie figures.
-///
-/// Shared by the recipe detail's per-serving card, the web-product review sheet and the nearby-share
-/// review so nutrition numbers render identically wherever they appear. Both halves are
-/// `LocalizedStringKey`: every caller passes a literal ("Protein", "\(grams)g"), and as `String` they
-/// were drawn verbatim and never reached the catalog.
-struct NutritionPill: View {
-    var title: LocalizedStringKey
-    var value: LocalizedStringKey
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-                .font(.fernlet(.labelSmall))
-                .foregroundStyle(Color.slate)
-            Text(value)
-                .font(.fernlet(.stat))
-                .foregroundStyle(Color.bark)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(Color.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
-    }
-}
-
 /// The "Import recipe" sheet: paste Fernlet recipe data or pull a recipe URL from the pasteboard.
 ///
 /// Text imports decode through `FernletStore.importRecipe(from:)` (the ``RecipeShareCodec`` payload);
@@ -1228,68 +1203,6 @@ private struct RecipeImportSheet: View {
         #else
         notice = "Pasteboard recipe import is available on iOS."
         #endif
-    }
-}
-
-/// A list row for a saved/web-imported recipe: name, source host, notes, a preview of its free-text
-/// ingredient lines, and per-serving macros when the import carried them.
-///
-/// Interleaves with ``RecipeRow`` in the Food root's recipe preview and in the recipe book, so its
-/// title typography deliberately matches that row's.
-private struct SavedRecipeRow: View {
-    var recipe: RecipeDefinition
-
-    private var webImport: RecipeWebImport? { recipe.webImport }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "doc.text.magnifyingglass")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Color.moss)
-                    .frame(width: 24)
-                VStack(alignment: .leading, spacing: 3) {
-                    // Matches `RecipeRow`'s title size — the two row types interleave in the same list
-                    // on the main food page, so they must not disagree about how loud a recipe is.
-                    Text(recipe.name)
-                        .font(.fernlet(.headerMedium))
-                        .foregroundStyle(Color.bark)
-                        .fernletWrappingText()
-                    if let sourceURL = webImport?.sourceURL {
-                        Text(sourceURL.host() ?? sourceURL.absoluteString)
-                            .font(.fernlet(.labelSmall))
-                            .foregroundStyle(Color.slate)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            if !recipe.notes.isEmpty {
-                Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.bark)
-                    .fernletWrappingText()
-            }
-            Text((webImport?.ingredientLines ?? []).prefix(4).joined(separator: " | "))
-                .font(.fernlet(.bodySmall))
-                .foregroundStyle(Color.slate)
-                .fernletWrappingText()
-            if let macros = webImport?.macros, macros.protein > 0 || macros.carbs > 0 || macros.fat > 0 {
-                HStack(spacing: 14) {
-                    Text("P \(macros.protein)g").foregroundStyle(Color.moss)
-                    Text("C \(macros.carbs)g")
-                    Text("F \(macros.fat)g")
-                    if recipe.servings > 1 {
-                        Text("· ^[\(recipe.servings) serving](inflect: true)")
-                    }
-                }
-                .font(.fernlet(.stat))
-                .foregroundStyle(Color.slate)
-                WebImportEstimateNote(uncountedLines: webImport?.uncountedIngredientLines, estimatedLines: webImport?.estimatedIngredientLines)
-            }
-        }
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Saved recipe \(recipe.name)")
     }
 }
 
@@ -6901,7 +6814,7 @@ struct MealReviewSheet: View {
         }
         FoodSheetField("Makes") {
             HStack {
-                // Grammar agreement, not a spliced English "s" (see `RecipeRow`).
+                // Grammar agreement, not a spliced English "s".
                 Text("^[\(offer.wrappedValue.servings) serving](inflect: true)")
                     .font(look == nil ? .fernlet(.body) : FernletFramedFont.rowTitle)
                     .foregroundStyle(look?.text ?? Color.bark)
@@ -7053,65 +6966,6 @@ private struct MealPhotoThumb: View {
     }
 }
 #endif
-
-/// A manual recipe's row in the recipe lists: name, servings, ingredient count, notes preview, and
-/// per-serving macros.
-///
-/// Rendered at `.headerMedium` — a deliberate step down from `MealRow`'s title, since recipes are a
-/// shortcut list beneath the meal log rather than the log itself.
-private struct RecipeRow: View {
-    var recipe: RecipeDefinition
-    var totals: MacroTotals
-    var showCalories: Bool
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                // `.headerMedium` (20pt), a step down from the 24pt `.header` that `MealRow` uses above
-                // this section. Deliberate hierarchy rather than an inconsistency: meals are the log,
-                // recipes are a shortcut list beneath it.
-                Text(recipe.name)
-                    .font(.fernlet(.headerMedium))
-                Spacer()
-                // Automatic grammar agreement. These spliced an English "s" in by count, which no
-                // translation can follow.
-                Text("^[\(recipe.servings) serving](inflect: true)")
-                    .font(.fernlet(.stat))
-                    .foregroundStyle(Color.slate)
-            }
-            Text("^[\(recipe.ingredients.count) ingredient](inflect: true)")
-                .font(.fernlet(.stat))
-                .foregroundStyle(Color.slate)
-            if !recipe.notes.isEmpty {
-                Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))
-                    .font(.fernlet(.bubble))
-                    .foregroundStyle(Color.slate)
-                    // A two-line preview, except at accessibility sizes, where two lines held only
-                    // the first few words.
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-            }
-            HStack(spacing: 14) {
-                Text("P \(perServing.protein)g").foregroundStyle(Color.moss)
-                Text("C \(perServing.carbs)g")
-                Text("F \(perServing.fat)g")
-                if showCalories {
-                    // Slate like its neighbours: goldenrod on this 12pt row measured 2.4:1, and the
-                    // figure carries meaning rather than decoration.
-                    Text("\(perServing.calories) cal").foregroundStyle(Color.slate)
-                }
-            }
-            .font(.fernlet(.stat))
-            .foregroundStyle(Color.slate)
-        }
-        .padding(.vertical, 4)
-    }
-
-    private var perServing: MacroTotals {
-        let divisor = max(recipe.servings, 1)
-        return totals.dividedPerServing(by: Double(divisor))
-    }
-}
 
 #if canImport(UIKit)
 /// Read-only detail view for a saved recipe (#1): the user's OWN photo, per-serving + total macros, the
