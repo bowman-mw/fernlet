@@ -164,6 +164,47 @@ struct WorldRiverTilesTests {
         #expect(Set(plain.sides.values) == [0b000001, 0b001001, 0b001000], "a spring, a straight and the other end")
     }
 
+    /// A river cut in two at the 180-degree line is one unbroken river across it, seen from either side: every hex the map
+    /// draws there agrees with its neighbours, and the river can be followed from one end to the other. Many latitudes, as
+    /// the two ends' hexes lie on each other differently in each row; and either piece may be drawn towards the line.
+    @Test(arguments: 0..<24) func aRiverCrossesTheLineAt180(_ place: Int) throws {
+        let north = 5_000 + place * 1_637
+        // From 175 E to the line, and from the line to 179 W, both from 65 N.
+        let east = [(40_000, north - 1_800), (46_000, north + 1_400), (50_000, north)]
+        let west = [(0, north), (5_000, north - 1_600), (10_000, north + 900)]
+        let turned = place % 2 == 1
+        let regions = try [(350, turned ? east.reversed() : east), (-360, turned ? west.reversed() : west)].map { edge, points in
+            try #require(WorldMapRegion(data: Self.file(rivers: [(223, points)]),
+                                        square: MapStoreSquare(layer: .world, south: 130, west: edge, side: 10)))
+        }
+        let start = WebMercator.unit(GeoPoint(65 + Double(north - 1_800) / 10_000, 179))
+        for detail in AtlasZoomDetail.all where WorldRiverTiles.shortestRiver(at: detail) != nil {
+            let tiles = WorldRiverTiles(regions: regions, detail: detail), grid = detail.hexGrid
+            let across = grid.radius * 3.0.squareRoot(), turn = Int((1 / across).rounded())
+            // What the map draws in a hex of the grid as it runs on past the line.
+            let sides = { (hex: HexCell) -> UInt8 in
+                let centre = grid.centre(of: hex)
+                return tiles.sides[WorldViewCamera.canonical((centre.x, centre.y), in: grid)] ?? 0
+            }
+            // Seen from the east of the line, where the west is drawn a turn back, and from the west of it.
+            for back in [turn, 0] {
+                let first = grid.cell(x: start.x, y: start.y)
+                var waiting = [HexCell(q: first.q - back, r: first.r)], seen = Set(waiting), broken = 0, farthest = -Double.infinity
+                // Bounded: the river's hexes, each once.
+                while let hex = waiting.popLast() {
+                    farthest = max(farthest, Double(hex.q) + Double(hex.r) / 2 - Double(turn - back))
+                    for index in 0..<6 where sides(hex) >> UInt8(index) & 1 == 1 {
+                        let step = WorldRiverTiles.steps[index], next = HexCell(q: hex.q + step.q, r: hex.r + step.r)
+                        if sides(next) >> UInt8((index + 3) % 6) & 1 == 0 { broken += 1 }
+                        if seen.insert(next).inserted { waiting.append(next) }
+                    }
+                }
+                #expect(broken == 0, "at \(detail.halfSteps), \(back) back")
+                #expect(abs(farthest - 1 / 360 / across) < 1.5, "at \(detail.halfSteps), \(back) back: ends \(farthest) hexes past")
+            }
+        }
+    }
+
     /// Far zooms draw long rivers only, and World and Country none.
     @Test func farZoomsKeepOnlyLongRivers() throws {
         let region = try Self.region([(10, [(0, 0), (9_000, 9_000)])])
