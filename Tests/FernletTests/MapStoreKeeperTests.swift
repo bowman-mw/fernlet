@@ -74,10 +74,10 @@ private let alps = MapStoreSquare(layer: .world, south: 90, west: 10, side: 10)
 private let corvallis = GeoPoint(44.56, -123.26)
 private let zurich = GeoPoint(47.37, 8.54)
 
-/// A real region file with one river of `kilometres` and no land.
+/// A real region file with one river of `kilometres`, 40 m wide, and no land.
 private func regionFile(kilometres: UInt8 = 9) throws -> Data {
     let little = { (value: Int) in MapStoreTestEdition.little(value, 4) }
-    let body = Data([1, kilometres, 2, 0, 0, 10, 10, 0])
+    let body = Data([1, kilometres, 40, 2, 0, 0, 10, 10, 0])
     let packed = try (body as NSData).compressed(using: .zlib) as Data
     return Data(WorldMapRegion.magic) + little(body.count) + little(packed.count) + packed + Data(count: 50)
 }
@@ -99,7 +99,7 @@ struct MapStoreKeeperTests {
 
     private func keeper(_ source: MapEditionTestSource, _ host: any MapStoreTransporting, shelf: MapStoreShelf = freshShelf(),
                         defaults: UserDefaults? = nil, decoy: DecoyFlag? = nil) throws -> MapStoreKeeper {
-        MapStoreKeeper(shelf: shelf, source: source, transport: host, defaults: try defaults ?? freshDefaults(),
+        MapStoreKeeper(shelf: shelf, source: source, transport: host, pace: MapStorePace(), defaults: try defaults ?? freshDefaults(),
                        isDecoy: { decoy?.isOn ?? false })
     }
 
@@ -349,11 +349,11 @@ struct MapRegionChoiceTests {
         #expect(FernletStore.worldMapArrivals(in: PassportBook(), trip: nil, now: Self.now).isEmpty)
     }
 
-    private func storeWithMaps() throws -> (store: FernletStore, host: MapStoreTestHost, shelf: MapStoreShelf) {
+    private func storeWithMaps(shelf: MapStoreShelf = freshShelf()) throws -> (store: FernletStore, host: MapStoreTestHost, shelf: MapStoreShelf) {
         let map = MapStoreTestEdition(squares: [(oregon, try regionFile()), (alps, try regionFile(kilometres: 20))])
         let (store, _, _) = makeTestStoreWithRepositories(sensitiveVisibilityDefaults: uniqueSensitiveVisibilityDefaults())
-        let host = MapStoreTestHost(try map.hosted()), shelf = freshShelf()
-        store.worldMaps = MapStoreKeeper(shelf: shelf, source: MapEditionTestSource(here: map.file, newest: map.file), transport: host,
+        let host = MapStoreTestHost(try map.hosted())
+        store.worldMaps = MapStoreKeeper(shelf: shelf, source: MapEditionTestSource(here: map.file, newest: map.file), transport: host, pace: MapStorePace(),
                                          defaults: try freshDefaults(), isDecoy: { [weak store] in store?.duressSessionActive ?? true })
         return (store, host, shelf)
     }
@@ -376,6 +376,51 @@ struct MapRegionChoiceTests {
         #expect(store.worldMapPoints().isEmpty)
         store.duressSessionActive = false
         #expect(store.worldFog.atlas.mapRegions.count == 1)
+    }
+
+    /// Delete map history takes the downloaded maps too, keeps the answer, and brings nothing back for a deleted home; a
+    /// home saved afterwards brings its region again. Nothing real goes in a decoy.
+    @Test func deleteMapHistoryTakesTheMapsAndAsksForNoneOfThem() async throws {
+        let (store, host, shelf) = try storeWithMaps()
+        let home = HomePlace(kind: .home, label: "Home", point: corvallis)
+        store.worldMaps.choose(.download)
+        #expect(store.saveWorldHome(home))
+        await store.worldMaps.task?.value
+        store.duressSessionActive = true
+        #expect(store.deleteWorldMapHistory())
+        store.duressSessionActive = false
+        #expect(!shelf.isEmpty && store.worldMaps.regions.count == 1, "a decoy deleted real maps")
+        let requests = host.requests.count
+        #expect(store.deleteWorldMapHistory())
+        #expect(shelf.isEmpty && store.worldMaps.regions.isEmpty && store.worldFog.atlas.mapRegions.isEmpty)
+        #expect(store.worldMaps.choice == .download)
+        store.reloadWorldHomes()
+        store.wantWorldMaps()
+        await store.worldMaps.task?.value
+        #expect(shelf.isEmpty && host.requests.count == requests, "a deleted home's region came back")
+        #expect(store.saveWorldHome(home))
+        await store.worldMaps.task?.value
+        #expect(store.worldMaps.regions.map(\.square) == [oregon])
+    }
+
+    /// Maps that can't be deleted make Delete map history say it failed, and stay on the map.
+    @Test func deleteMapHistorySaysWhenTheMapsStay() async throws {
+        let parent = FileManager.default.temporaryDirectory.appendingPathComponent("maps-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+        let shelf = MapStoreShelf(folder: parent.appendingPathComponent("kept", isDirectory: true))
+        let (store, _, _) = try storeWithMaps(shelf: shelf)
+        store.worldMaps.choose(.download)
+        store.worldMaps.want([corvallis])
+        await store.worldMaps.task?.value
+        for folder in [shelf.folder, parent] {
+            try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+        }
+        #expect(!store.deleteWorldMapHistory())
+        #expect(store.worldMaps.regions.count == 1)
+        for folder in [parent, shelf.folder] {
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        }
+        #expect(store.deleteWorldMapHistory() && shelf.isEmpty)
     }
 
     /// The map's screens never name the keeper, so moving or zooming a map can ask for nothing.
@@ -412,7 +457,7 @@ struct OnboardingMapsChoiceTests {
     private func modelAtDiet() throws -> (OnboardingCoordinatorModel, FernletStore, UserDefaults) {
         let (store, _, _) = makeTestStoreWithRepositories(sensitiveVisibilityDefaults: uniqueSensitiveVisibilityDefaults())
         let defaults = try freshDefaults()
-        store.worldMaps = MapStoreKeeper(shelf: freshShelf(), source: MapEditionTestSource(), transport: MapStoreTestHost([:]),
+        store.worldMaps = MapStoreKeeper(shelf: freshShelf(), source: MapEditionTestSource(), transport: MapStoreTestHost([:]), pace: MapStorePace(),
                                          defaults: defaults, isDecoy: { false })
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let marker = OnboardingCompletionMarker(url: folder.appendingPathComponent(OnboardingCompletionMarker.fileName))

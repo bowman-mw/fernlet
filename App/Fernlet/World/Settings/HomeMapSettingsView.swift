@@ -31,8 +31,8 @@ import WorldMapStore
 /// - **Places:** "Remember where my workout spaces are", "Remember places I stop at" (on by default; off,
 ///   Where you've been notes nothing new and what it holds stays until deleted; round 5), the kinds of
 ///   place Fernlet can name, how many spaces are pinned, and Forget workout-space locations.
-/// - **Delete map history:** the fog, the walk, run and ride lines, Where you've been and the pins, after a
-///   confirmation.
+/// - **Delete map history:** the fog, the walk, run and ride lines, Where you've been, the pins and the
+///   downloaded maps, after a confirmation.
 ///
 /// A decoy shows the page with none of the history: no routes, no pins, and its deletes touch nothing real;
 /// its bike-ride switch works but logs nothing (the store sees to that).
@@ -409,8 +409,9 @@ nonisolated enum HomeMapDeletion: String, Identifiable, Sendable {
                                     comment: "Settings, Home map: what forgetting workout-space locations does")
         case .history:
             // Round 6: homes and hotels and the places you eat out at live with the map history and go with it.
-            LocalizedStringResource("homeMap.delete.history.message.homes",
-                                    defaultValue: "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move.",
+            // Downloaded maps too (owner 2026-12-27).
+            LocalizedStringResource("homeMap.delete.history.message.maps",
+                                    defaultValue: "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, the pins and any downloaded maps on this iPhone go. Your workouts stay in Move.",
                                     comment: "Settings, Home map: what deleting the map history does")
         }
     }

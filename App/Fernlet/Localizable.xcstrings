@@ -133594,32 +133594,32 @@
         }
       }
     },
-    "homeMap.delete.history.message.homes" : {
+    "homeMap.delete.history.message.maps" : {
       "comment" : "Settings, Home map: what deleting the map history does",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move."
+            "value" : "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, the pins and any downloaded maps on this iPhone go. Your workouts stay in Move."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de paseos, carreras y salidas en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "state" : "needs_review",
+            "value" : "Se borran la niebla, las líneas de paseos, carreras y salidas en bici, Dónde has estado, tus casas y hoteles, las marcas y los mapas descargados en este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "state" : "needs_review",
+            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, las marcas y los mapas descargados en este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "state" : "needs_review",
+            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, las marcas y los mapas descargados en este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         }
       }

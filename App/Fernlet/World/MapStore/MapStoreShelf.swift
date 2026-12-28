@@ -7,8 +7,8 @@ import WorldMapStore
 ///
 /// Which regions are here says roughly where the person lives and goes, so a file's name is a random identifier and the
 /// square it covers is written inside; files are protected until the first unlock and kept out of backups. Deleted by
-/// the Settings switch's "Delete maps" and by Delete everything (``remove()``). Every region can be downloaded again, so
-/// a file that is not one is simply removed.
+/// the Settings switch's "Delete maps", Delete map history and Delete everything (``remove()``). Every region can be
+/// downloaded again, so a file that is not one is simply removed.
 ///
 /// Safe from any actor: one lock orders the reads, writes and deletes, and a write carries the ``visit`` it was meant
 /// for, so a download finishing after ``remove()`` or ``refuseLateWrites()`` leaves nothing behind.

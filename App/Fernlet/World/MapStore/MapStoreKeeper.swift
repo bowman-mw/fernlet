@@ -33,6 +33,7 @@ final class MapStoreKeeper {
     @ObservationIgnored private let shelf: MapStoreShelf
     @ObservationIgnored private let source: any MapEditionSource
     @ObservationIgnored private let transport: any MapStoreTransporting
+    @ObservationIgnored private let pace: MapStorePace
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let isDecoy: @MainActor () -> Bool
     @ObservationIgnored private var checksums: [MapStoreSquare: Data] = [:]
@@ -50,12 +51,13 @@ final class MapStoreKeeper {
     /// Whether this launch asked Apple for the newest edition.
     @ObservationIgnored private var askedForNewest = false
 
-    /// A keeper over `shelf`, reading the answer from `defaults`.
+    /// A keeper over `shelf`, reading the answer from `defaults`. A test passes its own `pace`, so suites share no count.
     init(shelf: MapStoreShelf, source: any MapEditionSource, transport: any MapStoreTransporting = EphemeralMapStoreTransport(),
-         defaults: UserDefaults = .standard, isDecoy: @escaping @MainActor () -> Bool) {
+         pace: MapStorePace = .shared, defaults: UserDefaults = .standard, isDecoy: @escaping @MainActor () -> Bool) {
         self.shelf = shelf
         self.source = source
         self.transport = transport
+        self.pace = pace
         self.defaults = defaults
         self.isDecoy = isDecoy
         choice = WorldMapPreferences.mapsChoice(in: defaults)
@@ -192,7 +194,7 @@ final class MapStoreKeeper {
             let missing = round.filter { square in edition.squares[square].map { $0.checksum != checksums[square] } ?? false }
             settle(round.subtracting(missing))
             guard mayGoOn, !missing.isEmpty else { return }
-            guard let client = MapStoreClient(choice: choice, edition: edition, transport: transport) else { return }
+            guard let client = MapStoreClient(choice: choice, edition: edition, transport: transport, pace: pace) else { return }
             let visit = shelf.visit
             let fetch = await client.fetch(missing)
             guard mayGoOn else { return }
