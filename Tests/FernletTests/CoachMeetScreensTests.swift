@@ -15,7 +15,7 @@ import Testing
 
     // MARK: When there is nothing
 
-    @Test("Switched off, in a decoy and behind the lock there is no row, nothing to find and no page")
+    @Test("Switched off or in a decoy there is no row, nothing to find and no page; the passcode's lock changes nothing")
     func nothing() throws {
         let store = try stage("coach").store
         defer { store.ageAssurance.clear() }
@@ -33,9 +33,10 @@ import Testing
         store.duressSessionActive = false
         #expect(isShown())
         store.lockState = .locked(cooldownDeadline: nil)
-        #expect(isAbsent())
-        store.lockState = .notConfigured
         #expect(isShown())
+        store.duressSessionActive = true
+        #expect(isAbsent(), "a decoy hides them, locked or not")
+        store.duressSessionActive = false
         store.ageAssurance.applyDetermination(lowerBound: 5, upperBound: 9, provenance: .guardianDeclared)
         #expect(isAbsent())
     }
@@ -67,13 +68,27 @@ import Testing
 
     @Test("Every page has a scene, and a page that says why it ended has words")
     func everyPage() {
-        let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .notSaved, .codeExpired(canScanAgain: true), .mismatch, .unreached,
+        let endings: [CoachMeetingPage] = [.declined, .pairingStopped(mayComeBack: true), .notSaved, .coachesFull(isUntold: true), .codeExpired(canScanAgain: true), .mismatch, .unreached,
                                            .removedDevice, .notExpected, .notSame(coach: "Sam"), .oldCoach]
         let others: [CoachMeetingPage] = [.nobody, .list(knowsSomeone: true), .waitingForCoach, .scan(isChecking: false), .cameraOff, .paired, .pairedAgain, .working,
                                           .arrived, .cutOff(mayComeBack: false), .oldSelf]
         #expect(Set((endings + others).map(\.id) + ["compare", "sameCoach"]) == Set(CoachMeetStage.pages.map(\.page)))
         #expect(endings.allSatisfy { CoachMeetEnding($0, coach: "Sam") != nil } && others.allSatisfy { CoachMeetEnding($0, coach: "Sam") == nil })
         #expect(CoachMeetEnding(.pairingStopped(mayComeBack: true), coach: "Sam")?.mayComeBack == true)
+    }
+
+    @Test("A pairing the phone can't keep says why, and what to do")
+    func cannotKeep() throws {
+        let notSaved = try #require(CoachMeetEnding(.notSaved, coach: "Sam")), full = try #require(CoachMeetEnding(.coachesFull(isUntold: true), coach: "Sam"))
+        #expect(notSaved.title == "This iPhone couldn’t save it" && notSaved.sentence == "You and Sam aren’t paired yet. Nothing else on your phone changed.")
+        #expect(notSaved.lines.map(\.text) == ["If your iPhone is almost full, free up some space first.", "Then pair again. Sam’s coach number is new when you start again."])
+        #expect(notSaved.acts == (.tryAgain, .close))
+        #expect(full.title == "You already have 20 coaches" && full.sign == "20" && full.sprite == nil)
+        #expect(full.sentence == "That’s as many as Fernlet can keep. To pair with Sam, remove one you don’t train with anymore.")
+        #expect(full.lines.map(\.text) == ["Plans and recipes stay when you remove a coach.", "Nothing was shared with this device."])
+        #expect(CoachMeetEnding(.coachesFull(isUntold: false), coach: "Sam")?.lines.map(\.text) == ["Plans and recipes stay when you remove a coach."])
+        #expect(full.acts == (.seeCoaches, .close))
+        #expect(CoachMeetEnding(.mismatch, coach: "Sam")?.sign == "≠")
     }
 
     @Test("What the page about each thing that came says")

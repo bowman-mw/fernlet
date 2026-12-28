@@ -242,6 +242,72 @@ import Testing
         #expect(try coachFails.page == .pairingStopped(mayComeBack: false) && coachFails.saved().isEmpty)
     }
 
+    @Test("With 20 coaches a new device isn't dialled; without one of them it is")
+    func full() throws {
+        let rig = try Rig(), meeting = try rig.meeting
+        for place in 1...CoachBook.maxCoaches { try rig.save("Dana \(place)", coachKey: .init()) }
+        let before = try rig.saved()
+        rig.coach.waitForNewPhone()
+        try rig.choose("Sam")
+        #expect(meeting.page == .coachesFull(isUntold: true) && meeting.coachName == "Sam" && !rig.radio.isHeld && rig.radio.dialledAs == nil)
+        rig.radio.deliver()
+        try rig.pass(600)
+        #expect(try meeting.page == .coachesFull(isUntold: true) && rig.radio.saidByPhone.isEmpty && rig.saved() == before)
+        try rig.book.remove(try #require(try rig.book.records().first).id)
+        meeting.backToList()
+        try rig.pair()
+        #expect(try meeting.page == .paired && rig.book.records().count == CoachBook.maxCoaches)
+    }
+
+    @Test("With 20 coaches one of them can be met, and paired with again")
+    func fullWithSaved() throws {
+        let rig = try Rig(), meeting = try rig.meeting
+        try rig.save()
+        for place in 2...CoachBook.maxCoaches { try rig.save("Dana \(place)", coachKey: .init()) }
+        try rig.meet()
+        #expect(meeting.page != .coachesFull(isUntold: true) && rig.radio.dialledAs != nil)
+        meeting.pairAgain()
+        rig.radio.deliver()
+        rig.coach.waitForNewPhone()
+        if meeting.coachName == nil { try rig.choose("Sam") }
+        rig.radio.deliver()
+        #expect(meeting.page == .waitingForCoach)
+        rig.coach.accept()
+        rig.radio.deliver()
+        try rig.scan()
+        let code = try rig.shownCode()
+        rig.coach.theyMatch()
+        meeting.theyMatch(code)
+        rig.radio.deliver()
+        #expect(try meeting.page == .paired && rig.book.records().count == CoachBook.maxCoaches)
+    }
+
+    @Test("Another coach under a saved one's name is turned away once the phone knows their key, with nothing saved here")
+    func fullWithNamesake() throws {
+        let rig = try Rig(), meeting = try rig.meeting
+        try rig.save("Sam", coachKey: .init())
+        for place in 2...CoachBook.maxCoaches { try rig.save("Dana \(place)", coachKey: .init()) }
+        let before = try rig.saved()
+        rig.coach.waitForNewPhone()
+        try rig.choose("Sam")
+        rig.radio.deliver()
+        meeting.pairAgain()
+        rig.radio.deliver()
+        rig.coach.waitForNewPhone()
+        if meeting.coachName == nil { try rig.choose("Sam") }
+        rig.radio.deliver()
+        rig.coach.accept()
+        rig.radio.deliver()
+        try rig.scan()
+        let code = try rig.shownCode()
+        rig.coach.theyMatch()
+        meeting.theyMatch(code)
+        rig.radio.deliver()
+        // The coach's device saves first, so the page doesn't say that nothing was shared.
+        #expect(meeting.page == .coachesFull(isUntold: false))
+        #expect(try rig.saved() == before)
+    }
+
     @Test("Rows the rules refuse aren't shown, and the list is short")
     func rows() throws {
         let rig = try Rig(), meeting = try rig.meeting

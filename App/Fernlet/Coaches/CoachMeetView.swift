@@ -7,13 +7,15 @@ import SwiftUI
 /// Meeting a coach near by, over the whole screen: the wooden plate, and the page ``CoachMeeting`` is on.
 ///
 /// It makes the meeting as it opens and ends it as it closes. It closes itself when the meeting is stopped, by a
-/// lock, a decoy or a wipe, and where there must be none.
+/// decoy or a wipe, and where there must be none.
 struct CoachMeetView: View {
     let store: FernletStore
     /// Makes the meeting; a test scene brings its own radio.
     var make: @MainActor (FernletStore) -> CoachMeeting? = { CoachMeeting.make(store: $0) }
     /// Whether the camera may run; nil keeps its frame empty.
     var readiness: () async -> HouseholdCameraReadiness? = { await HouseholdCodeCamera.readiness() }
+    /// "See your coaches": called just before ``onClose``, for whoever can show them.
+    var onSeeCoaches: (() -> Void)?
     let onClose: () -> Void
     @State private var meeting: CoachMeeting?
     @State private var presenter = CoachLinkPresenter(request: CoachLinkRequest())
@@ -90,7 +92,8 @@ struct CoachMeetView: View {
         guard let meeting, let name = meeting.coachName.map(CoachMeetName.inSentence) else { return CoachMeetCopy.connect }
         return switch meeting.page {
         case .nobody, .list, .waitingForCoach, .declined, .unreached: CoachMeetCopy.connect
-        case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped, .notSaved, .sameCoach, .notSame: CoachMeetCopy.pairWith(name)
+        case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped, .notSaved, .coachesFull, .sameCoach, .notSame:
+            CoachMeetCopy.pairWith(name)
         case .paired, .pairedAgain, .working, .arrived, .cutOff, .oldSelf, .oldCoach, .removedDevice, .notExpected: CoachLinkCopy.titled(name)
         }
     }
@@ -136,6 +139,9 @@ struct CoachMeetView: View {
         case .lookAgain: meeting.backToList()
         case .scanAgain: meeting.scanAgain()
         case .pairAgain: meeting.pairAgain()
+        case .seeCoaches:
+            onSeeCoaches?()
+            close()
         case .close: close()
         }
     }

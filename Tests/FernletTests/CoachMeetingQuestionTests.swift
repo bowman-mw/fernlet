@@ -126,7 +126,7 @@ import Testing
         #expect(try question(rig) == asked && rig.saved() == before.saved)
     }
 
-    @Test("A yes in a decoy or behind the lock's stop changes nothing")
+    @Test("A yes in a decoy changes nothing")
     func decoy() throws {
         let before = try samuel(), rig = before.rig
         try rig.pair()

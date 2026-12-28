@@ -242,7 +242,7 @@ struct SettingsSheet: View {
         }
         // The typed-gate confirm (artboard 5e). The offer and iCloud claims are computed at
         // presentation time; nothing mutates until the sheet's armed confirm calls `runWipe`.
-        .modifier(CoachConnectCover(isOpen: $isConnectingToCoach, store: store))
+        .modifier(CoachConnectCover(isOpen: $isConnectingToCoach, store: store, onSeeCoaches: { takeRequestedRoute(.coaches) }))
         .task(id: store.mayShowCoaches) { if store.mayShowCoaches { store.coachBook.refresh() } }
         .sheet(isPresented: $showDeleteEverything) {
             DeleteEverythingSheet(

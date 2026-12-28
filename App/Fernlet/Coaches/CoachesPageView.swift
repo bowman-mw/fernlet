@@ -120,11 +120,23 @@ struct CoachConnectButton: View {
 struct CoachConnectCover: ViewModifier {
     @Binding var isOpen: Bool
     let store: FernletStore
+    /// Makes the meeting; a test scene brings its own radio.
+    var make: @MainActor (FernletStore) -> CoachMeeting? = { CoachMeeting.make(store: $0) }
+    /// Shows the list of the person's coaches, after "See your coaches". Nothing to do where it is what the cover closes to.
+    var onSeeCoaches: () -> Void = {}
+    @State private var wantsCoaches = false
 
     func body(content: Content) -> some View {
-        content.fullScreenCover(isPresented: $isOpen) {
-            CoachMeetView(store: store) { isOpen = false }.worldDesignLanguage()
+        // Only once the cover is gone: a page pushed while it closes can be lost.
+        content.fullScreenCover(isPresented: $isOpen, onDismiss: showCoaches) {
+            CoachMeetView(store: store, make: { make($0) }, onSeeCoaches: { wantsCoaches = true }, onClose: { isOpen = false }).worldDesignLanguage()
         }
+    }
+
+    private func showCoaches() {
+        guard wantsCoaches else { return }
+        wantsCoaches = false
+        if store.mayShowCoaches { onSeeCoaches() }
     }
 }
 

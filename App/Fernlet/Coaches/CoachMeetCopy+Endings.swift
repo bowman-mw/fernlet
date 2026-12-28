@@ -36,6 +36,50 @@ extension CoachMeetCopy {
         String(localized: "coachMeet.stopped.number", defaultValue: "\(coach)’s coach number is new when you start again.", comment: "After a pairing stopped. Argument: the coach's first name.")
     }
 
+    // MARK: This phone can't keep the coach
+
+    static var notSaved: String {
+        String(localized: "coachMeet.notSaved.title", defaultValue: "This iPhone couldn’t save it", comment: "Heading: the two people paired, and the phone failed to save it")
+    }
+
+    static func notSavedSentence(_ coach: String) -> String {
+        String(localized: "coachMeet.notSaved.sentence", defaultValue: "You and \(coach) aren’t paired yet. Nothing else on your phone changed.",
+               comment: "Under 'This iPhone couldn’t save it'. Argument: the coach's first name.")
+    }
+
+    static var freeUpSpace: String {
+        String(localized: "coachMeet.notSaved.space", defaultValue: "If your iPhone is almost full, free up some space first.", comment: "What to do when the phone couldn't save a pairing")
+    }
+
+    static func thenPairAgain(_ coach: String) -> String {
+        String(localized: "coachMeet.notSaved.again", defaultValue: "Then pair again. \(coach)’s coach number is new when you start again.",
+               comment: "After 'If your iPhone is almost full, free up some space first.' Argument: the coach's first name.")
+    }
+
+    static func full(_ most: String) -> String {
+        String(localized: "coachMeet.full.title", defaultValue: "You already have \(most) coaches",
+               comment: "Heading: the person can't pair with one more coach. Argument: the most there can be, always 20.")
+    }
+
+    static func fullSentence(_ coach: String) -> String {
+        String(localized: "coachMeet.full.sentence", defaultValue: "That’s as many as Fernlet can keep. To pair with \(coach), remove one you don’t train with anymore.",
+               comment: "Under 'You already have 20 coaches'. Argument: the first name of the coach who can't be added.")
+    }
+
+    static var stayWhenRemoved: String {
+        String(localized: "coachMeet.full.stay", defaultValue: "Plans and recipes stay when you remove a coach.", comment: "Under 'You already have 20 coaches'")
+    }
+
+    static var nothingShared: String {
+        String(localized: "coachMeet.full.nothing", defaultValue: "Nothing was shared with this device.", comment: "Under 'You already have 20 coaches'. The device is the one of the coach who can't be added.")
+    }
+
+    static var seeYourCoaches: String {
+        String(localized: "coachMeet.full.see", defaultValue: "See your coaches", comment: "Button: opens the list of the person's coaches, to remove one")
+    }
+
+    // MARK: The code
+
     static var ranOut: String {
         String(localized: "coachMeet.expired.title", defaultValue: "That code ran out", comment: "Heading: the code on the coach's screen was too old")
     }

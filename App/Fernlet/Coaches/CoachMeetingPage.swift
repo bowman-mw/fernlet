@@ -32,6 +32,9 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
     case pairingStopped(mayComeBack: Bool)
     /// This phone couldn't save the coach.
     case notSaved
+    /// This phone has as many coaches as it keeps, and the device picked is none of them. `isUntold`: it was never dialled, so it knows nothing
+    /// of this phone.
+    case coachesFull(isUntold: Bool)
     /// Paired just now, and nothing has come yet.
     case paired
     /// The person has to say whether this is a coach they have.
@@ -70,6 +73,7 @@ nonisolated enum CoachMeetingPage: Equatable, Sendable {
         case .mismatch: "mismatch"
         case .pairingStopped: "pairingStopped"
         case .notSaved: "notSaved"
+        case .coachesFull: "coachesFull"
         case .paired: "paired"
         case .sameCoach: "sameCoach"
         case .pairedAgain: "pairedAgain"
@@ -112,9 +116,12 @@ nonisolated struct CoachMeetingFacts {
     var question: CoachMeetingQuestion?
     /// They said yes, and the new pairing is in the place of the old one.
     var isSameAgain = false
+    /// There is no room for another coach.
+    var isBookFull = false
 
     /// The page, or nil while the list stays up.
     var page: CoachMeetingPage? {
+        if isBookFull { return .coachesFull(isUntold: pairing == nil) }
         if let handOver { return page(in: handOver) }
         return pairing.map { page(in: $0) }
     }

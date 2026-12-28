@@ -37,7 +37,7 @@ struct CoachMeetTestScene: View {
 
     private func saved(_ stage: CoachMeetStage) -> some View {
         WorldPanelFrame(panel: .settings, onClose: {}) {
-            CoachMeetSavedScene(store: stage.store, isPage: scene != "settings")
+            CoachMeetSavedScene(stage: stage, isPage: !scene.hasPrefix("settings"))
         }
         .overlay {
             if scene == "remove" {
@@ -51,12 +51,13 @@ struct CoachMeetTestScene: View {
 
 /// Settings with the coaches' rows, and their pages above it.
 private struct CoachMeetSavedScene: View {
-    let store: FernletStore
+    let stage: CoachMeetStage
     @State private var path: NavigationPath
     @State private var isConnecting = false
+    private var store: FernletStore { stage.store }
 
-    init(store: FernletStore, isPage: Bool) {
-        self.store = store
+    init(stage: CoachMeetStage, isPage: Bool) {
+        self.stage = stage
         _path = State(initialValue: isPage ? NavigationPath([SettingsRoute.coaches]) : NavigationPath())
     }
 
@@ -69,7 +70,7 @@ private struct CoachMeetSavedScene: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: SettingsRoute.self) { _ in CoachesPage(store: store) }
         }
-        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store))
+        .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, make: { _ in stage.begin() }, onSeeCoaches: { path.append(SettingsRoute.coaches) }))
     }
 }
 
@@ -81,13 +82,13 @@ private struct CoachMeetSavedScene: View {
         ("waiting", "waitingForCoach"), ("scan", "scan"), ("checking", "scan"), ("cameraOff", "cameraOff"),
         ("expired", "codeExpired"), ("compare", "compare"), ("compareWaiting", "compare"), ("compareLongName", "compare"),
         ("declined", "declined"), ("mismatch", "mismatch"), ("stopped", "pairingStopped"), ("stoppedMayComeBack", "pairingStopped"),
-        ("notSaved", "notSaved"), ("paired", "paired"), ("working", "working"), ("arrived", "arrived"), ("arrivedChange", "arrived"), ("arrivedChoose", "arrived"),
+        ("notSaved", "notSaved"), ("coachesFull", "coachesFull"), ("paired", "paired"), ("working", "working"), ("arrived", "arrived"), ("arrivedChange", "arrived"), ("arrivedChoose", "arrived"),
         ("arrivedOff", "arrived"), ("cutOff", "cutOff"), ("cutOffMayComeBack", "cutOff"), ("oldSelf", "oldSelf"), ("oldSelfVersion", "oldSelf"),
         ("oldCoach", "oldCoach"), ("unreached", "unreached"), ("removedDevice", "removedDevice"), ("notExpected", "notExpected"),
         ("same", "sameCoach"), ("sameLongName", "sameCoach"), ("sameYes", "pairedAgain"), ("sameNo", "notSame"),
     ]
     /// The scenes of the saved coaches' pages.
-    nonisolated static let savedScenes = ["settings", "coach", "coachLongName", "coaches", "newPhone", "newPhoneAsk", "remove"]
+    nonisolated static let savedScenes = ["settings", "settingsFull", "coach", "coachLongName", "coaches", "newPhone", "newPhoneAsk", "remove"]
     /// These stand still: what is on the line is what they show.
     private static let still = ["dialling", "checking", "working"]
     private static let mostSteps = 60
@@ -131,7 +132,8 @@ private struct CoachMeetSavedScene: View {
         guard let meeting = open() else { return nil }
         switch scene {
         case "nobody", "list", "listSaved", "listLongName": break
-        case "dialling": choose(meeting)
+        case "settings", "settingsFull": break
+        case "dialling", "coachesFull": choose(meeting)
         case "waiting", "declined", "scan", "checking", "cameraOff", "expired", "compare", "compareWaiting", "compareLongName", "mismatch",
              "stopped", "stoppedMayComeBack", "paired", "notSaved", "oldCoach": pair(meeting)
         case _ where Self.withNewKey.contains(scene): pairAnew(meeting)
@@ -144,6 +146,7 @@ private struct CoachMeetSavedScene: View {
     private func prepare() {
         let saved = ["listSaved", "dialling", "arrivedChange", "unreached", "removedDevice", "notExpected", "oldSelfVersion"] + Self.withNewKey
         if saved.contains(scene) { pairBefore(handingOver: scene == "arrivedChange" ? [.plan(changed(isLater: false))] : []) }
+        if scene == "coachesFull" { pairWithAsManyAsFit() }
         switch scene {
         case "nobody": return
         case "list", "listLongName", "listSaved": radio.neighbours = [CoachListing(id: "dana", name: "Dana", number: "1067")]
@@ -253,6 +256,18 @@ private struct CoachMeetSavedScene: View {
 
     // MARK: Before the scene
 
+    /// Twenty coaches, and then the scene's own.
+    private func pairWithAsManyAsFit() {
+        let new = coach
+        for place in 1...CoachBook.maxCoaches {
+            guard let standing = CoachStanding(coach: UUID(), edition: 1, receivingKey: nil, removedDevices: []),
+                  let other = CoachDeviceDouble(name: "Dana \(place)", standing: standing) else { return }
+            replace(with: other)
+            pairBefore()
+        }
+        replace(with: new)
+    }
+
     /// Pairs all the way, once, and closes that meeting again.
     private func pairBefore(handingOver contents: [CoachLinkContent] = []) {
         coach.waitForNewPhone()
@@ -322,6 +337,7 @@ private struct CoachMeetSavedScene: View {
 
     private func stageSaved() {
         store.coachBook.refresh()
+        if scene == "settingsFull" { return pairWithAsManyAsFit() }
         guard scene != "newPhoneAsk" else {
             pairBefore(handingOver: [.plan(CoachLinkSceneStore.easy(store)), CoachLinkSceneStore.recipeLink.content])
             keys.kept = [:]

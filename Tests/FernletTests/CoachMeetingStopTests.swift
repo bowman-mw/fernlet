@@ -31,9 +31,9 @@ import Testing
         #expect(!isMade())
     }
 
-    @Test("A decoy's start and a lock end it at once, with a goodbye, and nothing that comes later does anything")
+    @Test("A decoy's start ends it at once, with a goodbye, and nothing that comes later does anything")
     func ends() throws {
-        for end in ["decoy", "lock", "stop"] {
+        for end in ["decoy", "stop"] {
             let rig = try Rig(), meeting = try rig.meeting, plan = try rig.plan(), record = try rig.save()
             rig.links.planSwim(on: 0)
             rig.coach.give(plan)
@@ -42,7 +42,6 @@ import Testing
             let sent = rig.radio.saidByPhone.count, before = try rig.saved()
             switch end {
             case "decoy": rig.store.duressSessionActive = true
-            case "lock": rig.store.lockState = .locked(cooldownDeadline: nil)
             default: meeting.stop()
             }
             #expect(meeting.isStopped && meeting.page == .nobody && meeting.items.isEmpty && meeting.rows.isEmpty && meeting.coachName == nil)
@@ -66,17 +65,15 @@ import Testing
         }
     }
 
-    @Test("The end of a decoy ends one too, and a lock that was there already does not")
-    func otherEdges() throws {
+    @Test("The passcode's lock ends no meeting, whether it was there already or closes now")
+    func lockLeavesIt() throws {
         let rig = try Rig()
         rig.store.lockState = .locked(cooldownDeadline: nil)
         let meeting = try rig.meeting
-        rig.store.lockState = .locked(cooldownDeadline: nil)
-        #expect(!meeting.isStopped)
-        rig.store.duressSessionActive = false
-        #expect(!meeting.isStopped)
-        rig.store.lockState = .notConfigured
-        #expect(!meeting.isStopped)
+        for state in [FernletLockState.notConfigured, .unlocked(scope: .privateHub), .locked(cooldownDeadline: nil), .locked(cooldownDeadline: .distantFuture)] {
+            rig.store.lockState = state
+            #expect(!meeting.isStopped && rig.radio.isLooking)
+        }
         rig.store.duressSessionActive = true
         #expect(meeting.isStopped)
     }

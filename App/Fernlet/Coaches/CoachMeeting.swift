@@ -20,7 +20,7 @@ final class CoachMeeting {
     /// Seconds a hand-over may take, all in all.
     nonisolated private static let mostTicks = 4 * 60 * 60
 
-    /// Whether ``stop()`` was called, by the page or by a lock, a decoy or a wipe. The pages close then.
+    /// Whether ``stop()`` was called, by the page or by a decoy or a wipe. The pages close then.
     private(set) var isStopped = false
     /// The devices listed now, as rows.
     private var nearby: [CoachMeetingRow] = []
@@ -185,7 +185,7 @@ final class CoachMeeting {
         attempt?.answer(reply, about: id)
     }
 
-    /// "Close" and "Done", and what a lock, a decoy or a wipe calls: ends everything, now and for good. No event, tick or tap after it does
+    /// "Close" and "Done", and what a decoy or a wipe calls: ends everything, now and for good. No event, tick or tap after it does
     /// anything.
     func stop() {
         guard !isStopped else { return }
@@ -288,6 +288,7 @@ final class CoachMeeting {
         if record == nil || goal != record.map({ .meet($0) }) { arrivals.forget() }
         let next = CoachMeetingAttempt(row, goal: goal, radio: radio, store: store, arrivals: arrivals, now: now)
         attempt = next
+        if goal == .pair, hasNoRoom(for: row.invitation.coachName) { return next.turnAway() }
         do {
             try next.start(as: owner)
         } catch ProximityHostedError.listingGone {
@@ -310,6 +311,13 @@ final class CoachMeeting {
         if let next = saved.first(where: { !refused.contains($0) }) { return .meet(next) }
         refused.subtract(saved)
         return .meet(first)
+    }
+
+    /// Whether this phone has as many coaches as it keeps, and none of that name. One of that name may be the coach who is paired with again,
+    /// and takes no room; the book decides about that once the device's key is known.
+    private func hasNoRoom(for name: ShownName) -> Bool {
+        let kept = store.coachBook.coaches
+        return kept.count >= CoachBook.maxCoaches && !kept.contains { ShownName($0.name) == name }
     }
 
     private func endAttempt() {
