@@ -17,9 +17,9 @@ import WorldMapStore
 nonisolated struct NatureFogTerrain: Sendable, Equatable {
     let atlas: WorldAtlas
     let classifier: AtlasTerrainClassifier
-    /// The fine land and water (`WorldShoreMask`); nil (the pack missing or unreadable) reads the atlas's `LAND`.
+    /// The fine land and water (`WorldDrawnShore`); nil (the pack missing or unreadable) reads the atlas's `LAND`.
     /// The climate and the urban boundaries always come from the atlas.
-    let shore: WorldShoreMask?
+    let shore: (any WorldShoreReading)?
     /// The day whose season the map shows.
     let date: Date
     let calendar: Calendar
@@ -30,7 +30,7 @@ nonisolated struct NatureFogTerrain: Sendable, Equatable {
 
     /// Terrain from `atlas` (its land and water from `shore` when there is one) showing `date`'s season (read in
     /// `calendar`), or `seasonOverride` everywhere.
-    init(atlas: WorldAtlas, shore: WorldShoreMask? = nil, date: Date = Date(), calendar: Calendar = .current,
+    init(atlas: WorldAtlas, shore: (any WorldShoreReading)? = nil, date: Date = Date(), calendar: Calendar = .current,
          seasonOverride: AtlasSeason? = nil, generation: Int = 1) {
         self.atlas = atlas
         self.shore = shore
@@ -44,7 +44,7 @@ nonisolated struct NatureFogTerrain: Sendable, Equatable {
     /// Home's terrain from the opened atlas and shore mask (which open together), or nil with no atlas (the fog stays
     /// today's nature fog). The DEBUG season hook (`FERNLET_UI_TEST_TERRAIN_SEASON`) fixes the season for screenshots.
     @MainActor
-    static func home(_ atlas: WorldAtlas?, shore: WorldShoreMask? = nil) -> NatureFogTerrain? {
+    static func home(_ atlas: WorldAtlas?, shore: (any WorldShoreReading)? = nil) -> NatureFogTerrain? {
         atlas.map { NatureFogTerrain(atlas: $0, shore: shore, seasonOverride: UITestSupport.terrainSeasonOverride) }
     }
 

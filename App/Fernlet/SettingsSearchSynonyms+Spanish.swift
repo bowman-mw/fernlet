@@ -67,6 +67,8 @@ extension SettingsSearchSynonyms {
                             "frecuentes", "abandonados"],
         "Live planes nearby": ["aviones en directo cerca", "aviones", "avión", "aeronaves", "vuelos",
                                "rastreador de vuelos", "adsb", "cielo"],
+        "Download maps": ["descargar mapas", "descargas", "mapas mejores", "mapas estándar", "mapas sin conexión", "ríos",
+                          "senderos", "eliminar mapas"],
         "Tracker diary": ["diario del rastreador", "diario", "rastreador", "registro", "eventos", "mapeo en segundo plano"],
         "Log my bike rides": ["registrar mis salidas en bici", "bici", "bicicleta", "ciclismo", "movimiento",
                               "movimiento y forma física"],

@@ -210,6 +210,8 @@ struct PrivacyWipeCoverageTests {
         "retiredDaySummaryFile?.remove",
         // The World map's sealed location history and both its keys (World build, 2026-10-23), and its
         // device-only settings (the bike-ride switch and its last motion check among them since round 7).
+        // The downloaded map regions (owner 2026-12-27): which are here says roughly where the person goes.
+        "worldMaps.forgetEverything",
         "worldFog.clearAll",
         // Tier-2's in-memory travel snapshot (2026-11-15): cities by day key, read from the vault above.
         "tierTwoTravel.publish(.none)",
@@ -1113,7 +1115,7 @@ struct PrivacyWipeCoverageTests {
     }
 
     /// How many surfaces ``wipeManifest`` names.
-    private static let manifestCount = 123
+    private static let manifestCount = 124
 
     /// The Phase-6 prior-use marker (`FernletPriorUseMarker`) survives "delete everything" BY DESIGN: with
     /// it cleared, the next launch would take a wiped phone for a new one and adopt the excluded backup

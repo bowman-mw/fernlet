@@ -37,6 +37,7 @@ extension FernletStore {
     @discardableResult
     func saveWorldHome(_ home: HomePlace, replacing: UUID? = nil) -> Bool {
         guard !duressSessionActive else { return true }
+        defer { wantWorldMaps() }
         return worldPlaces.saveHome(home, replacing: replacing)
     }
 
@@ -44,6 +45,7 @@ extension FernletStore {
     @discardableResult
     func checkInWorldHotel(_ hotel: HomePlace) -> Bool {
         guard !duressSessionActive else { return true }
+        defer { wantWorldMaps() }
         return worldPlaces.checkIn(hotel)
     }
 

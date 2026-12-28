@@ -1,0 +1,167 @@
+import FernletFoundation
+import Foundation
+import Synchronization
+import WorldMapStore
+
+/// The downloaded map regions on this iPhone: one file each, in a folder beside the map's vault.
+///
+/// Which regions are here says roughly where the person lives and goes, so a file's name is a random identifier and the
+/// square it covers is written inside; files are protected until the first unlock and kept out of backups. Deleted by
+/// the Settings switch's "Delete maps", Delete map history and Delete everything (``remove()``). Every region can be
+/// downloaded again, so a file that is not one is simply removed.
+///
+/// Safe from any actor: one lock orders the reads, writes and deletes, and a write carries the ``visit`` it was meant
+/// for, so a download finishing after ``remove()`` or ``refuseLateWrites()`` leaves nothing behind.
+nonisolated final class MapStoreShelf: Sendable {
+    /// What the folder's name adds to the vault's (a frozen token): `WorldMap.regions` in Application Support.
+    static let folderSuffix = ".regions"
+    /// The first bytes of a kept region.
+    static let magic: [UInt8] = Array("FMK1".utf8)
+    /// The most regions kept: 5 x 5 degrees each, more than any person's travels.
+    static let maxRegions = 400
+
+    /// A kept region: its square and its data, as the edition's checksum covers it.
+    struct Region: Sendable, Equatable {
+        let square: MapStoreSquare
+        let data: Data
+    }
+
+    /// The folder.
+    let folder: URL
+    /// Goes up whenever writes under way must be refused.
+    private let visits = Mutex(0)
+
+    /// A shelf in `folder`.
+    init(folder: URL) {
+        self.folder = folder
+    }
+
+    /// The shelf beside `vault`'s folder: the app's in Application Support, a test store's in its own temporary place.
+    @MainActor static func beside(_ vault: WorldMapVault) -> MapStoreShelf {
+        let name = vault.directory.lastPathComponent + folderSuffix
+        return MapStoreShelf(folder: vault.directory.deletingLastPathComponent().appendingPathComponent(name, isDirectory: true))
+    }
+
+    /// The mark a write started now carries.
+    var visit: Int { visits.withLock { $0 } }
+
+    /// Refuses the writes under way.
+    func refuseLateWrites() {
+        visits.withLock { $0 += 1 }
+    }
+
+    /// Whether any region is kept.
+    var isEmpty: Bool { visits.withLock { _ in files().isEmpty } }
+
+    /// Every region that reads. A file that can't be read now is left alone; one that is no region is removed.
+    func regions() -> [Region] {
+        visits.withLock { _ in
+            // Bounded: maxRegions files.
+            files().prefix(Self.maxRegions).compactMap { url in
+                let bytes: Data
+                do {
+                    bytes = try Data(contentsOf: url)
+                } catch {
+                    return nil
+                }
+                guard let region = Self.region(bytes) else {
+                    discard(url)
+                    return nil
+                }
+                return region
+            }
+        }
+    }
+
+    /// Keeps `region`, in place of the one kept for its square; whether it was written. Refused when `visit` is past, or
+    /// with ``maxRegions`` others here.
+    @discardableResult
+    func keep(_ region: Region, visit: Int) -> Bool {
+        visits.withLock { now in
+            guard now == visit else { return false }
+            let kept = files(), old = kept.filter { Self.square(at: $0) == region.square }
+            guard kept.count - old.count < Self.maxRegions else { return false }
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                var flagged = folder, values = URLResourceValues()
+                values.isExcludedFromBackup = true
+                try flagged.setResourceValues(values)
+                let new = folder.appendingPathComponent(UUID().uuidString, isDirectory: false)
+                try Self.bytes(of: region).write(to: new, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                old.forEach(discard)
+                return true
+            } catch {
+                FernletAuditLog.log("worldMap.mapStore.keepFailed")
+                return false
+            }
+        }
+    }
+
+    /// Deletes every region and refuses the writes under way; whether they are gone.
+    @discardableResult
+    func remove() -> Bool {
+        visits.withLock { now in
+            now += 1
+            guard FileManager.default.fileExists(atPath: folder.path) else { return true }
+            do {
+                try FileManager.default.removeItem(at: folder)
+                return true
+            } catch {
+                FernletAuditLog.log("worldMap.mapStore.removeFailed")
+                return false
+            }
+        }
+    }
+
+    // MARK: Files
+
+    private func files() -> [URL] {
+        guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
+        do {
+            return try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        } catch {
+            FernletAuditLog.log("worldMap.mapStore.listFailed")
+            return []
+        }
+    }
+
+    private func discard(_ url: URL) {
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch {
+            FernletAuditLog.log("worldMap.mapStore.discardFailed")
+        }
+    }
+
+    /// `region` as a file: the mark, the square in six bytes, the data.
+    static func bytes(of region: Region) -> Data {
+        let square = region.square
+        var bytes = Data(magic) + [square.layer.rawValue, UInt8(clamping: square.side)]
+        for value in [square.south, square.west] {
+            let low = UInt16(bitPattern: Int16(clamping: value))
+            bytes += [UInt8(low & 0xFF), UInt8(low >> 8)]
+        }
+        return bytes + region.data
+    }
+
+    /// The region in a file's `bytes`, or nil when they are not one.
+    static func region(_ bytes: Data) -> Region? {
+        guard let square = square(inHead: bytes.prefix(10)) else { return nil }
+        return Region(square: square, data: Data(bytes.dropFirst(10)))
+    }
+
+    private static func square(inHead bytes: Data) -> MapStoreSquare? {
+        let head = [UInt8](bytes)
+        guard head.count == 10, Array(head[0..<4]) == magic, let layer = MapStoreSquare.Layer(rawValue: head[4]) else { return nil }
+        let number = { (at: Int) in Int(Int16(bitPattern: UInt16(head[at]) | UInt16(head[at + 1]) << 8)) }
+        return MapStoreSquare(layer: layer, south: number(6), west: number(8), side: Int(head[5]))
+    }
+
+    private static func square(at url: URL) -> MapStoreSquare? {
+        do {
+            return square(inHead: try Data(contentsOf: url, options: .mappedIfSafe).prefix(10))
+        } catch {
+            return nil
+        }
+    }
+}

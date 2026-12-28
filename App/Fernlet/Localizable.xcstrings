@@ -53525,6 +53525,276 @@
         }
       }
     },
+    "maps.delete.confirm" : {
+      "comment" : "Settings: the button that deletes the downloaded maps",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete maps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar mapas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar mapas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar mapas"
+          }
+        }
+      }
+    },
+    "maps.delete.detail" : {
+      "comment" : "Settings, after downloads are turned off: the message under 'Delete downloaded maps?'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Downloads are off. The maps already on this iPhone can stay, or you can delete them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las descargas están desactivadas. Los mapas que ya están en este iPhone pueden quedarse, o puedes eliminarlos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las descargas están desactivadas. Los mapas que ya están en este iPhone pueden quedarse, o puedes eliminarlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las descargas están desactivadas. Los mapas que ya están en este iPhone pueden quedarse, o puedes eliminarlos."
+          }
+        }
+      }
+    },
+    "maps.delete.keep" : {
+      "comment" : "Settings: the button that keeps the downloaded maps after downloads are turned off",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep maps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar mapas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar mapas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar mapas"
+          }
+        }
+      }
+    },
+    "maps.delete.question" : {
+      "comment" : "Settings, after downloads are turned off: ask whether to delete the maps already here",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete downloaded maps?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Eliminar los mapas descargados?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Eliminar los mapas descargados?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Eliminar los mapas descargados?"
+          }
+        }
+      }
+    },
+    "maps.download" : {
+      "comment" : "Downloaded maps: the button that says yes, and the Settings switch's name (owner-approved wording)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download maps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar mapas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar mapas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar mapas"
+          }
+        }
+      }
+    },
+    "maps.privacy" : {
+      "comment" : "Downloaded maps: what the host sees (owner-approved wording). Keep 'isn't told': never say that nobody can know. Keep 'Cloudflare' as written",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Files are encrypted and have meaningless names. Our host, Cloudflare, sees your internet address but isn't told which area you downloaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los archivos están cifrados y sus nombres no significan nada. Nuestro proveedor de alojamiento, Cloudflare, ve tu dirección de internet, pero no se le dice qué zona has descargado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los archivos están cifrados y sus nombres no significan nada. Nuestro proveedor de alojamiento, Cloudflare, ve tu dirección de internet, pero no se le dice qué zona descargaste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los archivos están cifrados y sus nombres no significan nada. Nuestro proveedor de alojamiento, Cloudflare, ve tu dirección de internet, pero no se le dice qué zona descargaste."
+          }
+        }
+      }
+    },
+    "maps.question" : {
+      "comment" : "Downloaded maps: the setup page's heading, and Settings' confirmation title (owner-approved wording)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download better maps?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Descargar mapas mejores?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Descargar mapas mejores?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Descargar mapas mejores?"
+          }
+        }
+      }
+    },
+    "maps.standard" : {
+      "comment" : "Downloaded maps: the button that says no (owner-approved wording)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use standard maps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar mapas estándar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar mapas estándar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar mapas estándar"
+          }
+        }
+      }
+    },
+    "maps.what" : {
+      "comment" : "Downloaded maps: what they are (owner-approved wording)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet can download detailed map regions, such as rivers and trails, as you need them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet puede descargar regiones de mapa detalladas, con ríos y senderos por ejemplo, a medida que las necesites."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet puede descargar regiones de mapa detalladas, con ríos y senderos por ejemplo, a medida que las necesites."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet puede descargar regiones de mapa detalladas, con ríos y senderos por ejemplo, a medida que las necesites."
+          }
+        }
+      }
+    },
     "Mark %@ complete" : {
       "localizations" : {
         "es" : {
@@ -123978,6 +124248,36 @@
         }
       }
     },
+    "deleteAll.store.downloadedMaps" : {
+      "comment" : "Delete everything, the failure alert: one item in the list of what could not be deleted, read mid-sentence after 'couldn't finish:'. The detailed map regions downloaded to this iPhone. Keep it lowercase unless it is a name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "your downloaded maps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tus mapas descargados"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tus mapas descargados"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tus mapas descargados"
+          }
+        }
+      }
+    },
     "deleteAll.store.encryptedICloudBackup" : {
       "comment" : "Delete everything, the failure alert: one item in the list of what could not be deleted, read mid-sentence after 'couldn't finish:'. Keep it lowercase unless it is a name.",
       "extractionState" : "extracted_with_value",
@@ -133294,32 +133594,32 @@
         }
       }
     },
-    "homeMap.delete.history.message.homes" : {
+    "homeMap.delete.history.message.maps" : {
       "comment" : "Settings, Home map: what deleting the map history does",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move."
+            "value" : "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, the pins and any downloaded maps on this iPhone go. Your workouts stay in Move."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de paseos, carreras y salidas en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "state" : "needs_review",
+            "value" : "Se borran la niebla, las líneas de paseos, carreras y salidas en bici, Dónde has estado, tus casas y hoteles, las marcas y los mapas descargados en este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "state" : "needs_review",
+            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, las marcas y los mapas descargados en este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "state" : "needs_review",
+            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, las marcas y los mapas descargados en este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         }
       }
@@ -190737,6 +191037,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preferencias alimentarias"
+          }
+        }
+      }
+    },
+    "settings.search.title.downloadMaps" : {
+      "comment" : "Settings search result: the name of a setting a search can find, on the Home map page. Short, sentence case, like the row it leads to.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download maps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar mapas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar mapas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar mapas"
           }
         }
       }

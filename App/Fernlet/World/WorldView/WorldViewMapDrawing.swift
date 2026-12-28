@@ -13,7 +13,7 @@ nonisolated struct WorldViewMapFacts: Sendable {
     /// The atlas, for the lines' land, and for the hexes' from State in with no shore mask.
     let atlas: WorldAtlas?
     /// The shore mask, for the hexes' land from State in; nil falls back to the atlas's.
-    let shore: WorldShoreMask?
+    let shore: (any WorldShoreReading)?
     /// Where a hex of this detail is read in the shore mask, as Mercator offsets from its centre.
     private let samples: [(x: Double, y: Double)]
     /// The level's uncovered hexes.
@@ -29,6 +29,8 @@ nonisolated struct WorldViewMapFacts: Sendable {
     let wornFerries: WorldRoadDrawing
     /// The hexes on found airports' grounds.
     let airports: Set<HexCell>
+    /// The detail's river tiles, from the downloaded regions.
+    let rivers: WorldRiverTiles
     /// The found airports' runways.
     let runways: [WorldViewRunway]
     /// The land the level's hexes draw, per hex: the model's cache, plus what this drawing looked up (handed back to
@@ -41,8 +43,9 @@ nonisolated struct WorldViewMapFacts: Sendable {
     /// The facts of `detail`, from the model's caches.
     init(detail: AtlasZoomDetail, raster: WorldViewLandRaster?, atlas: WorldAtlas?, found: Set<HexCell>,
          places: [HexCell: AtlasPlaceName?], roads: WorldRoadDrawing, lands: [HexCell: Bool],
-         airports: Set<HexCell> = [], runways: [WorldViewRunway] = [], shore: WorldShoreMask? = nil,
-         wornRoads: WorldRoadDrawing = .none, wornRails: WorldRoadDrawing = .none, wornFerries: WorldRoadDrawing = .none) {
+         airports: Set<HexCell> = [], runways: [WorldViewRunway] = [], shore: (any WorldShoreReading)? = nil,
+         wornRoads: WorldRoadDrawing = .none, wornRails: WorldRoadDrawing = .none, wornFerries: WorldRoadDrawing = .none,
+         rivers: WorldRiverTiles = .none) {
         self.detail = detail
         self.raster = raster
         self.atlas = atlas
@@ -57,6 +60,7 @@ nonisolated struct WorldViewMapFacts: Sendable {
         self.wornRoads = wornRoads
         self.wornRails = wornRails
         self.wornFerries = wornFerries
+        self.rivers = rivers
     }
 
     /// Whether `hex` is uncovered.
@@ -107,7 +111,7 @@ nonisolated struct WorldViewMapFacts: Sendable {
     /// Whether the hex centred on the unwrapped Mercator point (`x`, `y`) draws land: at least half of `samples` are
     /// land. A hex from State in is 3 to 18 km across, so one reading at its centre would make islands and rivers
     /// flicker in and out at random. Bounded: at most the seven samples, stopping once the count is settled.
-    static func shoreLand(_ shore: WorldShoreMask, samples: [(x: Double, y: Double)], x: Double, y: Double) -> Bool {
+    static func shoreLand(_ shore: any WorldShoreReading, samples: [(x: Double, y: Double)], x: Double, y: Double) -> Bool {
         let needed = samples.count / 2 + samples.count % 2
         var land = 0, water = 0
         for sample in samples {
@@ -175,6 +179,8 @@ nonisolated struct WorldViewMapDrawing: Sendable {
     var wornRoads = Path()
     var wornRails = Path()
     var wornFerries = Path()
+    /// The river tiles, the fog's then the uncovered ground's (empty with no region downloaded).
+    var rivers: [WorldViewRiverTiles.Layer] = []
 
     /// The key a drawing for `screen` would have.
     static func key(for screen: WorldViewCamera, generation: Int, dark: Bool) -> Key {
@@ -230,7 +236,8 @@ nonisolated struct WorldViewMapDrawing: Sendable {
                                    runways: runwayPath(camera, runways: facts.runways),
                                    wornRoads: wornPath(facts.wornRoads, camera: camera, uncovered: uncovered),
                                    wornRails: wornPath(facts.wornRails, camera: camera, uncovered: uncovered),
-                                   wornFerries: wornPath(facts.wornFerries, camera: camera, uncovered: uncovered))
+                                   wornFerries: wornPath(facts.wornFerries, camera: camera, uncovered: uncovered),
+                                   rivers: riverLayers(visible, camera: camera, facts: &facts))
     }
 
     /// The runways on or near the camera's view, from City in. Bounded: ``WorldViewAirportTiles`` runways.

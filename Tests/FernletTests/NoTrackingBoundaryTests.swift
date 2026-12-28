@@ -211,7 +211,8 @@ struct NoTrackingBoundaryTests {
     /// Notably ABSENT and intentionally so: `fernlet.com`. The developer's own domain hosts the static
     /// marketing/privacy site (`Site/`) and, eventually, universal-link landing pages — it is never a
     /// destination the app POSTs to. If a row for a developer-operated host ever appears below, that
-    /// is the moment to ask what it carries.
+    /// is the moment to ask what it carries. One has since 2026-12-27, `maps.fernlet.com`, and its row
+    /// says what it carries.
     ///
     /// Apple-operated services (CloudKit, WeatherKit, push, the App Store) reach the network through
     /// system frameworks with no host in our source, so they cannot appear in this list; the mesh
@@ -221,7 +222,7 @@ struct NoTrackingBoundaryTests {
         PermittedDestination(
             host: "html.duckduckgo.com",
             reason: """
-            One of the four hosts the app itself chooses to contact. DuckDuckGo's no-JS HTML search \
+            One of the five hosts the app itself chooses to contact. DuckDuckGo's no-JS HTML search \
             endpoint, behind the web-nutrition-lookup opt-in: it receives the typed product query and \
             nothing else — no account, no identifier, no health data (Fernlet/FoodProductWebImporter.swift).
             """
@@ -272,6 +273,21 @@ struct NoTrackingBoundaryTests {
             3 MB cap and a 30 s deadline (Fernlet/RecipePostClient.swift). Instagram's terms (4.2) forbid \
             automated reading; the owner accepted that on 2026-11-30 (Docs/No-Tracking-Wall.md §6). The shared \
             post's own address, on Instagram or TikTok, is the person's and is not a row here (§4b).
+            """
+        ),
+        PermittedDestination(
+            host: "maps.fernlet.com",
+            reason: """
+            The fifth host the app itself chooses to contact, and the first of the developer's own (owner \
+            2026-12-27, downloaded maps): a Cloudflare R2 bucket that hands out encrypted map files of one size \
+            with meaningless names and runs no code. Behind the person's own "Download maps" (MapsChoice): \
+            unanswered or "Use standard maps" makes no client, so no request. It receives the edition's folder and \
+            a file name in the path, and four fixed headers, the same on every phone: no place, account, identifier, \
+            version or language; plus the IP address and TLS metadata any HTTPS request carries. It is never POSTed \
+            to. The key is in every phone, so Cloudflare could work out which area a file is; the owner accepted \
+            that on 2026-12-27, and copy never claims otherwise (Docs/No-Tracking-Wall.md §6). Fetched through \
+            EphemeralWebSession with redirects refused, a fixed size and a 15 s idle timeout \
+            (Fernlet/World/MapStore/MapStoreClient.swift). Data is ODbL; the map carries "© OpenStreetMap".
             """
         ),
         PermittedDestination(
@@ -346,7 +362,7 @@ struct NoTrackingBoundaryTests {
         )
     ]
 
-    /// The five files in shipping code that may PERFORM an outbound fetch.
+    /// The six files in shipping code that may PERFORM an outbound fetch.
     ///
     /// This closes the gap the host allowlist cannot: a host assembled at runtime from string pieces
     /// (`"api." + "tracker.io"`) has no `https://` literal to find. Pinning WHERE an HTTP client may
@@ -359,13 +375,15 @@ struct NoTrackingBoundaryTests {
     /// picks 2026-11-30) asks only for a post the person shared into Fernlet, at that post's own address
     /// with its share parameters cut, and builds one address itself, the Instagram embed page's; it
     /// follows a redirect only within the site and never to a login page, and it is paced (40 posts a
-    /// day per site, an hour's rest after a refusal, no retry).
+    /// day per site, an hour's rest after a refusal, no retry). The map store client talks to exactly one
+    /// fixed host with every redirect refused, and exists only once the person chose "Download maps".
     private static let pinnedWebImporterFiles: Set<String> = [
         "FoodProductWebImporter.swift",  // product-page lookup (opt-in web nutrition lookup)
         "RecipeWebImporter.swift",       // recipe import from a URL the user pasted/shared
         "OpenFoodFactsClient.swift",     // barcode lookup on Open Food Facts (same opt-in, one tap each)
         "LiveAircraftClient.swift",      // live planes on Home's map (its own off-by-default switch, 2026-11-19)
-        "RecipePostClient.swift"         // a shared Instagram / TikTok post, on the person's own share (2026-11-30)
+        "RecipePostClient.swift",        // a shared Instagram / TikTok post, on the person's own share (2026-11-30)
+        "MapStoreClient.swift"           // downloaded maps, only after "Download maps" (2026-12-27)
     ]
 
     /// The hosts each HTTP-client file may hardcode — an exact set PER FILE, so a destination
@@ -378,6 +396,7 @@ struct NoTrackingBoundaryTests {
         "OpenFoodFactsClient.swift": ["world.openfoodfacts.org"],
         "LiveAircraftClient.swift": ["api.adsb.lol"],
         "RecipePostClient.swift": ["www.instagram.com"],
+        "MapStoreClient.swift": ["maps.fernlet.com"],
         "EphemeralWebSession.swift": []
     ]
 
@@ -675,11 +694,12 @@ struct NoTrackingBoundaryTests {
     }
 
     /// A raw HTTP client may exist only in the pinned fetchers (the two web importers, the Open
-    /// Food Facts client, the live-planes client and the Instagram / TikTok post client) and the
+    /// Food Facts client, the live-planes client, the Instagram / TikTok post client and the map store client) and the
     /// session factory they share, and each of those files may hardcode exactly its own hosts: the
     /// DuckDuckGo search endpoint and its redirect base in the product importer,
     /// `world.openfoodfacts.org` in the Open Food Facts client, `api.adsb.lol` in the live-planes
-    /// client, `www.instagram.com` (the embed page) in the post client, and none in the others.
+    /// client, `www.instagram.com` (the embed page) in the post client, `maps.fernlet.com` in the map store
+    /// client, and none in the others.
     ///
     /// The host allowlist alone can be evaded by assembling a hostname at runtime; this cannot. A new
     /// `URLSession` anywhere else in shipping code — a "telemetry uploader", a "config fetcher" — fails
