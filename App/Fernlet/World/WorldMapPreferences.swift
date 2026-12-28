@@ -46,6 +46,9 @@ import Foundation
 ///   counts); and this iPhone's own tally of fetches for the day (``LiveAircraftBudget``): a day, a number and a rest
 ///   after a 429, nothing about where the map looked.
 ///
+/// - **Downloaded maps** (owner 2026-12-27): the answer to "Download better maps?" (``MapsChoice``), from setup or
+///   Settings. Not answered counts as standard maps, and nothing is asked for until it is yes (``MapStoreKeeper``).
+///
 /// Device-only `UserDefaults`, never in the synced settings: they describe this phone's location
 /// behaviour. Every key is cleared by the delete funnel (``clearAll(in:)``,
 /// `PersistedSurfaceWipeBoundaryTests`).
@@ -76,6 +79,17 @@ nonisolated enum WorldMapPreferences {
         static let livePlanesRestUntil = "fernlet.worldMap.livePlanesRestUntil"
         static let livePlanesStrikes = "fernlet.worldMap.livePlanesStrikes"
         static let lastHomeSky = "fernlet.worldMap.lastHomeSky"
+        static let mapsChoice = "fernlet.worldMap.mapsChoice"
+    }
+
+    /// The answer to "Download better maps?": not asked until there is one that reads.
+    static func mapsChoice(in defaults: UserDefaults = .standard) -> MapsChoice {
+        defaults.string(forKey: Key.mapsChoice).flatMap(MapsChoice.init(rawValue:)) ?? .notAsked
+    }
+
+    /// Records the answer to "Download better maps?".
+    static func setMapsChoice(_ choice: MapsChoice, in defaults: UserDefaults = .standard) {
+        defaults.set(choice.rawValue, forKey: Key.mapsChoice)
     }
 
     /// Whether "Live planes nearby" is on (default off).
@@ -391,6 +405,7 @@ nonisolated enum WorldMapPreferences {
         defaults.removeObject(forKey: Key.livePlanesRestUntil)
         defaults.removeObject(forKey: Key.livePlanesStrikes)
         defaults.removeObject(forKey: Key.lastHomeSky)
+        defaults.removeObject(forKey: Key.mapsChoice)
         guard defaults === UserDefaults.standard else { return }
         setBackgroundMarker(false)
         WorldCarFile.production().remove()

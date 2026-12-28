@@ -284,8 +284,14 @@ final class OnboardingFlowUITests: XCTestCase {
 
     @MainActor
     private func continueFromDiet(_ app: XCUIApplication) {
-        show(.diet, app: app)
+        // The personal step's Continue waits for Apple's age answer, which took about 3 seconds here (2026-12-27).
+        show(.diet, app: app, timeout: 8)
         app.buttons["Continue"].tap()
+        // The step's second page keeps the count and asks about downloaded maps; either answer moves on.
+        let standard = app.buttons["onboarding.maps.standard"]
+        XCTAssertTrue(standard.waitForExistence(timeout: 4), "the eating step's second page never showed")
+        XCTAssertTrue(OnboardingUIStep.diet.countChip(in: app).exists, "the eating step's second page changed the count")
+        standard.tap()
     }
 
     /// "Start Fernlet" slides the paper away before the app takes over (about half a second, none

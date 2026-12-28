@@ -22,7 +22,7 @@ nonisolated struct WorldViewLandRaster: Sendable {
 
     /// The raster of `atlas`, drawing `shore`'s land when there is one. Bounded: exactly ``columns`` × ``rows`` lookups
     /// of each, each one constant time.
-    init(atlas: WorldAtlas, shore: WorldShoreMask? = nil) {
+    init(atlas: WorldAtlas, shore: (any WorldShoreReading)? = nil) {
         let fromAtlas = Self.cells { atlas.isLand(at: $0) }
         atlasLand = fromAtlas
         drawn = shore.map { mask in Self.cells { mask.landShare(at: $0) >= WorldShoreMask.landShareThreshold } } ?? fromAtlas
@@ -106,6 +106,9 @@ final class WorldViewModel {
     /// Each detail's markers with where their labels stand (empty until worked out).
     private(set) var markerPlans: [AtlasZoomDetail: WorldViewMarkerPlan] = [:]
 
+    /// Each detail's river tiles (empty until worked out, and with no region downloaded).
+    private(set) var rivers: [AtlasZoomDetail: WorldRiverTiles] = [:]
+
     @ObservationIgnored private var landCache: [AtlasZoomDetail: [HexCell: Bool]] = [:]
     @ObservationIgnored private var placeCache: [AtlasZoomDetail: [HexCell: AtlasPlaceName?]] = [:]
     @ObservationIgnored private var clusterCache: [AtlasZoomDetail: [WorldViewCluster]] = [:]
@@ -116,7 +119,7 @@ final class WorldViewModel {
     private var runways: [WorldViewRunway] { WorldViewAirportTiles.runways(of: content.flights.grounds) }
 
     /// Whether the hexes draw OpenStreetMap's data, so the map must credit it: true once the model holds the mask.
-    var drawsOpenStreetMapData: Bool { content.shore != nil }
+    var drawsOpenStreetMapData: Bool { content.shore != nil || !content.rivers.isEmpty }
 
     /// Whether a place lookup is running (a new detail's drawing waits for it, so its lines don't blink).
     var isLookingUpPlaces: Bool { placeTask != nil }
@@ -180,6 +183,17 @@ final class WorldViewModel {
         }
     }
 
+    /// Works out each detail's river tiles off the main actor, once.
+    func prepareRivers() async {
+        guard rivers.isEmpty, !content.rivers.isEmpty else { return }
+        let regions = content.rivers
+        rivers = await Task.detached(priority: .userInitiated) {
+            var sets: [AtlasZoomDetail: WorldRiverTiles] = [:]
+            for detail in AtlasZoomDetail.all { sets[detail] = WorldRiverTiles(regions: regions, detail: detail) }
+            return sets
+        }.value
+    }
+
     /// Ends the place lookups and lets the shore tiles the drawings decoded go (the page going away).
     func stop() {
         placeTask?.cancel()
@@ -208,7 +222,7 @@ final class WorldViewModel {
         WorldViewMapFacts(detail: detail, raster: raster, atlas: content.atlas, found: found[detail] ?? [],
                           places: placeCache[detail] ?? [:], roads: roads, lands: landCache[detail] ?? [:],
                           airports: airportCells[detail] ?? [], runways: runways, shore: content.shore, wornRoads: wornRoads,
-                          wornRails: wornRails, wornFerries: wornFerries)
+                          wornRails: wornRails, wornFerries: wornFerries, rivers: rivers[detail] ?? .none)
     }
 
     /// Keeps the land a map drawing looked up (its copy of the cache, grown), when it still fits the cache.

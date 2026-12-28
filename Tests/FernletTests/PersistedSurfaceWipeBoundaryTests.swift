@@ -260,6 +260,8 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.worldMap.carTagSalt": .cleared(token: "WorldMapPreferences.clearAll"),
         // Live planes nearby (owner 2026-11-19): the switch, whether its disclosure was seen, and this iPhone's own
         // tally of adsb.lol fetches for the day (a day, a count, a rest after a 429; nothing about where the map looked).
+        // The answer to "Download better maps?" (owner 2026-12-27); the maps go with `worldMaps.forgetEverything`.
+        "fernlet.worldMap.mapsChoice": .cleared(token: "WorldMapPreferences.clearAll"),
         "fernlet.worldMap.livePlanes": .cleared(token: "WorldMapPreferences.clearAll"),
         "fernlet.worldMap.livePlanesDisclosed": .cleared(token: "WorldMapPreferences.clearAll"),
         "fernlet.worldMap.livePlanesDay": .cleared(token: "WorldMapPreferences.clearAll"),

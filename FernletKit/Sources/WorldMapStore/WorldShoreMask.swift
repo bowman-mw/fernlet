@@ -102,7 +102,7 @@ public nonisolated final class WorldShoreMask: Sendable {
     // MARK: Layers
 
     /// Where a point lies among the tiles: its tile and how far inside it, in degrees from the north-west corner.
-    private struct Place {
+    struct Place {
         let tile: Int
         let north: Double
         let east: Double

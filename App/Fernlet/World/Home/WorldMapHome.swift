@@ -233,10 +233,8 @@ struct WorldMapHome: View {
         .task(id: cornerLine) { await letCornerLineStand() }
         .environment(\.worldTileStatus, tiles)
         .task { await applyTestScenes() }
-        // Again once the atlas, opening off the main actor at launch, is open.
-        .task(id: store.worldFog.atlas.isOpeningAtlas) {
-            terrain = terrain ?? NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: store.worldFog.atlas.openedShore)
-        }
+        // Again once the atlas, opening off the main actor at launch, is open, and when the downloaded regions change.
+        .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange]) { makeTerrain() }
         .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, atlas: store.worldFog.atlas.openedAtlas) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.
         .onChange(of: store.worldFog.wornWays) { updateWorn() }
@@ -272,6 +270,13 @@ struct WorldMapHome: View {
         .onChange(of: store.worldLocation.rides.loggedRide?.id) { if isFrontmost { readSavedLines() } }
         // A permission given (or taken back) in iOS's prompt or in Settings: start or stop following.
         .onChange(of: store.worldLocation.permission) { updateLocation() }
+    }
+
+    /// The land under the fog, made once and kept while it reads the same land and water.
+    private func makeTerrain() {
+        let shore = store.worldFog.atlas.drawnShore
+        guard terrain == nil || terrain?.shore !== shore else { return }
+        terrain = NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: shore) ?? terrain
     }
 
     /// Home at `date`: the plane's window in the air, the open scene with location off, else the map; and the

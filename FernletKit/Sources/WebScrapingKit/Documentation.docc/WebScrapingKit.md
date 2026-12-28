@@ -90,8 +90,8 @@ not own. Per-request idle timeouts still belong to each caller and still apply.
 
 **Position relative to the walls.** On the S3 wall: Layer 0, no dependencies, imported by
 `AIProviders` and by the app target through the `FernletKit` umbrella product. On the no-tracking
-wall: `EphemeralWebSession.swift` is one of the four files permitted to hold an HTTP client (with the
-two importers and the Open Food Facts client), and `Tests/FernletTests/NoTrackingBoundaryTests` asserts
+wall: `EphemeralWebSession.swift` is one of the seven files permitted to hold an HTTP client (with the
+two importers and the Open Food Facts, live-planes, shared-post and map store clients), and `Tests/FernletTests/NoTrackingBoundaryTests` asserts
 that no shipping file uses `URLSession.shared` or a `.default` configuration, that any
 `URLSession(configuration:)` is the ephemeral one, and that every pinned fetcher routes through this
 type. See `Docs/No-Tracking-Wall.md` §2a.

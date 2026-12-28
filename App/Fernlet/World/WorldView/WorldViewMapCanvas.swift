@@ -167,6 +167,7 @@ struct WorldViewMapCanvas: View {
             context.fill(hexes.path, with: .color(WorldPalette.rgb(hexes.fill)))
             context.stroke(hexes.path, with: .color(WorldPalette.rgb(hexes.edge)), lineWidth: WorldViewInk.hexEdgeWidth)
         }
+        drawRivers(drawing, in: &context)
         drawRunways(drawing, in: &context)
         let ink = WorldPalette.rgb(WorldViewInk.line(dark: drawing.key.dark)).opacity(WorldViewInk.lineOpacity)
         let style = { (width: Double) in StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round) }

@@ -223,7 +223,8 @@ struct BrandedFoodPackTests {
                 if text.contains("import BackgroundAssets") { naming.insert(file.lastPathComponent) }
             }
         }
-        #expect(naming == ["BrandedFoodPack.swift", "DownloadedWorkoutPack.swift", "FoodPackDownloader.swift"])
+        #expect(naming == ["BrandedFoodPack.swift", "DownloadedWorkoutPack.swift", "FoodPackDownloader.swift",
+                           "MapStoreEditionPack.swift"])
 
         let info = Bundle.main.infoDictionary ?? [:]
         #expect(info["BAAppGroupID"] as? String == "group.MBO.Fernlet")
