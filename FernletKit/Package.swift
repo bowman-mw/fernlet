@@ -637,3 +637,13 @@ let package = Package(
         ),
     ]
 )
+
+// Build for size (owner, 2026-12-27): release builds optimize for a smaller binary instead of speed.
+// The app's own setting (SWIFT_OPTIMIZATION_LEVEL = -Osize in the project's Release configurations)
+// does not reach package targets, so each target here asks for it itself. The flag comes after the
+// `-O` Xcode passes for a release build, and the last one wins. Debug builds and tests are unchanged.
+// Measured on the app's arm64 code: 52.2 MB at `-O`, 42.9 MB at `-Osize`.
+for target in package.targets where target.type == .regular {
+    target.swiftSettings = (target.swiftSettings ?? [])
+        + [.unsafeFlags(["-Osize"], .when(configuration: .release))]
+}
