@@ -1867,7 +1867,7 @@ jobs:
         # that saves a link once and refuses it when "Receive plans and recipes" is off, and the pages' decisions.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-links 75 \
+          Scripts/run-gated-suites.sh coach-links 85 \
             CoachExerciseRecordTests \
             CoachLinkFormatTests \
             CoachLinkOriginTests \
@@ -1904,7 +1904,7 @@ jobs:
         # that a decoy and a wipe end a meeting with nothing half saved, and that the passcode's lock leaves it alone.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-meeting 144 \
+          Scripts/run-gated-suites.sh coach-meeting 187 \
             CoachBookTests \
             CoachExercisePageTests \
             CoachFileVaultTests \
