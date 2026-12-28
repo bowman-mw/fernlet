@@ -31,6 +31,7 @@ public nonisolated struct WorldRiverTiles: Sendable, Equatable {
         for region in regions {
             for river in region.rivers where Self.draws(river, at: detail) { add(river.points, in: grid) }
         }
+        matchEndsOfTheWorld(turn: Self.hexesRound(grid))
         removeTriangles()
         findLakes(in: regions, grid: grid)
     }
@@ -59,10 +60,11 @@ public nonisolated struct WorldRiverTiles: Sendable, Equatable {
     }
 
     /// Adds one river's course. A side crossed an even number of times is not crossed at all, so a bend that dips into a
-    /// neighbour and comes straight back leaves no mark.
+    /// neighbour and comes straight back leaves no mark. An end on the 180-degree line, coming from the west, goes on
+    /// into the hex where the river's next piece begins; that piece adds nothing, as two joins could cancel out.
     private mutating func add(_ course: [GeoPoint], in grid: WorldViewHexGrid) {
         var crossed: [Side: Bool] = [:]
-        var last: HexCell?, before: (x: Double, y: Double)?
+        var last = course.first.flatMap { Self.hexPastLine($0, in: grid) }, before: (x: Double, y: Double)?
         // Bounded: the course's points, each stretch cut into steps of a fifth of a hex's radius.
         for point in course {
             let unit = WebMercator.unit(point), from = before ?? (unit.x, unit.y)
@@ -76,10 +78,36 @@ public nonisolated struct WorldRiverTiles: Sendable, Equatable {
             }
             before = (unit.x, unit.y)
         }
+        if let last, let past = course.last.flatMap({ Self.hexPastLine($0, in: grid) }) {
+            Self.walk(from: last, to: past) { crossed[$0, default: false].toggle() }
+        }
         for (side, isCrossed) in crossed where isCrossed {
             let there = Self.neighbour(of: side.hex, side.index)
             sides[side.hex, default: 0] |= 1 << UInt8(side.index)
             sides[there, default: 0] |= 1 << UInt8(side.index + 3)
+        }
+    }
+
+    /// How many columns of hexes go round the world. It is never quite a whole number, so a hex and its copy a turn away
+    /// lie up to half a hex apart; the world view takes them for one (`WorldViewCamera.canonical`).
+    private static func hexesRound(_ grid: WorldViewHexGrid) -> Int { Int((1 / (3.0.squareRoot() * grid.radius)).rounded()) }
+
+    /// For a point at 180 degrees east, the hex that holds it as 180 west, numbered on from the east's: the hex the point
+    /// is in, or one touching it. Nil for any other point.
+    private static func hexPastLine(_ point: GeoPoint, in grid: WorldViewHexGrid) -> HexCell? {
+        guard point.longitude == 180 else { return nil }
+        let west = grid.cell(x: 0, y: WebMercator.unit(point).y)
+        return HexCell(q: west.q + hexesRound(grid), r: west.r)
+    }
+
+    /// Gives the hexes by the 180-degree line the sides of their copies `turn` columns away, so both numbers of a hex
+    /// answer alike. Three columns at each end, so ``removeTriangles()`` finds the same rings on both.
+    private mutating func matchEndsOfTheWorld(turn: Int) {
+        // Bounded: the river hexes.
+        for (hex, crossed) in sides {
+            let column = Double(hex.q) + Double(hex.r) / 2
+            if column < 3 { sides[HexCell(q: hex.q + turn, r: hex.r), default: 0] |= crossed }
+            if column > Double(turn) - 3 { sides[HexCell(q: hex.q - turn, r: hex.r), default: 0] |= crossed }
         }
     }
 
