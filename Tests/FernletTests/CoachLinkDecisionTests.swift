@@ -78,6 +78,23 @@ import Testing
         #expect(bench.rows(1).first?.exerciseLines == ["Bench press - 3 x 8 @ 60 kg (rest 90 s)", "Barbell row - 3 x 10 @ 135 lb (rest 60 s)"])
     }
 
+    @Test("An unused backup stays for later; one that was used, or that only the plan defines, doesn't")
+    func unusedBackup() throws {
+        let slot = CoachLinkSlot(day: 1, session: 0)
+        let definition = CoachExerciseDefinition(name: "Sam's sled drag", primaryMuscles: ["quads"], equipment: "machine", movementPattern: "locomotion")
+        let backed = Self.with(Bench.bench) { $0.backup = CoachBackupExercise(name: "Push-up") }
+        let defined = Self.with(Bench.row) { $0.backup = CoachBackupExercise(name: "Sam's sled drag") }
+        func settled(_ exercises: [CoachExercise], _ answers: [String: CoachLinkExerciseAnswer] = [:]) -> CoachPlan {
+            CoachLinkPlanSettler.settled(Bench.plan(newExercises: [definition], [[Bench.session("S", exercises)]]), slots: [slot], answers: answers).plan
+        }
+        func backups(_ plan: CoachPlan) -> [String?] { plan.days[0].sessions[0].exercises.map(\.backup?.name) }
+        #expect(backups(settled([backed, defined])) == ["Push-up", nil])
+        #expect(settled([backed, defined]).newExercises.isEmpty)
+        #expect(backups(settled([backed, defined], ["1/0/0": .useBackup])) == [nil, nil])
+        let used = settled([defined, defined], ["1/0/0": .useBackup])
+        #expect(backups(used) == [nil, "Sam's sled drag"] && used.newExercises == [definition], "it is in the person's list anyway")
+    }
+
     @Test("Half of a pair left alone is an ordinary exercise with the pair's rest")
     func halfAPair() throws {
         let slot = CoachLinkSlot(day: 1, session: 0)

@@ -126,6 +126,8 @@ struct MoveView: View {
 
     /// The single seam for reloading `allDays` — keeps the derived coach-tag gate in step.
     private func refreshAllDays() {
+        // So that today's card still knows a coach's workout once it is done.
+        store.refreshShownCoaches()
         allDays = store.loadDays()
         showsCoachPlanSourceTag = Self.hasCoachSourcedPlans(in: allDays, today: store.day)
         friendWorkoutWeights = store.friendWorkoutWeights(in: store.day.plannedWorkouts)
@@ -231,6 +233,13 @@ struct MoveView: View {
                 readyCardioChange: guidedReadyCardioChange,
                 watchPlan: guidedReadyWatchPlan,
                 onStart: startTodaysGuidedWorkout
+            )
+        } else if let planned = PlannedWorkoutCard.resolve(store.day.plannedWorkouts, logged: store.day.workouts, isFromCoach: store.coachBook.isFromPlan) {
+            StartTodaysWorkoutCard(
+                state: planned.state,
+                loggedSessionName: nil,
+                isRestDay: store.needsRestToday,
+                onStart: planned.next.flatMap(startAction(for:)) ?? {}
             )
         } else {
             StartTodaysWorkoutCard(
@@ -363,7 +372,8 @@ struct MoveView: View {
                         },
                         onStart: startAction(for: plannedWorkout),
                         lineWeights: friendWorkoutWeights[plannedWorkout.id] ?? [:],
-                        sharing: .init(store: store, dayKey: store.todayKey)
+                        sharing: .init(store: store, dayKey: store.todayKey),
+                        onCoachChange: refreshAllDays
                     )
                 }
                 // Watch plan step 9, F: a workout still on the watch holds its place in the day.
@@ -780,6 +790,13 @@ enum GuidedWorkoutCardState: Equatable {
     /// No guidable session today (a rest, or cardio/mobility-only day). Carries a gentle reason.
     case noneToGuide(reason: String)
 
+    /// Why there is nothing to guide on a day with only easy movement.
+    static var easyMovementReason: String {
+        String(localized: "move.guided.noneToGuide.easyMovement",
+               defaultValue: "Today's about easy movement — no guided sets, but anything you do still counts.",
+               comment: "Move tab, today's workout card on a day with only easy movement planned")
+    }
+
     /// Derives the card state for today's plan, routing every already-logged check through
     /// ``GuidedWorkoutAvailability`` so the result stays truthful after a relaunch.
     static func resolve(
@@ -797,9 +814,7 @@ enum GuidedWorkoutCardState: Equatable {
                     comment: "Move tab, today's workout card on a day whose plan is a pool swim, read from its card rather than guided"))
             }
             return .noneToGuide(reason: hasMovement
-                ? String(localized: "move.guided.noneToGuide.easyMovement",
-                         defaultValue: "Today's about easy movement — no guided sets, but anything you do still counts.",
-                         comment: "Move tab, today's workout card on a day with only easy movement planned")
+                ? easyMovementReason
                 : String(localized: "move.guided.noneToGuide.rest",
                          defaultValue: "Rest day. Nothing to push — let your body settle.",
                          comment: "Move tab, today's workout card on a rest day"))
@@ -817,6 +832,29 @@ enum GuidedWorkoutCardState: Equatable {
                 && !GuidedWorkoutAvailability.isAlreadyLogged(session, completed: completed, loggedGuidedWorkoutNames: loggedGuidedWorkoutNames)
         }
         return .allComplete(remainingMovement: remainingMovement)
+    }
+}
+
+/// What the "Today's workout" card says on a day with a workout from a coach's plan and without an approved plan of Fernlet's. The
+/// card used to know only that one, and said "Nothing planned yet." over the coach's.
+struct PlannedWorkoutCard: Equatable {
+    /// `.ready` for the first workout with sets to guide, else that the day has only easy movement, or that all of it is done.
+    let state: GuidedWorkoutCardState
+    /// The workout Start opens.
+    let next: PlannedWorkout?
+
+    /// Nil when nothing of a coach's was planned.
+    ///
+    /// - Parameter isFromCoach: Whether the planned workout with this id was a coach's. Asked about what is done, which the plan no longer has.
+    static func resolve(_ planned: [PlannedWorkout], logged: [Workout], isFromCoach: (UUID) -> Bool) -> PlannedWorkoutCard? {
+        let done = Set(logged.compactMap(\.plannedWorkoutID))
+        guard planned.contains(where: { $0.coach != nil }) || done.contains(where: isFromCoach) else { return nil }
+        let left = planned.filter { !done.contains($0.id) }
+        if let next = left.first(where: { $0.mode != .activity && PlannedWorkoutRun.canGuide($0) }) {
+            return PlannedWorkoutCard(state: .ready(sessionID: next.id), next: next)
+        }
+        if !left.isEmpty { return PlannedWorkoutCard(state: .noneToGuide(reason: GuidedWorkoutCardState.easyMovementReason), next: nil) }
+        return done.isEmpty ? nil : PlannedWorkoutCard(state: .allComplete(remainingMovement: false), next: nil)
     }
 }
 
@@ -5975,7 +6013,8 @@ struct MoveDayDetailView: View {
             },
             onStart: startAction(for: workout),
             lineWeights: friendWorkoutWeights[workout.id] ?? [:],
-            sharing: .init(store: store, dayKey: dateKey)
+            sharing: .init(store: store, dayKey: dateKey),
+            onCoachChange: { reloadToken += 1 }
         )
     }
 
@@ -6193,6 +6232,8 @@ struct PlannedWorkoutRow: View {
     var lineWeights: [Int: String] = [:]
     /// What Share needs: the store and the plan's day. Nil leaves Share out.
     var sharing: Sharing?
+    /// A page opened from a coach's exercise closed; it can have changed the plan.
+    var onCoachChange: () -> Void = {}
 
     /// The store that sends a plan, and the day it is planned for.
     struct Sharing {
@@ -6279,9 +6320,11 @@ struct PlannedWorkoutRow: View {
         }
     }
 
-    /// The first few plan steps, and the plan note.
+    /// The first few plan steps, or all of a coach's, and the plan note.
     @ViewBuilder private var stepPreview: some View {
-        if !stepLines.isEmpty {
+        if let sharing, let coach = sharing.store.shownCoach(of: plannedWorkout) {
+            CoachPlannedLines(row: plannedWorkout, dayKey: sharing.dayKey, coach: coach, store: sharing.store, onChanged: onCoachChange)
+        } else if !stepLines.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(stepLines.prefix(4).enumerated()), id: \.offset) { index, line in
                     let tempo = PlannedWorkoutRun.tempoSplit(line)
@@ -6401,6 +6444,7 @@ struct PlannedWorkoutRow: View {
         }
         .padding(.vertical, 4)
         .destructiveConfirmation($pendingDestructiveAction)
+        .task { if plannedWorkout.coach != nil { sharing?.store.refreshShownCoaches() } }
     }
 }
 

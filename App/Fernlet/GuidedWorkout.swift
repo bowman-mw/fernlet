@@ -680,7 +680,9 @@ struct GuidedWorkoutSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if !WorkoutExerciseCatalog.howToSteps(for: exercise.name).isEmpty {
                 ExerciseHowToButton(exerciseName: exercise.name) {
-                    howTo = ExerciseHowToRequest(name: exercise.name)
+                    howTo = ExerciseHowToRequest(name: exercise.name, plannedIn: run.plannedWorkoutID.map {
+                        PlannedExerciseSource(workoutID: $0, dayKey: run.committedDayKey)
+                    })
                 }
             }
         }

@@ -34,9 +34,31 @@ nonisolated enum CoachLinkPlanSettler {
             }
             return copy.sessions.isEmpty ? nil : copy
         }
-        let used = Set(settled.prescribedExerciseNames.map(CoachPlan.normalizedName))
-        settled.newExercises = plan.newExercises.filter { used.contains(CoachPlan.normalizedName($0.name)) }
+        keepDefinitionsInUse(&settled)
         return Settled(plan: settled, slots: kept)
+    }
+
+    /// Leaves out every definition no exercise of `plan` uses, and every backup that is known only from one of
+    /// those. An unused backup stays for "Swap for today", but whatever a saved plan defines is added to the
+    /// person's own exercise list, and an exercise that is only somebody's backup must not land there.
+    private static func keepDefinitionsInUse(_ plan: inout CoachPlan) {
+        let used = Set(plan.days.flatMap(\.sessions).flatMap(\.exercises).map { CoachPlan.normalizedName($0.name) })
+        plan.newExercises = plan.newExercises.filter { used.contains(CoachPlan.normalizedName($0.name)) }
+        let known = Set((WorkoutExerciseCatalog.allExercises.map(\.name) + plan.newExercises.map(\.name)).map(WorkoutExerciseCatalog.normalizedName))
+        func isKnown(_ backup: CoachBackupExercise) -> Bool { known.contains(WorkoutExerciseCatalog.normalizedName(backup.name)) }
+        plan.days = plan.days.map { day in
+            var copy = day
+            copy.sessions = day.sessions.map { session in
+                var result = session
+                result.exercises = session.exercises.map { exercise in
+                    var kept = exercise
+                    kept.backup = exercise.backup.flatMap { isKnown($0) ? $0 : nil }
+                    return kept
+                }
+                return result
+            }
+            return copy
+        }
     }
 
     /// The id of the exercise at `position` of `slot`.
@@ -65,8 +87,7 @@ nonisolated enum CoachLinkPlanSettler {
             case .useBackup: if let backup = exercise.backup { copy = swapped(exercise, for: backup) }
             case .keep, nil: break
             }
-            // Nothing keeps an unused backup, and one the plan defines would be added to the person's list.
-            copy.backup = nil
+            if case .useBackup = answers[spot(slot, position)] { copy.backup = nil }
             stays.append(Member(exercise: copy, group: groups[position]))
         }
         guard stays.count < session.exercises.count else { return stays.map(\.exercise) }

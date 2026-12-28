@@ -1868,6 +1868,7 @@ jobs:
         run: |
           set -euo pipefail
           Scripts/run-gated-suites.sh coach-links 75 \
+            CoachExerciseRecordTests \
             CoachLinkFormatTests \
             CoachLinkOriginTests \
             CoachLinkReceivingTests \
@@ -1905,6 +1906,7 @@ jobs:
           set -euo pipefail
           Scripts/run-gated-suites.sh coach-meeting 144 \
             CoachBookTests \
+            CoachExercisePageTests \
             CoachFileVaultTests \
             CoachFilesTests \
             CoachHandedOverTests \
@@ -1918,7 +1920,8 @@ jobs:
             CoachMeetingPairingTests \
             CoachMeetingQuestionTests \
             CoachMeetingStopTests \
-            CoachRadioTrailTests
+            CoachRadioTrailTests \
+            CoachVideoSourceTests
 
       - name: AI model errors (an overflow, a refusal and a timeout each reach the person in their own words)
         # From the iOS 27 job (xcode-27.yml, 2026-12-12 to 2026-12-19), folded in here once S3 Wall ran on

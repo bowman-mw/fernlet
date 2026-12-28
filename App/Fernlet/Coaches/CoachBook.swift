@@ -22,6 +22,10 @@ final class CoachBook {
 
     /// The coaches as last read or written.
     private var shown: [CoachRecord] = []
+    /// The planned workouts that really came from a paired coach, as last read: each one's id, and the coach's own.
+    private var givers: [UUID: UUID] = [:]
+    /// Every workout a coach's plan put on this phone, also of a coach who isn't paired, as last read.
+    private var fromPlans: Set<UUID> = []
     @ObservationIgnored private let fileManager = FileManager.default
     @ObservationIgnored private let fileURL: URL?
     @ObservationIgnored private let keys: any CoachKeys
@@ -65,7 +69,25 @@ final class CoachBook {
         } catch {
             FernletAuditLog.log("coachBook.unreadable")
         }
+        do {
+            let all = try inbox.contents().receipts, receipts = all.filter { $0.isFromPairedCoach == true }
+            let pairs = receipts.flatMap { receipt in receipt.coachID.map { coach in receipt.rows.map { ($0.rowID, coach) } } ?? [] }
+            let found = Dictionary(pairs, uniquingKeysWith: { newest, _ in newest })
+            if givers != found { givers = found }
+            let rows = Set(all.flatMap { $0.rows.map(\.rowID) })
+            if fromPlans != rows { fromPlans = rows }
+        } catch {
+            FernletAuditLog.log("coachBook.receipts.unreadable")
+        }
     }
+
+    /// Whether the planned workout `row` came from the paired coach `coachID`, as of the last ``refresh()``. The id a plan carries proves
+    /// nothing: a pasted plan or a stranger's link can hold any. Only workouts from today on are known.
+    func isPlan(_ row: UUID, from coachID: UUID) -> Bool { CoachMeetingFeature.isOn && givers[row] == coachID }
+
+    /// Whether the workout planned as `row` came with any coach's plan, as of the last ``refresh()``. Still true once it is done, when the plan no
+    /// longer has it.
+    func isFromPlan(_ row: UUID) -> Bool { CoachMeetingFeature.isOn && fromPlans.contains(row) }
 
     /// The name of the coach whose own id is `coachID`, or nil when no record has it or the file can't be read.
     func name(ofCoach coachID: UUID) -> String? {
@@ -248,7 +270,7 @@ final class CoachBook {
 
     /// Removes the file and every key, for the delete-everything funnel. Both are tried; it throws when either is left.
     func reset() throws {
-        shown = []
+        (shown, givers, fromPlans) = ([], [:], [])
         var problem: (any Error)?
         do {
             guard let fileURL else { throw CoachBookProblem.notWritten }
