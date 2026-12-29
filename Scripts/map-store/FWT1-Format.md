@@ -186,9 +186,11 @@ laid end to end behind a list that says where each one starts.
   group is in file b / 500,000, so a square at `offset` of `length` bytes is in files offset / 500,000 to
   (offset + length - 1) / 500,000, and a phone that wants one square fetches those files and no others. The builder
   writes a group as `<n|s>LLL<e|w>LLL-SS.pack`, the name `build_edition.py` reads (corner and side in half degrees,
-  layer `trails`).
-- A phone needs the list before it can choose files. It is at the front of the group's first file, and build step 4
-  (the edition) decides whether the edition file, which reaches phones through Apple, carries a copy.
+  layer `topo`; layer `trails` was meant for this once and stays unused).
+- **The edition.** Groups have an edition file of their own, with its own key (`build_edition.py --topo`; the layout is
+  in its docstring, the app's reader is `MapStoreTopoEdition`). It carries every group's list with a checksum for each
+  square, so a phone chooses files, and proves a square genuine, without the group's first file or its other squares.
+  A group listed there is a block of the grid above, and only its box may run past 180.
 
 ## Sources
 
@@ -202,5 +204,3 @@ laid end to end behind a list that says where each one starts.
 - Above 50 degrees of latitude Copernicus spaces its columns wider than an arc-second (1.5, then 2, 3, 5 and 10).
   The builder refuses such a tile today. The world build has to bring those columns to the arc-second grid, or the
   format has to let a cell say its column spacing.
-- `build_edition.py` checks that a pack's box lies on the globe, which the three groups starting at 172 E do not
-  pass. Step 4 settles it with the edition's entry for a group.

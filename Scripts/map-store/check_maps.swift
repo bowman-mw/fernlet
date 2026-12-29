@@ -3,6 +3,8 @@
 //   check regions FILE.pack ...                       reads each region as a phone does, and decodes every land tile
 //   check edition OUT PACKS [EVERY]                   OUT and PACKS as build_edition.py had them: holds the two edition files to
 //                                                      each other, opens every EVERYth square's files and compares them with the packs
+//   check topo-edition OUT PACKS                      the same for a run with --topo: fetches every square by the files it lies in
+//                                                      alone, compares it with its group's pack and decodes all of it
 //   check heights WorldHeights.pack [EVERY]            opens the heights overview, decodes every tile (or every EVERYth of
 //                                                      the finest level), prints what it read
 //   check topo FILE ...                               opens topographic squares (.fwt) and groups of them (.pack), decodes
@@ -127,6 +129,44 @@ import Foundation
               + "\(edition.fileBytes) bytes; \(opened) squares opened, all good")
     }
 
+    /// Checks one run of `build_edition.py --topo`: the list, the host's files, and every square opened as a phone opens
+    /// it, compared with its group's pack and decoded whole.
+    static func topoEdition(_ out: String, _ packs: String) throws {
+        let root = URL(fileURLWithPath: out), edition = try MapStoreTopoEdition(data: Data(contentsOf: root.appendingPathComponent("edition-topo-v1.bin")))
+        let folder = root.appendingPathComponent("public").appendingPathComponent(edition.files.folder)
+        let there = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        let names = Set(edition.files.squares.flatMap { group, entry in
+            (0..<edition.files.parts(of: entry)).map { edition.files.fileName(of: group, part: $0) }
+        })
+        guard Set(there) == names else { fail("the folder's files are not the ones the edition lists") }
+        let made = try FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: packs).appendingPathComponent("topo"), includingPropertiesForKeys: nil)
+        var groups = 0, squares = 0
+        for file in made where file.pathExtension == "pack" {
+            guard let named = square(named: file.lastPathComponent, layer: .topo), let listed = edition.files.squares[named] else {
+                fail("\(file.lastPathComponent): not in the edition")
+            }
+            let pack = try Data(contentsOf: file, options: .mappedIfSafe), group = try WorldTopoGroup(data: pack)
+            guard listed.length == pack.count, listed.checksum == MapStoreEdition.checksum(of: pack) else { fail("\(file.lastPathComponent): another file") }
+            for entry in group.entries {
+                guard let place = edition.place(south: entry.south, west: entry.west), place.group == named, place.range == entry.range else {
+                    fail("\(entry.south) \(entry.west): the edition has it elsewhere")
+                }
+                let parts = try zip(place.parts, edition.fileNames(of: place)).map { part, name in
+                    let sealed = try Data(contentsOf: folder.appendingPathComponent(name))
+                    guard sealed.count == edition.files.fileBytes else { fail("a file has another size") }
+                    return try edition.open(sealed, part: part, of: place)
+                }
+                let whole = try edition.assemble(parts, at: place)
+                guard whole == Data(pack[entry.range]) else { fail("\(entry.south) \(entry.west): not the pack's bytes") }
+                try printTopo(group.open(entry, from: whole), bytes: whole.count)
+                squares += 1
+            }
+            groups += 1
+        }
+        guard groups == edition.files.squares.count, squares == edition.squareCount else { fail("the edition lists more than the packs") }
+        print("topographic edition \(edition.files.number): \(groups) groups, \(squares) squares, \(there.count) files; all good")
+    }
+
     /// Opens a heights overview as the app does, decodes every tile, and prints the SHA-256 of what came out: the same
     /// bytes `build_heights_overview.py --check` hashes, so the two lines must match.
     static func heights(_ path: String, every: Int) throws {
@@ -176,9 +216,10 @@ import Foundation
         let a = Array(CommandLine.arguments.dropFirst())
         if a.first == "regions", a.count > 1 { regions(Array(a.dropFirst())) }
         else if a.first == "edition", a.count >= 3 { try edition(a[1], a[2], every: a.count > 3 ? max(1, Int(a[3]) ?? 1) : 1) }
+        else if a.first == "topo-edition", a.count >= 3 { try topoEdition(a[1], a[2]) }
         else if a.first == "heights", a.count >= 2 { try heights(a[1], every: a.count > 2 ? max(1, Int(a[2]) ?? 1) : 1) }
         else if a.first == "topo", a.count >= 2 { try topo(Array(a.dropFirst())) }
         else if a.first == "land", a.count >= 2 { land(Array(a.dropFirst())) }
-        else { fail("usage: check regions FILE... | check edition OUT PACKS [EVERY] | check heights WorldHeights.pack [EVERY] | check topo FILE... | check land FILE...") }
+        else { fail("usage: check regions FILE... | check edition OUT PACKS [EVERY] | check topo-edition OUT PACKS | check heights WorldHeights.pack [EVERY] | check topo FILE... | check land FILE...") }
     }
 }

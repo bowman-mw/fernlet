@@ -17,5 +17,8 @@ To make a pack:
 3. From this folder, `xcrun ba-package Manifest.json --output-path map-edition.aar`, then upload it to App Store Connect as the
    other packs are (`BrandedFoodPack/README.md`).
 
+The watch's topographic edition (`build_edition.py --topo`, `edition-topo-v1.bin`) has its own key and gets a pack of its
+own, not made yet. It never goes into this one.
+
 Upload the edition's files to the map host first, and keep the last edition's files there until phones have the new
 pack: a phone whose edition is gone (404) asks Apple for the newest one, once.

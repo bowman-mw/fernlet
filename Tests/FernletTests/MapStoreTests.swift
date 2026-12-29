@@ -156,9 +156,10 @@ struct MapStoreEditionTests {
         #expect(first.fileName(of: oregon, part: 0) != second.fileName(of: land, part: 0), "a region and its land file share no name")
     }
 
-    /// A list that names a layer this reader doesn't know is refused whole. The layers' numbers are the format's, frozen.
+    /// A list that names a layer this reader doesn't know, or the topographic one (4), which has a list of its own, is
+    /// refused whole. The layers' numbers are the format's, frozen.
     @Test func aLayerNotKnownRefusesTheWholeList() throws {
-        #expect(MapStoreSquare.Layer.allCases.map(\.rawValue) == [1, 2, 3])
+        #expect(MapStoreSquare.Layer.allCases.map(\.rawValue) == [1, 2, 3, 4])
         let good = MapStoreTestEdition(squares: [(oregon, Data([1])), (alps, Data([2]))]).file
         for layer in [0, 4, 9, 255] as [UInt8] {
             var bytes = good
