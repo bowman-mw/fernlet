@@ -4,6 +4,9 @@
 //   check edition EDITION.bin PUBLIC PACKS [EVERY]    opens every EVERYth square's files and compares them with the packs
 //   check heights WorldHeights.pack [EVERY]            opens the heights overview, decodes every tile (or every EVERYth of
 //                                                      the finest level), prints what it read
+//   check topo FILE ...                               opens topographic squares (.fwt) and groups of them (.pack), decodes
+//                                                      every cell, prints each square's "decoded sha256": the line
+//                                                      read_topo_square.py prints for the same square
 //
 // It never prints the edition's key, folder or file names.
 import CryptoKit
@@ -101,11 +104,34 @@ import Foundation
         print("decoded sha256", digest.finalize().map { String(format: "%02x", $0) }.joined())
     }
 
+    /// Opens topographic squares, alone or in a group, as the app does, unpacks every cell and prints what came out.
+    static func topo(_ paths: [String]) throws {
+        for path in paths {
+            let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe)
+            guard data.starts(with: WorldTopoGroup.magic) else {
+                try printTopo(WorldTopoSquare(data: data), bytes: data.count)
+                continue
+            }
+            let group = try WorldTopoGroup(data: data)
+            for entry in group.entries {
+                try printTopo(group.open(entry, from: Data(data[entry.range])), bytes: entry.range.count)
+            }
+        }
+    }
+
+    static func printTopo(_ square: WorldTopoSquare, bytes: Int) {
+        guard let digest = WorldTopoSquareDigest.of(square) else { fail("\(square.south) \(square.west): a part does not decode") }
+        let count = { tier in square.tiers.filter { $0 == tier }.count }
+        print("\(square.south) \(square.west)  cells: \(count(.small)) small, \(count(.full)) full  routes: \(square.routes()?.count ?? 0)  \(bytes) bytes")
+        print("decoded sha256", digest)
+    }
+
     static func main() throws {
         let a = Array(CommandLine.arguments.dropFirst())
         if a.first == "regions", a.count > 1 { regions(Array(a.dropFirst())) }
         else if a.first == "edition", a.count >= 4 { try edition(a[1], a[2], a[3], every: a.count > 4 ? max(1, Int(a[4]) ?? 1) : 1) }
         else if a.first == "heights", a.count >= 2 { try heights(a[1], every: a.count > 2 ? max(1, Int(a[2]) ?? 1) : 1) }
-        else { fail("usage: check regions FILE... | check edition EDITION.bin PUBLIC PACKS [EVERY] | check heights WorldHeights.pack [EVERY]") }
+        else if a.first == "topo", a.count >= 2 { try topo(Array(a.dropFirst())) }
+        else { fail("usage: check regions FILE... | check edition EDITION.bin PUBLIC PACKS [EVERY] | check heights WorldHeights.pack [EVERY] | check topo FILE...") }
     }
 }

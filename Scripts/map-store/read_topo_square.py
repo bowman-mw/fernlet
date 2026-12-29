@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The reference reader for the watch's topographic squares (`FWT1`) and the groups they are stored in (`FWG1`).
 
-    python3 Scripts/map-store/read_topo_square.py SQUARE.fwt          a summary, and a SHA-256 of what each cell decodes to
+    python3 Scripts/map-store/read_topo_square.py SQUARE.fwt          a summary, and a SHA-256 of what each cell and the whole decode to
     python3 Scripts/map-store/read_topo_square.py --group GROUP.pack  the group's list, then each square's summary
 
 The format's contract is Scripts/map-store/FWT1-Format.md; this file follows it and nothing else. It imports nothing
@@ -283,6 +283,17 @@ def digest(cell):
     return hashlib.sha256(body + text.encode("utf-8")).hexdigest()
 
 
+def square_digest(square, digests=None):
+    """A SHA-256 of everything a square holds: its head, tiers and routes, then every cell's own digest. The app's reader
+    gives the same (`check_maps.swift topo`, and WorldTopoSquareTests over Tests/TestData/Topo-Sample-Group.pack).
+    `digests` is the cells' own in order, when the caller has them already."""
+    head = [square.south, square.west, square.source, square.osm_day, square.tiers, square.routes()]
+    whole = hashlib.sha256(json.dumps(head, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    for one in digests if digests is not None else [digest(square.cell(k)) for k in range(100) if square.tiers[k]]:
+        whole.update(one.encode("ascii"))
+    return whole.hexdigest()
+
+
 def read_group(data):
     """A group's list: [(south, west, offset, length)]. Checks the list, not the squares."""
     data = bytes(data)
@@ -329,11 +340,14 @@ def summary(square):
     lines = [f"{square.south:+d} {square.west:+d}  heights: {SOURCES[square.source]}  "
              f"cells: {square.tiers.count(1)} small, {square.tiers.count(2)} full  "
              f"routes: {len(square.routes())}  {len(square.data):,} bytes"]
+    digests = []
     for k in range(100):
         cell = square.cell(k)
         if cell:
             count = sum(len(v) for v in cell["features"].values())
-            lines.append(f"  cell {k:2d} tier {cell['tier']} {count:6d} features  {digest(cell)}")
+            digests.append(digest(cell))
+            lines.append(f"  cell {k:2d} tier {cell['tier']} {count:6d} features  {digests[-1]}")
+    lines.append(f"decoded sha256 {square_digest(square, digests)}")
     return "\n".join(lines)
 
 

@@ -3,6 +3,7 @@
 
     python3 -I Scripts/map-store/topo_selftest.py
     python3 -I Scripts/map-store/topo_selftest.py --square SQUARE.fwt [...]
+    python3 -I Scripts/map-store/topo_selftest.py --write-sample
 
 The first form builds a square from made-up heights and made-up map lines, opens it with the reference reader and checks
 that every cell decodes back exactly: against the builder's own copy, against heights worked out here the slow way, and
@@ -10,6 +11,8 @@ against shapes whose cut pieces are known by hand. Then it damages squares and g
 checks that the reader refuses every time and raises nothing but `Refused`.
 The second form opens built squares, decodes every cell and compares it with the SHA-256 the builder wrote beside
 each (<name>.report.json), so a square can be checked after its sources are gone.
+The third writes Tests/TestData/Topo-Sample-Group.pack again, the small made-up group the app's own reader is tested on
+(Tests/FernletTests/WorldTopoSquareTests.swift), and prints the digests that test pins.
 Everything here is made up for the test. Exit 0 when every check passes. Needs numpy.
 """
 import json, lzma, math, os, random, site, struct, sys, zlib
@@ -430,6 +433,47 @@ def test_groups():
           "no planned group is over 32 files, and the groups are of uneven size")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The sample the app's tests read.
+
+SAMPLE = os.path.join(HERE, "..", "..", "Tests", "TestData", "Topo-Sample-Group.pack")
+
+
+def sample_group():
+    """Two small made-up squares in one group: every kind of feature, both tiers, awkward names, the ends of every range."""
+    def ground(side, base):
+        z = np.array([[base + i // 7 - j // 11 for j in range(side)] for i in range(side)], np.int32)
+        z[2, 3], z[2, 4], z[side - 1, side - 1] = reader.LOWEST, reader.HIGHEST, -28
+        return builder.pack_heights(z)
+    tricky = 'Senda "Bél" \\ 山道 \U0001f3d4 e\u0301\t/\x01\x7f'
+    line = [[0, 0], [U, U], [1, 9999]]
+    ring, hole = [[0, 0], [U, 0], [U, U], [0, U]], [[4000, 4000], [5000, 4000], [5000, 5000]]
+    everything = {str(kind): [["", [], line], [f"Way {kind}", [0, 2], line[::-1]]] for kind in reader.WAYS}
+    everything.update({str(kind): [["", line], [tricky, line[:2]]] for kind in reader.LINES})
+    everything.update({"11": [["", [ring, hole]]], "12": [["Lake", [ring]], ["", [hole]]]})
+    everything["13"] = [["Top", reader.HIGHEST, 0, U], [tricky, reader.LOWEST, U, 0], ["", None, 5, 6], ["Sea", 0, 7, 8]]
+    routes = [["Camino Largo", "GR 11", 4, 1], [tricky, "", 0, 0], ["", "7", 2, 9]]
+    tiers = [0] * 100
+    tiers[0], tiers[57], tiers[99] = 1, 2, 1
+    first = builder.assemble(-3, -72, 2, 2553, tiers, builder.pack_routes(routes),
+                             {0: (ground(120, 300), builder.pack_lines(everything)), 57: (ground(360, 1200), builder.pack_lines({"1": [["Way 1", [1], line]]})),
+                              99: (ground(120, 0), b"")})
+    tiers = [0] * 100
+    tiers[42] = 1
+    second = builder.assemble(-3, -71, 1, 0, tiers, b"", {42: (ground(120, 40), builder.pack_lines({"7": [["", line]]}))})
+    return builder.pack_group(-4, -72, 2, [(-3, -72, first), (-3, -71, second)])
+
+
+def group_digests(data):
+    return [reader.square_digest(reader.group_square(data, entry)) for entry in reader.read_group(data)]
+
+
+def test_sample():
+    """The committed sample is what sample_group() makes. By digest: another xz library may pack it to other bytes."""
+    with open(SAMPLE, "rb") as fh:
+        check(group_digests(fh.read()) == group_digests(sample_group()), "the app tests' sample decodes to what is built here")
+
+
 def check_built(path):
     with open(path, "rb") as fh:
         data = fh.read()
@@ -450,12 +494,19 @@ def main(args):
     if args and args[0] == "--square":
         for path in args[1:]:
             check_built(path)
+    elif args == ["--write-sample"]:
+        data = sample_group()
+        with open(SAMPLE, "wb") as fh:
+            fh.write(data)
+        print(f"{len(data):,} bytes", *group_digests(data), sep="\n")
+        return
     else:
         data, _ = test_round_trip()
         test_cuts_meet()
         test_refusals(tiny_square())
         test_random_damage()
         test_groups()
+        test_sample()
     print(f"{PASSES[0]} checks passed, {len(FAILURES)} failed")
     sys.exit(1 if FAILURES else 0)
 

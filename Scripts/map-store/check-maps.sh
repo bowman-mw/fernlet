@@ -23,4 +23,4 @@ extension Bundle { nonisolated static var module: Bundle { .main } }' > "$WORK/M
   -emit-module-path "$WORK/FernletCrypto.swiftmodule" -o "$WORK/libFernletCrypto.a" "$KIT"/FernletCrypto/*.swift
 wait "$foundation"
 "${swift[@]}" -module-name CheckMaps -I "$WORK" -L "$WORK" -lFernletFoundation -lFernletCrypto \
-  -o "$1" "$HERE/check_maps.swift" "$KIT"/WorldMapStore/*.swift
+  -o "$1" "$HERE/check_maps.swift" "$HERE/../../Tests/FernletTests/WorldTopoSquareDigest.swift" "$KIT"/WorldMapStore/*.swift
