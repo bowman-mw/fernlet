@@ -35,7 +35,7 @@
 // 5. **`.fernlet` against the table.** Every value it carries equals its frozen literal, every label
 //    has the role ProximityKit fixes for its field, it is sound, the 43 labels FernletCrypto's
 //    registry also declares (39 protocol labels and the four feature salts) are spelled alike and the
-//    signature twins accept the same transcripts, no label of the registry's 132 and its 44 together
+//    signature twins accept the same transcripts, no label of the registry's 134 and its 44 together
 //    is a byte prefix of another (CDST's sealed-backup pair aside), and reflection finds no label
 //    field `labelRows` leaves out, the feature group's declared salts listed after the fixed ones.
 //    And the nine signature labels Fernlet mints outside its namespace with ProximityKit's
@@ -1351,13 +1351,13 @@ struct ProximityNamespaceGoldenTests {
         }
     }
 
-    /// No label of FernletCrypto's 132 and `.fernlet`'s 44 together, deduplicated by bytes, is a byte
+    /// No label of FernletCrypto's 134 and `.fernlet`'s 44 together, deduplicated by bytes, is a byte
     /// prefix of another, but for the one pair CDST already argues safe (the two sealed-backup HKDF
     /// `info` labels). A ProximityKit label and an app label meet at every shared consumer from A0.2's
     /// routing on; this is CDST's rule run over both registries at once.
     @Test func noLabelOfTheRegistryAndFernletTogetherIsAPrefixOfAnother() {
         var names: [Data: String] = [:]
-        // R2: bounded by the 132 registry entries (83, plus the World build's four map-store domains, the
+        // R2: bounded by the 134 registry entries (83, plus the World build's four map-store domains, the
         // solo camera's three, step 5c's three place domains, round 7's passport and corner, the
         // bodybuilding round's body tally, road trip mode's three photo domains, G9-2's two recovery-code
         // domains, and G5's mesh dial proof and recipe friend tag, G9-3's private memory, and the
@@ -1365,21 +1365,22 @@ struct ProximityNamespaceGoldenTests {
         // three of adding one's own device by code (step 2c, 2026-12-04), and the household recipe's text
         // digest (step 2d, 2026-12-11), an offer to keep a friend that waits (2026-12-13), the signature and the
         // digest of what passes only in person (step 3a, 2026-12-13), and the label of its radio's codes, and the digest that names a dish on the table
-        // (step 3b, 2026-12-14); none of them `.fernlet` carries. The label its frames are sealed under is
+        // (step 3b, 2026-12-14), and the two a paired coach's files are sealed under, a piece and the list
+        // of them (2026-12-28); none of them `.fernlet` carries. The label its frames are sealed under is
         // one more; the salts of the codes' secret and of the frames' key are the last two, and `.fernlet`'s third and fourth).
         for domain in CryptographicDomainSeparationTests.allDomains where names[domain.purpose.data] == nil {
             names[domain.purpose.data] = "FernletCryptoPurpose.\(domain.name)"
         }
-        #expect(names.count == 132, "the registry holds \(names.count) distinct labels")
+        #expect(names.count == 134, "the registry holds \(names.count) distinct labels")
         // R2: bounded by the 44 label rows.
         for row in ProximityNamespace.fernlet.labelRows where names[row.purpose.data] == nil {
             names[row.purpose.data] = ".fernlet \(row.field)"
         }
-        #expect(names.count == 133, "together \(names.count) distinct labels; the 43 twins coincide and the epoch domain is new")
+        #expect(names.count == 135, "together \(names.count) distinct labels; the 43 twins coincide and the epoch domain is new")
         let exceptions = CryptographicDomainSeparationTests.prefixExceptions
         var offenders: [String] = []
         var excused = 0
-        // R2: bounded by the 82 × 82 label pairs.
+        // R2: bounded by the 135 × 135 label pairs.
         for (shorter, shorterName) in names {
             for (longer, longerName) in names where longer != shorter && longer.starts(with: shorter) {
                 let pair = (String(decoding: shorter, as: UTF8.self), String(decoding: longer, as: UTF8.self))
