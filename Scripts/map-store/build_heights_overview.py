@@ -20,9 +20,12 @@ The sources must cover the whole world, each square degree once; --partial build
 and says so in the pack.
 
 What is kept: land only. A source cell counts when its centre is land in the shore pack (Docs/World-Shore-Pack.md: the
-coast says land and the water does not say water), so the sea and lakes carry no height. A cell of a copy is the plain
-mean of the source cells that count inside it, in units of STEP metres, floor(mean / STEP + 0.5); a cell with none is not
-land. Land below the sea (Death Valley, the Dead Sea) stays below it.
+coast says land and the water does not say water), so the sea and lakes carry no height. A cell of a copy holds one
+value that leans toward the top, so a mountain range keeps its height at the wide zooms: MEAN_SHARE of the mean and
+TOP_SHARE of the highest of the source cells that count inside it, in units of STEP metres,
+floor((MEAN_SHARE * mean + TOP_SHARE * highest) / STEP + 0.5). Every copy is worked out from the source, never from a
+finer copy. A cell with no source cell that counts is not land. Land below the sea (Death Valley, the Dead Sea) stays
+below it.
 
 The file (the reader is `Pack` below; all integers little-endian):
     "FWH1" | version u16 = 1 | copies u16 | STEP u16, metres | TILE u16, cells | table length u32 | meta length u32
@@ -50,10 +53,12 @@ import numpy as np
 MAGIC, VERSION, STEP, TILE = b"FWH1", 1, 10, 150
 SECONDS = (120, 480, 1920, 7200)
 FINE = 3600 // SECONDS[0]       # cells of the finest copy in a degree
+MEAN_SHARE, TOP_SHARE = 0.45, 0.55
 SIZE_CAP = 12 * 2**20
 XZ_FILTERS = [{"id": lzma.FILTER_LZMA2, "preset": 6, "dict_size": 1 << 18}]
 META = {"source": "NOAA NCEI ETOPO 2022 15 Arc-Second Global Relief Model, ice surface",
-        "doi": "https://doi.org/10.25921/fd45-gt74", "licence": "CC0-1.0"}
+        "doi": "https://doi.org/10.25921/fd45-gt74", "licence": "CC0-1.0",
+        "cell": f"{MEAN_SHARE} of the mean and {TOP_SHARE} of the highest source height on land"}
 
 
 def sha256(path):
@@ -214,9 +219,10 @@ class Shore:
 
 
 def gather(paths, shore, partial):
-    """The sum of the land's heights and the count of land source cells in every cell of the finest copy."""
+    """The sum of the land's heights, the count of land source cells and the highest of them in every cell of the finest copy."""
     columns, rows = shape(SECONDS[0])
     sums, counts, seen, files = np.zeros((rows, columns)), np.zeros((rows, columns), np.int64), np.zeros((180, 360), bool), []
+    tops = np.full((rows, columns), -np.inf, np.float32)
     for path in sorted(paths):
         source = Tiff(path)
         files.append({"file": os.path.basename(path), "bytes": os.path.getsize(path), "sha256": sha256(path), "arcSeconds": 3600 // source.per})
@@ -239,21 +245,23 @@ def gather(paths, shore, partial):
                 at = (slice((89 - lat) * FINE, (90 - lat) * FINE), slice((lon + 180) * FINE, (lon + 181) * FINE))
                 sums[at] = np.where(land, block, 0).astype(np.float64).reshape(FINE, share, FINE, share).sum(axis=(1, 3))
                 counts[at] = land.reshape(FINE, share, FINE, share).sum(axis=(1, 3))
+                tops[at] = np.where(land, block, -np.inf).reshape(FINE, share, FINE, share).max(axis=(1, 3))
         print(f"{os.path.basename(path)}: read", flush=True)
     if not seen.all() and not partial:
         sys.exit(f"the sources leave {int((~seen).sum())} of 64800 square degrees out; --partial builds anyway")
-    return sums, counts, files, int(seen.sum())
+    return sums, counts, tops, files, int(seen.sum())
 
 
-def copy(sums, counts, seconds):
+def copy(sums, counts, tops, seconds):
     """One copy: each cell's height in STEP metres, and whether it is land."""
     columns, rows = shape(seconds)
     by = seconds // SECONDS[0]
     pad = ((0, rows * by - sums.shape[0]), (0, 0))
     total = np.pad(sums, pad).reshape(rows, by, columns, by).sum(axis=(1, 3))
     cells = np.pad(counts, pad).reshape(rows, by, columns, by).sum(axis=(1, 3))
+    top = np.pad(tops, pad, constant_values=-np.inf).reshape(rows, by, columns, by).max(axis=(1, 3)).astype(np.float64)
     land = cells > 0
-    heights = np.floor(total / np.maximum(cells, 1) / STEP + 0.5)
+    heights = np.floor((MEAN_SHARE * (total / np.maximum(cells, 1)) + TOP_SHARE * np.where(land, top, 0)) / STEP + 0.5)
     if heights.min() < -32768 or heights.max() > 32767:
         sys.exit("a height does not fit 16 bits")
     return np.where(land, heights, 0).astype(np.int16), land
@@ -423,8 +431,8 @@ def main():
         return
     if not (args.sources and args.shore and args.out):
         parser.error("give --shore, --out and the sources")
-    sums, counts, files, degrees = gather(args.sources, Shore(args.shore), args.partial)
-    copies = [copy(sums, counts, seconds) for seconds in SECONDS]
+    sums, counts, tops, files, degrees = gather(args.sources, Shore(args.shore), args.partial)
+    copies = [copy(sums, counts, tops, seconds) for seconds in SECONDS]
     meta = dict(META, landFrom="WorldShore.pack " + sha256(args.shore), sourceArcSeconds=sorted({f["arcSeconds"] for f in files}))
     if degrees != 64800:
         meta["partial"] = f"{degrees} of 64800 square degrees"

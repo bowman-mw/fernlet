@@ -248,7 +248,8 @@ def sources(folder):
 
 
 def expected(made):
-    """Per copy, {(row, column): height in steps} for every land cell, worked out one source cell at a time."""
+    """Per copy, {(row, column): value in steps} for every land cell, worked out one source cell at a time: 45 % of the
+    mean and 55 % of the highest."""
     totals = {}
     for _, west, north, per, cells in made:
         for r in range(cells.shape[0]):
@@ -259,10 +260,12 @@ def expected(made):
                 # in 1/3600 degree from the north-west corner of the world, so every copy's cell is a whole division
                 y, x = (90 - north) * 3600 + r * 3600 // per, (west + 180) * 3600 + c * 3600 // per
                 for seconds in (120, 480, 1920, 7200):
-                    sum_count = totals.setdefault(seconds, {}).setdefault((y // seconds, x // seconds), [0, 0])
-                    sum_count[0] += int(cells[r, c])
-                    sum_count[1] += 1
-    return {seconds: {cell: math.floor(total / count / 10 + 0.5) for cell, (total, count) in cells.items()} for seconds, cells in totals.items()}
+                    held = totals.setdefault(seconds, {}).setdefault((y // seconds, x // seconds), [0, 0, EMPTY])
+                    held[0] += int(cells[r, c])
+                    held[1] += 1
+                    held[2] = max(held[2], int(cells[r, c]))
+    return {seconds: {cell: math.floor((0.45 * (total / count) + 0.55 * top) / 10 + 0.5) for cell, (total, count, top) in cells.items()}
+            for seconds, cells in totals.items()}
 
 
 def run(*args):
@@ -318,8 +321,8 @@ def main():
         check(height(pack, 0, 0.92, 0.05) is None and height(pack, 0, 0.88, 0.05) is not None, "source cells that hold nothing are left out")
         check(height(pack, 2, -89.9, 179.5) is not None and height(pack, 2, -90, 179.999) is not None, "the short last row at the south pole")
         check(height(pack, 3, -89.5, 179.5) == want[7200][(89, 179)] * 10, "the last tile of the coarsest copy")
-        check(pack["meta"].get("licence") == "CC0-1.0" and "partial" in pack["meta"] and "doi.org/10.25921/fd45-gt74" in pack["meta"].get("doi", ""),
-              "the meta names the licence, the DOI and that the pack is partial")
+        check(pack["meta"].get("licence") == "CC0-1.0" and "partial" in pack["meta"] and "0.55 of the highest" in pack["meta"].get("cell", "") and "doi.org/10.25921/fd45-gt74" in pack["meta"].get("doi", ""),
+              "the meta names the licence, the DOI, the leaning value and that the pack is partial")
         with open(out + ".report.json") as fh:
             report = json.load(fh)
         check(report["bytes"] == len(blob) and len(report["sources"]) == 3 and report["tilesReadBack"] == sum(len(c[3]) for c in pack["copies"]),
