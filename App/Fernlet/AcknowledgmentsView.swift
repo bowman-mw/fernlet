@@ -316,12 +316,15 @@ struct AcknowledgmentsView: View {
     /// `Docs/World-Atlas-Pack.md`): Natural Earth, public domain, credited though it asks for none; and Beck et al.'s Köppen-Geiger maps under CC BY 4.0, whose
     /// licence asks for the credit, the licence's name and a note that Fernlet changed the data. The
     /// citation stays in English, as its authors wrote it; the licence's address is in NOTICE, not here.
+    /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022, in the public domain (CC0), which asks
+    /// for no credit; the short line is a courtesy (owner's pick 16, 2026-12-28), and NOTICE carries NOAA's citation.
     private var mapDataSection: some View {
         FernletFramedSection(header: Text("Map data")) {
             paragraph(Text("The land, coasts, lakes and rivers on the World map and in the passport's land rules come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database License (ODbL). Fernlet changed the data: it turned the shapes into grids of land and water and left out small and seasonal water. That database and how it's made are public in Fernlet's source repository."))
             paragraph(Text("With Download maps on, Fernlet downloads map regions from maps.fernlet.com. Their land, water, rivers, small lakes, highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Fernlet changed the data: it picked out rivers, lakes and roads by kind and size, simplified them and cut them into squares. The app downloads encrypted files; the same regions, not encrypted, are free to download from the releases of Fernlet's source repository."))
             paragraph(Text("The water on the Apple Watch map comes from the same OpenStreetMap data."))
             WorldOpenStreetMapCredit()
+            paragraph(Text("Land heights: NOAA ETOPO 2022."))
             paragraph(Text("The countries, states and provinces, seas, cities, railways and ferry routes, the major roads built into the app, and the coarser land and lakes the passport's rules start from, come from Natural Earth, which is in the public domain and asks for no credit. All of these travel inside the app."))
             paragraph(Text("The climate zones that pick the map's terrain and plants come from this work, under the Creative Commons Attribution 4.0 International license (CC BY 4.0). Fernlet changed the data: it reduced the map to cells a tenth of a degree wide and turned its climate classes into terrain."))
             Text(verbatim: Self.koppenCitation)

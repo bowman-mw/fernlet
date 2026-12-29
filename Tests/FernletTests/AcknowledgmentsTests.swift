@@ -194,6 +194,25 @@ struct AcknowledgmentsTests {
         for text in [screen, notice] { #expect(!text.contains("never downloads map data")) }
     }
 
+    /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022: the screen carries the approved short
+    /// line in the Map data section, in English and both Spanish copies, and NOTICE carries NOAA's citation, the
+    /// public-domain dedication and what Fernlet changed. A person checks the wording and the licence before launch.
+    @Test func theMapDataSectionCreditsTheLandHeights() throws {
+        let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
+        let map = try #require(screen.range(of: "private var mapDataSection"))
+        let end = try #require(screen.range(of: "private var airportsSection"))
+        #expect(screen[map.lowerBound..<end.lowerBound].contains(#"paragraph(Text("Land heights: NOAA ETOPO 2022."))"#))
+        let catalog = try RepoRoot.source("App/Fernlet/Localizable.xcstrings")
+        let entry = try #require(catalog.range(of: #""Land heights: NOAA ETOPO 2022." : {"#))
+        let next = try #require(catalog.range(of: #""Landed. %@ hopped off the plane.""#))
+        let spanish = catalog[entry.upperBound..<next.lowerBound].components(separatedBy: "Alturas del terreno: NOAA ETOPO 2022.")
+        #expect(spanish.count == 4, "es, es-MX and es-419 each carry the approved Spanish line")
+        let notice = try RepoRoot.source("NOTICE").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(notice.contains("Map data (the land heights, App/Fernlet/World/Atlas/WorldHeights.pack)"))
+        #expect(notice.contains("ETOPO 2022 15 Arc-Second Global Relief Model") && notice.contains("https://doi.org/10.25921/fd45-gt74"))
+        #expect(notice.contains("Creative Commons Zero 1.0 Universal") && notice.contains("Fernlet changed the data: it kept the land only"))
+    }
+
     // MARK: - Settings
 
     /// Settings → Privacy & data links the screen right under Privacy Policy, the route builds it, and

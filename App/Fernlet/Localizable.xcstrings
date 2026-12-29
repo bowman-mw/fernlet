@@ -48478,6 +48478,28 @@
         }
       }
     },
+    "Land heights: NOAA ETOPO 2022." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas del terreno: NOAA ETOPO 2022."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas del terreno: NOAA ETOPO 2022."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas del terreno: NOAA ETOPO 2022."
+          }
+        }
+      }
+    },
     "Landed. %@ hopped off the plane." : {
       "comment" : "World Home: VoiceOver, once, as the landing scene plays (the plane switches back to the map). The argument is the companion's name.",
       "localizations" : {
