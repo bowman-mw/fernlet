@@ -45,3 +45,10 @@ The owner then chose 50 km, 1 km and 100 m; Nepal stored as small (`--small-only
 cut in the Alps and the Pyrenees, where only high cells without a town become small (`--high-ground`, `--high-m
 1500`, `--towns`, `--town-reach 0`); and neighbouring squares sharing files, at most 32 files a group
 (`--group-files 32`): about 6.7 GB of data, 7.0 GB stored in 1,086 groups.
+
+## The file and its builder (build step 2, 2026-12-29)
+
+`measure_topo_pack.py`'s height and line coding became the builder, `Scripts/map-store/build_topo_square.py`: one
+1 x 1 degree square (`FWT1`) with a tier per 0.1-degree cell, read from `world-tiers.npy`, and groups of squares that
+share stored files (`FWG1`). The format is `Scripts/map-store/FWT1-Format.md`, the reference reader
+`read_topo_square.py`, the self-test `topo_selftest.py`.
