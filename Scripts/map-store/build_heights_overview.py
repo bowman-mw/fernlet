@@ -20,12 +20,14 @@ The sources must cover the whole world, each square degree once; --partial build
 and says so in the pack.
 
 What is kept: land only. A source cell counts when its centre is land in the shore pack (Docs/World-Shore-Pack.md: the
-coast says land and the water does not say water), so the sea and lakes carry no height. A cell of a copy holds one
+coast says land and the water does not say water), so the sea and lakes carry no height. Nor does a source cell under
+LOWEST metres: no dry land is that low (the Dead Sea's shore is near -440 m), and the ones there are lie on Antarctica's
+coast, where the shore pack's ice shelf is land and the source gives the sea bed. A cell of a copy holds one
 value that leans toward the top, so a mountain range keeps its height at the wide zooms: MEAN_SHARE of the mean and
 TOP_SHARE of the highest of the source cells that count inside it, in units of STEP metres,
 floor((MEAN_SHARE * mean + TOP_SHARE * highest) / STEP + 0.5). Every copy is worked out from the source, never from a
-finer copy. A cell with no source cell that counts is not land. Land below the sea (Death Valley, the Dead Sea) stays
-below it.
+finer copy. A cell with no source cell that counts is not land. Other land below the sea (Death Valley, the Dead Sea)
+stays below it.
 
 The file (the reader is `Pack` below; all integers little-endian):
     "FWH1" | version u16 = 1 | copies u16 | STEP u16, metres | TILE u16, cells | table length u32 | meta length u32
@@ -54,6 +56,7 @@ MAGIC, VERSION, STEP, TILE = b"FWH1", 1, 10, 150
 SECONDS = (120, 480, 1920, 7200)
 FINE = 3600 // SECONDS[0]       # cells of the finest copy in a degree
 MEAN_SHARE, TOP_SHARE = 0.45, 0.55
+LOWEST = -450
 SIZE_CAP = 12 * 2**20
 XZ_FILTERS = [{"id": lzma.FILTER_LZMA2, "preset": 6, "dict_size": 1 << 18}]
 META = {"source": "NOAA NCEI ETOPO 2022 15 Arc-Second Global Relief Model, ice surface",
@@ -239,7 +242,7 @@ def gather(paths, shore, partial):
                 if band is None:
                     band = source.rows((source.north - lat - 1) * per, (source.north - lat) * per)
                 block = band[:, (lon - source.west) * per:(lon - source.west + 1) * per]
-                land = land & np.isfinite(block)
+                land = land & np.isfinite(block) & (block >= LOWEST)
                 if source.empty is not None:
                     land &= block != source.empty
                 at = (slice((89 - lat) * FINE, (90 - lat) * FINE), slice((lon + 180) * FINE, (lon + 181) * FINE))

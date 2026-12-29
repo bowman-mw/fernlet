@@ -255,7 +255,7 @@ def expected(made):
         for r in range(cells.shape[0]):
             for c in range(cells.shape[1]):
                 square = (north - 1 - r // per, west + c // per)
-                if cells[r, c] == EMPTY or not is_land(square, (r % per + 0.5) / per, (c % per + 0.5) / per):
+                if cells[r, c] == EMPTY or cells[r, c] < -450 or not is_land(square, (r % per + 0.5) / per, (c % per + 0.5) / per):
                     continue
                 # in 1/3600 degree from the north-west corner of the world, so every copy's cell is a whole division
                 y, x = (90 - north) * 3600 + r * 3600 // per, (west + 180) * 3600 + c * 3600 // per
@@ -319,6 +319,7 @@ def main():
         check(height(pack, 0, 39.5, -105.5) is None and height(pack, 0, 10, 10) is None, "sea squares and squares with no source have no land")
         check(height(pack, 0, 39.675, -106.65) is None and height(pack, 0, 39.75, -106.65) is not None, "a lake carries no height")
         check(height(pack, 0, 0.92, 0.05) is None and height(pack, 0, 0.88, 0.05) is not None, "source cells that hold nothing are left out")
+        check(height(pack, 0, -89.01, 178.01) is None and height(pack, 0, -89.99, 179.9) is not None, "source cells under -450 m are left out")
         check(height(pack, 2, -89.9, 179.5) is not None and height(pack, 2, -90, 179.999) is not None, "the short last row at the south pole")
         check(height(pack, 3, -89.5, 179.5) == want[7200][(89, 179)] * 10, "the last tile of the coarsest copy")
         check(pack["meta"].get("licence") == "CC0-1.0" and "partial" in pack["meta"] and "0.55 of the highest" in pack["meta"].get("cell", "") and "doi.org/10.25921/fd45-gt74" in pack["meta"].get("doi", ""),
