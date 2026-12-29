@@ -1,4 +1,4 @@
-/* The two pages a Fernlet link opens in a browser: plan/ and recipe/. */
+/* The pages a Fernlet link opens in a browser: plan/, recipe/ and coach-key/. */
 .link-page{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) var(--pad) clamp(48px,6vw,90px);
   display:flex;flex-direction:column;gap:16px;overflow-wrap:anywhere}
 /* The script hides parts with the hidden attribute, which a display rule would otherwise beat. */

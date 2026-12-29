@@ -1867,10 +1867,11 @@ jobs:
         # that saves a link once and refuses it when "Receive plans and recipes" is off, and the pages' decisions.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh coach-links 85 \
+          Scripts/run-gated-suites.sh coach-links 97 \
             CoachExerciseRecordTests \
             CoachLinkFormatTests \
             CoachLinkOriginTests \
+            CoachLinkPairedTests \
             CoachLinkReceivingTests \
             CoachLinkDecisionTests \
             CoachLinkPagesTests \

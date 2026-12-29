@@ -177,7 +177,7 @@ extension CoachLinkStanding {
     var coachName: String? {
         switch self {
         case .yourCoach(let name): name
-        case .someoneElse(let coachName): coachName
+        case .someoneElse(let coachName), .cannotTellWhose(let coachName): coachName
         case .stranger: nil
         }
     }

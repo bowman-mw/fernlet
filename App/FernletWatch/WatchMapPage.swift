@@ -23,6 +23,9 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
     @State private var page = UUID()
     /// How tall the plate along the bottom is.
     @State private var plate = 0.0
+    /// Whether OpenStreetMap's credit stood its time on this map.
+    @State private var creditSeen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { room in
@@ -30,7 +33,8 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
             ZStack {
                 let across = room.size.width + safe.leading + safe.trailing
                 WatchMapGround(zoom: zoom, run: run, isConnected: connection.isConnected, credit: credit(across: across))
-                WatchMapShade()
+                WatchMapTopCredit(isShown: showsCredit, top: safe.top)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: showsCredit)
                 WatchMapSpoken(isWorkout: run != nil)
                 controls(across: across)
             }
@@ -43,6 +47,19 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
         .onAppear { keeper.showMap(readsLocation, on: page) }
         .onDisappear { keeper.showMap(false, on: page) }
         .task(id: isInFront && !connection.isConnected) { await sayNoStreets() }
+        .task(id: showsCredit) { await countCredit() }
+    }
+
+    /// Whether "© OpenStreetMap" stands under the name now: the forest and its water are drawn once both are known.
+    private var showsCredit: Bool {
+        WatchMapRules.showsCredit(drawsPiece: keeper.mapArea != nil && keeper.position != nil, isInSight: readsLocation, wasSeen: creditSeen)
+    }
+
+    /// Takes the credit away once it has stood its time in one go.
+    private func countCredit() async {
+        guard showsCredit else { return }
+        do { try await Task.sleep(for: .seconds(WatchMapRules.creditSeconds)) } catch { return }
+        creditSeen = true
     }
 
     private var readsLocation: Bool {
@@ -126,13 +143,48 @@ enum WatchMapPlaces {
     static let edge = 6.0
 }
 
+/// The dark top of the map, and "© OpenStreetMap" under the name while it stands there (owner's pick B, 2026-12-28): over
+/// the plates and clear of Apple's "Legal", which is always near the bottom. It stops growing at the standard text size,
+/// as the scale bar does a little later: the plate under it does not move.
+struct WatchMapTopCredit: View {
+    let isShown: Bool
+    /// How much of the top the name and the clock take, in points.
+    let top: Double
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            WatchMapShade(isDeep: false).opacity(isShown ? 0 : 1)
+            WatchMapShade(isDeep: true).opacity(isShown ? 1 : 0)
+            if isShown {
+                Text(verbatim: WatchMapRules.credit)
+                    .font(.custom("DMSans-14ptMedium", size: 9.5, relativeTo: .caption2))
+                    .dynamicTypeSize(...DynamicTypeSize.large)
+                    .foregroundStyle(WatchLook.ink)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.leading, 14)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .offset(y: top - 13)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("watch.map.credit")
+                    .transition(.opacity)
+            }
+        }
+    }
+}
+
 /// The dark top the name and the clock stand on.
 struct WatchMapShade: View {
+    /// Whether it is as dark under the name too, for the credit there to be read.
+    let isDeep: Bool
+
     var body: some View {
         GeometryReader { room in
-            LinearGradient(stops: [.init(color: .black.opacity(0.85), location: 0.55), .init(color: .clear, location: 1)],
+            let top = room.safeAreaInsets.top, height = top + (isDeep ? 14 : 6)
+            LinearGradient(stops: [.init(color: .black.opacity(0.85), location: isDeep ? top / height : 0.55), .init(color: .clear, location: 1)],
                            startPoint: .top, endPoint: .bottom)
-                .frame(height: room.safeAreaInsets.top + 6)
+                .frame(height: height)
                 .ignoresSafeArea()
         }
         .allowsHitTesting(false)
