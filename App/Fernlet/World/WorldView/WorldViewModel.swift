@@ -67,6 +67,8 @@ nonisolated struct WorldViewLandRaster: Sendable {
 ///   computed once off the main actor;
 /// - the land its hexes draw: the half-degree raster for World and Country, and for State and City the shore mask
 ///   (``WorldViewMapFacts/shoreLand(_:samples:x:y:)``; without a mask the atlas's own at each hex's centre), kept per hex;
+/// - the height look of each land hex (its colour band and shade step from the bundled heights overview, when
+///   ``WorldHeightsFeature`` is on), worked out with the drawing off the main actor and kept per hex;
 /// - the place each land hex is in (its country, or from State in its plate group), looked up off the main
 ///   actor for the hexes on screen and kept per hex, for the lines on hex edges and the state labels;
 /// - each detail's hexes on found airports' grounds, and their runways (``WorldViewAirportTiles``);
@@ -110,6 +112,8 @@ final class WorldViewModel {
     private(set) var rivers: [AtlasZoomDetail: WorldRiverTiles] = [:]
 
     @ObservationIgnored private var landCache: [AtlasZoomDetail: [HexCell: Bool]] = [:]
+    /// Each detail's height looks per land hex (``WorldViewMapFacts/look(_:x:y:)``), beside the land they belong to.
+    @ObservationIgnored private var lookCache: [AtlasZoomDetail: [HexCell: UInt8]] = [:]
     @ObservationIgnored private var placeCache: [AtlasZoomDetail: [HexCell: AtlasPlaceName?]] = [:]
     @ObservationIgnored private var clusterCache: [AtlasZoomDetail: [WorldViewCluster]] = [:]
     @ObservationIgnored private var placeTask: Task<Void, Never>?
@@ -199,6 +203,7 @@ final class WorldViewModel {
         placeTask = nil
         pendingPlaces = nil
         content.shore?.forgetTiles()
+        content.heights?.forgetTiles()
     }
 
     // MARK: Per hex
@@ -221,13 +226,20 @@ final class WorldViewModel {
         WorldViewMapFacts(detail: detail, raster: raster, atlas: content.atlas, found: found[detail] ?? [],
                           places: placeCache[detail] ?? [:], roads: roads, lands: landCache[detail] ?? [:],
                           airports: airportCells[detail] ?? [], runways: runways, shore: content.shore, wornRoads: wornRoads,
-                          wornRails: wornRails, wornFerries: wornFerries, rivers: rivers[detail] ?? .none)
+                          wornRails: wornRails, wornFerries: wornFerries, rivers: rivers[detail] ?? .none,
+                          heights: content.heights, looks: lookCache[detail] ?? [:])
     }
 
     /// Keeps the land a map drawing looked up (its copy of the cache, grown), when it still fits the cache.
     func keepLands(_ lands: [HexCell: Bool], at detail: AtlasZoomDetail) {
         guard lands.count <= Self.maxCachedHexes, lands.count > landCache[detail]?.count ?? 0 else { return }
         landCache[detail] = lands
+    }
+
+    /// Keeps the height looks a map drawing worked out (its copy of the cache, grown), when they still fit the cache.
+    func keepLooks(_ looks: [HexCell: UInt8], at detail: AtlasZoomDetail) {
+        guard looks.count <= Self.maxCachedHexes, looks.count > lookCache[detail]?.count ?? 0 else { return }
+        lookCache[detail] = looks
     }
 
     /// The place `hex` of `detail` is in: `.some(nil)` when looked up and none (the sea, unclaimed land), nil

@@ -36,6 +36,9 @@ nonisolated struct WorldViewContent: Sendable {
     var rivers: [WorldMapRegion] = []
     /// The major roads it may draw (`WorldDrawnRoads`), or nil for the atlas's own.
     var roads: WorldDrawnRoads?
+    /// The bundled heights overview its land is coloured and shaded from, or nil to draw the land as it always was
+    /// (``WorldHeightsFeature`` off, or no pack). Public data that ships in the app, so a decoy draws from it too.
+    var heights: WorldHeightOverview?
 
     /// Nothing at all: no atlas, no cities, no fog.
     static let empty = WorldViewContent(atlas: nil, pins: [], cityCount: 0, countryCount: 0, liftedCells: [], start: nil)
@@ -73,6 +76,7 @@ extension WorldViewContent {
         content.shore = fog.atlas.drawnShore
         content.rivers = fog.atlas.mapRegions
         content.roads = fog.atlas.drawnRoads
+        content.heights = WorldHeightsFeature.isOn ? fog.atlas.openedHeights : nil
         content.wornWays = decoy ? [:] : store.wornYourWorldTallies()
         content.wornToday = WornDay.number(for: Date())
         return content

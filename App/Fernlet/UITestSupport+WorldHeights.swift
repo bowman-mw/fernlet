@@ -1,0 +1,77 @@
+import Foundation
+import WorldMapStore
+
+// The height look's DEBUG screenshot hook (heights build plan, step 4), on top of the world view's own
+// (`FERNLET_UI_TEST_WORLD_VIEW`, under the demo seed): `FERNLET_UI_TEST_WORLD_AT=<latitude>,<longitude>` opens the
+// hooked world view over that place and `FERNLET_UI_TEST_WORLD_LEVEL=<world|country|state|city>` at that level, with
+// demo fog lifted round the place and round the towns and along the trips the approved pictures drew, so found and
+// fogged land sit side by side. The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never
+// written. Absent in Release.
+
+#if DEBUG
+extension UITestSupport {
+    /// Where the hooked world view opens (`FERNLET_UI_TEST_WORLD_AT`), or nil for the hooked screen's own place.
+    static var worldViewPlace: GeoPoint? {
+        guard let raw = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_AT"] else { return nil }
+        let parts = raw.split(separator: ",").compactMap { Double($0) }
+        guard parts.count == 2 else { return nil }
+        let point = GeoPoint(parts[0], parts[1])
+        return point.isValid ? point : nil
+    }
+
+    /// The level the hooked world view opens at (`FERNLET_UI_TEST_WORLD_LEVEL`), or nil for the hooked screen's own.
+    static var worldViewLevel: AtlasZoomLevel? {
+        ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_LEVEL"].flatMap { AtlasZoomLevel(rawValue: $0) }
+    }
+}
+
+/// The demo fog for the height look's screenshots.
+enum WorldHeightsDemo {
+    /// The towns the approved World and Country pictures show as found, with how far round them (metres).
+    static let spots: [(GeoPoint, Double)] = [
+        (GeoPoint(40.38, -105.52), 60_000), (GeoPoint(37.69, -97.34), 40_000), (GeoPoint(43.81, -91.25), 40_000),
+        (GeoPoint(47.61, -122.33), 60_000), (GeoPoint(41.88, -87.63), 50_000), (GeoPoint(19.43, -99.13), 60_000),
+        (GeoPoint(-33.45, -70.65), 80_000), (GeoPoint(-12.05, -77.04), 80_000), (GeoPoint(47.37, 8.54), 40_000),
+        (GeoPoint(48.86, 2.35), 40_000), (GeoPoint(41.9, 12.5), 40_000), (GeoPoint(40.42, -3.7), 40_000),
+        (GeoPoint(59.91, 10.75), 40_000), (GeoPoint(27.7, 85.32), 90_000), (GeoPoint(35.7, 139.7), 80_000),
+        (GeoPoint(-3.07, 37.35), 80_000)
+    ]
+    /// The trips the approved pictures show as found lines.
+    static let trips: [[GeoPoint]] = [
+        [GeoPoint(40.38, -105.52), GeoPoint(39.74, -104.99), GeoPoint(39.3, -101.0), GeoPoint(37.69, -97.34),
+         GeoPoint(39.1, -94.58), GeoPoint(41.6, -93.6), GeoPoint(43.81, -91.25)],
+        [GeoPoint(39.74, -104.99), GeoPoint(39.6, -106.4), GeoPoint(39.07, -108.55), GeoPoint(40.76, -111.89)],
+        [GeoPoint(39.74, -104.99), GeoPoint(35.69, -105.94)],
+        [GeoPoint(47.37, 8.54), GeoPoint(46.69, 7.86), GeoPoint(46.02, 7.75)],
+        [GeoPoint(47.37, 8.54), GeoPoint(47.27, 11.39), GeoPoint(41.9, 12.5)], [GeoPoint(48.86, 2.35), GeoPoint(47.37, 8.54)]
+    ]
+
+    /// The lifted cells: every kilometre along each trip; round `place` every 300 m out to 13 km (finer than
+    /// the closest hexes); and, when the view opens at World or Country, every 5 km over each spot (from State in
+    /// that spacing would show as a dotted patch). Bounded: fixed lists, 2,000 points a leg.
+    static func fogCells(around place: GeoPoint?) -> [HexCell] {
+        var cells = Set<HexCell>()
+        let near = place.map { [($0, 13_000.0, 300.0)] } ?? []
+        let far = (UITestSupport.worldViewLevel ?? .city) <= .country ? spots.map { ($0.0, $0.1, 5_000.0) } : []
+        for (centre, radius, step) in far + near {
+            let steps = Int(radius / step)
+            for north in -steps...steps {
+                for east in -steps...steps where Double(north * north + east * east) * step * step <= radius * radius {
+                    cells.insert(MercatorHexGrid.cell(containing: centre.offset(east: Double(east) * step, north: Double(north) * step)))
+                }
+            }
+        }
+        for trip in trips {
+            for (from, to) in zip(trip, trip.dropFirst()) {
+                let pieces = min(max(Int(from.distance(to: to) / 1_000), 1), 2_000)
+                for piece in 0...pieces {
+                    let along = Double(piece) / Double(pieces)
+                    cells.insert(MercatorHexGrid.cell(containing: GeoPoint(from.latitude + (to.latitude - from.latitude) * along,
+                                                                           from.longitude + (to.longitude - from.longitude) * along)))
+                }
+            }
+        }
+        return Array(cells)
+    }
+}
+#endif

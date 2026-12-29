@@ -147,6 +147,24 @@ Commons Attribution 4.0 International
 the present-day 0.083-degree map was reduced to 0.1-degree cells (the
 majority class of each) and its classes turned into terrain.
 
+Map data (the land heights, App/Fernlet/World/Atlas/WorldHeights.pack)
+
+The heights are built on the build machine by
+Scripts/map-store/build_heights_overview.py and ship inside the app; the
+app never downloads them.
+
+Land heights: NOAA ETOPO 2022. NOAA National Centers for Environmental
+Information. 2022: ETOPO 2022 15 Arc-Second Global Relief Model. NOAA
+National Centers for Environmental Information.
+https://doi.org/10.25921/fd45-gt74. NOAA dedicates it to the public domain
+(Creative Commons Zero 1.0 Universal,
+https://creativecommons.org/publicdomain/zero/1.0/). No credit is required;
+Fernlet gives it anyway. Fernlet changed the data: it kept the land only
+(the land of WorldShore.pack above), and reduced the 15 arc-second grid to
+cells of 2 arc-minutes and coarser, each holding one height in 10 m steps
+that lies between the cell's average and its highest point. Not to be used
+for navigation.
+
 Food data (the built-in food catalog, FernletKit/Sources/FoodCatalog/Resources/)
 
 USDA FoodData Central (https://fdc.nal.usda.gov/): SR Legacy, Foundation Foods and FNDDS 2021-2023
