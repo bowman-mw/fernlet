@@ -80,7 +80,7 @@ private struct CoachCheckInPlace: View {
         switch place {
         case .injuries: CoachCheckInInjuryPage(making: making, coach: coach)
         case .lookOver: CoachCheckInLookPage(making: making, coach: coach, onHand: onHand)
-        case .workouts: if let draft = making.handOver?.draft { CoachCheckInWorkoutsPage(checkIn: draft.checkIn, coach: coach) }
+        case .workouts: if let draft = making.handOver?.draft { CoachCheckInWorkoutsPage(checkIn: draft.checkIn, coach: coach, fromHealth: draft.healthWorkouts) }
         case .food: if let draft = making.handOver?.draft { CoachCheckInFoodPage(draft: draft) }
         }
     }

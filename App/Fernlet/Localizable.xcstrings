@@ -110680,6 +110680,18 @@
         }
       }
     },
+    "coachCheckIn.all.fromHealth" : {
+      "comment" : "Under a workout's name: another app saved it to Apple Health",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From Apple Health"
+          }
+        }
+      }
+    },
     "coachCheckIn.all.instead" : {
       "comment" : "An exercise done in place of the planned one: 'Box squat, for goblet squat'",
       "extractionState" : "extracted_with_value",

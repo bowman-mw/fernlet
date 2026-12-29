@@ -63,6 +63,17 @@ import Testing
         #expect(made.map(\.title) == ["Early", "Late"] && made.map(\.minutes) == [40, nil] && made.allSatisfy { $0.plan == nil && $0.planDay == nil })
     }
 
+    @Test("A workout another app saved to Apple Health goes, and is marked on the phone only")
+    func fromAppleHealth() throws {
+        let bench = try Bench()
+        var other = Bench.workout("Morning run", ["Run"]), ours = Bench.workout("Legs", ["Squat"])
+        (other.healthKitUUID, ours.healthKitUUID, ours.healthKitAuthored) = (UUID(), UUID(), true)
+        bench.store.addWorkout(other, date: Bench.key(19))
+        bench.store.addWorkout(ours, date: Bench.key(19))
+        let facts = try bench.gather()
+        #expect(Set(facts.workouts.map(\.id)) == [other.id, ours.id] && facts.healthWorkouts == [other.id])
+    }
+
     // MARK: From the coach's plan
 
     private func receipt(_ row: UUID, plan: UUID, day: Int, isVouchedFor: Bool? = true) -> CoachLinkReceipt {
