@@ -102,6 +102,8 @@ private struct WorldAtlasMapHook: ViewModifier {
                 } catch {
                     return
                 }
+                // Again: the phone's own shelf may have answered since.
+                if !land.isEmpty { store.worldFog.atlas.mapLand = land }
                 screen = wanted
             }
             .fullScreenCover(item: $screen) { wanted in

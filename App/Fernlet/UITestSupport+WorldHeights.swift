@@ -5,11 +5,13 @@ import WorldMapStore
 // (`FERNLET_UI_TEST_WORLD_VIEW`, under the demo seed): `FERNLET_UI_TEST_WORLD_AT=<latitude>,<longitude>` opens the
 // hooked world view over that place and `FERNLET_UI_TEST_WORLD_LEVEL=<world|country|state|city>` at that level, with
 // demo fog lifted round the place and round the towns and along the trips the approved pictures drew, so found and
-// fogged land sit side by side. `FERNLET_UI_TEST_WORLD_ZOOM=<0 to 4.8>` goes to
-// that place on the free zoom instead of a level. `FERNLET_UI_TEST_WORLD_LAND=<folder>` hands the map every land file
-// (`*.pack`, FWL1) in a folder of this Mac, as if the phone had downloaded them (step 7); nothing is fetched.
-// The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never
-// written. Absent in Release.
+// fogged land sit side by side.
+// `FERNLET_UI_TEST_WORLD_ZOOM=<0 to 4.8>` goes to that place on the free zoom instead of a level, and
+// `FERNLET_UI_TEST_WORLD_FOUND=<metres>` lifts the fog that far round it.
+// `FERNLET_UI_TEST_WORLD_LAND=<folder>` hands the map every land file (`*.pack`, FWL1) in a folder of this Mac, or on a
+// phone in a folder of the app's own (no leading slash, such as `tmp/land`), as if the phone had downloaded them (step 7).
+// Nothing is fetched. The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never written.
+// Absent in Release.
 
 #if DEBUG
 extension UITestSupport {
@@ -32,11 +34,19 @@ extension UITestSupport {
         ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_ZOOM"].flatMap { Double($0) }
     }
 
+    /// How far round its place the hooked world view's fog is lifted, in metres (`FERNLET_UI_TEST_WORLD_FOUND`, at most
+    /// 13 km, which it is without it).
+    static var worldViewFoundRadius: Double {
+        let asked = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_FOUND"].flatMap { Double($0) }
+        return min(max(asked ?? 13_000, 0), 13_000)
+    }
+
     /// The land files in the folder `FERNLET_UI_TEST_WORLD_LAND` names, none without it. One that will not read is left
     /// out. Bounded: the folder's first 20 files.
     static var worldViewLand: [WorldLandRegion] {
-        guard let folder = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_LAND"],
-              let names = FileManager.default.enumerator(atPath: folder)?.allObjects as? [String] else { return [] }
+        guard let asked = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_LAND"], !asked.isEmpty else { return [] }
+        let folder = asked.hasPrefix("/") ? asked : NSHomeDirectory() + "/" + asked
+        guard let names = FileManager.default.enumerator(atPath: folder)?.allObjects as? [String] else { return [] }
         return names.filter { $0.hasSuffix(".pack") }.sorted().prefix(20).compactMap { name in
             guard let data = FileManager.default.contents(atPath: folder + "/" + name) else { return nil }
             do { return try WorldLandRegion(data: data) } catch { return nil }
@@ -65,12 +75,12 @@ enum WorldHeightsDemo {
         [GeoPoint(47.37, 8.54), GeoPoint(47.27, 11.39), GeoPoint(41.9, 12.5)], [GeoPoint(48.86, 2.35), GeoPoint(47.37, 8.54)]
     ]
 
-    /// The lifted cells: every kilometre along each trip; round `place` every 300 m out to 13 km (finer than
-    /// the closest hexes); and, when the view opens at World or Country, every 5 km over each spot (from State in
+    /// The lifted cells: every kilometre along each trip; round `place` every 300 m out to 13 km or
+    /// ``UITestSupport/worldViewFoundRadius`` (finer than the closest hexes); and, when the view opens at World or Country, every 5 km over each spot (from State in
     /// that spacing would show as a dotted patch). Bounded: fixed lists, 2,000 points a leg.
     static func fogCells(around place: GeoPoint?) -> [HexCell] {
         var cells = Set<HexCell>()
-        let near = place.map { [($0, 13_000.0, 300.0)] } ?? []
+        let near = place.map { [($0, UITestSupport.worldViewFoundRadius, 300.0)] } ?? []
         let far = (UITestSupport.worldViewLevel ?? .city) <= .country ? spots.map { ($0.0, $0.1, 5_000.0) } : []
         for (centre, radius, step) in far + near {
             let steps = Int(radius / step)
