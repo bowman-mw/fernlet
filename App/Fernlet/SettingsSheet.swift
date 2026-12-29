@@ -495,7 +495,12 @@ struct SettingsSheet: View {
         }
     }
 
-    private var settingsForm: some View {
+    /// Today's Form, drawn without the World look. Boxed for the main thread's stack, as ``settingsTiles`` is.
+    private var settingsForm: AnyView {
+        AnyView(settingsFormPage)
+    }
+
+    private var settingsFormPage: some View {
         Form {
             // R8: the App Review demo build's "sample data / Leave demo" section (`ReviewDemo`).
             #if FERNLET_DEMO
@@ -525,7 +530,19 @@ struct SettingsSheet: View {
     /// each tile the section's pixel icon, name and current value. Same groups, order, routes and
     /// identifiers as ``settingsForm`` (today's Form, still drawn without the look). The debug-only
     /// Advanced group sits above Danger zone, so Delete everything is the last row in every build (Q6).
-    private var settingsTiles: some View {
+    ///
+    /// **Boxed in an `AnyView`, as are ``settingsForm`` and each group of tiles**, to keep Settings off the main
+    /// thread's stack (the root's rule, `ContentView.mainTabContent`). Unboxed, the whole page was one value of
+    /// 11 KB that ``settingsContent``, ``settingsRoot`` and every modifier step of `body` (which holds the root
+    /// twice, for the open iPhone Duo) each copied, and a Debug build keeps all the copies live at once: on
+    /// 2026-12-29 opening Settings on an iPhone ran past its 1 MB main-thread stack and crashed with
+    /// EXC_BAD_ACCESS code 2 (the simulator's 8 MB stack hid it). A box holds the same view type every render,
+    /// so identity and @State are kept. `SettingsViewTypeSizeTests` holds the sizes down.
+    private var settingsTiles: AnyView {
+        AnyView(settingsTilesPage)
+    }
+
+    private var settingsTilesPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 #if FERNLET_DEMO
@@ -538,7 +555,8 @@ struct SettingsSheet: View {
                             .accessibilityIdentifier("settings.row.homeMap")
                     }
                 }
-                friendsAndSourcesTiles
+                friendsTiles
+                dataSourcesTiles
                 privacyTiles
                 SettingsHubGroup("Private") {
                     // No value on purpose (Q2): the menu never says whether period or intimacy tracking is on.
@@ -570,8 +588,8 @@ struct SettingsSheet: View {
     }
 
     /// Your day: six tiles, two to a row.
-    private var yourDayTiles: some View {
-        SettingsHubGroup("Your day") {
+    private var yourDayTiles: AnyView {
+        AnyView(SettingsHubGroup("Your day") {
             tileRow {
                 hubTile("Appearance", value: Text(verbatim: appearanceMode.label), .appearance)
                     .accessibilityIdentifier("settings.row.appearance")
@@ -586,13 +604,12 @@ struct SettingsSheet: View {
                 hubTile("Sounds & haptics", value: Text("Haptics: \(SoundsHapticsSettingsView.levelName(hapticsLevel))"), .soundsHaptics)
                     .accessibilityIdentifier("settings.row.soundsHaptics")
             }
-        }
+        })
     }
 
-    /// Friends, then Data & sources: two tiles each.
-    @ViewBuilder
-    private var friendsAndSourcesTiles: some View {
-        SettingsHubGroup("Friends") {
+    /// Friends: two tiles, then the household's and the coaches' where they show.
+    private var friendsTiles: AnyView {
+        AnyView(SettingsHubGroup("Friends") {
             tileRow {
                 hubTile("Friends & Blocks", value: friendsTileValue, .friendsBlocks)
                     .accessibilityIdentifier("settings.row.friendsBlocks")
@@ -604,20 +621,24 @@ struct SettingsSheet: View {
                 tileRow(single: true) { householdTile }
             }
             CoachSettingsRows(store: store, isTiles: true, path: $settingsPath, isConnecting: $isConnectingToCoach)
-        }
-        SettingsHubGroup("Data & sources") {
+        })
+    }
+
+    /// Data & sources: two tiles.
+    private var dataSourcesTiles: AnyView {
+        AnyView(SettingsHubGroup("Data & sources") {
             tileRow {
                 hubTile("AI & data sources", value: store.settings.aiStatus != .off ? Text("AI helper on") : Text("AI helper off"), .aiDataSources)
                     .accessibilityIdentifier("settings.row.aiDataSources")
                 hubTile("Health", value: healthRowSubtitle, .health)
                     .accessibilityIdentifier("settings.row.health")
             }
-        }
+        })
     }
 
     /// Privacy & data: four tiles, then the three reading pages as slim rows with their icons.
-    private var privacyTiles: some View {
-        SettingsHubGroup("Privacy & data") {
+    private var privacyTiles: AnyView {
+        AnyView(SettingsHubGroup("Privacy & data") {
             tileRow {
                 hubTile("Privacy & Data", value: storagePreferencesStore.preferences.iCloudSyncEnabled ? Text("iCloud sync on") : Text("On this iPhone"), .privacyData)
                     .accessibilityIdentifier("settings.row.privacyData")
@@ -636,7 +657,7 @@ struct SettingsSheet: View {
                 slimLink("AI activity log", .aiAuditLog)
                     .accessibilityIdentifier("settings.aiAuditLog")
             }
-        }
+        })
     }
 
     /// The Household tile (`set1`): its own wide tile, the household's name or "Not in one".
@@ -672,8 +693,8 @@ struct SettingsSheet: View {
 
     #if DEBUG
     /// The debug-only Advanced group as slim rows (development pages; no tiles).
-    private var advancedTiles: some View {
-        SettingsHubGroup("Advanced") {
+    private var advancedTiles: AnyView {
+        AnyView(SettingsHubGroup("Advanced") {
             FernletFramedSection(header: nil) {
                 slimLink("Connection log", .connectionInspector,
                          value: Text(verbatim: store.settings.connectionInspectorMode.title))
@@ -687,7 +708,7 @@ struct SettingsSheet: View {
                 .buttonStyle(FernletRowButtonStyle())
                 .accessibilityIdentifier("settings.row.meshNetworkFeasibility")
             }
-        }
+        })
     }
     #endif
 
@@ -3246,3 +3267,60 @@ nonisolated enum MemoryCategoryName {
 private func pinDotsRow(current: String, total: Int) -> some View {
     SettingsPinDots(entered: current.count, total: total)
 }
+
+#if DEBUG
+/// How large one of Settings' view types is, for `SettingsViewTypeSizeTests`: the wall that keeps Settings'
+/// first render inside an iPhone's 1 MB main-thread stack.
+struct SettingsViewTypeSize: Sendable, Equatable {
+    /// The property measured, as `SettingsSheet` names it.
+    let name: String
+    /// How many characters the type's full name has (`String(reflecting:)`).
+    let nameLength: Int
+    /// How deep the name's generic brackets nest.
+    let nesting: Int
+    /// The bytes one value of the type takes, so what each step of a Debug build's frame holds.
+    let byteSize: Int
+
+    /// Measures `type`.
+    init(name: String, type: Any.Type, byteSize: Int) {
+        let full = String(reflecting: type)
+        var depth = 0
+        var deepest = 0
+        for character in full {
+            if character == "<" { depth += 1 } else if character == ">" { depth -= 1 }
+            deepest = max(deepest, depth)
+        }
+        self.name = name
+        self.nameLength = full.count
+        self.nesting = deepest
+        self.byteSize = byteSize
+    }
+}
+
+extension SettingsSheet {
+    /// The view types Settings builds as it opens, measured without drawing anything.
+    static var viewTypeSizes: [SettingsViewTypeSize] {
+        [
+            size("body") { $0.body },
+            size("settingsRoot") { $0.settingsRoot },
+            size("settingsContent") { $0.settingsContent },
+            size("settingsTiles") { $0.settingsTiles },
+            size("settingsForm") { $0.settingsForm },
+            size("searchResultsList") { $0.searchResultsList },
+            size("destination") { $0.destination(for: .appearance) },
+            size("yourDayTiles") { $0.yourDayTiles },
+            size("friendsTiles") { $0.friendsTiles },
+            size("dataSourcesTiles") { $0.dataSourcesTiles },
+            size("settingsTilesPage") { $0.settingsTilesPage },
+            size("settingsFormPage") { $0.settingsFormPage },
+            size("privacyTiles") { $0.privacyTiles },
+            size("advancedTiles") { $0.advancedTiles },
+        ]
+    }
+
+    /// The size of the view `make` would build. `make` is never run: only its result type is read.
+    private static func size<Content: View>(_ name: String, _ make: (SettingsSheet) -> Content) -> SettingsViewTypeSize {
+        SettingsViewTypeSize(name: name, type: Content.self, byteSize: MemoryLayout<Content>.size)
+    }
+}
+#endif
