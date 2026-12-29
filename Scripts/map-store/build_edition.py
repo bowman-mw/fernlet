@@ -1,26 +1,32 @@
 #!/usr/bin/env python3
-"""Build one edition of the map store: encrypted, same-size files with meaningless names, plus the edition file.
+"""Build one edition of the map store: encrypted, same-size files with meaningless names, plus the two edition files.
 
     Scripts/map-store/build_edition.py --packs PACKS --number 2 --out OUT [--part-bytes 500000]
 
-PACKS holds <layer>/<square>.pack, a square being <n|s>LLL<e|w>LLL-SS: its south-west corner and side in half degrees
+PACKS holds <layer>/<square>.pack, a layer being trails, world or land, a square being <n|s>LLL<e|w>LLL-SS: its south-west corner and side in half degrees
 (n092e014-02 = 46 N 7 E, one degree). Writes:
     OUT/public/<edition folder>/<name>   upload these to Cloudflare. They say nothing about what they are.
-    OUT/edition.bin                      the key and the list. Goes to phones through Apple. NEVER upload it to Cloudflare.
+    OUT/edition-v1.bin                   the key and the list without the land files, for every app built before it knew them
+    OUT/edition-v2.bin                   the same key and the whole list
+Both edition files go to phones through Apple, together. NEVER upload them to Cloudflare. There are two because an app
+refuses a whole list that names a layer it does not know. They have one key, number and folder, so the files on
+Cloudflare serve both, and edition-v2.bin starts with the very rows of edition-v1.bin.
 A new key is made each time, so every name and every byte differs from the edition before.
 
-edition.bin (little-endian): "FME1" | number u32 | part bytes u32 | folder 16 bytes | key 32 bytes | count u32 |
+An edition file (little-endian): "FME1" | number u32 | part bytes u32 | folder 16 bytes | key 32 bytes | count u32 |
 entries sorted: layer u8, south i16, west i16, side u8, length u32, SHA-256[0:16]. south/west/side in half degrees.
 Name  = hex(HMAC-SHA256(key, NAME_PURPOSE "|" id "|" part))[0:32]      id = "layer/south/west/side"
 Key   = HMAC-SHA256(key, KEY_PURPOSE "|" id "|" part)
 File  = nonce(12) | AES-256-GCM(payload zero-padded to part bytes, extra data = FILE_PURPOSE "|number|id|part|parts") | tag(16)
-The reader is FernletKit/Sources/WorldMapStore/MapStoreEdition.swift; MapStoreEditionTests holds the two together.
+The reader is FernletKit/Sources/WorldMapStore/MapStoreEdition.swift; MapStoreEditionTests and
+edition_selftest.py hold the two together.
 Needs the `cryptography` package.
 """
 import argparse, hashlib, hmac, os, re, struct, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-LAYERS = {"trails": 1, "world": 2}
+LAYERS = {"trails": 1, "world": 2, "land": 3}
+FIRST_LAYERS = (1, 2)                   # what edition-v1.bin may list, for good: the apps that read it know no other
 MAX_PARTS = 64
 MAX_SQUARES = 100_000
 NAME_PURPOSE = "fernlet.world.map-store.file-name.v1"
@@ -47,6 +53,10 @@ def read_packs(root):
                 sys.exit(f"square off the globe {layer}/{f}")
             with open(os.path.join(folder, f), "rb") as fh:
                 yield (code, south, west, side), fh.read()
+
+
+def edition_file(number, part_bytes, folder, key, entries):
+    return b"FME1" + struct.pack("<II", number, part_bytes) + folder + key + struct.pack("<I", len(entries)) + b"".join(entries)
 
 
 def main():
@@ -78,12 +88,13 @@ def main():
         files += parts; raw += len(data)
     if len(entries) > MAX_SQUARES:
         sys.exit(f"{len(entries)} squares; an edition lists at most {MAX_SQUARES}")
-    head = b"FME1" + struct.pack("<II", a.number, a.part_bytes) + folder + key + struct.pack("<I", len(entries))
-    fd = os.open(os.path.join(a.out, "edition.bin"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as fh:
-        fh.write(head + b"".join(entries))
+    first = [row for row in entries if row[0] in FIRST_LAYERS]
+    for name, rows in (("edition-v1.bin", first), ("edition-v2.bin", entries)):
+        fd = os.open(os.path.join(a.out, name), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(edition_file(a.number, a.part_bytes, folder, key, rows))
     stored = files * (a.part_bytes + 28)
-    print(f"edition {a.number}: {len(entries)} squares, {files} files, {raw/1e6:.2f} MB of data, {stored/1e6:.2f} MB stored")
+    print(f"edition {a.number}: {len(entries)} squares ({len(first)} without the land files), {files} files, {raw/1e6:.2f} MB of data, {stored/1e6:.2f} MB stored")
 
 
 if __name__ == "__main__":

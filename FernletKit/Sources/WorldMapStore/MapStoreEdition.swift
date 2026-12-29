@@ -17,11 +17,14 @@ public nonisolated enum MapStoreFormatError: Error, Equatable, Sendable {
 /// nothing without the edition's key (``MapStoreEdition/fileName(of:part:)``).
 public nonisolated struct MapStoreSquare: Hashable, Sendable {
     /// What a square holds. The numbers are the format's, frozen.
-    public enum Layer: UInt8, Sendable {
+    public enum Layer: UInt8, Sendable, CaseIterable {
         /// Trail maps, for later.
         case trails = 1
         /// Your world's rivers and small lakes.
         case world = 2
+        /// Heights, named peaks and parks (``WorldLandRegion``). An app from before it refuses a whole edition that names
+        /// it, so an edition comes as two files: one without this layer for those apps, one with it.
+        case land = 3
     }
 
     /// What the square holds.

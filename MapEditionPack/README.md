@@ -9,8 +9,11 @@ chose "Download maps": the pack is `onDemand`.
 
 To make a pack:
 
-1. Build an edition with `Scripts/map-store/build_edition.py`. Its files go to the map host, its `edition.bin` does not.
-2. Copy `edition.bin` to `MapEditionPack/Maps/edition-v1.bin` (the app's `AppleHostedMapEdition.fileName`).
+1. Build an edition with `Scripts/map-store/build_edition.py`. Its files go to the map host, its two edition files do not.
+2. Copy both to `MapEditionPack/Maps/`: `edition-v1.bin` (the app's `AppleHostedMapEdition.fileName`), which every app
+   reads, and `edition-v2.bin` (`landFileName`), which also lists the land files. An app from before land files refuses a
+   whole list that names them, so a pack without `edition-v1.bin` would leave it with no maps. Never mix two runs: the
+   two files share one key and one folder on the host.
 3. From this folder, `xcrun ba-package Manifest.json --output-path map-edition.aar`, then upload it to App Store Connect as the
    other packs are (`BrandedFoodPack/README.md`).
 

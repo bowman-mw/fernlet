@@ -10,6 +10,11 @@ import WorldMapStore
 /// ahead of a drive. So scrolling the map fetches nothing. Nothing is asked for, from Apple or the map host, until the
 /// person chose "Download maps", nor ever in a decoy, which also shows no downloaded region: which regions are here says
 /// where the person has been.
+///
+/// **Land files** (``WorldLandRegion``: heights, peaks and parks; heights build plan, step 6) come with the regions: for
+/// the same places, at the same moments, behind the same answer, and they are hidden and deleted with them. They are
+/// fetched after the World regions and apart from them, so a land file never holds a region back. Only where
+/// ``WorldHeightsFeature`` is on, which no shipping build is: there, nothing asks for one or opens one.
 @MainActor
 @Observable
 final class MapStoreKeeper {
@@ -26,9 +31,13 @@ final class MapStoreKeeper {
     private(set) var choice: MapsChoice
     /// The regions on this iPhone. A screen draws ``visibleRegions``.
     private(set) var regions: [WorldMapRegion] = []
+    /// The land files on this iPhone, still packed. A map reads ``visibleLand``.
+    private(set) var land: [WorldLandRegion] = []
 
     /// Runs after ``regions`` changed.
     @ObservationIgnored var onRegionsChanged: (@MainActor () -> Void)?
+    /// Runs after ``land`` changed.
+    @ObservationIgnored var onLandChanged: (@MainActor () -> Void)?
 
     @ObservationIgnored private let shelf: MapStoreShelf
     @ObservationIgnored private let source: any MapEditionSource
@@ -36,6 +45,8 @@ final class MapStoreKeeper {
     @ObservationIgnored private let pace: MapStorePace
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let isDecoy: @MainActor () -> Bool
+    /// Whether land files are asked for and opened.
+    @ObservationIgnored private let bringsLand: Bool
     @ObservationIgnored private var checksums: [MapStoreSquare: Data] = [:]
     @ObservationIgnored private var wanted: Set<MapStoreSquare> = []
     /// The squares this launch already held against the newest edition: here and current, or not on offer. A drive names
@@ -45,7 +56,8 @@ final class MapStoreKeeper {
     @ObservationIgnored private(set) var task: Task<Void, Never>?
     /// Which run ``task`` is, so one that was stopped doesn't clear the next.
     @ObservationIgnored private var run = 0
-    @ObservationIgnored private var restUntil = Date.distantPast
+    /// The layers let be after a failed fetch, and until when.
+    @ObservationIgnored private var resting: [MapStoreSquare.Layer: Date] = [:]
     /// Whether this launch read the shelf.
     @ObservationIgnored private var isLoaded = false
     /// Whether this launch asked Apple for the newest edition.
@@ -53,13 +65,15 @@ final class MapStoreKeeper {
 
     /// A keeper over `shelf`, reading the answer from `defaults`. A test passes its own `pace`, so suites share no count.
     init(shelf: MapStoreShelf, source: any MapEditionSource, transport: any MapStoreTransporting = EphemeralMapStoreTransport(),
-         pace: MapStorePace = .shared, defaults: UserDefaults = .standard, isDecoy: @escaping @MainActor () -> Bool) {
+         pace: MapStorePace = .shared, defaults: UserDefaults = .standard, bringsLand: Bool = WorldHeightsFeature.isOn,
+         isDecoy: @escaping @MainActor () -> Bool) {
         self.shelf = shelf
         self.source = source
         self.transport = transport
         self.pace = pace
         self.defaults = defaults
         self.isDecoy = isDecoy
+        self.bringsLand = bringsLand
         choice = WorldMapPreferences.mapsChoice(in: defaults)
     }
 
@@ -70,6 +84,9 @@ final class MapStoreKeeper {
 
     /// The regions a screen may draw now: none in a decoy.
     var visibleRegions: [WorldMapRegion] { isDecoy() ? [] : regions }
+
+    /// The land files a map may read now: none in a decoy.
+    var visibleLand: [WorldLandRegion] { isDecoy() ? [] : land }
 
     /// Whether Settings may offer to delete maps: some are here, and this is no decoy.
     var offersDelete: Bool { !isDecoy() && !shelf.isEmpty }
@@ -83,18 +100,26 @@ final class MapStoreKeeper {
 
     /// Reads the shelf off the main actor, again when it was emptied meanwhile.
     private func load() async {
-        let shelf = shelf
+        let shelf = shelf, bringsLand = bringsLand
         // Bounded: two reads; a third change in that time is read by the change's own load.
         for _ in 0..<2 {
             let visit = shelf.visit
             let read = await Task.detached(priority: .utility) {
                 shelf.regions().map { (square: $0.square, sum: MapStoreEdition.checksum(of: $0.data),
-                                       region: WorldMapRegion(data: $0.data, square: $0.square)) }
+                                       region: WorldMapRegion(data: $0.data, square: $0.square),
+                                       land: bringsLand ? WorldLandRegion(data: $0.data, square: $0.square) : nil) }
             }.value
             guard shelf.visit == visit else { continue }
             isLoaded = true
+            let before = checksums
             checksums = Dictionary(read.map { ($0.square, $0.sum) }, uniquingKeysWith: { _, last in last })
-            show(read.compactMap(\.region))
+            // A land file's arrival leaves the regions as they are, so the maps aren't drawn again for it, nor the other
+            // way round.
+            let isChanged = { (layer: MapStoreSquare.Layer) in
+                before.filter { $0.key.layer == layer } != self.checksums.filter { $0.key.layer == layer }
+            }
+            if isChanged(.world) { show(read.compactMap(\.region)) }
+            if isChanged(.land) { show(land: read.compactMap(\.land)) }
             return
         }
     }
@@ -105,11 +130,17 @@ final class MapStoreKeeper {
         onRegionsChanged?()
     }
 
+    private func show(land: [WorldLandRegion]) {
+        guard !(self.land.isEmpty && land.isEmpty) else { return }
+        self.land = land
+        onLandChanged?()
+    }
+
     /// Records the answer. "Use standard maps" stops a download under way.
     func choose(_ answer: MapsChoice) {
         choice = answer
         WorldMapPreferences.setMapsChoice(answer, in: defaults)
-        restUntil = .distantPast
+        resting = [:]
         guard answer != .download else { return }
         stop()
     }
@@ -123,6 +154,7 @@ final class MapStoreKeeper {
         guard shelf.remove() else { return false }
         checksums = [:]
         show([])
+        show(land: [])
         return true
     }
 
@@ -133,12 +165,16 @@ final class MapStoreKeeper {
         return deleteMaps()
     }
 
-    /// Asks for the regions round `points`, if the person chose downloads and they are not here yet.
+    /// Asks for the regions round `points`, and their land files where those are on, if the person chose downloads and
+    /// they are not here yet. Some places have only one of the two: dry land without a river or a road has no region.
     func want(_ points: [GeoPoint], now: Date = Date()) {
         guard choice == .download, !isDecoy() else { return }
-        wanted.formUnion(points.prefix(Self.maxPoints).filter(\.isValid).map(MapStoreSquare.world(containing:)))
+        let places = points.prefix(Self.maxPoints).filter(\.isValid)
+        wanted.formUnion(places.map(MapStoreSquare.world(containing:)))
+        if bringsLand { wanted.formUnion(places.map(MapStoreSquare.land(containing:))) }
         wanted.subtract(settled)
-        guard !wanted.isEmpty, task == nil, now >= restUntil else { return }
+        resting = resting.filter { $0.value > now }
+        guard task == nil, wanted.contains(where: { resting[$0.layer] == nil }) else { return }
         run += 1
         let mine = run
         task = Task { [weak self] in
@@ -190,20 +226,24 @@ final class MapStoreKeeper {
         for _ in 0..<Self.maxRounds {
             guard mayGoOn else { return }
             guard let edition = await openEdition() else { return rest() }
-            let round = wanted
+            let round = wanted.filter { resting[$0.layer] == nil }
             let missing = round.filter { square in edition.squares[square].map { $0.checksum != checksums[square] } ?? false }
             settle(round.subtracting(missing))
             guard mayGoOn, !missing.isEmpty else { return }
             guard let client = MapStoreClient(choice: choice, edition: edition, transport: transport, pace: pace) else { return }
             let visit = shelf.visit
-            let fetch = await client.fetch(missing)
+            let batch = Self.batch(of: missing, in: edition)
+            let fetch = await client.fetch(batch)
             guard mayGoOn else { return }
             await keep(fetch.squares, visit: visit)
             // One the shelf could not keep is let be too: asking again would only download it again.
             settle(Set(fetch.squares.keys))
             guard let failure = fetch.failure else { continue }
             FernletAuditLog.log("worldMap.mapStore.fetchFailed", context: ["error": "\(failure)"])
-            guard failure == .retired, mayAskAgain else { return rest() }
+            guard failure == .retired, mayAskAgain else {
+                rest(after: batch)
+                continue
+            }
             mayAskAgain = false
             settled = []
             await askForNewest()
@@ -215,9 +255,29 @@ final class MapStoreKeeper {
         wanted.subtract(squares)
     }
 
+    /// What one fetch brings of `missing`: World regions while any wait, then land files, as many as fit in
+    /// ``MapStoreClient/maxFilesPerFetch`` files. The rest wait for the next round. Bounded: the missing squares.
+    private static func batch(of missing: Set<MapStoreSquare>, in edition: MapStoreEdition) -> Set<MapStoreSquare> {
+        let regions = missing.filter { $0.layer != .land }
+        var batch: Set<MapStoreSquare> = [], room = MapStoreClient.maxFilesPerFetch
+        for square in regions.isEmpty ? missing : regions {
+            guard let files = edition.squares[square].map(edition.parts(of:)), files <= room else { continue }
+            batch.insert(square)
+            room -= files
+        }
+        return batch
+    }
+
     /// Lets a failed download be until ``restAfterFailure`` has passed. What was waiting still waits.
     private func rest() {
-        restUntil = Date().addingTimeInterval(Self.restAfterFailure)
+        for layer in MapStoreSquare.Layer.allCases { resting[layer] = Date().addingTimeInterval(Self.restAfterFailure) }
+    }
+
+    /// Lets everything be after World regions failed, and land files alone after those did: one land file that will not
+    /// come never holds a region back.
+    private func rest(after batch: Set<MapStoreSquare>) {
+        guard batch.allSatisfy({ $0.layer == .land }) else { return rest() }
+        resting[.land] = Date().addingTimeInterval(Self.restAfterFailure)
     }
 
     private func askForNewest() async {
@@ -241,30 +301,45 @@ final class MapStoreKeeper {
         }.value
     }
 
-    /// Keeps the downloaded `squares` that read as regions, and draws them.
+    /// Keeps the downloaded `squares` that read as what they were asked for as, and draws them.
     private func keep(_ squares: [MapStoreSquare: Data], visit: Int) async {
         guard !squares.isEmpty else { return }
         let shelf = shelf
         await Task.detached(priority: .utility) {
             // Bounded: the squares one fetch brings.
-            for (square, data) in squares where WorldMapRegion(data: data, square: square) != nil {
+            for (square, data) in squares where Self.reads(data, as: square) {
                 shelf.keep(MapStoreShelf.Region(square: square, data: data), visit: visit)
             }
         }.value
         await load()
     }
+
+    /// Whether the reader of `square`'s layer takes `data`.
+    private nonisolated static func reads(_ data: Data, as square: MapStoreSquare) -> Bool {
+        switch square.layer {
+        case .world: WorldMapRegion(data: data, square: square) != nil
+        case .land: WorldLandRegion(data: data, square: square) != nil
+        case .trails: false
+        }
+    }
 }
 
 nonisolated extension MapStoreSquare {
-    /// The side of a World region, in half degrees: 5 x 5 degrees.
+    /// The side of a World region and of its land file, in half degrees: 5 x 5 degrees.
     static let worldSide = 10
 
     /// The World region `point` is in.
-    static func world(containing point: GeoPoint) -> MapStoreSquare {
+    static func world(containing point: GeoPoint) -> MapStoreSquare { region(of: .world, containing: point) }
+
+    /// The land file of the region `point` is in.
+    static func land(containing point: GeoPoint) -> MapStoreSquare { region(of: .land, containing: point) }
+
+    /// The region `point` is in, as a square of `layer`.
+    private static func region(of layer: Layer, containing point: GeoPoint) -> MapStoreSquare {
         let corner = { (degrees: Double, limit: Int) -> Int in
             min(max(Int((degrees * 2 / Double(worldSide)).rounded(.down)) * worldSide, -limit), limit - worldSide)
         }
         let longitude = point.longitude - 360 * ((point.longitude + 180) / 360).rounded(.down)
-        return MapStoreSquare(layer: .world, south: corner(point.latitude, 180), west: corner(longitude, 360), side: worldSide)
+        return MapStoreSquare(layer: layer, south: corner(point.latitude, 180), west: corner(longitude, 360), side: worldSide)
     }
 }

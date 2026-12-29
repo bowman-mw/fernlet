@@ -2,6 +2,10 @@
 """Self-test for build_land_region.py and read_land_region.py: the land file (`FWL1`) of a map region.
 
     python3 -I Scripts/map-store/land_selftest.py
+    python3 -I Scripts/map-store/land_selftest.py --write-sample
+
+The second writes Tests/TestData/Land-Sample-Region.pack again, the small made-up region the app's own reader is tested on
+(WorldLandRegionTests), and prints its digest. The first checks that the committed one still decodes to what is built here.
 
 Builds a region from a made-up height tile, a made-up shore pack and made-up parks and peaks, opens it with the reference
 reader and checks every cell of every tile against heights worked out here from the format page, and every peak and park
@@ -423,13 +427,60 @@ def test_random_damage(real):
     check(outcomes["refused"] > 4000 and outcomes["read"] > 100, f"random damage: {outcomes['refused']} refused, {outcomes['read']} still read, nothing else raised")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The sample the app's tests read.
+
+SAMPLE = os.path.join(HERE, "..", "..", "Tests", "TestData", "Land-Sample-Region.pack")
+
+
+def sample_region():
+    """A small made-up region: all three kinds of tile, awkward names, every kind of park, the ends of every range."""
+    i, j = np.mgrid[0:5 * SIDE, 0:5 * SIDE]
+    steps, what = 150 + i // 9 - j // 13, np.zeros((5 * SIDE, 5 * SIDE), np.uint8)
+    what[:SIDE, :SIDE] = LAND                               # tile 0: all land, with the lowest and the highest number
+    steps[3, 4], steps[3, 5] = reader.LOWEST, reader.HIGHEST
+    what[SIDE:2 * SIDE, SIDE:SIDE + 200] = LAND             # tile 6: land, a lake in it and the sea to the east
+    what[SIDE + 100:SIDE + 120, SIDE + 50:SIDE + 80] = WATER
+    raws = []
+    for t in range(reader.TILES):
+        part = np.s_[t // 5 * SIDE:(t // 5 + 1) * SIDE, t % 5 * SIDE:(t % 5 + 1) * SIDE]
+        raws.append(builder.pack_tile(steps[part], what[part])[:2])
+    tricky = 'Pico "Bél" \\ 山道 \U0001f3d4 e\u0301\t/'
+    peaks = [reader.Peak(9000, False, 0, U, (tricky, "High Peak", "Pico Alto")), reader.Peak(1200, True, U, 0, ("富士山", "", "Monte Fuji")),
+             reader.Peak(1200, False, 5, 6, ("A" * 255, "", "")), reader.Peak(-1000, False, 7, 8, ("Low", "", ""))]
+    square = lambda w, s, e, n: [(w, s), (e, s), (e, n), (w, n)]     # noqa: E731
+    parks = [reader.Park(1, True, 4_000_000_000, 10, 10, ("Ring Park", "", "Parque Anillo"), [square(0, 0, 100_000, 100_000), square(40_000, 40_000, 60_000, 60_000)]),
+             reader.Park(2, False, 700, U, U, ("", "", ""), [square(U - 10, U - 10, U, U), [(5, 5), (9, 5), (9, 9)]]),
+             reader.Park(3, True, 700, 50_000, 50_000, (tricky, "", ""), [square(45_000, 45_000, 55_000, 55_000)]),
+             reader.Park(3, True, 0, 1, 1, ("Speck", "", ""), [square(0, 0, 2, 2)])]
+    return builder.assemble(80, -220, 2553, raws, builder.pack_peaks(peaks), len(peaks), builder.pack_parks(parks), len(parks))
+
+
+def region_digest(data):
+    region, tiles, peaks, parks = reader.read_all(data)
+    return reader.digest(region.south, region.west, region.day, tiles, peaks, parks)
+
+
+def test_sample():
+    """The committed sample is what sample_region() makes. By digest: another xz library may pack it to other bytes."""
+    with open(SAMPLE, "rb") as fh:
+        check(region_digest(fh.read()) == region_digest(sample_region()), "the app tests' sample decodes to what is built here")
+
+
 def main():
+    if sys.argv[1:] == ["--write-sample"]:
+        data = sample_region()
+        with open(SAMPLE, "wb") as fh:
+            fh.write(data)
+        print(f"{len(data):,} bytes", region_digest(data), sep="\n")
+        return 0
     work = tempfile.mkdtemp(prefix="land-selftest-")
     try:
         data = test_region(work)
         test_caps()
         test_edges()
         test_refusals()
+        test_sample()
         if data:
             test_random_damage(data)
     finally:

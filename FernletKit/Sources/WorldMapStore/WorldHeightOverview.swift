@@ -67,7 +67,7 @@ public nonisolated final class WorldHeightOverview: Sendable {
     /// The whole file, mapped; only the tiles asked for are ever touched.
     private let data: Data
     private let index: WorldHeightIndex
-    private let cache = Mutex(WorldHeightTileCache())
+    private let cache = Mutex(WorldHeightTileCache<WorldHeightTile>(limit: WorldHeightOverview.maxCachedTiles))
 
     /// The overview in `data` (a whole pack file, ideally mapped), or the reason it is refused.
     public init(data: Data) throws {
@@ -179,22 +179,29 @@ public nonisolated final class WorldHeightOverview: Sendable {
     }
 }
 
-/// The decoded height tiles a ``WorldHeightOverview`` holds, the longest unread going first.
-nonisolated struct WorldHeightTileCache {
+/// The decoded height tiles a ``WorldHeightOverview`` or a ``WorldHeightField`` holds, the longest unread going first.
+nonisolated struct WorldHeightTileCache<Tile> {
     /// One held tile; nil for one known bad.
     private struct Entry {
-        let tile: WorldHeightTile?
+        let tile: Tile?
         var lastUse: UInt64
     }
 
+    /// The most tiles held.
+    let limit: Int
     private var entries: [Int: Entry] = [:]
     private var clock: UInt64 = 0
+
+    /// An empty cache of at most `limit` tiles.
+    init(limit: Int) {
+        self.limit = limit
+    }
 
     /// How many tiles are held.
     var count: Int { entries.count }
 
     /// The tile under `key` marked as just read: `.some(nil)` for one known bad, nil when not held.
-    mutating func read(_ key: Int) -> WorldHeightTile?? {
+    mutating func read(_ key: Int) -> Tile?? {
         guard let entry = entries[key] else { return nil }
         clock &+= 1
         entries[key]?.lastUse = clock
@@ -202,10 +209,10 @@ nonisolated struct WorldHeightTileCache {
     }
 
     /// Holds `tile` under `key`, letting the longest unread go when the cache is full. Bounded: one pass over at most
-    /// ``WorldHeightOverview/maxCachedTiles`` entries.
-    mutating func keep(_ tile: WorldHeightTile?, under key: Int) {
+    /// ``limit`` entries.
+    mutating func keep(_ tile: Tile?, under key: Int) {
         entries.removeValue(forKey: key)
-        if entries.count >= WorldHeightOverview.maxCachedTiles,
+        if entries.count >= limit,
            let oldest = entries.min(by: { $0.value.lastUse < $1.value.lastUse }) {
             entries.removeValue(forKey: oldest.key)
         }

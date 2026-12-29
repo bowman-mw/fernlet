@@ -1,12 +1,16 @@
 // Opens map files with the app's own readers, on the build machine. check-maps.sh compiles it with those sources.
 //
 //   check regions FILE.pack ...                       reads each region as a phone does, and decodes every land tile
-//   check edition EDITION.bin PUBLIC PACKS [EVERY]    opens every EVERYth square's files and compares them with the packs
+//   check edition OUT PACKS [EVERY]                   OUT and PACKS as build_edition.py had them: holds the two edition files to
+//                                                      each other, opens every EVERYth square's files and compares them with the packs
 //   check heights WorldHeights.pack [EVERY]            opens the heights overview, decodes every tile (or every EVERYth of
 //                                                      the finest level), prints what it read
 //   check topo FILE ...                               opens topographic squares (.fwt) and groups of them (.pack), decodes
 //                                                      every cell, prints each square's "decoded sha256": the line
 //                                                      read_topo_square.py prints for the same square
+//
+//   check land FILE.pack ...                          opens land files, unpacks everything, prints each one's "decoded sha256":
+//                                                      the line build_land_region.py --check prints for the same file
 //
 // It never prints the edition's key, folder or file names.
 import CryptoKit
@@ -19,10 +23,10 @@ import Foundation
     }
 
     /// The square a pack's file name stands for, such as n080w250-10.pack.
-    static func square(named file: String) -> MapStoreSquare? {
+    static func square(named file: String, layer: MapStoreSquare.Layer = .world) -> MapStoreSquare? {
         guard let m = file.wholeMatch(of: /([ns])(\d{3})([ew])(\d{3})-(\d{2})\.pack/),
               let south = Int(m.2), let west = Int(m.4), let side = Int(m.5) else { return nil }
-        return MapStoreSquare(layer: .world, south: m.1 == "n" ? south : -south, west: m.3 == "e" ? west : -west, side: side)
+        return MapStoreSquare(layer: layer, south: m.1 == "n" ? south : -south, west: m.3 == "e" ? west : -west, side: side)
     }
 
     /// What is wrong with `data` as the region of `square`, or nil.
@@ -48,11 +52,48 @@ import Foundation
         print("\(paths.count) regions good")
     }
 
-    static func edition(_ list: String, _ files: String, _ packs: String, every: Int) throws {
-        let edition = try MapStoreEdition(data: Data(contentsOf: URL(fileURLWithPath: list)))
-        let folder = URL(fileURLWithPath: files).appendingPathComponent(edition.folder)
+    /// What is wrong with `data` as the land file of `square`, or nil. Unpacks every tile.
+    static func landProblem(_ data: Data, _ square: MapStoreSquare) -> String? {
+        guard let region = WorldLandRegion(data: data, square: square) else { return "the reader refuses it" }
+        for tile in 0..<WorldLandRegion.tileCount where region.tileKind(tile) != 0 && region.heightTile(tile) == nil {
+            return "height tile \(tile) does not decode"
+        }
+        return nil
+    }
+
+    /// Opens land files as the app does, unpacks everything and prints what came out: the same digest
+    /// `build_land_region.py --check` prints.
+    static func land(_ paths: [String]) {
+        for path in paths {
+            let url = URL(fileURLWithPath: path), name = url.lastPathComponent
+            guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { fail("\(name): cannot be read") }
+            do {
+                let region = try WorldLandRegion(data: data)
+                guard let digest = WorldLandRegionDigest.of(region) else { fail("\(name): a tile does not decode") }
+                let tiles = (0..<WorldLandRegion.tileCount).filter { region.tileKind($0) != 0 }.count
+                print("\(name): \(region.south) N \(region.west) E, \(data.count) bytes: \(tiles) tiles, \(region.peaks.count) peaks, \(region.parks.count) parks")
+                print("decoded sha256", digest)
+            } catch {
+                fail("\(name): refused: \(error)")
+            }
+        }
+    }
+
+    /// Checks one run of build_edition.py: both lists, the host's files, and every EVERYth square opened as a phone opens
+    /// it and compared with its pack.
+    static func edition(_ out: String, _ packs: String, every: Int) throws {
+        let root = URL(fileURLWithPath: out)
+        let read = { (name: String) in try MapStoreEdition(data: Data(contentsOf: root.appendingPathComponent(name))) }
+        let first = try read("edition-v1.bin"), edition = try read("edition-v2.bin")
+        guard first.number == edition.number, first.folder == edition.folder, first.partBytes == edition.partBytes,
+              first.squares == edition.squares.filter({ $0.key.layer != .land }),
+              first.squares.keys.allSatisfy({ first.fileName(of: $0, part: 0) == edition.fileName(of: $0, part: 0) }) else {
+            fail("edition-v1.bin is not edition-v2.bin without the land files")
+        }
+        let folder = root.appendingPathComponent("public").appendingPathComponent(edition.folder)
         let there = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        let listed = edition.squares.sorted { ($0.key.south, $0.key.west) < ($1.key.south, $1.key.west) }
+        let order = { (square: MapStoreSquare) in (square.layer.rawValue, square.south, square.west) }
+        let listed = edition.squares.sorted { order($0.key) < order($1.key) }
         let names = Set(listed.flatMap { square, entry in
             (0..<edition.parts(of: entry)).map { edition.fileName(of: square, part: $0) }
         })
@@ -61,24 +102,29 @@ import Foundation
             let size = try FileManager.default.attributesOfItem(atPath: folder.appendingPathComponent(name).path)[.size] as? Int
             guard size == edition.fileBytes else { fail("a file has another size") }
         }
-        let made = try FileManager.default.contentsOfDirectory(atPath: packs).filter { $0.hasSuffix(".pack") }
-        guard Set(made.compactMap(square(named:))) == Set(edition.squares.keys), made.count == listed.count else {
-            fail("the edition does not list exactly the packs")
+        var made: [MapStoreSquare: URL] = [:]
+        for (layer, code) in [("world", MapStoreSquare.Layer.world), ("land", .land)] {
+            let folder = URL(fileURLWithPath: packs).appendingPathComponent(layer)
+            guard FileManager.default.fileExists(atPath: folder.path) else { continue }
+            for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) where file.pathExtension == "pack" {
+                guard let square = square(named: file.lastPathComponent, layer: code) else { fail("a pack's name is no square") }
+                made[square] = file
+            }
         }
+        guard Set(made.keys) == Set(edition.squares.keys) else { fail("the edition does not list exactly the packs") }
         var opened = 0
         for (square, entry) in stride(from: 0, to: listed.count, by: every).map({ listed[$0] }) {
             let parts = edition.parts(of: entry)
-            var whole = Data()
-            for part in 0..<parts {
-                let sealed = try Data(contentsOf: folder.appendingPathComponent(edition.fileName(of: square, part: part)))
-                whole += try edition.open(sealed, as: square, part: part, of: parts)
+            let files = try (0..<parts).map { part in
+                try edition.open(Data(contentsOf: folder.appendingPathComponent(edition.fileName(of: square, part: part))), as: square, part: part, of: parts)
             }
-            whole = Data(whole.prefix(entry.length))
-            guard Data(SHA256.hash(data: whole)).prefix(16) == entry.checksum else { fail("a square's checksum is wrong") }
-            if let why = problem(whole, square) { fail("\(square.south) \(square.west): \(why)") }
+            let whole = try edition.assemble(files, entry: entry)
+            guard let pack = made[square], try Data(contentsOf: pack) == whole else { fail("\(square.south) \(square.west): not the pack's bytes") }
+            if let why = square.layer == .land ? landProblem(whole, square) : problem(whole, square) { fail("\(square.south) \(square.west): \(why)") }
             opened += 1
         }
-        print("edition \(edition.number): \(listed.count) squares, \(there.count) files of \(edition.fileBytes) bytes; \(opened) squares opened, all good")
+        print("edition \(edition.number): \(listed.count) squares (\(first.squares.count) without the land files), \(there.count) files of "
+              + "\(edition.fileBytes) bytes; \(opened) squares opened, all good")
     }
 
     /// Opens a heights overview as the app does, decodes every tile, and prints the SHA-256 of what came out: the same
@@ -129,9 +175,10 @@ import Foundation
     static func main() throws {
         let a = Array(CommandLine.arguments.dropFirst())
         if a.first == "regions", a.count > 1 { regions(Array(a.dropFirst())) }
-        else if a.first == "edition", a.count >= 4 { try edition(a[1], a[2], a[3], every: a.count > 4 ? max(1, Int(a[4]) ?? 1) : 1) }
+        else if a.first == "edition", a.count >= 3 { try edition(a[1], a[2], every: a.count > 3 ? max(1, Int(a[3]) ?? 1) : 1) }
         else if a.first == "heights", a.count >= 2 { try heights(a[1], every: a.count > 2 ? max(1, Int(a[2]) ?? 1) : 1) }
         else if a.first == "topo", a.count >= 2 { try topo(Array(a.dropFirst())) }
-        else { fail("usage: check regions FILE... | check edition EDITION.bin PUBLIC PACKS [EVERY] | check heights WorldHeights.pack [EVERY] | check topo FILE...") }
+        else if a.first == "land", a.count >= 2 { land(Array(a.dropFirst())) }
+        else { fail("usage: check regions FILE... | check edition OUT PACKS [EVERY] | check heights WorldHeights.pack [EVERY] | check topo FILE... | check land FILE...") }
     }
 }

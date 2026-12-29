@@ -275,6 +275,153 @@ struct MapStoreKeeperTests {
     }
 }
 
+private let oregonLand = MapStoreSquare(layer: .land, south: 80, west: -250, side: 10)
+private let alpsLand = MapStoreSquare(layer: .land, south: 90, west: 10, side: 10)
+
+/// A real land file for `square`, level ground `number` steps of 10 m high in its north-west square degree.
+private func landFile(_ square: MapStoreSquare, number: Int = 5) throws -> Data {
+    try WorldLandTestFile(south: square.south, west: square.west, tiles: [0: .init(raw: WorldLandTestFile.level(number))]).build()
+}
+
+/// Land files: they come, hide and go with the World regions, never hold one back, and are asked for by no shipping build.
+@MainActor
+struct MapStoreLandTests {
+    private func edition(_ number: UInt32 = 3) throws -> MapStoreTestEdition {
+        MapStoreTestEdition(number: number, squares: [(oregon, try regionFile()), (alps, try regionFile(kilometres: 20)),
+                                                      (oregonLand, try landFile(oregonLand)), (alpsLand, try landFile(alpsLand))])
+    }
+
+    private func keeper(_ map: MapStoreTestEdition, _ host: any MapStoreTransporting, shelf: MapStoreShelf = freshShelf(), bringsLand: Bool? = true,
+                        decoy: DecoyFlag? = nil) throws -> MapStoreKeeper {
+        let source = MapEditionTestSource(here: map.file, newest: map.file), pace = MapStorePace(clock: MapStoreTestClock().clock)
+        let isDecoy = { @MainActor in decoy?.isOn ?? false }
+        let made = try bringsLand.map { MapStoreKeeper(shelf: shelf, source: source, transport: host, pace: pace, defaults: try freshDefaults(), bringsLand: $0, isDecoy: isDecoy) }
+            ?? MapStoreKeeper(shelf: shelf, source: source, transport: host, pace: pace, defaults: freshDefaults(), isDecoy: isDecoy)
+        made.choose(.download)
+        return made
+    }
+
+    /// The host's file names of `squares`.
+    private func names(_ squares: [MapStoreSquare], in map: MapStoreTestEdition) throws -> Set<String> {
+        let edition = try MapStoreEdition(data: map.file)
+        return Set(try squares.flatMap { square in
+            let entry = try #require(edition.squares[square])
+            return (0..<edition.parts(of: entry)).map { edition.fileName(of: square, part: $0) }
+        })
+    }
+
+    private func asked(_ host: MapStoreTestHost) -> [String] { host.requests.compactMap { $0.url?.lastPathComponent } }
+
+    /// The switch as every shipping build has it: a list with land files brings the region alone, and a land file already
+    /// here stays packed on the shelf, goes with the maps, and is not read.
+    @Test func aShippingBuildAsksForNoLandFile() async throws {
+        let map = try edition(), host = MapStoreTestHost(try map.hosted()), shelf = freshShelf()
+        #expect(!WorldHeightsFeature.isOnInShippingBuilds)
+        shelf.keep(.init(square: alpsLand, data: try landFile(alpsLand)), visit: shelf.visit)
+        let keeper = try keeper(map, host, shelf: shelf, bringsLand: nil)
+        keeper.want([corvallis])
+        await keeper.task?.value
+        #expect(keeper.regions.map(\.square) == [oregon] && keeper.land.isEmpty)
+        #expect(Set(asked(host)) == (try names([oregon], in: map)))
+        #expect(shelf.regions().count == 2 && keeper.deleteMaps() && shelf.isEmpty)
+    }
+
+    /// The land file comes after its region, in a fetch of its own, and its arrival does not make the maps draw the
+    /// regions again. Neither is asked for twice, by this launch or the next.
+    @Test func aLandFileComesWithItsRegion() async throws {
+        let map = try edition(), host = MapStoreTestHost(try map.hosted()), shelf = freshShelf(), keeper = try keeper(map, host, shelf: shelf)
+        var changes = (regions: 0, land: 0)
+        keeper.onRegionsChanged = { changes.regions += 1 }
+        keeper.onLandChanged = { changes.land += 1 }
+        keeper.want([corvallis])
+        await keeper.task?.value
+        #expect(keeper.regions.map(\.square) == [oregon] && keeper.land.map(\.square) == [oregonLand])
+        let region = try names([oregon], in: map), land = try names([oregonLand], in: map), order = asked(host)
+        #expect(Set(order.prefix(region.count)) == region && Set(order.dropFirst(region.count)) == land && order.count == region.count + land.count)
+        #expect(changes.regions == 1 && changes.land == 1)
+        keeper.want([corvallis])
+        #expect(keeper.task == nil)
+        let next = try self.keeper(map, host, shelf: shelf)
+        next.want([corvallis])
+        await next.task?.value
+        #expect(next.land.count == 1 && next.regions.count == 1 && host.requests.count == order.count)
+    }
+
+    /// Dry land with no river or road has no World region; it still gets its land file. The other way round works too.
+    @Test func eitherComesAlone() async throws {
+        let map = MapStoreTestEdition(squares: [(oregonLand, try landFile(oregonLand)), (alps, try regionFile())])
+        let keeper = try keeper(map, MapStoreTestHost(try map.hosted()))
+        keeper.want([corvallis, zurich])
+        await keeper.task?.value
+        #expect(keeper.land.map(\.square) == [oregonLand] && keeper.regions.map(\.square) == [alps])
+    }
+
+    /// A decoy asks for none and shows none, one that starts mid-download keeps none, and deleting takes both kinds.
+    @Test func landHidesAndGoesWithTheRegions() async throws {
+        let map = try edition(), decoy = DecoyFlag(), shelf = freshShelf()
+        let keeper = try keeper(map, MapStoreTestHost(try map.hosted()), shelf: shelf, decoy: decoy)
+        keeper.want([corvallis])
+        await keeper.task?.value
+        #expect(keeper.visibleLand.count == 1)
+        decoy.isOn = true
+        keeper.want([zurich])
+        #expect(keeper.task == nil && keeper.visibleLand.isEmpty && !keeper.offersDelete)
+        decoy.isOn = false
+        keeper.choose(.standard)
+        #expect(keeper.visibleLand.count == 1 && keeper.offersDelete, "off keeps the maps until they are deleted")
+        #expect(keeper.deleteMaps() && keeper.land.isEmpty && keeper.regions.isEmpty && shelf.isEmpty)
+
+        let held = MapStoreHeldHost(try map.hosted()), other = freshShelf(), late = try self.keeper(map, held, shelf: other, decoy: decoy)
+        late.want([corvallis])
+        let task = late.task
+        await held.waitUntilAsked()
+        decoy.isOn = true
+        await held.open()
+        await task?.value
+        #expect(late.land.isEmpty && other.isEmpty)
+    }
+
+    /// A land file that will not come rests alone: its region is here, and the next region still comes at once.
+    @Test func aBadLandFileHoldsNoRegionBack() async throws {
+        let map = try edition(), land = try names([oregonLand, alpsLand], in: map)
+        var files = try map.hosted()
+        for name in land { files[name]?[20] ^= 1 }
+        let host = MapStoreTestHost(files), keeper = try keeper(map, host)
+        keeper.want([corvallis])
+        await keeper.task?.value
+        #expect(keeper.regions.map(\.square) == [oregon] && keeper.land.isEmpty)
+        let tries = asked(host).filter(land.contains).count
+        keeper.want([corvallis])
+        #expect(keeper.task == nil, "the land file rests")
+        keeper.want([zurich])
+        await keeper.task?.value
+        #expect(Set(keeper.regions.map(\.square)) == [oregon, alps])
+        #expect(asked(host).filter(land.contains).count == tries, "and is not asked for with the next region")
+        keeper.want([corvallis], now: Date().addingTimeInterval(MapStoreKeeper.restAfterFailure + 60))
+        await keeper.task?.value
+        #expect(asked(host).filter(land.contains).count > tries)
+    }
+
+    /// A file that opens but is no land file, or is another square's, is not kept.
+    @Test func whatDoesNotReadIsNotKept() async throws {
+        let map = MapStoreTestEdition(squares: [(oregonLand, try landFile(alpsLand)), (alpsLand, Data([1, 2, 3]))])
+        let shelf = freshShelf(), keeper = try keeper(map, MapStoreTestHost(try map.hosted()), shelf: shelf)
+        keeper.want([corvallis, zurich])
+        await keeper.task?.value
+        #expect(keeper.land.isEmpty && shelf.isEmpty)
+    }
+
+    /// More land files than one fetch may ask for come in several, all in one run.
+    @Test func manyLandFilesComeInSeveralFetches() async throws {
+        let squares = (0..<60).map { MapStoreSquare(layer: .land, south: $0 / 10 * 10, west: $0 % 10 * 10, side: 10) }
+        let map = MapStoreTestEdition(squares: try squares.map { ($0, try landFile($0)) })
+        let host = MapStoreTestHost(try map.hosted()), keeper = try keeper(map, host)
+        keeper.want(squares.map { GeoPoint(Double($0.south) / 2 + 1, Double($0.west) / 2 + 1) })
+        await keeper.task?.value
+        #expect(host.requests.count > MapStoreClient.maxFilesPerFetch && keeper.land.count == squares.count)
+    }
+}
+
 /// The files, and the square a point is in.
 struct MapStoreShelfTests {
     /// A name says nothing, the folder stays out of backups, and what is read is what was kept.
@@ -309,6 +456,22 @@ struct MapStoreShelfTests {
         #expect(!shelf.keep(region, visit: next) && shelf.isEmpty)
     }
 
+    /// The limit is a layer's own: a shelf full of regions still takes a land file, and no other region.
+    @Test func aFullLayerLeavesRoomForTheOther() throws {
+        let shelf = freshShelf()
+        try FileManager.default.createDirectory(at: shelf.folder, withIntermediateDirectories: true)
+        for number in 0..<MapStoreShelf.maxRegions {
+            let square = MapStoreSquare(layer: .world, south: number / 72 * 10, west: number % 72 * 10 - 360, side: 10)
+            try MapStoreShelf.bytes(of: .init(square: square, data: Data([1]))).write(to: shelf.folder.appendingPathComponent(UUID().uuidString))
+        }
+        let next = MapStoreSquare(layer: .world, south: -180, west: 0, side: 10)
+        #expect(!shelf.keep(.init(square: next, data: Data([7])), visit: shelf.visit))
+        #expect(shelf.keep(.init(square: MapStoreSquare(layer: .land, south: -180, west: 0, side: 10), data: Data([7])), visit: shelf.visit))
+        #expect(shelf.keep(.init(square: MapStoreSquare(layer: .world, south: 0, west: -360, side: 10), data: Data([7])), visit: shelf.visit),
+                "one already here is replaced")
+        #expect(shelf.regions().count == MapStoreShelf.maxRegions + 1)
+    }
+
     @Test func aSquareFromAPointAtTheEdges() {
         let cases: [(GeoPoint, Int, Int)] = [
             (corvallis, 80, -250), (GeoPoint(45, -120), 90, -240), (GeoPoint(-0.1, -0.1), -10, -10), (GeoPoint(0, 0), 0, 0),
@@ -317,6 +480,7 @@ struct MapStoreShelfTests {
         for (point, south, west) in cases {
             #expect(MapStoreSquare.world(containing: point) == MapStoreSquare(layer: .world, south: south, west: west, side: 10),
                     "\(point)")
+            #expect(MapStoreSquare.land(containing: point) == MapStoreSquare(layer: .land, south: south, west: west, side: 10), "\(point)")
         }
     }
 
@@ -376,6 +540,27 @@ struct MapRegionChoiceTests {
         #expect(store.worldMapPoints().isEmpty)
         store.duressSessionActive = false
         #expect(store.worldFog.atlas.mapRegions.count == 1)
+    }
+
+    /// A home brings its land file as well where heights are on: the maps' heights are finer there, a decoy has the
+    /// app's own alone, and Delete map history takes the file.
+    @Test func aHomeBringsItsHeightsAndADecoyHidesThem() async throws {
+        let map = MapStoreTestEdition(squares: [(oregon, try regionFile()), (oregonLand, try landFile(oregonLand, number: 123))])
+        let (store, _, _) = makeTestStoreWithRepositories(sensitiveVisibilityDefaults: uniqueSensitiveVisibilityDefaults())
+        let shelf = freshShelf(), inOregon = GeoPoint(44.5, -124.5)
+        store.worldMaps = MapStoreKeeper(shelf: shelf, source: MapEditionTestSource(here: map.file, newest: map.file), transport: MapStoreTestHost(try map.hosted()),
+                                         pace: MapStorePace(), defaults: try freshDefaults(), bringsLand: true, isDecoy: { [weak store] in store?.duressSessionActive ?? true })
+        store.worldFog.atlas.openHeights = { nil }
+        #expect(store.worldFog.atlas.heightField == nil)
+        store.worldMaps.choose(.download)
+        #expect(store.saveWorldHome(HomePlace(kind: .home, label: "Home", point: corvallis)))
+        await store.worldMaps.task?.value
+        #expect(store.worldFog.atlas.heightField?.height(at: inOregon) == 1_230)
+        store.duressSessionActive = true
+        #expect(store.worldFog.atlas.mapLand.isEmpty && store.worldFog.atlas.heightField == nil)
+        store.duressSessionActive = false
+        #expect(store.worldFog.atlas.heightField?.hasFine(at: inOregon) == true)
+        #expect(store.deleteWorldMapHistory() && shelf.isEmpty && store.worldFog.atlas.heightField == nil)
     }
 
     /// Delete map history takes the downloaded maps too, keeps the answer, and brings nothing back for a deleted home; a
@@ -448,6 +633,21 @@ struct MapRegionChoiceTests {
         #expect((manifest["downloadPolicy"] as? [String: Any])?.keys.sorted() == ["onDemand"])
         let ignored = try String(contentsOf: RepoRoot.url(".gitignore"), encoding: .utf8)
         #expect(ignored.contains("MapEditionPack/Maps/") && ignored.contains("edition*.bin"))
+    }
+
+    /// Without heights the app reads the list it always read; with them the second, or the first from a pack that has no other.
+    @Test func whichListIsRead() throws {
+        #expect(AppleHostedMapEdition().fileNames == ["edition-v1.bin"], "a shipping build reads what it did")
+        let names = AppleHostedMapEdition(bringsLand: true).fileNames
+        #expect(names == ["edition-v2.bin", "edition-v1.bin"])
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("maps-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        #expect(AppleHostedMapEdition.edition(in: folder, named: names) == nil)
+        try Data([1]).write(to: folder.appendingPathComponent("edition-v1.bin"))
+        #expect(AppleHostedMapEdition.edition(in: folder, named: names) == Data([1]))
+        try Data([2]).write(to: folder.appendingPathComponent("edition-v2.bin"))
+        #expect(AppleHostedMapEdition.edition(in: folder, named: names) == Data([2]))
+        #expect(AppleHostedMapEdition.edition(in: folder, named: ["edition-v1.bin"]) == Data([1]))
     }
 }
 

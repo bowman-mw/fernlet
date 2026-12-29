@@ -307,7 +307,10 @@ final class FernletStore {
             // The World map's fog follows the decoy on the same flag: history hidden, nothing written.
             worldFog.setDecoy(duressSessionActive)
             // The downloaded maps say where the person has been: a decoy draws none of them.
-            if worldMapsStarted { showWorldMapRegions() }
+            if worldMapsStarted {
+                showWorldMapRegions()
+                showWorldMapLand()
+            }
             // The watch's ask for the map isn't answered in a decoy, nor kept for after it.
             if duressSessionActive, watchMapStarted { watchMap.forget() }
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
@@ -1022,6 +1025,7 @@ final class FernletStore {
     private func adoptWorldMaps(_ keeper: MapStoreKeeper) -> MapStoreKeeper {
         worldMapsStarted = true
         keeper.onRegionsChanged = { [weak self] in self?.showWorldMapRegions() }
+        keeper.onLandChanged = { [weak self] in self?.showWorldMapLand() }
         return keeper
     }
     /// Whether ``worldLocation`` exists yet. Observed, so a reader that must never start CoreLocation itself

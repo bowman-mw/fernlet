@@ -120,7 +120,7 @@ struct WorldRiverTilesTests {
             .appending(path: "FernletKit/Sources/WorldMapStore")
         for name in ["PassportStore.swift", "PassportBook.swift", "WorldAtlasShore.swift", "WorldAtlasTypes.swift", "WorldAtlasNearRoad.swift"] {
             let source = try String(contentsOf: root.appending(path: name), encoding: .utf8)
-            for word in ["WorldShoreReading", "WorldDrawnShore", "WorldMapRegion", "WorldDrawnRoads"] { #expect(!source.contains(word), "\(name) names \(word)") }
+            for word in ["WorldShoreReading", "WorldDrawnShore", "WorldMapRegion", "WorldDrawnRoads", "WorldLandRegion", "WorldHeightField"] { #expect(!source.contains(word), "\(name) names \(word)") }
         }
     }
 
