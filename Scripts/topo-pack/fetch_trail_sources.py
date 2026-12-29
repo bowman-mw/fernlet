@@ -8,7 +8,7 @@ hiking trails (highway=path, bridleway, steps, via_ferrata), hiking route relati
 boundaries (national parks, protected areas, nature reserves). Ask the owner before running it: the files are Geofabrik's
 (ODbL), about 90 GB in all.
 
-The files are listed in world-sources.txt. Europe, Asia and North America are taken country by country, because Europe
+The files are listed in world-sources.txt. Europe, Asia, Africa and North America go country by country, because Europe
 in one file is 36 GB and this Mac seldom has that much room; the pieces overlap at borders, and count_world_cells.py
 counts each way once. Each file is downloaded (a stopped download carries on), checked against Geofabrik's md5, filtered
 to <name>.kept.osm.pbf and deleted. A file starts only when there is room for it, and KEEP_FREE is never used. Run it
@@ -21,7 +21,7 @@ SITE = "https://download.geofabrik.de/"
 LOCK = os.path.expanduser("~/Library/Caches/heavy-job.lock")
 KEEP = ["w/highway=path,bridleway,steps,via_ferrata", "r/route=hiking,foot",
         "wr/boundary=national_park,protected_area", "wr/leisure=nature_reserve"]
-KEEP_FREE = 10_000_000_000
+KEEP_FREE = 8_000_000_000
 FILTERED_SHARE = 0.10           # room set aside for a file's filtered copy
 SMALL = 1_000_000_000           # a file under this filters in seconds, without the Mac's one-heavy-job lock
 LANES = 4
@@ -42,9 +42,13 @@ def size(path):
 
 def length(url):
     """The size the server gives for `url`, or None when it has no such file."""
-    ran = subprocess.run(["curl", "-fsIL", "--retry", "3", "--max-time", "60", url], capture_output=True, text=True)
-    found = re.findall(r"(?im)^content-length:\s*(\d+)", ran.stdout)
-    return int(found[-1]) if ran.returncode == 0 and found else None
+    for _ in range(4):          # Geofabrik now and then leaves a question unanswered
+        ran = subprocess.run(["curl", "-fsIL", "--retry", "3", "--max-time", "60", url], capture_output=True, text=True)
+        found = re.findall(r"(?im)^content-length:\s*(\d+)", ran.stdout)
+        if ran.returncode == 0 and found:
+            return int(found[-1])
+        time.sleep(3)
+    return None
 
 
 def md5(path):
