@@ -1,8 +1,9 @@
 # FWT1: a square of the watch's offline topographic map
 
-The contract between the builder (`build_topo_square.py`), the reference reader (`read_topo_square.py`) and the Swift
-reader to come in `FernletKit/Sources/WorldMapStore`. `topo_selftest.py` holds the first two together. Version 1,
-2026-12-29. Nothing in the app reads this yet.
+The contract between the builder (`build_topo_square.py`), the reference reader (`read_topo_square.py`) and the app's
+reader (`WorldTopoSquare` and `WorldTopoGroup` in `FernletKit/Sources/WorldMapStore`). `topo_selftest.py` holds the
+first two together; `WorldTopoSquareTests.swift`, and `check_maps.swift topo` on real squares, hold the third to them.
+Version 1, 2026-12-29. No screen or download uses it yet.
 
 A square is 1 x 1 degree, named by its south-west corner. It holds 100 cells of 0.1 degree, and each cell has its own
 tier, so one square can be detailed in a park and plain around it. Squares that lie near each other are stored
@@ -45,7 +46,9 @@ cell that has a tier is never written.
 
 Every stored piece (the routes, a cell's heights, a cell's map lines) is its own xz stream: `FORMAT_XZ`, `CHECK_NONE`,
 LZMA2 preset 6 with a 256 KiB dictionary. That is the shore pack's and the heights overview's setting, which Apple's
-`COMPRESSION_LZMA` decodes (`WorldShoreXZ`).
+`COMPRESSION_LZMA` decodes (`WorldShoreXZ`). The stream holds one block and gives its sizes only in its index, as
+Python's `lzma.compress` writes it. Apple's decoder takes a stream cut in its last bytes or with bytes after its end, so
+the app's reader checks the stream's header, index and footer itself.
 
 ## Heights
 
