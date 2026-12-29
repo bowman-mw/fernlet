@@ -6,7 +6,8 @@ import WorldMapStore
 ///
 /// These are the only places a region is asked for: the homes and hotel, the arrival airport of a flight still to come or
 /// just landed, a trip's destination, and a drive. The map's camera is never one, so scrolling fetches nothing.
-/// ``MapStoreKeeper`` asks for nothing unless the person chose "Download maps", and never in a decoy.
+/// ``MapStoreKeeper`` asks for nothing unless the person chose "Download maps", and never in a decoy. The watch's topographic
+/// squares are asked for from the same places (``MapStoreTopoKeeper``).
 extension FernletStore {
     /// How long after landing a flight's arrival still counts as somewhere the person is.
     nonisolated static let mapsKeepLanding: TimeInterval = 48 * 60 * 60
@@ -30,6 +31,13 @@ extension FernletStore {
     func wantWorldMaps(now: Date = Date()) {
         guard worldMaps.choice == .download, !duressSessionActive, !deleteAllInProgress else { return }
         worldMaps.want(worldMapPoints(now: now), now: now)
+    }
+
+    /// Asks again once the Apple Watch is known to have Fernlet, for its topographic squares: at launch the system says so
+    /// only after the first ask, and the person may install the app at any time. Nothing where ``WatchTopoFeature`` is off.
+    func wantWorldMapsForWatch() {
+        guard WatchTopoFeature.isOn, worldMapsStarted, watchLink.transport?.hasCounterpart == true else { return }
+        wantWorldMaps()
     }
 
     /// Asks for the region under a drive and the one ahead of it. Nothing on foot, on a bike, or without a heading.

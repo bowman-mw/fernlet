@@ -3,8 +3,8 @@ import FernletFoundation
 import Foundation
 import System
 
-/// Where the map edition (the key, the list of regions and their checksums) comes from. The app uses
-/// ``AppleHostedMapEdition``, tests a double.
+/// Where a map edition (the key, the list of regions and their checksums) comes from. The app uses
+/// ``AppleHostedMapEdition`` for the World map and ``AppleHostedTopoEdition`` for the watch's topographic map, tests a double.
 nonisolated protocol MapEditionSource: Sendable {
     /// The edition on this iPhone, or nil.
     func localEdition() -> Data?
@@ -15,8 +15,8 @@ nonisolated protocol MapEditionSource: Sendable {
 /// The map edition as an Apple-hosted Background Assets pack (`MapEditionPack/README.md`).
 ///
 /// It comes through Apple and never through the map host, which therefore isn't given the key. The pack is on demand:
-/// nothing asks for it until the person chose "Download maps". The only file that talks to `AssetPackManager` for this
-/// pack (`BrandedFoodPackTests` pins them).
+/// nothing asks for it until the person chose "Download maps". The only file that talks to `AssetPackManager` for the
+/// map packs (`BrandedFoodPackTests` pins them).
 nonisolated struct AppleHostedMapEdition: MapEditionSource {
     /// The pack's id in App Store Connect and in `MapEditionPack/Manifest.json`.
     static let packID = "map-edition"
@@ -56,8 +56,39 @@ nonisolated struct AppleHostedMapEdition: MapEditionSource {
     }
 
     func requestNewest() async throws {
+        try await Self.requestNewest(packID: Self.packID)
+    }
+
+    /// Has Apple bring the newest version of the pack `packID` here; throws when it can't.
+    static func requestNewest(packID: String) async throws {
         let manager = AssetPackManager.shared
-        guard let pack = try await manager.manifest.assetPack(withID: Self.packID) else { throw CocoaError(.fileNoSuchFile) }
+        guard let pack = try await manager.manifest.assetPack(withID: packID) else { throw CocoaError(.fileNoSuchFile) }
         try await manager.ensureLocalAvailability(of: pack, requireLatestVersion: true)
+    }
+}
+
+/// The watch's topographic edition as an Apple-hosted pack of its own (`TopoEditionPack/README.md`), with its own key.
+///
+/// It comes as ``AppleHostedMapEdition`` does, and later: ``MapStoreTopoKeeper`` asks for it only when downloads are on, the
+/// Fernlet watch app is installed and this is no decoy. No pack exists yet; until it does, asking finds none.
+nonisolated struct AppleHostedTopoEdition: MapEditionSource {
+    /// The pack's id in App Store Connect and in `TopoEditionPack/Manifest.json` (owner, 2026-12-29). Permanent: never used
+    /// for anything else, never archived.
+    static let packID = "topo-edition"
+    /// The pack's folder. Not ``AppleHostedMapEdition/folderPath``: iOS shows an app all its packs as one tree.
+    static let folderPath = "TopoMaps"
+    /// The edition. Never renamed: apps already out ask for it.
+    static let fileName = "edition-topo-v1.bin"
+
+    func localEdition() -> Data? {
+        do {
+            return AppleHostedMapEdition.edition(in: try AssetPackManager.shared.url(for: FilePath(Self.folderPath)), named: [Self.fileName])
+        } catch {
+            return nil
+        }
+    }
+
+    func requestNewest() async throws {
+        try await AppleHostedMapEdition.requestNewest(packID: Self.packID)
     }
 }

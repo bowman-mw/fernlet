@@ -15,6 +15,9 @@ import WorldMapStore
 /// the same places, at the same moments, behind the same answer, and they are hidden and deleted with them. They are
 /// fetched after the World regions and apart from them, so a land file never holds a region back. Only where
 /// ``WorldHeightsFeature`` is on, which no shipping build is: there, nothing asks for one or opens one.
+///
+/// **The watch's topographic squares** are ``topo``'s: told the same places at the same moments, stopped and deleted with
+/// the regions, and fetched in a run of their own, so one that fails or takes long holds back neither of the others.
 @MainActor
 @Observable
 final class MapStoreKeeper {
@@ -52,6 +55,8 @@ final class MapStoreKeeper {
     /// The squares this launch already held against the newest edition: here and current, or not on offer. A drive names
     /// its square with every reading, so these are not looked at again.
     @ObservationIgnored private var settled: Set<MapStoreSquare> = []
+    /// The watch's topographic squares: for a person with the Fernlet watch app, where ``WatchTopoFeature`` is on.
+    @ObservationIgnored let topo: MapStoreTopoKeeper
     /// The download under way; a test waits on it.
     @ObservationIgnored private(set) var task: Task<Void, Never>?
     /// Which run ``task`` is, so one that was stopped doesn't clear the next.
@@ -64,9 +69,11 @@ final class MapStoreKeeper {
     @ObservationIgnored private var askedForNewest = false
 
     /// A keeper over `shelf`, reading the answer from `defaults`. A test passes its own `pace`, so suites share no count.
+    /// `hasWatchApp` says whether a paired Apple Watch has Fernlet now.
     init(shelf: MapStoreShelf, source: any MapEditionSource, transport: any MapStoreTransporting = EphemeralMapStoreTransport(),
          pace: MapStorePace = .shared, defaults: UserDefaults = .standard, bringsLand: Bool = WorldHeightsFeature.isOn,
-         isDecoy: @escaping @MainActor () -> Bool) {
+         topoSource: any MapEditionSource = AppleHostedTopoEdition(), bringsTopo: Bool = WatchTopoFeature.isOn,
+         hasWatchApp: @escaping @MainActor () -> Bool = { false }, isDecoy: @escaping @MainActor () -> Bool) {
         self.shelf = shelf
         self.source = source
         self.transport = transport
@@ -75,6 +82,10 @@ final class MapStoreKeeper {
         self.isDecoy = isDecoy
         self.bringsLand = bringsLand
         choice = WorldMapPreferences.mapsChoice(in: defaults)
+        topo = MapStoreTopoKeeper(shelf: shelf, source: topoSource, transport: transport, pace: pace, isOn: bringsTopo,
+                                  hasWatchApp: hasWatchApp, isDecoy: isDecoy)
+        topo.choice = { [weak self] in self?.choice ?? .notAsked }
+        topo.worldDownload = { [weak self] in self?.task }
     }
 
     /// A download still running ends with the keeper (the memory wall's ML1).
@@ -105,7 +116,7 @@ final class MapStoreKeeper {
         for _ in 0..<2 {
             let visit = shelf.visit
             let read = await Task.detached(priority: .utility) {
-                shelf.regions().map { (square: $0.square, sum: MapStoreEdition.checksum(of: $0.data),
+                shelf.regions(of: [.world, .land]).map { (square: $0.square, sum: MapStoreEdition.checksum(of: $0.data),
                                        region: WorldMapRegion(data: $0.data, square: $0.square),
                                        land: bringsLand ? WorldLandRegion(data: $0.data, square: $0.square) : nil) }
             }.value
@@ -141,6 +152,7 @@ final class MapStoreKeeper {
         choice = answer
         WorldMapPreferences.setMapsChoice(answer, in: defaults)
         resting = [:]
+        topo.forgetRest()
         guard answer != .download else { return }
         stop()
     }
@@ -151,6 +163,7 @@ final class MapStoreKeeper {
     func deleteMaps() -> Bool {
         stop()
         settled = []
+        topo.forgetSettled()
         guard shelf.remove() else { return false }
         checksums = [:]
         show([])
@@ -170,6 +183,7 @@ final class MapStoreKeeper {
     func want(_ points: [GeoPoint], now: Date = Date()) {
         guard choice == .download, !isDecoy() else { return }
         let places = points.prefix(Self.maxPoints).filter(\.isValid)
+        topo.want(places, now: now)
         wanted.formUnion(places.map(MapStoreSquare.world(containing:)))
         if bringsLand { wanted.formUnion(places.map(MapStoreSquare.land(containing:))) }
         wanted.subtract(settled)
@@ -200,6 +214,7 @@ final class MapStoreKeeper {
     private func stop() {
         task?.cancel()
         task = nil
+        topo.stop()
         shelf.refuseLateWrites()
         wanted = []
     }

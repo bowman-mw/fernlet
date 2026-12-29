@@ -3,7 +3,8 @@ import Foundation
 import Synchronization
 import WorldMapStore
 
-/// The downloaded map files on this iPhone, World regions and land files alike: one file each, in a folder beside the map's vault.
+/// The downloaded map files on this iPhone, World regions, land files and the watch's topographic squares alike: one file
+/// each, in a folder beside the map's vault.
 ///
 /// Which regions are here says roughly where the person lives and goes, so a file's name is a random identifier and the
 /// square it covers is written inside; files are protected until the first unlock and kept out of backups. Deleted by
@@ -17,8 +18,8 @@ nonisolated final class MapStoreShelf: Sendable {
     static let folderSuffix = ".regions"
     /// The first bytes of a kept region.
     static let magic: [UInt8] = Array("FMK1".utf8)
-    /// The most regions kept of one layer: 5 x 5 degrees each, more than any person's travels. A limit a layer, so land
-    /// files never take a World region's place.
+    /// The most regions kept of one layer: 5 x 5 degrees each, more than any person's travels (a topographic square is 1 x 1).
+    /// A limit a layer, so land files and topographic squares never take a World region's place.
     static let maxRegions = 400
     /// The most files read: every layer full.
     static let maxFiles = maxRegions * MapStoreSquare.Layer.allCases.count
@@ -56,11 +57,13 @@ nonisolated final class MapStoreShelf: Sendable {
     /// Whether any region is kept.
     var isEmpty: Bool { visits.withLock { _ in files().isEmpty } }
 
-    /// Every region that reads. A file that can't be read now is left alone; one that is no region is removed.
-    func regions() -> [Region] {
+    /// Every region of `layers` that reads. A file that can't be read now is left alone; one that is no region is removed.
+    /// Leave ``MapStoreSquare/Layer/topo`` out where those aren't wanted: they are megabytes each.
+    func regions(of layers: Set<MapStoreSquare.Layer> = Set(MapStoreSquare.Layer.allCases)) -> [Region] {
         visits.withLock { _ in
             // Bounded: maxFiles.
             files().prefix(Self.maxFiles).compactMap { url in
+                if let square = Self.square(at: url), !layers.contains(square.layer) { return nil }
                 let bytes: Data
                 do {
                     bytes = try Data(contentsOf: url)
@@ -73,6 +76,42 @@ nonisolated final class MapStoreShelf: Sendable {
                 }
                 return region
             }
+        }
+    }
+
+    /// The one region kept for `square`, or nil. Read outside the lock, so a large file keeps no one waiting.
+    func region(for square: MapStoreSquare) -> Region? {
+        places(of: [square])[square].flatMap(Self.region(at:))
+    }
+
+    /// The edition's checksums of what is kept for `squares`, read one file at a time and outside the lock.
+    func checksums(of squares: Set<MapStoreSquare>) -> [MapStoreSquare: Data] {
+        places(of: squares).compactMapValues { url in Self.region(at: url).map { MapStoreEdition.checksum(of: $0.data) } }
+    }
+
+    /// Whether `layer` holds all it may, so a new square of it would be refused.
+    func isFull(_ layer: MapStoreSquare.Layer) -> Bool {
+        visits.withLock { _ in files().filter { Self.square(at: $0)?.layer == layer }.count >= Self.maxRegions }
+    }
+
+    /// Where the files of `squares` are now. Bounded: ``maxFiles``.
+    private func places(of squares: Set<MapStoreSquare>) -> [MapStoreSquare: URL] {
+        visits.withLock { _ in
+            var places: [MapStoreSquare: URL] = [:]
+            for url in files().prefix(Self.maxFiles) {
+                guard let square = Self.square(at: url), squares.contains(square) else { continue }
+                places[square] = url
+            }
+            return places
+        }
+    }
+
+    /// The region in the file at `url`, or nil when it is gone, can't be read now, or is none.
+    private static func region(at url: URL) -> Region? {
+        do {
+            return region(try Data(contentsOf: url, options: .mappedIfSafe))
+        } catch {
+            return nil
         }
     }
 

@@ -57,3 +57,5 @@ xcuserdata/
 edition*.bin
 MapEditionPack/Maps/
 MapEditionPack/*.aar
+TopoEditionPack/TopoMaps/
+TopoEditionPack/*.aar

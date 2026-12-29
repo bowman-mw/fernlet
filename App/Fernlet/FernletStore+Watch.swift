@@ -233,6 +233,7 @@ extension FernletStore {
 
     private func watchReachChanged() {
         watchLink.noteReach()
+        wantWorldMapsForWatch()
         guard watchLink.isOn else { return }
         // A request that went out to a watch that has left is not waited for.
         if watchLink.transport?.isReachable != true { watchLink.noteAsked(nil) }
