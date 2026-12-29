@@ -2,6 +2,8 @@
 //
 //   check regions FILE.pack ...                       reads each region as a phone does, and decodes every land tile
 //   check edition EDITION.bin PUBLIC PACKS [EVERY]    opens every EVERYth square's files and compares them with the packs
+//   check heights WorldHeights.pack [EVERY]            opens the heights overview, decodes every tile (or every EVERYth of
+//                                                      the finest level), prints what it read
 //
 // It never prints the edition's key, folder or file names.
 import CryptoKit
@@ -76,10 +78,34 @@ import Foundation
         print("edition \(edition.number): \(listed.count) squares, \(there.count) files of \(edition.fileBytes) bytes; \(opened) squares opened, all good")
     }
 
+    /// Opens a heights overview as the app does, decodes every tile, and prints the SHA-256 of what came out: the same
+    /// bytes `build_heights_overview.py --check` hashes, so the two lines must match.
+    static func heights(_ path: String, every: Int) throws {
+        let overview = try WorldHeightOverview(data: Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe))
+        var digest = SHA256(), stored = 0
+        for (level, copy) in overview.levels.enumerated() {
+            for number in stride(from: 0, to: copy.tileCount, by: level == 0 ? every : 1) {
+                guard let kind = overview.tileKind(number, level: level) else { fail("level \(level) has no tile \(number)") }
+                digest.update(data: Data([UInt8(kind)]))
+                guard kind != 0 else { continue }
+                guard let tile = overview.tile(number, level: level) else { fail("level \(level), tile \(number) does not decode") }
+                var bytes = [UInt8]()
+                bytes.reserveCapacity(tile.steps.count * 3)
+                for step in tile.steps { bytes.append(UInt8(truncatingIfNeeded: step)); bytes.append(UInt8(truncatingIfNeeded: step >> 8)) }
+                for cell in 0..<tile.steps.count { bytes.append(tile.isLand(row: cell / tile.columns, column: cell % tile.columns) ? 1 : 0) }
+                digest.update(data: Data(bytes))
+                stored += 1
+            }
+        }
+        print("\(stored) stored tiles decode; \(overview.levels.count) levels")
+        print("decoded sha256", digest.finalize().map { String(format: "%02x", $0) }.joined())
+    }
+
     static func main() throws {
         let a = Array(CommandLine.arguments.dropFirst())
         if a.first == "regions", a.count > 1 { regions(Array(a.dropFirst())) }
         else if a.first == "edition", a.count >= 4 { try edition(a[1], a[2], a[3], every: a.count > 4 ? max(1, Int(a[4]) ?? 1) : 1) }
-        else { fail("usage: check regions FILE... | check edition EDITION.bin PUBLIC PACKS [EVERY]") }
+        else if a.first == "heights", a.count >= 2 { try heights(a[1], every: a.count > 2 ? max(1, Int(a[2]) ?? 1) : 1) }
+        else { fail("usage: check regions FILE... | check edition EDITION.bin PUBLIC PACKS [EVERY] | check heights WorldHeights.pack [EVERY]") }
     }
 }

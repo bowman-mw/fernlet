@@ -7,7 +7,9 @@
 
 Only the build machine does this; the app never fetches any of it. Writes the pack and, beside it, <pack>.report.json
 (sizes, counts, the SHA-256 of every input). Then opens the pack again with the reader below and compares every tile of
-every copy with what was packed. --check only opens a built pack and decodes every tile. Standard library and numpy. Its self-test is heights_selftest.py, beside it.
+every copy with what was packed. --check only opens a built pack, decodes every tile and prints the SHA-256 of what
+it read; check_maps.swift `heights` prints the same from the app's reader. Standard library and numpy. Its self-test is
+heights_selftest.py, beside it.
 
 The source is NOAA's ETOPO 2022, ice surface, as GeoTIFF: 288 tiles of 15 x 15 degrees at 15 arc-seconds, 4.9 GiB in all,
     https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/15s/15s_surface_elev_gtif/
@@ -405,6 +407,25 @@ class Pack:
         return int(found[0][row % self.tile, column % self.tile]) * self.step
 
 
+def decoded(pack, every=1):
+    """The stored tiles read, and the SHA-256 of everything a reader gets out of a pack: per tile of every copy, in order,
+    its kind as a byte, then for a stored tile each cell's height in steps (int16, little-endian) and each cell's land
+    (a byte, 1 for land). The app's reader must give the same (check_maps.swift `heights`, WorldHeightOverviewTests).
+    `every` over 1 reads only every such tile of the finest copy (tile 0, `every`, ...), and all of the others: what the
+    app's unit test has time for."""
+    digest, read = hashlib.sha256(), 0
+    for copy, kinds in enumerate(pack.kinds):
+        for index, kind in enumerate(kinds):
+            if copy == 0 and index % every:
+                continue
+            digest.update(bytes([kind]))
+            found = pack.tile_at(copy, index)
+            if found is not None:
+                read += 1
+                digest.update(found[0].astype("<i2").tobytes() + found[1].astype(np.uint8).tobytes())
+    return read, digest.hexdigest()
+
+
 def compare(blob, copies):
     """Stops unless every tile of every copy reads back as it was packed. Returns the tiles read."""
     pack, read = Pack(blob), 0
@@ -425,12 +446,14 @@ def main():
     parser.add_argument("--partial", action="store_true", help="build from sources that leave some of the world out")
     parser.add_argument("--size-cap", type=int, default=SIZE_CAP)
     parser.add_argument("--check", metavar="PACK", help="open a built pack and decode every tile")
+    parser.add_argument("--every", type=int, default=1, help="with --check: only every such tile of the finest copy")
     args = parser.parse_args()
     if args.check:
         with open(args.check, "rb") as fh:
             pack = Pack(fh.read())
-        read = sum(pack.tile_at(copy, index) is not None for copy, kinds in enumerate(pack.kinds) for index in range(len(kinds)))
+        read, digest = decoded(pack, args.every)
         print(f"{read} stored tiles decode; {len(pack.blob)} bytes")
+        print("decoded sha256", digest)
         return
     if not (args.sources and args.shore and args.out):
         parser.error("give --shore, --out and the sources")
