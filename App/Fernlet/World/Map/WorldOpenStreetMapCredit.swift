@@ -2,9 +2,9 @@ import FernletLook
 import FernletUI
 import SwiftUI
 
-/// The small "© OpenStreetMap" a map shows when it draws land and water from `WorldShore.pack`
-/// (Docs/World-Shore-Pack.md, "Attribution"): the OSMF's attribution guideline puts the credit on or beside the map, where
-/// nobody has to interact to see it, so Acknowledgments alone would not do. A tap hands the copyright page to Safari; the
+/// The small "© OpenStreetMap" a map shows when it draws land and water from `WorldShore.pack`, or a downloaded region's
+/// land, water, rivers and roads (Docs/World-Shore-Pack.md, "Attribution"): the OSMF's attribution guideline puts the
+/// credit on or beside the map, where nobody has to interact to see it, so Acknowledgments alone would not do. A tap hands the copyright page to Safari; the
 /// app sends it nothing and holds no client for it (a "not fetched" row of `NoTrackingBoundaryTests.permittedDestinations`).
 ///
 /// Plain small text with no chip (owner's option 4, 2026-11-19): on a map it sits in ``WorldMapCredits``, whose wash keeps

@@ -86502,7 +86502,30 @@
         }
       }
     },
+    "The countries, states and provinces, seas, cities, railways and ferry routes, the major roads built into the app, and the coarser land and lakes the passport's rules start from, come from Natural Earth, which is in the public domain and asks for no credit. All of these travel inside the app." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los países, los estados y provincias, los mares, las ciudades, las vías de tren y las rutas de ferri, las carreteras principales incluidas en la app, y la tierra y los lagos más generales de los que parten las reglas del pasaporte, vienen de Natural Earth, que es de dominio público y no pide reconocimiento. Todo esto viaja dentro de la app."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los países, los estados y provincias, los mares, las ciudades, las vías de tren y las rutas de ferry, las carreteras principales incluidas en la app, y la tierra y los lagos más generales de los que parten las reglas del pasaporte, vienen de Natural Earth, que es de dominio público y no pide reconocimiento. Todo esto viaja dentro de la app."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los países, los estados y provincias, los mares, las ciudades, las vías de tren y las rutas de ferry, las carreteras principales incluidas en la app, y la tierra y los lagos más generales de los que parten las reglas del pasaporte, vienen de Natural Earth, que es de dominio público y no pide reconocimiento. Todo esto viaja dentro de la app."
+          }
+        }
+      }
+    },
     "The countries, states and provinces, seas, cities, major roads, railways and ferry routes, and the coarser land and lakes the passport's rules start from, come from Natural Earth, which is in the public domain and asks for no credit. All of the map's sources travel inside the app: Fernlet never downloads map data." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -98503,6 +98526,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con %@"
+          }
+        }
+      }
+    },
+    "With Download maps on, Fernlet downloads map regions from maps.fernlet.com. Their land, water, rivers, small lakes, highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Fernlet changed the data: it picked out rivers, lakes and roads by kind and size, simplified them and cut them into squares. The app downloads encrypted files; the same regions, not encrypted, are free to download from the releases of Fernlet's source repository." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
           }
         }
       }
