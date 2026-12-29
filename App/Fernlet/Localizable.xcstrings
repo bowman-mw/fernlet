@@ -110554,6 +110554,1578 @@
         }
       }
     },
+    "coachCheckIn.all.calories" : {
+      "comment" : "Calories of a meal or a day. Argument: a number.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ cal"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.food" : {
+      "comment" : "Over all the meals in a check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Each meal goes in with its name, calories and protein, carbs and fat. Meal photos and where you ate stay out."
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.food.day" : {
+      "comment" : "Over the meals of one day: 'Wed 9 Dec, 2,010 cal'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.food.tooLong" : {
+      "comment" : "Over the meals in a check-in, when not all days fit. Arguments: how many days are left out, then which: '30 Nov and 1 Dec'. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The food logs are too long for one check-in. The oldest day, %2$@, stays out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The food logs are too long for one check-in. The %1$lld oldest days, %2$@, stay out."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.instead" : {
+      "comment" : "An exercise done in place of the planned one: 'Box squat, for goblet squat'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, for %2$@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.protein" : {
+      "comment" : "Protein of a meal. Argument: a number of grams.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ g protein"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.seconds" : {
+      "comment" : "How long a set was held, in seconds",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld s"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.sets" : {
+      "comment" : "Sets of an exercise: '30 lb for 10, 10, 10'. Arguments: the weight, then the reps of each set.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ for %2$@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.skipped" : {
+      "comment" : "Beside an exercise the person left out of a workout",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skipped"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.time" : {
+      "comment" : "A row of a workout: how long it took",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Time"
+          }
+        }
+      }
+    },
+    "coachCheckIn.all.workouts" : {
+      "comment" : "Over all the workouts in a check-in. Arguments: the coach's first name, then the days, such as '7 to 13 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What %1$@ gets, %2$@."
+          }
+        }
+      }
+    },
+    "coachCheckIn.card.last" : {
+      "comment" : "Under 'Check-ins'. Argument: a day such as 'Sun 6 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last one sent %@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.card.make" : {
+      "comment" : "Button on a coach's page: starts a check-in for that coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Make a check-in"
+          }
+        }
+      }
+    },
+    "coachCheckIn.card.title" : {
+      "comment" : "On a coach's page. A check-in is a summary of the person's days (workouts, food, sleep) that they hand to their coach.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check-ins"
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.aboutYou" : {
+      "comment" : "Heading over the person's weight, measurements, age and goal",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "About you"
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.days" : {
+      "comment" : "Over the switches of what goes in a check-in. Arguments: how many days, then which, such as '30 Nov to 13 Dec'. One day is today. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Today, %2$@. Switch off anything you want to keep to yourself."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The last %1$lld days, %2$@. Switch off anything you want to keep to yourself."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.failed" : {
+      "comment" : "Shown when a check-in can't be made",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet couldn’t put this check-in together. Switch something off, then try again."
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.fromYou" : {
+      "comment" : "Heading over the note the person writes to their coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From you"
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.never" : {
+      "comment" : "Under the switches of what goes in a check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your journal, periods, intimacy, friends and places never go in. %@ isn’t told what you leave out."
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.nothing" : {
+      "comment" : "Shown when the person wants to look over a check-in with everything switched off",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "There’s nothing in this check-in yet."
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.off" : {
+      "comment" : "Heading over the injury notes, which start switched off every time",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Off unless you turn it on"
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.page" : {
+      "comment" : "Title of the page where the person chooses what goes in a check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check-in for %@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.theseDays" : {
+      "comment" : "Heading over the workouts, food, sleep and water of a check-in. Argument: how many days. One day is today. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "These %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.thisWeek" : {
+      "comment" : "Heading over the workouts, food, sleep and water of a check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This week"
+          }
+        }
+      }
+    },
+    "coachCheckIn.choose.week" : {
+      "comment" : "Over the switches of what goes in a check-in. Argument: the days, such as '7 to 13 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your week, %@. Switch off anything you want to keep to yourself."
+          }
+        }
+      }
+    },
+    "coachCheckIn.days.range" : {
+      "comment" : "The first and the last day a check-in is about: '7 to 13 Dec'. Arguments: two days, one of which may leave out the month.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.dropped.ready" : {
+      "comment" : "The check-in that didn't reach the coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It’s still ready here. If you leave this page, you make it again."
+          }
+        }
+      }
+    },
+    "coachCheckIn.dropped.sentence" : {
+      "comment" : "Under 'Lost the connection to Sam'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None of your check-in reached %@."
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.choose" : {
+      "comment" : "Page before somebody's first check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You choose what goes in, and look it over every time before you send it."
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.copy.text" : {
+      "comment" : "Under 'Sam could keep a copy'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Once you’ve sent a check-in, Fernlet can’t take it back or delete it for you. If you change your mind, ask %@ to delete it."
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.copy.title" : {
+      "comment" : "Heading of a card on the page before somebody's first check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ could keep a copy"
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.goOn" : {
+      "comment" : "Button on the page before somebody's first check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "I understand, go on"
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.lock" : {
+      "comment" : "Page before somebody's first check-in. Fernlet Coach is the coach's app. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only %@’s Fernlet Coach can open it. You hand it over when you’re together."
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.never" : {
+      "comment" : "Page before somebody's first check-in: the parts of Fernlet that no check-in can have",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your journal, periods, intimacy, friends and places can never go in a check-in."
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.page" : {
+      "comment" : "Title of the page before somebody's first check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check in with %@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.title" : {
+      "comment" : "Heading of the page before somebody's first check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Before your first one"
+          }
+        }
+      }
+    },
+    "coachCheckIn.first.what" : {
+      "comment" : "Under 'Before your first one'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A check-in shows %@ how your week went, when you’re not training together."
+          }
+        }
+      }
+    },
+    "coachCheckIn.handed.delete" : {
+      "comment" : "Once the coach has the check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If you change your mind, ask %@ to delete it."
+          }
+        }
+      }
+    },
+    "coachCheckIn.handed.list" : {
+      "comment" : "Once the coach has the check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet keeps a list of what you sent and when, but not the check-in itself."
+          }
+        }
+      }
+    },
+    "coachCheckIn.handed.title" : {
+      "comment" : "Heading once the coach's device has the check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ has your check-in"
+          }
+        }
+      }
+    },
+    "coachCheckIn.handed.when" : {
+      "comment" : "Under 'Sam has your check-in'. Arguments: a day such as 'Sun 13 Dec', then a time.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Handed over %1$@ at %2$@."
+          }
+        }
+      }
+    },
+    "coachCheckIn.handing.header" : {
+      "comment" : "Heading over a check-in on its way to the coach's device. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Going to %@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.handing.row" : {
+      "comment" : "A check-in on its way to the coach's device",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your check-in"
+          }
+        }
+      }
+    },
+    "coachCheckIn.handing.stop" : {
+      "comment" : "Under a check-in on its way. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If you stop now, %@ gets none of it."
+          }
+        }
+      }
+    },
+    "coachCheckIn.injuries.all" : {
+      "comment" : "Under the person's own note about their injuries",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "All of it goes in, or none of it."
+          }
+        }
+      }
+    },
+    "coachCheckIn.injuries.areas" : {
+      "comment" : "Heading over body areas the person is careful with",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Areas to work around"
+          }
+        }
+      }
+    },
+    "coachCheckIn.injuries.done" : {
+      "comment" : "Button under the injury notes. Argument: how many were picked, which go in the check-in. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Done, %lld goes in"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Done, %lld go in"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.injuries.foot" : {
+      "comment" : "Under the injury notes to pick from. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ isn’t told about the ones you leave out."
+          }
+        }
+      }
+    },
+    "coachCheckIn.injuries.intro" : {
+      "comment" : "Over the person's areas to work around and their own note. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pick the ones %@ should read. None goes in unless you pick it."
+          }
+        }
+      }
+    },
+    "coachCheckIn.injuries.own" : {
+      "comment" : "Heading over what the person wrote about their injuries",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your own note"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.age" : {
+      "comment" : "In a list of what is in a check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "age"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.avoid" : {
+      "comment" : "In a list of what is in a check-in: movements to avoid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "what to avoid"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.food" : {
+      "comment" : "In a list of what is in a check-in: the food logs",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "food"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.goal" : {
+      "comment" : "In a list of what is in a check-in: what the person trains for",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "goal"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.injuries" : {
+      "comment" : "In a list of what is in a check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "injury notes"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.measurements" : {
+      "comment" : "In a list of what is in a check-in: waist and upper arm",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "measurements"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.note" : {
+      "comment" : "In a list of what is in a check-in: a short text to the coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "a note"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.sleep" : {
+      "comment" : "In a list of what is in a check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sleep"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.water" : {
+      "comment" : "In a list of what is in a check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "water"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.weight" : {
+      "comment" : "In a list of what is in a check-in: body weight",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "weight"
+          }
+        }
+      }
+    },
+    "coachCheckIn.list.workouts" : {
+      "comment" : "In a list of what is in a check-in: 'Workouts, food and sleep'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "workouts"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.also" : {
+      "comment" : "A row of a check-in: what goes with every one, such as that a plan is saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Also says"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.also.both" : {
+      "comment" : "Joins two half sentences: 'your plan is saved', 'the goblet squat video arrived'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, and %2$@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.also.plans" : {
+      "comment" : "Half a sentence about the coach's plans that are on this phone. The first letter is made large where it begins the line. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "your plan is saved"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "your %lld plans are saved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.also.video" : {
+      "comment" : "Half a sentence. Argument: the exercise a coach's video shows.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "the %@ video arrived"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.also.videos" : {
+      "comment" : "Half a sentence about a coach's videos. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld video arrived"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld videos arrived"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.avoid" : {
+      "comment" : "A row of a check-in: kinds of movement the person leaves out",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Avoid"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.change" : {
+      "comment" : "Button: back to choosing what goes in a check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Change"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.days" : {
+      "comment" : "What a check-in is about. Arguments: how many days, then which. One day is today. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Today, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The last %1$lld days, %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.food" : {
+      "comment" : "Beside 'Food logs': how many days. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day, every meal"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days, every meal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.hand" : {
+      "comment" : "Button under a looked-over check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hand it to %@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.injury" : {
+      "comment" : "A body area in a check-in, and how careful the person is with it: 'Knee, severe'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.none" : {
+      "comment" : "A row of a check-in: no workouts, or no food logs, in these days",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.note" : {
+      "comment" : "A row of a check-in: what the person wrote to the coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your note"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.out" : {
+      "comment" : "Under a check-in: what is switched off. Argument: a list such as 'age and injury notes'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not going in: your %@."
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.page" : {
+      "comment" : "Button, and the title of the page it opens: everything that is about to go to the coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Look it over"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.seeAll" : {
+      "comment" : "Button beside the workouts or the food logs in a check-in: opens all of them",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "See all"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.sleep" : {
+      "comment" : "Beside 'Sleep'. Argument: a time such as '7 h 10 min'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ a night"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.sleep.health" : {
+      "comment" : "Beside 'Sleep'. Argument: a time such as '7 h 10 min'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ a night, from Apple Health"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.to" : {
+      "comment" : "Over everything that is in a check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "To %@, your coach"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.water" : {
+      "comment" : "Beside 'Water'. Argument: an amount such as '56 oz'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ a day"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.week" : {
+      "comment" : "What a check-in is about. Argument: the days, such as '7 to 13 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your week, %@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.workouts.sets" : {
+      "comment" : "Beside 'Workouts': how many, none of them with a weight",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld, every set"
+          }
+        }
+      }
+    },
+    "coachCheckIn.look.workouts.weights" : {
+      "comment" : "Beside 'Workouts': how many, and what is in each",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld, sets and weights"
+          }
+        }
+      }
+    },
+    "coachCheckIn.measure.arm.big" : {
+      "comment" : "Under the box for an upper arm. Argument: what was typed with its unit, '5000 in'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ is too big for an upper arm."
+          }
+        }
+      }
+    },
+    "coachCheckIn.measure.arm.guess" : {
+      "comment" : "Under the box for an upper arm. Arguments: what was typed with its unit, '126 in', and what it may have been, '12.6'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is too big for an upper arm. Did you mean %2$@?"
+          }
+        }
+      }
+    },
+    "coachCheckIn.measure.arm.small" : {
+      "comment" : "Under the box for an upper arm. Argument: what was typed with its unit, '1 in'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ is too small for an upper arm."
+          }
+        }
+      }
+    },
+    "coachCheckIn.measure.notANumber" : {
+      "comment" : "Under the box for a waist or an upper arm",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That isn’t a number."
+          }
+        }
+      }
+    },
+    "coachCheckIn.measure.waist.big" : {
+      "comment" : "Under the box for a waist. Argument: what was typed with its unit, '5000 in'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ is too big for a waist."
+          }
+        }
+      }
+    },
+    "coachCheckIn.measure.waist.guess" : {
+      "comment" : "Under the box for a waist. Arguments: what was typed with its unit, '332 in', and what it may have been, '33.2'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is too big for a waist. Did you mean %2$@?"
+          }
+        }
+      }
+    },
+    "coachCheckIn.measure.waist.small" : {
+      "comment" : "Under the box for a waist. Argument: what was typed with its unit, '3 in'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ is too small for a waist."
+          }
+        }
+      }
+    },
+    "coachCheckIn.noKey.other" : {
+      "comment" : "The coach's device can't take the check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Or ask %@ to use another of their devices."
+          }
+        }
+      }
+    },
+    "coachCheckIn.noKey.sentence" : {
+      "comment" : "Under 'Sam’s device can’t take it yet'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It doesn’t have the key that opens check-ins. Your check-in didn’t go over."
+          }
+        }
+      }
+    },
+    "coachCheckIn.noKey.title" : {
+      "comment" : "Heading: the coach's device didn't take the check-in. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@’s device can’t take it yet"
+          }
+        }
+      }
+    },
+    "coachCheckIn.noKey.wait" : {
+      "comment" : "The coach's device doesn't have the key that opens check-ins yet",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On a new device the key can take a few minutes. Then try again."
+          }
+        }
+      }
+    },
+    "coachCheckIn.notTaken.sentence" : {
+      "comment" : "Under 'Sam’s device can’t take it yet', when the reason isn't known",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your check-in didn’t go over."
+          }
+        }
+      }
+    },
+    "coachCheckIn.ounces" : {
+      "comment" : "An amount of water in fluid ounces",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ oz"
+          }
+        }
+      }
+    },
+    "coachCheckIn.out.note" : {
+      "comment" : "In a list of what does not go in a check-in, after 'your'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "note"
+          }
+        }
+      }
+    },
+    "coachCheckIn.remove.stillHas" : {
+      "comment" : "On the sheet that asks whether to remove a coach. Arguments: the coach's first name, then how many check-ins, then the name again. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ still has the check-in you sent. To have it deleted, ask %3$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ still has the %2$lld check-ins you sent. To have them deleted, ask %3$@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.avoid" : {
+      "comment" : "A part of a check-in: kinds of exercise the person leaves out",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Movements to avoid"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.avoid.detail" : {
+      "comment" : "Under 'Movements to avoid'. Arguments: a list of kinds of movement, then the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. From your areas to work around. %2$@ sees the movement, not why."
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.food" : {
+      "comment" : "A part of a check-in: what the person logged they ate",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Food logs"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.injuries" : {
+      "comment" : "A part of a check-in, and the title of its page",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Injury notes"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.injuries.detail" : {
+      "comment" : "Under 'Injury notes'. Argument: a list such as 'Knee, shoulder and your own note'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@. Pick which go in."
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.injuries.own" : {
+      "comment" : "In a list after body areas: 'Knee, shoulder and your own note'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "your own note"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.measurements" : {
+      "comment" : "A part of a check-in: waist and upper arm",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Measurements"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.measurements.hint" : {
+      "comment" : "Under the boxes for waist and upper arm",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Leave one empty and it isn’t sent. Fernlet doesn’t keep these anywhere else."
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.measurements.lately" : {
+      "comment" : "Under 'Measurements', over boxes for waist and upper arm",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Type any you took lately"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.measurements.week" : {
+      "comment" : "Under 'Measurements', over boxes for waist and upper arm",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Type any you took this week"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.note" : {
+      "comment" : "A part of a check-in: a text the person writes to their coach",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A short note"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.note.detail" : {
+      "comment" : "Under 'A short note': it is never kept for the next check-in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Write it fresh each time"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.note.field" : {
+      "comment" : "The box for a note to the coach. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A short note for %@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.sleep.health" : {
+      "comment" : "Under 'Sleep': how many nights are known. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld night, from Apple Health"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nights, from Apple Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.sleep.nights" : {
+      "comment" : "Under 'Sleep': how many nights are known. Needs a plural variation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld night"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nights"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.weight" : {
+      "comment" : "Under 'Weight'. Arguments: a weight with its unit, then the day it was measured: '166.5 lb on Sun 13 Dec'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on %2$@"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.workouts.plain" : {
+      "comment" : "Under 'Workouts': how many the person did, such as walks",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld done"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.workouts.sets" : {
+      "comment" : "Under 'Workouts': how many the person did, none of them with a weight",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld done, with sets and reps"
+          }
+        }
+      }
+    },
+    "coachCheckIn.row.workouts.weights" : {
+      "comment" : "Under 'Workouts': how many the person did",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld done, with sets, reps and weights"
+          }
+        }
+      }
+    },
+    "coachCheckIn.sent.foot" : {
+      "comment" : "Under the list of check-ins the person has sent. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet keeps this list, not the check-ins. To have one deleted, ask %@."
+          }
+        }
+      }
+    },
+    "coachCheckIn.sent.title" : {
+      "comment" : "The row on a coach's page and the title of the page behind it: the list of check-ins the person has sent",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you’ve sent"
+          }
+        }
+      }
+    },
     "coachCopy.clip" : {
       "comment" : "What VoiceOver calls a short film of the person. Arguments: the exercise's name, then which one it is and how many there are.",
       "extractionState" : "extracted_with_value",

@@ -18,6 +18,8 @@ struct CoachMeetView: View {
     var onSeeCoaches: (() -> Void)?
     /// "See the copy", with the coach's own id and the copy's: called just before ``onClose``, for whoever can show it. Without it there is no such button.
     var onSeeCopy: ((UUID, UUID) -> Void)?
+    /// A check-in to hand over in this meeting. Its pages stand in for the meeting's own while it has one.
+    var checkIn: CoachCheckInHandOver?
     let onClose: () -> Void
     @State private var meeting: CoachMeeting?
     @State private var presenter = CoachLinkPresenter(request: CoachLinkRequest())
@@ -27,7 +29,11 @@ struct CoachMeetView: View {
     var body: some View {
         WorldPanelFrame(panel: .settings, title: title, icon: FriendsSprites.people, onClose: close) {
             if let meeting, !meeting.isStopped, store.mayShowCoaches {
-                page(of: meeting).id(meeting.page.id)
+                if let page = checkIn?.page(in: meeting) {
+                    checkInPage(page, of: meeting).id(page.id)
+                } else {
+                    page(of: meeting).id(meeting.page.id)
+                }
             }
         }
         .modifier(CoachLinkHost(presenter: presenter, store: store, onMealsLogged: .none, onRecheck: {}, onClosed: closedQuestions))
@@ -37,6 +43,9 @@ struct CoachMeetView: View {
         .onChange(of: store.mayShowCoaches) { _, mayShow in if !mayShow { close() } }
         .onChange(of: scenePhase) { _, phase in follow(phase) }
         .onChange(of: meeting?.items.map(\.reply)) { _, _ in lookForQuestion() }
+        .onChange(of: meeting?.page) { _, _ in giveCheckIn() }
+        .onChange(of: meeting?.checkIn) { _, _ in giveCheckIn() }
+        .onChange(of: meeting?.connectedCoachID) { _, _ in giveCheckIn() }
         .accessibilityIdentifier("coachMeet")
     }
 
@@ -45,7 +54,11 @@ struct CoachMeetView: View {
     private func begin() {
         guard meeting == nil else { return }
         meeting = store.mayShowCoaches ? make(store) : nil
-        if meeting == nil { onClose() }
+        if meeting == nil { onClose() } else { giveCheckIn() }
+    }
+
+    private func giveCheckIn() {
+        if let meeting { checkIn?.follow(meeting) }
     }
 
     private func close() {
@@ -92,6 +105,7 @@ struct CoachMeetView: View {
 
     private var title: String {
         guard let meeting, let name = meeting.coachName.map(CoachMeetName.inSentence) else { return CoachMeetCopy.connect }
+        if checkIn?.page(in: meeting) != nil { return CoachLinkCopy.titled(name) }
         return switch meeting.page {
         case .nobody, .list, .waitingForCoach, .declined, .unreached: CoachMeetCopy.connect
         case .scan, .cameraOff, .codeExpired, .compare, .mismatch, .pairingStopped, .notSaved, .coachesFull, .sameCoach, .notSame:
@@ -118,6 +132,11 @@ struct CoachMeetView: View {
         case .pairedAgain: CoachMeetPairedAgainPage(name: name, onDone: close)
         default: laterPage(of: meeting, name: name)
         }
+    }
+
+    private func checkInPage(_ page: CoachCheckInHandOver.Page, of meeting: CoachMeeting) -> some View {
+        CoachCheckInHandOverPage(page: page, name: meeting.coachName ?? "", onAgain: { checkIn?.tryAgain(in: meeting) },
+                                 onDone: { if checkIn?.read(in: meeting) != true { close() } }, onClose: close)
     }
 
     @ViewBuilder private func laterPage(of meeting: CoachMeeting, name: String) -> some View {

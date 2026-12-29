@@ -29,7 +29,7 @@ final class CoachBook {
     @ObservationIgnored private let fileManager = FileManager.default
     @ObservationIgnored private let fileURL: URL?
     @ObservationIgnored private let keys: any CoachKeys
-    @ObservationIgnored private let inbox: CoachLinkInbox
+    @ObservationIgnored let inbox: CoachLinkInbox
     @ObservationIgnored private let phoneMark: @MainActor () -> String?
     @ObservationIgnored private let isKeptFromBackup: @MainActor () -> Bool
 
@@ -183,6 +183,7 @@ final class CoachBook {
         // The coach says it again under the new key, and until then what they called this person still holds. A key that the old one vouched for
         // counts no more, so it doesn't come along.
         record.address = record.address ?? old.address
+        record.checkIns = record.checkIns ?? old.checkIns
         kept[place] = record
         let choices = CoachLinkReceivingChoices(inbox: inbox)
         let mustSwitchOff = try !record.isReceivingBeforeKnown && choices.isReceiving(from: standing.coach)
@@ -322,7 +323,7 @@ final class CoachBook {
         return found
     }
 
-    private func record(_ id: UUID) throws -> CoachRecord { try Self.record(id, in: records()) }
+    func record(_ id: UUID) throws -> CoachRecord { try Self.record(id, in: records()) }
 
     private static func record(_ id: UUID, in kept: [CoachRecord]) throws -> CoachRecord {
         guard let record = kept.first(where: { $0.id == id }) else { throw CoachBookProblem.unknownCoach }
@@ -333,7 +334,7 @@ final class CoachBook {
         Set(kept.filter { $0.id != id }.compactMap(\.coachID))
     }
 
-    private func change(_ id: UUID, _ body: (inout CoachRecord) -> Void) throws {
+    func change(_ id: UUID, _ body: (inout CoachRecord) -> Void) throws {
         var kept = try records()
         guard let place = kept.firstIndex(where: { $0.id == id }) else { throw CoachBookProblem.unknownCoach }
         body(&kept[place])

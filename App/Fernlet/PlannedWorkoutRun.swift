@@ -411,6 +411,7 @@ extension FernletStore {
         addWorkout(workout, date: dayKey)
         keepHeartRateMarks(of: workout, date: dayKey)
         keepGuidedOutdoor(outdoors, of: workout, from: state)
+        coachBook.noteDone(planned)
         diary.removePlannedWorkout(planned, date: dayKey)
         markGuidedSessionCompleted(state.sessionID)
         if pendingPlannedRun?.sessionID == state.sessionID { pendingPlannedRun = nil }

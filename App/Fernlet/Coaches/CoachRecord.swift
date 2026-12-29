@@ -24,6 +24,8 @@ nonisolated struct CoachRecord: Codable, Equatable, Identifiable, Sendable {
     /// The receiving key that a notice brought and the person typed the number of. It stands beside ``standing``, never in it: which of the two
     /// counts is for `AcceptedKey.current(for:_:)` to say.
     var acceptedKey: CoachStoredKey?
+    /// What this phone remembers of the check-ins for them; nil before the first is begun. Never what was in one.
+    var checkIns: CoachCheckInMemory?
     /// Which phone the coach was last met on (``CoachBook/currentPhoneMark()``). Another one means a new phone.
     var phoneMark: String
 
