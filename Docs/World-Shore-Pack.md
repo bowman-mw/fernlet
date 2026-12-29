@@ -50,7 +50,10 @@ says a person should not have to interact to see it. So each map that draws this
 "© OpenStreetMap" beside Apple's credit, linked to <https://www.openstreetmap.org/copyright>. Settings → Privacy &
 data → Acknowledgments, `NOTICE` and the site carry the longer form: "© OpenStreetMap contributors, under the Open
 Database License (ODbL)", with a note that Fernlet changed the data. `AcknowledgmentsTests` pins the credit in all
-of those places. Any screenshot or marketing image showing the fog
+of those places. The map regions the app downloads when Download maps is on (`Scripts/map-store/`) carry
+OpenStreetMap's land, water, rivers, small lakes and major roads, so the same on-map credit covers them; `NOTICE` gives
+their sources and their public copy, release
+[`world-regions-v1`](https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1). Any screenshot or marketing image showing the fog
 needs the credit visible too.
 
 **Still open for a person, not settled by the guidelines:** whether App Store FairPlay reaches a resource file and
