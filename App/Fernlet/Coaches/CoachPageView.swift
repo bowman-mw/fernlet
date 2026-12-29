@@ -9,10 +9,12 @@ struct CoachPage: View {
     let coach: CoachRecord
     @State private var counts: CoachReceivedCounts?
     @State private var phoneState: CoachPhoneState?
+    @State private var checkIns: CoachCheckInMemory?
     /// "Later" on the page that asks to pair again.
     @State private var isLater = false
     @State private var isConnecting = false
     @State private var isRemoving = false
+    @State private var isMaking = false
     @State private var shownCopy: CoachCopyPlace?
     @Environment(\.dismiss) private var dismiss
 
@@ -27,11 +29,13 @@ struct CoachPage: View {
         .onAppear(perform: look)
         .onChange(of: coach) { _, _ in look() }
         .onChange(of: isConnecting) { _, isOpen in if !isOpen { look() } }
-        .onChange(of: store.mayShowCoaches) { _, mayShow in if !mayShow { isRemoving = false } }
+        .onChange(of: isMaking) { _, isOpen in if !isOpen { look() } }
+        .onChange(of: store.mayShowCoaches) { _, mayShow in if !mayShow { (isRemoving, isMaking) = (false, false) } }
+        .modifier(CoachCheckInCover(isOpen: $isMaking, store: store, coach: coach))
         .modifier(CoachConnectCover(isOpen: $isConnecting, store: store, onSeeCoaches: { dismiss() }, onSeeCopy: { shownCopy = $0 }))
         .modifier(CoachCopyDestination(store: store, place: $shownCopy))
         .sheet(isPresented: $isRemoving) {
-            CoachRemoveSheet(name: coach.name, remove: { try store.removeCoach(coach) }, onClose: { isRemoving = false })
+            CoachRemoveSheet(name: coach.name, sentCheckIns: checkIns?.sent.count ?? 0, remove: { try store.removeCoach(coach) }, onClose: { isRemoving = false })
                 .fernletSheet()
                 .worldDesignLanguage()
         }
@@ -43,12 +47,14 @@ struct CoachPage: View {
         store.coachFiles.refresh()
         counts = CoachPageFacts.counts(of: coach, in: store)
         phoneState = CoachPageFacts.phoneState(of: coach, in: store)
+        checkIns = CoachPageFacts.checkIns(of: coach, in: store)
     }
 
     @ViewBuilder private var page: some View {
         let name = CoachMeetName.inSentence(coach.name)
         CoachPageHeader(coach: coach)
         if phoneState == .isOnNewPhone { stillYourCoach(name) }
+        if let checkIns { CoachCheckInCard(store: store, coach: coach, memory: checkIns) { isMaking = true } }
         if let counts {
             FernletFramedSection(header: Text(verbatim: CoachMeetCopy.from(name))) {
                 CoachCountRow(sprite: WorldSprites.calendar, title: CoachMeetCopy.plans, count: counts.plans)
@@ -173,6 +179,8 @@ struct CoachNewPhonePage: View {
 /// "Remove Sam?": what goes, what stays, and what it takes to connect again.
 struct CoachRemoveSheet: View {
     let name: String
+    /// How many check-ins the person sent them.
+    var sentCheckIns = 0
     /// Throws, with the coach still there, when it can't be done.
     let remove: () throws -> Void
     let onClose: () -> Void
@@ -181,15 +189,19 @@ struct CoachRemoveSheet: View {
     var body: some View {
         let coach = CoachMeetName.inSentence(name)
         CoachLinkSheetPage(title: CoachMeetCopy.removeQuestion(coach)) {
-            CoachMeetLines(lines: [.init(sprite: FoodSprites.camera, tint: nil, text: CoachMeetCopy.filesGo(coach)),
-                                   .plans(CoachMeetCopy.plansAreYours),
-                                   .init(sprite: FriendsSprites.people, tint: nil, text: CoachMeetCopy.doesNotTell(coach))])
+            CoachMeetLines(lines: lines(coach))
         } footer: {
             if hasFailed { CoachLinkNote(CoachLinkCopy.notWritten, fill: CoachLinkPalette.yellow) }
             CoachLinkButton(title: CoachMeetCopy.remove(coach), kind: .destructive, identifier: "coach.remove.confirm", action: confirm)
             CoachLinkButton(title: CoachMeetCopy.keep(coach), kind: .secondary, identifier: "coach.remove.keep", action: onClose)
         }
         .accessibilityIdentifier("coach.removeSheet")
+    }
+
+    private func lines(_ coach: String) -> [CoachMeetLines.Line] {
+        let theirs: [CoachMeetLines.Line] = sentCheckIns > 0 ? [.init(sprite: CoachCheckInSprites.bubble, text: CoachCheckInCopy.stillHas(sentCheckIns, coach))] : []
+        return [.init(sprite: FoodSprites.camera, tint: nil, text: CoachMeetCopy.filesGo(coach)), .plans(CoachMeetCopy.plansAreYours)] + theirs
+            + [.init(sprite: FriendsSprites.people, tint: nil, text: CoachMeetCopy.doesNotTell(coach))]
     }
 
     private func confirm() {

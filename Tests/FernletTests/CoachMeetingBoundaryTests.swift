@@ -34,7 +34,10 @@ struct CoachMeetingBoundaryTests {
         #expect(holders("ProximityGuestSession(") == ["ProximityCoachRadio.swift"])
         #expect(holders("namespace: .coachMeeting") == ["ProximityCoachRadio.swift"])
         #expect(holders("ProximityHostedSession(").isEmpty)
-        #expect(holders("checkNumber").isEmpty, "ProximityKit's own digits are never shown")
+        // The page for a coach's new key has a button of that name. It is about Fernlet's own number, so neither file may know ProximityKit.
+        let ownNumber = ["CoachLinkCopy+NewKey.swift", "CoachLinkNewKeyView.swift"]
+        #expect(Set(holders("checkNumber")).isSubset(of: ownNumber), "ProximityKit's own digits are never shown")
+        #expect(Set(holders("import ProximityKit")).isDisjoint(with: ownNumber))
     }
 
     @Test("The doubles are in DEBUG builds only")

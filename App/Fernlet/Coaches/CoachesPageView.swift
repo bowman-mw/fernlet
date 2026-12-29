@@ -162,6 +162,16 @@ struct CoachConnectCover: ViewModifier {
         }
     }
 
+    static func checkIns(of coach: CoachRecord, in store: FernletStore) -> CoachCheckInMemory? {
+        guard store.mayShowCoaches else { return nil }
+        do {
+            return try store.coachBook.checkIns(for: coach.id)
+        } catch {
+            FernletAuditLog.log("coachPage.checkIns.unreadable")
+            return nil
+        }
+    }
+
     static func phoneState(of coach: CoachRecord, in store: FernletStore) -> CoachPhoneState {
         do {
             return try store.coachBook.phoneState(for: coach.id)

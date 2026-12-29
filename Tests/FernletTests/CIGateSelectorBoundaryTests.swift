@@ -450,6 +450,7 @@ import Testing
     /// MEASURED 2026-12-27 (meeting a coach): a line of its own, `coach-meeting` 13, the trainee's side in the app, and
     /// `coach-pairing` 10 → 11 for `CoachHandOverQuestionTests`. Pinned by name in ``wallLines`` too. Counted off the lines.
     /// The same day (files, check-ins and copies): `coach-pairing` 11 → 15 and `coach-links` 5 → 6 for signed links.
+    /// RE-MEASURED 2026-12-28 (check-ins): `coach-meeting` 13 → 25, six of them for a trainee's check-in. Counted off the line.
     private static let measuredSuiteNameCounts: [String: Int] = [
         "s3-grep": 13,
         "no-tracking": 2,
@@ -468,7 +469,7 @@ import Testing
         "recipe-wire": 1,
         "coach-links": 6,
         "coach-pairing": 15,
-        "coach-meeting": 13,
+        "coach-meeting": 25,
         "food-search": 14,
         "ai-errors": 3,
         "ai-deadline": 1,
@@ -1448,7 +1449,8 @@ import Testing
     /// 863 → 877 on 2026-12-27 for `CoachHandOverQuestionTests` and the 13 suites the new `coach-meeting` line names.
     /// 877 → 882 the same day for the four suites that joined `coach-pairing` and `CoachLinkOriginTests` on `coach-links`.
     /// 889 → 890 on 2026-12-28 for `CoachLinkPairedTests`, which joined `coach-links`.
-    static let measuredInventoryRows = 890
+    /// 890 → 896 the same day for the six suites of a trainee's check-in, which joined `coach-meeting`.
+    static let measuredInventoryRows = 896
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

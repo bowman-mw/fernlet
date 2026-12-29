@@ -4038,6 +4038,7 @@ final class FernletStore {
             workout.loggedAt = completedAt
         }
         addWorkout(workout, date: date)
+        coachBook.noteDone(plannedWorkout)
         diary.removePlannedWorkout(plannedWorkout, date: date)
         plannedWorkoutsChanged(on: date)
     }

@@ -18,7 +18,9 @@ struct CoachMeetTestScene: View {
     var body: some View {
         ZStack {
             WorldPageBackground().ignoresSafeArea()
-            if let stage {
+            if CoachCheckInStage.scenes.contains(scene) {
+                CoachCheckInTestScene(scene: scene)
+            } else if let stage {
                 if CoachMeetStage.savedScenes.contains(scene) { saved(stage) } else { meeting(stage) }
             }
         }
