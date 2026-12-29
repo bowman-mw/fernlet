@@ -97,6 +97,20 @@ nonisolated enum WorldViewCopy {
                                                            comment: "World view: VoiceOver name of a marker shared by nearby cities: the biggest, then how many more. Plural on the number"))
     }
 
+    /// A peak's VoiceOver name: "Longs Peak, mountain".
+    static func peakSpoken(_ name: String) -> String {
+        let name = AddressedCopy.argument(name)
+        return AddressedCopy.plain(LocalizedStringResource("worldView.peak.spoken", defaultValue: "\(name), mountain",
+                                                           comment: "World view: VoiceOver name of a mountain drawn on the map: its name, then what it is"))
+    }
+
+    /// A park's VoiceOver name: "Hixon Forest, park".
+    static func parkSpoken(_ name: String) -> String {
+        let name = AddressedCopy.argument(name)
+        return AddressedCopy.plain(LocalizedStringResource("worldView.park.spoken", defaultValue: "\(name), park",
+                                                           comment: "World view: VoiceOver name of a park's name on the map: its name, then what it is"))
+    }
+
     /// A marker's hint farther out: "Zooms in".
     static let zoomsIn = LocalizedStringResource("worldView.marker.hint.zoom", defaultValue: "Zooms in",
                                                  comment: "World view: VoiceOver hint of a city marker before the closest zoom")

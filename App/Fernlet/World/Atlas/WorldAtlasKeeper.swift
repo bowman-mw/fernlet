@@ -117,8 +117,13 @@ final class WorldAtlasKeeper {
     private(set) var mapRegionsChange = 0
     /// The downloaded land files a map may read, none in a decoy. The passport never reads them.
     var mapLand: [WorldLandRegion] = [] {
-        didSet { field = nil }
+        didSet {
+            field = nil
+            mapLandChange += 1
+        }
     }
+    /// Goes up when ``mapLand`` changes, so an open Your world draws the files that came or went.
+    private(set) var mapLandChange = 0
     /// ``heightField``, once made for the files in ``mapLand``.
     @ObservationIgnored private var field: WorldHeightField?
     @ObservationIgnored private var atlas: AtlasState = .notOpened
@@ -300,7 +305,7 @@ final class WorldAtlasKeeper {
     }
 
     /// How high the ground is, for the maps and the fog: the land files in ``mapLand`` where there are any, the heights in
-    /// the app elsewhere, so a decoy has the second alone. Nil with neither. Nothing draws from it yet.
+    /// the app elsewhere, so a decoy has the second alone. Nil with neither. Your world's closest zooms draw from it.
     var heightField: WorldHeightField? {
         let land = mapLand
         if let field { return field }

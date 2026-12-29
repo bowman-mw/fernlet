@@ -5,7 +5,10 @@ import WorldMapStore
 // (`FERNLET_UI_TEST_WORLD_VIEW`, under the demo seed): `FERNLET_UI_TEST_WORLD_AT=<latitude>,<longitude>` opens the
 // hooked world view over that place and `FERNLET_UI_TEST_WORLD_LEVEL=<world|country|state|city>` at that level, with
 // demo fog lifted round the place and round the towns and along the trips the approved pictures drew, so found and
-// fogged land sit side by side. The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never
+// fogged land sit side by side. `FERNLET_UI_TEST_WORLD_ZOOM=<0 to 4.8>` goes to
+// that place on the free zoom instead of a level. `FERNLET_UI_TEST_WORLD_LAND=<folder>` hands the map every land file
+// (`*.pack`, FWL1) in a folder of this Mac, as if the phone had downloaded them (step 7); nothing is fetched.
+// The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never
 // written. Absent in Release.
 
 #if DEBUG
@@ -22,6 +25,22 @@ extension UITestSupport {
     /// The level the hooked world view opens at (`FERNLET_UI_TEST_WORLD_LEVEL`), or nil for the hooked screen's own.
     static var worldViewLevel: AtlasZoomLevel? {
         ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_LEVEL"].flatMap { AtlasZoomLevel(rawValue: $0) }
+    }
+
+    /// Where on the free zoom the hooked world view opens (`FERNLET_UI_TEST_WORLD_ZOOM`), or nil for its level's own.
+    static var worldViewZoom: Double? {
+        ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_ZOOM"].flatMap { Double($0) }
+    }
+
+    /// The land files in the folder `FERNLET_UI_TEST_WORLD_LAND` names, none without it. One that will not read is left
+    /// out. Bounded: the folder's first 20 files.
+    static var worldViewLand: [WorldLandRegion] {
+        guard let folder = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_LAND"],
+              let names = FileManager.default.enumerator(atPath: folder)?.allObjects as? [String] else { return [] }
+        return names.filter { $0.hasSuffix(".pack") }.sorted().prefix(20).compactMap { name in
+            guard let data = FileManager.default.contents(atPath: folder + "/" + name) else { return nil }
+            do { return try WorldLandRegion(data: data) } catch { return nil }
+        }
     }
 }
 

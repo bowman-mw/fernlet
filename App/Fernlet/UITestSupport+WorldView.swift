@@ -88,6 +88,8 @@ private struct WorldAtlasMapHook: ViewModifier {
             .task {
                 let regions = UITestSupport.worldViewRivers
                 if !regions.isEmpty { store.worldFog.atlas.mapRegions = regions }
+                let land = UITestSupport.worldViewLand
+                if !land.isEmpty { store.worldFog.atlas.mapLand = land }
                 guard screen == nil, let raw = UITestSupport.worldViewScreen,
                       let wanted = WorldAtlasMapDebugScreen(rawValue: raw) else { return }
                 do {
@@ -109,7 +111,8 @@ private struct WorldAtlasMapHook: ViewModifier {
                                                                                     airports: store.worldLocation.flights.airportsShelf.pack(),
                                                                                     shore: shore)
                         : WorldAtlasMapDemo.content(atlas: store.worldFog.atlas.openedAtlas, shore: shore,
-                                                    heights: WorldHeightsFeature.isOn ? store.worldFog.atlas.openedHeights : nil))
+                                                    heights: WorldHeightsFeature.isOn ? store.worldFog.atlas.openedHeights : nil,
+                                                    land: WorldViewLandFiles.live(store.worldFog.atlas)))
                     : .store(store)
                 WorldAtlasMapDebugHost(source: source, screen: wanted) { screen = nil }
             }
@@ -130,6 +133,7 @@ struct WorldAtlasMapDebugHost: View {
                 .background(WorldPageBackground().ignoresSafeArea())
         } else {
             WorldYourWorldPage(source: source, initialLevel: UITestSupport.worldViewLevel ?? screen.level,
+                               initialZoom: UITestSupport.worldViewZoom,
                                initialCentre: UITestSupport.worldViewPlace ?? screen.centre,
                                onBack: { if screen == .preview { opened = false } else { onClose() } }, onClose: onClose)
         }
@@ -157,7 +161,7 @@ enum WorldAtlasMapDemo {
     /// The demo content over `atlas` (nil: the sea alone), its hexes drawn from `shore`.
     /// With a place to open over (`FERNLET_UI_TEST_WORLD_AT`), the height look's demo fog is lifted too.
     static func content(atlas: WorldAtlas?, shore: (any WorldShoreReading)? = nil,
-                        heights: WorldHeightOverview? = nil) -> WorldViewContent {
+                        heights: WorldHeightOverview? = nil, land: WorldViewLandFiles? = nil) -> WorldViewContent {
         let cities = cityPoints.compactMap { atlas?.city(at: $0) }
         let pins = cities.map { WorldViewCityPin(city: $0, name: WorldViewNames.city($0)) }
         let place = UITestSupport.worldViewPlace
@@ -166,7 +170,7 @@ enum WorldAtlasMapDemo {
                                 countryCount: Set(cities.map(\.countryCode)).count, liftedCells: cells,
                                 start: cityPoints.first, shore: shore, rivers: UITestSupport.worldViewRivers,
                                 roads: atlas.map { WorldDrawnRoads(atlas: $0, regions: UITestSupport.worldViewRivers) },
-                                heights: heights)
+                                heights: heights, land: land)
     }
 
     /// The airports of the demo flights: found ones first, then the ones only flown through.

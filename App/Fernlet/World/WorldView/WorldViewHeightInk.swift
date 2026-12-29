@@ -2,9 +2,11 @@ import FernletFoundation
 import Foundation
 import WorldMapStore
 
-/// Whether Your world colours and shades its land by height (heights build plan, step 4).
+/// Whether Your world colours and shades its land by height, and shows the parks and peaks of the downloaded land files
+/// (heights build plan, steps 4 and 7).
 ///
-/// Off, the map draws exactly as before: the page is handed no heights, so nothing is read from `WorldHeights.pack`.
+/// Off, the map draws exactly as before: the page is handed no heights and no land files, so nothing is read from
+/// `WorldHeights.pack` or a land file.
 /// It stays off in shipping builds until the look and the speed have been checked on a real phone.
 nonisolated enum WorldHeightsFeature {
     /// What every shipping build does. This constant is the whole Release answer.
@@ -69,6 +71,11 @@ nonisolated extension WorldViewInk {
     /// How much darker than its fill a height-coloured hex's edge is; fogged land at night takes the second.
     static let heightEdge: (usual: Double, fogAtNight: Double) = (0.07, 0.14)
 
+    /// Park green, found and fogged by day and at night: a deeper green than found land, sage under the fog.
+    static let park: (found: UInt32, fogLight: UInt32, fogDark: UInt32) = (0x86B064, 0xBFCC98, 0x56683F)
+    /// How far a park's hex goes from the lowland colour toward the park green.
+    static let parkTint = 0.85
+
     /// A hex's fill and edge with its height look. Water, and land whose look is low and level
     /// (``WorldHeightHexLook/drawsAsToday``), come out exactly as ``hex(land:found:dark:)`` gives them, so flat
     /// country and the passport's small map look as they always have. One table read.
@@ -77,14 +84,19 @@ nonisolated extension WorldViewInk {
         return heightInks[heightIndex(found: found, dark: dark, look: look)]
     }
 
-    /// Every height ink, worked out once: found or fogged, day or night, 8 bands, 5 shade steps.
+    /// The looks an ink is worked out for: 8 bands of 5 shade steps, then the same in a park.
+    private static let inkedLooks = WorldHeightLook.bandCount * WorldHeightLook.shadeSteps.count
+
+    /// Every height ink, worked out once: found or fogged, day or night, 8 bands, 5 shade steps, a park or not.
     private static let heightInks: [(fill: UInt32, edge: UInt32)] = {
         var inks: [(fill: UInt32, edge: UInt32)] = []
-        // Bounded: 2 x 2 x 40 looks.
+        // Bounded: 2 x 2 x 80 looks.
         for found in [false, true] {
             for dark in [false, true] {
-                for code in 0..<UInt8(WorldHeightLook.bandCount * WorldHeightLook.shadeSteps.count) {
-                    inks.append(heightInk(found: found, dark: dark, look: WorldHeightHexLook(code: code)))
+                for isPark in [false, true] {
+                    for code in 0..<UInt8(inkedLooks) {
+                        inks.append(heightInk(found: found, dark: dark, look: WorldHeightHexLook(code: code).inPark(isPark)))
+                    }
                 }
             }
         }
@@ -93,17 +105,23 @@ nonisolated extension WorldViewInk {
 
     /// Where a look's ink sits in ``heightInks``.
     private static func heightIndex(found: Bool, dark: Bool, look: WorldHeightHexLook) -> Int {
-        ((found ? 2 : 0) + (dark ? 1 : 0)) * WorldHeightLook.bandCount * WorldHeightLook.shadeSteps.count + Int(look.code)
+        ((found ? 4 : 0) + (dark ? 2 : 0) + (look.isPark ? 1 : 0)) * inkedLooks + Int(look.inPark(false).code)
     }
 
     /// One look's fill and edge, as the approved pictures worked them out: the band's colour (fogged land only
     /// ``heightFogTint`` of the way to it), then the light or the shade, then an edge a little darker than the fill.
+    /// A park's hex takes the park green over the lowland colour whatever its band: within 7 levels of the drawn mix, and
+    /// one path in place of four.
     static func heightInk(found: Bool, dark: Bool, look: WorldHeightHexLook) -> (fill: UInt32, edge: UInt32) {
         let fog = dark ? heightFogDark : heightFogLight
         var colour = channels(found ? heightFound[look.band] : fog[look.band])
         if !found {
             let sand = channels(fog[0])
             colour = mixed(sand, colour, heightFogTint)
+        }
+        if look.isPark {
+            let lowland = found ? heightFound[0] : fog[0], green = found ? park.found : dark ? park.fogDark : park.fogLight
+            colour = mixed(channels(lowland), channels(green), parkTint)
         }
         let night = dark && !found, strength = WorldHeightLook.strength(ofShadeStep: look.shade)
         if strength > 0 {

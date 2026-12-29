@@ -29,6 +29,9 @@ import WorldMapStore
 ///   "6 airports · 53 flights". Only this full-screen page draws them (Home never shows arcs).
 /// - **Found airports** show their grounds as blue hexes, with their real runways from City in
 ///   (``WorldViewAirportTiles``).
+/// - **Heights, parks and peaks** (``WorldHeightsFeature``, off in shipping builds): the land's colour and shade by
+///   height; from City in, where a land file is on the phone, park green, a small mountain on each peak and, at the
+///   closest zooms, their names (``WorldViewLandLayer``).
 /// - **VoiceOver**: the land is decoration, each marker a button, each arc on screen a button
 ///   (``WorldFlightArcButtons``), the zoom level one adjustable element.
 struct WorldAtlasMapView: View {
@@ -43,6 +46,8 @@ struct WorldAtlasMapView: View {
     let source: Source
     /// The level it opens at.
     var initialLevel: AtlasZoomLevel = .world
+    /// The free zoom it opens at instead of its level's own (the DEBUG hook's closest zooms); nil opens on the level.
+    var initialZoom: Double?
     /// Where it opens; nil opens on the content's start (home).
     var initialCentre: GeoPoint?
     /// Room the host's chips take, so the plate sits under the top ones and the zoom control clears the
@@ -86,6 +91,12 @@ struct WorldAtlasMapView: View {
         .task {
             await model.prepare()
             await model.prepareRivers()
+            await model.prepareLand()
+            settle()
+        }
+        .task(id: landChange) {
+            guard case .store(let store) = source, WorldHeightsFeature.isOn else { return }
+            await model.follow(WorldViewLandFiles.live(store.worldFog.atlas))
             settle()
         }
         .onDisappear {
@@ -106,6 +117,9 @@ struct WorldAtlasMapView: View {
                 .simultaneousGesture(SpatialTapGesture().onEnded { tapMap(at: $0.location) })
             if !flights.arcs.isEmpty {
                 WorldFlightArcsLayer(camera: camera, arcs: flights.arcs, picked: flightPick.arc)
+            }
+            if let land = model.land, let plan = land.plans[WorldViewLandPlan.step(of: camera.zoom)] {
+                WorldViewLandLayer(camera: camera, plan: plan, centrePark: model.centrePark, insets: chromeInsets)
             }
             WorldAtlasStateLabels(camera: camera, model: model, generation: model.placeGeneration,
                                   insets: chromeInsets)
@@ -187,7 +201,14 @@ struct WorldAtlasMapView: View {
         model.placeGeneration &+ (model.raster == nil ? 0 : 1) &+ (model.found.isEmpty ? 0 : 2) &+ (model.roads.roadCount > 0 ? 4 : 0)
             &+ (model.airportCells.isEmpty ? 0 : 8) &+ (model.wornRoads.pieces.isEmpty ? 0 : 16)
             &+ (model.wornRails.pieces.isEmpty ? 0 : 32) &+ (model.wornFerries.pieces.isEmpty ? 0 : 64)
-            &+ (model.rivers.isEmpty ? 0 : 128)
+            &+ (model.rivers.isEmpty ? 0 : 128) &+ 256 &* model.landVersion
+    }
+
+    /// Which land files the phone holds, as a number that goes up; 0 for fixed content and with the feature off, when the
+    /// keeper is not asked.
+    private var landChange: Int {
+        guard case .store(let store) = source, WorldHeightsFeature.isOn else { return 0 }
+        return store.worldFog.atlas.mapLandChange
     }
 
     /// The zoom level's spoken value.
@@ -204,8 +225,10 @@ struct WorldAtlasMapView: View {
         case .store(let store): model.load(.live(store: store))
         case .content(let content): model.load(content)
         }
-        camera = WorldViewCamera(level: initialLevel, centre: initialCentre ?? model.content.start ?? GeoPoint(0, 0),
-                                 size: size)
+        var opened = WorldViewCamera(level: initialLevel, centre: initialCentre ?? model.content.start ?? GeoPoint(0, 0),
+                                     size: size)
+        if let initialZoom { opened.setZoom(initialZoom, focus: CGPoint(x: size.width / 2, y: size.height / 2)) }
+        camera = opened
         settle()
     }
 
@@ -278,6 +301,7 @@ struct WorldAtlasMapView: View {
     private func settle() {
         guard let camera else { return }
         centreDescription = model.content.atlas?.zoomDescription(level: camera.level, centre: camera.centre)
+        model.readCentrePark(camera)
         model.requestPlaces(for: camera.visibleHexes(margin: 3), at: camera.detail)
     }
 }

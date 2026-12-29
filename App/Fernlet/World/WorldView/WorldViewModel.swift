@@ -68,7 +68,7 @@ nonisolated struct WorldViewLandRaster: Sendable {
 /// - the land its hexes draw: the half-degree raster for World and Country, and for State and City the shore mask
 ///   (``WorldViewMapFacts/shoreLand(_:samples:x:y:)``; without a mask the atlas's own at each hex's centre), kept per hex;
 /// - the height look of each land hex (its colour band and shade step from the bundled heights overview, when
-///   ``WorldHeightsFeature`` is on), worked out with the drawing off the main actor and kept per hex;
+///   ``WorldHeightsFeature`` is on; close in from the downloaded land files, with their parks), worked out with the drawing off the main actor and kept per hex;
 /// - the place each land hex is in (its country, or from State in its plate group), looked up off the main
 ///   actor for the hexes on screen and kept per hex, for the lines on hex edges and the state labels;
 /// - each detail's hexes on found airports' grounds, and their runways (``WorldViewAirportTiles``);
@@ -110,6 +110,14 @@ final class WorldViewModel {
 
     /// Each detail's river tiles (empty until worked out, and with no region downloaded).
     private(set) var rivers: [AtlasZoomDetail: WorldRiverTiles] = [:]
+    /// The land files' heights, parks and peaks (nil until worked out, and with no land file).
+    private(set) var land: WorldViewLand?
+    /// Goes up each time ``land`` changes, so the map redraws and looks worked out from the old files are thrown away.
+    private(set) var landVersion = 0
+    /// The named park the middle of the map is in, once the map rests (close in only).
+    private(set) var centrePark: WorldViewLandMark?
+    /// Whether ``prepare()`` has run, so the peaks know where the cities' labels stand.
+    @ObservationIgnored private var isPrepared = false
 
     @ObservationIgnored private var landCache: [AtlasZoomDetail: [HexCell: Bool]] = [:]
     /// Each detail's height looks per land hex (``WorldViewMapFacts/look(_:x:y:)``), beside the land they belong to.
@@ -123,7 +131,7 @@ final class WorldViewModel {
     private var runways: [WorldViewRunway] { WorldViewAirportTiles.runways(of: content.flights.grounds) }
 
     /// Whether the hexes draw OpenStreetMap's data, so the map must credit it: true once the model holds the mask.
-    var drawsOpenStreetMapData: Bool { content.shore != nil || !content.rivers.isEmpty }
+    var drawsOpenStreetMapData: Bool { content.shore != nil || !content.rivers.isEmpty || land != nil }
 
     /// Whether a place lookup is running (a new detail's drawing waits for it, so its lines don't blink).
     var isLookingUpPlaces: Bool { placeTask != nil }
@@ -197,6 +205,48 @@ final class WorldViewModel {
         }.value
     }
 
+    /// Works out the parks and peaks of the land files off the main actor and shows them. Files that came or went
+    /// meanwhile are read next, so the last ones always win. Bounded: each turn answers one change of files.
+    func prepareLand() async {
+        isPrepared = true
+        guard let files = content.land else { setLand(nil); return }
+        let cities = markerPlans, flights = content.flights
+        let made = await Task.detached(priority: .userInitiated) {
+            WorldViewLand(field: files.field, parks: WorldParkIndex(regions: files.regions),
+                          plans: WorldViewLandPlan.all(regions: files.regions, cities: cities, flights: flights))
+        }.value
+        guard !Task.isCancelled, content.land?.field === files.field else { return }
+        setLand(made)
+    }
+
+    /// Takes the land files the phone holds now (a download that landed, files deleted, a decoy) while the page is open.
+    func follow(_ files: WorldViewLandFiles?) async {
+        guard isLoaded, files?.field !== content.land?.field else { return }
+        content.land = files
+        guard isPrepared else { return }
+        await prepareLand()
+    }
+
+    /// Shows `new`, and forgets the looks of the details that read land files; the farther ones keep theirs.
+    private func setLand(_ new: WorldViewLand?) {
+        guard new != nil || land != nil else { return }
+        land = new
+        landVersion += 1
+        centrePark = nil
+        lookCache = lookCache.filter { $0.key.halfSteps < WorldViewLand.firstHalfSteps }
+    }
+
+    /// Reads which named park the middle of `camera` is in, where the map shows names. Called when the map comes to rest,
+    /// never while it moves.
+    func readCentrePark(_ camera: WorldViewCamera) {
+        guard let land, camera.zoom >= WorldViewLandPlan.namesFrom else { centrePark = nil; return }
+        let smallest = WorldViewLandPlan.minParkHexes * WorldViewLandPlan.hexArea(of: camera.detail, at: camera.y) / 1_000
+        centrePark = land.parks.namedPark(at: camera.centre, minimumArea: Int(smallest)).map { found in
+            let number = found.region.parks.firstIndex(of: found.park) ?? 0
+            return WorldViewLandMarks.mark(.park, number, found.park.name, at: found.park.label, in: found.region, variant: 0, WorldViewNames.language)
+        }
+    }
+
     /// Ends the place lookups and lets the shore tiles the drawings decoded go (the page going away).
     func stop() {
         placeTask?.cancel()
@@ -204,6 +254,7 @@ final class WorldViewModel {
         pendingPlaces = nil
         content.shore?.forgetTiles()
         content.heights?.forgetTiles()
+        content.land?.field.forgetTiles()
     }
 
     // MARK: Per hex
@@ -227,7 +278,7 @@ final class WorldViewModel {
                           places: placeCache[detail] ?? [:], roads: roads, lands: landCache[detail] ?? [:],
                           airports: airportCells[detail] ?? [], runways: runways, shore: content.shore, wornRoads: wornRoads,
                           wornRails: wornRails, wornFerries: wornFerries, rivers: rivers[detail] ?? .none,
-                          heights: content.heights, looks: lookCache[detail] ?? [:])
+                          heights: content.heights, looks: lookCache[detail] ?? [:], land: land, landVersion: landVersion)
     }
 
     /// Keeps the land a map drawing looked up (its copy of the cache, grown), when it still fits the cache.
@@ -236,9 +287,10 @@ final class WorldViewModel {
         landCache[detail] = lands
     }
 
-    /// Keeps the height looks a map drawing worked out (its copy of the cache, grown), when they still fit the cache.
-    func keepLooks(_ looks: [HexCell: UInt8], at detail: AtlasZoomDetail) {
-        guard looks.count <= Self.maxCachedHexes, looks.count > lookCache[detail]?.count ?? 0 else { return }
+    /// Keeps the height looks a map drawing worked out (its copy of the cache, grown), when they still fit the cache and
+    /// come from the land files of `version`, the ones here now.
+    func keepLooks(_ looks: [HexCell: UInt8], at detail: AtlasZoomDetail, version: Int = 0) {
+        guard version == landVersion || detail.halfSteps < WorldViewLand.firstHalfSteps, looks.count <= Self.maxCachedHexes, looks.count > lookCache[detail]?.count ?? 0 else { return }
         lookCache[detail] = looks
     }
 
