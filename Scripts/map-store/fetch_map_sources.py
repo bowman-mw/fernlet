@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download OpenStreetMap by continent and keep only what the World regions need: rivers, lakes and major roads.
 
-    Scripts/map-store/fetch_map_sources.py [--out ~/Library/Caches/Fernlet/map-build/sources]
+    Scripts/map-store/fetch_map_sources.py [--land] [--out ~/Library/Caches/Fernlet/map-build/sources]
 
 Only the build machine does this; the app never fetches any of it. The files are Geofabrik's (ODbL), 87 GB in all. Each is
 downloaded in pieces, checked against map-sources.md5, filtered to <continent>.kept.osm.pbf and deleted; Europe alone is
@@ -9,6 +9,10 @@ downloaded in pieces, checked against map-sources.md5, filtered to <continent>.k
 that slows down is dropped and made anew. A file starts only when there is room for it beside the others under way, and
 everything pauses below KEEP_FREE. Run it again after any stop: a half download carries on (<file>.pieces lists what is
 there), a finished continent is skipped.
+
+--land also keeps what the land files need (build_land_region.py): named peaks, volcanoes and parks, KEEP_LAND, in
+<continent>.land.osm.pbf. A continent that has only its .kept file is then downloaded again, all of it, and its .kept file
+is left as it is. The two are never one file: build_world_region.py would take a park's area for a lake.
 
 All files are one day's data, so a way or a lake that two of them hold is the same in both. For newer data change the date
 and the sums in map-sources.md5 together (Geofabrik keeps a dated file for some days, its sum beside it as <file>.md5) and
@@ -21,6 +25,7 @@ SITE = "https://download.geofabrik.de/"
 MIRROR = "https://ftp.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/"     # only the newest day, as <continent>-latest
 LOCK = os.path.expanduser("~/Library/Caches/heavy-job.lock")
 KEEP = ["w/highway=motorway,trunk,primary", "wr/waterway=river,riverbank", "wr/natural=water", "wr/landuse=reservoir"]
+KEEP_LAND = ["n/natural=peak,volcano", "wr/boundary=national_park,protected_area", "wr/leisure=nature_reserve,park"]
 KEEP_FREE = 15_300_000_000
 FILTERED_SHARE = 0.05           # room set aside for a file's filtered copy
 SMALL = 1_000_000_000           # a file under this filters in seconds, without the Mac's one-heavy-job lock
@@ -119,10 +124,15 @@ def download(name, raw, want):
         raise RuntimeError("the download keeps stopping")
 
 
-def one(name, total, want, folder):
+def outputs(name, folder, land):
+    """What a file is filtered to: (path, tags) each."""
+    kept = [("kept", KEEP)] + ([("land", KEEP_LAND)] if land else [])
+    return [(os.path.join(folder, name.replace(".osm.pbf", f".{part}.osm.pbf")), tags) for part, tags in kept]
+
+
+def one(name, total, want, folder, land):
     """Fetches, checks and filters one file."""
     raw = os.path.join(folder, name)
-    kept = raw.replace(".osm.pbf", ".kept.osm.pbf")
     need, told = left(raw, want) + int(want * FILTERED_SHARE), False
     while True:
         with state:
@@ -142,23 +152,25 @@ def one(name, total, want, folder):
     say(f"{name}: downloaded and checked, {(time.time() - began) / 60:.0f} min")
     # Version numbers are left out: one day's data has one version of each object.
     lock = ["lockf", "-k", LOCK, "nice"] if want > SMALL else []
-    subprocess.run([*lock, "osmium", "tags-filter", raw, *KEEP, "-f", "pbf,add_metadata=false", "-O", "-o", kept + ".partial",
-                    "--no-progress"], check=True)
-    subprocess.run(["osmium", "fileinfo", "-F", "pbf", kept + ".partial"], check=True, stdout=subprocess.DEVNULL)
-    os.replace(kept + ".partial", kept)
+    made = [(kept, tags) for kept, tags in outputs(name, folder, land) if not os.path.exists(kept)]
+    for kept, tags in made:
+        subprocess.run([*lock, "osmium", "tags-filter", raw, *tags, "-f", "pbf,add_metadata=false", "-O", "-o", kept + ".partial",
+                        "--no-progress"], check=True)
+        subprocess.run(["osmium", "fileinfo", "-F", "pbf", kept + ".partial"], check=True, stdout=subprocess.DEVNULL)
+        os.replace(kept + ".partial", kept)
     os.remove(raw)
     os.remove(raw + ".pieces")
-    say(f"{name}: kept {size(kept) / 1e6:.0f} MB, {shutil.disk_usage(folder).free / 1e9:.0f} GB free")
+    say(f"{name}: kept {sum(size(kept) for kept, _ in made) / 1e6:.0f} MB, {shutil.disk_usage(folder).free / 1e9:.0f} GB free")
 
 
-def lane(files, folder):
+def lane(files, folder, land):
     """Each file's download and filter; the next download starts while this one filters."""
     filters = []
 
     def work(item, landed):
         name = item[0]
         try:
-            one(*item, folder)
+            one(*item, folder, land)
         except (RuntimeError, OSError, subprocess.CalledProcessError) as why:
             failed.append(name); say(f"{name}: FAILED {why}")
         finally:
@@ -178,12 +190,13 @@ def lane(files, folder):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.expanduser("~/Library/Caches/Fernlet/map-build/sources"))
+    ap.add_argument("--land", action="store_true", help="keep peaks and parks too, for the land files")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     files = []
     with open(os.path.join(HERE, "map-sources.md5")) as fh:
         for total, name in (line.split() for line in fh if line.strip()):
-            if os.path.exists(os.path.join(a.out, name.replace(".osm.pbf", ".kept.osm.pbf"))):
+            if all(os.path.exists(kept) for kept, _ in outputs(name, a.out, a.land)):
                 say(f"{name}: already filtered")
                 continue
             want = length(SITE + name)
@@ -191,7 +204,7 @@ def main():
                 sys.exit(f"{name}: Geofabrik has no such file any more; see the top of this script")
             files.append((name, total, want))
     # Two at a time; which is first in map-sources.md5 takes its room first.
-    lanes = [threading.Thread(target=lane, args=(files[n::2], a.out)) for n in range(2)]
+    lanes = [threading.Thread(target=lane, args=(files[n::2], a.out, a.land)) for n in range(2)]
     for t in lanes:
         t.start()
         time.sleep(5)
