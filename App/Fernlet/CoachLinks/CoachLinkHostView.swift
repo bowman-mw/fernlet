@@ -108,6 +108,7 @@ struct CoachLinkPageView: View {
         case .plan(let receipt): CoachLinkPlanPage(store: store, receipt: receipt, saved: nil, onClose: onClose)
         case .savedRecipe(let saved):
             CoachLinkRecipePage(store: store, recipeID: saved.recipe.id, saved: saved, onMealsLogged: onMealsLogged, onClose: onClose)
+        case .newKey(let key): CoachLinkNewKeyPage(key: key, store: store, onClose: onClose)
         case .recipe(let id): CoachLinkRecipePage(store: store, recipeID: id, saved: nil, onMealsLogged: onMealsLogged, onClose: onClose)
         }
     }

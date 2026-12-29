@@ -16,12 +16,20 @@ enum CoachLinkReviewCopy {
     }
 
     static func title(_ standing: CoachLinkStanding) -> String {
+        if case .cannotTellWhose = standing {
+            return String(localized: "coachLink.unsure.title", defaultValue: "Check that this is for you",
+                          comment: "Title of the page for a plan or recipe from the person's own coach when Fernlet can't tell whom it was made for")
+        }
         guard !standing.isStranger else { return CoachLinkCopy.notFromYourCoach }
         return String(localized: "coachLink.someoneElse.title", defaultValue: "Meant for someone else",
                       comment: "Title of the page for a plan or recipe the person's own coach made for somebody else")
     }
 
     static func sentence(_ standing: CoachLinkStanding, isRecipe: Bool) -> String {
+        if case .cannotTellWhose(let coach) = standing {
+            return String(localized: "coachLink.unsure.sentence", defaultValue: "This came from \(coach), but Fernlet can’t tell yet if it was made for you.",
+                          comment: "A plan or recipe from the person's own coach that may be for somebody else. Argument: the coach's first name.")
+        }
         if standing.isStranger {
             return String(localized: "coachLink.stranger.sentence",
                           defaultValue: "You haven’t paired with this coach, so Fernlet can’t tell who made this. It may not be what’s best for you.",
@@ -40,7 +48,7 @@ enum CoachLinkReviewCopy {
     static func source(_ standing: CoachLinkStanding) -> String {
         switch standing {
         case .stranger(let name): CoachLinkCopy.claimedName(name)
-        case .someoneElse, .yourCoach: CoachLinkCopy.source(standing)
+        case .someoneElse, .yourCoach, .cannotTellWhose: CoachLinkCopy.source(standing)
         }
     }
 }

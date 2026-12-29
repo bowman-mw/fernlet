@@ -37,7 +37,12 @@ extension CoachLinkReceiver {
         }
         if let receipt = receipt(of: link, in: kept, store: store) { return .alreadyHave(receipt) }
         if kept.receivingOff.contains(coach.id) { return .receivingOff(coachID: coach.id, coachName: coach.name, url: url) }
-        let standing = standing(of: link, from: coach)
+        let standing: CoachLinkStanding
+        do {
+            standing = try self.standing(of: link, from: coach, in: store)
+        } catch {
+            return .notSaved
+        }
         if let waiting = kept.waiting.first(where: { $0.linkID == id }) {
             // Another coach's plan has this id: this one is not let in its place.
             guard kind == .plan, waiting.coachID == nil || waiting.coachID == coach.id else { return .broken }
@@ -68,26 +73,28 @@ extension CoachLinkReceiver {
         do {
             let link = try read(document, kind: .plan, id: id, from: coach)
             if let receipt = receipt(of: link, in: kept, store: store) { return .alreadyHave(receipt) }
-            return .plan(link, standing(of: link, from: coach), url: waiting.url)
+            return .plan(link, try standing(of: link, from: coach, in: store), url: waiting.url)
+        } catch let failure as CoachLinkReadFailure {
+            return refusal(for: failure)
         } catch {
-            return refusal(for: error)
+            return .notSaved
         }
     }
 
     /// The link in `document`, under the name this phone has for the coach.
     private static func read(_ document: Data, kind: CoachLinkKind, id: UUID, from coach: CoachLinkGiver) throws(CoachLinkReadFailure) -> CoachLink {
-        let link = try CoachLinkDocuments.link(in: document, kind: kind, id: id, from: coach.id)
-        return CoachLink(id: link.id, made: link.made, coach: CoachLinkCoach(id: coach.id, name: coach.name), addressee: link.addressee,
-                         newVideoCount: link.newVideoCount, content: link.content)
+        try CoachLinkDocuments.link(in: document, kind: kind, id: id, from: coach.id).named(for: coach)
     }
 
     private static func receipt(of link: CoachLink, in kept: CoachLinkInboxContents, store: FernletStore) -> CoachLinkReceipt? {
         kept.receipts.first { $0.linkID == link.id && isStillHere($0, in: store) }
     }
 
-    /// This phone has no trainee id, so anything addressed is taken as somebody else's.
-    private static func standing(of link: CoachLink, from coach: CoachLinkGiver) -> CoachLinkStanding {
-        link.addressee == nil ? .yourCoach(name: coach.name) : .someoneElse(coachName: coach.name)
+    /// Handed over here and addressed to nobody, it is for this person. Addressed, it has to be to what the coach calls them.
+    private static func standing(of link: CoachLink, from coach: CoachLinkGiver, in store: FernletStore) throws -> CoachLinkStanding {
+        guard let addressee = link.addressee else { return .yourCoach(name: coach.name) }
+        let mine = try store.coachBook.records().first { $0.coachID == coach.id }?.address
+        return addressee == mine ? .yourCoach(name: coach.name) : .someoneElse(coachName: coach.name)
     }
 }
 

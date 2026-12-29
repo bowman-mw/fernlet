@@ -1,8 +1,10 @@
 #if DEBUG
 import AIProviders
 import CloudKitSync
+import CryptoKit
 import DiaryStore
 import FernletCoachLink
+import FernletCoachPairing
 import FernletDomainModel
 import FernletFoundation
 import FernletHousehold
@@ -21,7 +23,8 @@ struct CoachLinkTestScene: View {
     /// Every scene, for the screenshot script.
     static let names = ["off", "broken", "update", "updateRecipe", "expired", "notSaved", "again", "againRecipe", "receiveOff",
                         "stranger", "strangerRecipe", "someone", "someoneRecipe", "decide", "decideAnswered", "days", "keep", "keepStranger",
-                        "change", "blocked", "saved", "savedStranger", "savedRecipe", "plan", "waiting", "receive"]
+                        "change", "blocked", "saved", "savedStranger", "savedRecipe", "plan", "waiting", "receive",
+                        "unsure", "unsureRecipe", "key", "keyFirst", "keyMatches", "keyWrong", "keyUpdate"]
 
     let scene: String
     @State private var store: FernletStore?
@@ -105,10 +108,27 @@ enum CoachLinkSceneStore {
         case "receiveOff": presenter.show(.receivingOff(coachID: coachID, coachName: "Sam", url: url(1)))
         case "strangerRecipe": presenter.show(.reviewRecipe(recipeLink, stranger, url: url(1)))
         case "someoneRecipe": presenter.show(.reviewRecipe(recipeLink, other, url: url(1)))
+        case "unsure": presenter.show(.reviewPlan(decision(easy(store), .cannotTellWhose(coachName: "Sam"), store)))
+        case "unsureRecipe": presenter.show(.reviewRecipe(recipeLink, .cannotTellWhose(coachName: "Sam"), url: url(1)))
+        case "keyUpdate": presenter.show(.refusal(.keyNeedsUpdate))
+        case "key", "keyFirst", "keyMatches", "keyWrong": stageKey(scene, presenter)
         case "stranger": presenter.show(.reviewPlan(decision(baseBuilding, stranger, store)))
         case "someone": presenter.show(.reviewPlan(decision(easy(store), other, store)))
         default: stageDecision(scene, store: store, presenter: presenter)
         }
+    }
+
+    /// Sam's new key, on one of its pages. Nothing is saved: the number that is typed belongs to no coach here.
+    private static func stageKey(_ scene: String, _ presenter: CoachLinkPresenter) {
+        let signer = Curve25519.Signing.PrivateKey()
+        func standing(_ edition: UInt32) throws -> CoachStanding? {
+            CoachStanding(coach: coachID, edition: edition, receivingKey: try ReceivingPrivateKey(.generate()).publicHalf.bytes, removedDevices: [])
+        }
+        guard let old = try? standing(1), let new = try? standing(2), let notice = try? NewKeyNotice(of: new, signedBy: CoachLastingKey(signer)) else { return }
+        var sam = CoachRecord(id: UUID(), coachKey: signer.publicKey.rawRepresentation, name: "Sam", pairedAt: Date(), phoneMark: "")
+        if scene != "keyFirst" { sam.standing = CoachStoredStanding(old) }
+        let step: CoachLinkNewKey.Step = scene == "keyMatches" ? .matches : scene == "keyWrong" ? .wrong : .ask
+        presenter.show(.newKey(CoachLinkNewKey(notice, from: sam, step: step)))
     }
 
     private static func stageDecision(_ scene: String, store: FernletStore, presenter: CoachLinkPresenter) {

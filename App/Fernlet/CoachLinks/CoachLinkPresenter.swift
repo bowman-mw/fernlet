@@ -11,6 +11,8 @@ enum CoachLinkRefusal: Equatable {
     case broken
     /// A newer Fernlet made it.
     case needsUpdate(isRecipe: Bool)
+    /// A newer Fernlet made it, and it is a link with a coach's new key.
+    case keyNeedsUpdate
     /// It is too old.
     case expired
     /// Fernlet could not read or write its own files.
@@ -21,7 +23,7 @@ enum CoachLinkRefusal: Equatable {
 enum CoachLinkSheetContent {
     case refusal(CoachLinkRefusal)
     case receivingOff(coachID: UUID, coachName: String, url: URL)
-    /// `coachName` is given only for a coach the person is paired with, so nobody reaches it yet.
+    /// `coachName` is given only for a coach the person is paired with.
     case alreadyHave(CoachLinkReceipt, coachName: String?)
     /// A plan from somebody who did not make it for this person: keep it or not.
     case reviewPlan(CoachLinkDecision)
@@ -47,6 +49,8 @@ enum CoachLinkPage: Identifiable {
     case plan(CoachLinkReceipt)
     /// A recipe saved before.
     case recipe(UUID)
+    /// A coach's new key for check-ins.
+    case newKey(CoachLinkNewKey)
 
     var id: String {
         switch self {
@@ -54,6 +58,7 @@ enum CoachLinkPage: Identifiable {
         case .savedRecipe(let saved): "savedRecipe/\(saved.id)"
         case .plan(let receipt): "plan/\(receipt.digest)"
         case .recipe(let id): "recipe/\(id)"
+        case .newKey(let key): "newKey/\(key.id)"
         }
     }
 }
@@ -104,6 +109,10 @@ final class CoachLinkPresenter {
         guard gate == .present, !isUp else { return }
         hasNewRequest = false
         guard let url = request.consume() else { return }
+        guard !CoachKeyLink.isKeyLink(url) else {
+            show(CoachLinkReceiver.openKey(url, store: store, isDecoy: isDecoy))
+            return
+        }
         show(CoachLinkReceiver.open(url, store: store, isDecoy: isDecoy), url: url, store: store)
     }
 
@@ -114,8 +123,13 @@ final class CoachLinkPresenter {
 
     /// Shows what opening a link came to, in the sheet that is up or a new one.
     func show(_ arrival: CoachLinkArrival, url: URL, store: FernletStore) {
+        show(Self.destination(of: arrival, url: url, store: store))
+    }
+
+    /// Shows `destination`, whatever was asked before it.
+    private func show(_ destination: CoachLinkDestination) {
         saidNo = false
-        switch Self.destination(of: arrival, url: url, store: store) {
+        switch destination {
         case .sheet(let content): show(content)
         case .page(let page): show(page)
         }
@@ -193,7 +207,9 @@ final class CoachLinkPresenter {
         case .notSaved: return .sheet(.refusal(.notSaved))
         case .receivingOff(let coachID, let name, let url):
             return .sheet(.receivingOff(coachID: coachID, coachName: name, url: url))
-        case .alreadyHave(let receipt): return .sheet(.alreadyHave(receipt, coachName: nil))
+        case .alreadyHave(let receipt):
+            let coachID = receipt.isFromPairedCoach == true ? receipt.coachID : nil
+            return .sheet(.alreadyHave(receipt, coachName: coachID.flatMap { CoachLinkReceiver.savedName(ofCoach: $0, in: store) }))
         case .plan(let link, let standing, let url):
             let decision = CoachLinkDecision(link: link, standing: standing, url: url, store: store)
             if case .yourCoach = standing { return .sheet(.decide(decision)) }
