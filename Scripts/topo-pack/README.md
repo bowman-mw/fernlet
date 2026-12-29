@@ -40,3 +40,7 @@ Three more scripts choose each 0.1-degree cell's tier (none, small, full) for th
 
 Result on 2026-12-28: full at 50 km of trail and 100 m of relief (or 5 km of trail in a national park), small
 at 5 km of trail or a hiking route, gives about 5.0 GB: 2.3 % of land full, 9.5 % small.
+
+The owner then chose 50 km, 1 km and 100 m, with the Alps, the Pyrenees and Nepal stored as small
+(`--small-only 43.5,5,48.5,16.5 41.8,-2,43.5,3.5 26.3,80,30.5,88.3`) and neighbouring squares sharing files,
+at most 32 files a group (`--group-files 32`): about 6.6 GB of data, 6.9 GB stored in 1,074 groups.

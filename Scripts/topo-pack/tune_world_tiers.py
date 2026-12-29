@@ -2,7 +2,8 @@
 """Give every 0.1-degree cell of the world its topographic tier, estimate the world's size, and draw the tier map.
 
     python3 -I Scripts/topo-pack/tune_world_tiers.py --etopo ETOPO1_Ice_g_geotiff.tif [--dir DIR]
-        [--full-km 20] [--small-km 1] [--relief 100] [--search] [--write OUTDIR]
+        [--full-km 20] [--small-km 1] [--relief 100] [--small-only S,W,N,E ...] [--group-files 32]
+        [--search] [--write OUTDIR]
 
 Reads cells.npz from count_world_cells.py and NOAA's ETOPO1 grid (public domain, 1 arc-minute, grid registered).
 The rule, per cell:
@@ -11,6 +12,13 @@ The rule, per cell:
            or at least --small-km of trail inside a national park
     small  at least --small-km of trail, or a hiking route crosses it
     none   everything else
+
+--small-only names boxes where a full cell is stored as small all the same (the owner's pick of 2026-12-28 for the
+Alps, the Pyrenees and Nepal). Peaks are in both tiers, so they stay.
+
+Stored size: a square alone is padded to whole 500 KB files. With --group-files, neighbouring squares share files
+instead: the world starts as blocks of 32 degrees, and a block holding more than that many files is halved, down to one
+square. Only a group's last file is padded.
 
 Relief comes from ETOPO1, whose 1.8 km samples miss the sharpest ridges and gullies: on the three regions measured at
 30 m it reads about 0.75 of the 30 m relief, so it is divided by RELIEF_SHARE before it meets --relief.
@@ -61,7 +69,8 @@ def relief_and_land(etopo, folder):
 
 
 class World:
-    def __init__(self, folder, etopo):
+    def __init__(self, folder, etopo, small_only=(), group_files=32):
+        self.small_only, self.group_files = list(small_only), group_files
         with np.load(os.path.join(folder, "cells.npz")) as z:
             self.trail, self.park_trail, self.route = z["trail_km"], z["park_trail_km"], z["route"]
             self.national, self.protected = z["national"], z["protected"]
@@ -79,6 +88,8 @@ class World:
 
     def tiers(self, full_km, small_km, relief):
         full = ((self.trail >= full_km) & (self.relief >= relief)) | (self.park_trail >= small_km)
+        for s, w, n, e in self.small_only:
+            full[round((90 - n) * 10):round((90 - s) * 10), round((w + 180) * 10):round((e + 180) * 10)] = False
         small = ~full & ((self.trail >= small_km) | self.route)
         return np.where(full, 2, np.where(small, 1, 0)).astype(np.uint8)
 
@@ -88,6 +99,22 @@ class World:
         low = np.where(tier == 2, LOW[1], np.where(tier == 1, LOW[0], 0)) * self.km2
         high = np.where(tier == 2, HIGH[1], np.where(tier == 1, HIGH[0], 0)) * self.km2
         return est, low, high
+
+    def groups(self, squares):
+        """Groups of squares that share files: [south, west, side in degrees, bytes], halving any block over the limit."""
+        grid = np.zeros((192, 384))
+        grid[:180, :360] = squares
+        out, todo = [], [(r, c, 32) for r in range(0, 192, 32) for c in range(0, 384, 32)]
+        while todo:
+            r, c, n = todo.pop()
+            total = float(grid[r:r + n, c:c + n].sum())
+            if total == 0:
+                continue
+            if total <= self.group_files * PART or n == 1:
+                out.append([90 - r - n, c - 180, n, total])
+            else:
+                todo += [(r + dr, c + dc, n // 2) for dr in (0, n // 2) for dc in (0, n // 2)]
+        return out
 
     def report(self, full_km, small_km, relief):
         tier = self.tiers(full_km, small_km, relief)
@@ -100,8 +127,16 @@ class World:
         by_trail = (self.trail >= full_km) & (self.relief >= relief)
         gb = lambda v: round(float(v) / 1e9, 2)
         mb = lambda v: round(float(v) / 1e6, 2)
+        groups = self.groups(squares)
+        group_parts = np.ceil(np.array([g[3] for g in groups]) / PART)
+        sides = [g[2] for g in groups]
+        self.last_groups = groups
         return tier, {
             "thresholds": {"full_km": full_km, "small_km": small_km, "relief_m": relief},
+            "small_only_boxes": self.small_only,
+            "grouped": {"most_files_in_a_group": self.group_files, "groups": len(groups), "stored_files": int(group_parts.sum()),
+                        "stored_gb": gb(group_parts.sum() * PART), "groups_by_side_degrees": {str(n): sides.count(n) for n in sorted(set(sides))},
+                        "groups_over_the_limit": int((group_parts > self.group_files).sum())},
             "land_million_km2": round(self.land_km2 / 1e6, 1),
             "share_of_land_percent": {"none": round(share(0), 1), "small": round(share(1), 1), "full": round(share(2), 1)},
             "cells": {"small": int((tier == 1).sum()), "full": int((tier == 2).sum())},
@@ -165,8 +200,12 @@ def write(world, tier, rep, out):
     np.save(os.path.join(out, "world-tiers.npy"), tier)
     with open(os.path.join(out, "world-tiers.json"), "w") as fh:
         json.dump(rep, fh, indent=1)
+    with open(os.path.join(out, "world-groups.json"), "w") as fh:
+        json.dump({"columns": ["south", "west", "side_degrees", "estimated_bytes"], "groups": [[s, w, n, round(b)] for s, w, n, b in world.last_groups]}, fh)
     s, g = rep["share_of_land_percent"], rep["gb"]
     text = f"Full {s['full']} % of land, small {s['small']} %, none {s['none']} %.  About {g['estimate']} GB."
+    for name, box in (("alps-pyrenees", (40, -3, 50, 18)), ("nepal", (24, 77, 33, 91))):
+        picture(world, tier, "", os.path.join(out, f"world-tiers-{name}.png"), box, 8)
     picture(world, tier, text, os.path.join(out, "world-tiers.png"))
     for name, box in (("europe", (35, -11, 71, 41)), ("north-america", (24, -126, 61, -66)), ("east-asia", (20, 95, 47, 147))):
         picture(world, tier, "", os.path.join(out, f"world-tiers-{name}.png"), box, 3)
@@ -179,10 +218,12 @@ def main():
     ap.add_argument("--full-km", type=float, default=20)
     ap.add_argument("--small-km", type=float, default=1)
     ap.add_argument("--relief", type=float, default=100)
+    ap.add_argument("--small-only", nargs="*", default=[], help="south,west,north,east boxes where full is stored as small")
+    ap.add_argument("--group-files", type=int, default=32)
     ap.add_argument("--search", action="store_true")
     ap.add_argument("--write")
     a = ap.parse_args()
-    world = World(a.dir, a.etopo)
+    world = World(a.dir, a.etopo, [tuple(float(v) for v in box.split(",")) for box in a.small_only], a.group_files)
     if a.search:
         search(world)
     tier, rep = world.report(a.full_km, a.small_km, a.relief)
