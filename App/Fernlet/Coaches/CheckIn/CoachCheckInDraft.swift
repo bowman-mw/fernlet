@@ -9,6 +9,8 @@ nonisolated struct CoachCheckInDraft: Equatable, Sendable, CoachUnprinted {
     let checkIn: CheckIn
     /// The days whose food log stays out because all of it is too long, oldest first.
     let foodDaysLeftOut: [CalendarDay]
+    /// The ids of the workouts another app saved to Apple Health, to mark on the phone. Not part of the check-in.
+    let healthWorkouts: Set<UUID>
 
     /// The one place a check-in is put together. A part that is switched off isn't looked at.
     init(_ facts: CoachCheckInFacts, _ choices: CoachCheckInChoices, now: Date) {
@@ -34,10 +36,12 @@ nonisolated struct CoachCheckInDraft: Equatable, Sendable, CoachUnprinted {
         }
         // A part with nothing behind it had no switch on the page, so the coach isn't told of it either.
         made.switchedOn = Set(made.sentParts)
-        (checkIn, foodDaysLeftOut) = (made, leftOut)
+        (checkIn, foodDaysLeftOut, healthWorkouts) = (made, leftOut, facts.healthWorkouts)
     }
 
-    private init(_ checkIn: CheckIn, leftOut: [CalendarDay]) { (self.checkIn, foodDaysLeftOut) = (checkIn, leftOut) }
+    private init(_ checkIn: CheckIn, leftOut: [CalendarDay], healthWorkouts: Set<UUID>) {
+        (self.checkIn, foodDaysLeftOut, self.healthWorkouts) = (checkIn, leftOut, healthWorkouts)
+    }
 
     /// The same without the oldest day of the food log. Nil when there is none to leave out.
     private var withoutOldestFoodDay: CoachCheckInDraft? {
@@ -45,7 +49,7 @@ nonisolated struct CoachCheckInDraft: Equatable, Sendable, CoachUnprinted {
         var shorter = checkIn
         let oldest = days.removeFirst()
         shorter.food = days
-        return CoachCheckInDraft(shorter, leftOut: foodDaysLeftOut + [oldest.day])
+        return CoachCheckInDraft(shorter, leftOut: foodDaysLeftOut + [oldest.day], healthWorkouts: healthWorkouts)
     }
 
     /// Whole days only, the newest first, until the next one is too much.

@@ -8,6 +8,8 @@ import SwiftUI
 struct CoachCheckInWorkoutsPage: View {
     let checkIn: CheckIn
     let coach: String
+    /// The ids of the workouts another app saved to Apple Health.
+    let fromHealth: Set<UUID>
 
     var body: some View {
         let workouts = checkIn.workouts ?? []
@@ -17,7 +19,7 @@ struct CoachCheckInWorkoutsPage: View {
                 CoachLinkCard {
                     ForEach(workouts, id: \.id) { workout in
                         if workout.id != workouts.first?.id { CoachCheckInRule() }
-                        CoachCheckInWorkoutView(workout: workout)
+                        CoachCheckInWorkoutView(workout: workout, isFromHealth: fromHealth.contains(workout.id))
                     }
                 }
             }
@@ -32,12 +34,16 @@ struct CoachCheckInWorkoutsPage: View {
 /// One workout: its name, its day, and a line for each exercise.
 private struct CoachCheckInWorkoutView: View {
     let workout: CheckIn.Workout
+    let isFromHealth: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("\(Text(verbatim: workout.title).font(FernletFramedFont.bodyBold).foregroundStyle(WorldPalette.bark)) \(Text(verbatim: CoachLinkCopy.day(workout.day.date)).font(FernletFramedFont.note).foregroundStyle(WorldPalette.dim))")
                 .fernletWrappingText()
                 .accessibilityAddTraits(.isHeader)
+            if isFromHealth {
+                Text(verbatim: CoachCheckInCopy.fromHealth).font(FernletFramedFont.rowDetail).foregroundStyle(WorldPalette.dim).fernletWrappingText()
+            }
             ForEach(Array(workout.exercises.enumerated()), id: \.offset) { _, exercise in
                 CoachCheckInPair(name: CoachCheckInSetWords.name(exercise)) {
                     value(exercise.isSkipped ? CoachCheckInCopy.skipped : CoachCheckInSetWords.sets(exercise.sets), isQuiet: exercise.isSkipped)

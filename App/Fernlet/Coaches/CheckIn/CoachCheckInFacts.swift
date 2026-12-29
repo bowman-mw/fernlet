@@ -22,6 +22,8 @@ nonisolated struct CoachCheckInFacts: Equatable, Sendable, CoachUnprinted {
     var usesImperial = true
 
     var workouts: [CheckIn.Workout] = []
+    /// The ids of those ``workouts`` that another app saved to Apple Health. Shown to the person; the coach isn't told.
+    var healthWorkouts: Set<UUID> = []
     var food: [CheckIn.FoodDay] = []
     var sleep: CheckIn.Sleep?
     /// Whether every night of ``sleep`` came from Apple Health.

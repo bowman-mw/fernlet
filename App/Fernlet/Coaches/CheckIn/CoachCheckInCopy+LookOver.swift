@@ -113,6 +113,7 @@ extension CoachCheckInCopy {
     }
 
     static var skipped: String { String(localized: "coachCheckIn.all.skipped", defaultValue: "Skipped", comment: "Beside an exercise the person left out of a workout") }
+    static var fromHealth: String { String(localized: "coachCheckIn.all.fromHealth", defaultValue: "From Apple Health", comment: "Under a workout's name: another app saved it to Apple Health") }
     static var time: String { String(localized: "coachCheckIn.all.time", defaultValue: "Time", comment: "A row of a workout: how long it took") }
 
     static func exercise(_ name: String, insteadOf other: String) -> String {

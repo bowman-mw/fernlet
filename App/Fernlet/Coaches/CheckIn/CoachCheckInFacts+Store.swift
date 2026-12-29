@@ -24,6 +24,7 @@ extension CoachCheckInFacts {
         let settings = store.settings, usesImperial = shown ?? BodyMeasurementEntry.usesImperial
         var facts = CoachCheckInFacts(since: since, until: until, dayCount: keys.count, name: store.resolvedProximityDisplayName, usesImperial: usesImperial)
         facts.workouts = CoachCheckInWorkouts.finished(in: days, done: memory.done)
+        facts.healthWorkouts = Set(days.flatMap(\.workouts).filter(\.isHealthImported).map(\.id))
         facts.food = days.compactMap(food)
         facts.takeSleep(from: days)
         facts.takeWater(from: days, bottleOunces: settings.bottleOz)
