@@ -88010,19 +88010,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El agua en el mapa del Apple Watch viene de los mismos datos de OpenStreetMap."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El agua en el mapa del Apple Watch viene de los mismos datos de OpenStreetMap."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El agua en el mapa del Apple Watch viene de los mismos datos de OpenStreetMap."
           }
         }
