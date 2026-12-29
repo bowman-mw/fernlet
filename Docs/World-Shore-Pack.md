@@ -56,6 +56,11 @@ their sources and their public copy, release
 [`world-regions-v1`](https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1). Any screenshot or marketing image showing the fog
 needs the credit visible too.
 
+The Apple Watch map draws its water hexes from the same data. It shows "© OpenStreetMap" under the name for five seconds,
+once on the first screen after Fernlet opens and once in each workout outdoors, then lets it go, as the guideline allows
+(owner, 2026-12-28). A watch can't open the link, so
+Acknowledgments on the iPhone names the watch's map beside it.
+
 **Still open for a person, not settled by the guidelines:** whether App Store FairPlay reaches a resource file and
 whether Apple's end-user terms count as further restrictions (ODbL 4.7, 4.8; the public release asset is
 the unrestricted parallel copy 4.7b asks for), and whether to ask legal-questions@osmfoundation.org about the

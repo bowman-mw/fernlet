@@ -60,6 +60,20 @@ nonisolated enum WatchMapRules {
     static func saysNoStreets(isConnected: Bool, isWorkout: Bool, losses: Int, said: Int) -> Bool {
         !isConnected && isWorkout && losses != said
     }
+
+    /// OpenStreetMap's credit, for the water on the map: the iPhone's own (`WorldOpenStreetMapCredit.notice`), never
+    /// localized. The watch can't open the page the iPhone's links, which is why Acknowledgments there names this map.
+    static let credit = "© OpenStreetMap"
+
+    /// How long it stands under the name, in seconds (owner, 2026-12-28, pick B): the least the OSMF's attribution guideline
+    /// asks before a credit may go by itself.
+    static let creditSeconds = 5.0
+
+    /// Whether it stands there now: once the map draws the iPhone's piece where somebody sees it, until it has stood for
+    /// ``creditSeconds`` in one go (`wasSeen`). A wrist that goes down sooner, or a swipe away, starts it over.
+    static func showsCredit(drawsPiece: Bool, isInSight: Bool, wasSeen: Bool) -> Bool {
+        drawsPiece && isInSight && !wasSeen
+    }
 }
 
 /// The three steps the map zooms between (pick F): how far across the screen reaches.
