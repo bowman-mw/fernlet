@@ -608,7 +608,9 @@ struct MeshRoutedItemSealGoldenTests {
         // `AEAD.householdRadioFrameV1`), and no item seal is.
         // 2026-12-14 household step 3b: 131 → 132. The shared table registered the digest its two ids are made by
         // (`Hash.householdDishIDV1`), which no item seal touches.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 132)
+        // 2026-12-28: 132 → 134. The files a paired coach hands over registered two (`AEAD.coachFilePieceV1` and
+        // `AEAD.coachFileIndexV1`), sealed at rest on this phone, neither of which an item seal touches.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 134)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }
