@@ -33,15 +33,20 @@ struct CoachLinkNewKeyPage: View {
     }
 
     private var ask: some View {
-        CoachMeetPage {
-            CoachMeetHead(sprite: WorldSprites.lock, title: CoachLinkCopy.didChange(key.coachName), coach: key.coachName,
-                          sentence: CoachLinkCopy.typeTheNumber(key.coachName))
-            CoachLinkNumberField(typed: $typed, label: CoachLinkCopy.numberField(key.coachName))
-            CoachMeetLines(lines: askLines)
-        } footer: {
-            CoachLinkButton(title: CoachLinkCopy.checkNumber, identifier: "coachLink.key.check", action: check)
-                .disabled(typed.count < CoachLinkNumberField.length)
-            CoachLinkButton(title: String(localized: "Not now"), kind: .secondary, identifier: "coachLink.close", action: onClose)
+        ScrollViewReader { page in
+            CoachMeetPage {
+                CoachMeetHead(sprite: WorldSprites.lock, title: CoachLinkCopy.didChange(key.coachName), coach: key.coachName,
+                              sentence: CoachLinkCopy.typeTheNumber(key.coachName))
+                CoachLinkNumberField(typed: $typed, label: CoachLinkCopy.numberField(key.coachName)) {
+                    page.scrollTo(CoachLinkNumberField.place, anchor: .center)
+                }
+                .id(CoachLinkNumberField.place)
+                CoachMeetLines(lines: askLines)
+            } footer: {
+                CoachLinkButton(title: CoachLinkCopy.checkNumber, identifier: "coachLink.key.check", action: check)
+                    .disabled(typed.count < CoachLinkNumberField.length)
+                CoachLinkButton(title: String(localized: "Not now"), kind: .secondary, identifier: "coachLink.close", action: onClose)
+            }
         }
     }
 
@@ -87,9 +92,13 @@ struct CoachLinkNewKeyPage: View {
 /// Six boxes for six digits, three and three. One text field lies over them, so a paste and Delete work as anywhere, and VoiceOver finds one field.
 struct CoachLinkNumberField: View {
     static let length = 6
+    /// The field's place on its page, to scroll to.
+    static let place = "coachLink.key.field"
 
     @Binding var typed: String
     let label: String
+    /// Asks the page to show the boxes: while they are typed in, the keyboard and the buttons leave little room.
+    let onNeedsShowing: () -> Void
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -111,7 +120,13 @@ struct CoachLinkNumberField: View {
                 .contentShape(Rectangle())
                 .onTapGesture { isFocused = true }
                 .accessibilityLabel(Text(verbatim: label))
-                .accessibilityIdentifier("coachLink.key.field")
+                .accessibilityIdentifier(Self.place)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.bounds(of: .scrollView)?.height ?? 0 } action: { _ in
+            if isFocused { onNeedsShowing() }
+        }
+        .onChange(of: isFocused) { _, focused in
+            if focused { onNeedsShowing() }
         }
         .onChange(of: typed) { _, new in
             let digits = Self.digits(in: new)
