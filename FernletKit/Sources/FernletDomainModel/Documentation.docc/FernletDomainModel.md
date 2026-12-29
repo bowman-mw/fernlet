@@ -742,7 +742,7 @@ first played (the 219 motions, 3.4 MB, are not hashed at load), and ``WorkoutPac
 finds a still the manifest lists (`Stills-v1/{female,male}/exercise-NNN.png`).
 
 Since build step 4 the same files can also arrive as a downloaded pack. The app offers its folder with
-``WorkoutPack/offerDownloaded(_:)`` before anything reads the catalog, and ``WorkoutPack/served``, the copy
+``WorkoutPack/offerDownloaded(lookingUp:)`` before anything reads the catalog (the lookup runs off the main thread, in a ``WorkoutPackOffer``, and the first read waits for it), and ``WorkoutPack/served``, the copy
 every catalog reads, chooses once per process: the download when its version is above the bundled copy's,
 every file it lists (motions and stills too) matches its hash, and no bundled name is gone or has another animation id; else
 ``WorkoutPack/bundled``, whole, with one audit line (`workout.pack.download.notUsed`). The download is read

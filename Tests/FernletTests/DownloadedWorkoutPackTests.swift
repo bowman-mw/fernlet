@@ -388,6 +388,42 @@ struct DownloadedWorkoutPackTests {
 
     // MARK: - The wiring
 
+    /// The launch offers the pack as a lookup: it never runs on the offering thread (iOS warns that asking
+    /// where a pack is can hang the main thread), and the first read of the catalog waits for its answer.
+    @MainActor @Test func aLookupRunsOffTheMainThreadAndIsWaitedFor() {
+        let offer = WorkoutPackOffer()
+        let folder = URL(fileURLWithPath: "/a-downloaded-pack", isDirectory: true)
+        let ranOnMain = OSAllocatedUnfairLock<Bool?>(initialState: nil)
+        let isInTime = offer.offer(lookingUp: {
+            ranOnMain.withLock { $0 = Thread.isMainThread }
+            Thread.sleep(forTimeInterval: 0.05)
+            return folder
+        })
+        #expect(isInTime)
+        #expect(offer.take() == folder)
+        #expect(ranOnMain.withLock { $0 } == false)
+    }
+
+    /// A lookup offered after the catalog was read is refused and never run, as is a second lookup.
+    @Test func aLookupOfferedLateIsNeverRun() {
+        let ran = OSAllocatedUnfairLock(initialState: 0)
+        let count: @Sendable () -> URL? = {
+            ran.withLock { $0 += 1 }
+            return nil
+        }
+        let taken = WorkoutPackOffer()
+        #expect(taken.take() == nil)
+        #expect(!taken.offer(lookingUp: count))
+        #expect(!taken.offer(nil))
+        #expect(ran.withLock { $0 } == 0)
+
+        let doubled = WorkoutPackOffer()
+        #expect(doubled.offer(lookingUp: count))
+        #expect(!doubled.offer(lookingUp: count))
+        #expect(doubled.take() == nil)
+        #expect(ran.withLock { $0 } == 1)
+    }
+
     /// Once the catalog has been read, an offer changes nothing. Under the test harness none was made
     /// before it, so every other suite runs on the bundled copy.
     @Test func aLateOfferChangesNothing() throws {

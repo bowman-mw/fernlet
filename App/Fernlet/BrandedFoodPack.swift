@@ -10,7 +10,10 @@ import System
 nonisolated protocol BrandedFoodPack: Sendable {
     /// The database's file when this build's version of it is on the device, else nil. Asked again for
     /// every open and never stored: the system may move the file when it updates the pack.
-    func localDatabase() async -> URL?
+    ///
+    /// `@concurrent`: it runs off the caller's actor. The caller is on the main actor, where iOS warns that
+    /// asking where a pack is can hang; without the mark an async function stays on its caller's actor.
+    @concurrent func localDatabase() async -> URL?
     /// Downloads the newest pack, or throws (offline, no such pack, no space). `progress` hears the
     /// part that has arrived, 0 to 1, as it grows.
     func download(progress: @escaping @Sendable (Double) async -> Void) async throws
@@ -36,7 +39,7 @@ nonisolated struct AppleHostedFoodPack: BrandedFoodPack {
     /// gives a pack's size only over the network, and the button has to say it before that.
     static let downloadBytes: Int64 = 41_914_625
 
-    func localDatabase() async -> URL? {
+    @concurrent func localDatabase() async -> URL? {
         let url: URL
         do {
             url = try AssetPackManager.shared.url(for: FilePath(Self.databasePath))
