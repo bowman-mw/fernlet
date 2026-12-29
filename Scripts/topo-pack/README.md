@@ -27,3 +27,16 @@ scipy, matplotlib and Pillow, and osmium-tool to make the `.geojsonseq` input:
         wr/natural=wood,water wr/landuse=forest,reservoir wr/waterway=riverbank n/natural=peak \
         -O -o filtered.osm.pbf
     osmium export filtered.osm.pbf -f geojsonseq -O -o features.geojsonseq
+
+## The world count (build step 1, 2026-12-28)
+
+Three more scripts choose each 0.1-degree cell's tier (none, small, full) for the whole world:
+
+- `fetch_trail_sources.py` downloads OpenStreetMap from Geofabrik, the files in `world-sources.txt` (84 GB;
+  ask the owner first), and keeps trails, hiking routes and park boundaries.
+- `count_world_cells.py` counts km of trail, trail inside national parks, hiking routes and park cover per cell.
+- `tune_world_tiers.py` adds relief from NOAA's ETOPO1 grid, applies the rule, estimates the world's size
+  and draws the tier map. `--search` prints the total for a table of thresholds.
+
+Result on 2026-12-28: full at 50 km of trail and 100 m of relief (or 5 km of trail in a national park), small
+at 5 km of trail or a hiking route, gives about 5.0 GB: 2.3 % of land full, 9.5 % small.
