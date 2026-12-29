@@ -4,7 +4,8 @@ import WorldMapStore
 /// What one map drawing reads about the hexes, copied off the model so it can be built off the main actor:
 /// the level's uncovered hexes, the land they draw (the half-degree raster at World and Country; from State in the
 /// shore mask sampled over each hex, or without a mask the atlas's at its centre, kept per hex), the land the lines read
-/// (always the atlas's), the places looked up so far, and the crossed roads.
+/// (always the atlas's), the places looked up so far, and the crossed roads. With the heights overview it also works
+/// out each land hex's height look (``look(_:x:y:)``), kept per hex like the land.
 nonisolated struct WorldViewMapFacts: Sendable {
     /// The hex detail the facts are for.
     let detail: AtlasZoomDetail
@@ -36,6 +37,16 @@ nonisolated struct WorldViewMapFacts: Sendable {
     /// The land the level's hexes draw, per hex: the model's cache, plus what this drawing looked up (handed back to
     /// the model).
     private(set) var lands: [HexCell: Bool]
+    /// The heights overview, or nil to draw the land with no heights (``WorldHeightsFeature`` off, or no pack).
+    let heights: WorldHeightOverview?
+    /// Reads ``heights`` at the level whose cells are closest in size to this detail's hexes; holds the tiles one
+    /// drawing touches.
+    private var sampler: WorldHeightSampler?
+    /// A hex's width, flat side to flat side, in Mercator units.
+    private let across: Double
+    /// The height look of the level's land hexes, per hex (``WorldHeightHexLook/code``): the model's cache, plus what
+    /// this drawing worked out (handed back to the model).
+    private(set) var looks: [HexCell: UInt8]
 
     /// The named level the detail belongs to.
     var level: AtlasZoomLevel { detail.level }
@@ -45,7 +56,7 @@ nonisolated struct WorldViewMapFacts: Sendable {
          places: [HexCell: AtlasPlaceName?], roads: WorldRoadDrawing, lands: [HexCell: Bool],
          airports: Set<HexCell> = [], runways: [WorldViewRunway] = [], shore: (any WorldShoreReading)? = nil,
          wornRoads: WorldRoadDrawing = .none, wornRails: WorldRoadDrawing = .none, wornFerries: WorldRoadDrawing = .none,
-         rivers: WorldRiverTiles = .none) {
+         rivers: WorldRiverTiles = .none, heights: WorldHeightOverview? = nil, looks: [HexCell: UInt8] = [:]) {
         self.detail = detail
         self.raster = raster
         self.atlas = atlas
@@ -61,6 +72,10 @@ nonisolated struct WorldViewMapFacts: Sendable {
         self.wornRails = wornRails
         self.wornFerries = wornFerries
         self.rivers = rivers
+        self.heights = heights
+        across = 3.0.squareRoot() * detail.hexGrid.radius
+        sampler = heights.flatMap { WorldHeightSampler(overview: $0, hexAcross: 3.0.squareRoot() * detail.hexGrid.radius) }
+        self.looks = heights == nil ? [:] : looks
     }
 
     /// Whether `hex` is uncovered.
@@ -75,6 +90,18 @@ nonisolated struct WorldViewMapFacts: Sendable {
         if lands.count >= WorldViewModel.maxCachedHexes { lands = [:] }
         lands[hex] = land
         return land
+    }
+
+    /// The height look of the land hex `hex` (drawn at the unwrapped Mercator centre `x`, `y`): its colour band and
+    /// shade step from the overview, worked out once and kept (under ``WorldViewModel/maxCachedHexes``, as the land
+    /// is). ``WorldHeightHexLook/flat`` with no heights, so the hex draws as it always has.
+    mutating func look(_ hex: HexCell, x: Double, y: Double) -> WorldHeightHexLook {
+        guard sampler != nil else { return .flat }
+        if let known = looks[hex] { return WorldHeightHexLook(code: known) }
+        let look = sampler?.hexLook(x: x, y: y, across: across) ?? .flat
+        if looks.count >= WorldViewModel.maxCachedHexes { looks = [:] }
+        looks[hex] = look.code
+        return look
     }
 
     /// Whether the hex at the unwrapped Mercator centre `x`, `y` has a place for the lines to compare (the atlas's land).
@@ -148,7 +175,8 @@ nonisolated struct WorldViewMapDrawing: Sendable {
         let dark: Bool
     }
 
-    /// One fill colour's hexes, with their edge colour and whether they are uncovered.
+    /// One fill colour's hexes, with their edge colour and whether they are uncovered. With heights a screen has one
+    /// per colour band and shade step it shows, found and fogged apart (80 at most, far fewer in practice).
     struct HexFill: Sendable {
         let fill: UInt32, edge: UInt32
         let found: Bool
@@ -207,23 +235,30 @@ nonisolated struct WorldViewMapDrawing: Sendable {
 
     // MARK: Building
 
+    /// What sets a found colour's slot apart from the same colour's fogged slot while the hexes are sorted into
+    /// paths: a bit above the 24 a colour takes.
+    private static let foundSlot: UInt32 = 1 << 24
+
     /// Builds the drawing for `key` from `facts` (whose land cache grows with the hexes it looked up). Bounded:
     /// the hexes the build camera sees (``WorldViewCamera/maxDrawnHexes``).
     static func build(_ key: Key, facts: inout WorldViewMapFacts) -> WorldViewMapDrawing {
         let camera = key.camera
         let visible = camera.visibleHexes(limit: WorldViewCamera.maxDrawnHexes)
         let corners = cornerOffsets(camera)
+        // Keyed by found plus colour, never colour alone: a fogged and a found colour can never share a path.
         var fills: [UInt32: HexFill] = [:]
         var uncovered = Path()
         // Bounded: the hexes the build camera sees (maxDrawnHexes).
         for hex in visible {
             let land = facts.isLand(hex.cell, x: hex.x, y: hex.y), found = facts.isFound(hex.cell)
             let airport = facts.airports.contains(hex.cell)
-            let ink = airport ? WorldViewInk.airport : WorldViewInk.hex(land: land, found: found, dark: key.dark)
+            let look = land && !airport ? facts.look(hex.cell, x: hex.x, y: hex.y) : .flat
+            let ink = airport ? WorldViewInk.airport : WorldViewInk.hex(land: land, found: found, dark: key.dark, look: look)
             let outline = hexPoints(camera.screenPoint(x: hex.x, y: hex.y), corners)
+            let slot = ink.fill | (found || airport ? foundSlot : 0)
             // In place: the dictionary's path is the only reference, so adding to it never copies it.
-            fills[ink.fill, default: HexFill(fill: ink.fill, edge: ink.edge, found: found || airport, path: Path())].path.addLines(outline)
-            fills[ink.fill]?.path.closeSubpath()
+            fills[slot, default: HexFill(fill: ink.fill, edge: ink.edge, found: found || airport, path: Path())].path.addLines(outline)
+            fills[slot]?.path.closeSubpath()
             if found {
                 uncovered.addLines(outline)
                 uncovered.closeSubpath()

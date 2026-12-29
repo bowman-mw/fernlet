@@ -108,7 +108,9 @@ private struct WorldAtlasMapHook: ViewModifier {
                     ? .content(wanted == .flights ? WorldAtlasMapDemo.flightContent(atlas: store.worldFog.atlas.openedAtlas,
                                                                                     airports: store.worldLocation.flights.airportsShelf.pack(),
                                                                                     shore: shore)
-                        : WorldAtlasMapDemo.content(atlas: store.worldFog.atlas.openedAtlas, shore: shore)) : .store(store)
+                        : WorldAtlasMapDemo.content(atlas: store.worldFog.atlas.openedAtlas, shore: shore,
+                                                    heights: WorldHeightsFeature.isOn ? store.worldFog.atlas.openedHeights : nil))
+                    : .store(store)
                 WorldAtlasMapDebugHost(source: source, screen: wanted) { screen = nil }
             }
     }
@@ -127,7 +129,8 @@ struct WorldAtlasMapDebugHost: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(WorldPageBackground().ignoresSafeArea())
         } else {
-            WorldYourWorldPage(source: source, initialLevel: screen.level, initialCentre: screen.centre,
+            WorldYourWorldPage(source: source, initialLevel: UITestSupport.worldViewLevel ?? screen.level,
+                               initialCentre: UITestSupport.worldViewPlace ?? screen.centre,
                                onBack: { if screen == .preview { opened = false } else { onClose() } }, onClose: onClose)
         }
     }
@@ -152,13 +155,18 @@ enum WorldAtlasMapDemo {
     ]
 
     /// The demo content over `atlas` (nil: the sea alone), its hexes drawn from `shore`.
-    static func content(atlas: WorldAtlas?, shore: (any WorldShoreReading)? = nil) -> WorldViewContent {
+    /// With a place to open over (`FERNLET_UI_TEST_WORLD_AT`), the height look's demo fog is lifted too.
+    static func content(atlas: WorldAtlas?, shore: (any WorldShoreReading)? = nil,
+                        heights: WorldHeightOverview? = nil) -> WorldViewContent {
         let cities = cityPoints.compactMap { atlas?.city(at: $0) }
         let pins = cities.map { WorldViewCityPin(city: $0, name: WorldViewNames.city($0)) }
+        let place = UITestSupport.worldViewPlace
+        let cells = place == nil ? fogCells() : fogCells() + WorldHeightsDemo.fogCells(around: place)
         return WorldViewContent(atlas: atlas, pins: pins, cityCount: pins.count,
-                                countryCount: Set(cities.map(\.countryCode)).count, liftedCells: fogCells(),
+                                countryCount: Set(cities.map(\.countryCode)).count, liftedCells: cells,
                                 start: cityPoints.first, shore: shore, rivers: UITestSupport.worldViewRivers,
-                                roads: atlas.map { WorldDrawnRoads(atlas: $0, regions: UITestSupport.worldViewRivers) })
+                                roads: atlas.map { WorldDrawnRoads(atlas: $0, regions: UITestSupport.worldViewRivers) },
+                                heights: heights)
     }
 
     /// The airports of the demo flights: found ones first, then the ones only flown through.
