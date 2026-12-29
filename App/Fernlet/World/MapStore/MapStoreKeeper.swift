@@ -319,7 +319,7 @@ final class MapStoreKeeper {
         switch square.layer {
         case .world: WorldMapRegion(data: data, square: square) != nil
         case .land: WorldLandRegion(data: data, square: square) != nil
-        case .trails: false
+        case .trails, .topo: false
         }
     }
 }

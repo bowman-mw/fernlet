@@ -4,7 +4,7 @@
     python3 -I Scripts/map-store/build_topo_square.py square --south 38 --west -108 --tiers world-tiers.npy \
         --dem DEM_FOLDER --source usgs --features FEATURES.geojsonseq [--routes ROUTES.opl] [--osm-day 2026-12-28] --out OUT
 
-    python3 -I Scripts/map-store/build_topo_square.py group --south 38 --west -108 --side 2 --out PACKS/trails SQUARE.fwt ...
+    python3 -I Scripts/map-store/build_topo_square.py group --south 38 --west -108 --side 2 --out PACKS/topo SQUARE.fwt ...
 
 Only the build machine does this; the app never fetches any of the sources. The format's contract is
 Scripts/map-store/FWT1-Format.md, the reference reader is read_topo_square.py and the self-test is topo_selftest.py,

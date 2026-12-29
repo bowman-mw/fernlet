@@ -18,13 +18,16 @@ public nonisolated enum MapStoreFormatError: Error, Equatable, Sendable {
 public nonisolated struct MapStoreSquare: Hashable, Sendable {
     /// What a square holds. The numbers are the format's, frozen.
     public enum Layer: UInt8, Sendable, CaseIterable {
-        /// Trail maps, for later.
+        /// Meant for trail maps once and never used: they are ``topo``. Kept because the number is taken for good.
         case trails = 1
         /// Your world's rivers and small lakes.
         case world = 2
         /// Heights, named peaks and parks (``WorldLandRegion``). An app from before it refuses a whole edition that names
         /// it, so an edition comes as two files: one without this layer for those apps, one with it.
         case land = 3
+        /// The watch's topographic map: a whole group of squares (``WorldTopoGroup``). Only a topographic edition
+        /// (``MapStoreTopoEdition``) lists it, and that lists nothing else.
+        case topo = 4
     }
 
     /// What the square holds.
@@ -44,9 +47,17 @@ public nonisolated struct MapStoreSquare: Hashable, Sendable {
         self.side = side
     }
 
-    /// Whether the square lies on the globe.
+    /// The sides of a topographic group, in half degrees: a block of 32 degrees, halved down to one.
+    private static let groupSides: Set<Int> = [2, 4, 8, 16, 32, 64]
+
+    /// Whether the square lies on the globe. A topographic group is a block of a grid counted from 90 N 180 W, and one
+    /// that starts at 172 E may run past 180, where it holds no square.
     var isOnGlobe: Bool {
-        side > 0 && south >= -180 && south + side <= 180 && west >= -360 && west + side <= 360
+        if layer == .topo {
+            return Self.groupSides.contains(side) && south >= -180 && south + side <= 180 && (-360..<360).contains(west)
+                && (180 - south).isMultiple(of: side) && (west + 360).isMultiple(of: side)
+        }
+        return side > 0 && south >= -180 && south + side <= 180 && west >= -360 && west + side <= 360
     }
 
     /// The square as the file names and keys spell it. Frozen: `Scripts/map-store/build_edition.py` writes the same.
@@ -59,6 +70,9 @@ public nonisolated struct MapStoreSquare: Hashable, Sendable {
 /// is what gives them meaning. The checksums are what makes a square genuine. The key proves nothing by itself: it is
 /// in every phone that has the edition, so anybody, the host included, can take it from there. Never write copy that
 /// says nobody can know which area was downloaded (owner, 2026-12-27).
+///
+/// The topographic map has an edition of its own, with another key and another list (``MapStoreTopoEdition``). This one
+/// refuses a list that names its layer.
 ///
 /// **Refuses, never traps**: a wrong magic, sizes that do not add up, an unknown layer, a square off the globe or
 /// listed twice, and more squares or parts than ``maxSquares`` and ``maxParts``.
@@ -84,8 +98,12 @@ public nonisolated struct MapStoreEdition: Sendable {
     /// What sealing adds to a file: a 12-byte nonce and a 16-byte tag.
     public static let sealingBytes = 28
 
+    /// The layers this list may name.
+    private static let layers: Set<MapStoreSquare.Layer> = [.trails, .world, .land]
+
     private static let headerBytes = 64
-    private static let entryBytes = 26
+    /// One row's length, here and in a topographic edition's list of groups.
+    static let entryBytes = 26
 
     /// The edition's number, which only goes up.
     public let number: UInt32
@@ -112,15 +130,21 @@ public nonisolated struct MapStoreEdition: Sendable {
         // Bounded: maxSquares.
         for index in 0..<count {
             let (square, entry) = try Self.entry(bytes, at: Self.headerBytes + index * Self.entryBytes)
-            guard entry.length <= size * Self.maxParts, list.updateValue(entry, forKey: square) == nil else {
+            guard Self.layers.contains(square.layer), entry.length <= size * Self.maxParts, list.updateValue(entry, forKey: square) == nil else {
                 throw MapStoreFormatError.badEdition
             }
         }
-        number = UInt32(Self.integer(bytes, at: 4, count: 4))
-        partBytes = size
-        folder = Self.hex(bytes[12..<28])
-        key = SymmetricKey(data: bytes[28..<60])
-        squares = list
+        self.init(head: bytes, partBytes: size, squares: list)
+    }
+
+    /// The edition of `head`'s number, folder and key, which every edition file has in the same places. The caller has
+    /// checked the bytes, the size and the list.
+    init(head: [UInt8], partBytes: Int, squares: [MapStoreSquare: Entry]) {
+        number = UInt32(Self.integer(head, at: 4, count: 4))
+        self.partBytes = partBytes
+        folder = Self.hex(head[12..<28])
+        key = SymmetricKey(data: head[28..<60])
+        self.squares = squares
     }
 
     /// How many files `entry`'s square is cut into.
@@ -176,7 +200,7 @@ public nonisolated struct MapStoreEdition: Sendable {
     }
 
     /// One row of the list.
-    private static func entry(_ bytes: [UInt8], at offset: Int) throws -> (MapStoreSquare, Entry) {
+    static func entry(_ bytes: [UInt8], at offset: Int) throws -> (MapStoreSquare, Entry) {
         guard let layer = MapStoreSquare.Layer(rawValue: bytes[offset]) else { throw MapStoreFormatError.badEdition }
         let square = MapStoreSquare(layer: layer,
                                     south: Int(Int16(truncatingIfNeeded: integer(bytes, at: offset + 1, count: 2))),
@@ -188,7 +212,7 @@ public nonisolated struct MapStoreEdition: Sendable {
     }
 
     /// A little-endian number of at most four bytes. The caller has checked the length.
-    private static func integer(_ bytes: [UInt8], at offset: Int, count: Int) -> Int {
+    static func integer(_ bytes: [UInt8], at offset: Int, count: Int) -> Int {
         (0..<count).reduce(0) { $0 | Int(bytes[offset + $1]) << (8 * $1) }
     }
 
