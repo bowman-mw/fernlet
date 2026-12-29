@@ -88006,6 +88006,28 @@
         }
       }
     },
+    "The water on the Apple Watch map comes from the same OpenStreetMap data." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agua en el mapa del Apple Watch viene de los mismos datos de OpenStreetMap."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agua en el mapa del Apple Watch viene de los mismos datos de OpenStreetMap."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agua en el mapa del Apple Watch viene de los mismos datos de OpenStreetMap."
+          }
+        }
+      }
+    },
     "The weight here is help. Pick the help that leaves you about 2 reps to spare." : {
       "comment" : "Guided workout: the first-time ask on an assisted machine (assisted pull-up, assisted dip), where the weight on the stack helps the person, so a bigger number is easier.",
       "localizations" : {
