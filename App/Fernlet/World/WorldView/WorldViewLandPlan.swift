@@ -68,7 +68,7 @@ nonisolated struct WorldViewLandMark: Identifiable, Hashable, Sendable {
 ///
 /// - **Peaks**, highest first: a peak is left out when a higher one stands within ``nameSpacing`` of it (``markSpacing``
 ///   before names show), or when its mountain and plate would touch a city's square or label, an airport's mark, a park's
-///   name or a higher peak's. The spacings are the approved pictures' own.
+///   name or a higher peak's. The named spacing is the approved pictures' own.
 /// - **Park names**: a park with a name whose main label is in the file and that covers ``minParkHexes`` hexes, national
 ///   parks first, then the largest. They stand far apart (``parkSpacing``), so a screen has about one, as drawn, and move
 ///   up or down a little rather than cover a city.
@@ -77,8 +77,9 @@ nonisolated struct WorldViewLandPlan: Sendable {
     static let namesFrom = 3.5
     /// How near two named peaks may stand, across and down, in points.
     static let nameSpacing = CGSize(width: 120, height: 84)
-    /// How near two mountains without names may stand.
-    static let markSpacing = CGSize(width: 46, height: 40)
+    /// How near two mountains without names may stand: about ten to a phone's screen over a range (the owner, 2026-12-29:
+    /// more than that only where the map shows trails, which it does not yet).
+    static let markSpacing = CGSize(width: 96, height: 84)
     /// How near two park names may stand.
     static let parkSpacing = CGSize(width: 240, height: 300)
     /// How many hexes a park covers before the map names it.
@@ -206,6 +207,8 @@ nonisolated enum WorldViewLandMarks {
     static let peakPlateDrop = 8.0
     /// The most letters of a park's name on one line, and of a peak's.
     static let maxLetters = (park: 20, peak: 30)
+    /// The most lines a park's name takes.
+    static let maxParkLines = 4
 
     /// Every peak of `regions`, highest first (the west and south one first of two as high), named in `language`.
     static func peaks(of regions: [WorldLandRegion], language: FernletLanguage) -> [WorldViewLandMark] {
@@ -238,14 +241,32 @@ nonisolated enum WorldViewLandMarks {
                                  x: WorldViewCamera.wrap(unit.x), y: unit.y, drop: 0, variant: variant)
     }
 
-    /// A park's name on its plate: one line, or two split as evenly as its words allow (the owner's pick 9 of 2026-12-28),
-    /// each cut with three dots when even that is too long.
+    /// A park's name on its plate, whole: one line, or as few as hold it at ``maxLetters`` a line, split as evenly as its
+    /// words allow (the owner's pick 9 of 2026-12-28, and "multiple lines" of 2026-12-29). Only a name too long for
+    /// ``maxParkLines``, or a word too long for a line, is cut with three dots. Bounded: the lines, and the letters of one.
     static func parkLines(_ name: String) -> [String] {
         guard name.count > maxLetters.park else { return [name] }
         let words = name.split(separator: " ").map(String.init)
-        let splits = (1..<max(words.count, 1)).map { (words[..<$0].joined(separator: " "), words[$0...].joined(separator: " ")) }
-        guard let best = splits.min(by: { max($0.0.count, $0.1.count) < max($1.0.count, $1.1.count) }) else { return [cut(name, to: maxLetters.park + 6)] }
-        return [cut(best.0, to: maxLetters.park + 6), cut(best.1, to: maxLetters.park + 6)]
+        for count in 2...maxParkLines {
+            for letters in (name.count / count)...max(maxLetters.park, name.count / count) {
+                let lines = wrapped(words, at: letters)
+                if lines.count <= count, lines.allSatisfy({ $0.count <= maxLetters.park }) { return lines }
+            }
+        }
+        let lines = wrapped(words, at: maxLetters.park)
+        let last = lines.dropFirst(maxParkLines - 1).joined(separator: " ")
+        return (lines.prefix(maxParkLines - 1) + (last.isEmpty ? [] : [last])).map { cut($0, to: maxLetters.park + 6) }
+    }
+
+    /// `words` in lines of at most `letters`, each line filled before the next; a longer word has a line to itself.
+    private static func wrapped(_ words: [String], at letters: Int) -> [String] {
+        words.reduce(into: [String]()) { lines, word in
+            if let line = lines.last, line.count + 1 + word.count <= letters {
+                lines[lines.count - 1] = line + " " + word
+            } else {
+                lines.append(word)
+            }
+        }
     }
 
     /// `text`, cut to `letters` with three dots when it is longer.

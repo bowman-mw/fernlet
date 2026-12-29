@@ -203,17 +203,30 @@ struct WorldViewLandTests {
         #expect(plan(7) == ["Peak"] && plan(9) == ["Park"])
     }
 
+    /// At City, where mountains carry no names, a range as full of peaks as the Rockies shows about ten to a screen.
+    @Test func cityShowsAFewMountainsOnly() {
+        let step = 12, camera = Self.camera(WebMercator.geo(x: 0.2, y: 0.4), zoom: 3), screen = CGRect(origin: .zero, size: Self.phone)
+        // Bounded: a peak every 20 points over two screens, in a scattered order of height.
+        let peaks = (0..<3_600).map { number -> WorldViewLandMark in
+            let place = number * 1_777 % 3_600
+            return Self.mark("\(place)", east: Double(place % 40) * 20 - 400, south: Double(place / 40) * 20 - 900, step: step)
+        }
+        let plan = WorldViewLandPlan(step: step, peaks: peaks, parks: [], cities: nil, flights: .none)
+        let onScreen = plan.marks.filter { screen.contains(camera.screenPoint(x: $0.x, y: $0.y)) }.count
+        #expect((8...32).contains(onScreen), "\(onScreen) mountains")
+    }
+
     /// Every mark the plan has on a screen is drawn, however many stand just outside it.
     @Test func everyMarkOnTheScreenIsDrawn() {
         let step = 12, camera = Self.camera(WebMercator.geo(x: 0.2, y: 0.4), zoom: 3)
         // Bounded: a field of mountains nine screens large, each clear of the next.
-        let peaks = (-14...14).flatMap { column in
-            (-34...34).map { row in Self.mark("\(column).\(row)", east: Double(column) * 50, south: Double(row) * 44, step: step) }
+        let peaks = (-9...9).flatMap { column in
+            (-19...19).map { row in Self.mark("\(column).\(row)", east: Double(column) * 100, south: Double(row) * 88, step: step) }
         }
         let plan = WorldViewLandPlan(step: step, peaks: peaks, parks: [], cities: nil, flights: .none)
         let shown = Set(plan.marks(on: camera).map(\.id)), screen = CGRect(origin: .zero, size: Self.phone)
         let onScreen = plan.marks.filter { screen.contains(camera.screenPoint(x: $0.x, y: $0.y)) }
-        #expect(plan.marks.count == peaks.count && onScreen.count > 100)
+        #expect(plan.marks.count == peaks.count && onScreen.count > 30)
         #expect(onScreen.allSatisfy { shown.contains($0.id) })
     }
 
@@ -241,10 +254,14 @@ struct WorldViewLandTests {
         #expect(WorldViewCopy.parkSpoken("Hixon Forest") == "Hixon Forest, park")
     }
 
-    /// A long park name takes two even lines; a short one stays on one; one no plate can hold is cut.
-    @Test func longParkNamesTakeTwoLines() {
+    /// A long park name takes as many even lines as it needs, whole; a short one stays on one; one no plate can hold is cut.
+    @Test func longParkNamesTakeMoreLines() {
         #expect(WorldViewLandMarks.parkLines("Hixon Forest") == ["Hixon Forest"])
         #expect(WorldViewLandMarks.parkLines("Rocky Mountain National Park") == ["Rocky Mountain", "National Park"])
+        let refuge = "Upper Mississippi River National Wildlife and Fish Refuge", lines = WorldViewLandMarks.parkLines(refuge)
+        #expect(lines.count > 2 && lines.count <= WorldViewLandMarks.maxParkLines && lines.joined(separator: " ") == refuge)
+        let endless = WorldViewLandMarks.parkLines(Array(repeating: "Wilderness", count: 25).joined(separator: " "))
+        #expect(endless.count == WorldViewLandMarks.maxParkLines && endless.last?.hasSuffix("…") == true)
         #expect(WorldViewLandMarks.parkLines(String(repeating: "a", count: 90)).first?.hasSuffix("…") == true)
         #expect(WorldViewLandMarks.parkLines("").count == 1)
     }
