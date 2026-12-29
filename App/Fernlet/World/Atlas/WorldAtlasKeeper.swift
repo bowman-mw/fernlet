@@ -140,6 +140,11 @@ final class WorldAtlasKeeper {
     /// Called once with the ground under a trip (``WorldTransitGeography``: shore, atlas roads, rail pack) when the
     /// background open (``beginOpening()``) has all three; set it before that. The app hands it to the fog keeper.
     @ObservationIgnored var onTransitGeography: (@MainActor (any WornTransitGeography) -> Void)?
+    /// Opens the heights overview (the bundled `WorldHeights.pack`; tests may swap it). Opening reads only the
+    /// file's table.
+    @ObservationIgnored var openHeights: @Sendable () -> WorldHeightOverview? = { WorldHeightShelf.bundled() }
+    /// The heights overview once its opening was tried: `.some(nil)` when there is none this session.
+    @ObservationIgnored private var heights: WorldHeightOverview??
     /// Opens the rail pack off the main actor (the bundled `WorldRail.pack`; tests may swap it).
     @ObservationIgnored var openRail: @Sendable () -> WorldRail? = WorldRailShelf.bundled()
 
@@ -276,6 +281,16 @@ final class WorldAtlasKeeper {
         let made = WorldDrawnRoads(atlas: atlas, regions: regions)
         roads = made
         return made
+    }
+
+    /// The land heights in the app, for the maps that colour and shade by height (Your world), opened on first use.
+    /// Nil with none: they draw the land with no heights. The passport never reads them. Public data that ships in
+    /// the app, so a decoy draws from it too.
+    var openedHeights: WorldHeightOverview? {
+        if let heights { return heights }
+        let opened = openHeights()
+        heights = .some(opened)
+        return opened
     }
 
     /// The shore mask in the app, which the passport and a trip's geography read, opened on first use like the
