@@ -116,13 +116,26 @@ Scripts/world-atlas/build_world_shore.py, is in this repository, and the pack is
 (https://github.com/bowman-mw/fernlet/releases/tag/world-shore-v1); see Docs/World-Shore-Pack.md and
 App/Fernlet/World/Atlas/WorldShore.LICENSE.txt. Only that pack and notice are under the ODbL.
 
+Map data (the map regions the app downloads from maps.fernlet.com when Download maps is on)
+
+© OpenStreetMap contributors. The regions are a database built from OpenStreetMap data and are available under the
+Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/,
+https://www.openstreetmap.org/copyright). Their rivers, small lakes, highways and main roads come from Geofabrik's
+continent extracts of OpenStreetMap (https://download.geofabrik.de/, data of 2026-12-27); their land and water are
+copied from WorldShore.pack above. The roads also carry the numbers of the Natural Earth roads they replace (public
+domain). Fernlet changed the data: rivers, lakes and major roads were picked out by kind and size, joined, simplified,
+measured, cut into squares and compressed. The app downloads encrypted files; the same regions, not encrypted, are
+free to download from this repository's releases
+(https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1). The scripts that make them, Scripts/map-store/,
+are in this repository. Only the regions and their notice are under the ODbL.
+
 Map data (the World atlas, App/Fernlet/World/Atlas/WorldAtlas.pack)
 
 The atlas is built on the build machine by Scripts/world-atlas/ and ships
-inside the app; the app never downloads map data.
+inside the app; the app never downloads it.
 
 Land, minor islands, lakes, marine areas, countries, states and provinces,
-populated places, urban areas and major roads: Natural Earth (https://www.naturalearthdata.com/), 1:10m, in the
+populated places, urban areas and the major roads built into the app: Natural Earth (https://www.naturalearthdata.com/), 1:10m, in the
 public domain. No credit is required; Fernlet gives it anyway.
 
 Climate zones: Beck, H. E., Zimmermann, N. E., McVicar, T. R., Vergopolan,
