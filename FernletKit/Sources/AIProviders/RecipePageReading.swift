@@ -106,7 +106,7 @@ extension RecipeWebImporter {
             sourceURL: sourceURL, name: draft.name, ingredients: keptLines(of: draft),
             summary: summary.isEmpty ? "Imported with on-device extraction." : summary,
             servings: draft.servings, protein: estimate.protein, carbs: estimate.carbs, fat: estimate.fat,
-            alcohol: estimate.alcohol, steps: steps.isEmpty ? nil : steps,
+            alcohol: estimate.alcohol, fiber: estimate.fiber, steps: steps.isEmpty ? nil : steps,
             uncountedIngredientCount: estimate.uncountedLines, estimatedIngredientCount: estimate.estimatedLines)
     }
 }

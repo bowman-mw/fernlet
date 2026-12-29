@@ -79,7 +79,7 @@ struct NoTrackingBoundaryTests {
         "FernletKit/Sources",
         "App/FernletWidgets",
         "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets",
         "Tests/FernletTests",
         "Tests/FernletUITests"
     ]
@@ -92,7 +92,7 @@ struct NoTrackingBoundaryTests {
         "FernletKit/Sources",
         "App/FernletWidgets",
         "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// Floor for the all-target Swift scan (536 files at the time of writing). Set well below the real
@@ -108,7 +108,7 @@ struct NoTrackingBoundaryTests {
     /// `PowerOfTenBoundaryTests.everyAppTargetIsInTheListsOfItsBundleFiles()` holds it to the `App/`
     /// directories on disk, so a new target cannot ship plists this wall never opens.
     static let bundleRoots = [
-        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
+        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// Floor for the plist-family scan (15 files at the time of writing: 5 Info.plist, 5
@@ -176,10 +176,10 @@ struct NoTrackingBoundaryTests {
     /// pure local computation, no network code — from Fernlet's fork since 2026-10-25: upstream 1.10.0
     /// with only `Package.swift`'s iOS floor raised, so the app image keeps class_ro_t signing
     /// (Docs/Enhanced-Security.md). ProximityKit is Fernlet's own peer-to-peer subsystem,
-    /// moved with its history to a repository of its own at plan step A1.3 and pinned at exactly 0.1.1
-    /// since the re-pin of 2026-10-17: it depends on nothing, and its repository's CI holds its code to
+    /// moved with its history to a repository of its own at plan step A1.3 and pinned at exactly 0.5.0
+    /// since the re-pin of 2026-12-24: it depends on nothing, and its repository's CI holds its code to
     /// the same rules (no tracking SDK or symbol, no HTTP client, and Network.framework's local-link API
-    /// in its three radio files alone). That it names no internet host is its own no-tracking scan's to hold
+    /// in its four radio files alone, the fourth a hosted session, which Fernlet only joins as a guest, to meet a coach, behind a switch that is off in every shipping build). That it names no internet host is its own no-tracking scan's to hold
     /// (`Scripts/no-tracking-scan.py` there, which refuses a `scheme://` literal on any code line of its
     /// sources): ``hardcodedNetworkDestinationsAreExactlyTheAllowlist()`` reads Fernlet's code only. Any
     /// other package URL fails here, whether or not its name is on ``bannedSDKModules``: the banned
@@ -211,7 +211,8 @@ struct NoTrackingBoundaryTests {
     /// Notably ABSENT and intentionally so: `fernlet.com`. The developer's own domain hosts the static
     /// marketing/privacy site (`Site/`) and, eventually, universal-link landing pages — it is never a
     /// destination the app POSTs to. If a row for a developer-operated host ever appears below, that
-    /// is the moment to ask what it carries.
+    /// is the moment to ask what it carries. One has since 2026-12-27, `maps.fernlet.com`, and its row
+    /// says what it carries.
     ///
     /// Apple-operated services (CloudKit, WeatherKit, push, the App Store) reach the network through
     /// system frameworks with no host in our source, so they cannot appear in this list; the mesh
@@ -221,7 +222,7 @@ struct NoTrackingBoundaryTests {
         PermittedDestination(
             host: "html.duckduckgo.com",
             reason: """
-            One of the four hosts the app itself chooses to contact. DuckDuckGo's no-JS HTML search \
+            One of the five hosts the app itself chooses to contact. DuckDuckGo's no-JS HTML search \
             endpoint, behind the web-nutrition-lookup opt-in: it receives the typed product query and \
             nothing else — no account, no identifier, no health data (Fernlet/FoodProductWebImporter.swift).
             """
@@ -232,7 +233,7 @@ struct NoTrackingBoundaryTests {
             Another host the app itself chooses to contact: Open Food Facts' read-only product API \
             (v3.4), for the optional online UPC lookup when a scanned barcode misses every local catalog. \
             Behind the SAME web-nutrition-lookup consent (webNutritionLookupEnabled + the recorded \
-            .accepted decision), and only on an explicit tap per lookup. It receives the barcode digits \
+            .accepted decision); without a tap only after the person's own yes to that (BarcodeAutoLookupChoice). It receives the barcode digits \
             in the path, a fixed field list, Accept, Accept-Language: en, and a User-Agent naming the \
             app, its version and the project site — no account, no email, no identifier, no health data; \
             plus the IP address and TLS metadata any HTTPS request carries. Fetched through \
@@ -275,6 +276,21 @@ struct NoTrackingBoundaryTests {
             """
         ),
         PermittedDestination(
+            host: "maps.fernlet.com",
+            reason: """
+            The fifth host the app itself chooses to contact, and the first of the developer's own (owner \
+            2026-12-27, downloaded maps): a Cloudflare R2 bucket that hands out encrypted map files of one size \
+            with meaningless names and runs no code. Behind the person's own "Download maps" (MapsChoice): \
+            unanswered or "Use standard maps" makes no client, so no request. It receives the edition's folder and \
+            a file name in the path, and four fixed headers, the same on every phone: no place, account, identifier, \
+            version or language; plus the IP address and TLS metadata any HTTPS request carries. It is never POSTed \
+            to. The key is in every phone, so Cloudflare could work out which area a file is; the owner accepted \
+            that on 2026-12-27, and copy never claims otherwise (Docs/No-Tracking-Wall.md §6). Fetched through \
+            EphemeralWebSession with redirects refused, a fixed size and a 15 s idle timeout \
+            (Fernlet/World/MapStore/MapStoreClient.swift). Data is ODbL; the map carries "© OpenStreetMap".
+            """
+        ),
+        PermittedDestination(
             host: "www.adsb.lol",
             reason: """
             Not fetched. adsb.lol's privacy and licence page, which the map's "© adsb.lol contributors" credit \
@@ -306,9 +322,10 @@ struct NoTrackingBoundaryTests {
             reason: """
             Not fetched. OpenStreetMap's copyright page, which the OSMF's attribution guideline asks a map \
             credit to link. A `Link` hands it to Safari when the user taps the small "© OpenStreetMap" on a \
-            map drawing the bundled WorldShore.pack; the app sends it nothing and holds no client for it \
+            map drawing the bundled WorldShore.pack or a downloaded map region; the app sends it nothing and \
+            holds no client for it \
             (Fernlet/World/Map/WorldOpenStreetMapCredit.swift). The pack ships inside the app and is never \
-            fetched (Docs/World-Shore-Pack.md).
+            fetched (Docs/World-Shore-Pack.md); the regions come from maps.fernlet.com.
             """
         ),
         PermittedDestination(
@@ -346,7 +363,7 @@ struct NoTrackingBoundaryTests {
         )
     ]
 
-    /// The five files in shipping code that may PERFORM an outbound fetch.
+    /// The six files in shipping code that may PERFORM an outbound fetch.
     ///
     /// This closes the gap the host allowlist cannot: a host assembled at runtime from string pieces
     /// (`"api." + "tracker.io"`) has no `https://` literal to find. Pinning WHERE an HTTP client may
@@ -359,13 +376,15 @@ struct NoTrackingBoundaryTests {
     /// picks 2026-11-30) asks only for a post the person shared into Fernlet, at that post's own address
     /// with its share parameters cut, and builds one address itself, the Instagram embed page's; it
     /// follows a redirect only within the site and never to a login page, and it is paced (40 posts a
-    /// day per site, an hour's rest after a refusal, no retry).
+    /// day per site, an hour's rest after a refusal, no retry). The map store client talks to exactly one
+    /// fixed host with every redirect refused, and exists only once the person chose "Download maps".
     private static let pinnedWebImporterFiles: Set<String> = [
         "FoodProductWebImporter.swift",  // product-page lookup (opt-in web nutrition lookup)
         "RecipeWebImporter.swift",       // recipe import from a URL the user pasted/shared
         "OpenFoodFactsClient.swift",     // barcode lookup on Open Food Facts (same opt-in, one tap each)
         "LiveAircraftClient.swift",      // live planes on Home's map (its own off-by-default switch, 2026-11-19)
-        "RecipePostClient.swift"         // a shared Instagram / TikTok post, on the person's own share (2026-11-30)
+        "RecipePostClient.swift",        // a shared Instagram / TikTok post, on the person's own share (2026-11-30)
+        "MapStoreClient.swift"           // downloaded maps, only after "Download maps" (2026-12-27)
     ]
 
     /// The hosts each HTTP-client file may hardcode — an exact set PER FILE, so a destination
@@ -378,6 +397,7 @@ struct NoTrackingBoundaryTests {
         "OpenFoodFactsClient.swift": ["world.openfoodfacts.org"],
         "LiveAircraftClient.swift": ["api.adsb.lol"],
         "RecipePostClient.swift": ["www.instagram.com"],
+        "MapStoreClient.swift": ["maps.fernlet.com"],
         "EphemeralWebSession.swift": []
     ]
 
@@ -525,7 +545,8 @@ struct NoTrackingBoundaryTests {
         "App/FernletWidgets/PrivacyInfo.xcprivacy",
         "App/FernletMessagesExtension/PrivacyInfo.xcprivacy",
         "App/FernletFoodDownloader/PrivacyInfo.xcprivacy",
-        "App/FernletWatch/PrivacyInfo.xcprivacy"
+        "App/FernletWatch/PrivacyInfo.xcprivacy",
+        "App/FernletWatchWidgets/PrivacyInfo.xcprivacy"
     ]
 
     /// Declared-purpose values that mean "this data feeds advertising or developer-side measurement".
@@ -674,11 +695,12 @@ struct NoTrackingBoundaryTests {
     }
 
     /// A raw HTTP client may exist only in the pinned fetchers (the two web importers, the Open
-    /// Food Facts client, the live-planes client and the Instagram / TikTok post client) and the
+    /// Food Facts client, the live-planes client, the Instagram / TikTok post client and the map store client) and the
     /// session factory they share, and each of those files may hardcode exactly its own hosts: the
     /// DuckDuckGo search endpoint and its redirect base in the product importer,
     /// `world.openfoodfacts.org` in the Open Food Facts client, `api.adsb.lol` in the live-planes
-    /// client, `www.instagram.com` (the embed page) in the post client, and none in the others.
+    /// client, `www.instagram.com` (the embed page) in the post client, `maps.fernlet.com` in the map store
+    /// client, and none in the others.
     ///
     /// The host allowlist alone can be evaded by assembling a hostname at runtime; this cannot. A new
     /// `URLSession` anywhere else in shipping code — a "telemetry uploader", a "config fetcher" — fails
@@ -1289,7 +1311,7 @@ struct NoTrackingBoundaryTests {
     }
 
     /// The Bonjour service types of radios that no longer exist are gone from the app's plist, and
-    /// the four live QUIC ones are still declared.
+    /// the five live QUIC ones are still declared.
     ///
     /// `NSBonjourServices` is a **public claim about what this app does on the local network** — it
     /// is what the OS shows behind the Local Network prompt and what §4c's table is written
@@ -1308,7 +1330,8 @@ struct NoTrackingBoundaryTests {
     /// letter. The live set is now the QUIC types and nothing else (a fourth, `_fernlet-workout._udp`, since
     /// finished workouts nearby, 2026-12-12, retired on 2026-12-17 when workouts moved onto the recipe radio and
     /// now in ``retiredBonjourServiceTypes``, and `_fernlet-catchup._udp`, with a household's phones
-    /// catching up nearby, step 3a, 2026-12-13, whose radio nothing starts yet); deleting one of those is
+    /// catching up nearby, step 3a, 2026-12-13, whose radio nothing starts yet, and `_fernlet-trainee._udp`, meeting a coach's
+    /// device, 2026-12-26, whose radio starts only behind `CoachMeetingFeature`); deleting one of those is
     /// exactly the silent death this cell's presence half exists to catch — no log, no observable
     /// state, no other test.
     ///
@@ -1363,14 +1386,15 @@ struct NoTrackingBoundaryTests {
         "_fernlet-workout._udp"
     ]
 
-    /// The service types that must stay declared: the four QUIC radios (mesh, presence, recipe
-    /// share, which carries workouts too since 2026-12-17, and household catch-up), and nothing else since the deletion round. Frozen automation tokens, never display
+    /// The service types that must stay declared: the five QUIC radios (mesh, presence, recipe
+    /// share, which carries workouts too since 2026-12-17, household catch-up, and meeting a coach), and nothing else since the deletion round. Frozen automation tokens, never display
     /// strings.
     private static let liveBonjourServiceTypes: Set<String> = [
         "_fernlet-mesh2._udp",
         "_fernlet-near2._udp",
         "_fernlet-recipe2._udp",
-        "_fernlet-catchup._udp"
+        "_fernlet-catchup._udp",
+        "_fernlet-trainee._udp"
     ]
 
     /// Declared, but backed by no radio in this app: the coach channel's pair (plan §18 decision 4,

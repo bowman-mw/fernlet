@@ -125,8 +125,11 @@ struct GuidedWorkoutRunStoreTests {
         #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: s.exercises, goal: goal))
     }
 
-    /// A planned lifting session — warm-up, activation, lifts, cool-down — starts its run at the plan
-    /// card's estimate with its changeovers in it: about a minute before each exercise after the first.
+    /// A planned lifting session — warm-up, activation, lifts, cool-down — starts its run at the
+    /// planner's estimate with its changeovers in it: about a minute before each exercise after the first.
+    ///
+    /// The upper day's curl and pushdown are paired as a superset, which the runner walks round by round, so
+    /// its time is the card's.
     @Test func aStartedLiftingRunCountsTheChangeoversTheCardCounts() throws {
         let store = makeStore()
         store.clearGuidedRun()
@@ -138,12 +141,15 @@ struct GuidedWorkoutRunStoreTests {
             location: .fullGym, context: "", split: split, rotationIndex: 0
         )
         let s = try #require(planned.sessions.first)
+        #expect(WorkoutSupersets.groups(in: s.exercises).count == 1, "the day pairs its curl and pushdown")
         let changeovers = WorkoutSessionTime.changeovers(in: s.exercises)
         #expect(changeovers >= 2, "the lifts change over")
         commitPlan(store, s)
         #expect(store.startGuidedRun(s) == true)
         let run = try #require(store.guidedRunState)
-        #expect(run.changeoverSecondsAhead() == changeovers * WorkoutSessionTime.changeoverSeconds)
+        let counted = WorkoutSessionTime.changeoverSeconds(in: s.exercises) { WorkoutSessionTime.restSeconds(for: $0, goal: goal) }
+        #expect(run.changeoverSecondsAhead() == counted)
+        #expect(counted > changeovers * WorkoutSessionTime.changeoverSeconds, "a lift's rest is longer than a changeover")
         #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: s.exercises, goal: goal))
     }
 
@@ -444,6 +450,7 @@ struct GuidedWorkoutRunStoreTests {
         commitPlan(testing, testedSession)
         #expect(testing.startGuidedRun(testedSession) == true)
         testing.guidedMarkSetDone()
+        testing.guidedSkipRest()
         testing.guidedMarkSetDone()
         #expect(testing.guidedRunState?.isFinishedNaturally == true)
         #expect(WorkoutCalibrationDeferral.askAgainFrom(in: testing.calibrationDeferralDefaults) == nil)

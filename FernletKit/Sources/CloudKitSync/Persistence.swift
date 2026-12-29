@@ -148,7 +148,7 @@ nonisolated public final class PersistenceController {
     /// signed in to a different iCloud account than the one the store last synced under
     /// (``AccountSwitchDecision/pauseForChoice``, state-map risk `persistence-icloud-reload#2`, owner pick
     /// 2026-12-01). Observable: Privacy & Data shows the paused note with "Sync to this account"
-    /// (``syncToCurrentAccount()``) and "Keep on this iPhone only" (``recordCurrentAccountTag()`` plus
+    /// (``syncToCurrentAccount(preferences:)``) and "Keep on this iPhone only" (``recordCurrentAccountTag()`` plus
     /// turning sync off). Set by every successful reload, so a reload under the same account, after a
     /// choice, or with sync off clears it.
     public private(set) var accountSwitchPaused = false

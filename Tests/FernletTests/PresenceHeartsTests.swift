@@ -124,7 +124,6 @@ struct PresenceHeartsTests {
             ranging: MockRangingProvider(),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0)
         manager.proximityCoordinator(coordinator, didReceive: envelope, plaintext: plaintext, from: peer)

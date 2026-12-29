@@ -11,6 +11,7 @@
 
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 
@@ -140,7 +141,7 @@ struct HouseholdFoodPage: View {
     private func secondButton(_ title: Text, sprite: WorldSprite?, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                if let sprite { RecipeDroppableIcon { WorldSpriteView(sprite: sprite, scale: 2) } }
+                if let sprite { RecipeDroppableIcon { WorldPlaqueIcon(sprite: sprite, scale: 2) } }
                 title.fixedSize()
             }
             .frame(maxWidth: .infinity)

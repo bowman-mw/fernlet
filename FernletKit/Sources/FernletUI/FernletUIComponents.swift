@@ -23,18 +23,18 @@ nonisolated public extension Color {
     // Each provider now forwards `trait.accessibilityContrast` as well as the interface style — the
     // review's §4.2 observation was that the traits already carried it and the palette threw it
     // away. `.unspecified`/`.normal` resolve exactly as before; only `.high` branches.
-    static let parchment = Color(UIColor { @Sendable trait in
-        FernletThemePalette.current(for: trait.userInterfaceStyle, contrast: trait.accessibilityContrast).background
-    })
-    static let cream = Color(UIColor { @Sendable trait in
-        FernletThemePalette.current(for: trait.userInterfaceStyle, contrast: trait.accessibilityContrast).box
-    })
-    static let bark = Color(UIColor { @Sendable trait in
-        FernletThemePalette.current(for: trait.userInterfaceStyle, contrast: trait.accessibilityContrast).primaryText
-    })
-    static let slate = Color(UIColor { @Sendable trait in
-        FernletThemePalette.current(for: trait.userInterfaceStyle, contrast: trait.accessibilityContrast).secondaryText
-    })
+    static let parchment = Color.adaptive { @Sendable style, contrast in
+        FernletThemePalette.current(for: style, contrast: contrast).background
+    }
+    static let cream = Color.adaptive { @Sendable style, contrast in
+        FernletThemePalette.current(for: style, contrast: contrast).box
+    }
+    static let bark = Color.adaptive { @Sendable style, contrast in
+        FernletThemePalette.current(for: style, contrast: contrast).primaryText
+    }
+    static let slate = Color.adaptive { @Sendable style, contrast in
+        FernletThemePalette.current(for: style, contrast: contrast).secondaryText
+    }
     /// The moss tint/accent. Under Increase Contrast the light value deepens to the
     /// already-approved ``mossInk`` hex `#46683A` — **5.54:1 on parchment / 5.95:1 on cream**,
     /// against plain `moss`'s 3.74:1 / 4.02:1 — which lifts the app's most-used accent (179
@@ -210,15 +210,15 @@ nonisolated public extension Color {
     ///   - darkHC: Dark mode under Increase Contrast. Dark mode is the palette's strong side (all
     ///     nine accents already clear 4.5:1 on both dark surfaces), so this is usually `dark`.
     init(light: Color, dark: Color, lightHC: Color, darkHC: Color) {
-        let lightUI = UIColor(light)
-        let darkUI = UIColor(dark)
-        let lightHCUI = UIColor(lightHC)
-        let darkHCUI = UIColor(darkHC)
-        self.init(UIColor { @Sendable trait in
-            let isDark = trait.userInterfaceStyle == .dark
-            guard trait.accessibilityContrast == .high else { return isDark ? darkUI : lightUI }
+        let lightUI = FernletPlatformColor(light)
+        let darkUI = FernletPlatformColor(dark)
+        let lightHCUI = FernletPlatformColor(lightHC)
+        let darkHCUI = FernletPlatformColor(darkHC)
+        self = .adaptive { @Sendable style, contrast in
+            let isDark = style == .dark
+            guard contrast == .high else { return isDark ? darkUI : lightUI }
             return isDark ? darkHCUI : lightHCUI
-        })
+        }
     }
 }
 
@@ -631,17 +631,9 @@ public struct PolaroidTile: View {
                 .fill(color)
                 .frame(width: imageWidth, height: imageHeight)
                 .overlay {
-                    if let imageData, let image = UIImage(data: imageData) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            // T2-10. Smart Invert inverts every pixel it is not told to leave
-                            // alone, which turns a photograph into a negative — the single case
-                            // where the accommodation destroys the content it is meant to help
-                            // read. The cream frame and caption around it still invert, which is
-                            // the point: the chrome adapts, the photo does not.
-                            .accessibilityIgnoresInvertColors()
-                    }
+                    // T2-10: the photo opts out of Smart Invert inside FernletPhoto; the cream frame
+                    // and caption around it still invert, which is the point.
+                    if let imageData { FernletPhoto(data: imageData) }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 3))
             caption
@@ -684,59 +676,6 @@ public extension View {
     /// frame with 10-pt corners, 13/14 pt in. Every entry sheet's fields take it from here.
     func sheetTextInput(font: Font? = nil) -> some View {
         modifier(SheetTextInputModifier(font: font))
-    }
-
-    /// A keyboard accessory toolbar carrying a single moss "Done" (checkmark) button that dismisses the
-    /// keyboard globally: the numeric pads otherwise have no return key and float over the save bar.
-    /// Resigning first responder app-wide (rather than a per-field `FocusState`) is what lets one
-    /// modifier cover every field on a page.
-    ///
-    /// **Attach it in the same hosting controller as the fields** — at the root of a sheet that has
-    /// no `NavigationStack`, or on the page itself when the page lives in a stack. Every page of a
-    /// stack, its root included, is hosted in its own controller, and a toolbar declared OUTSIDE the
-    /// stack reaches none of them: the Food tab's and the stack-wrapping sheets' Done showed on no
-    /// page at all (2026-10-01, iOS 26.5). A presented sheet is a host of its own too. It inherits a
-    /// Done declared AROUND the view whose `.sheet` presents it (Settings' pushed pages reach the
-    /// memory editor that way), never one declared inside the content the `.sheet` modifier wraps,
-    /// so a sheet presented bare declares its own at its root. From the Private hub even that never
-    /// rendered, while one on a `NavigationStack` page inside the sheet did, so the hub's day and
-    /// entry editors host theirs on a stack page. Declare it once per page — two in one page put
-    /// two buttons in the bar.
-    func keyboardDoneToolbar() -> some View {
-        self.toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button {
-                    UIApplication.shared.sendAction(
-                        #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
-                    )
-                } label: {
-                    // `FernletUICopy` (a resolved String), not a literal: a LocalizedStringKey
-                    // written inside this package resolves against Bundle.main and never sees this
-                    // module's catalog. See FernletUICopy's header.
-                    //
-                    // The icon is a UIImage carrying its own accessibility label: the bar renders
-                    // this button as a native image item and names it after the image alone, so an
-                    // `Image(systemName:)` was announced as "selected" (the symbol's own label) and
-                    // `.accessibilityLabel` on the button never reached the item.
-                    //
-                    // It deliberately carries no `.accessibilityIgnoresInvertColors()`, unlike the
-                    // photographs and rendered bitmaps that modifier exists for: this is a template
-                    // glyph drawn in the tint, so under Smart Invert it has to invert with the bar
-                    // it sits on, as any `Image(systemName:)` does. The accessibility wall's A6 rule
-                    // reads the line as a bitmap; its entry in Scripts/accessibility-allowlist.json
-                    // carries this reasoning. Do not trade that entry for the modifier.
-                    Label {
-                        Text(verbatim: FernletUICopy.done)
-                    } icon: {
-                        Image(uiImage: KeyboardDoneGlyph.image())
-                    }
-                }
-                // Tint, not `foregroundStyle`: the native item ignored the style and drew the
-                // checkmark in the default ink.
-                .tint(Color.moss)
-            }
-        }
     }
 
     /// Standard "discard your unsaved changes?" dialog for entry sheets. Pair with
@@ -833,9 +772,12 @@ public extension View {
     ///
     /// The title/subtitle literals are harvested into the calling target's string catalog — every
     /// sheet lives in the app target, so `Bundle.main` is the right lookup.
+    /// - Parameter titleWords: The title's text, for a title whose longest word is wider than the sheet at the
+    ///   largest text sizes: it draws smaller there rather than break.
     func fernletDraftGuard(
         isDirty: Bool,
         title: LocalizedStringKey,
+        titleWords: String? = nil,
         subtitle: LocalizedStringKey? = nil,
         onDone: (() -> Void)? = nil,
         onDismiss: @escaping () -> Void
@@ -843,6 +785,7 @@ public extension View {
         modifier(FernletDraftGuardModifier(
             isDirty: isDirty,
             title: Text(title),
+            titleWords: titleWords,
             subtitle: subtitle.map { Text($0) },
             onDone: onDone,
             onDismiss: onDismiss
@@ -894,7 +837,7 @@ public struct SheetTextInputModifier: ViewModifier {
 
     public func body(content: Content) -> some View {
         let field = content
-            .textInputAutocapitalization(.sentences)
+            .fernletTextEntry()
             .autocorrectionDisabled(false)
             .textContentType(.none)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -930,6 +873,8 @@ public struct FernletDraftGuardModifier: ViewModifier {
     /// When set, the top inset renders the full ``SheetHeader`` (Cancel + title/subtitle) instead
     /// of the bare ``SheetCancelBar`` — the 2026-08-21 template's pinned header (artboard 2a).
     let title: Text?
+    /// The title's text, when a word of it may be wider than the sheet (``SheetHeader/keepingTitleWhole(_:)``).
+    let titleWords: String?
     let subtitle: Text?
     /// Optional trailing Done for a draft sheet's dismiss-only state; nil hides the slot.
     var onDone: (() -> Void)?
@@ -941,6 +886,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
         self.showsCancelBar = showsCancelBar
         self.onDismiss = onDismiss
         self.title = nil
+        self.titleWords = nil
         self.subtitle = nil
         self.onDone = nil
     }
@@ -953,6 +899,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
     public init(
         isDirty: Bool,
         title: Text,
+        titleWords: String? = nil,
         subtitle: Text? = nil,
         onDone: (() -> Void)? = nil,
         onDismiss: @escaping () -> Void
@@ -961,6 +908,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
         self.showsCancelBar = true
         self.onDismiss = onDismiss
         self.title = title
+        self.titleWords = titleWords
         self.subtitle = subtitle
         self.onDone = onDone
     }
@@ -982,6 +930,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
     private var topInset: some View {
         if let title {
             SheetHeader(title: title, subtitle: subtitle, onCancel: cancelTapped, onDone: onDone)
+                .keepingTitleWhole(titleWords)
         } else if showsCancelBar {
             SheetCancelBar(action: cancelTapped)
                 .background(look?.paper ?? Color.parchment)
@@ -1052,6 +1001,14 @@ public struct FlowLayout: Layout {
     /// to what it holds), not a row that does not fit.
     private static let slack: CGFloat = 0.5
 
+    /// What a child is offered: its ideal size, or the whole width where its ideal is wider than a row can be.
+    /// Its words then wrap instead of running off the edge (a split's name, or a long chip, at the largest
+    /// text sizes).
+    private func offer(to view: LayoutSubview, in width: CGFloat) -> ProposedViewSize {
+        guard view.sizeThatFits(.unspecified).width > width + Self.slack else { return .unspecified }
+        return ProposedViewSize(width: width, height: nil)
+    }
+
     /// Simulates the row-wrapping pass to report the total size needed at the proposed width.
     ///
     /// With no width proposed (`.fixedSize()`, an ideal-size pass, a FlowLayout inside another) every
@@ -1065,7 +1022,7 @@ public struct FlowLayout: Layout {
         var rowHeight: CGFloat = 0
         var widestRow: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = view.sizeThatFits(offer(to: view, in: width))
             if x > 0 && x + size.width > width + Self.slack {
                 widestRow = max(widestRow, x - spacing)
                 y += rowHeight + spacing
@@ -1079,20 +1036,21 @@ public struct FlowLayout: Layout {
         return CGSize(width: width.isFinite ? width : widestRow, height: y + rowHeight)
     }
 
-    /// Places each subview at its ideal size, wrapping to a new row when the next item would
-    /// overflow `bounds`.
+    /// Places each subview at its ideal size (or the whole width, when it is wider than that), wrapping to a
+    /// new row when the next item would overflow `bounds`.
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX
         var y = bounds.minY
         var rowHeight: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let offered = offer(to: view, in: bounds.width)
+            let size = view.sizeThatFits(offered)
             if x > bounds.minX && x + size.width > bounds.maxX + Self.slack {
                 y += rowHeight + spacing
                 x = bounds.minX
                 rowHeight = 0
             }
-            view.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+            view.place(at: CGPoint(x: x, y: y), proposal: offered)
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
@@ -1457,7 +1415,7 @@ public enum FernletActionPillKind {
     /// a 10% terracotta fill with a 35% edge (artboard 2b), NOT solid terracotta. Solid terracotta
     /// is reserved for the confirm button inside a confirmation alert, the one place the keep-it
     /// button is guaranteed to render beside it. Always pair with a confirmation — see
-    /// ``SwiftUICore/View/confirmDestructive(_:isPresented:message:confirmLabel:cancelLabel:onConfirm:)``.
+    /// ``SwiftUICore/View/confirmDestructive(_:isPresented:message:confirmLabel:cancelLabel:tone:onConfirm:)``.
     case destructive
 }
 
@@ -1652,7 +1610,7 @@ public struct SheetTextEditor: View {
             TextEditor(text: $text)
                 .frame(minHeight: minHeight)
                 .scrollContentBackground(.hidden)
-                .textInputAutocapitalization(.sentences)
+                .fernletTextEntry()
                 .autocorrectionDisabled(false)
                 .textContentType(.none)
                 .padding(.horizontal, 9)
@@ -2307,192 +2265,5 @@ public struct SearchingPulse: View {
         .frame(width: size, height: size)
         .onAppear { animate = !reduceMotion }
         .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Pressed-metal keepsake medallion
-
-/// A circular "pressed metal" keepsake medallion with a radial-gradient face and struck-coin
-/// highlight/shadow rings.
-///
-/// Purely decorative — reads as a memento, not a currency token (that is ``CoinGlyph``). Shared by
-/// the Milestones keepsake shelf and the Home milestones doorway card; every ring, blur, and icon
-/// size scales from `diameter` so the same component works at shelf and card sizes.
-public struct PressedMedallion: View {
-    let icon: String
-    let tint: Color
-    var diameter: CGFloat
-
-    public init(icon: String, tint: Color, diameter: CGFloat = 88) {
-        self.icon = icon
-        self.tint = tint
-        self.diameter = diameter
-    }
-
-    public var body: some View {
-        ZStack {
-            // Metal face: light catch top-left, deepening to a darker rim.
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [tint.opacity(0.55), tint.opacity(0.85), tint],
-                        center: UnitPoint(x: 0.38, y: 0.32),
-                        startRadius: 2,
-                        endRadius: diameter * 0.72
-                    )
-                )
-            // Top highlight — the "pressed" catch of light.
-            Circle()
-                .stroke(Color.white.opacity(0.35), lineWidth: diameter * 0.045)
-                .blur(radius: diameter * 0.03)
-                .mask(
-                    Circle().fill(
-                        LinearGradient(
-                            colors: [.white, .clear],
-                            startPoint: .top,
-                            endPoint: .center
-                        )
-                    )
-                )
-            // Bottom inset shadow — the struck-coin depth.
-            Circle()
-                .stroke(Color.black.opacity(0.22), lineWidth: diameter * 0.06)
-                .blur(radius: diameter * 0.04)
-                .mask(
-                    Circle().fill(
-                        LinearGradient(
-                            colors: [.clear, .black],
-                            startPoint: .center,
-                            endPoint: .bottom
-                        )
-                    )
-                )
-            // Thin inner ring.
-            Circle()
-                .strokeBorder(Color.white.opacity(0.3), lineWidth: 1.5)
-                .padding(diameter * 0.09)
-            // Engraved icon.
-            Image(systemName: icon)
-                .font(.system(size: diameter * 0.38, weight: .regular))
-                .foregroundStyle(Color.bark.opacity(0.72))
-        }
-        .frame(width: diameter, height: diameter)
-        .shadow(color: tint.opacity(0.32), radius: 9, x: 0, y: 7)
-    }
-}
-
-// MARK: - Coin glyph
-
-private extension Color {
-    // Coin highlight (the light catch on the pressed-gold coin).
-    static let coinHighlight = Color(
-        light: Color(red: 0.965, green: 0.839, blue: 0.537),
-        dark:  Color(red: 0.965, green: 0.839, blue: 0.537)
-    )
-}
-
-/// The small pressed-gold coin glyph used wherever the coin currency appears.
-///
-/// A radial gold gradient with a soft inner highlight; the "coin" mark is a gentle leaf. The
-/// `muted` variant renders the not-yet-earned state. Border and shadow scale with `diameter` so
-/// the tiny 11–14pt shop coins don't carry a proportionally heavy outline (see the inline note).
-/// Used by the coins-summary cards, the shop, and ``CoinBalancePill``.
-public struct CoinGlyph: View {
-    var diameter: CGFloat
-    var muted: Bool
-
-    public init(diameter: CGFloat = 46, muted: Bool = false) {
-        self.diameter = diameter
-        self.muted = muted
-    }
-
-    public var body: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: muted
-                            ? [Color.coinHighlight.opacity(0.7), Color.goldenrod.opacity(0.6), Color.goldenrod.opacity(0.7)]
-                            : [Color.coinHighlight, Color.sun, Color.goldenrod],
-                        center: UnitPoint(x: 0.38, y: 0.32),
-                        startRadius: 1,
-                        endRadius: diameter * 0.7
-                    )
-                )
-                .overlay(
-                    // Border and shadow scale with diameter (1pt / r5 / y3 at the 46pt reference)
-                    // so the tiny 11-14pt shop coins don't carry a proportionally heavy outline/halo.
-                    Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: max(0.5, diameter / 46))
-                )
-                .shadow(
-                    color: Color.goldenrod.opacity(muted ? 0.2 : 0.4),
-                    radius: diameter * (5 / 46), x: 0, y: diameter * (3 / 46)
-                )
-            Image(systemName: "leaf.fill")
-                .font(.system(size: diameter * 0.4, weight: .semibold))
-                .foregroundStyle(Color.bark.opacity(muted ? 0.4 : 0.55))
-        }
-        .frame(width: diameter, height: diameter)
-        .opacity(muted ? 0.85 : 1)
-    }
-}
-
-/// Coin wallet — a compact cream pill carrying the live spendable coin balance.
-///
-/// Echoes the shop's coin chips (via a small ``CoinGlyph``) so every coin surface reads in one
-/// currency, and animates balance changes with a numeric content transition. Shared by the friend
-/// shop's toolbar and the Wardrobe header (the always-reachable balance surface now that the shop
-/// is a post-session window).
-public struct CoinBalancePill: View {
-    var balance: Int
-
-    public init(balance: Int) {
-        self.balance = balance
-    }
-
-    public var body: some View {
-        HStack(spacing: 6) {
-            CoinGlyph(diameter: 14)
-            // `verbatim:` with a locale-formatted number: the pill draws a bare numeral, so there
-            // is no sentence to translate — but there IS a grouping separator and a numeral system
-            // to get right, which `Text("\(balance)")` (a "%lld" catalog key) would not.
-            Text(verbatim: balance.formatted(.number))
-                .font(.fernlet(.stat))
-                .foregroundStyle(Color.bark)
-                .contentTransition(.numericText())
-        }
-        .padding(.horizontal, 11)
-        .padding(.vertical, 5)
-        .background(
-            Capsule(style: .continuous).fill(Color.cream)
-        )
-        .overlay(Capsule(style: .continuous).stroke(Color.bark.opacity(0.08), lineWidth: 1))
-        .fernletSmallShadow()
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: FernletUICopy.coinBalance(balance)))
-    }
-}
-
-/// The keyboard accessory's checkmark, as a `UIImage` that names itself "Done" (localized).
-///
-/// ``SwiftUI/View/keyboardDoneToolbar()`` hands it to the bar because the native item the bar
-/// draws takes its accessibility label from its image and nothing else: from an SF Symbol that is
-/// the symbol's own description ("selected"), which is what VoiceOver read and why no query found
-/// a "Done" (2026-10-01, iOS 26.5).
-private enum KeyboardDoneGlyph {
-    /// A template COPY of the symbol, never the symbol image itself: `UIImage(systemName:)` hands
-    /// every caller the same cached instance (measured on iOS 26.5), so labelling that one would
-    /// rename the checkmark everywhere UIKit draws it. `withRenderingMode` returns a new image.
-    ///
-    /// The template mode is load-bearing a second way: a template image has no colours of its own
-    /// (the bar draws it in the button's tint), so Smart Invert inverts it with the bar like any
-    /// other symbol, and the accessibility wall's A6 allowlist entry for its call site rests on
-    /// exactly that. An image here that carried colours of its own would have to be decided
-    /// against that rule again.
-    @MainActor
-    static func image() -> UIImage {
-        let image = (UIImage(systemName: "checkmark.circle.fill") ?? UIImage()).withRenderingMode(.alwaysTemplate)
-        image.accessibilityLabel = FernletUICopy.done
-        return image
     }
 }

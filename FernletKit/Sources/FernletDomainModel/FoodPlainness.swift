@@ -355,7 +355,7 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "egg", targetID: "00000000-0000-5000-8000-000000748967")
     ]
 
-    /// The row ``recipeDefaults`` names for a query that is exactly one of its entries (a regular
+    /// The row `recipeDefaults` names for a query that is exactly one of its entries (a regular
     /// plural apart), or nil: "flour" and "flours", never "almond flour". `searchTokens` are
     /// `FoodItemSearch.searchTokens`.
     public static func recipeDefaultID(for searchTokens: [String]) -> UUID? {
@@ -707,7 +707,7 @@ public nonisolated enum FoodPlainness {
     /// The layers' rows that are not bare stay beneath every base row, as they were before this key:
     /// they fill in where the base has no answer and never reorder the answers it gives.
     ///
-    /// `layersAnswer` says the base has none for this query (``Reading/layersAnswer(_:of:)``): then a
+    /// `layersAnswer` says the base has none for this query (`Reading/layersAnswer(_:of:)`): then a
     /// layer row that is the food ranks where a base one would, above the base rows that only say its
     /// words. "Chicken burrito" led with "Burrito bowl, chicken" and a TACO BELL burrito while the
     /// survey layer's "Burrito, chicken, cheese" waited below both (2026-12-14). Off by default.

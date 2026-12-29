@@ -14,7 +14,7 @@ import Foundation
 /// The older hash cannot cover this key, so it carries its own (``contentHash``), taken over the packet's
 /// hash too: it belongs to one packet and cannot be moved to another.
 ///
-/// Received bytes get the checks a nearby share gets (``validate(beside:)``): at most
+/// Received bytes get the checks a nearby share gets (`validate(beside:)`): at most
 /// `SharedRecipeLimits.maxSubRecipes`, each inside the usual text, number and step limits, and each
 /// naming only recipes before it in the list, so the list can never loop. A packet that fails any of them is refused.
 public nonisolated struct RecipeExchangeUsedRecipes: Codable, Equatable, Sendable {

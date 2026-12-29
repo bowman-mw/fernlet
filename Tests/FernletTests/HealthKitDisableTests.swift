@@ -340,7 +340,7 @@ private final class HealthKitDisableHarness {
     private let ledgerDefaults: UserDefaults
     private let ledgerDefaultsSuiteName: String
 
-    init(masterEnabled: Bool = true, cacheCleaner: HealthKitCacheClearing = MockHealthKitCacheCleaner()) {
+    init(masterEnabled: Bool = true, cacheCleaner: HealthKitCacheClearing? = nil) {
         preferenceServiceID = "com.fernlet.healthkit-disable.tests.\(UUID().uuidString)"
         ledgerDefaultsSuiteName = "com.fernlet.healthkit-disable.defaults.\(UUID().uuidString)"
         ledgerDefaults = UserDefaults(suiteName: ledgerDefaultsSuiteName) ?? .standard
@@ -350,7 +350,7 @@ private final class HealthKitDisableHarness {
         }
         service = HealthKitService(
             storeController: controller,
-            cacheCleaner: cacheCleaner,
+            cacheCleaner: cacheCleaner ?? MockHealthKitCacheCleaner(),
             preferencesStore: preferences,
             capabilityLedgerKeychainService: preferenceServiceID,
             capabilityLedgerDefaults: ledgerDefaults

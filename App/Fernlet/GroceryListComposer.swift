@@ -54,7 +54,7 @@ extension FernletStore {
     /// Resolves the recipe ids planned across a set of day rows into `GrocerySelection`s, unioning both
     /// recipe stores exactly as the recipe-book UI does, then the household's recipes (step 2d). A DANGLING id
     /// (recipe since deleted) resolves to nothing and is dropped silently (§4.3); one of a household recipe this
-    /// device can't read is counted by ``missingDinnerCount(_:)``, so the list can say so. De-duplicates ids so a recipe planned
+    /// device can't read is counted by ``missingDinnerCount(on:)``, so the list can say so. De-duplicates ids so a recipe planned
     /// on two days is aggregated once — the planner's job is the shopping list, not portion counting.
     func grocerySelections(forPlannedRecipeIDs ids: [UUID]) -> [GrocerySelection] {
         let byID = Dictionary(

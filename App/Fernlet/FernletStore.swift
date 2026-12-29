@@ -213,6 +213,7 @@ final class FernletStore {
     func revokeWebNutritionLookupConsent() {
         settings.webNutritionLookupEnabled = false
         settings.webNutritionLookupConsent = .revoked
+        BarcodeAutoLookupChoice.clearAll()
         scheduleSnapshotSave()
     }
 
@@ -305,6 +306,10 @@ final class FernletStore {
             if duressSessionActive { lookBackRequest = nil }
             // The World map's fog follows the decoy on the same flag: history hidden, nothing written.
             worldFog.setDecoy(duressSessionActive)
+            // The downloaded maps say where the person has been: a decoy draws none of them.
+            if worldMapsStarted { showWorldMapRegions() }
+            // The watch's ask for the map isn't answered in a decoy, nor kept for after it.
+            if duressSessionActive, watchMapStarted { watchMap.forget() }
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
             roadTripMesh.forget()
             // The household stops (its gate closes first) and its screens forget, and goes on when the decoy ends.
@@ -320,6 +325,8 @@ final class FernletStore {
             // a real edge: the flag is re-mirrored on every lock-state change, and a re-lock inside
             // one decoy must not drop what that decoy wrote.
             if oldValue != duressSessionActive {
+                // A meeting with a coach ends on both edges: neither side goes on with the other's.
+                coachMeeting?.stop()
                 // A guided run outdoors: neither side keeps the other's line, and the run isn't measured partway.
                 guidedOutdoor.decoyChanged(during: guidedRunState)
                 workoutRoutesChanged()
@@ -363,6 +370,14 @@ final class FernletStore {
     @ObservationIgnored let milestoneLedgerService: MilestoneLedgerService
     @ObservationIgnored let proximityTrustVault: ProximityTrustVault
     @ObservationIgnored let aiRetryQueueService: AIRetryQueueService
+    /// Coach links: what waits, what was saved, whose are off. The app's one file; a test hands in its own.
+    @ObservationIgnored var coachLinkInbox = CoachLinkInbox.shared
+    /// The coaches this phone is paired with. The app's one file and keychain service; a test hands in its own.
+    @ObservationIgnored var coachBook = CoachBook.shared
+    /// The videos and copies coaches handed over, sealed on this phone. The app's one folder; a test hands in its own.
+    @ObservationIgnored var coachFiles = CoachFiles.shared
+    /// The meeting with a coach that is under way, so that a decoy and a wipe can stop it. Its page owns it.
+    @ObservationIgnored weak var coachMeeting: CoachMeeting?
     /// Fernlet's mesh features and the mesh engine they ride (FernletSocial's composition, ProximityKit
     /// plan step A0.5.5), built on the first touch of this property or of ``meshNetworkManager``: it
     /// asks this store for the device identity once, builds the mesh with it, and owns the mesh and
@@ -423,7 +438,7 @@ final class FernletStore {
         }
         // Away hearts (Increment 3): prekey-bundle gossip over the mesh intros, mirroring the
         // presence path; the `heartsAway` capability advertises only under the user's consent.
-        manager.heartDropBundleProvider = { [weak self] in self?.heartDropService.currentLocalBundle() }
+        manager.prekeyBundleProvider = { [weak self] in self?.heartDropService.currentLocalBundle() }
         manager.onPeerPrekeyBundle = { [weak self] key, bundle in
             self?.heartDropService.storePeerBundle(bundle, friendSigningKey: key)
         }
@@ -979,7 +994,11 @@ final class FernletStore {
         // The saved lines go with the vault. ``worldLocation`` takes this over with its diary's part added.
         keeper.onCleared = { [weak self] in self?.workoutRoutesChanged() }
         // The passport's own Sealed backup owes an upload after a saved first visit or a wipe (round 7).
-        keeper.atlas.onPassportChanged = { [weak self] in self?.markSealedBackupDirty(.worldPassport) }
+        // A flight added also asks for the map where it lands, if the person chose "Download maps".
+        keeper.atlas.onPassportChanged = { [weak self] in
+            self?.markSealedBackupDirty(.worldPassport)
+            self?.wantWorldMaps()
+        }
         // A ride a cycling workout overlaps is no drive (F13 2B): the log holds Fernlet's own bike rides and Health's.
         keeper.cyclingWorkouts = { [weak self] interval in self?.worldCyclingWorkouts(during: interval) ?? [] }
         // Rides count only while background mapping is on as Settings shows it: the switch AND Always still allowed
@@ -990,6 +1009,21 @@ final class FernletStore {
         }
         return keeper
     }()
+    /// Whether ``worldMaps`` exists yet, so a decoy's edges don't make it.
+    @ObservationIgnored private(set) var worldMapsStarted = false
+    /// The downloaded maps (`MapStoreKeeper`; `FernletStore+MapRegions` says which are asked for). Its folder is beside
+    /// this store's map vault, so a test store's stays in its own temporary place; a test may put its own keeper here.
+    @ObservationIgnored lazy var worldMaps: MapStoreKeeper = adoptWorldMaps(
+        MapStoreKeeper(shelf: .beside(worldMapVault), source: AppleHostedMapEdition(),
+                       isDecoy: { [weak self] in self?.duressSessionActive ?? true })) {
+        didSet { _ = adoptWorldMaps(worldMaps) }
+    }
+    /// Wires `keeper` to the maps that draw its regions.
+    private func adoptWorldMaps(_ keeper: MapStoreKeeper) -> MapStoreKeeper {
+        worldMapsStarted = true
+        keeper.onRegionsChanged = { [weak self] in self?.showWorldMapRegions() }
+        return keeper
+    }
     /// Whether ``worldLocation`` exists yet. Observed, so a reader that must never start CoreLocation itself
     /// (Settings' Home map tile, which can draw under the launch screen) shows the permission once it does.
     private(set) var worldLocationStarted = false
@@ -1014,10 +1048,13 @@ final class FernletStore {
         }
         source.onFix = { [weak self] fix in
             self?.liftWorldFog(fix)
+            self?.wantWorldMapsAhead(of: fix)
             self?.recordWorldWalk(fix)
             self?.guidedOutdoor.record(fix, in: self?.guidedRunState)
             self?.noteWorldPlace(from: fix)
+            self?.watchArrivalMayHaveChanged()
         }
+        source.hotelOffers.onArrivalChange = { [weak self] in self?.watchArrivalMayHaveChanged() }
         source.onGuidedLocationLost = { [weak self] in self?.guidedOutdoor.locationLost() }
         source.onVisit = { [weak self] visit in
             self?.worldPlaces.handleVisit(visit)
@@ -1609,7 +1646,7 @@ final class FernletStore {
     /// before it asks the Sealed backup v2 engine for the hub session's pass (design 2026-09-30, §4.5)
     /// — held, not fire-and-forget, so "delete everything" and the tab closing can cancel it before it
     /// asks. Every backup pass itself runs on the engine's own held worker, which the wipe quiesces
-    /// (``deleteAllData(includingHealthKitSamples:)``).
+    /// (``deleteAllData(includingHealthKitSamples:afterSilentWipe:)``).
     @ObservationIgnored var privateSectionBackupSettleTask: Task<Void, Never>?
 
     /// The Sealed backup work epoch (design 2026-09-30, §4.7): moved first thing in "Delete
@@ -2517,7 +2554,10 @@ final class FernletStore {
     /// `deleteAllInProgress` fact (P7 item 2). Memory-only. Also the household's: its gate closes for good
     /// on the rising edge (`applyHouseholdGate()`).
     private(set) var deleteAllInProgress = false {
-        didSet { applyHouseholdGate() }
+        didSet {
+            if deleteAllInProgress { coachMeeting?.stop() }
+            applyHouseholdGate()
+        }
     }
 
     /// The fresh search's five-minute "found nobody" timeout — the tab's half of door 3 — armed and
@@ -2658,8 +2698,9 @@ final class FernletStore {
             duressSessionActive: duressSessionActive
         )
         proximityEdgeFacts = facts
-        // The age record moving reaches the household's gate on this same edge.
+        // The age record moving reaches the household's gate on this same edge, and a meeting with a coach.
         applyHouseholdGate()
+        if ProximityRunPolicy.belowMinimumAge(ageAssurance.record) { coachMeeting?.stop() }
         return runProximityPolicy(facts, now: now)
     }
 
@@ -2874,7 +2915,7 @@ final class FernletStore {
         proximityTrustVault.peer(displayName: displayName)
     }
 
-    func trustProximityPeer(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityCoordinator.Mode) {
+    func trustProximityPeer(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityMode) {
         proximityTrustVault.trust(peer, mode: mode)
     }
 
@@ -2976,7 +3017,14 @@ final class FernletStore {
     var hangoutBlockNotice: HangoutBlockNotice?
 
     func blockProximityPeer(signingPublicKey: Data) {
-        proximityTrustVault.block(signingPublicKey: signingPublicKey)
+        blockProximityPeer(signingPublicKey: signingPublicKey, shownName: nil)
+    }
+
+    /// Blocks the person whose key this is, and drops any recipe or workout of theirs that waits for review.
+    /// `shownName` is kept for someone this phone has no name for.
+    func blockProximityPeer(signingPublicKey: Data, shownName: String?) {
+        proximityTrustVault.block(signingPublicKey: signingPublicKey, shownName: shownName)
+        recipeShareManager.dismissShares(fromFingerprint: IdentityService.fingerprint(of: signingPublicKey))
         forgetProximityFriendCaches(signingPublicKey: signingPublicKey)
         // Pairwise-DH tags mean a blocked friend's tag disappears from our broadcast (and their
         // ads stop matching) at the next roster rebuild — do that rebuild NOW.
@@ -3893,6 +3941,8 @@ final class FernletStore {
         startInjuryEasingForLoggedWorkout(on: date)
         // Place buildings (2026-12-01): a workout logged at a kept gym or workout space refines its building.
         if date == todayKey { noteWorldWorkoutsAtPlaces() }
+        // The watch's offer on arriving goes once a workout is logged (watch plan step 10b, pick P).
+        if date == todayKey { watchArrivalMayHaveChanged() }
         guard workout.healthKitUUID == nil else { return }
         writeNewWorkoutToHealth(workout, date: date)
     }
@@ -3988,6 +4038,7 @@ final class FernletStore {
             workout.loggedAt = completedAt
         }
         addWorkout(workout, date: date)
+        coachBook.noteDone(plannedWorkout)
         diary.removePlannedWorkout(plannedWorkout, date: date)
         plannedWorkoutsChanged(on: date)
     }
@@ -4275,6 +4326,7 @@ final class FernletStore {
         // The decoy persists nothing (state-map gap 1): its check-in lives in the decoy journal.
         guard !duressSessionActive else { return logDecoyQuickMood(tag) }
         if let last = day.journals.last, last.isQuickMood, last.text.isEmpty {
+            watchLink.noteCheckIn(last.id, at: Date())
             guard last.tag != tag else { return }
             var updated = last
             updated.tag = tag
@@ -5509,14 +5561,14 @@ final class FernletStore {
     /// sheet's "What kind?" (`WorkoutKindChoice`); anything but `.plan` is a one-off the rotation waits for.
     func workoutDayPlan(
         intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil,
-        kind: WorkoutKindChoice = .plan
+        kind: WorkoutKindChoice = .plan, location: WorkoutLocation? = nil
     ) -> WorkoutProgram.DayPlan {
         if needsRestToday {
             return WorkoutPlanningService.restDayPlan(locationName: settings.activeWorkoutLocation.name,
                                                       limits: settings.workoutProfile.injuryLimits)
         }
         return workoutPlanningService.workoutDayPlan(intensity: intensity, context: context, sessionLength: sessionLength,
-                                                     kind: kind)
+                                                     kind: kind, location: location)
     }
 
     /// Records that catalog exercises were completed, advancing their week-to-week progression.
@@ -5624,7 +5676,7 @@ final class FernletStore {
     ///
     /// The one switch the rest-day surfaces turn on: Home's ambient line, the Move root card's copy,
     /// the Suggest sheet's light-only chips and rest line, and the gentle rest plan
-    /// ``workoutDayPlan(intensity:context:sessionLength:)`` builds instead of the split's session. Read from the
+    /// ``workoutDayPlan(intensity:context:sessionLength:kind:)`` builds instead of the split's session. Read from the
     /// signal rather than from ``isSick(on:)`` so every surface agrees with the Trends row and the AI
     /// context about what today's readiness IS; ``setSick(_:on:)`` rebuilds the signal at once.
     var needsRestToday: Bool {
@@ -5852,6 +5904,12 @@ final class FernletStore {
         GuidedWorkoutRunStateStore(directory: appGroupDirectory)
     /// The line to the Apple Watch (`FernletStore+Watch.swift`).
     @ObservationIgnored lazy var watchLink = WatchPhoneLink(directory: appGroupDirectory)
+    /// Cuts the piece of the map the Apple Watch asks for (`FernletStore+WatchMap.swift`), made at the first ask.
+    @ObservationIgnored private(set) lazy var watchMap: WatchMapAnswerer = {
+        watchMapStarted = true
+        return WatchMapAnswerer()
+    }()
+    @ObservationIgnored private(set) var watchMapStarted = false
     /// The Apple Watch's workout session, mirrored here, and its latest heart rate (in memory only): kept only for a run
     /// the watch carries, by the rule the watch reads by (``watchReadsHeartRate(defaults:)``).
     @ObservationIgnored lazy var watchHeartRate = MirroredLiveHeartRateSource(allowed: { [weak self] in
@@ -5900,7 +5958,8 @@ final class FernletStore {
                 block: SessionBlock(rawValue: $0.block) ?? .lifting,
                 holdSeconds: $0.holdSeconds,
                 side: $0.sideRaw.flatMap(ExerciseSide.init(rawValue:)),
-                segment: GuidedRunTimedLog.cardioSegment(of: $0)
+                segment: GuidedRunTimedLog.cardioSegment(of: $0),
+                superset: $0.superset, supersetSwitchSeconds: $0.switchSeconds, dropSet: GuidedRunLoadLog.dropSet(of: $0)
             )
         }
         return WorkoutProgram.SessionSuggestion(
@@ -5960,15 +6019,16 @@ final class FernletStore {
 
     /// `session` as a run that has not begun: what Start begins here, and what the watch is given. Nil when it
     /// has no step to guide. `link` is a planned workout's, for a run made without the Ready screen's (the watch's).
+    /// `location` is the space it is for when that isn't the one in use (the watch's suggestion on arriving).
     func newGuidedRun(
-        for session: WorkoutProgram.SessionSuggestion, unfueled: Bool, link: PlannedRunLink? = nil
+        for session: WorkoutProgram.SessionSuggestion, unfueled: Bool, link: PlannedRunLink? = nil, location: WorkoutLocation? = nil
     ) -> GuidedWorkoutRunState? {
         // A planned workout's run files under its plan's day and carries the plan's id and its lines as
         // written (`PlannedWorkoutRun.swift`); nil for the app's own sessions.
         let plan = link ?? plannedRunLink(for: session)
         let dayKey = plan?.dayKey ?? guidedPlanDayKey ?? todayKey
         let intensity = plan?.intensity ?? committedGuidedIntensityStorage ?? recommendedWorkoutIntensity() ?? .moderate
-        var exercises = guidedRunExercises(for: session)
+        var exercises = guidedRunExercises(for: session, at: location)
         guard !exercises.isEmpty else { return nil }
         plan?.annotate(&exercises)
 
@@ -5992,20 +6052,23 @@ final class FernletStore {
     }
 
     /// The run's steps for `session`: each exercise's rest baked in (per-exercise override, else the rest
-    /// the person usually takes (``WorkoutUsualRests``), else the research-based default), its load plan,
+    /// the person usually takes (``WorkoutUsualRests``; never in a superset, which rests after its round),
+    /// else the research-based default), its load plan, its place in a superset and its drop set,
     /// and — for a counted lift — last time's numbers, so the
     /// Live Activity can show them with no app state. One history rollup covers the whole run, the
     /// same data the runner's "Last time" pill reads, and none at all when no step shows them. A timed
     /// cardio or mobility line is walked as its countdown segments or stretches
-    /// (``WorkoutTimedSessions/expand(_:feasible:)``), the stretches drawn from what this space and
+    /// (`WorkoutTimedSessions.expand(_:feasible:)`), the stretches drawn from what this space and
     /// these limits allow, minus the ones the person hid.
-    func guidedRunExercises(for session: WorkoutProgram.SessionSuggestion) -> [GuidedWorkoutRunState.Exercise] {
+    func guidedRunExercises(
+        for session: WorkoutProgram.SessionSuggestion, at location: WorkoutLocation? = nil
+    ) -> [GuidedWorkoutRunState.Exercise] {
         guard !session.exercises.isEmpty else { return [] }
         let goal = settings.selectedGoal
         // The planner's own pool, so a hidden stretch stays hidden here too (e6).
         let stretches = WorkoutTimedSessions.needsStretches(session.exercises)
             ? WorkoutProgram.suggestablePool(in: WorkoutExerciseCatalog.allExercises,
-                                             location: trainingSettings.activeWorkoutLocation, profile: settings.workoutProfile,
+                                             location: location ?? trainingSettings.activeWorkoutLocation, profile: settings.workoutProfile,
                                              preferences: settings.workoutExercisePreferences)
             : []
         let steps = WorkoutTimedSessions.expand(session.exercises, feasible: stretches)
@@ -6013,6 +6076,9 @@ final class FernletStore {
             ? GuidedRunLoadLog.lastTimes(from: exerciseHistoryEntries())
             : [:]
         let usualRests = usualRests()
+        let lastReps = lastTimes.isEmpty ? [:] : previousLastReps()
+        // A superset rests as its plan says, so the run takes as long as the plan card says.
+        let grouped = Set(WorkoutSupersets.groups(in: steps).flatMap(\.members).map { steps[$0].id })
         return steps.map { pe in
             let lastTime = GuidedRunLoadLog.showsLastTime(pe)
                 ? lastTimes[WorkoutExerciseCatalog.normalizedName(pe.name)] : nil
@@ -6039,7 +6105,9 @@ final class FernletStore {
             // The gear line and "20 lb each", baked in for the same reason as the name.
             step.gearName = ExerciseGear.name(forExercise: pe.name, weighedWith: pe.guidance?.equipment)
             step.perHand = ExerciseGear.isPerHand(pe.name, weighedWith: pe.guidance?.equipment) ? true : nil
-            usualRests.apply(to: &step, for: pe, goal: goal)
+            GuidedRunLoadLog.carrySupersetAndDrop(of: pe, onto: &step, isGrouped: grouped.contains(pe.id))
+            if !grouped.contains(pe.id) { usualRests.apply(to: &step, for: pe, goal: goal) }
+            if lastTime != nil { step.previousSets = lastReps[WorkoutExerciseCatalog.normalizedName(pe.name)] }
             return step
         }
     }
@@ -6240,10 +6308,11 @@ final class FernletStore {
         WorkoutLiveActivityController.start(run)
     }
 
-    /// Logs a run that finished on the watch, under its own session id.
-    func logWatchRun(_ run: GuidedWorkoutRunState) {
+    /// Logs a run that finished on the watch, under its own session id; outdoors with the distance, climb and parts the
+    /// watch measured (`outdoors`, step 10).
+    func logWatchRun(_ run: GuidedWorkoutRunState, outdoors: GuidedOutdoorSummary? = nil) {
         guard run.isCarriedByWatch, run.isFinishedNaturally else { return }
-        finishGuidedRunLogging(run)
+        finishGuidedRunLogging(run, watchSummary: outdoors)
     }
 
     /// Clear a finished run once the user closes the done screen (the activity was already ended on
@@ -6328,7 +6397,7 @@ final class FernletStore {
     /// it keeps): no name backstop against the generated plan, and no step up its rep ladder. Its
     /// durable backstop is its id instead: the row is filed under the run's session id, which
     /// `logPlannedRun` finds when the finish is seen again.
-    private func finishGuidedRunLogging(_ state: GuidedWorkoutRunState) {
+    private func finishGuidedRunLogging(_ state: GuidedWorkoutRunState, watchSummary: GuidedOutdoorSummary? = nil) {
         // Outdoors, the log below takes the run's line; a finish already logged leaves none behind. The watch's own
         // finish has no line here, and one being recorded then is another run's.
         defer { if !state.isCarriedByWatch { guidedOutdoor.drop() } }
@@ -6336,7 +6405,7 @@ final class FernletStore {
         // A run that ends with its strength check's test set skipped counts as "Not now" (w4).
         WorkoutCalibrationDeferral.noteFinished(state, in: calibrationDeferralDefaults)
         // A planned workout's run completes its planned row, as "log it" does (`PlannedWorkoutRun.swift`).
-        if logPlannedRun(state) { return }
+        if logPlannedRun(state, watchSummary: watchSummary) { return }
         let dayKey = state.committedDayKey
         let isPlanRun = state.plannedWorkoutID != nil
         // A run the watch carried may be sent again: its row keeps the session's id, so the day itself says.
@@ -6386,7 +6455,7 @@ final class FernletStore {
             workout.completedAt = completedAt
             workout.loggedAt = completedAt
         }
-        let outdoors = takeGuidedOutdoor(for: state)
+        let outdoors = takeGuidedOutdoor(for: state, watchSummary: watchSummary)
         workout = markingHeartRate(measuringOutdoors(workout, from: state, outdoors: outdoors), from: state)
         addWorkout(workout, date: dayKey)
         keepHeartRateMarks(of: workout, date: dayKey)
@@ -6541,7 +6610,7 @@ final class FernletStore {
     }
 
     /// Mirrors a cooking-run transition to the app-group file, naming a failed write (R7) — the
-    /// cooking twin of ``mirrorGuidedRunState(_:)``, with the same next-event recovery.
+    /// cooking twin of `mirrorGuidedRunState(_:)`, with the same next-event recovery.
     func mirrorCookingRunState(_ state: CookingRunState) {
         if !cookingRunStateStore.write(state) {
             FernletAuditLog.log("widget.runstate.write.failed", context: ["file": "cooking"])
@@ -7462,7 +7531,9 @@ final class FernletStore {
                     fat: min(max(savedPayload.fat, 0), SharedRecipeLimits.maxMacroGrams),
                     // The serving's alcohol, when the sender's recipe has some (absent from older
                     // peers): clamped like the three grams, counted in calories, shown nowhere.
-                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
+                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams),
+                    // And the fibre its carbohydrate holds, by the same rule.
+                    fiber: min(max(savedPayload.fiber ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
                 ),
                 micronutrients: savedPayload.micronutrients.sanitizedForImport(),
                 // A mesh-received recipe must never web-fetch: the wire carries no image URL
@@ -7571,12 +7642,13 @@ final class FernletStore {
                 brandSource: "Imported recipe",
                 servingSize: quantity,
                 servingUnit: unit,
-                // The line's alcohol rides with its three grams (absent from older senders and from
-                // every line without any), so the imported recipe counts the sender's calories.
+                // The line's alcohol and fibre ride with its three grams (absent from older senders and
+                // from every line without any), so the imported recipe counts the sender's calories.
                 macros: Macros(protein: max(ingredient.protein, 0),
                                carbs: max(ingredient.carbs, 0),
                                fat: max(ingredient.fat, 0),
-                               alcohol: max(ingredient.alcohol ?? 0, 0)),
+                               alcohol: max(ingredient.alcohol ?? 0, 0),
+                               fiber: max(ingredient.fiber ?? 0, 0)),
                 micronutrients: Micronutrients(),
                 category: "recipe ingredient",
                 source: .manual,
@@ -8463,6 +8535,8 @@ final class FernletStore {
         // The un-consumed deep-link request first: it is a pointer INTO the queues cleared below,
         // so leaving it behind would have the next launch present a review for a deleted record.
         FernletMessagesRecipeImportRequest.clearPendingRequest()
+        // A coach link tapped and not opened yet. In memory, but it would open after the wipe.
+        CoachLinkRequest.shared.clearPendingRequest()
         // A `.fernletrecipe` / `.fernletplan` opened but not yet reviewed, and the iMessage app's
         // outgoing attachment for an item too long for a card (2026-11-30).
         let filesCleared = ExchangeFileOpenRequest.clearPendingRequest()
@@ -8742,11 +8816,7 @@ final class FernletStore {
             incompleteStores.append("your milestone history")
         }
         aiRetryQueueService.reset()
-        do {
-            try ExchangeImportLedger.shared.reset()
-        } catch {
-            incompleteStores.append("your exchange import history")
-        }
+        if !clearReceivedItemRecordsForWipe() { incompleteStores.append("your exchange import history") }
         proximityTrustVault.apply(peers: [], audit: [])
         // The stress sidecar caches HealthKit-derived baselines on-device; "reset everything"
         // must not leave clinical derivatives behind. `!= true` like the sealed hooks below: a nil
@@ -8766,6 +8836,8 @@ final class FernletStore {
         // The World map's sealed location history (fog cells, its locked-phone buffer, the saved walk
         // lines, the workout-space pins, Where you've been's log and device side, and the solo photos'
         // places, one folder) and both of its device keys, plus its device-only settings. World build only.
+        // The downloaded maps and the answer to them first: clearing the passport must not ask for them again.
+        if !worldMaps.forgetEverything() { incompleteStores.append("your downloaded maps") }
         if !worldFog.clearAll() { incompleteStores.append("your map history") }
         // Tier-2's in-memory travel snapshot (cities by day key) goes with the vault it was read from.
         tierTwoTravel.publish(.none)
@@ -8906,10 +8978,40 @@ final class FernletStore {
         return incompleteStores
     }
 
+    /// The device-only records of what came in from somebody else: the exchange files' replay ledger, the
+    /// coach links' inbox (plans waiting for a decision, receipts, whose links are off), the paired coaches
+    /// with their keys, and their videos and copies. All are tried; true when none is left.
+    private func clearReceivedItemRecordsForWipe() -> Bool {
+        var isClear = true
+        do {
+            try ExchangeImportLedger.shared.reset()
+        } catch {
+            isClear = false
+        }
+        do {
+            try coachLinkInbox.reset()
+        } catch {
+            isClear = false
+        }
+        do {
+            try coachBook.reset()
+        } catch {
+            isClear = false
+        }
+        do {
+            try coachFiles.reset()
+        } catch {
+            isClear = false
+        }
+        return isClear
+    }
+
     /// The settings-and-markers leg of ``resetAll()`` (G3, 2026-11-13), split out of it for the
     /// 60-line rule (R4). Registered as a wipe leg in `PrivacyWipeCoverageTests`, so its body is
     /// scanned like `resetAll`'s own. Plain `UserDefaults` removals: no failure signal.
     private func clearSettingsAndRunMarkersForWipe() {
+        // Whether an unknown barcode is looked up with no tap: a consent answer, asked afresh after a wipe.
+        BarcodeAutoLookupChoice.clearAll()
         // The companion-feelings settings (owner 2026-11-13: Delete everything "really means
         // everything"): the appetite-cues switch and the sleep window go back to their defaults.
         CompanionEmotionPreferences.clearAll()
@@ -8984,6 +9086,7 @@ final class FernletStore {
         if !guidedRunStateStore.clear() { incomplete.append("widget data") }
         // The watch erases what it holds when it hears of the new pairing this starts.
         if !watchLink.wipe() { incomplete.append("widget data") }
+        if watchMapStarted { watchMap.forget() }
         syncActivity { await GuidedWorkoutActivityBridge.end() }
         // Today's workout plan (e7): the sessions, "Anything else?" as it was typed, and the limits
         // the plan was built around. Memory first, so the session stops showing it whatever the disk
@@ -9011,6 +9114,7 @@ final class FernletStore {
         Task { [weak self] in
             await Task.yield()
             self?.rebuildDerivedSignals()
+            self?.watchDecoyMayHaveEnded()
         }
     }
 
@@ -9038,6 +9142,8 @@ final class FernletStore {
         // and inert once every stat has its stamp).
         sillyStats.scheduleRetally(store: self)
         guard didPersist else { return }
+        // Whatever the watch logged is on disk with the rest of today, so it can hear of it again.
+        watchLink.hasUnsaved = false
         // Mirror the benign widget snapshot on the same flush path every mutation funnels through
         // (SnapshotSaveCoordinator.schedule()/flushPending() → performSnapshotSave → here).
         publishWidgetSnapshot()
@@ -9276,8 +9382,11 @@ final class FernletStore {
     /// roll or a queue drain, each of which is a change by construction. The diffing alternative is
     /// `WidgetSnapshotMirror.publishIfContentChanged(_:)`, which only the background refresh uses.
     func publishWidgetSnapshot() {
-        guard let widgetSnapshotMirror else { return }
-        widgetSnapshotMirror.publish(currentWidgetSnapshot())
+        // The watch's faces show what the widgets do (watch plan step 11), with or without a widget here.
+        guard let widgetSnapshotMirror else { return sendListToWatch() }
+        let snapshot = currentWidgetSnapshot()
+        widgetSnapshotMirror.publish(snapshot)
+        sendListToWatch(showing: snapshot)
     }
 
     /// Publishes bounded packet metadata for the Messages extension. A failed App Group write is

@@ -66,7 +66,7 @@ struct GuidedRunTrailStrip: View {
 }
 
 /// What a tapped stop of the runner's trail is (owner, 2026-12-17): its name, its sets or whether it is
-/// done or was skipped, and "Do this now" when the run can go to it (``GuidedWorkoutRunState/doNowStep(around:)``).
+/// done or was skipped, and "Do this now" when the run can go to it (`GuidedWorkoutRunState/doNowStep(around:)`).
 /// A stop ahead comes forward and the current lift waits right after it; a skipped stop comes back.
 struct GuidedTrailStopCard: View {
     var store: FernletStore
@@ -125,9 +125,11 @@ struct GuidedTrailStopCard: View {
         if isBehind {
             return steps.contains(where: { $0.leftAfterSets != nil }) ? Text(MoveTrailCopy.skipped) : Text("Done")
         }
-        let working = steps.first { !$0.isRampSet } ?? steps.first
-        guard let working, working.fromCatalog, working.sets >= 1, !working.reps.isEmpty else { return Text(verbatim: "") }
-        return Text(verbatim: working.sets > 1 ? "\(working.sets) × \(working.reps)" : working.reps)
+        let working = steps.filter { !$0.isRampSet }
+        // A superset's lifts, each with its sets, or one line for them all when they match.
+        let counted = (working.isEmpty ? Array(steps.prefix(1)) : working).filter { $0.fromCatalog && $0.sets >= 1 && !$0.reps.isEmpty }
+        let lines = counted.map { $0.sets > 1 ? "\($0.sets) × \($0.reps)" : $0.reps }
+        return Text(verbatim: Set(lines).count > 1 ? lines.joined(separator: " + ") : lines.first ?? "")
     }
 
     /// "Do this now": moves the run to `target`, then says so.
@@ -135,7 +137,7 @@ struct GuidedTrailStopCard: View {
         Button {
             guard store.guidedDoNow(target.id) else { return }
             onDone()
-            GuidedRunChangeWords.announce(LocalizedStringResource("Doing \(target.displayedName) now.", comment: "VoiceOver, guided workout: said after the person picked another exercise on the trail to do now. The argument is that exercise."))
+            GuidedRunChangeWords.announce(LocalizedStringResource("Doing \(isBehind ? target.displayedName : stop.name) now.", comment: "VoiceOver, guided workout: said after the person picked another exercise on the trail to do now. The argument is that exercise."))
         } label: {
             Text("Do this now")
         }
@@ -152,6 +154,9 @@ struct GuidedTrailStopCard: View {
 struct GuidedTrailRowText: View {
     /// The row's words.
     let text: Text
+    /// `text` as a string, for a row whose own words are long ("Calentamiento · 23 estiramientos"): it draws
+    /// smaller where one of them is wider than the row, rather than break. Nil for a row that only wraps.
+    var words: String?
     /// "Left side" / "Right side" under them, for a one-sided step.
     var side: Text?
     @Environment(\.fernletFramedLook) private var look
@@ -159,9 +164,9 @@ struct GuidedTrailRowText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             text
-                .font(look == nil ? .fernlet(.body) : FernletFramedFont.rowTitle)
                 .foregroundStyle(look?.text ?? Color.bark)
                 .fernletWrappingText()
+                .shrinksToWholeWords(words, font: look == nil ? .fernlet(.body) : FernletFramedFont.rowTitle)
             if let side {
                 side
                     .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.rowDetail)
@@ -215,7 +220,8 @@ struct GuidedDoneTrailCard: View {
             MoveTrailStack(current: trail.count, skipped: trail.skipped, showsCompanion: false, store: nil) {
                 // Bounded: a run's stops, fixed once it is done.
                 ForEach(Array(trail.stops.enumerated()), id: \.offset) { index, stop in
-                    GuidedTrailRowText(text: Self.words(for: stop), side: secondLine(of: stop))
+                    let words = Self.words(for: stop)
+                    GuidedTrailRowText(text: Text(verbatim: words), words: words, side: secondLine(of: stop))
                         .accessibilityValue(trail.skipped.contains(index) ? Text(MoveTrailCopy.skipped) : Text(verbatim: ""))
                         .moveTrailStop(kind(of: stop))
                 }
@@ -232,13 +238,18 @@ struct GuidedDoneTrailCard: View {
     /// (``GuidedRunDuration``), the log's own choice. No time for a run that recorded neither.
     private var header: some View {
         let timed = GuidedRunDuration.minutes(of: run)?.minutes
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+        let words = String(localized: "Your trail").uppercased(with: .current)
+        // The minutes under the label where a word of it would break beside them (large text). Beside the
+        // label's letters: its framed square and gap, and the caption's letter spacing.
+        return WholeWordsStack(alignment: .firstTextBaseline, spacing: 16, stackSpacing: 2) {
             SectionLabel("Your trail")
-            Spacer(minLength: 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .keepsWholeWords(words, font: FernletFramedFont.sectionLabel, beside: 18 + CGFloat(words.count))
             if let minutes = GuidedRunTimedLog.heldMinutes(for: run) ?? timed {
                 Text("\(minutes) min")
                     .font(MoveFont.rowValue)
                     .foregroundStyle(look?.text ?? Color.bark)
+                    .layoutPriority(1)
             }
         }
     }
@@ -259,11 +270,11 @@ struct GuidedDoneTrailCard: View {
     }
 
     /// A stop's words: the warm-up and the cool-down as their stretch counts, any other stop by name.
-    static func words(for stop: MoveTrailProgress.Stop) -> Text {
+    static func words(for stop: MoveTrailProgress.Stop) -> String {
         switch stop.block {
-        case GuidedWorkoutRunState.BlockToken.warmUp: Text("Warm-up · \(stop.steps.count) stretches")
-        case GuidedWorkoutRunState.BlockToken.coolDown: Text("Cool-down · \(stop.steps.count) stretches")
-        default: Text(verbatim: stop.name)
+        case GuidedWorkoutRunState.BlockToken.warmUp: String(localized: "Warm-up · \(stop.steps.count) stretches")
+        case GuidedWorkoutRunState.BlockToken.coolDown: String(localized: "Cool-down · \(stop.steps.count) stretches")
+        default: stop.name
         }
     }
 

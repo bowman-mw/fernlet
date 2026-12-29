@@ -851,8 +851,9 @@ public nonisolated struct MealResolution {
     }
 }
 
-/// Protein/carb/fat grams, plus the alcohol grams a drink carries; `calories` derives via the
-/// 4/4/9 kcal-per-gram rule and 7 kcal per gram of alcohol.
+/// Protein/carb/fat grams, plus the alcohol grams a drink carries and the fibre inside the
+/// carbohydrate; `calories` derives via the 4/4/9 kcal-per-gram rule, with 7 kcal per gram of alcohol
+/// and 2 (not 4) per gram of that fibre.
 ///
 /// ``alcohol`` is the fourth energy-bearing number (the owner's decision, 2026-11-30): calories used to
 /// count protein, carbohydrate and fat alone, so table wine showed 12 kcal per 100 g where USDA
@@ -860,14 +861,23 @@ public nonisolated struct MealResolution {
 /// line of its own, has no target and is never spoken about. Only bundled catalog drinks set it today
 /// (`BundledAlcohol` in FoodCatalog); a typed, scanned or imported food has none.
 ///
-/// Anything that builds one `Macros` out of another must carry ``alcohol`` across: use
-/// ``scaled(by:)``, ``adding(_:)``, ``dividedPerServing(by:)`` or ``replacingGrams(protein:carbs:fat:)``
-/// rather than rebuilding from the three gram fields, which silently drops it.
+/// ``fiber`` is the fibre that ``carbs`` already includes (the owner's decision, 2026-12-04): a gram
+/// of it counts 2 kcal and not the 4 of other carbohydrate, so cocoa is 364 kcal per 100 g and not 438.
+/// It is there only to make ``calories`` right. The fibre a screen shows and the fibre target read
+/// ``Micronutrients/fiber``, and ``carbs`` stays the whole carbohydrate. A ``FoodItem`` sets it from
+/// the fibre its row states; a European label, which leaves fibre out of the carbohydrate, sets none
+/// (``fiberInsideCarbs(stated:of:statedCalories:)``).
 ///
-/// **Storage.** ``alcohol`` is an additive optional key, written only when it is not zero: every
-/// value without alcohol encodes byte for byte as it did before the field existed, and a build that
-/// predates it reads the three grams it always read (re-saving there drops the key, which falls back
-/// to the old 4/4/9 figure and corrupts nothing).
+/// Anything that builds one `Macros` out of another must carry ``alcohol`` and ``fiber`` across: use
+/// ``scaled(by:)``, ``adding(_:)``, ``dividedPerServing(by:)`` or ``replacingGrams(protein:carbs:fat:)``
+/// rather than rebuilding from the three gram fields, which silently drops both.
+///
+/// **Storage.** ``alcohol`` and ``fiber`` are additive optional keys, written only when not zero: every
+/// value without them encodes byte for byte as it did before the fields existed, and a build that
+/// predates one reads the three grams it always read (re-saving there drops the key, which falls back
+/// to the old 4/4/9 figure and corrupts nothing). **An absent `fiber` means "counted at 4"**: that is
+/// what keeps every meal logged before the rule at the calories it was logged with, though its
+/// micronutrients state fibre. Never fill it in for a stored meal.
 ///
 /// ``goodProteinThreshold`` is the single source of truth for the per-serving protein level that
 /// rates a meal `.good` rather than `.ok` (WI-Q) — referenced by MealBuilder, the correction and
@@ -878,16 +888,23 @@ public nonisolated struct Macros: Codable, Equatable, Sendable {
     public var fat: Int
     /// Grams of alcohol (ethanol); 0 for everything that is not an alcoholic drink or made with one.
     public var alcohol: Int
+    /// Whole grams of fibre inside ``carbs``, counted at ``kcalPerGramFiber``; 0 when none is stated.
+    /// Never more than ``carbs`` once it has been through an initializer.
+    public var fiber: Int
+
+    /// Kilocalories per gram of fibre: the factor Regulation (EU) No 1169/2011, Annex XIV, gives it
+    /// (2 kcal, 8 kJ), which FAO/WHO also recommends. Other carbohydrate counts 4.
+    public static let kcalPerGramFiber = 2
 
     /// Kilocalories per gram of alcohol: the general factor (USDA and Health Canada publish 6.93 to
     /// 7.07 by drink; measured 2026-11-30, 4/4/9 plus 7 per gram lands within 1 % of the published
     /// energy at the median of the bundled drinks).
     public static let kcalPerGramAlcohol = 7
 
-    /// Persisted keys. Frozen tokens: every build reads the first three; `alcohol` is read by every
-    /// build that counts it.
+    /// Persisted keys. Frozen tokens: every build reads the first three; `alcohol` and `fiber` are read
+    /// by every build that counts them.
     private enum CodingKeys: String, CodingKey {
-        case protein, carbs, fat, alcohol
+        case protein, carbs, fat, alcohol, fiber
     }
 
     /// Per-serving protein (grams) at or above which a meal is rated `.good` rather than `.ok`. The
@@ -895,11 +912,18 @@ public nonisolated struct Macros: Codable, Equatable, Sendable {
     /// correction/review paths, DiaryStore, and FoodView (WI-Q, Docs/Security-Hardening-Plan-2026-06-27.md).
     public static let goodProteinThreshold = 25
 
-    public init(protein: Int, carbs: Int, fat: Int, alcohol: Int = 0) {
+    public init(protein: Int, carbs: Int, fat: Int, alcohol: Int = 0, fiber: Int = 0) {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
         self.alcohol = Self.boundedAlcohol(alcohol)
+        self.fiber = Self.boundedFiber(fiber, carbs: carbs)
+    }
+
+    /// Fibre grams as stored: never negative, and never more than the carbohydrate they are part of, so
+    /// a row whose carbohydrate is missing (0 g beside 4 g of fibre) never takes calories off another.
+    private static func boundedFiber(_ grams: Int, carbs: Int) -> Int {
+        min(max(grams, 0), max(carbs, 0))
     }
 
     /// Alcohol grams as stored: never negative (it can never subtract calories) and never past the
@@ -908,7 +932,7 @@ public nonisolated struct Macros: Codable, Equatable, Sendable {
         min(max(grams, 0), Int(Int32.max))
     }
 
-    /// Reads the three grams as every build has, and ``alcohol`` when it is there. Absent means 0,
+    /// Reads the three grams as every build has, and ``alcohol`` and ``fiber`` when there. Absent means 0,
     /// and so does a value this build cannot read as whole grams (a later build's, or foreign bytes):
     /// the meal or food still loads, at the figure it had before the field existed.
     public init(from decoder: Decoder) throws {
@@ -918,24 +942,55 @@ public nonisolated struct Macros: Codable, Equatable, Sendable {
         fat = try container.decode(Int.self, forKey: .fat)
         let stored = (try? container.decodeIfPresent(Int.self, forKey: .alcohol)) ?? nil
         alcohol = Self.boundedAlcohol(stored ?? 0)
+        let storedFiber = (try? container.decodeIfPresent(Int.self, forKey: .fiber)) ?? nil
+        fiber = Self.boundedFiber(storedFiber ?? 0, carbs: carbs)
     }
 
-    /// Writes the three grams, and ``alcohol`` only when it is not zero (see the type's "Storage").
+    /// Writes the three grams, and ``alcohol`` and ``fiber`` only when not zero (the type's "Storage").
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(protein, forKey: .protein)
         try container.encode(carbs, forKey: .carbs)
         try container.encode(fat, forKey: .fat)
         if alcohol != 0 { try container.encode(alcohol, forKey: .alcohol) }
+        if fiber != 0 { try container.encode(fiber, forKey: .fiber) }
     }
 
-    /// Derived kilocalories: 4 per gram of protein and of carbohydrate, 9 per gram of fat, and
-    /// ``kcalPerGramAlcohol`` per gram of alcohol. The single source of the formula for what was
-    /// eaten — `Meal.calories`, `FoodItem.calories`, `MacroTotals.calories`, and the app-target call
-    /// sites all route through here. (Targets keep their own three-term arithmetic: a target has
-    /// no alcohol. The label check counts the alcohol a record is known to carry,
-    /// `NutritionFacts.alcohol`.)
-    public var calories: Int { protein * 4 + carbs * 4 + fat * 9 + alcohol * Self.kcalPerGramAlcohol }
+    /// Derived kilocalories, by ``kilocalories(protein:carbs:fat:alcohol:fiber:)``. `Meal.calories`,
+    /// `FoodItem.calories`, `MacroTotals.calories`, and the app-target call sites all route through here.
+    public var calories: Int {
+        Self.clampedInt(Self.kilocalories(protein: Double(protein), carbs: Double(carbs), fat: Double(fat),
+                                          alcohol: Double(alcohol), fiber: Double(fiber)))
+    }
+
+    /// THE formula for what was eaten: 4 per gram of protein and of carbohydrate, 9 per gram of fat,
+    /// ``kcalPerGramAlcohol`` per gram of alcohol, and ``kcalPerGramFiber`` instead of 4 for each gram of
+    /// `carbs` that is `fiber`. ``calories`` and ``PreciseMacros/calories`` are its two readers.
+    ///
+    /// (Targets keep their own three-term arithmetic: a target has no alcohol, and nobody knows
+    /// beforehand how much of its carbohydrate will be fibre. The label check asks whether a label adds
+    /// up by the rules labels follow, `NutritionPlausibility.energyTargets(for:)`.)
+    public static func kilocalories(protein: Double, carbs: Double, fat: Double, alcohol: Double, fiber: Double) -> Double {
+        let fiberInCarbs = min(max(fiber, 0), max(carbs, 0))
+        return protein * 4 + (carbs - fiberInCarbs) * 4 + fiberInCarbs * Double(kcalPerGramFiber)
+            + fat * 9 + alcohol * Double(kcalPerGramAlcohol)
+    }
+
+    /// The fibre of a record that does not say whether its carbohydrate includes it, as ``fiber``: a US
+    /// panel's does, a European one's does not (Regulation (EU) No 1169/2011, Annex I). An Open Food
+    /// Facts product and a web page are such records.
+    ///
+    /// The record's own calories tell: a European label adds 2 kcal per gram of fibre to the 4/4/9 of its
+    /// grams, a US one adds nothing or takes some off. So the fibre is inside up to halfway between the
+    /// two, and outside above it. Outside, or with no stated calories to tell by, it is 0: the grams count
+    /// as they always have, and nothing is taken off a carbohydrate figure that never held the fibre.
+    public static func fiberInsideCarbs(stated: Double?, of macros: Macros, statedCalories: Double?) -> Int {
+        guard let stated, stated.isFinite, stated > 0, let statedCalories, statedCalories.isFinite else { return 0 }
+        let general = kilocalories(protein: Double(macros.protein), carbs: Double(macros.carbs), fat: Double(macros.fat),
+                                   alcohol: Double(macros.alcohol), fiber: 0)
+        guard statedCalories <= general + stated * Double(kcalPerGramFiber) / 2 else { return 0 }
+        return boundedFiber(clampedInt(stated), carbs: macros.carbs)
+    }
 }
 
 /// The 23 tracked optional micronutrient amounts for a food or meal.
@@ -1515,6 +1570,22 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
         }
     }
 
+    /// Whether a row of this source states a carbohydrate that includes its fibre, so the fibre it states
+    /// counts 2 kcal per gram inside it (``Macros/fiber``).
+    ///
+    /// True for USDA's rows and the Canadian Nutrient File's (carbohydrate by difference, or a US panel's
+    /// total), the dishes worked out from them, and a person's own food (typed, or read off a label by a
+    /// scanner that knows US wording only). An Open Food Facts product and a web page may be European
+    /// labels, so their fibre is judged where the record is read
+    /// (``Macros/fiberInsideCarbs(stated:of:statedCalories:)``); AESAN's foods are European labels; and a
+    /// recipe's stand-in food carries the sum of its lines, each judged on its own.
+    public var carbsIncludeFiber: Bool {
+        switch self {
+        case .usda, .canadianNutrientFile, .fernletEstimate, .manual: true
+        case .openFoodFacts, .aiResolved, .aesan, .recipe: false
+        }
+    }
+
     /// The Open Government Licence – Canada notice the Canadian Nutrient File asks for:
     /// "Contains information licensed under the Open Government Licence – Canada."
     ///
@@ -1634,15 +1705,28 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
     public var brandSource: String?
     public var servingSize: Double
     public var servingUnit: String
-    public var macros: Macros
-    public var micronutrients: Micronutrients
+    /// The food's grams. Its ``Macros/fiber`` follows ``micronutrients`` wherever the row's carbohydrate
+    /// is known to include its fibre (`countsStatedFiber`), whatever is assigned here.
+    public var macros: Macros {
+        didSet { macros = countingStatedFiber(macros) }
+    }
+    public var micronutrients: Micronutrients {
+        didSet {
+            // The fibre the food no longer states is no longer counted either.
+            if countsStatedFiber, oldValue.fiber != nil, micronutrients.fiber == nil { macros.fiber = 0 }
+            macros = countingStatedFiber(macros)
+        }
+    }
     public var category: String
     // Tolerant enum decode + parked-token side channels (EnumDecodeCompat): foodItems is a
     // top-level synced-blob field, and `source`/`dataType` are exactly the taxonomy a future data
     // pipeline extends. Unknown `source` freezes to `.manual` (never falsely claims USDA or AI
     // provenance); unknown `dataType` freezes to the long-standing `.srLegacy` default.
     public var source: FoodItemSource {
-        didSet { unknownSourceToken = nil }
+        didSet {
+            unknownSourceToken = nil
+            macros = countingStatedFiber(macros)
+        }
     }
     public var unknownSourceToken: String? = nil
     public var dataType: FoodDataType = .srLegacy {
@@ -1677,6 +1761,23 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
 
     public var calories: Int {
         macros.calories
+    }
+
+    /// Whether the fibre in ``micronutrients`` is all inside this row's carbohydrate: by its source
+    /// (``FoodItemSource/carbsIncludeFiber``), and not for a recipe fixed as a food, whose vitamins and
+    /// minerals add up lines of every kind (``RecipeFoodSync/frozen(_:)``). Nor for a source only a newer
+    /// build knows, whose grams count as they are stored.
+    private var countsStatedFiber: Bool {
+        unknownSourceToken == nil && source.carbsIncludeFiber && category != RecipeFoodSync.frozenCategory
+    }
+
+    /// `macros` with the fibre the row states as its ``Macros/fiber``: the one place a food row's fibre
+    /// becomes calories. Unchanged where the row states none, or where its carbohydrate may not include it
+    /// (``countsStatedFiber``): what `macros` then carries was worked out by whoever made it.
+    private func countingStatedFiber(_ macros: Macros) -> Macros {
+        guard countsStatedFiber, let stated = micronutrients.fiber else { return macros }
+        return Macros(protein: macros.protein, carbs: macros.carbs, fat: macros.fat, alcohol: macros.alcohol,
+                      fiber: Macros.clampedInt(stated))
     }
 
     /// Whether this food's looked-up values are older than its ``verificationPolicyDays`` at `now`, so
@@ -1724,10 +1825,10 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
 
     /// ``preciseMacros`` when it still rounds to ``macros``' three grams; a stale value (``macros``
     /// edited on its own) is ignored rather than trusted. The returned value carries ``macros``'
-    /// alcohol, which the stored side channel never holds (``PreciseMacros/alcohol``).
+    /// alcohol and fibre, which the stored side channel never holds (``PreciseMacros/alcohol``).
     private var agreeingPreciseMacros: PreciseMacros? {
         guard let preciseMacros, preciseMacros.rounded.hasSameGrams(as: macros) else { return nil }
-        return preciseMacros.carrying(alcohol: Double(macros.alcohol))
+        return preciseMacros.carrying(alcohol: Double(macros.alcohol), fiber: Double(macros.fiber))
     }
 
     /// The side-channel acceptance rule, shared by the initializer and the decoder so a value one
@@ -1735,7 +1836,7 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
     /// `macros`. The kept value is the tenths one.
     private static func acceptedPreciseMacros(_ candidate: PreciseMacros?, for macros: Macros) -> PreciseMacros? {
         guard let tenths = fractionalTenths(candidate), tenths.rounded.hasSameGrams(as: macros) else { return nil }
-        return tenths.carrying(alcohol: 0)
+        return tenths.carrying(alcohol: 0, fiber: 0)
     }
 
     /// `candidate` rounded to tenths of a gram, when it is valid as given (a raw decode is checked
@@ -1825,7 +1926,7 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
         self.servingUnit = servingUnit
         // Fractional grams win: `macros` is derived from their tenths, so the two can never disagree.
         // A whole-gram (at tenths) or invalid `preciseMacros` is dropped and `macros` is taken as given.
-        // The fractional grams speak for protein, carbohydrate and fat only; alcohol stays as given.
+        // The fractional grams speak for protein, carbohydrate and fat only; alcohol and fibre stay as given.
         let wholeGrams = Self.fractionalTenths(preciseMacros).map {
             macros.replacingGrams(protein: $0.rounded.protein, carbs: $0.rounded.carbs, fat: $0.rounded.fat)
         } ?? macros
@@ -1842,6 +1943,7 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
         self.tags = tags
         self.portions = portions
         self.barcode = barcode
+        self.macros = countingStatedFiber(wholeGrams)
     }
 
     public init(from decoder: Decoder) throws {
@@ -1874,6 +1976,44 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
         // invalid, whole at tenths, or disagrees with `macros` is dropped, never trusted.
         let decodedPrecise = try container.decodeIfPresent(PreciseMacros.self, forKey: .preciseMacros)
         preciseMacros = Self.acceptedPreciseMacros(decodedPrecise, for: macros)
+        macros = countingStatedFiber(macros)
+    }
+
+    /// Writes what the synthesized encode wrote, key for key, except that ``macros`` leaves out the fibre
+    /// this type works out from ``micronutrients`` when it is read. So a saved food's bytes are what they
+    /// were before ``Macros/fiber`` existed: its sync row is not rewritten, and the id a household copy
+    /// takes from those bytes does not move.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encodeIfPresent(brandSource, forKey: .brandSource)
+        try container.encode(servingSize, forKey: .servingSize)
+        try container.encode(servingUnit, forKey: .servingUnit)
+        var written = macros
+        if countsStatedFiber, micronutrients.fiber != nil { written.fiber = 0 }
+        try container.encode(written, forKey: .macros)
+        try container.encode(micronutrients, forKey: .micronutrients)
+        try container.encode(category, forKey: .category)
+        try container.encode(source, forKey: .source)
+        try container.encodeIfPresent(unknownSourceToken, forKey: .unknownSourceToken)
+        try container.encode(dataType, forKey: .dataType)
+        try container.encodeIfPresent(unknownDataTypeToken, forKey: .unknownDataTypeToken)
+        try container.encodeIfPresent(sourceURL, forKey: .sourceURL)
+        try container.encodeIfPresent(servingDescription, forKey: .servingDescription)
+        try container.encode(verificationPolicyDays, forKey: .verificationPolicyDays)
+        try container.encodeIfPresent(lastVerified, forKey: .lastVerified)
+        try container.encode(tags, forKey: .tags)
+        try container.encode(portions, forKey: .portions)
+        try container.encodeIfPresent(barcode, forKey: .barcode)
+        try container.encodeIfPresent(preciseMacros, forKey: .preciseMacros)
+    }
+
+    /// Persisted keys. Frozen tokens; a new one also goes in `HouseholdRecipeKeys.food`.
+    private enum CodingKeys: String, CodingKey {
+        case id, name, brandSource, servingSize, servingUnit, macros, micronutrients, category
+        case source, unknownSourceToken, dataType, unknownDataTypeToken, sourceURL, servingDescription
+        case verificationPolicyDays, lastVerified, tags, portions, barcode, preciseMacros
     }
 }
 
@@ -3314,6 +3454,7 @@ public nonisolated struct SharedRecipePayload: Codable, Equatable, Sendable {
                   ingredient.carbs >= 0, ingredient.carbs <= SharedRecipeLimits.maxMacroGrams,
                   ingredient.fat >= 0, ingredient.fat <= SharedRecipeLimits.maxMacroGrams,
                   (ingredient.alcohol ?? 0) >= 0, (ingredient.alcohol ?? 0) <= SharedRecipeLimits.maxMacroGrams,
+                  (ingredient.fiber ?? 0) >= 0, (ingredient.fiber ?? 0) <= SharedRecipeLimits.maxMacroGrams,
                   ingredient.preciseMacrosAgreeWithWholeGrams,
                   ingredient.name.count <= SharedRecipeLimits.maxIngredientNameCharacters,
                   ingredient.unit.count <= SharedRecipeLimits.maxUnitCharacters else {
@@ -3444,6 +3585,11 @@ public nonisolated enum SharedRecipeLimits {
 /// grams it always did. The hash-covered exchange packet carries it under a version of its own
 /// (`RecipeExchangePacket.alcoholFormatVersion`), never under the two older ones. It is a number
 /// for the calorie sum only: no screen shows it.
+///
+/// `fiber` (2026-12-19) carries the line's whole grams of fibre counted at 2 kcal (``Macros/fiber``) under
+/// the same additive rule, so the friend's copy shows the sender's calories. The hash-covered exchange
+/// packet strips it (``SharedRecipePayload/droppingFiber()``): an older reader would re-hash without it,
+/// and a version of its own would turn nearly every recipe away from those readers.
 public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
     public var name: String
     public var quantity: Double
@@ -3463,10 +3609,12 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
     /// keeps a recipe without alcohol byte-identical to earlier builds and gives the hash-covered
     /// packet one valid encoding per recipe.
     public var alcohol: Int?
+    /// Whole grams of fibre inside this line's ``carbs``, or `nil` when none is known. Never 0, as ``alcohol``.
+    public var fiber: Int?
 
-    /// `alcohol` is kept only when it is above zero; anything else is stored as `nil` (no key).
+    /// `alcohol` and `fiber` are kept only above zero; anything else is stored as `nil` (no key).
     public init(name: String, quantity: Double, unit: String, protein: Int, carbs: Int, fat: Int,
-                preciseMacros: PreciseMacros? = nil, subRecipeIndex: Int? = nil, alcohol: Int? = nil) {
+                preciseMacros: PreciseMacros? = nil, subRecipeIndex: Int? = nil, alcohol: Int? = nil, fiber: Int? = nil) {
         self.name = name
         self.quantity = quantity
         self.unit = unit
@@ -3476,10 +3624,11 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
         self.preciseMacros = preciseMacros
         self.subRecipeIndex = subRecipeIndex
         self.alcohol = (alcohol ?? 0) > 0 ? alcohol : nil
+        self.fiber = (fiber ?? 0) > 0 ? fiber : nil
     }
 
     /// Reads exactly what the synthesized decode read (six required keys, `preciseMacros` and
-    /// `subRecipeIndex` when present), plus `alcohol` when present. A stated 0 becomes `nil`, so a
+    /// `subRecipeIndex` when present), plus `alcohol` and `fiber` when present. A stated 0 becomes `nil`, so a
     /// line without alcohol is the same value however a sender spelled it. A negative or absurd
     /// figure is kept as read: ``SharedRecipePayload``'s decode and the exchange validator refuse it
     /// with the other grams, rather than this type quietly repairing a hostile payload.
@@ -3495,6 +3644,8 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
         subRecipeIndex = try container.decodeIfPresent(Int.self, forKey: .subRecipeIndex)
         let statedAlcohol = try container.decodeIfPresent(Int.self, forKey: .alcohol)
         alcohol = statedAlcohol == 0 ? nil : statedAlcohol
+        let statedFiber = try container.decodeIfPresent(Int.self, forKey: .fiber)
+        fiber = statedFiber == 0 ? nil : statedFiber
     }
 
     /// True when `preciseMacros` is absent, or valid and — at the tenths of a gram an importing
@@ -3507,9 +3658,9 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
     }
 
     /// Wire JSON keys. Frozen tokens: every build reads the first six, `preciseMacros` is read by
-    /// every build that understands decimal grams, and `alcohol` by every build that counts it.
+    /// every build that understands decimal grams, and `alcohol` and `fiber` by every build that counts them.
     private enum CodingKeys: String, CodingKey {
-        case name, quantity, unit, protein, carbs, fat, preciseMacros, subRecipeIndex, alcohol
+        case name, quantity, unit, protein, carbs, fat, preciseMacros, subRecipeIndex, alcohol, fiber
     }
 }
 
@@ -3538,6 +3689,20 @@ extension SharedRecipePayload {
             return plain
         }
         copy.subRecipes = subRecipes?.map { $0.droppingAlcohol() }
+        return copy
+    }
+
+    /// This payload with every line's fibre removed, in its sub-recipes too: the form the hash-covered
+    /// exchange packet carries, whose readers re-hash exactly the keys they know. The friend's copy then
+    /// counts all its carbohydrate at 4 kcal, as it did before ``Macros/fiber``.
+    public func droppingFiber() -> SharedRecipePayload {
+        var copy = self
+        copy.ingredients = ingredients.map { line in
+            var plain = line
+            plain.fiber = nil
+            return plain
+        }
+        copy.subRecipes = subRecipes?.map { $0.droppingFiber() }
         return copy
     }
 
@@ -3626,7 +3791,7 @@ public nonisolated enum RecipeImportError: Error, Equatable {
 /// typical size) or an imported line's agreed weight ("head (36 g)") — `quantity` of that portion, which ``recipeLine(for:)`` turns into its grams.
 public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
 
-    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil, alcohol: Double = 0, servingDescription: String? = nil) {
+    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil, alcohol: Double = 0, fiber: Double = 0, servingDescription: String? = nil) {
         self.id = id
         self.name = name
         self.selectedFoodItemId = selectedFoodItemId
@@ -3636,6 +3801,7 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
         self.carbs = carbs
         self.fat = fat
         self.alcohol = alcohol
+        self.fiber = fiber
         self.scannedMicronutrients = scannedMicronutrients
         self.barcode = barcode
         self.portion = portion
@@ -3664,6 +3830,11 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     /// alcohol and carries 0 here. A row that carries any says so ("Alcohol counted", with a way to
     /// remove it), so it stays with the row when the row is renamed.
     public var alcohol: Double = 0
+    /// Grams of fibre inside the row's typed carbohydrate (``Macros/fiber``), for the calories alone: a
+    /// catalog food turned to "Manual", or a saved custom food reopened, keeps the calories it showed.
+    /// Like ``alcohol`` it is never shown and is read only while the row is unbound. A scanned label's own
+    /// fibre (``scannedMicronutrients``) goes before it.
+    public var fiber: Double = 0
     public var scannedMicronutrients: Micronutrients?
     /// Product barcode to remember on the created/updated user food item (barcode-scan flow), so
     /// the next scan of the same code resolves instantly. Normalized at upsert time.
@@ -3712,21 +3883,24 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     }
 
     /// The typed grams at the tenths of a gram they are entered and stored at (sanitized: never
-    /// negative or non-finite), carrying the row's hidden ``alcohol``.
+    /// negative or non-finite), carrying the row's hidden ``alcohol`` and its fibre: the scanned label's,
+    /// else the hidden ``fiber``, as the food the row saves will count it.
     public var preciseMacros: PreciseMacros {
-        PreciseMacros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol).roundedToTenths
+        PreciseMacros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol,
+                      fiber: scannedMicronutrients?.fiber ?? fiber).roundedToTenths
     }
 
     /// Seeds the row's editable grams with `grams` as given (a food's EXACT grams, or the amount a
     /// bound line showed, at tenths), so a 3.4 g custom food never becomes 3 on its way back into an
-    /// editable row — and takes the alcohol riding with them as the row's hidden ``alcohol``, so a
-    /// drink turned to "Manual" keeps its calories. Seeding zeros (an amount the food could not
-    /// weigh) seeds no alcohol.
+    /// editable row — and takes the alcohol and fibre riding with them as the row's hidden ``alcohol`` and
+    /// ``fiber``, so a food turned to "Manual" keeps its calories. Seeding zeros (an amount the food could
+    /// not weigh) seeds neither.
     public mutating func seedManualGrams(_ grams: PreciseMacros) {
         protein = grams.protein
         carbs = grams.carbs
         fat = grams.fat
         alcohol = grams.alcohol
+        fiber = grams.fiber
     }
 
     public var trimmedName: String {
@@ -3815,25 +3989,27 @@ extension Macros {
             protein: Macros.clampedInt(Double(protein) * safeScale),
             carbs: Macros.clampedInt(Double(carbs) * safeScale),
             fat: Macros.clampedInt(Double(fat) * safeScale),
-            alcohol: Macros.clampedInt(Double(alcohol) * safeScale)
+            alcohol: Macros.clampedInt(Double(alcohol) * safeScale),
+            fiber: Macros.clampedInt(Double(fiber) * safeScale)
         )
     }
 
     /// No grams of anything.
     public static let zero = Macros(protein: 0, carbs: 0, fat: 0)
 
-    /// The field-by-field sum of these grams and `other`'s, ``alcohol`` included, each clamped like
+    /// The field-by-field sum of these grams and `other`'s, ``alcohol`` and ``fiber`` included, clamped like
     /// ``scaled(by:)`` so a sum of stored values can never trap.
     public func adding(_ other: Macros) -> Macros {
         Macros(
             protein: Macros.clampedInt(Double(protein) + Double(other.protein)),
             carbs: Macros.clampedInt(Double(carbs) + Double(other.carbs)),
             fat: Macros.clampedInt(Double(fat) + Double(other.fat)),
-            alcohol: Macros.clampedInt(Double(alcohol) + Double(other.alcohol))
+            alcohol: Macros.clampedInt(Double(alcohol) + Double(other.alcohol)),
+            fiber: Macros.clampedInt(Double(fiber) + Double(other.fiber))
         )
     }
 
-    /// One serving's share of a whole batch: every field, ``alcohol`` included, divided by `servings`
+    /// One serving's share of a whole batch: every field, ``alcohol`` and ``fiber`` included, divided by `servings`
     /// and rounded to the whole gram. Fewer than one serving counts as one.
     public func dividedPerServing(by servings: Double) -> Macros {
         guard servings.isFinite else { return self }
@@ -3844,18 +4020,19 @@ extension Macros {
             protein: Macros.clampedInt(Double(protein) / divisor),
             carbs: Macros.clampedInt(Double(carbs) / divisor),
             fat: Macros.clampedInt(Double(fat) / divisor),
-            alcohol: Macros.clampedInt(Double(alcohol) / divisor)
+            alcohol: Macros.clampedInt(Double(alcohol) / divisor),
+            fiber: Macros.clampedInt(Double(fiber) / divisor)
         )
     }
 
-    /// These macros with the three gram fields replaced and ``alcohol`` kept: what an editor that
-    /// shows protein, carbohydrate and fat writes back, so retyping a wine's carbs never drops the
-    /// calories its alcohol carries.
+    /// These macros with the three gram fields replaced and ``alcohol`` and ``fiber`` kept: what an editor
+    /// that shows protein, carbohydrate and fat writes back, so retyping a wine's carbs never drops the
+    /// calories its alcohol carries. Carbohydrate typed below the fibre holds that much fibre at most.
     public func replacingGrams(protein: Int, carbs: Int, fat: Int) -> Macros {
-        Macros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol)
+        Macros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol, fiber: fiber)
     }
 
-    /// True when the three gram fields equal `other`'s, whatever either carries as ``alcohol``: the
+    /// True when the three gram fields equal `other`'s, whatever either carries as ``alcohol`` or ``fiber``: the
     /// comparison an editor that shows only those three makes to tell whether its fields were changed.
     public func hasSameGrams(as other: Macros) -> Bool {
         protein == other.protein && carbs == other.carbs && fat == other.fat
@@ -4059,7 +4236,7 @@ extension FoodItem {
     /// The grams ONE whole item of this food weighs, for a generic row stored on its 100 g basis, or nil
     /// (TestFlight review, 2026-12: a picked burrito logged "1 serving", which was 100 g of it). Read from
     /// what its source states, in order:
-    /// 1. the portion "each" means (``countPortion(for:readingADrink:)``: a banana's medium, an "item");
+    /// 1. the portion "each" means (`countPortion(for:readingADrink:)`: a banana's medium, an "item");
     /// 2. FNDDS's "small/regular" size beside its "large", the size it calls regular (a burrito's 220 g);
     /// 3. the one portion led by a word of the food's own name ("burrito", "burrito cooked").
     /// Nil for any other serving (a label's own serving already is one), for a drink (its one-drink
@@ -4252,30 +4429,34 @@ public nonisolated enum MealSource: String, Codable {
 ///
 /// The transient sum type for day and recipe totals — unlike ``Macros`` it is not `Codable` and is
 /// never persisted. Sum with ``add(_:)`` and convert with ``init(_:)`` / ``macros`` so ``alcohol``
-/// is carried; a total rebuilt from the three gram fields alone loses it.
+/// and ``fiber`` are carried; a total rebuilt from the three gram fields alone loses them.
 public nonisolated struct MacroTotals: Equatable {
     public var protein = 0
     public var carbs = 0
     public var fat = 0
     /// Grams of alcohol in the total (``Macros/alcohol``). Counted in ``calories``, never shown.
     public var alcohol = 0
+    /// Grams of the total's carbohydrate that are fibre counted at 2 kcal (``Macros/fiber``). Never shown:
+    /// the fibre a screen shows is ``Micronutrients/fiber``, which also holds what was counted at 4.
+    public var fiber = 0
 
-    public init(protein: Int = 0, carbs: Int = 0, fat: Int = 0, alcohol: Int = 0) {
+    public init(protein: Int = 0, carbs: Int = 0, fat: Int = 0, alcohol: Int = 0, fiber: Int = 0) {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
         self.alcohol = max(alcohol, 0)
+        self.fiber = max(fiber, 0)
     }
 
     /// The total holding exactly `macros`.
     public init(_ macros: Macros) {
-        self.init(protein: macros.protein, carbs: macros.carbs, fat: macros.fat, alcohol: macros.alcohol)
+        self.init(protein: macros.protein, carbs: macros.carbs, fat: macros.fat, alcohol: macros.alcohol, fiber: macros.fiber)
     }
 
     /// This total as ``Macros``.
-    public var macros: Macros { Macros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol) }
+    public var macros: Macros { Macros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol, fiber: fiber) }
 
-    /// Adds `macros` field by field, ``alcohol`` included.
+    /// Adds `macros` field by field, ``alcohol`` and ``fiber`` included.
     public mutating func add(_ macros: Macros) {
         self = MacroTotals(self.macros.adding(macros))
     }
@@ -4327,7 +4508,10 @@ public nonisolated struct NutritionTargets: Equatable {
 /// the user's chosen deficit (``weightManagementDeficitPercent(for:)`` — 10% by default, 0–20% in 5%
 /// steps) below maintenance, never under ``deficitFloorKilocalories(for:)``, and never above
 /// maintenance (so a body whose maintenance is already under the floor gets no deficit at all). The
-/// floors bind whatever the user chooses. See `Docs/Calorie-Deficit-Research-2026-09-23.md`.
+/// floors bind whatever the user chooses. It also has the highest protein of any goal
+/// (`weightManagementProteinGramsPerKilogram`), and its automatic fat gives way so the four macros
+/// still fit the calorie target. Every goal's protein is worked out from the same height-aware weight,
+/// `proteinReferenceKilograms(for:)`. See `Docs/Calorie-Deficit-Research-2026-09-23.md`.
 public nonisolated enum NutritionTargetCalculator {
     /// The Weight Management goal's default deficit, in whole percent below estimated maintenance.
     ///
@@ -4427,11 +4611,11 @@ public nonisolated enum NutritionTargetCalculator {
         // little ABOVE the stated calories. Overrides only ever reach here as a positive integer (the
         // editor maps 0/blank → nil).
         let calories = settings.calorieTargetOverride ?? adjustedCalories(for: settings)
-        let protein = settings.proteinTargetOverride ?? proteinTarget(for: settings)
-        let fat = settings.fatTargetOverride ?? fatTarget(calories: calories, preferences: settings.nutritionPreferences)
+        let protein = settings.proteinTargetOverride ?? proteinTarget(for: settings, calories: calories)
+        let fat = settings.fatTargetOverride ?? derivedFatTarget(for: settings, calories: calories, protein: protein)
         let proteinCalories = protein * 4
         let fatCalories = fat * 9
-        let remainingCalories = max(calories - proteinCalories - fatCalories, Int(Double(calories) * 0.30))
+        let remainingCalories = max(calories - proteinCalories - fatCalories, Int(Double(calories) * carbFloorShare))
         let carbs = max(Int((Double(remainingCalories) / 4).rounded()), 50)
         let fiber = max(Int((Double(calories) / 1_000 * 14).rounded()), fiberFloor(for: profile))
         let saturatedFatLimit = Int((Double(calories) * 0.10 / 9).rounded())
@@ -4503,8 +4687,70 @@ public nonisolated enum NutritionTargetCalculator {
         return (10 * profile.weightKilograms) + (6.25 * profile.heightCentimeters) - (5 * Double(profile.age)) + sexAdjustment
     }
 
-    private static func proteinTarget(for settings: FernletSettings) -> Int {
-        let kilograms = settings.userProfile.weightKilograms
+    /// The Weight Management goal's protein, in grams per kilogram of
+    /// ``proteinReferenceKilograms(for:)``.
+    ///
+    /// Owner decision, 2026-12-22: "raise the protein to the same 2.2-3.3g/kg range … For cutting,
+    /// protein needs to be higher". The automatic target is the bottom of that range; a user who wants
+    /// more types it in the Protein field. It was 1.5 until then, less than Strength's 1.7.
+    static let weightManagementProteinGramsPerKilogram: Double = 2.2
+
+    /// The body mass index above whose weight protein counts only half of the extra: the top of the healthy adult range.
+    static let proteinReferenceBodyMassIndex: Double = 25
+
+    /// The body weight every goal's automatic protein is worked out from: the profile's own up to the
+    /// weight ``proteinReferenceBodyMassIndex`` gives for its height, and above that the average of the two.
+    ///
+    /// Owner decision, 2026-12-22: "a soft cap", the average of the two numbers, so protein still
+    /// rises above the height weight, at half the rate; "Apply to all" goals the same day. Protein need follows lean mass, which the app does
+    /// not know; grams per kilogram of total weight overshoot for heavier people. This is a
+    /// practical stand-in for lean mass, not a published formula. A height the user never gave
+    /// (the profile then carries a stand-in) caps nothing.
+    static func proteinReferenceKilograms(for profile: UserNutritionProfile) -> Double {
+        let meters = profile.heightCentimeters / 100
+        guard profile.isHeightGiven, meters.isFinite, meters > 0 else { return profile.weightKilograms }
+        let heightWeight = proteinReferenceBodyMassIndex * meters * meters
+        guard profile.weightKilograms > heightWeight else { return profile.weightKilograms }
+        return (profile.weightKilograms + heightWeight) / 2
+    }
+
+    /// The most of the calorie target the Weight Management goal's automatic protein may fill: a
+    /// backstop for a very low calorie target the user typed. Half leaves the carb floor and 20% for fat.
+    static let weightManagementProteinCalorieShareCap: Double = 0.50
+
+    /// The everyday protein, in grams per kilogram of ``proteinReferenceKilograms(for:)``, for the goals with no protein
+    /// rule of their own.
+    ///
+    /// Owner decision, 2026-12-22: "bump up everday protien closer to the 1.6g/kg number". The 2025–2030
+    /// US guidelines give adults 1.2–1.6. It was 1.2, and 0.9 for a sedentary profile, until then; the
+    /// guideline makes no such split. The Plant-forward (1.4, was 1.1) and Higher protein (1.6, was
+    /// 1.4) patterns moved with it, so they still sit either side.
+    static let everydayProteinGramsPerKilogram: Double = 1.5
+
+    /// The least of the calorie target carbs are given, however much protein and fat take.
+    static let carbFloorShare: Double = 0.30
+
+    /// The Weight Management goal's protein in grams: ``weightManagementProteinGramsPerKilogram``,
+    /// never more than ``weightManagementProteinCalorieShareCap`` of `calories`.
+    private static func weightManagementProteinTarget(kilograms: Double, calories: Int) -> Int {
+        let wanted = (kilograms * weightManagementProteinGramsPerKilogram).rounded()
+        let cap = (Double(calories) * weightManagementProteinCalorieShareCap / 4).rounded(.down)
+        return Int(min(wanted, cap))
+    }
+
+    /// The automatic fat target. Under Weight Management, whose protein is high, fat gives way so that
+    /// protein, fat and the carb floor fit inside `calories`: otherwise meeting every ring would eat
+    /// part of the deficit back. A protein target the user typed leaves fat where the eating pattern
+    /// puts it, as under every other goal, and the targets card explains the overshoot.
+    private static func derivedFatTarget(for settings: FernletSettings, calories: Int, protein: Int) -> Int {
+        let preferred = fatTarget(calories: calories, preferences: settings.nutritionPreferences)
+        guard settings.selectedGoal == .weightManagement, settings.proteinTargetOverride == nil else { return preferred }
+        let room = (Double(calories) * (1 - carbFloorShare) - Double(protein * 4)) / 9
+        return min(preferred, max(Int(room.rounded(.down)), 0))
+    }
+
+    private static func proteinTarget(for settings: FernletSettings, calories: Int) -> Int {
+        let kilograms = proteinReferenceKilograms(for: settings.userProfile)
         let gramsPerKilogram: Double
         switch (settings.selectedGoal, settings.nutritionPreferences.dietaryPattern) {
         case (.bodybuilding, _):
@@ -4515,13 +4761,13 @@ public nonisolated enum NutritionTargetCalculator {
         case (.sportsPrep, _):
             gramsPerKilogram = 1.6
         case (.weightManagement, _):
-            gramsPerKilogram = 1.5
+            return weightManagementProteinTarget(kilograms: kilograms, calories: calories)
         case (_, .higherProtein):
-            gramsPerKilogram = 1.4
+            gramsPerKilogram = 1.6
         case (_, .plantForward):
-            gramsPerKilogram = 1.1
+            gramsPerKilogram = 1.4
         default:
-            gramsPerKilogram = settings.userProfile.activityLevel == .sedentary ? 0.9 : 1.2
+            gramsPerKilogram = everydayProteinGramsPerKilogram
         }
         return Int((kilograms * gramsPerKilogram).rounded())
     }

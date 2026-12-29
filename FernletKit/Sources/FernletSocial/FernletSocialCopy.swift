@@ -4,7 +4,7 @@
 // This module's copy vault: a sibling of `FernletUICopy`, `FernletLockCopy`, `FernletProximityUICopy`
 // and `FernletConnectionsCopy`, for the same reason and in the same shape. It holds every string
 // FernletSocial hands out already resolved: the in-person camera's two capture refusals, which the
-// photo object (`MeshSessionPhotos`) publishes on the mesh's `meshError`; the session roster's
+// photo object (`MeshSessionPhotos`) publishes itself; the session roster's
 // "Friend of …" vouch label; Group Activities' `activityError` lines; the presence path's heart
 // sentences (`PresenceManager.heartSendState`); and the recipe share's failed status line. The
 // first key keeps the `proximity.camera.` spelling it shipped under: a key is a token, and a renamed
@@ -39,7 +39,7 @@ enum FernletSocialCopy {
     /// Copy the disposable camera's session surfaces read from the mesh.
     enum Camera {
         /// The capture refusal when this phone could not seal its own copy (no film is spent and
-        /// nothing is shared). Rendered by the camera's session alert through `meshError`.
+        /// nothing is shared). Rendered by the camera's session alert through `MeshSessionPhotos.captureProblem`.
         static var holdFailed: String {
             String(localized: "proximity.camera.holdFailed", defaultValue: "Couldn't keep that photo. Try again.",
                    bundle: .module,
@@ -47,7 +47,7 @@ enum FernletSocialCopy {
         }
 
         /// The capture refusal once this phone has shared its per-session photo allowance.
-        /// Rendered by the camera's session alert through `meshError`.
+        /// Rendered by the camera's session alert through `MeshSessionPhotos.captureProblem`.
         ///
         /// - Parameter limit: The per-sender, per-session photo cap.
         static func photoLimitReached(_ limit: Int) -> String {

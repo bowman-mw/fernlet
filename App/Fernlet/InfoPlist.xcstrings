@@ -237,25 +237,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone."
+            "value" : "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone, except the part of the map your Apple Watch shows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que conduces o vas en bici. Todo se queda en este iPhone."
+            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que conduces o vas en bici. Todo se queda en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone."
+            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone."
+            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         }
       }
@@ -266,25 +266,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone."
+            "value" : "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone, except the part of the map your Apple Watch shows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir un paseo, una carrera o una salida en bici. Tu mapa y tus rutas se quedan en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir un paseo, una carrera o una salida en bici. Tu mapa y tus rutas se quedan en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         }
       }

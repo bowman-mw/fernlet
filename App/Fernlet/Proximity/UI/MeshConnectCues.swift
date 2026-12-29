@@ -20,6 +20,7 @@
 //  state: under a duress session every radio is off, so no distance and no commit ever arrive.
 //
 
+import FernletConnections
 import FernletUI
 import ProximityKit
 
@@ -32,9 +33,9 @@ import ProximityKit
 /// reading (`nil` — ranging paused, or `.unknown`) changes nothing: losing ranging while the phones
 /// are pressed together is not moving away.
 struct ProximityApproachCue: Equatable {
-    /// ProximityKit's commit distance: 25 cm since 0.4.0 (owner, 2026-12-18; 15 cm before), so phones held side
-    /// by side connect. The row's "Hold still…" line reads the same figure.
-    static let commitMeters = ProximityCommitDetector.commitDistanceMeters
+    /// The distance Fernlet's own hold asks for (`ProximityTapHold.fernlet`): 25 cm (owner, 2026-12-18; 15 cm
+    /// before), so phones held side by side connect. The row's "Hold still…" line reads the same figure.
+    static let commitMeters = ProximityTapHold.fernlet.distanceMeters
     /// How far back the phones must move before the next approach can tick: 15 cm past the commit
     /// distance, so ordinary hand tremor at the line stays one approach.
     static let rearmMeters = commitMeters + 0.15

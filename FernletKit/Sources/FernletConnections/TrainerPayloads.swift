@@ -16,9 +16,8 @@
 // separate coaching app — never over the friend mesh. Until then the app shares the reviewed bundle as a
 // file. This type + `PayloadType.workoutCompletion`'s membership in Fernlet's `payloads.sealingRequired` (so an
 // unsealed send is fail-closed at `verify()`) are the wire seam that later feature will use. A
-// trainer-mode coordinator refuses an inbound blob over ProximityKit's own bound,
-// `ProximityCoordinator.maxTrainerModeInboundBytes`, before it decodes anything; both caps below are
-// derived from that bound, so Fernlet's body always fits inside the mechanism's limit.
+// coordinator running under Fernlet's `trainer` policy refuses an inbound blob over `maxTrainerWireBytes`
+// before it decodes anything: the policy reads that cap, and the bundle's cap is half of it.
 //
 // WI-9: `public nonisolated struct … : Codable, Equatable, Sendable` — this module's
 // `.defaultIsolation(MainActor.self)` would otherwise MainActor-isolate the synthesized `Codable`, a hard
@@ -50,14 +49,14 @@ public nonisolated struct TrainerExportPayload: Codable, Equatable, Sendable {
     /// wire cap still fits under it with margin.
     public static let maxBundleBytes = maxTrainerWireBytes / 2
 
-    /// Hard cap on a coach-session inbound WIRE blob: ProximityKit's
-    /// `ProximityCoordinator.maxTrainerModeInboundBytes`, which a trainer-mode coordinator enforces
+    /// Hard cap on a coach-session inbound WIRE blob: 4 MiB, which
+    /// ``ProximityKit/ProximityConnectionPolicy/trainer`` hands the coordinator, and which that enforces
     /// BEFORE the envelope is decoded, decrypted, or inflated (Increment 10 — the hearts
     /// ordering: `isWellFormed`'s check runs after decrypt+inflate, which is the wrong layer
-    /// for a denial-of-service bound). The mechanism owns the bound and Fernlet's body is sized
-    /// to fit inside it, keeping a hostile blob far under `SealedPayloadFraming`'s 16 MiB inflate
+    /// for a denial-of-service bound). The number is Fernlet's own since
+    /// ProximityKit 0.5.0 (its trainer mode held the same one before), keeping a hostile blob far under `SealedPayloadFraming`'s 16 MiB inflate
     /// guard.
-    public static let maxTrainerWireBytes = ProximityCoordinator.maxTrainerModeInboundBytes
+    public static let maxTrainerWireBytes = 4 * 1024 * 1024
 
     public var isWellFormed: Bool {
         format == "fernlet.trainer.export" && version == 1 && !bundle.isEmpty && bundle.count <= Self.maxBundleBytes

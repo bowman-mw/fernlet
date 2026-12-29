@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
+#if os(iOS)
 import WorldMapStore
+#endif
 
 nonisolated extension NatureFogGrower {
     /// Everything that draws inside `area` (global points), in draw order: the ground of every hex that

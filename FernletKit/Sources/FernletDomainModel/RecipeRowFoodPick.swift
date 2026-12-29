@@ -29,11 +29,12 @@ nonisolated extension ManualRecipeIngredientInput {
     /// - A row that states an amount keeps it, whatever import it came from, also when the food cannot
     ///   weigh it: the editor then says so and asks, where a default would quietly count another amount.
     ///   Two amounts are read for the new food instead of copied: a named portion of the old one becomes
-    ///   its grams (``droppingPortion()``), and a count follows ``countedAmount(for:)``.
+    ///   its grams (``droppingPortion()``), and a count follows `countedAmount(for:)`.
     /// - A row that states none gets the food's default (``FoodItem/preferredRecipeUnit``).
     /// - A saved recipe is always used by the serving: a stated amount is the share it is of what the
     ///   recipe Makes, and one serving where that does not say.
     ///
+    /// - Parameter food: The food the person picked for the row.
     /// - Parameter recipe: The saved recipe behind `food`, when it is a recipe food.
     /// - Returns: The unit a saved recipe's amount is shown in; servings for any other food.
     @discardableResult
@@ -45,7 +46,7 @@ nonisolated extension ManualRecipeIngredientInput {
         portion = nil
         pickedDefault = nil
         // A bound row counts its food's own alcohol; the row's unseen passenger is for an unbound row.
-        seedManualGrams(food.exactMacros.carrying(alcohol: 0))
+        seedManualGrams(food.exactMacros.carrying(alcohol: 0, fiber: 0))
         if food.isRecipeFood { return takeServings(of: recipe, stated: stated) }
         guard let stated else {
             let unit = food.preferredRecipeUnit

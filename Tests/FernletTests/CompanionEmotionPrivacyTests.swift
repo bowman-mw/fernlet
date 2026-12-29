@@ -72,7 +72,11 @@ struct CompanionEmotionPrivacyTests {
         // World build, the camera on your own (lane friends-solo): reads only the companion's sleep
         // window (`CompanionEmotionPreferences.sleepWindow()`) to time when a solo photo shows. It never
         // reads, persists or sends the emotion itself.
-        "App/Fernlet/World/Friends/SoloCameraRoll.swift"
+        "App/Fernlet/World/Friends/SoloCameraRoll.swift",
+        // Watch plan step 11 (2026-12-23): the list for the watch reads only the companion's sleep window
+        // (`CompanionEmotionPreferences.sleepWindow(in:)`), a setting, and sends its two times. The state beside
+        // them is the widgets' `companionStateRaw`. It never reads, persists or sends the emotion itself.
+        "App/Fernlet/FernletStore+WatchList.swift"
     ]
 
     /// The shipping roots scanned — every target the app ships.

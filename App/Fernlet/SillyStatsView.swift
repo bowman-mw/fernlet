@@ -7,6 +7,7 @@
 //  what is missing — nothing here is a goal. The silly stamps (`SillyStampViews`) sit above them.
 //
 
+import FernletLook
 import SwiftUI
 import FernletUI
 import FernletFoundation
@@ -70,7 +71,7 @@ struct SillyStatCard: View {
         FernletCard {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    WorldSpriteView(sprite: StampBookArt.statIcon(for: kind), scale: 2)
+                    WorldPlaqueIcon(sprite: StampBookArt.statIcon(for: kind), scale: 2)
                     Text(verbatim: text.title)
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(WorldPalette.dim)

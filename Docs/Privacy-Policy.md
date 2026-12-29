@@ -372,9 +372,37 @@
      Apple Maps the area it covers. Reading while lifting and keeping results is a less protective use under
      §13, so it needs a fresh yes: someone who had the switch on is asked once (`GuidedHeartRateQuestion`),
      and until they agree it works as before. The effective date moves to December 20, 2026, and is reset to
-     the release day just before this merges. -->
+     the release day just before this merges.
+     And 2026-12-21 (the Apple Watch app's own location and map, watch plan steps 10 and 10b): §2 ends with "On Apple
+     Watch". The passages were approved by the owner that day: what goes between the iPhone and the watch (drafted
+     2026-12-19), then picks K and M on the two steps' pages, and the place. It says what the watch does with its location, that a route is deleted from the watch once the iPhone has it,
+     and that the iPhone sends the watch the map near you, kept only while Fernlet is open or the workout runs. §6's
+     "encrypted on this iPhone only", on the uncovered map and saved lines, now names that part as the exception (the
+     owner approved the sentence as written the same day). The effective date is unchanged: it is reset to the release day just before this merges.
+     And 2026-12-22 (the watch's faces, cards and Today page, watch plan step 11): "On Apple Watch" ends with three
+     sentences, approved by the owner word for word on 2026-12-21 (pick L): what the iPhone sends for them, that water,
+     a feeling and a breathing session logged there leave the watch once the iPhone has them, and what is never recorded
+     or sent. §3's "kept on this device and never synced", on the companion's settings, now names the bedtime and
+     wake-up time as the exception (owner, 2026-12-22). The effective date is unchanged.
+     And 2026-12-22 ("How was the last rep?", asked after a lift in place of Easy, Good or Tough; the words approved by the
+     owner that day): §2's workout details name the answer and how far a missed rep got, and keep Easy, Good or Tough for
+     cardio. It is kept and synced as the answer it replaces was, and used on the device only, so no promise is weakened
+     under §13. The effective date is unchanged.
+     And 2026-12-23: the effective date is December 23, 2026, the day the Apple Watch work goes in for v1 (the
+     owner's word that day: "Make it december 23"). No passage changed.
+     And 2026-12-23 (a scanned barcode is looked up without a tap, the owner's request; the wording approved by the
+     owner that day): §7's "Looking up a barcode" no longer says one tap per lookup, never automatically. What is sent is
+     unchanged. Sending without a tap is less protective under §13, so it needs a fresh yes: someone who had already
+     allowed Web nutrition lookup is asked once (`BarcodeAutoLookupChoice`), and until they agree the button stays as
+     it was. The effective date stays December 23, 2026.
+     And 2026-12-27 (pairing with a coach in person, built switched off): §6 gains "Coaches.", and §1 names pairing
+     with a coach beside what puts something in iCloud and what goes phone to phone. The passage was approved by the
+     owner, then changed with the owner's approval after it was checked against the code: a new iPhone knows the coach
+     only if the coach list came over in a backup; pairing sends the name used nearby in Fernlet; and a planned
+     workout's notes carry the coach's name as well as the ID. Unlike the friends' keys, a coach's pairing key is in
+     iCloud Keychain. The effective date is unchanged. -->
 
-**Effective date:** December 20, 2026
+**Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -398,9 +426,9 @@ This policy explains, in plain language, exactly what data Fernlet handles and w
 Fernlet has no backend that we operate. Your data lives in three places, all under your control:
 
 1. **On your device** — the default home for nearly everything you log.
-2. **Your personal iCloud account** — if you turn on iCloud sync, encrypted backup or a household's sharing (Section 6). This is
+2. **Your personal iCloud account** — if you turn on iCloud sync, encrypted backup or a household's sharing, or pair with a coach (Section 6). This is
    Apple's infrastructure tied to your Apple ID, not ours. We never receive a copy.
-3. **Directly between phones, in person** — for the optional friend features, which work over a
+3. **Directly between phones, in person** — for the optional friend features and coaches, which work over a
    short-range peer-to-peer connection when two people are physically near each other.
 
 When you choose to send a recipe or a workout in Messages, that copy goes to the people you
@@ -418,11 +446,12 @@ Almost everything, including:
 - **Workout details:** for each lift you log, the sets and reps, the weight of each set when they
   were not all the same, any warm-up sets (marked as warm-ups), the weight Fernlet suggested and
   how long you rested; for cardio, the time, distance and climb of each part; when you paused; your
-  optional Easy, Good or Tough answer about how a lift or your cardio felt, and your optional 1 to
+  optional answer about how a lift's last rep went (easy, clean, slow or missed, and how far a missed
+  rep got), your optional Easy, Good or Tough answer about how your cardio felt, and your optional 1 to
   10 rating of a whole workout; and, if you chose a weight outside the suggested range, the reason
   you picked, if you picked one — too heavy, too light, equipment, pain, preference, or other. A
   "pain" answer keeps that lift's weight where it was next time instead of raising it. Fernlet uses
-  your rests, the Easy, Good or Tough answers and the reason only on your device, to set your next
+  your rests, those answers and the reason only on your device, to set your next
   suggestion; none of them is in your data export or in a training summary you share (Section 7).
   Your 1 to 10 rating is in both, and a workout's distance is in the training summary. Like the rest
   of a logged workout, these details sync if you use iCloud sync (Section 4). Heart-rate readings
@@ -470,6 +499,8 @@ existed, the app asks you once, plainly, which you prefer. You can change this a
 photo files (see Section 5). Some files are kept out of device backups whatever it says — among
 them your sensitive memories (above) and the file of daily readings Fernlet takes from Apple Health
 (Section 3 names the one Health-derived file that is not).
+
+**On Apple Watch.** If you use Fernlet on Apple Watch, your iPhone sends it today's workout, and the watch sends back what you did. They talk directly to each other, not through us. A workout you finish without your iPhone stays on the watch until your iPhone has saved it, and is then removed from the watch. During a run, walk or ride outdoors that you start on the watch, it uses your location to measure the distance, climb and route, and to guide you back to the start if you ask. The route goes to your iPhone, which keeps it only if "Save new routes" is on, and is deleted from the watch once your iPhone has it. When you open Fernlet on the watch, or during a workout outdoors, your iPhone sends the watch the part of your map near you, with your worn paths there, so the watch can draw it. The watch keeps it only while Fernlet is open or the workout runs. Outside a workout, the watch uses your location only to show where you are on the map, to ask your iPhone for the part near you, and to notice when you leave a place, and keeps none of it. Your routes and places stay on your iPhone. For the watch face, the Smart Stack and the Today page, your iPhone also sends the watch your companion's name, look and how it's doing, today's water, whether today is a rest day, your bedtime and wake-up time, and how Fernlet addresses you; the watch keeps only the latest. Water, a feeling or a breathing session you log on the watch goes to your iPhone and is removed from the watch once your iPhone has it. Grounding is never recorded, and your cycle, intimacy log, journal text, calories and body weight are never sent to the watch.
 
 ## 3. HealthKit (Apple Health)
 
@@ -585,7 +616,8 @@ today's feelings in the file it shares with the widget on your device, which **D
 removes. Lock Screen widgets show only your companion's daily state, never a feeling, except
 asleep, which shows nothing about your day. You can turn
 the hunger and thirst cues off, and set your companion's bedtime, in Settings → Appearance →
-Companion feelings; those settings are kept on this device and never synced.
+Companion feelings; those settings are kept on this device and
+never synced, though your bedtime and wake-up time also go to your Apple Watch if you use Fernlet there.
 
 ## 4. iCloud sync and encrypted backup (optional, you choose)
 
@@ -729,13 +761,21 @@ conversation, and anyone they forward it to, can read what the card carries; we 
 Fernlet cannot take it back once sent. A card you receive is only a suggestion: nothing is saved
 until you open it in Fernlet, review it, and confirm.
 
+**Coaches.** If you pair with a coach in person, Fernlet keeps a pairing key for that coach, one per coach. Unlike the keys for friends, this key is stored in iCloud Keychain. A new iPhone signed in to your Apple Account still recognizes your coach if your coach list comes over too, in a device backup with "Include local data in iOS backup" on. Apple encrypts iCloud Keychain end to end; we cannot read it.
+
+Fernlet also keeps a short list of your coaches on your phone: each coach's name, an ID and the day you paired. This list is not synced to iCloud. It is part of your device backup only if "Include local data in iOS backup" is on.
+
+A plan a coach hands you becomes planned workouts in your calendar. Each one carries that coach's ID (a random identifier, not a name), and syncs with your workouts if iCloud sync is on. Their notes also say your coach's name. Both stay on those workouts after you remove the coach.
+
+A coach can hand you plans and recipes. They never see your journal, periods, intimacy, friends or places. Pairing sends your coach's device only the name you go by nearby in Fernlet ("iPhone" if you haven't set one) and a pairing key.
+
 **Location and the map.** Location is optional. If you allow it, Fernlet uses it on your phone to
 place your companion on the map and to uncover the map as you go, and, as before, for gentle
 weather-based prompts and, if you choose, to tag an in-person group activity. What Fernlet keeps is
 a coarse record of the parts of the map you have uncovered (cells about 35 m across) and, while
 "Save new routes" is on, the line of each walk you record yourself and of each guided run, walk or ride you take outdoors, plus where your workout spaces
 are if you ask it to remember them. The record also marks, more lightly, the ground you only drove or rode past, and Delete map history removes it with the rest of your map. While a walk you started or a guided workout outdoors is under way, Fernlet also keeps its line so far, so it isn't lost if Fernlet closes; that copy is deleted once the walk or workout is logged, or, if your iPhone was locked then, when you next open Fernlet.
-All of it is encrypted on this iPhone only: never synced, backed
+All of it is encrypted on this iPhone only, apart from the part of your map near you that goes to your Apple Watch if you use Fernlet there ("On Apple Watch", above): never synced, backed
 up, exported, shared with friends (apart from a road trip's road, below), given to the AI or sent to us,
 and you can delete it at any time in Settings → Home map. You can also delete one route from its workout in Move. A guided workout's distance and climb are part of the workout you log, so they stay with it, sync if you use iCloud sync, and go to Apple Health if you share workouts. Its line never syncs and never goes to Apple Health.
 The one exception is your passport: its stamps, trips and flights go in the passport's own sealed backup if you use it.
@@ -811,9 +851,10 @@ barcode number) and never attach your identity, health data, or any sensitive in
 
 When a recipe you import is in another language, Apple's translation on your iPhone can translate it. The recipe's text stays on your iPhone. Apple may collect which languages were used and that Fernlet asked, but not the text.
 
-**Looking up a barcode (off by default).** When a barcode you scan isn't one Fernlet recognizes, you
-can tap to look it up on **Open Food Facts**, a free, open food database run by a non-profit — one
-tap per lookup, never automatically. The first time, Fernlet asks for your permission. It is the same
+**Looking up a barcode (off by default).** When a barcode you scan isn't one Fernlet recognizes,
+Fernlet can look it up on **Open Food Facts**, a free, open food database run by a non-profit. The
+first time, Fernlet asks for your permission; once you allow it, it looks up each barcode it doesn't
+recognize as soon as you scan it. It is the same
 **Web nutrition lookup** permission that lets a typed product search go to DuckDuckGo (in Settings →
 AI & data sources; it works only while the on-device AI helper is on), so allowing one allows both,
 and turning Web nutrition lookup off stops both. Only the barcode's number is sent, along with the

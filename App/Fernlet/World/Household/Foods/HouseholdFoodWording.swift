@@ -7,6 +7,7 @@
 
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import FoodCatalog
 import Foundation
 

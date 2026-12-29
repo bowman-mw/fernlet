@@ -6,7 +6,7 @@ Fernlet's social features over ProximityKit's mechanisms: the mesh features the 
 
 ProximityKit is a drop-in package any app can use (its own repository's since plan step A1.3,
 which Fernlet pins at exactly 0.1.1), with nothing Fernlet-specific in its
-API (`Docs/Plan-FernletCoach-ProximityKit-2026-10-01.md` §3.2). Fernlet's rules on top of it, its
+API. Fernlet's rules on top of it, its
 namespace, trust vault and session policies, live in `FernletConnections`; Fernlet's features live
 here, every byte they put on the wire, in the keychain or on disk the one Fernlet shipped (pinned
 below). The edge runs `FernletSocial` → ProximityKit, never the reverse, so ProximityKit can never
@@ -124,7 +124,7 @@ engine through its public seams.
   the opt-in that gates its capability, the handler that hands a vault-trusted friend's state to the
   app, which records it in ``FriendStateCache``, and the commit-time send of this device's own.
 - ``RoadTripExchange`` (`RoadTrip/RoadTripExchange.swift`, with ``RoadTripPayload`` and its parts in
-  `Wire/RoadTripPayloads.swift`; road trip mode PR 2, `Docs/World-RoadTrip-Spec.md`): a road trip's
+  `Wire/RoadTripPayloads.swift`; road trip mode PR 2): a road trip's
   invite, join answer and catch-up swap between kept friends linked in a hangout, over the direct,
   captured-slot feature send under the one `.roadTrip` token, sealed, never a routed row. Its invariants:
   only a committed, vault-trusted, unblocked friend that advertises `roadTrip` is sent to or heard from;
@@ -336,7 +336,7 @@ vault-trusted friends, ``ProximityActivityManager`` sends an activity's roster t
 hearts, friend state and clothing catalogs are shared.
 
 **The heart sidecars are sealed, and scoped as a pair.** The outbox, the dedup store and the
-peer-bundle cache load through ProximityKit's `ProtectedSidecar`, which classifies a read failure so
+peer-bundle cache load through ``ProtectedSidecar`` (ProximityKit's until 0.5.0), which classifies a read failure so
 a locked-device read can never be mistaken for "empty" and overwrite real data, sealed at rest by
 ``HeartDropSidecarSeal`` under a key that lives under the heart-drop keychain service, so
 `HeartDropService.wipeForDeleteAll()` takes files and key together. A scope that moved only the
@@ -374,8 +374,7 @@ the recovery hangs off: **only a positive withdrawal counts.** An absent row (a 
 reinstall, an evicted row, a blocked or removed reporter), a decayed row and every clock move leave
 the evidence where it was, and the self-ban ignores the banned device's own rows, so nothing the
 banned person does alone can lift it. A record written without evidence — before this change, or by
-the direct `applySelfBan` path — can only serve out. Policy note:
-`Docs/Moderation-SelfBan-Recovery-2026-09-23.md`.
+the direct `applySelfBan` path — can only serve out.
 
 **Every byte is the one Fernlet shipped, and pinned.** `FernletFeatureGoldenTests`, on the
 `crypto-goldens` CI line, holds to frozen literals presence's two labels, its pair secret from
@@ -456,15 +455,15 @@ the sealer's static-key fallback opens through, its `sign` and `verify` under th
 activities and the moderation report mint with `ProximityCryptographicPurpose.featureSignature(_:framing:)`,
 the presence epoch clock,
 its key-agreement public key, provisioning and wipe; the signed `ProximityIdentityEnvelope` with its
-`PayloadSummary`; `SealedPayloadFraming`; `ProtectedSidecar` and `SidecarSeal`; the
+`PayloadSummary`; `SealedPayloadFraming`; the
 `ProximityPrekeyBundle` wire type; the two mesh storage scopes the derivation extends; the mesh
 engine, `MeshNetworkManager`, and every seam the composition plugs into it — the payload token door
 and the captured-slot feature send, the routed origination door and its addressability query, the
 routed share refusal it reports, the projection-handler and ledger-judge registrations with their
 contracts (`MeshRoutedProjectionHandler`, `MeshRoutedLedgerJudge`, `MeshRoutedBody`,
 `MeshRoutedDelivery`), the session observer (`MeshSessionObserver`, with `MeshSlotCommit`,
-`MeshSessionEnd` and `MeshScopeChange`), the capability-list provider, the vouch-list exchange
-(`MeshVouchListExchange`) and the identity-taking initializer; the routed row and its public column
+`MeshSessionEnd` and `MeshScopeChange`), the capability-list provider, the join messages
+(`registerJoinMessage(forToken:content:handler:)`, which ``FernletVouchList`` registers its list on) and the identity-taking initializer; the routed row and its public column
 types (`MeshRoutedTypeEntry`), the body framing (`MeshRoutedItemBodyFormat`, `CanonicalByteWriter`,
 `MeshRoutedItemSealFormat.overheadByteCount`) and the generic content union (`MeshContentSet`); and
 for presence the host seam (`ProximityHost`: its namespace, the per-connection trust policy and
@@ -583,7 +582,7 @@ CloudKit transport is injected by the app. `BackgroundRefreshBoundaryTests` forb
 refresh handler from importing it, and `TransportNeutralityBoundaryTests` and the P9 acceptance
 battery's zero-lists scan it for MultipeerConnectivity. Its one string catalog holds every sentence
 the module hands a person, resolved through `FernletSocialCopy` with `bundle: .module` (Spanish
-round, 2026-10-20): the camera's two capture refusals on `meshError`, the session roster's "Friend
+round, 2026-10-20): the camera's two capture refusals (`MeshSessionPhotos.captureProblem`), the session roster's "Friend
 of …" vouch label, Group Activities' `activityError` lines, presence's heart sentences
 (`PresenceManager.heartSendState`'s `failed(message:)`) and the recipe share's failed status line,
 each a whole sentence with its names as placeholders and its counts plural-ruled in the catalog.
@@ -623,6 +622,11 @@ decode or a derivation never hops an actor.
 - ``FernletRoutedTypes``
 - ``FernletMeshCapabilities``
 - ``FernletVouchList``
+- ``MeshFriendVouchListPayload``
+- ``FriendsDiscoveryEntry``
+- ``MeshNameGenerator``
+- ``ProtectedSidecar``
+- ``SidecarSeal``
 
 ### Session photos and their review
 

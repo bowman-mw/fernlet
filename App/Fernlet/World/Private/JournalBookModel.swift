@@ -6,7 +6,7 @@ import Foundation
 /// (0 is today, -1 yesterday). Forward stops at today; back stops only where the book's own page numbers do.
 ///
 /// Every date it hands out is noon of its day, so a day's key and its weekday stay right across a clock
-/// change, whichever calendar lays the week out. Day keys are the app's canonical ones (``FernletDate``).
+/// change, whichever calendar lays the week out. Day keys are the app's canonical ones (`FernletDate`).
 nonisolated enum JournalBookDays {
     /// The furthest page back: about 2,190 years, inside the page numbers ``PrivateBook`` can turn to.
     static let earliestOffset = -800_000

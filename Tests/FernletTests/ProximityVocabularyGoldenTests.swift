@@ -25,7 +25,7 @@
 //    characters) by driving it; the legacy default (no list means photos alone) where the
 //    coordinator and the mesh's seats decide it; `wire2`'s role, framing sealed bodies; and the
 //    coordinator and the mesh reading all of it off the namespace they hold.
-// 4. **Session enums.** ProximityKit's `ProximitySessionMode`, `ProximityRole` and
+// 4. **Session enums.** Fernlet's connection policies' labels, ProximityKit's `ProximityRole` and
 //    `ProximityRangingMode`, and FernletDomainModel's `ProximityMode`, the session mode Fernlet
 //    persists, each both ways; FernletConnections' conversion of the one mode into the other, case for
 //    case; and the session log's own copies of the role and ranging mode, which spell the same values.
@@ -62,7 +62,7 @@
 //     instance name and a fingerprint filed as a name under either cap.
 // 13. **`.fernlet`'s vocabulary and presentation strings.** Every token, title and presentation
 //     string FernletConnections ships in `ProximityNamespace.fernlet` equals its frozen literal, its
-//     thirty mesh messages among them (each also one of the tokens it knows, and each the token of
+//     twenty-nine mesh messages among them (each also one of the tokens it knows, and each the token of
 //     the mesh role of its `PayloadType` case's name), its token sets and lists are the frozen tables
 //     whole, reflection finds no field left unpinned, and the bounds the namespace's soundness rules
 //     apply are those of the consumers they protect.
@@ -199,7 +199,7 @@ struct ProximityVocabularyGoldenTests {
     /// elsewhere — the fifteen spelled like a signature label in ProximityNamespaceGoldenTests group 3,
     /// the activity tokens in `ActivityTests`, the parked tokens in `MeshNetworkManagerTests` and
     /// `MeshRoutedDrainWallTests` — but this is the one place every token meets its case. The mesh
-    /// manager reads thirty of them, its own frames', off `.fernlet`'s mesh messages, which group 13
+    /// manager reads twenty-nine of them, its own frames', off `.fernlet`'s mesh messages, which group 13
     /// holds to these rows; the features' are still read off their cases.
     static var payloadRows: [VocabularyGoldenRow] {
         handshakeAndTrainerRows + featureRows + meshControlRows + membershipRows + routedAndRotationRows
@@ -534,8 +534,8 @@ struct ProximityVocabularyGoldenTests {
                 vocabulary: ProximityNamespace.Vocabulary(
                     session: session ?? vocabulary.session, payloads: payloads ?? vocabulary.payloads,
                     capabilities: capabilities ?? vocabulary.capabilities,
-                    membershipRecordKinds: vocabulary.membershipRecordKinds, routedTypes: vocabulary.routedTypes,
-                    mesh: mesh ?? vocabulary.mesh)),
+                    membershipRecordKinds: vocabulary.statedRecordKinds, routedTypes: vocabulary.statedRoutedTypes,
+                    mesh: mesh ?? vocabulary.statedMesh)),
             installation: fernlet.installation)
     }
 
@@ -818,10 +818,10 @@ struct ProximityVocabularyGoldenTests {
 
     // MARK: Group 4 — the session enums
 
-    /// `ProximityMode`, persisted in the trust vault and the session log; ProximityKit's own session
-    /// mode, `ProximitySessionMode`, the coordinator's `Mode` since plan step A1.0, whose raw value the
-    /// coordinator writes into the pairing-started audit Fernlet persists and which Fernlet converts to
-    /// `ProximityMode` (both held to the same spellings); and ProximityKit's `ProximityRole` and
+    /// `ProximityMode`, persisted in the trust vault and the session log; the labels of the
+    /// connection policies Fernlet runs its connections under (ProximityKit 0.5.0; its `ProximitySessionMode`
+    /// until then), which the coordinator writes into the pairing-started audit Fernlet persists and which
+    /// Fernlet reads back as a `ProximityMode` (both held to the same spellings); and ProximityKit's `ProximityRole` and
     /// `ProximityRangingMode`, which the session log persists as copies of its own (held to these
     /// spellings below), the ranging mode also signed into every introduction's body.
     static var sessionEnumRows: [VocabularyGoldenRow] {
@@ -829,9 +829,9 @@ struct ProximityVocabularyGoldenTests {
             VocabularyGoldenRow(field: "mode.trainer", frozen: "trainer", today: ProximityMode.trainer.rawValue),
             VocabularyGoldenRow(field: "mode.friend", frozen: "friend", today: ProximityMode.friend.rawValue),
             VocabularyGoldenRow(field: "sessionMode.trainer", frozen: "trainer",
-                                today: ProximitySessionMode.trainer.rawValue),
+                                today: ProximityConnectionPolicy.trainer.label),
             VocabularyGoldenRow(field: "sessionMode.friend", frozen: "friend",
-                                today: ProximitySessionMode.friend.rawValue),
+                                today: ProximityConnectionPolicy.friendWhenClose.label),
             VocabularyGoldenRow(field: "role.advertiser", frozen: "advertiser", today: ProximityRole.advertiser.rawValue),
             VocabularyGoldenRow(field: "role.browser", frozen: "browser", today: ProximityRole.browser.rawValue),
             VocabularyGoldenRow(field: "rangingMode.uwb", frozen: "uwb", today: ProximityRangingMode.uwb.rawValue),
@@ -841,23 +841,20 @@ struct ProximityVocabularyGoldenTests {
     }
 
     /// Every value both ways: the case spells the literal, and the literal decodes to the case. And
-    /// the session mode Fernlet persists is ProximityKit's, case for case: FernletConnections'
-    /// `ProximityMode.init(_:)` maps each `ProximitySessionMode` to the `ProximityMode` that spells the
-    /// same frozen literal, so a converted mode persists the bytes it always did.
+    /// every policy Fernlet states is labelled with a frozen literal that `ProximityMode.init?(policyLabel:)`
+    /// reads back as the mode it always was, so the audits and logs that keep one hold the bytes they did.
     @Test func everySessionEnumIsItsFrozenSpellingBothWays() {
         #expect(Self.expectFrozen(Self.sessionEnumRows) == 9)
         #expect(ProximityMode(rawValue: Self.frozen("mode.trainer")) == .trainer)
         #expect(ProximityMode(rawValue: Self.frozen("mode.friend")) == .friend)
-        #expect(ProximitySessionMode(rawValue: Self.frozen("sessionMode.trainer")) == .trainer)
-        #expect(ProximitySessionMode(rawValue: Self.frozen("sessionMode.friend")) == .friend)
-        let modes: [(ProximitySessionMode, ProximityMode, String)] = [
-            (.trainer, .trainer, "mode.trainer"), (.friend, .friend, "mode.friend")
+        let policies: [(ProximityConnectionPolicy, ProximityMode, String)] = [
+            (.trainer, .trainer, "sessionMode.trainer"), (.friendWhenClose, .friend, "sessionMode.friend"),
+            (.friendOnceVerified, .friend, "sessionMode.friend"), (.householdCatchUp, .friend, "sessionMode.friend")
         ]
-        // R2: bounded by the two session modes.
-        for (session, persisted, field) in modes {
-            #expect(ProximityMode(session) == persisted, "\(field): the conversion maps \(session) elsewhere")
-            #expect(ProximityMode(session).rawValue == Self.frozen(field), "the converted \(field) moved")
-            #expect(session.rawValue == persisted.rawValue, "\(field): the two enums spell it apart")
+        // R2: bounded by Fernlet's four policies.
+        for (policy, persisted, field) in policies {
+            #expect(policy.label == Self.frozen(field), "a policy's label moved off \(field): \(policy.label)")
+            #expect(ProximityMode(policyLabel: policy.label) == persisted, "\(field): the label reads as another mode")
         }
         #expect(ProximityRole(rawValue: Self.frozen("role.advertiser")) == .advertiser)
         #expect(ProximityRole(rawValue: Self.frozen("role.browser")) == .browser)
@@ -911,12 +908,12 @@ struct ProximityVocabularyGoldenTests {
     /// `.fernlet`'s record kinds, the read the inventory digest makes.
     private static func recordKind(_ kind: MeshMembershipRecordKind, _ frozen: String) -> VocabularyGoldenRow {
         VocabularyGoldenRow(field: "recordKind.\(kind)", frozen: frozen,
-                            today: kind.token(in: ProximityNamespace.fernlet.family.vocabulary.membershipRecordKinds))
+                            today: kind.token(in: ProximityNamespace.fernlet.family.vocabulary.statedRecordKinds))
     }
 
     /// The table is exactly the kinds, and every kind is its frozen spelling.
     @Test func everyRecordKindIsItsFrozenSpelling() {
-        let kinds = ProximityNamespace.fernlet.family.vocabulary.membershipRecordKinds
+        let kinds = ProximityNamespace.fernlet.family.vocabulary.statedRecordKinds
         #expect(Self.recordKindRows.count == MeshMembershipRecordKind.allCases.count)
         #expect(Set(Self.recordKindRows.map(\.frozen)) == Set(MeshMembershipRecordKind.allCases.map { $0.token(in: kinds) }))
         #expect(Self.expectFrozen(Self.recordKindRows) == 4)
@@ -927,7 +924,7 @@ struct ProximityVocabularyGoldenTests {
     /// tokens sorted bytewise — not the clock's.
     @Test func theDigestOrdersRecordsByKindTokenBeforeTime() {
         let identities = MeshInventoryDigest.identities(
-            in: Self.fourKindLedger(), recordKinds: ProximityNamespace.fernlet.family.vocabulary.membershipRecordKinds)
+            in: Self.fourKindLedger(), recordKinds: ProximityNamespace.fernlet.family.vocabulary.statedRecordKinds)
         let byBytes = Self.recordKindRows.map(\.frozen).sorted { Array($0.utf8).lexicographicallyPrecedes(Array($1.utf8)) }
         #expect(identities.map(\.kindToken) == byBytes, "the digest's kind order is \(identities.map(\.kindToken))")
         let instants = identities.map(\.occurredAt)
@@ -941,7 +938,7 @@ struct ProximityVocabularyGoldenTests {
     @Test func aLedgerOfOneRecordPerKindDigestsToItsKnownAnswer() {
         let ledger = Self.fourKindLedger()
         let identities = MeshInventoryDigest.identities(
-            in: ledger, recordKinds: ProximityNamespace.fernlet.family.vocabulary.membershipRecordKinds)
+            in: ledger, recordKinds: ProximityNamespace.fernlet.family.vocabulary.statedRecordKinds)
         let preimage = canonicalInventoryDigestBytes(for: identities, in: .fernlet)
         #expect(Self.hex(preimage) == Self.fourKindPreimageHex, "actual preimage hex = \(Self.hex(preimage))")
         let digest = MeshInventoryDigest(meshID: Self.uuid("1F1F1F1F-2E2E-4D4D-8C8C-0B0B0B0B0B0B"),
@@ -1001,7 +998,7 @@ struct ProximityVocabularyGoldenTests {
     @Test func theDigestTagsRecordsWithTheKindsOfTheFamilyItHolds() throws {
         let renamed = Self.renamedMeshTokensNamespace()
         #expect(renamed.soundness == .sound, "the renamed namespace is unsound: \(renamed.soundness)")
-        let kinds = renamed.family.vocabulary.membershipRecordKinds
+        let kinds = renamed.family.vocabulary.statedRecordKinds
         let ledger = Self.fourKindLedger()
         let tags = MeshInventoryDigest.identities(in: ledger, recordKinds: kinds).map(\.kindToken)
         #expect(tags == [kinds.removal, kinds.admission, kinds.termination, kinds.departure],
@@ -1042,7 +1039,7 @@ struct ProximityVocabularyGoldenTests {
                     routedTypes: ProximityNamespace.RoutedTypes(
                         photo: "golden.routed.picture.v1", tempMessage: "golden.routed.note.v1",
                         heart: "golden.routed.wave.v1", control: "golden.routed.signal.v1"),
-                    mesh: vocabulary.mesh)),
+                    mesh: vocabulary.statedMesh)),
             installation: fernlet.installation)
     }
 
@@ -1053,7 +1050,7 @@ struct ProximityVocabularyGoldenTests {
     /// `MeshRoutedAckStageTests` pins the same spellings, and `MeshRoutedTypeRegistryTests` the
     /// registry's tokens and every column of its three rows.
     static var routedTypeRows: [VocabularyGoldenRow] {
-        let routed = ProximityNamespace.fernlet.family.vocabulary.routedTypes
+        let routed = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes
         return [
             VocabularyGoldenRow(field: "routedType.photo", frozen: "fernlet.mesh.routed-type.photo.v1",
                                 today: routed.photo),
@@ -1071,12 +1068,12 @@ struct ProximityVocabularyGoldenTests {
     /// (`MeshRoutedTextBodyTests`) already have literal pins; the heart row's had only its formula.
     static var routedTypeNumbers: [VocabularyGoldenNumber] {
         [VocabularyGoldenNumber(field: "routedType.heart.maxItemByteCount", frozen: 553,
-                                today: registeredCap(ProximityNamespace.fernlet.family.vocabulary.routedTypes.heart))]
+                                today: registeredCap(ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes.heart))]
     }
 
     /// The cap of `.fernlet`'s registry for `token`, or -1 when it has no row.
     private static func registeredCap(_ token: String) -> Int {
-        let registry = MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.routedTypes)
+        let registry = MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes)
         return registry.entry(for: token).map { Int(clamping: $0.maxItemByteCount) } ?? -1
     }
 
@@ -1096,14 +1093,14 @@ struct ProximityVocabularyGoldenTests {
     /// the same name, and the projection keys the same stages by them. The control type has no row
     /// under either.
     @Test func theRegistryIsBuiltFromTheRoutedTypesItIsHanded() throws {
-        let fernlet = ProximityNamespace.fernlet.family.vocabulary.routedTypes
+        let fernlet = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes
         let shipped = MeshRoutedTypeRegistry.increment1(fernlet)
         let frozen = ["routedType.photo", "routedType.tempMessage", "routedType.heart"].map { Self.frozen($0) }
         let resident = Self.fernletRoutedRows(fernlet)
         #expect(shipped.tokens == Set(frozen), "Fernlet's registry holds \(shipped.tokens.sorted())")
         #expect(resident.map(\.token) == frozen, "Fernlet's rows are named under other tokens")
         #expect(resident.allSatisfy { shipped.entry(for: $0.token) == $0 }, "Fernlet's registry is not its resident rows")
-        let renamed = Self.renamedMeshTokensNamespace().family.vocabulary.routedTypes
+        let renamed = Self.renamedMeshTokensNamespace().family.vocabulary.statedRoutedTypes
         let other = MeshRoutedTypeRegistry.increment1(renamed)
         let stages = MeshRoutedAckStageTable.increment1(renamed)
         let theirs = [renamed.photo, renamed.tempMessage, renamed.heart]
@@ -1147,7 +1144,7 @@ struct ProximityVocabularyGoldenTests {
                 "a manager of .fernlet projects \(fernlet.sorted())")
         let renamed = Self.renamedMeshTokensNamespace()
         let other = Self.projectableRoutedTypes(underHostOf: renamed)
-        let routed = renamed.family.vocabulary.routedTypes
+        let routed = renamed.family.vocabulary.statedRoutedTypes
         #expect(other == [routed.photo, routed.tempMessage], "a manager of another namespace projects \(other.sorted())")
     }
 
@@ -1284,14 +1281,14 @@ struct ProximityVocabularyGoldenTests {
 
     /// The mesh signs and dispatches its own frames by its host namespace's mesh messages, never by
     /// Fernlet's `PayloadType`. Over a host of a namespace whose mesh messages alone are its own (the
-    /// thirty tokens added to what its payload rules know), the coordinator beacon goes out under THAT
+    /// twenty-nine tokens added to what its payload rules know), the coordinator beacon goes out under THAT
     /// namespace's beacon token, titled with it; a goodbye under Fernlet's frozen goodbye token, which
     /// that namespace still knows but as no message of its mesh, closes nothing; and a goodbye under
     /// THAT namespace's goodbye token closes the link.
     @Test func theMeshSignsAndDispatchesByItsHostNamespacesMeshMessages() async throws {
         let namespace = Self.renamedMeshMessagesNamespace()
         #expect(namespace.soundness == .sound, "the renamed namespace is unsound: \(namespace.soundness)")
-        let mesh = namespace.family.vocabulary.mesh
+        let mesh = namespace.family.vocabulary.statedMesh
         let host = ScratchNamespaceHost(namespace: namespace)
         defer { withExtendedLifetime(host) { host.tearDown() } }   // `MeshNetworkManager.store` is `unowned`
         let services = [Self.isolatedIdentityService(), Self.isolatedIdentityService()]
@@ -1325,7 +1322,7 @@ struct ProximityVocabularyGoldenTests {
         withExtendedLifetime(manager) {}   // its sends hold it weakly
     }
 
-    /// `.fernlet` with its mesh messages alone replaced by thirty tokens of its own, which its payload
+    /// `.fernlet` with its mesh messages alone replaced by twenty-nine tokens of its own, which its payload
     /// rules know beside Fernlet's: Fernlet's mesh tokens stay known, as no message of this mesh.
     static func renamedMeshMessagesNamespace() -> ProximityNamespace {
         let payloads = ProximityNamespace.fernlet.family.vocabulary.payloads
@@ -1466,9 +1463,9 @@ struct ProximityVocabularyGoldenTests {
     @Test func theCoordinatorsDisplayDefaultAndServiceTypesAreDeleted() async throws {
         let rig = try VocabularyCoordinatorRig()
         defer { rig.forgetKeychainRows() }
-        await rig.coordinator.begin(role: .advertiser, mode: .trainer)
+        await rig.coordinator.begin(role: .advertiser, policy: .trainer)
         let trainer = rig.local.lastDiscoveryInfo ?? [:]
-        await rig.coordinator.beginFriendJoin()
+        await rig.coordinator.beginJoin(policy: .friendWhenClose)
         let friend = rig.local.lastDiscoveryInfo ?? [:]
         let browses = rig.local.browseStartCount
         await rig.coordinator.cancel()
@@ -1540,8 +1537,8 @@ struct ProximityVocabularyGoldenTests {
             family: ProximityNamespace.Family(
                 purposes: fernlet.family.purposes,
                 radios: ProximityNamespace.Radios(
-                    mesh: radios.mesh, presence: radios.presence, pair: radios.pair,
-                    meshHeartbeat: radios.meshHeartbeat, meshInstanceNamePrefix: "golden-link-",
+                    mesh: radios.statedMesh, presence: radios.presence, pair: radios.pair,
+                    meshHeartbeat: radios.statedMeshHeartbeat, meshInstanceNamePrefix: "golden-link-",
                     presenceInstanceNamePrefix: "gl-", tlsCommonName: "golden-link"),
                 verifyQR: fernlet.family.verifyQR,
                 vocabulary: fernlet.family.vocabulary),
@@ -1567,7 +1564,7 @@ struct ProximityVocabularyGoldenTests {
             VocabularyGoldenNumber(field: "trainerExport.maxTrainerWireBytes", frozen: 4_194_304,
                                    today: TrainerExportPayload.maxTrainerWireBytes),
             VocabularyGoldenNumber(field: "trainerMode.maxInboundBytes", frozen: 4_194_304,
-                                   today: ProximityCoordinator.maxTrainerModeInboundBytes)
+                                   today: ProximityConnectionPolicy.trainer.maximumInboundBytes)
         ]
     }
 
@@ -2181,7 +2178,15 @@ struct ProximityVocabularyGoldenTests {
     /// compares whole.
     static let wholeVocabularyFields: Set<String> = [
         "family.vocabulary.payloads.known", "family.vocabulary.payloads.sealingRequired",
-        "family.vocabulary.capabilities.known", "family.vocabulary.capabilities.assumedForLegacyPeers"
+        "family.vocabulary.capabilities.known", "family.vocabulary.capabilities.assumedForLegacyPeers",
+        "family.vocabulary.routedTypes.tokens", "family.vocabulary.routedTypes.reserved"
+    ]
+
+    /// The routed rows ``fernletValues`` reads by Fernlet's own names. Since ProximityKit 0.5.0 the namespace
+    /// holds them as two lists, which ``wholeVocabularyFields`` names, so reflection does not find these.
+    static let routedFieldsByFernletsNames: Set<String> = [
+        "family.vocabulary.routedTypes.photo", "family.vocabulary.routedTypes.tempMessage",
+        "family.vocabulary.routedTypes.heart", "family.vocabulary.routedTypes.control"
     ]
 
     /// The radio values `ProximityNamespaceGoldenTests` pins: the three service types and ALPNs and
@@ -2200,7 +2205,7 @@ struct ProximityVocabularyGoldenTests {
     static var fernletValues: [FernletValue] {
         let vocabulary = ProximityNamespace.fernlet.family.vocabulary
         let radios = ProximityNamespace.fernlet.family.radios
-        let (session, kinds, routed) = (vocabulary.session, vocabulary.membershipRecordKinds, vocabulary.routedTypes)
+        let (session, kinds, routed) = (vocabulary.session, vocabulary.statedRecordKinds, vocabulary.statedRoutedTypes)
         let path = "family.vocabulary."
         return [
             FernletValue(field: path + "session.identityIntroduction.payloadType",
@@ -2259,17 +2264,16 @@ struct ProximityVocabularyGoldenTests {
         }
     }
 
-    /// `.fernlet`'s thirty mesh messages, each beside the frozen group 1 row of the `PayloadType` case
+    /// `.fernlet`'s twenty-nine mesh messages, each beside the frozen group 1 row of the `PayloadType` case
     /// Fernlet's mesh sends that frame under: the tokens the mesh manager signs and dispatches its own
     /// frames by, read off `family.vocabulary.mesh`.
     static var fernletMeshValues: [FernletValue] {
-        let mesh = ProximityNamespace.fernlet.family.vocabulary.mesh
+        let mesh = ProximityNamespace.fernlet.family.vocabulary.statedMesh
         let rows: [(field: String, shipped: String, row: String)] = [
             ("descriptor", mesh.descriptor, "meshDescriptor"),
             ("admissionGrant", mesh.admissionGrant, "meshAdmissionGrant"),
             ("admissionRequest", mesh.admissionRequest, "meshAdmissionRequest"),
             ("stateChange", mesh.stateChange, "meshStateChange"),
-            ("friendVouchList", mesh.friendVouchList, "meshFriendVouchList"),
             ("removalProposal", mesh.removalProposal, "meshRemovalProposal"),
             ("removalSecond", mesh.removalSecond, "meshRemovalSecond"),
             ("memberDeparture", mesh.memberDeparture, "meshMemberDeparture"),
@@ -2296,22 +2300,22 @@ struct ProximityVocabularyGoldenTests {
             ("verifyResponse", mesh.verifyResponse, "verifyResponse"),
             ("sessionGoodbye", mesh.sessionGoodbye, "sessionGoodbye")
         ]
-        // R2: bounded by the thirty rows.
+        // R2: bounded by the twenty-nine rows.
         return rows.map {
             FernletValue(field: "family.vocabulary.mesh." + $0.field, shipped: $0.shipped,
                          frozen: frozen("payloadType." + $0.row))
         }
     }
 
-    /// Each of `.fernlet`'s thirty mesh messages is its frozen token byte for byte and one of the
+    /// Each of `.fernlet`'s twenty-nine mesh messages is its frozen token byte for byte and one of the
     /// tokens `.fernlet` knows, so the mesh manager reading its frames' tokens off the namespace moves
     /// no byte and parks none of its own frames. Every role resolves to that token and back, and the
     /// token decodes to the `PayloadType` case of the role's name.
     @Test func everyFernletMeshMessageIsItsFrozenTokenAndKnown() {
         let values = Self.fernletMeshValues
         let known = ProximityNamespace.fernlet.family.vocabulary.payloads.known
-        #expect(values.count == 30 && Set(values.map(\.frozen)).count == 30, "\(values.count) mesh messages compared")
-        // R2: bounded by the thirty values.
+        #expect(values.count == 29 && Set(values.map(\.frozen)).count == 29, "\(values.count) mesh messages compared")
+        // R2: bounded by the twenty-nine values.
         for value in values {
             #expect(!value.frozen.isEmpty && Data(value.shipped.utf8) == Data(value.frozen.utf8), """
                 ProximityNamespace.fernlet's \(value.field) is "\(value.shipped)"; its frozen token is \
@@ -2319,9 +2323,9 @@ struct ProximityVocabularyGoldenTests {
                 """)
             #expect(known.contains(value.shipped), "\(value.field) is not a token .fernlet knows")
         }
-        let mesh = ProximityNamespace.fernlet.family.vocabulary.mesh
+        let mesh = ProximityNamespace.fernlet.family.vocabulary.statedMesh
         #expect(MeshPayloadRole.allCases.count == values.count, "\(MeshPayloadRole.allCases.count) roles")
-        // R2: bounded by the thirty roles.
+        // R2: bounded by the twenty-nine roles.
         for role in MeshPayloadRole.allCases {
             let token = role.token(in: mesh)
             #expect(MeshPayloadRole.role(for: token, in: mesh) == role, "\(role)'s token resolves to another role")
@@ -2350,6 +2354,10 @@ struct ProximityVocabularyGoldenTests {
                 "a legacy peer is assumed to support \(vocabulary.capabilities.assumedForLegacyPeers)")
         #expect(vocabulary.capabilities.known.count * 2 == Self.frozenNumber("capability.maxAdvertised"),
                 "twice the \(vocabulary.capabilities.known.count) capabilities is not the coordinator's receive bound")
+        let routed = vocabulary.statedRoutedTypes
+        #expect(routed.tokens == ["photo", "tempMessage", "heart"].map { Self.frozen("routedType.\($0)") },
+                "the routed tokens are \(routed.tokens)")
+        #expect(routed.reserved == [Self.frozen("routedType.control")], "the reserved ones are \(routed.reserved)")
     }
 
     /// Reflection over `.fernlet`'s vocabulary and radios finds no field the cells above and
@@ -2361,7 +2369,8 @@ struct ProximityVocabularyGoldenTests {
             + Self.reflectedLeaves(of: family.radios, under: "family.radios")
         let pinned = Set(Self.fernletValues.map(\.field)).union(Self.fernletMeshValues.map(\.field))
             .union(Self.wholeVocabularyFields).union(Self.radioFieldsTheNamespaceGoldenPins)
-        #expect(reflected.count == 60, "reflection found \(reflected.count) leaves: \(reflected.sorted())")
+            .subtracting(Self.routedFieldsByFernletsNames)
+        #expect(reflected.count == 57, "reflection found \(reflected.count) leaves: \(reflected.sorted())")
         #expect(Set(reflected) == pinned, """
             reflected but unpinned: \(Set(reflected).subtracting(pinned).sorted()); \
             pinned but not reflected: \(pinned.subtracting(reflected).sorted())
@@ -2422,7 +2431,8 @@ struct ProximityVocabularyGoldenTests {
                 continue
             }
             pending += Mirror(reflecting: node.value).children.compactMap { child in
-                child.label.map { (path: node.path + "." + $0, value: child.value) }
+                // An optional's own `some` is no part of the path.
+                child.label.map { (path: $0 == "some" ? node.path : node.path + "." + $0, value: child.value) }
             }
         }
         return pending.isEmpty ? leaves : []
@@ -2918,7 +2928,7 @@ final class VocabularyCoordinatorRig {
     /// arrive. Returns the peer identity the coordinator holds at the manual-commit gate, or nil when
     /// it never got there.
     func handshake(payload: Data) async throws -> ProximityCoordinator.PeerIdentity? {
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         network.connect(localHandle, remoteHandle)
         network.clock.advance(by: FakePeerNetwork.defaultLatency)
         await Self.settle { self.local.sentFrames.count >= 1 }

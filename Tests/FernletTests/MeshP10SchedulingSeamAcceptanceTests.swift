@@ -47,12 +47,8 @@ import Testing
 /// drives already exist in the test target, and a sixth copy of either is what
 /// `MeshContinuationRaiseWallTests` refused to write.
 ///
-/// **No ledger path.** P8's and P9's honesty suites read their phase ledger; P10's is deliberately
-/// absent here, because P10's ledger was not committed until the phase's close-out (and has been out
-/// of the tree since 2026-09-22 — `e6a3b48:Docs/Mesh-Migration-Loop-Ledger-P10.md`). A cell that
-/// read it would be green in the worktree that wrote it and red in every clean checkout and on CI —
-/// a battery that can only pass where it was authored. Clause (5) reads the TRACKED records instead,
-/// and names that substitution out loud.
+/// **No document path.** No cell of this battery reads a planning note (2026-12-23): the notes are kept on
+/// the owner's Mac, and a test that needs one is red in every clean checkout.
 ///
 /// ## Concurrency
 ///
@@ -69,12 +65,6 @@ enum MeshP10Acceptance {
 
     /// The workflow that gates this battery.
     static let workflowPath = ".github/workflows/s3-wall.yml"
-
-    /// The migration plan — §15's four device gates, §17.2's specification, §27.2's lanes.
-    static let planPath = "Docs/Plan-ProximityKit-Network-Migration-2026-08-27.md"
-
-    /// The lane runbook — where item 8 recorded what a Simulator can and cannot show of a refresh.
-    static let runbookPath = "Docs/Mesh-Network-Feasibility-Runbook.md"
 
     /// The frozen task identifier, spelled as a LITERAL.
     ///

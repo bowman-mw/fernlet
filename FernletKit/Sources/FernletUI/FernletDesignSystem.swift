@@ -7,8 +7,8 @@ import SwiftUI
 // journal palettes), the 8pt spacing grid, corner radii, warm bark-tinted shadow, and motion tokens.
 //
 // The bundled fonts (Fraunces / DM Serif Display / Instrument Serif / DM Sans)
-// live in `App/Fernlet/Fonts`, are registered via Info.plist `UIAppFonts`, and are referenced here by
-// their exact PostScript names. `FernletFontRegistrationTests` asserts every name resolves so a
+// live in this module's `Resources/Fonts`, are registered by the host app's `FernletFonts.register()` at
+// launch, and are referenced here by their exact PostScript names. `FernletFontRegistrationTests` asserts every name resolves so a
 // wrong filename or PostScript name fails the build's test run rather than silently falling back
 // to the system font.
 
@@ -76,16 +76,16 @@ nonisolated public extension Font {
     }
 }
 
-/// Exact PostScript names of the bundled fonts (see `App/Fernlet/Fonts` + Info.plist `UIAppFonts`).
+/// Exact PostScript names of the bundled fonts (the files are ``FernletFonts``).
 ///
 /// A caseless namespace enum consumed by `Font.fernlet(_:)`. These are the static faces the app
 /// bundles (Fraunces and DM Sans were instanced from their variable fonts) — do not guess; they
-/// are verified by a test. The font *files* stay registered by the app's
-/// Info.plist (this package resolves purely by name), so a renamed or missing file fails
-/// `FernletFontRegistrationTests` rather than silently falling back to the system font.
+/// are verified by a test. The host app registers the font *files* with
+/// ``FernletFonts/register()`` and everything else resolves purely by name, so a renamed or missing file
+/// fails `FernletFontRegistrationTests` rather than silently falling back to the system font.
 ///
 /// The fonts are under the SIL Open Font License 1.1, not the MPL. Each family's license text
-/// lives in `App/Fernlet/Fonts/LICENSES/` and must reach the app bundle beside the font, which the
+/// lives in `Resources/Fonts/LICENSES/` and must reach the module's bundle beside the font, which the
 /// same test checks — adding a font means adding its family's license in the same commit.
 nonisolated public enum FernletFontName {
     public static let frauncesSemiBold      = "Fraunces-72ptSemiBoldNonWonky"
@@ -137,8 +137,8 @@ nonisolated public extension Color {
     static let journalTired   = dsColor("#A08898")
     static let journalHard    = dsColor("#C88070")
 
-    /// Build a fixed design-system color from a hex literal via the app's shared `UIColor(hex:)`.
-    private static func dsColor(_ hex: String) -> Color { Color(UIColor(hex: hex) ?? .clear) }
+    /// Build a fixed design-system color from a hex literal via the shared hex initializer.
+    private static func dsColor(_ hex: String) -> Color { Color(FernletPlatformColor(hex: hex) ?? .clear) }
 }
 
 // MARK: - Metrics (8pt grid + corner radii)

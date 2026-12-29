@@ -1,36 +1,14 @@
+import FernletLook
 import SwiftUI
 import FernletFoundation
 import FernletDomainModel
 import FernletUI
 
-/// The companion customization sheet, for the World map's hold on the companion: ``CompanionCustomizationPage``
-/// in its own stack under the sheet's paper header, “Customize” with Done.
-///
-/// The Today panel pushes the same page under its plate (design `b2-customize`). Here the sheet blocks
-/// swipe-to-dismiss while a Creation Studio pushed anywhere on its stack holds unsaved paint.
-struct CompanionCustomizationSheet: View {
-    var store: FernletStore
-    @Binding var petCount: Int
-    @Environment(\.dismiss) private var dismiss
-    /// Raised by a ``CreationStudioView`` pushed anywhere on this stack while it holds unsaved paint.
-    @State private var isStudioDraftDirty = false
-
-    var body: some View {
-        NavigationStack {
-            CompanionCustomizationPage(store: store, petCount: $petCount, isStudioDraftDirty: $isStudioDraftDirty)
-                .fernletSheetToolbar(title: "Customize", onDone: { dismiss() })
-        }
-        .fernletSheet()
-        .interactiveDismissDisabled(isStudioDraftDirty)
-    }
-}
-
 /// Customize (design `b2-customize`, approved 2026-10-23): the coin pill, the close-up and on-the-map
 /// previews, Wardrobe and Creation Studio, App colors, and one row per slot (body, accessory, clothing,
 /// side item), each pushing its picker (`b2-slot-picker`).
 ///
-/// A page inside the Today panel, opened from its Customize button (and in a sheet from the map's hold,
-/// ``CompanionCustomizationSheet``). All writes go through `FernletStore.setCompanionAppearance` / the
+/// A page inside the Today panel, opened from its Customize button. All writes go through `FernletStore.setCompanionAppearance` / the
 /// equip APIs, so the previews and the map stay in lockstep. Wardrobe and Studio stay reachable only
 /// through this stack's push wiring (binding-driven with `onExit`), so the studio's exit never tears
 /// the stack down.

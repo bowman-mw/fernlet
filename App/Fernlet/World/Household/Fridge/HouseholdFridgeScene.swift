@@ -10,6 +10,7 @@
 // Artwork in this file: the inside of the fridge.
 // The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
+import FernletLook
 import FernletUI
 import SwiftUI
 

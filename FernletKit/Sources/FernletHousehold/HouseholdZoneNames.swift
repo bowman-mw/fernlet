@@ -36,7 +36,7 @@ extension HouseholdRecordNamer {
     static let zoneNameByteCount = 16
 
     /// The name of one of `member`'s own zones. The generation is 0 except where a carrier has to move
-    /// a shelf (``HouseholdTransportPlan/rotationIsDue``), when it is the number of goings.
+    /// a shelf (`HouseholdTransportPlan/rotationIsDue`), when it is the number of goings.
     public func zoneName(_ zone: HouseholdOwnZone, of member: HouseholdMemberID, generation: UInt32 = 0) -> String {
         var writer = HouseholdByteWriter()
         // purpose: the zone-name label leads the HMAC message.

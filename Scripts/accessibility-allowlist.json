@@ -1,21 +1,9 @@
 [
  {
   "rule": "A1-COMBINE-LABEL",
-  "path": "FernletKit/Sources/FernletUI/FernletUIComponents.swift",
-  "line_contains": "FernletUICopy.coinBalance(balance)",
-  "reason": "The coin pill's fragments are a leaf glyph and a bare formatted numeral — `.combine` would speak \"42\" with no noun anywhere in the utterance, because the word \"coins\" is never drawn on screen. `FernletUICopy.coinBalance(_:)` supplies it, resolved with `bundle: .module` so the package's own catalog is consulted. The label therefore adds the unit the visual never had, which is the strictly-more test."
- },
- {
-  "rule": "A1-COMBINE-LABEL",
   "path": "App/Fernlet/FoodCaptureRouter.swift",
   "line_contains": "\"Analyzing your photo\"",
   "reason": "The one entry here that is a DELIBERATE reduction rather than an addition, and it is allowlisted on a different invariant. This is the full-screen analysis veil: it carries `.isModal` and an indeterminate `ProgressView`, and VoiceOver re-reads a modal's element every time focus returns to it. Its fragments are a header plus 'Reading what you caught…' — two sentences that say the same thing twice and re-speak on every focus event during a multi-second wait. One short sentence naming the blocking operation is the correct utterance for a modal veil. The `.accessibilityIdentifier(\"captureAnalyzing\")` on the next line is what the UI suites query, so shortening the label broke nothing."
- },
- {
-  "rule": "A1-COMBINE-LABEL",
-  "path": "App/Fernlet/FoodView.swift",
-  "line_contains": "\"Saved recipe \\(recipe.name)\"",
-  "reason": "Adds the row's KIND, which the layout encodes only by position in a list. The fragments are the recipe name, a macro triple ('P 30g', 'C 40g', 'F 12g') and a servings count — nothing in them says the row is a saved recipe, and the identical fragment shape is used by the saved-product row two thousand lines away. NOTE: FoodView.swift is fenced by a peer workstream this round, so this entry pins today's shape rather than a line this batch wrote; re-verify it at reconciliation."
  },
  {
   "rule": "A1-COMBINE-LABEL",
@@ -31,9 +19,9 @@
  },
  {
   "rule": "A6-INVERT-COLORS",
-  "path": "FernletKit/Sources/FernletUI/FernletUIComponents.swift",
+  "path": "FernletKit/Sources/FernletUI/FernletKeyboard.swift",
   "line_contains": "KeyboardDoneGlyph.image()",
-  "reason": "NOT a photograph or a rendered bitmap, which are what A6 protects. `KeyboardDoneGlyph.image()` is an `.alwaysTemplate` copy of the SF Symbol `checkmark.circle.fill`: a template image has no colours of its own and is drawn entirely in the button's tint (moss), so it is interface ink, the same thing as the `Image(systemName:)` glyphs this rule never matches (the Swift port's fixture says why: 'Smart Invert is supposed to invert UI chrome'). It passes through `Image(uiImage:)` for one reason, commented at the site: the keyboard bar draws the button as a native image item and names it after its image alone, so the UIImage has to carry the localized 'Done' label — an `Image(systemName:)` there was read as 'selected'. `.accessibilityIgnoresInvertColors()` would be the defect here rather than the fix: its whole effect is to hold a view at its un-inverted colours, which here means a moss checkmark on a bar that has inverted under it, a glyph that no longer follows the interface it belongs to. Measured 2026-10-01 (iPhone 17 simulator, iOS 26.5, Smart Invert on, screens captured by XCUITest): a progress photo that carries the opt-out is captured as its colour negative — the counter-inversion that lets the display's inversion restore it — while this glyph, its bar and the keyboard are captured untouched, pixel for pixel the same as with Smart Invert off, so they invert together. The invariant is the template rendering mode inside `KeyboardDoneGlyph.image()`, and its doc comment says so: if that image ever carries colours of its own, delete this entry and decide the site against A6 again. `line_contains` names the glyph, so the entry cannot drift onto `PolaroidTile`'s photograph earlier in the same file, which carries its opt-out."
+  "reason": "NOT a photograph or a rendered bitmap, which are what A6 protects. `KeyboardDoneGlyph.image()` is an `.alwaysTemplate` copy of the SF Symbol `checkmark.circle.fill`: a template image has no colours of its own and is drawn entirely in the button's tint (moss), so it is interface ink, the same thing as the `Image(systemName:)` glyphs this rule never matches (the Swift port's fixture says why: 'Smart Invert is supposed to invert UI chrome'). It passes through `Image(uiImage:)` for one reason, commented at the site: the keyboard bar draws the button as a native image item and names it after its image alone, so the UIImage has to carry the localized 'Done' label — an `Image(systemName:)` there was read as 'selected'. `.accessibilityIgnoresInvertColors()` would be the defect here rather than the fix: its whole effect is to hold a view at its un-inverted colours, which here means a moss checkmark on a bar that has inverted under it, a glyph that no longer follows the interface it belongs to. Measured 2026-10-01 (iPhone 17 simulator, iOS 26.5, Smart Invert on, screens captured by XCUITest): a progress photo that carries the opt-out is captured as its colour negative — the counter-inversion that lets the display's inversion restore it — while this glyph, its bar and the keyboard are captured untouched, pixel for pixel the same as with Smart Invert off, so they invert together. The invariant is the template rendering mode inside `KeyboardDoneGlyph.image()`, and its doc comment says so: if that image ever carries colours of its own, delete this entry and decide the site against A6 again. `line_contains` names the glyph, so the entry cannot drift onto a photograph (`FernletPhoto`, in its own file, carries its opt-out)."
  },
  {
   "rule": "A8-MUTED-SLATE",
@@ -88,6 +76,12 @@
   "path": "App/Fernlet/HomeView.swift",
   "line_contains": ".slate.opacity(0.32)",
   "reason": "A PLACEHOLDER FILL, not ink: one of the four tinted swatches (fern, goldenrod, slate, dusty rose, each at 32–45%) that stand in for a photo that has not been taken or cannot be shown. No text or glyph is drawn on it — the caption sits below on the polaroid's cream frame in full-strength slate. The fill measures ~1.52:1 against its surface and conveys nothing a sighted user needs, so neither contrast floor applies (WCAG 1.4.11 exempts pure decoration). Covers the three palette lines in this file (the photowall fallback, the photowall palette and the recent-bites placeholders), which are the same four-swatch set."
+ },
+ {
+  "rule": "A10-FIELD-PROMPT",
+  "path": "App/Fernlet/CoachLinks/CoachLinkNewKeyView.swift",
+  "line_contains": "TextField(text: $typed, prompt: Text(verbatim: \"\"))",
+  "reason": "The field lies unseen over six drawn boxes and its prompt is empty, so it never draws one; the words over the boxes say what to type, and VoiceOver has the label."
  },
  {
   "rule": "A10-FIELD-PROMPT",

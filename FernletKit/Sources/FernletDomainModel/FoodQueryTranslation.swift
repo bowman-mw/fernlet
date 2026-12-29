@@ -16,7 +16,7 @@ import Foundation
 /// changed: a meal is named as typed, a recipe line keeps its words, and an English-only app never
 /// reaches a table (``InputLanguages``), so nothing about it changes.
 ///
-/// Stateless and pure; R2: one pass over at most ``maximumWords`` words.
+/// Stateless and pure; R2: one pass over at most `maximumWords` words.
 public nonisolated enum FoodQueryTranslation {
     /// The most words read; the rest of a longer text is left as typed.
     static let maximumWords = 48
@@ -38,6 +38,8 @@ public nonisolated enum FoodQueryTranslation {
     /// `text` in the catalog's English, or nil when no active language's table knows any of its words
     /// (then it is searched as typed).
     ///
+    /// - Parameter text: What was typed or written.
+    /// - Parameter languages: The active languages, whose packs are tried in order.
     /// - Parameter completing: Whether the last word may still be being typed, and so be read from its
     ///   first letters when nothing else in the text is known. A typed search passes true.
     public static func reading(

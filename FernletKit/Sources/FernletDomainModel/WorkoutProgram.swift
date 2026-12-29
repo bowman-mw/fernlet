@@ -5,7 +5,7 @@ import FernletFoundation
 
 /// Training experience (beginner/intermediate/advanced).
 ///
-/// Caps accessory slots per session (`maxSlotsPerDay`) and contributes points toward the
+/// Caps the lifting slots per session (`maxSlotsPerDay`) and contributes points toward the
 /// recommended split specificity; decodes tolerantly on ``WorkoutProfile``.
 public nonisolated enum ExperienceLevel: String, Codable, CaseIterable, Identifiable, Sendable {
     case beginner
@@ -42,7 +42,10 @@ public nonisolated enum ExperienceLevel: String, Codable, CaseIterable, Identifi
         }
     }
 
-    /// Beginners get fewer accessory slots so sessions stay sustainable.
+    /// Beginners get fewer lifting slots so sessions stay sustainable. The cap counts a template's
+    /// lifting slots in order; its core slot, which runs light in the activation block, and a slot
+    /// the person asked for (``WorkoutSlotSpec/askedFor``) are planned besides
+    /// (``WorkoutProgram/plannedSlots(_:experience:words:)``).
     public var maxSlotsPerDay: Int {
         switch self {
         case .beginner: 5
@@ -812,18 +815,30 @@ public nonisolated enum ExerciseSide: String, Codable, CaseIterable, Sendable {
 /// The pattern, plane and muscles are requirements, not hints: an exercise must share the slot's
 /// movement pattern, its plane (when both name one), and at least one primary muscle, or the slot
 /// is dropped and the session note says so — never filled with an unrelated movement.
+///
+/// The leg days' isolation slots (Quads, Hamstrings, and Glutes when asked for, the owner's call of
+/// 2026-12-21) are *extras* (``isExtra``): planned where the space has something for them, left out
+/// without a word where it has not. Glutes is also an *asked-for* slot (``askedFor``): planned only
+/// when the person's interests, sport or today's note name glutes. The hip pair, Adductors and Abductors
+/// (the owner, 2026-12-22), is planned past the cap for trained lifters (``beyondCapFor``) and only on the
+/// hip machine (``gear``).
 public nonisolated struct WorkoutSlotSpec: Sendable {
 
     public init(
         label: String, role: SlotRole, movement: MovementPattern? = nil, plane: MovementPlane? = nil,
-        muscles: Set<MuscleGroup> = [], region: BodyRegion? = nil
+        muscles: Set<MuscleGroup> = [], region: BodyRegion? = nil, isExtra: Bool = false, askedFor: Set<String> = [],
+        beyondCapFor: Set<ExperienceLevel> = [], gear: GymEquipment? = nil
     ) {
+        self.beyondCapFor = beyondCapFor
+        self.gear = gear
         self.label = label
         self.role = role
         self.movement = movement
         self.plane = plane
         self.muscles = muscles
         self.region = region
+        self.isExtra = isExtra
+        self.askedFor = askedFor
     }
     public var label: String
     public var role: SlotRole
@@ -831,6 +846,25 @@ public nonisolated struct WorkoutSlotSpec: Sendable {
     public var plane: MovementPlane?
     public var muscles: Set<MuscleGroup> = []
     public var region: BodyRegion?
+    /// An extra isolation slot. Its staples and variations compete on score alone (the picker's
+    /// staple-first rule, which lets a ``ExerciseTarget/variation`` compete only where no staple fits,
+    /// would hand a home Hamstrings slot to the advanced Nordic curl over the Hamstring slider curl,
+    /// and a Glutes slot to the Lateral band walk wherever there is a band); the fill never stands in
+    /// for it; and when nothing can fill it, it is left out without a word — unless the person asked
+    /// for it (``askedFor``), when the note says it was skipped.
+    public var isExtra = false
+    /// Lowercase words, one of which the person's interest, sport or note words must hold for the
+    /// slot to be planned at all (``WorkoutProgram/plannedSlots(_:experience:words:)``). Empty: always
+    /// planned. Matching input, so FROZEN English, like the note's own vocabulary.
+    public var askedFor: Set<String> = []
+    /// The levels that plan the slot, for them besides ``ExperienceLevel/maxSlotsPerDay``; no other level
+    /// plans it. Empty: every level, counted under the cap.
+    public var beyondCapFor: Set<ExperienceLevel> = []
+    /// The one piece of gear the slot is for: only an exercise that needs it fits. Nil for any.
+    public var gear: GymEquipment?
+
+    /// True when an empty slot is left out without the note naming it: an extra nobody asked for.
+    public var dropsQuietly: Bool { isExtra && askedFor.isEmpty }
 }
 
 /// The kind of training session (strength, full-body, cardio, mobility, sport).
@@ -1020,9 +1054,32 @@ public nonisolated enum WorkoutSessions {
         WorkoutSlotSpec(label: "Squat", role: .main, movement: .squat, muscles: [.quads, .glutes]),
         WorkoutSlotSpec(label: "Hinge", role: .main, movement: .hinge, muscles: [.hamstrings, .glutes]),
         WorkoutSlotSpec(label: "Lunge", role: .accessory, movement: .lunge, muscles: [.quads, .glutes]),
+    ] + legIsolation)
+    /// A leg day's isolation work after its compound lifts (the owner's call, 2026-12-21, "to match the
+    /// upper bodies isolation targets"): quads and hamstrings for everyone, as extras the space may not
+    /// have a machine for; calves; the core slot; then glutes, only for a person who asks for them.
+    ///
+    /// Quads and Hamstrings come before Calves, so a beginner's five lifting slots
+    /// (``ExperienceLevel/maxSlotsPerDay``) keep them and leave Calves out where the space can fill
+    /// both (an extra it cannot fill takes no place under the cap), and a time budget, which
+    /// drops accessory lifts from the last one up, takes Calves before them. Glutes, asked for, is
+    /// planned past the cap (``WorkoutProgram/plannedSlots(_:experience:words:)``).
+    ///
+    /// After Calves, an intermediate or advanced lifter gets the hip machine's two lifts, Adductors and
+    /// Abductors (the owner, 2026-12-22), past the cap and only where the space has the machine. They run as
+    /// a superset with drop sets (``WorkoutSupersetPairing``), and a time budget takes them before Calves.
+    static let legIsolation: [WorkoutSlotSpec] = [
+        WorkoutSlotSpec(label: "Quads", role: .accessory, movement: .isolation, muscles: [.quads], isExtra: true),
+        WorkoutSlotSpec(label: "Hamstrings", role: .accessory, movement: .isolation, muscles: [.hamstrings], isExtra: true),
         WorkoutSlotSpec(label: "Calves", role: .accessory, movement: .isolation, muscles: [.calves]),
+        WorkoutSlotSpec(label: "Adductors", role: .accessory, movement: .isolation, muscles: [.adductors], isExtra: true,
+                        beyondCapFor: [.intermediate, .advanced], gear: .hipAbductionAdduction),
+        WorkoutSlotSpec(label: "Abductors", role: .accessory, movement: .isolation, muscles: [.abductors], isExtra: true,
+                        beyondCapFor: [.intermediate, .advanced], gear: .hipAbductionAdduction),
         WorkoutSlotSpec(label: "Core", role: .core, muscles: [.abs, .obliques], region: .core),
-    ])
+        WorkoutSlotSpec(label: "Glutes", role: .accessory, movement: .isolation, muscles: [.glutes], isExtra: true,
+                        askedFor: ["glute"]),
+    ]
     public static let push = WorkoutSessionTemplate(title: "Push", kind: .strength, slots: [
         WorkoutSlotSpec(label: "Horizontal push", role: .main, movement: .push, plane: .horizontal, muscles: [.chest]),
         WorkoutSlotSpec(label: "Vertical push", role: .main, movement: .push, plane: .vertical, muscles: [.frontDelts, .sideDelts]),
@@ -1041,9 +1098,7 @@ public nonisolated enum WorkoutSessions {
         WorkoutSlotSpec(label: "Squat", role: .main, movement: .squat, muscles: [.quads, .glutes]),
         WorkoutSlotSpec(label: "Hinge", role: .main, movement: .hinge, muscles: [.hamstrings, .glutes]),
         WorkoutSlotSpec(label: "Lunge", role: .accessory, movement: .lunge, muscles: [.quads, .glutes]),
-        WorkoutSlotSpec(label: "Calves", role: .accessory, movement: .isolation, muscles: [.calves]),
-        WorkoutSlotSpec(label: "Core", role: .core, muscles: [.abs, .obliques], region: .core),
-    ])
+    ] + legIsolation)
     // Body-part sessions (specialized splits)
     public static let chest = WorkoutSessionTemplate(title: "Chest", kind: .strength, slots: [
         WorkoutSlotSpec(label: "Flat press", role: .main, movement: .push, plane: .horizontal, muscles: [.chest]),
@@ -1453,8 +1508,12 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
     public init(
         id: UUID = UUID(), name: String, sets: Int, reps: String, role: SlotRole, fromCatalog: Bool,
         restSecondsOverride: Int? = nil, block: SessionBlock = .lifting, holdSeconds: Int? = nil,
-        side: ExerciseSide? = nil, guidance: LoadGuidance? = nil, segment: CardioSegment? = nil
+        side: ExerciseSide? = nil, guidance: LoadGuidance? = nil, segment: CardioSegment? = nil,
+        superset: String? = nil, supersetSwitchSeconds: Int? = nil, dropSet: WorkoutDropSet? = nil
     ) {
+        self.dropSet = dropSet
+        self.superset = superset
+        self.supersetSwitchSeconds = supersetSwitchSeconds
         self.id = id
         self.name = name
         self.sets = sets
@@ -1489,6 +1548,15 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
     /// The timed cardio segment this step is, when the runner expanded a cardio line into countdowns
     /// (``WorkoutTimedSessions/expand(_:feasible:)``); nil on every plan step.
     public var segment: CardioSegment?
+    /// The superset this lift belongs to (``WorkoutSupersets``): its group's FROZEN label, "A", "B" …; nil
+    /// for a lift done on its own. The line carries it as a cue, " (superset A)".
+    public var superset: String?
+    /// Seconds from this lift's set to the next member's, in a superset; nil takes
+    /// ``WorkoutSupersets/defaultSwitchSeconds``. Kept with today's plan only, never in plan text.
+    public var supersetSwitchSeconds: Int?
+    /// The drop set after each working set (``WorkoutDropSet``), straight after it with no rest; nil for none.
+    /// A rep-counted lift only. The line carries it as a cue, " (drop set: 50%, to failure)".
+    public var dropSet: WorkoutDropSet?
 
     /// The display text for a timed hold: "40 s".
     public static func holdText(seconds: Int) -> String { "\(seconds) s" }
@@ -1502,20 +1570,25 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
 
     /// The line's layout around `exerciseName` — ``name`` for the stored ``line``, the display name
     /// for ``displayLine``, which also gives the words for the side and the calibration tag. A
-    /// non-catalog step is its name alone.
+    /// non-catalog step is its name alone. A superset member ends with its cue: the FROZEN " (superset A)" in
+    /// ``line``, the app's words in ``displayLine``; a prescribed drop set's cue comes before it.
     func planLine(
         naming exerciseName: String,
         side sideWord: (ExerciseSide) -> String = \.rawValue,
-        tag tagWord: (CalibrationStep) -> String = ExerciseResult.calibrationTag
+        tag tagWord: (CalibrationStep) -> String = ExerciseResult.calibrationTag,
+        cue cueText: (String) -> String = WorkoutSupersets.cue,
+        drop dropText: (WorkoutDropSet) -> String = \.cue
     ) -> String {
         guard fromCatalog else { return exerciseName }
         let label = side.map { "\(exerciseName) (\(sideWord($0)))" } ?? exerciseName
+        let cue = superset.map(cueText) ?? ""
         if let holdSeconds {
             let hold = Self.holdText(seconds: holdSeconds)
-            return sets > 1 ? "\(label) - \(sets) x \(hold)" : "\(label) - \(hold)"
+            return (sets > 1 ? "\(label) - \(sets) x \(hold)" : "\(label) - \(hold)") + cue
         }
         let tag = guidance?.calibration.map { " (\(tagWord($0)))" } ?? ""
-        return "\(label) - \(sets) x \(reps)\(tag)"
+        let drop = dropSet.map(dropText) ?? ""
+        return "\(label) - \(sets) x \(reps)\(tag)\(drop)\(cue)"
     }
 }
 
@@ -2098,7 +2171,9 @@ public nonisolated enum WorkoutProgram {
     private static func buildBlocks(
         session: WorkoutSessionTemplate, inputs: SlotInputs, used: inout Set<String>, calibrationOpen: inout Bool
     ) -> BuiltSession {
-        let slots = Array(session.slots.prefix(inputs.profile.experience.maxSlotsPerDay))
+        let slots = plannedSlots(session.slots, experience: inputs.profile.experience, words: inputs.biasTokens) { slot in
+            inputs.feasible.contains { isEligible($0, for: slot) }
+        }
         let liftSlots = slots.filter { $0.role != .core }
         let coreSlots = slots.filter { $0.role == .core }
         var dropped: [String] = []
@@ -2123,12 +2198,18 @@ public nonisolated enum WorkoutProgram {
         var cardio = drills.map { [$0.step] } ?? []
         if let extra = session.conditioning { cardio.append(descriptorStep(extra)) }
         let mainLabels = Set(liftSlots.filter { $0.role == .main }.map(\.label)).union(lifting.fillMainLabels)
-        // The finishing pass (WorkoutPlanFinisher.swift): the 48-hour guard's lighter sets, then the
-        // time budget. Nothing else trims a session, here or after an edit.
-        let settled = WorkoutPlanFinisher.settle(
+        // The opposing isolation accessories paired as supersets (WorkoutSupersetPairing.swift), here
+        // only: an edited session is never paired again. Then the finishing pass (WorkoutPlanFinisher.swift):
+        // the 48-hour guard's lighter sets, then the time budget, which counts the paired time. Nothing
+        // else trims a session, here or after an edit.
+        let draft = WorkoutSupersetPairing.paired(
             sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs),
-            goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
+            experience: inputs.profile.experience, limits: inputs.limits, intensity: inputs.intensity
         )
+        var settled = WorkoutPlanFinisher.settle(
+            draft, goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
+        )
+        settled.blocks.lifting = WorkoutSupersetPairing.withoutLoneDrops(settled.blocks.lifting)
         let fill = lifting.replaced.isEmpty ? nil : fillNote(
             sessionTitle: session.title, dropped: liftSlots.filter { lifting.replaced.contains($0.label) }, inputs: inputs
         )
@@ -2140,6 +2221,39 @@ public nonisolated enum WorkoutProgram {
             + lifting.notes.map { WorkoutNotePart(.lifts, $0, lifts: liftNames) }
         return BuiltSession(exercises: settled.blocks.exercises, dropped: dropped, noteParts: parts,
                             replaced: lifting.replaced, namesLimits: fill?.namesArea ?? false, saysLimits: drills?.note != nil)
+    }
+
+    /// The template slots one person's session plans, in template order: its core slots; its other
+    /// slots up to the level's cap (``ExperienceLevel/maxSlotsPerDay``), counting lifting slots only;
+    /// past the cap, each slot kept for the level (``WorkoutSlotSpec/beyondCapFor``); and, past it too,
+    /// each slot the person asked for — one whose ``WorkoutSlotSpec/askedFor``
+    /// shares a word with `words` (the person's interest, sport and note words, `selectionTokens`).
+    /// An asked-for slot nobody asked for is never planned, and neither is an extra nobody asked for
+    /// that `canFill` says nothing could fill: it would be left out without a word anyway
+    /// (``WorkoutSlotSpec/dropsQuietly``), and it must not take a place under the cap — a beginner at
+    /// home, with no quads isolation, keeps Calves rather than an empty Quads slot.
+    ///
+    /// Counting lifting slots only changes no session that was planned before the leg days' isolation
+    /// slots: every template with a core slot had at most five slots, its core slot last.
+    public static func plannedSlots(
+        _ slots: [WorkoutSlotSpec], experience: ExperienceLevel, words: Set<String>,
+        canFill: (WorkoutSlotSpec) -> Bool = { _ in true }
+    ) -> [WorkoutSlotSpec] {
+        var planned: [WorkoutSlotSpec] = []
+        var lifting = 0
+        for slot in slots where !slot.dropsQuietly || canFill(slot) {
+            if !slot.askedFor.isEmpty {
+                if !slot.askedFor.isDisjoint(with: words) { planned.append(slot) }
+            } else if !slot.beyondCapFor.isEmpty {
+                if slot.beyondCapFor.contains(experience) { planned.append(slot) }
+            } else if slot.role == .core {
+                planned.append(slot)
+            } else if lifting < experience.maxSlotsPerDay {
+                lifting += 1
+                planned.append(slot)
+            }
+        }
+        return planned
     }
 
     /// A sport session's drills line, or, when a walk is ruled out (the drills are running and
@@ -2177,7 +2291,8 @@ public nonisolated enum WorkoutProgram {
         calibrationOpen: inout Bool
     ) -> LiftingBlock {
         let own = slotPicks(slots, block: .lifting, inputs: inputs, used: &used)
-        dropped += slots.indices.filter { own[$0] == nil }.map { slots[$0].label }
+        // An extra nobody asked for is left out without a word (``WorkoutSlotSpec/dropsQuietly``).
+        dropped += slots.indices.filter { own[$0] == nil && !slots[$0].dropsQuietly }.map { slots[$0].label }
         let fill = filled(own, slots: slots, inputs: inputs, used: &used)
         let picks = fill.picks
         var block = LiftingBlock(steps: picks.map(\.exercise), targets: picks.map(\.target),
@@ -2417,7 +2532,10 @@ public nonisolated enum WorkoutProgram {
     /// it scores higher (``InjuryLimits/supportBonus(for:)``). A ``ExerciseTarget/variation`` competes
     /// only where no staple is eligible, or as such a supported variant where no eligible staple is
     /// one already: a mild elbow keeps its Preacher curl (a machine, so already supported) rather
-    /// than trading it for a Cable curl that wins only on the name tie-break (2026-10-27).
+    /// than trading it for a Cable curl that wins only on the name tie-break (2026-10-27). An extra
+    /// slot (``WorkoutSlotSpec/isExtra``) has no staple-first rule: there every eligible row competes
+    /// on score, so a home Hamstrings slot takes the Hamstring slider curl over the advanced Nordic
+    /// curl, and a Glutes slot a kickback over the Lateral band walk.
     static func bestExercise(
         for slot: WorkoutSlotSpec,
         in feasible: [ExerciseTarget],
@@ -2428,7 +2546,8 @@ public nonisolated enum WorkoutProgram {
         limits: InjuryLimits = .empty
     ) -> ExerciseTarget? {
         let eligible = feasible.filter { used.contains($0.name) == false && isEligible($0, for: slot) }
-        let hasStaple = eligible.contains { !$0.variation }
+        // An extra slot's staples and variations compete on score alone (``WorkoutSlotSpec/isExtra``).
+        let hasStaple = !slot.isExtra && eligible.contains { !$0.variation }
         let hasSupportedStaple = eligible.contains { !$0.variation && limits.supportBonus(for: $0) > 0 }
         return eligible
             .filter { !hasStaple || !$0.variation || (!hasSupportedStaple && limits.supportBonus(for: $0) > 0) }
@@ -2457,6 +2576,7 @@ public nonisolated enum WorkoutProgram {
         if let movement = slot.movement, exercise.movementPattern != movement { return false }
         if let plane = slot.plane, let own = exercise.plane, own != plane { return false }
         if !slot.muscles.isEmpty, exercise.primaryMuscles.isDisjoint(with: slot.muscles) { return false }
+        if let gear = slot.gear, !exercise.requiredGear.contains(gear) { return false }
         return true
     }
 
@@ -2557,11 +2677,25 @@ public nonisolated enum WorkoutProgram {
     /// The words that nudge a pick toward an exercise whose name shares one: the profile's
     /// interests and sport, and the words of today's note that may (``WorkoutDayNote/nudgeWords`` —
     /// never a word that names a body part, and none from a note that reads as a complaint).
-    private static func selectionTokens(profile: WorkoutProfile, note: WorkoutDayNote) -> Set<String> {
+    ///
+    /// Each word comes with its singular too, by the injury note's rule (``InjuryNoteMatcher``: a word
+    /// of four letters or more loses a final "s"), so an interest in "Glutes" meets the "glute" of
+    /// "Cable glute kickback" and of the Glutes slot's ``WorkoutSlotSpec/askedFor``, and "kettlebells"
+    /// the kettlebell moves. Interests are split as the note is (any non-letter, non-digit breaks a
+    /// word), so "glutes!" and "glute-focused" still say "glutes" and "glute".
+    static func selectionTokens(profile: WorkoutProfile, note: WorkoutDayNote) -> Set<String> {
         var tokens: Set<String> = []
-        for interest in profile.interests { tokens.formUnion(interest.lowercased().split(separator: " ").map(String.init)) }
-        tokens.formUnion(profile.sport.lowercased().split(separator: " ").map(String.init))
-        return tokens.filter { $0.count >= 3 }.union(note.nudgeWords)
+        for interest in profile.interests { tokens.formUnion(InjuryNoteMatcher.tokens(interest)) }
+        tokens.formUnion(InjuryNoteMatcher.tokens(profile.sport))
+        let words = tokens.filter { $0.count >= 3 }.union(note.nudgeWords)
+        return words.union(words.compactMap(singular))
+    }
+
+    /// `word` without its final "s" when it has four letters or more and ends in one, else nil: the
+    /// singular ``InjuryNoteMatcher`` tries ("knees" → "knee", "glutes" → "glute").
+    static func singular(_ word: String) -> String? {
+        guard word.count > 3, word.hasSuffix("s") else { return nil }
+        return String(word.dropLast())
     }
 
     /// A session's note as its parts (``WorkoutNotePart``), in the order it reads: the space,

@@ -17,7 +17,12 @@
 //  aimed at the user's own impulsive self-sharing — never at an attacker. Do not reason about
 //  it as a guarantee, cite it as one, or promote it into Verifiability.md §1.
 //
+//  iOS only, the whole file: the Mac posts neither trigger, and a window that is merely not in front is
+//  still being read there, so the cover would hide it for nothing. `captureProtected` does not exist on
+//  the Mac on purpose: a Mac host that reaches for it gets a build error, never a silent nothing.
+//
 
+#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -699,3 +704,4 @@ public extension View {
         modifier(CaptureProtectedModifier(surface: surface, active: active, isFrontmost: isFrontmost))
     }
 }
+#endif

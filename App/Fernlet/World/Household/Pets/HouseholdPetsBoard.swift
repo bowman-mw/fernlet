@@ -126,7 +126,7 @@ nonisolated struct HouseholdPetsBoard: Equatable, Sendable {
     var household = ""
     /// This device's word, "iPhone" or "iPad", for the notices.
     var device = ""
-    /// The pets, at most ``HouseholdBounds/maxPets``, in their rows' order.
+    /// The pets, at most `HouseholdBounds/maxPets`, in their rows' order.
     var pets: [HouseholdPetEntry] = []
     /// The switch.
     var walkSwitch = HouseholdPetsWalkSwitch.hidden

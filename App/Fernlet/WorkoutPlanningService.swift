@@ -152,7 +152,7 @@ final class WorkoutPlanningService {
     /// ones of its kind went (``CardioLadderHistory``).
     func workoutDayPlan(
         intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil,
-        kind: WorkoutKindChoice = .plan
+        kind: WorkoutKindChoice = .plan, location: WorkoutLocation? = nil
     ) -> WorkoutProgram.DayPlan {
         let history = host.loadDays()
         var options = host.settings.workoutSessionOptions
@@ -169,7 +169,7 @@ final class WorkoutPlanningService {
             goal: host.settings.selectedGoal,
             intensity: intensity,
             profile: host.settings.workoutProfile,
-            location: host.trainingSettings.activeWorkoutLocation,
+            location: location ?? host.trainingSettings.activeWorkoutLocation,
             context: context,
             split: split,
             rotationIndex: rotation,

@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 
 /// The care score as pixel hearts, gold hearts after them (design language: "the care score is six

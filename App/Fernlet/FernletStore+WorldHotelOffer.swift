@@ -48,7 +48,7 @@ extension FernletStore {
     }
 
     /// What the check-in sheet's name field starts with for `offer`, and whether it came from Apple Maps: a hotel
-    /// stayed at before within ``HomeBook/sameHotelRadius`` starts with the person's own name for it (a welcome back),
+    /// stayed at before within `HomeBook/sameHotelRadius` starts with the person's own name for it (a welcome back),
     /// else Apple's name, else empty (the prompt then reads "Your hotel").
     func worldHotelCheckInStart(_ offer: WorldHotelOffer) -> (name: String, fromAppleMaps: Bool) {
         let before = worldHomes.pastHotels.first { $0.point.distance(to: offer.point) <= HomeBook.sameHotelRadius }

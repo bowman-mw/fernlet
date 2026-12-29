@@ -1,3 +1,4 @@
+import FernletLook
 import ProximityKit
 import FernletConnections
 import FernletSocial
@@ -515,6 +516,7 @@ struct FriendsView: View {
         // panel is the surface on screen; Home's session button and the camera host them otherwise.
         .modifier(SessionPromptsModifier(
             manager: manager,
+            photos: features.photos,
             isActive: albumIsVisible && manager.isInSession && !aPresentationIsUp,
             activeRemovalProposal: $activeRemovalProposal,
             leaveSessionConfirm: .constant(false),

@@ -113,7 +113,6 @@ private func makeThrowawayCoordinator() -> ProximityCoordinator {
         ranging: MockRangingProvider(),
         inspector: nil,
         replayCache: ReplayCache(),
-        foregroundAnchor: nil,
         displayName: "Local",
         timeoutSeconds: 0
     )
@@ -363,9 +362,9 @@ struct PresenceReleaseTests {
     }
 
     /// When the MC channel of a live heart connection drops, the manager must run the
-    /// coordinator's own teardown (`cancel()` → `end()`), which stops ranging and ends the
-    /// foreground anchor's Live Activity. Before the fix the record — the coordinator's only strong
-    /// owner — was dropped without `cancel()`, so neither ever stopped.
+    /// coordinator's own teardown (`cancel()` → `end()`), which stops ranging. Before the
+    /// fix the record — the coordinator's only strong owner — was dropped without `cancel()`, so it never
+    /// stopped.
     @Test func droppedHeartChannelRunsTheCoordinatorTeardown() async throws {
         let host = MockLifecycleHost()
         let (local, localID) = try makeIdentity()
@@ -386,13 +385,11 @@ struct PresenceReleaseTests {
             mode: .friend
         )
 
-        let anchor = NoopProximityForegroundAnchor()
         let ranging = MockRangingProvider()
         let (coordinator, policy, peer) = try await connectedCoordinator(
             local: local, remote: friend, vault: host.proximityTrustVault, peerName: "Aisha Bloom",
-            anchor: anchor, ranging: ranging
+            ranging: ranging
         )
-        #expect(anchor.isActive, "a connected coordinator has started its foreground anchor")
         let accepted = manager.evaluateConnectedCoordinatorForTesting(coordinator, peer: peer, trustPolicy: policy)
         #expect(accepted)
         #expect(manager.heartConnectionCountForTesting == 1)
@@ -400,19 +397,17 @@ struct PresenceReleaseTests {
         manager.simulateHeartPeerDisconnectForTesting(peer)
 
         #expect(manager.heartConnectionCountForTesting == 0)
-        await waitUntil { !anchor.isActive && ranging.stopCalled }
-        #expect(!anchor.isActive, "the dropped connection's Live Activity anchor must be ended")
+        await waitUntil { ranging.stopCalled }
         #expect(ranging.stopCalled, "the dropped connection's ranging session must be stopped")
     }
 
     /// Drives a real coordinator to `.connected` over mock transports (mirrors HeartShareTests),
-    /// with the anchor and ranging provider injected so their teardown is observable.
+    /// with the ranging provider injected so its teardown is observable.
     private func connectedCoordinator(
         local: IdentityService,
         remote: IdentityService,
         vault: ProximityTrustVault,
         peerName: String,
-        anchor: NoopProximityForegroundAnchor,
         ranging: MockRangingProvider
     ) async throws -> (ProximityCoordinator, FriendSessionTrustPolicy, PeerHandle) {
         let transport = MockMultipeerTransport()
@@ -424,7 +419,6 @@ struct PresenceReleaseTests {
             inspector: nil,
             trustPolicy: trustPolicy,
             replayCache: ReplayCache(),
-            foregroundAnchor: anchor,
             displayName: "Local",
             timeoutSeconds: 0
         )
@@ -441,7 +435,7 @@ struct PresenceReleaseTests {
             payloadSummary: PayloadSummary(title: "Hello from \(peerName)"),
             payload: Data()
         )
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         // Poll for the state the hop SETTLES on: a connected trainer passes the tap gate and sends its
         // introduction within the one hop (ProximityCoordinatorTests'
@@ -477,7 +471,7 @@ struct RecipeShareTeardownTests {
     let store = makeTestStore()
 
     /// The MC-disconnect removal path must cancel the dropped record's coordinator: `end()` stops
-    /// ranging (observable here) and the Live Activity anchor. Before the fix the record was
+    /// ranging (observable here). Before the fix the record was
     /// simply removed and the coordinator freed without ever running its teardown.
     @Test func peerDisconnectCancelsTheDroppedCoordinator() async {
         let radio = FakeRecipeShareRadioSession()

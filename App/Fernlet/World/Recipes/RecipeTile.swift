@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 import UIKit
@@ -304,7 +305,7 @@ struct RecipeTileMacroSquares: View {
 }
 
 /// The tiles' grid: three across, two at accessibility text sizes. One child set in an
-/// ``EqualColumnGrid`` (not a lazy grid, which loses elements during the accessibility audit's text-size
+/// `EqualColumnGrid` (not a lazy grid, which loses elements during the accessibility audit's text-size
 /// pass), so changing the column count keeps every tile's identity.
 struct RecipeTileGrid<Content: View>: View {
     @ViewBuilder let content: () -> Content

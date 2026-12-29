@@ -42,7 +42,7 @@ import Testing
         "FernletStore+WorldQuickStart.swift": "ids", "FernletStore.swift": "the rest day's place, and the writers",
         "FernletStore+HouseholdGym.swift": "lays the list over it", "WorkoutLocationSetupView.swift": "the editor of the own list",
         "WorldMapMarkers.swift": "pins", "WorldMapHome.swift": "pins", "WorldCustomizePlaceSheet.swift": "renames", "WorldGymLink.swift": "names and pins",
-        "HouseholdGymTestScenes.swift": "DEBUG scenes"
+        "HouseholdGymTestScenes.swift": "DEBUG scenes", "CoachLinkTestScenes.swift": "DEBUG scenes"
     ]
 
     @Test func whoeverSaysWhatAPlaceHasReadsWhatTrainingReads() {

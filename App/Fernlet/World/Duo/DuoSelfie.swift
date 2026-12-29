@@ -1,5 +1,6 @@
 import AVFoundation
 import AVKit
+import FernletLook
 import FernletUI
 import SwiftUI
 
@@ -91,14 +92,12 @@ struct DuoCameraPill: View {
 
 extension View {
     /// Shows `content` on the outer screen of an open iPhone Duo while `isOn`; iOS turns `isOn` off when it takes the screen
-    /// back. The Camera Control then shoots too. Nothing on any other iPhone, or before iOS 27.1.
+    /// back. The camera's own `disposableCameraButtons` covers the Camera Control here too.
+    /// Nothing on any other iPhone, or before iOS 27.1.
     @ViewBuilder
-    func duoSelfie(isOn: Binding<Bool>, onCameraControl: @escaping () -> Void, @ViewBuilder content: @escaping () -> some View) -> some View {
+    func duoSelfie(isOn: Binding<Bool>, @ViewBuilder content: @escaping () -> some View) -> some View {
         if #available(iOS 27.1, *) {
             self
-                .onCameraCaptureEvent(isEnabled: isOn.wrappedValue) { event in
-                    if event.phase == .ended { onCameraControl() }
-                }
                 .sceneAccessory { CameraCaptureAccessory(isEnabled: isOn, content: content) }
         } else {
             self

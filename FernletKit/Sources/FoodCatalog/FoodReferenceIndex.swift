@@ -44,7 +44,7 @@ public nonisolated struct FoodReferenceRow: Sendable, Equatable {
     public let reference: FoodReferenceName
     /// The name's normalized words, in order.
     public let words: [String]
-    /// The words' stems (``FoodWordStem``).
+    /// The words' stems (`FoodWordStem`).
     public let stems: Set<String>
     /// The stems without a note on what the row includes ("(includes crisphead types)").
     public let ownStems: Set<String>

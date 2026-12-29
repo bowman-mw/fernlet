@@ -296,6 +296,111 @@ struct WeightManagementDeficitTests {
         }
     }
 
+    // MARK: - Protein
+
+    private func targets(_ profile: UserNutritionProfile, goal: GoalType = .weightManagement, deficit: Int? = nil) -> NutritionTargets {
+        NutritionTargetCalculator.targets(for: settings(goal: goal, profile, deficit: deficit))
+    }
+
+    /// Owner, 2026-12-22: protein in the 2.2–3.3 g/kg range. The automatic target is 2.2,
+    /// counting half of any weight above a BMI of 25 ("a soft cap"): the first, second and last.
+    @Test func proteinIsTwoPointTwoGramsPerKilogramSoftCappedByHeight() {
+        let expected = [167, 148, 125, 130, 192]
+        for (example, protein) in zip(Self.workedExamples, expected) {
+            #expect(targets(example.profile).protein == protein, "\(example.name): \(targets(example.profile).protein) g")
+        }
+    }
+
+    /// Past a BMI of 25, protein keeps rising with weight, at half the rate.
+    @Test func extraWeightAboveTheSoftCapCountsHalf() {
+        for (pounds, protein) in [(180.0, 177), (250, 212), (330, 252), (400, 287)] {
+            let man = UserNutritionProfile(age: 45, weightPounds: pounds, heightInches: 70, sex: .male, activityLevel: .sedentary)
+            #expect(targets(man).protein == protein, "\(pounds) lb: \(targets(man).protein) g")
+        }
+    }
+
+    /// Every goal counts weight the same way, so this holds for heavy bodies as well.
+    @Test func cuttingAsksForMoreProteinThanAnyOtherGoal() {
+        let heavy = [250.0, 330, 400].map { (pounds: Double) in
+            (name: "\(pounds) lb", target: 0, profile: UserNutritionProfile(age: 45, weightPounds: pounds, heightInches: 70, sex: .male, activityLevel: .sedentary))
+        }
+        for example in Self.workedExamples.map({ (name: $0.name, target: $0.target, profile: $0.profile) }) + heavy {
+            for goal in GoalType.allCases where goal != .weightManagement {
+                #expect(targets(example.profile).protein > targets(example.profile, goal: goal).protein, "\(goal), \(example.name)")
+            }
+        }
+    }
+
+    /// Whatever the body, eating pattern and deficit,
+    /// the automatic macros must fit the calorie target, or meeting every ring undoes the deficit.
+    @Test func theAutomaticMacrosAlwaysFitTheCalories() {
+        for pounds in stride(from: 90.0, through: 450.0, by: 20) {
+            for sex in [BiologicalSex.male, .female] {
+                for activity in ActivityLevel.allCases {
+                    for pattern in DietaryPattern.allCases {
+                        for deficit in NutritionTargetCalculator.weightManagementDeficitPercentOptions {
+                            var plan = settings(goal: .weightManagement, UserNutritionProfile(
+                                age: 50, weightPounds: pounds, heightInches: 65, sex: sex, activityLevel: activity), deficit: deficit)
+                            plan.nutritionPreferences.dietaryPattern = pattern
+                            let result = NutritionTargetCalculator.targets(for: plan)
+                            let detail = "\(pounds) lb \(sex) \(activity) \(pattern) \(deficit)%: \(result)"
+                            #expect(result.macroTotals.calories <= result.calories + 2, "\(detail)")
+                            #expect(Double(result.fat * 9) >= Double(result.calories) * 0.20 - 9, "\(detail)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Owner, 2026-12-22: everyday protein closer to 1.6 g/kg, with no lower figure for a sedentary
+    /// profile, and the two eating patterns that move it still either side of it.
+    @Test func everydayProteinIsOnePointFiveGramsPerKilogram() {
+        func protein(_ goal: GoalType, _ pattern: DietaryPattern, _ activity: ActivityLevel) -> Int {
+            var plan = settings(goal: goal, UserNutritionProfile(age: 40, weightPounds: 170, heightInches: 68, sex: .female, activityLevel: activity))
+            plan.nutritionPreferences.dietaryPattern = pattern
+            return NutritionTargetCalculator.targets(for: plan).protein
+        }
+        for goal in [GoalType.wellness, .mentalHealth, .recovery, .exploring] {
+            for activity in ActivityLevel.allCases {
+                #expect(protein(goal, .balanced, activity) == 114, "\(goal) \(activity)")
+                #expect(protein(goal, .plantForward, activity) == 106, "\(goal) \(activity)")
+                #expect(protein(goal, .higherProtein, activity) == 121, "\(goal) \(activity)")
+            }
+        }
+    }
+
+    /// "Apply to all", 2026-12-22: the soft cap by height covers the training goals too.
+    @Test func everyGoalUsesTheSoftCap() {
+        let man = UserNutritionProfile(age: 45, weightPounds: 250, heightInches: 70, sex: .male, activityLevel: .moderate)
+        let expected: [GoalType: Int] = [.wellness: 144, .sportsPrep: 154, .strength: 164, .bodybuilding: 173, .weightManagement: 212]
+        for (goal, protein) in expected {
+            #expect(targets(man, goal: goal).protein == protein, "\(goal): \(targets(man, goal: goal).protein) g")
+        }
+    }
+
+    @Test func aProfileWithNoHeightIsNotCapped() {
+        let noHeight = UserNutritionProfile(age: 45, weightPounds: 250, sex: .male, activityLevel: .moderate)
+        #expect(targets(noHeight, goal: .strength).protein == 193, "1.7 g/kg of the whole 113.4 kg")
+    }
+
+    @Test func proteinStopsAtHalfOfAVeryLowTypedCalorieTarget() {
+        var plan = settings(goal: .weightManagement, Self.workedExamples[0].profile)
+        plan.calorieTargetOverride = 1_000
+        let result = NutritionTargetCalculator.targets(for: plan)
+        #expect(result.protein == 125, "\(result)")
+        #expect(result.macroTotals.calories <= 1_002, "\(result)")
+    }
+
+    /// A user may still type any protein, the top of the range included, and it leaves fat alone.
+    @Test func aTypedProteinTargetStillWins() {
+        var plan = settings(goal: .weightManagement, Self.workedExamples[0].profile)
+        plan.proteinTargetOverride = 254
+        let result = NutritionTargetCalculator.targets(for: plan)
+        #expect(result.protein == 254)
+        #expect(result.fat == 79, "30% of 2,375 kcal")
+    }
+
     // MARK: - The card copy tells the truth for every choice
 
     private func card(_ percent: Int) -> String {

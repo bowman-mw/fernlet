@@ -40,6 +40,9 @@ import SwiftUI
 public struct SheetHeader<Accessory: View>: View {
     /// Resolved at init so the body never branches on which initializer built it.
     var title: Text
+    /// The title's words, for a title with a word too wide for the sheet at the largest text sizes: it draws
+    /// smaller there rather than break (``SwiftUICore/View/shrinksToWholeWords(_:font:beside:alignment:)``).
+    var titleWords: String?
     var subtitle: Text?
     /// One-line context label rendered *above* the title (artboard 1d's "Daily movement · day 1").
     /// Small moss label face; nil for the common eyebrow-less sheet.
@@ -83,6 +86,14 @@ public struct SheetHeader<Accessory: View>: View {
         self.doneDisabled = doneDisabled
         self.cancelDisabled = cancelDisabled
         self.accessory = accessory()
+    }
+
+    /// This header, drawing its title smaller where a word of `words` is wider than the sheet.
+    /// - Parameter words: The title's text as it is drawn; nil leaves the header as it is.
+    public func keepingTitleWhole(_ words: String?) -> Self {
+        var header = self
+        header.titleWords = words
+        return header
     }
 
     public var body: some View {
@@ -155,10 +166,10 @@ public struct SheetHeader<Accessory: View>: View {
     /// The framed title: Fraunces 30 in the look's ink, the sheet's h1.
     private func titleText(look: FernletFramedLook) -> some View {
         title
-            .font(FernletFramedFont.sheetTitle)
             .foregroundStyle(look.text)
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             .fixedSize(horizontal: false, vertical: true)
+            .shrinksToWholeWords(titleWords, font: FernletFramedFont.sheetTitle)
             .accessibilityAddTraits(.isHeader)
             .accessibilityHeading(.h1)
             .accessibilitySortPriority(11)
@@ -189,12 +200,12 @@ public struct SheetHeader<Accessory: View>: View {
                     .accessibilitySortPriority(12)
             }
             title
-                .font(.fernlet(.displayMedium))
                 .foregroundStyle(look?.text ?? Color.bark)
                 // Two lines, lifted at accessibility sizes as ``ScreenHeader``'s are: the audit
                 // reported every sheet title that carried the limit there as text that may clip.
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
+                .shrinksToWholeWords(titleWords, font: .fernlet(.displayMedium))
                 // The sheet's own title — the top of its Headings rotor, same level as
                 // ``ScreenHeader``. No `.combine` above it to discard the trait, unlike
                 // ``ScreenHeader``, so it applies directly to the title `Text`.

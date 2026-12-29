@@ -4,6 +4,7 @@ import ImageIO
 import Testing
 import FernletDomainModel
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// The legacy exercise media fallback (comparison report idea 8), which no build carries files for.
 ///
@@ -20,7 +21,7 @@ struct ExerciseDemonstrationTests {
     static let flaggedIDs = ["029213", "037813", "041013", "157613", "209913", "430113", "068413",
                              "394413", "600213", "600313", "086213", "120813", "022813", "088013", "232413"]
 
-    /// The 2026-11-13, 2026-11-29 and 2026-12-13 additions, which have no legacy fallback IDs and need none (the
+    /// The 2026-11-13, 2026-11-29, 2026-12-13 and 2026-12-21 additions, which have no legacy fallback IDs and need none (the
     /// owner, 2026-12-01): each has its own row in the animation catalog.
     static let withoutFallbackIDs: Set<String> = [
         "Trap-bar deadlift", "Sumo deadlift", "Hamstring slider curl", "Landmine press", "Single-leg hip thrust",
@@ -28,6 +29,7 @@ struct ExerciseDemonstrationTests {
         "Rotary torso machine", "Squish the bug",
         "Machine biceps curl", "Dumbbell preacher curl", "Machine lateral raise", "Machine shrug", "Machine high row",
         "Machine glute kickback", "Machine triceps extension",
+        "Glute push-through", "Reverse curl",
     ]
 
     /// Every version of one exercise, with short IDs so the expectations read easily.
@@ -41,7 +43,7 @@ struct ExerciseDemonstrationTests {
 
     /// The catalog's rows, read from the repository.
     static func catalogRows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
@@ -116,7 +118,7 @@ struct ExerciseDemonstrationTests {
     @Test func theMappingDecodesAndNamesEveryCatalogExerciseByItsFrozenName() throws {
         let mapping = try Self.committedMapping()
         let names = try Self.catalogRows().map(\.name)
-        #expect(names.count == 217, "the catalog changed size: add the new exercise to withoutFallbackIDs")
+        #expect(names.count == WorkoutPackPins.exerciseCount, "the catalog changed size: add the new exercise to withoutFallbackIDs")
         #expect(Self.withoutFallbackIDs.isSubset(of: names) && Self.withoutFallbackIDs.isDisjoint(with: mapping.keys))
         #expect(Set(mapping.keys) == Set(names).subtracting(Self.withoutFallbackIDs),
                 "unmapped: \(Set(names).subtracting(mapping.keys).sorted()); not in the catalog: \(Set(mapping.keys).subtracting(names).sorted())")
@@ -296,7 +298,8 @@ struct ExerciseDemonstrationTests {
         for needle in ["coming soon", "Coming soon", "not available"] {
             #expect(!view.contains(needle), "the placeholder must not promise media")
         }
-        #expect(view.contains("Text(\"Demonstration of \\(ExerciseHowToCatalog.displayName(for: exerciseName))\""))
+        let chrome = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseDemonstrationChrome.swift")
+        #expect(chrome.contains("Text(\"Demonstration of \\(ExerciseHowToCatalog.displayName(for: exerciseName))\""))
         #expect(view.contains(".accessibilityLabel(spokenName)") && view.contains(".accessibilityAddTraits(.isImage)"))
         #expect(view.contains(".accessibilityIgnoresInvertColors()"))
         #expect(view.contains("animates: animates, isOnScreen: isOnScreen, isActive: scenePhase == .active, isPaused: isPaused)"))
@@ -368,8 +371,9 @@ struct ExerciseDemonstrationTests {
                        ".accessibilityElement(children: .ignore)"] {
             #expect(media.contains(needle), "the demonstration lost `\(needle)`")
         }
-        let accessStart = try #require(view.range(of: "struct ExerciseDemonstrationPauseAccess: ViewModifier"))
-        let access = view[accessStart.lowerBound...]
+        let chrome = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseDemonstrationChrome.swift")
+        let accessStart = try #require(chrome.range(of: "struct ExerciseDemonstrationPauseAccess: ViewModifier"))
+        let access = chrome[accessStart.lowerBound...]
         for needle in [".accessibilityValue(isPaused ? ExerciseDemonstrationPauseWords.paused : ExerciseDemonstrationPauseWords.playing)",
                        ".accessibilityAction(named: isPaused ? ExerciseDemonstrationPauseWords.play : ExerciseDemonstrationPauseWords.pause)",
                        ".accessibilityAction(.default) { toggle() }", ".accessibilityInputLabels([",
@@ -377,11 +381,11 @@ struct ExerciseDemonstrationTests {
             #expect(access.contains(needle), "the pause accessibility lost `\(needle)`")
         }
         for word in ["Text(\"Pause\"", "Text(\"Play\"", "Text(\"Paused\"", "Text(\"Playing\"", "Text(\"Demonstration\""] {
-            #expect(view.contains(word), "the pause words lost \(word)")
+            #expect(chrome.contains(word), "the pause words lost \(word)")
         }
-        let badgeStart = try #require(view.range(of: "struct ExerciseDemonstrationPauseBadge"))
-        let badgeEnd = try #require(view.range(of: "struct ExerciseDemonstrationFrames"))
-        let badge = view[badgeStart.lowerBound..<badgeEnd.lowerBound]
+        let badgeStart = try #require(chrome.range(of: "struct ExerciseDemonstrationPauseBadge"))
+        let badgeEnd = try #require(chrome.range(of: "public extension EnvironmentValues"))
+        let badge = chrome[badgeStart.lowerBound..<badgeEnd.lowerBound]
         for needle in ["isPaused ? \"play.fill\" : \"pause.fill\"", ".foregroundStyle(Color.bark)",
                        ".background(Color.parchment, in: Circle())", ".strokeBorder(Color.slate, lineWidth: 1.5)",
                        ".accessibilityHidden(true)"] {
@@ -416,7 +420,7 @@ struct ExerciseDemonstrationTests {
         #expect(rules == ["*", "!.gitignore", "!README.md"], "the drop folder's .gitignore must ignore everything but itself and the README")
         let readme = try RepoRoot.source("\(Self.dropFolder)/README.md")
         for needle in ["Leave this legacy folder empty", "Never commit", "placeholder", "Reduce Motion",
-                       "../ExerciseAnimations.bundle/", "../ExerciseAnimationStills.bundle/"] {
+                       "WorkoutPack/Workouts/Motions-v1/", "WorkoutPack/Workouts/Stills-v1/"] {
             #expect(readme.contains(needle), "the drop folder's README lost \"\(needle)\"")
         }
     }
@@ -463,7 +467,9 @@ struct ExerciseDemonstrationTests {
     /// access and corner mark (the owner's own animations).
     static let demonstrationFiles: Set<String> = [
         "App/Fernlet/ExerciseDemonstration.swift", "App/Fernlet/ExerciseDemonstrationView.swift",
-        "App/Fernlet/ExerciseHowToSheet.swift", "App/Fernlet/ExerciseAnimationTile.swift",
+        "App/Fernlet/ExerciseHowToSheet.swift", "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationTile.swift",
+        // The tiles' shared geometry, spoken name, pause access and corner mark.
+        "FernletKit/Sources/FernletExerciseArt/ExerciseDemonstrationChrome.swift",
         // The runner's left half on the open iPhone Duo (`duo-prop-runner`, approved 2026-10-24).
         "App/Fernlet/World/Duo/DuoRunnerLeaf.swift",
     ]

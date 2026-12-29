@@ -58,14 +58,18 @@ public nonisolated enum WorkoutPlanRun {
         /// side"), or simply another spelling. Nil when the step reproduces it, and for a step that is
         /// the line itself (one marked done, or a timed line).
         public var writtenLine: String?
+        /// The tempo the line gives a counted lift. ``writtenLine`` then leaves it out, since it has a line of its own.
+        public var tempo: LiftTempo?
         /// The line named its own weight: the runner preselects it as written, with no range around it.
         public var weightAsWritten: Bool
 
         /// Creates a step.
-        public init(exercise: PrescribedExercise, line: String, writtenLine: String? = nil, weightAsWritten: Bool = false) {
+        public init(exercise: PrescribedExercise, line: String, writtenLine: String? = nil, tempo: LiftTempo? = nil,
+                    weightAsWritten: Bool = false) {
             self.exercise = exercise
             self.line = line
             self.writtenLine = writtenLine
+            self.tempo = tempo
             self.weightAsWritten = weightAsWritten
         }
     }
@@ -80,7 +84,8 @@ public nonisolated enum WorkoutPlanRun {
     ///   looks like 8 sets of 1 rep to a line parser.
     /// - A parsed line becomes its sets × reps (or its timed hold), under the catalog's own name when the
     ///   catalog knows the exercise. A catalog lift gets load guidance: the weight as written when the
-    ///   line names one, else the load engine's suggestion from the lift's own history.
+    ///   line names one, else the load engine's suggestion from the lift's own history. A lift the
+    ///   catalog does not know gets the weight as written, or its reps alone.
     /// - Anything else becomes a "mark done" step whose name is the line itself.
     ///
     /// `catalog` defaults to every exercise the app knows (the bundled catalog and the person's own).
@@ -89,7 +94,8 @@ public nonisolated enum WorkoutPlanRun {
         catalog: [ExerciseTarget]? = nil
     ) -> Step {
         let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard WorkoutTimedSessions.classify(line) == nil, let parsed, parsed.sets >= 1 else {
+        // Without its tempo: "tempo" is also a word for a kind of run.
+        guard WorkoutTimedSessions.classify(LiftTempo.split(line)?.line ?? line) == nil, let parsed, parsed.sets >= 1 else {
             return Step(exercise: markDone(line), line: line)
         }
         let rows = catalog ?? WorkoutExerciseCatalog.allExercises
@@ -107,15 +113,25 @@ public nonisolated enum WorkoutPlanRun {
     ///
     /// `fromCatalog` is the runner's "counted step" flag (set strip, Set and Reps pills, rest between
     /// sets), so every parsed line carries it, a coach's own exercise name included.
+    ///
+    /// A rest the line gives (``WorkoutPacingCue``) is the step's own, 0 included, so neither the default nor the
+    /// person's usual rest replaces it.
     static func counted(
         _ line: String, parsed: ParsedLine, target: ExerciseTarget?, location: WorkoutLocation, load: WorkoutLoadContext
     ) -> Step {
         let sets = min(max(1, parsed.sets), ExerciseResult.maxSets)
         let hold = parsed.holdSeconds.flatMap { $0 > 0 ? $0 : nil }
+        let timed = hold == nil && WorkoutExerciseCatalog.takesTempo(target) ? LiftTempo.split(line) : nil
+        // The cues are read from the line without its tempo, so a tempo written after a superset cue does not hide it.
+        let cued = timed?.line ?? line
+        let superset = WorkoutSupersets.label(inLine: cued)
         var exercise = PrescribedExercise(
             name: target?.name ?? parsed.name, sets: sets,
             reps: hold.map { PrescribedExercise.holdText(seconds: $0) } ?? parsed.reps,
-            role: role(for: target), fromCatalog: true, holdSeconds: hold
+            role: role(for: target), fromCatalog: true,
+            restSecondsOverride: WorkoutPacingCue.restSeconds(inLine: cued), holdSeconds: hold,
+            superset: superset, supersetSwitchSeconds: superset.flatMap { _ in WorkoutPacingCue.switchSeconds(inLine: cued) },
+            dropSet: hold == nil ? WorkoutDropSet.prescribed(inLine: cued) : nil
         )
         var asWritten = false
         if hold == nil {
@@ -126,9 +142,12 @@ public nonisolated enum WorkoutPlanRun {
             } else if let target {
                 exercise.guidance = engineGuidance(for: target, reps: parsed.reps, sets: sets, location: location,
                                                    load: load, inventory: location.weights)
+            } else {
+                exercise.guidance = countOnlyGuidance(reps: parsed.reps, load: load)
             }
         }
-        return Step(exercise: exercise, line: line, writtenLine: writtenLine(line, parsed: parsed), weightAsWritten: asWritten)
+        return Step(exercise: exercise, line: line, writtenLine: writtenLine(cued, parsed: parsed),
+                    tempo: timed?.tempo, weightAsWritten: asWritten)
     }
 
     /// A plan line's role, which sets its rest (``WorkoutRestGuidance``): trunk work is core, a squat or
@@ -160,6 +179,13 @@ public nonisolated enum WorkoutPlanRun {
             low: weight, high: weight, suggested: weight, step: step, unit: weighed, confidence: EstimateConfidence.none
         )
         return LoadGuidance(targetReps: RepScheme(reps)?.low ?? 1, prescription: fixed, equipment: equipment, unit: weighed)
+    }
+
+    /// Guidance for a lift the catalog does not know whose line named no weight: the reps to count, and
+    /// nothing about load. It lets the runner record and correct what was done ("Edit reps"), as it does
+    /// for a bodyweight lift; no weight is guessed. Nil for reps that are not a number ("AMRAP").
+    static func countOnlyGuidance(reps: String, load: WorkoutLoadContext) -> LoadGuidance? {
+        RepScheme(reps).map { LoadGuidance(targetReps: $0.low, equipment: nil, unit: load.defaultUnit) }
     }
 
     /// The load engine's guidance for a catalog lift whose line named no weight — the same engine the
@@ -202,14 +228,22 @@ public nonisolated enum WorkoutPlanRun {
     ///
     /// Compared without case, spaces or separators against the forms a step reads as ("Bench press - 3 x
     /// 8 @ 135 lb", "Plank - 45 s"), so "Squat 5x5 @225lb" and "Squat - 5 x 5 @ 225 lb" are one line,
-    /// while "Bench press - 3 x 8 (RPE 7)" keeps its cue on screen.
+    /// while "Bench press - 3 x 8 (RPE 7)" keeps its cue on screen. A superset cue ("(superset A)"), a drop-set
+    /// cue and the rest and switch cues are not compared: the run shows the group, the drop and the timers itself.
     static func writtenLine(_ line: String, parsed: ParsedLine) -> String? {
         let load = parsed.weight.map { weight in
             " @ \(WorkoutLoadEngine.weightText(weight))" + (parsed.unit.map { " \($0.rawValue)" } ?? "")
         } ?? ""
         var forms = ["\(parsed.name) - \(parsed.sets) x \(parsed.reps)\(load)"]
-        if parsed.sets == 1 { forms.append("\(parsed.name) - \(parsed.reps)\(load)") }
-        let written = comparable(line)
+        if parsed.sets == 1 {
+            forms += ["\(parsed.name) - \(parsed.reps)\(load)", "\(parsed.name) \(parsed.reps) reps\(load)"]
+        }
+        // The same sets and reps in words ("1 set of 6", "3 sets 8 reps") say no more than the step does.
+        for word in ["set", "sets"] {
+            let sets = "\(parsed.name) \(parsed.sets) \(word)"
+            forms += ["\(sets) of \(parsed.reps)\(load)", "\(sets) of \(parsed.reps) reps\(load)", "\(sets) \(parsed.reps) reps\(load)"]
+        }
+        let written = comparable(WorkoutPacingCue.removingCues(WorkoutDropSet.removingCue(WorkoutSupersets.removingCue(line))))
         return forms.contains { comparable($0) == written } ? nil : line
     }
 

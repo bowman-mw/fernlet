@@ -26,6 +26,8 @@ import FernletProximityUI
 /// stands aside for while it is active.
 struct SessionPromptsModifier: ViewModifier {
     let manager: MeshNetworkManager
+    /// The session photos, whose own trouble (a spent film, a photo that couldn't be kept) shares the alert.
+    let photos: MeshSessionPhotos
     /// Whether this host is the surface on screen; a host that is not presents nothing.
     var isActive = true
     @Binding var activeRemovalProposal: MeshRemovalProposalPayload?
@@ -40,12 +42,32 @@ struct SessionPromptsModifier: ViewModifier {
     @State private var hostID = UUID()
 
     /// The session alert's sentence: a refused routed share forks its frozen cause into localized
-    /// copy (P5 review finding 5); the legacy `meshError` `String` renders as it always has.
+    /// copy (P5 review finding 5), and so does a mesh problem; a photo's trouble comes worded.
     private var sessionAlertMessage: Text {
         if let refusal = manager.routedShareRefusal {
             return Text(RoutedShareRefusalCopy.message(refusal))
         }
-        return Text(manager.meshError ?? "")
+        if let problem = manager.meshProblem {
+            return Text(MeshProblemCopy.message(problem))
+        }
+        return Text(verbatim: photos.captureProblem ?? "")
+    }
+
+    /// Whether the session has anything to say.
+    private var hasSessionAlert: Bool {
+        manager.routedShareRefusal != nil || manager.meshProblem != nil || photos.captureProblem != nil
+    }
+
+    /// Dismisses only the notice that was on screen, the first of the three ``sessionAlertMessage`` reads, so one
+    /// written behind it is presented next rather than swallowed by one tap.
+    private func dismissSessionAlert() {
+        if manager.routedShareRefusal != nil {
+            manager.clearRoutedShareRefusal()
+        } else if manager.meshProblem != nil {
+            manager.clearMeshProblem()
+        } else {
+            photos.clearCaptureProblem()
+        }
     }
 
     func body(content: Content) -> some View {
@@ -63,18 +85,8 @@ struct SessionPromptsModifier: ViewModifier {
             .onChange(of: isActive, initial: true) { _, active in admissionHosts?.setActive(hostID, active) }
             .onDisappear { admissionHosts?.setActive(hostID, false) }
             .fernletPrompt(RoutedShareRefusalCopy.title, isPresented: Binding(
-                get: { isActive && (manager.meshError != nil || manager.routedShareRefusal != nil) },
-                set: { isPresented in
-                    // Dismiss only the notice that was on screen (the refusal shows ahead of a
-                    // legacy String), so a rotation notice written behind a refusal is re-presented
-                    // rather than swallowed by one tap.
-                    guard !isPresented else { return }
-                    if manager.routedShareRefusal != nil {
-                        manager.clearRoutedShareRefusal()
-                    } else {
-                        manager.meshError = nil
-                    }
-                }
+                get: { isActive && hasSessionAlert },
+                set: { if !$0 { dismissSessionAlert() } }
             ), tone: .problem) {
                 FernletPromptButton("OK", role: .cancel)
             } message: {

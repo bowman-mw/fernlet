@@ -16,12 +16,12 @@ extension DayScoringInputs {
     /// A workout imported from Apple Health carries the level Apple Health's own readings gave it
     /// (the effort rating, else the energy a cardio-type workout took: `HealthWorkoutLevel`). When
     /// nothing could be read, the import's "moderate" is only a placeholder that says nothing about
-    /// the session (``Workout/healthLevelIsUnmeasured``), so it is passed as unknown and scores as it
+    /// the session (`Workout/healthLevelIsUnmeasured`), so it is passed as unknown and scores as it
     /// did under the earlier formula. The same goes for a row whose level is a token this build does
-    /// not know, and for a level nobody set (``levelWasSet(_:)``) under a goal that reads the level.
+    /// not know, and for a level nobody set (`levelWasSet(_:)`) under a goal that reads the level.
     ///
     /// A workout logged with no length takes the time its own lines add up to, when that is a full
-    /// session (``sessionMinutes(of:goal:)``); otherwise it has no minutes and scores as before.
+    /// session (`sessionMinutes(of:goal:)`); otherwise it has no minutes and scores as before.
     public static func exerciseSessions(for workouts: [Workout], goal: GoalType) -> [ExerciseSessionReading] {
         // A general goal takes any full session as a full day, so the level is never read there
         // and an unset one costs nothing.

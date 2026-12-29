@@ -177,7 +177,7 @@ struct AlcoholHandMadeAndImportTests {
     /// bound row reads its food.
     @Test func bindingARowSeedsNoneOfTheFoodsAlcohol() {
         var bound = Self.manualWineLine()
-        bound.seedManualGrams(AlcoholCaloriesTests.wine().exactMacros.carrying(alcohol: 0))
+        bound.seedManualGrams(AlcoholCaloriesTests.wine().exactMacros.carrying(alcohol: 0, fiber: 0))
         #expect(bound.alcohol == 0 && bound.carbs == 3)
     }
 

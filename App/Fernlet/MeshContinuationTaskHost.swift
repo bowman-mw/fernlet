@@ -48,7 +48,7 @@
 // two different moments. This type holds the one decided-once foreground fact
 // (``appForegroundDidChange(_:)``) and hands it to the driver at the delivery; if the scene is lit,
 // the driver raises nothing until the host's own dark edge. What that buys is the thing the first
-// draft broke: `mayCommitRoutedHeartLedgerJudgement` stays OPEN while the person is using Fernlet
+// draft broke: `mayCommitRoutedLedgerJudgement` stays OPEN while the person is using Fernlet
 // with a task in hand, instead of every routed heart deferring until they leave and come back.
 //
 // **Every refusal is a MOVE, never a silence** (the fix round's F4). A registration the system
@@ -74,8 +74,9 @@
 // the measurement of how a real return and a peek reach this door.
 //
 // **What the mesh's suppressed Live Activity does and does not buy** (the fix round's F1). Passing
-// `NoopProximityForegroundAnchor()` at the mesh's channel-ready door removes up to five doomed
-// `Activity.request` calls per session; it changes nothing a person can see, because the proximity
+// `NoopProximityForegroundAnchor()` at the mesh's channel-ready door (the anchor itself is gone since
+// ProximityKit 0.5.0) removed up to five doomed
+// `Activity.request` calls per session; it changed nothing a person could see, because the proximity
 // activity's attributes type, internal to ProximityKit then and since plan step A0.6 the app's own
 // `ProximityLiveActivityReaper.swift` declaration, is one no widget renders: no widget in
 // `App/FernletWidgets` declares an `ActivityConfiguration` for it, so none of those activities could

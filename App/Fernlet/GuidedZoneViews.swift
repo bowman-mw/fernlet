@@ -104,7 +104,7 @@ struct WorkoutZoneSettingsRows: View {
                 .font(.fernlet(.labelSmall))
                 .foregroundStyle(Color.slate)
                 .fernletWrappingText()
-            Text("Apple Watch isn't supported yet; AirPods Pro 3, Powerbeats Pro 2 and Bluetooth chest straps are.")
+            Text("On Apple Watch: start the workout on the watch, and your heart rate shows there.", comment: "Workout setup, under the heart-rate switches: how heart rate works with an Apple Watch. The other sensors are named in the paragraph above.")
                 .font(.fernlet(.labelSmall))
                 .foregroundStyle(Color.slate)
                 .fernletWrappingText()

@@ -49,7 +49,7 @@ public nonisolated enum HouseholdTodayBounds {
     /// How long a refusal is remembered: after that the row may be sent once more.
     static let refusalSeconds: TimeInterval = 6 * 60 * 60
     /// The largest body a state may carry: only a "fridge" state carries one, the tub's own small copy of its dish (step 4d), and
-    /// a person's states are 64 at most (``maxStatesPerMember``), so that is 1 MB of them a person at most.
+    /// a person's states are 64 at most (`maxStatesPerMember`), so that is 1 MB of them a person at most.
     public static let maxStateBodyBytes = 16 * 1024
     /// How much longer than its dish a state is kept, in milliseconds: a day, so that a late copy of the
     /// dish cannot come back without its "gone".

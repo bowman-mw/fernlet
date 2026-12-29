@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Draws exercises twice, side by side: by the live engine, and from the pack's baked frames.
+
+    Scripts/workout-pack/side-by-side OUT_DIR [exercise-218 exercise-211 ...]
+
+For the owner's look before build step 3 removes the engine. Both pictures come from the approved
+reference renderer (Tests/ExerciseAnimationReference/renderer.js, which the Swift renderer matches pixel
+for pixel), run with the engine in macOS JavaScriptCore. The left one is `renderExercise` (the engine
+samples the pose). The right one is `drawExercise` with the pose the reference player (`sample` in
+workout_pack.py) plays back from WorkoutPack/Workouts/Motions-v1. Each moment is half-way between two
+baked frames, where blending is furthest from the engine. A third picture marks every pixel that
+differs in red. Writes one PNG per moment and OUT_DIR/index.html.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+
+sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import workout_pack as wp  # noqa: E402
+
+DEFAULT = ["exercise-218", "exercise-211", "exercise-041", "exercise-054"]
+WIDTH, HEIGHT = 480, 480
+PERSON = "female"
+
+DRIVER = r"""
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function base64(bytes) {
+  const out = [];
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i], b = i + 1 < bytes.length ? bytes[i + 1] : 0, c = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out.push(B64[a >> 2] + B64[((a & 3) << 4) | (b >> 4)] + (i + 1 < bytes.length ? B64[((b & 15) << 2) | (c >> 6)] : '=') + (i + 2 < bytes.length ? B64[c & 63] : '='));
+  }
+  return out.join('');
+}
+function run(argv) {
+  const jobs = JSON.parse($.NSString.stringWithContentsOfFileEncodingError(argv[0], $.NSUTF8StringEncoding, null).js);
+  const canvas = { width: %(w)d, height: %(h)d };
+  const ctx = { canvas, createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+                putImageData: (img) => { ctx.last = img; } };
+  const lines = [];
+  for (const job of jobs) {
+    const e = movements.find(m => m.id === job.id);
+    renderExercise(ctx, e, job.t, job.person, 'exercise');
+    const live = base64(ctx.last.data);
+    drawExercise(ctx, e, job.pose, job.person, 'exercise');
+    lines.push(JSON.stringify({ id: job.id, t: job.t, live: live, baked: base64(ctx.last.data) }));
+  }
+  const text = $.NSString.alloc.initWithUTF8String(lines.join('\n') + '\n');
+  text.writeToFileAtomicallyEncodingError(argv[1], true, $.NSUTF8StringEncoding, null);
+  return 'drawn ' + lines.length;
+}
+""" % {"w": WIDTH, "h": HEIGHT}
+
+
+def png(path: str, width: int, height: int, rgba: bytes) -> None:
+    rows = b"".join(b"\0" + rgba[y * width * 4:(y + 1) * width * 4] for y in range(height))
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    with open(path, "wb") as handle:
+        handle.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
+def side_by_side(live: bytes, baked: bytes) -> tuple[bytes, int]:
+    """live | baked | differences (red where any channel differs, the live picture faded elsewhere)."""
+    gap = 8
+    total = WIDTH * 3 + gap * 2
+    out = bytearray(b"\xff" * (total * HEIGHT * 4))
+    differing = 0
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            i = (y * WIDTH + x) * 4
+            a, b = live[i:i + 4], baked[i:i + 4]
+            row = y * total * 4
+            out[row + x * 4: row + x * 4 + 4] = a
+            out[row + (WIDTH + gap + x) * 4: row + (WIDTH + gap + x) * 4 + 4] = b
+            if a != b:
+                differing += 1
+                mark = b"\xe0\x20\x20\xff"
+            else:
+                mark = bytes((255 - (255 - c) // 4) for c in a[:3]) + b"\xff"
+            out[row + (2 * (WIDTH + gap) + x) * 4: row + (2 * (WIDTH + gap) + x) * 4 + 4] = mark
+    return bytes(out), differing
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    out_dir = sys.argv[1]
+    ids = sys.argv[2:] or DEFAULT
+    os.makedirs(out_dir, exist_ok=True)
+    animations = {row["id"]: row for row in wp.read_json(os.path.join(wp.FILES_DIR, wp.ANIMATIONS))}
+    jobs = []
+    for identifier in ids:
+        motion = wp.read_json(os.path.join(wp.FILES_DIR, wp.MOTIONS_DIR, f"{identifier}.json"))
+        poses = wp.expand_motion(motion)
+        steps = motion["framesPerLoop"]
+        moments = [0.0] if motion["hold"] else [(k * steps // 4 + 0.5) / steps for k in range(4)]
+        for t in moments:
+            jobs.append({"id": identifier, "t": t, "person": PERSON, "pose": wp.sample(motion, poses, t)})
+    with tempfile.TemporaryDirectory() as scratch:
+        script = os.path.join(scratch, "draw.js")
+        with open(script, "w", encoding="utf-8") as handle:
+            for path in (os.path.join(wp.ENGINE_DIR, "movements.js"), os.path.join(wp.ENGINE_DIR, "motion-engine.js"),
+                         os.path.join(wp.ROOT, "Tests", "ExerciseAnimationReference", "renderer.js")):
+                with open(path, encoding="utf-8") as source:
+                    handle.write(source.read() + "\n")
+            handle.write('ObjC.import("Foundation");\n' + DRIVER)
+        job_path, out_path = os.path.join(scratch, "jobs.json"), os.path.join(scratch, "out.jsonl")
+        with open(job_path, "w", encoding="utf-8") as handle:
+            json.dump(jobs, handle)
+        result = subprocess.run(["osascript", "-l", "JavaScript", script, job_path, out_path],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0 or not result.stdout.startswith("drawn"):
+            raise SystemExit(f"drawing failed: {result.stdout}{result.stderr}")
+        with open(out_path, encoding="utf-8") as handle:
+            drawn = [json.loads(line) for line in handle if line.strip()]
+    rows = []
+    for item in drawn:
+        picture, differing = side_by_side(base64.b64decode(item["live"]), base64.b64decode(item["baked"]))
+        name = f"{item['id']}-t{item['t']:.4f}.png"
+        png(os.path.join(out_dir, name), WIDTH * 3 + 16, HEIGHT, picture)
+        rows.append((item["id"], item["t"], name, differing))
+        print(f"{item['id']} {animations[item['id']]['name']:24s} t={item['t']:.4f}: {differing} of {WIDTH * HEIGHT} pixels differ")
+    html = ["<!doctype html><meta charset=utf-8><title>Live engine and baked frames</title>",
+            "<style>body{font:15px -apple-system,sans-serif;margin:24px;color:#222}img{max-width:100%;border:1px solid #ddd}"
+            "h2{margin:28px 0 4px}p{margin:4px 0 10px;color:#555}</style>",
+            "<h1>Live engine (left), baked frames (middle), differing pixels in red (right)</h1>",
+            "<p>Each moment is half-way between two baked frames, where playback is furthest from the engine. "
+            "Both pictures are drawn by the approved reference renderer.</p>"]
+    for identifier in ids:
+        motion = wp.read_json(os.path.join(wp.FILES_DIR, wp.MOTIONS_DIR, f"{identifier}.json"))
+        html.append(f"<h2>{animations[identifier]['name']} ({identifier})</h2><p>{motion['framesPerLoop']} frames per loop"
+                    f"{', a held pose' if motion['hold'] else ''}</p>")
+        for row in rows:
+            if row[0] == identifier:
+                html.append(f"<p>t = {row[1]:.4f}: {row[3]:,} of {WIDTH * HEIGHT:,} pixels differ</p><img src='{row[2]}'>")
+    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as handle:
+        handle.write("\n".join(html) + "\n")
+
+
+if __name__ == "__main__":
+    main()

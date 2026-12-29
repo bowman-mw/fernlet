@@ -210,8 +210,8 @@ private struct WorkoutIslandBottom: View {
                     .font(.footnote)
                     .foregroundStyle(LiveActivityIslandLook.soft)
                     .lineLimit(1)
-                if let load = state.load {
-                    workingLoadRow(load)
+                if state.load != nil || state.nextName != nil {
+                    workingLoadRow
                 }
                 if let zone = state.zone {
                     WorkoutZoneLine(zone: zone, color: LiveActivityIslandLook.soft)
@@ -249,14 +249,18 @@ private struct WorkoutIslandBottom: View {
     }
 
     /// Working a lift, on one line: its weight and range at the leading edge, last time's numbers at
-    /// the trailing.
-    private func workingLoadRow(_ load: WorkoutActivityAttributes.ContentState.Load) -> some View {
+    /// the trailing, or the superset's next lift in their place.
+    private var workingLoadRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if WorkoutActivityLoadText.drawsWeight(load) {
+            if let load = state.load, WorkoutActivityLoadText.drawsWeight(load) {
                 WorkoutWeightLine(load: load, weightColor: LiveActivityIslandLook.text, color: LiveActivityIslandLook.soft)
             }
             Spacer(minLength: 8)
-            WorkoutLastTimeLine(load: load, color: LiveActivityIslandLook.soft)
+            if let next = state.nextName {
+                WorkoutNextLiftLine(name: next, color: LiveActivityIslandLook.text)
+            } else if let load = state.load {
+                WorkoutLastTimeLine(load: load, color: LiveActivityIslandLook.soft)
+            }
         }
     }
 }
@@ -350,6 +354,7 @@ private func isSimpleStep(_ state: WorkoutActivityAttributes.ContentState) -> Bo
 /// can say so, which a runtime join of pre-built fragments can never allow.
 private func setRepsLine(_ state: WorkoutActivityAttributes.ContentState) -> Text {
     if holdWindow(state) != nil { return holdLine(state) }
+    if state.isDrop == true { return dropLine(state) }
     if let warmUp = state.warmUp, !state.reps.isEmpty {
         return Text("Warm-up \(warmUp.index) of \(warmUp.count) · \(state.reps) reps",
                     comment: "Live Activity: the working line on a lighter warm-up set before a lift's working sets, e.g. 'Warm-up 1 of 3 · 8 reps'.")
@@ -357,6 +362,16 @@ private func setRepsLine(_ state: WorkoutActivityAttributes.ContentState) -> Tex
     guard !isSimpleStep(state) else { return Text("Take it at your own pace") }
     guard !state.reps.isEmpty else { return Text("Set \(state.setNumber) of \(state.totalSets)") }
     return Text("Set \(state.setNumber) of \(state.totalSets) · \(state.reps) reps")
+}
+
+/// The working line on the drop straight after a set: "Drop set, to failure", or its reps.
+private func dropLine(_ state: WorkoutActivityAttributes.ContentState) -> Text {
+    guard state.isDropToFailure != true, let reps = Int(state.reps) else {
+        return Text("Drop set, to failure",
+                    comment: "Guided workout: the step straight after a set, at a lighter weight, done until no more reps go up.")
+    }
+    return Text("Drop set, \(reps) reps",
+                comment: "Guided workout: the step straight after a set, at a lighter weight, for this many reps, e.g. 'Drop set, 8 reps'.")
 }
 
 /// Where a paused run stands: "Set 2 of 3 · rest 1:24 left", a hold's or a cardio part's "0:20 left", or a
@@ -613,7 +628,9 @@ private struct WorkoutLockScreenView: View {
                     .font(LiveActivityFont.line)
                     .foregroundStyle(look.soft)
                     .lineLimit(1)
-                if let load = state.load {
+                if let next = state.nextName {
+                    WorkoutNextLiftLine(name: next, color: look.ink)
+                } else if let load = state.load {
                     WorkoutLastTimeLine(load: load, color: look.soft)
                 }
                 if let zone = state.zone {
@@ -670,11 +687,15 @@ private func guidedActionButton(_ state: WorkoutActivityAttributes.ContentState,
     }
 }
 
-/// "Finish workout" on the last set of the last exercise (it finishes and logs the workout); "Next" for
-/// a one-set timed step (a stretch: "Done set" would name a set it is not); else "Done set".
+/// "Finish workout" on the last set of the last exercise (it finishes and logs the workout); "Done drop" on a
+/// drop; "Next" for a one-set timed step (a stretch: "Done set" would name a set it is not); else "Done set".
 private func doneButtonTitle(_ state: WorkoutActivityAttributes.ContentState) -> Text {
-    let finishing = state.setNumber >= state.totalSets && state.exerciseIndex >= state.totalExercises - 1
+    let finishing = state.isLastSet
+        ?? (state.setNumber >= state.totalSets && state.exerciseIndex >= state.totalExercises - 1)
     guard !finishing else { return Text("Finish workout") }
+    guard state.isDrop != true else {
+        return Text("Done drop", comment: "Guided workout: the button that finishes the drop straight after a set and logs it.")
+    }
     let singleHold = holdWindow(state) != nil && state.totalSets <= 1
     return singleHold ? Text("Next") : Text("Done set")
 }
@@ -801,6 +822,21 @@ private struct WorkoutWeightLine: View {
         } else {
             WorkoutLastTimeLine(load: load, color: color)
         }
+    }
+}
+
+/// "Next: Leg curl": the superset's lift that follows this set with no rest.
+private struct WorkoutNextLiftLine: View {
+    /// The lift's name as drawn.
+    let name: String
+    var color: Color
+
+    var body: some View {
+        Text("Next: \(name)", comment: "Live Activity: the superset's exercise that follows the current set with no rest, e.g. 'Next: Leg curl'.")
+            .font(LiveActivityFont.detailBold)
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 }
 

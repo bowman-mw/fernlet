@@ -89,6 +89,12 @@ struct FernletApp: App {
         // tests are hosted in this app, and their audit captures see ProximityKit's lines only
         // through it.
         ProximityAudit.install(FernletAuditBridge())
+        // The design system's faces ship in FernletUI and this is their one registration (Info.plist has no
+        // `UIAppFonts`). Before any view, and before the navigation bar's fonts are looked up below.
+        FernletFonts.register()
+        // The exercise catalog is read once per process, so a downloaded workout pack is offered before
+        // anything can read it. Not under a test harness: the planner and safety tests run on the bundled copy.
+        if !UITestSupport.isTestHarnessActive { AppleHostedWorkoutPack().offerToCatalog() }
         // App Intents resolve this dependency before any scene exists. Registering it at process
         // startup gives background file exchange the same main-process store access as the UI.
         ExchangeIntentService.registerAppDependency()
@@ -381,6 +387,8 @@ struct FernletApp: App {
             // acquires its own store through `FernletStoreAccess` when it runs.
             CompanionRefreshCoordinator.shared.appDidEnterBackground()
         } else if newPhase == .active {
+            // iOS drops the exercise pack's background download when Background App Refresh is off, so ask here too.
+            if !UITestSupport.isTestHarnessActive { Task { await WorkoutPackRequest.shared.askIfNeeded() } }
             // A launch that could not read the keychain (background relaunch / pre-first-unlock
             // prewarm) failed CLOSED to `.locked`, which is right but sticky: on an
             // UNCONFIGURED device it paints "unlock Fernlet" over a lock that does not exist
@@ -456,6 +464,8 @@ struct FernletApp: App {
                 await loader.startIfNeeded(healthKitService: healthKitService)
             }
             .onOpenURL { url in
+                // A coach's link (`fernlet://plan/#…`): kept until the shell can open it.
+                if CoachLinkRequest.shared.request(from: url) { return }
                 // A widget tap lands on Home or Water; a share opens its recipe review; a `.fernletrecipe` /
                 // `.fernletplan` opens the Messages review sheets from its file; anything else is a
                 // Messages card.
@@ -464,6 +474,10 @@ struct FernletApp: App {
                 // The share extension's link: something shared to Fernlet is waiting for its review.
                 if SharedRecipeReviewRequest.request(from: url) { return }
                 _ = FernletMessagesRecipeImportRequest.request(from: url)
+            }
+            // The same link as a web address, once iOS hands fernlet.com's plan and recipe pages to the app.
+            .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                if let url = activity.webpageURL { _ = CoachLinkRequest.shared.request(from: url) }
             }
             // Relock on background and on device lock
             .onChange(of: scenePhase) { _, newPhase in handleScenePhaseChange(newPhase) }
@@ -531,6 +545,8 @@ struct FernletApp: App {
             worldMapHarnessContent
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
+        } else if UITestSupport.coachLinkScene != nil || UITestSupport.coachMeetScene != nil || UITestSupport.coachExerciseScene != nil {
+            coachLinkSceneContent
         } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdGroceryScene
                     ?? UITestSupport.householdTableScene ?? UITestSupport.householdFridgeScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdHouseScene ?? UITestSupport.householdPetsScene
                     ?? UITestSupport.householdScene,
@@ -592,6 +608,20 @@ struct FernletApp: App {
     private var worldMapHarnessContent: some View {
         #if DEBUG
         WorldMapHarnessView()
+        #endif
+    }
+
+    /// DEBUG-only: one coach link page (`FERNLET_UI_TEST_COACH_LINKS`), or one page of meeting a coach (`FERNLET_UI_TEST_COACH_MEET`).
+    @ViewBuilder
+    private var coachLinkSceneContent: some View {
+        #if DEBUG
+        if let scene = UITestSupport.coachMeetScene {
+            CoachMeetTestScene(scene: scene)
+        } else if let scene = UITestSupport.coachExerciseScene {
+            CoachExerciseTestScene(scene: scene)
+        } else {
+            CoachLinkTestScene(scene: UITestSupport.coachLinkScene ?? "")
+        }
         #endif
     }
 
@@ -905,14 +935,15 @@ struct FernletApp: App {
         }
     }
 
-    /// Immediately flags the two stores whose exclusion does not ride the Core Data reload — the
-    /// sealed `FernletPrivate` store and the local JSON day blob — so a gate/prompt decision (or a
+    /// Immediately flags the stores whose exclusion does not ride the Core Data reload — the
+    /// sealed `FernletPrivate` store, the local JSON day blob and the paired coaches' file — so a gate/prompt decision (or a
     /// toggle change) lands on disk in the same moment it is recorded. The synced store follows
     /// via `reloadPersistenceForPreferenceChange`, which re-applies exclusion at store load.
     @MainActor
     private func applyLocalBackupExclusionNow(_ excluded: Bool) {
         PrivatePersistenceController.shared.applyBackupExclusion(excluded: excluded)
         LocalFernletRepository().applyBackupExclusion(excluded: excluded)
+        CoachBook.shared.applyBackupExclusion(excluded: excluded)
     }
 
     /// Reloads the Core Data stack for a storage-preference change (iCloud sync on/off, backup

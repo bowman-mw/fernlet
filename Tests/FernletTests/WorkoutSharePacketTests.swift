@@ -163,8 +163,13 @@ struct WorkoutSharePacketTests {
         #expect(throws: ExchangePacketError.invalidPayload) { try WorkoutPlanExchangePacket.decode(versionOneWithWeights) }
         let versionTwoWithout = try Self.rehashed(plain) { $0.formatVersion = 2 }
         #expect(throws: ExchangePacketError.invalidPayload) { try WorkoutPlanExchangePacket.decode(versionTwoWithout) }
-        let versionThree = try Self.rehashed(weighted) { $0.formatVersion = 3 }
-        #expect(throws: ExchangePacketError.unsupportedFormat) { try WorkoutPlanExchangePacket.decode(versionThree) }
+        // Version 3 is a trainer's structured exercises, and neither of these has one.
+        for packet in [plain, weighted] {
+            let versionThree = try Self.rehashed(packet) { $0.formatVersion = 3 }
+            #expect(throws: ExchangePacketError.invalidPayload) { try WorkoutPlanExchangePacket.decode(versionThree) }
+        }
+        let versionFour = try Self.rehashed(weighted) { $0.formatVersion = 4 }
+        #expect(throws: ExchangePacketError.unsupportedFormat) { try WorkoutPlanExchangePacket.decode(versionFour) }
     }
 
     @Test func aChangedWeightIsRefused() throws {

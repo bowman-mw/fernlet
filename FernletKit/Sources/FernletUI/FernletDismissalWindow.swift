@@ -24,7 +24,6 @@
 //
 
 import Foundation
-import UIKit
 
 /// Decides how long a self-dismissing surface should stay, given whether an assistive technology
 /// that needs longer to reach it is running.
@@ -36,10 +35,10 @@ import UIKit
 /// mid-session (Siri, the accessibility shortcut, a Shortcuts automation), so a window decided at
 /// view construction would be the wrong one for the user who turned VoiceOver on ten seconds ago.
 ///
-/// **Concurrency:** main-actor. `UIAccessibility`'s running flags are main-actor state and every
+/// **Concurrency:** main-actor. The system's running flags are main-actor state and every
 /// caller is a SwiftUI view body or a `@MainActor` task.
 public struct FernletDismissalWindow {
-    /// The production window, reading the live `UIAccessibility` flags.
+    /// The production window, reading the live flags (``FernletAssistiveTechnology``).
     public static let system = FernletDismissalWindow()
 
     /// The stretched window for a transient surface that carries an ACTION — an Undo, an Adjust,
@@ -53,17 +52,17 @@ public struct FernletDismissalWindow {
 
     /// Whether an assistive technology that navigates element-by-element is driving the phone.
     /// Injectable so a test can exercise the assistive branch; `nil` at init resolves to the live
-    /// `UIAccessibility` read.
+    /// ``FernletAssistiveTechnology`` read.
     private let isAssistiveNavigationRunning: @MainActor () -> Bool
 
     /// Creates a window resolver.
     ///
     /// - Parameter isAssistiveNavigationRunning: Test seam. `nil` (production) resolves in the
-    ///   init body to `UIAccessibility.isVoiceOverRunning || .isSwitchControlRunning`. Full
+    ///   init body to VoiceOver or Switch Control running (``FernletAssistiveTechnology``). Full
     ///   Keyboard Access has no equivalent public flag, so it is not (and cannot be) consulted.
     public init(isAssistiveNavigationRunning: (@MainActor () -> Bool)? = nil) {
         self.isAssistiveNavigationRunning = isAssistiveNavigationRunning
-            ?? { UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning }
+            ?? { FernletAssistiveTechnology.isVoiceOverRunning || FernletAssistiveTechnology.isSwitchControlRunning }
     }
 
     /// The dismissal window in force right now, for a surface that always dismisses eventually —

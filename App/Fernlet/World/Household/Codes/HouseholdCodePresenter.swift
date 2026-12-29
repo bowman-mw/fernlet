@@ -8,6 +8,7 @@
 // (`FERNLET_UI_TEST_HOUSEHOLD=c1a` …) is shown the same way, over a staged run.
 
 import FernletDomainModel
+import FernletLook
 import SwiftUI
 
 /// A run of the codes on screen.

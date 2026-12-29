@@ -22,8 +22,7 @@ between the generator (`Scripts/world-atlas/build_world_shore.py`) and the Swift
 - **Checksum.** `WorldShoreMask.expectedSHA256` pins the shipped file. Regenerating the pack changes it on purpose, in
   the same commit.
 - **The map, and the passport's land rules.** The fog and Your world's picture read it. So do the passport's terrain,
-  continent and country rules (owner's pick, 2026-11-03; [World-Atlas-Pack.md](World-Atlas-Pack.md), "The rules the reader
-  applies"), which only add to what the atlas answers, so nothing already earned changes. Ocean, sea, city and landmark
+  continent and country rules (owner's pick, 2026-11-03), which only add to what the atlas answers, so nothing already earned changes. Ocean, sea, city and landmark
   stay on the atlas. Without the pack the map falls back to `LAND` and the passport reads the atlas alone. Entries come
   partly from this data, but stay on the phone and in the sealed backup, so nothing is publicly used under the working
   reading below; a person should check that reading.
@@ -51,8 +50,16 @@ says a person should not have to interact to see it. So each map that draws this
 "© OpenStreetMap" beside Apple's credit, linked to <https://www.openstreetmap.org/copyright>. Settings → Privacy &
 data → Acknowledgments, `NOTICE` and the site carry the longer form: "© OpenStreetMap contributors, under the Open
 Database License (ODbL)", with a note that Fernlet changed the data. `AcknowledgmentsTests` pins the credit in all
-of those places. Any screenshot or marketing image showing the fog
+of those places. The map regions the app downloads when Download maps is on (`Scripts/map-store/`) carry
+OpenStreetMap's land, water, rivers, small lakes and major roads, so the same on-map credit covers them; `NOTICE` gives
+their sources and their public copy, release
+[`world-regions-v1`](https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1). Any screenshot or marketing image showing the fog
 needs the credit visible too.
+
+The Apple Watch map draws its water hexes from the same data. It shows "© OpenStreetMap" under the name for five seconds,
+once on the first screen after Fernlet opens and once in each workout outdoors, then lets it go, as the guideline allows
+(owner, 2026-12-28). A watch can't open the link, so
+Acknowledgments on the iPhone names the watch's map beside it.
 
 **Still open for a person, not settled by the guidelines:** whether App Store FairPlay reaches a resource file and
 whether Apple's end-user terms count as further restrictions (ODbL 4.7, 4.8; the public release asset is

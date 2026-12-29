@@ -272,9 +272,9 @@ public nonisolated enum RecipePostCaption {
     /// comes after is the goodbye. A sentence in between is kept even when it names no action ("a nice
     /// splash of heavy cream" is part of the method); only a one- or two-word aside is dropped.
     ///
-    /// Empty when fewer than ``fewestSpokenActions`` sentences name an action (the speech is not a
+    /// Empty when fewer than `fewestSpokenActions` sentences name an action (the speech is not a
     /// method, or is in a language these words do not cover), and when a kept "sentence" runs past
-    /// ``longestSpokenSentence`` words: that is speech with no sentence marks, which cannot be cut into
+    /// `longestSpokenSentence` words: that is speech with no sentence marks, which cannot be cut into
     /// steps.
     public static func spokenSteps(inSpokenWords words: String) -> [String] {
         let sentences = words.split(whereSeparator: \.isNewline).prefix(maxLines)

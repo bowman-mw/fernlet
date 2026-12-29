@@ -69,7 +69,8 @@ extension HouseholdCatchUpRadio {
         connections[index].task = Task { [weak self] in
             // Ended before it began: nothing may be said, not even sealed.
             guard self?.index(of: id) != nil else { return }
-            await coordinator.begin(role: .browser, mode: .friend)
+            // Waits for this radio's own yes (`commit(_:with:)`), after it has read the roster again.
+            await coordinator.begin(role: .browser, policy: .householdCatchUp)
             guard self?.index(of: id) != nil else { return }
             channel.notifyConnected()
         }
@@ -93,8 +94,10 @@ extension HouseholdCatchUpRadio {
             }
         }
         // One that failed after it was verified: the talk is cut. Where it happens at every try, the usual reason is two
-        // clocks more than half a minute apart: ProximityKit's heartbeat says when it lapses, 30 seconds after its
-        // sender's clock, and one that comes late fails the connection. Nothing here can tell, so the line says only that.
+        // clocks more than five minutes apart: every envelope says when it lapses, five minutes after its sender's clock,
+        // and one other than a heartbeat that comes late fails the connection. (Against a phone on ProximityKit 0.4.0 or
+        // older, whose heartbeats lapse after 30 to 60 seconds, a smaller gap can still end it.) Nothing here can tell,
+        // so the line says only that.
         for connection in connections where connection.phase == .talking {
             switch connection.coordinator?.state {
             case .ended: end(connection.id)

@@ -17,6 +17,6 @@
   {
     "path": "App/FernletWatch/FernletWatchApp.swift",
     "token": ".sensoryFeedback(",
-    "reason": "Watch plan step 8. The watch app links WatchReady alone (WatchBoundaryTests), so FernletFeedback, which is UIKit's, is out of reach. This one modifier plays every tap on the wrist: the end of a rest or a timed part, a finished workout, and a light tick under the person's own tap, each beside a change on the screen. Haptic only, never a sound; watchOS's own Sounds & Haptics settings apply."
+    "reason": "Watch plan step 8. The watch app links WatchReady alone (WatchBoundaryTests), so FernletFeedback, which is UIKit's, is out of reach. This one modifier plays every tap on the wrist: the end of a rest or a timed part, a finished workout, a light tick under the person's own tap (a bottle of water and a feeling included), and slow breathing's taps with the one that ends it (step 11), each beside a change on the screen. Haptic only, never a sound; watchOS's own Sounds & Haptics settings apply."
   }
 ]

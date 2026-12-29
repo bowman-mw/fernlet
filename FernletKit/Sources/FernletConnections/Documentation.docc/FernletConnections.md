@@ -6,8 +6,8 @@ Fernlet's connection rules on top of ProximityKit's mechanisms. Today it holds `
 
 `FernletConnections` is where Fernlet's side of the ProximityKit split lives. ProximityKit is
 a drop-in package any app can use (its own repository's since plan step A1.3, which Fernlet pins at
-exactly 0.4.0), with nothing Fernlet-specific in its API
-(`Docs/Plan-FernletCoach-ProximityKit-2026-10-01.md` §3.2); owner decision O3 puts Fernlet's own
+exactly 0.5.0), with nothing Fernlet-specific in its API;
+owner decision O3 puts Fernlet's own
 connection types and rules in FernletKit instead, on top of ProximityKit's mechanisms. This module
 is that place.
 
@@ -136,10 +136,12 @@ wire tokens and the rules that hang on them, each part `.fernlet`:
   wire2 framing's token, and photos alone for a peer whose introduction lists no capabilities.
 - `MembershipRecordKinds.fernlet`, the four record kinds the inventory digest hashes, each the
   `PayloadType` token of the frame that carries its record, and `RoutedTypes.fernlet`, the routed
-  engine's photo, temporary-message, heart and reserved control types.
-- `MeshMessages.fernlet`, the mesh engine's thirty messages: the membership, admission,
+  engine's photo, temporary-message, heart and reserved control types. ProximityKit keeps a flat list
+  and gives no token a meaning, so the four names are this module's (`RoutedTypes.photo` and the rest).
+- `MeshMessages.fernlet`, the mesh engine's twenty-nine messages: the membership, admission,
   routed-delivery, group-key and verify-ceremony frames and the legacy goodbye it parses, each under
-  the `PayloadType` token Fernlet's mesh has always sent it under.
+  the `PayloadType` token Fernlet's mesh has always sent it under. The friend vouch list's token is not
+  among them: it is `FernletSocial`'s join message.
 
 Payload and capability tokens are read off FernletDomainModel's `PayloadType` and
 `ProximityCapability`, and so are the record kinds (a record kind IS its payload token) and the mesh
@@ -293,13 +295,18 @@ ProximityKit:
   parked. Both policies and the app's `FernletStore` record through it, and
   `ProximityVocabularyGoldenTests` holds a converted audit to the frozen row's JSON, byte for byte,
   and each kind to the token its row persists under.
-- `ProximityMode.init(_:)` (`ProximityMode+SessionMode.swift`): the one conversion from the session
-  mode ProximityKit's coordinator runs under, a `ProximitySessionMode`, to the FernletDomainModel
-  `ProximityMode` the vault's trusted-peer records and the app's session logs persist, case for case
-  by an exhaustive switch, so a mode ProximityKit adds fails to compile instead of being persisted as
-  another. The vault's `trust(_:mode:)` and the app's `ConnectionInspector` convert through it, and
-  `ProximityVocabularyGoldenTests` holds both enums, and the conversion, to the frozen spellings
-  `trainer` and `friend`.
+- Fernlet's connection policies (`FernletConnectionPolicies.swift`): ProximityKit has no kinds of
+  connection, only the `ProximityConnectionPolicy` an app hands it, so what Fernlet decides is stated
+  here once: `ProximityTapHold.fernlet` (25 cm for a second), `friendWhenClose` (the hangout and tap to
+  connect), `friendOnceVerified` (hearts and recipe sharing), `householdCatchUp` (which must wait for
+  the radio's own roster check, so never `.onceVerified`) and `trainer`. `FernletConnectionPolicyTests`
+  pins every value.
+- `ProximityMode.init?(policyLabel:)` (`ProximityMode+PolicyLabel.swift`): reads the label of the policy
+  a coordinator ran under back as the FernletDomainModel `ProximityMode` the app's session logs persist,
+  or nil for a word that names none: an unknown one is never guessed. The app's `ConnectionInspector` is
+  its caller; the vault's `trust(_:mode:)` takes a `ProximityMode` and never sees a label.
+  `ProximityVocabularyGoldenTests` holds the policies' labels to the frozen spellings `trainer` and
+  `friend`.
 - ``ProximityTrustVault`` (`ProximityTrustVault.swift`): Fernlet's records of the people its radios
   meet, in FernletDomainModel's persisted types: kept friends, revoked ("Removed") peers, blocked keys
   and reported sellers, keyed on the full signing key, and the audit trail, capped at 500 rows. It
@@ -307,14 +314,13 @@ ProximityKit:
   report without touching the block (``ProximityTrustVault/withdrawReport(signingPublicKey:)``), re-derives a
   legacy 8-character fingerprint from the signing key on every load and calls `onChange` after each write;
   the app's `FernletStore` owns it, seeds it from the snapshot and saves on `onChange`. It answers
-  ProximityKit's `ProximityTrustStore`, which the app's adapter hands `FernletSocial`'s features as
+  ``ProximityTrustStore`` (`ProximityTrustStore.swift`, ProximityKit's until 0.5.0), which the app's adapter hands `FernletSocial`'s features as
   `FernletSocialHost.proximityTrustStore` (every test double hands over its own vault), so the
   friend-state and moderation-report exchanges' kept-friend gates and the heart-eligibility check,
   presence's and the session hearts', ask it whether a key is a remembered, unrevoked peer and
   whether it is blocked; the two policies above wrap it.
 
-The protocols the policies and the vault answer (`ProximityTrustPolicy`, `ProximityTrustStore`), the
-audit type the coordinator reports in (`ProximitySessionAudit`), the roster entry and the coordinator
+The protocol the policies answer (`ProximityTrustPolicy`), the audit type the coordinator reports in (`ProximitySessionAudit`), the roster entry and the coordinator
 stay ProximityKit's.
 
 **Pair profiles.** ProximityKit's one-to-one `ProximityPairSession` runs under a
@@ -338,6 +344,13 @@ before this ignores the key, so recipes go both ways. `ProximityPairProfile.work
 runs on ProximityKit's presence engine and needs no profile: Fernlet's namespace with the presence row changed to
 `_fernlet-catchup._udp` / `fernlet-catchup-v1`.
 
+**Meeting a coach.** `ProximityNamespace.coachMeeting` (`FernletCoachMeetingNamespace.swift`) is Fernlet's namespace with ProximityKit's hosted
+session stated, for the phone of a trainee who meets a coach's device. The radio (`_fernlet-trainee._udp` / `fernlet-trainee-v1`), the four labels and the
+63 characters of a name come from FernletCoachPairing's `CoachMeetingNames`, which the Coach app reads too: the coach's name is part of what the pairing
+signs, so both apps must cut it alike. `.fernlet` states no hosted session, so ProximityKit refuses to start one for anything else in the app. The app's
+`ProximityCoachRadio` is its one user, behind `CoachMeetingFeature`, which is off in every shipping build. `CoachMeetingNamespaceTests` holds the
+literals, the soundness and that no other namespace has the group.
+
 **The envelope's typed view.** ProximityKit's `ProximityIdentityEnvelope` carries its payload token
 raw (`payloadTypeToken`, the `payloadType` key on the wire): `verify` parks a token outside its
 namespace's `payloads.known`, and the engine reads and signs the raw token. Fernlet's features read
@@ -354,11 +367,10 @@ spellings unchanged, each file importing this module.
 
 **What joins it later.** Nothing here stands in for the coordinator's display name or a per-mode
 service type: ProximityKit has neither, every caller passing the host's resolved name and the
-radios owning discovery on the namespace's service types. The coordinator's session mode is
-ProximityKit's own `ProximitySessionMode`, which generalizes at C5 into the session policy the coach
-profile brings, the first other than friend; this module converts it, case for case, to the
-FernletDomainModel `ProximityMode` the trust vault and the app's session log persist
-(`ProximityMode.init(_:)`, in `ProximityMode+SessionMode.swift`). The heart-drop and presence pair secrets derive through the door under the two
+radios owning discovery on the namespace's service types. A coordinator
+runs under the `ProximityConnectionPolicy` its caller hands it, whose label this module reads back as the
+FernletDomainModel `ProximityMode` the app's session log persists (`ProximityMode.init?(policyLabel:)`, in
+`ProximityMode+PolicyLabel.swift`). The heart-drop and presence pair secrets derive through the door under the two
 salts declared here, from `FernletSocial`. C1
 adds the Coach app's installation (`fernletCoach`, beside `.fernletApp` and sharing its family), the
 coach's connection profile beside the recipe profile (C5), app identities with per-app allow lists,
@@ -374,7 +386,8 @@ FernletKit after ProximityKit leaves for its own repository (plan A1), consuming
 
 **Position in the FernletKit graph and the S3 wall.** The target depends on `ProximityKit`; on
 `FernletCrypto`, for `DeviceBindingID`, which the binding adapter delegates to; on
-`FernletFoundation` (Layer 0, which `FernletAuditLog` lives in), for the audit bridge; and on
+`FernletFoundation` (Layer 0, which `FernletAuditLog` lives in), for the audit bridge; on
+`FernletCoachPairing` (Layer 0, no dependencies), for the names a coach's device is met under; and on
 `FernletDomainModel`, for the payload vocabulary and the session rules: `PayloadType` and
 `ProximityCapability`, whose raw values the vocabulary reads (and the audit conversion and the
 envelope's typed view read `PayloadType` too), `TrainerAuditEvent`, `ProximityMode` and `ProximityTrustedPeerRecord`, which the
@@ -411,5 +424,5 @@ and `Bundle.module` is itself nonisolated. ``FriendSessionTrustPolicy`` and
 ``CoachSessionTrustPolicy`` stay main-actor classes, like the `@MainActor` protocol they conform to,
 the main-actor vault they read and the main-actor coordinator that consults them.
 ``ProximityTrustVault`` is a main-actor `@Observable` class, like the `@MainActor`
-`ProximityTrustStore` it answers and the main-actor managers and store that read it: the Friends UI
+``ProximityTrustStore`` it answers and the main-actor managers and store that read it: the Friends UI
 observes its records directly.

@@ -1,0 +1,67 @@
+# Checks the Fernlet Coach site in `CoachSite/` and publishes it to Cloudflare Pages, where it is
+# served at coach.fernlet.com.
+#
+# The site is plain HTML and CSS with no build step and no script. This workflow runs the site's
+# rules (Scripts/coach-site-check.py), then uploads the folder as it is. The checks come first, so
+# a page that breaks a rule never goes live.
+#
+# ONE-TIME SETUP (owner): CoachSite/README.md, "Publishing". Until the repository variable
+# COACH_SITE_DEPLOY is set to `on`, this workflow only checks and never publishes.
+
+name: Coach site
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "CoachSite/**"
+      - "Scripts/coach-site-check.py"
+      - ".github/workflows/coach-site.yml"
+  pull_request:
+    paths:
+      - "CoachSite/**"
+      - "Scripts/coach-site-check.py"
+      - ".github/workflows/coach-site.yml"
+  # Lets the owner publish without a CoachSite/ change (the first deploy, after the setup).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coach-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check CoachSite/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The Coach site keeps its rules
+        run: python3 Scripts/coach-site-check.py
+
+  deploy:
+    name: Publish to Cloudflare Pages
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.COACH_SITE_DEPLOY == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Makes the Pages project the first time. Afterwards it already exists and this step fails,
+      # which is expected and ignored.
+      - name: Create the Pages project if it is not there yet
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create fernlet-coach --production-branch=main
+
+      - name: Upload CoachSite/
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy CoachSite --project-name=fernlet-coach --branch=main

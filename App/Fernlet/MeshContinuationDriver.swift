@@ -41,7 +41,7 @@
 // normally while the app is still ON SCREEN — that is what "continued processing" means, and it is
 // the shape the feasibility probe itself observed. Raising at the delivery therefore put a LIVE
 // FOREGROUND mesh into `MeshSessionState.continuingInBackground` and closed
-// `mayCommitRoutedHeartLedgerJudgement` while the person was using Fernlet, every routed heart
+// `mayCommitRoutedLedgerJudgement` while the person was using Fernlet, every routed heart
 // deferring silently until they left the app and came back. So the raise is behind the entry into
 // (`running` ∧ dark): at the delivery only when the scene is ALREADY dark, and otherwise on the
 // host's own dark edge, ``sceneDidGoDark()`` — fed by `ProximityRunPolicy.isForeground(_:)`, the one
@@ -73,7 +73,7 @@
 //
 // **The disagreement is the point, not a side effect** (plan §24.1/§25.1). A continued mesh moves
 // to `MeshSessionState.continuingInBackground`, which CLOSES
-// `MeshNetworkManager.mayCommitRoutedHeartLedgerJudgement`: a mesh carrying on in the background
+// `MeshNetworkManager.mayCommitRoutedLedgerJudgement`: a mesh carrying on in the background
 // custodies ciphertext and judges no heart. The routed access gate's own foreground leg is pushed
 // separately, by the run policy, from `ScenePhase` — the two legs never read each other, and
 // `MeshContinuationDisagreementTests` reads all four corners of the pair.
@@ -326,7 +326,7 @@ final class MeshContinuationDriver {
     /// system takes the privilege away; `MeshSessionState.continuingInBackground` standing
     /// **permanently**, because `endBackgroundContinuation()` is the only shipping raiser of
     /// `.foregrounded` and this driver has just forgotten the task that would have raised it; and
-    /// therefore `mayCommitRoutedHeartLedgerJudgement` closed for the life of that mesh, every
+    /// therefore `mayCommitRoutedLedgerJudgement` closed for the life of that mesh, every
     /// routed heart deferring silently and forever. So a live claim goes through
     /// ``taskDidEnd(_:)`` with ``MeshContinuationEndReason/cancelled`` — the app cannot serve a task
     /// it is wiping — which completes it exactly once and raises `end` exactly once, and only then

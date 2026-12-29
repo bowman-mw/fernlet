@@ -49,7 +49,7 @@ struct PowerOfTenBoundaryTests {
 
     // MARK: - Scope, floors, and constants mirrored from the canonical scanner
 
-    /// The seven shipping roots — exactly the scanner's `SHIPPING_ROOTS`. Test targets are excluded on
+    /// The eight shipping roots — exactly the scanner's `SHIPPING_ROOTS`. Test targets are excluded on
     /// purpose (tests trap on purpose); ``constantsMatchTheCanonicalScanner()`` pins the two lists equal.
     ///
     /// `App/FernletMessagesExtension` was added on 2026-08-27. It had been missing since `a814ac4`
@@ -58,7 +58,7 @@ struct PowerOfTenBoundaryTests {
     /// when it was finally scanned, which is the point: nobody knew that, because nothing checked.
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets",
     ]
 
     /// Floor for the shipping scan (366 files at the time of writing). Set below the real count so
@@ -699,6 +699,45 @@ struct PowerOfTenBoundaryTests {
                 "\(path) no longer passes \(flag) on the xcodebuild command — the S3 wall build is also the rule-10 build; every warning, including hidden local-package warnings, must fail it (Docs/Power-of-10-Swift.md §R10)."
             )
         }
+    }
+
+    /// R10: the iOS strict build reads its own output and fails on any warning, since the compiler keeps some at a warning
+    /// whatever the flags say. It touches every file it warned about until a run passes: a second build prints no warning
+    /// for a file it does not compile again. Its self-test plants such a warning and requires the failure.
+    @Test func r10WallCheckScriptFailsOnAWarningTheFlagsLeave() throws {
+        typealias Reader = ProximityPlatformBoundaryTests
+        let path = "Scripts/spm-wall-check.sh"
+        let script = try RepoRoot.source(path)
+        let command = try #require(Reader.xcodebuildBuildCommands(in: script, action: "build-for-testing").first)
+        #expect(Reader.carries(#"2>&1 | tee "$LOG""#, in: command), "\(path) does not keep the build's output to read it")
+        let lines = Reader.runLines(of: script)
+        #expect(lines.contains("set -o pipefail"), "without pipefail, tee's exit hides a failed build")
+        // In this order: compile again what was warned about, build, read the output, fail on what is left, then forget.
+        let steps = [
+            #"while IFS= read -r file; do [ -f "$file" ] && touch "$file"; done < "$WARNED""#, "CODE=$?",
+            #"| grep -aEv "$APP_INTENTS_NOTICE" | grep -aEv "$SHORE_NOTICE" | grep -aEv '^ *\|.*- warning:' | sort -u)""#,
+            #"if [ -n "$WARNINGS" ]; then"#, #"printf '%s\n' "$WARNINGS""#, #"rm -f "$WARNED""#,
+        ]
+        let places = steps.map { lines.firstIndex(of: $0) }
+        let missing = zip(steps, places).filter { $0.1 == nil }.map(\.0)
+        #expect(missing.isEmpty, "\(path) no longer runs \(missing)")
+        #expect(places.compactMap(\.self) == places.compactMap(\.self).sorted(), "\(path)'s steps run out of order")
+        // The two lines left out, each named in full.
+        for notice in [
+            #"APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata extraction skipped, no AppIntents\.framework dependency found$'"#,
+            #"SHORE_NOTICE='^warning: App/Fernlet/World/Atlas/WorldShore\.pack is absent, so the map uses the atlas.s coarser land\.'"#,
+        ] {
+            #expect(lines.contains(notice), "\(path) leaves out other warnings than its two notices")
+        }
+
+        let selfTest = try RepoRoot.source("Scripts/spm-wall-selftest.sh")
+        for leg in ["App/FernletMessagesExtension/__S3WallSelfTestSlip.swift",
+                    "nonisolated func s3WallSelfTestSlip() -> Int { S3WallSelfTestHome.number() }",
+                    "__S3WallSelfTestSlip.swift:.* warning: call to main actor-isolated"] {
+            #expect(selfTest.contains(leg), "the wall's self-test lost \(leg)")
+        }
+        let captures = Reader.runLines(of: selfTest).count { $0 == #"OUT="$(Scripts/spm-wall-check.sh 2>&1)""# }
+        #expect(captures == 2, "the wall's self-test runs the check on \(captures) planted probes, not two")
     }
 
     /// R10: `Scripts/macos-build-check.sh`, the second strict build (the Mac-ready set for native

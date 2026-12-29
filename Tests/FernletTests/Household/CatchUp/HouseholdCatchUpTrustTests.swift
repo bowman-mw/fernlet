@@ -591,6 +591,36 @@ struct HouseholdCatchUpTrustTests {
         }
     }
 
+    // MARK: - The household's radio decides for itself
+
+    /// The policy that ProximityKit completes by itself, in either spelling.
+    private static let decidesAlone = ["onceVerified", "OnceVerified"]
+
+    /// **The household's catch-up radio never connects on ProximityKit's word alone.** It reads its roster once
+    /// more after the other device proved who it is, and `onceVerified` would skip that. So no file of the
+    /// household names it, in either spelling; the one place a household connection begins names the household's
+    /// policy; and that policy is not one that completes by itself. `SealedIntroductionTests` drives both.
+    @Test func theHouseholdRadioNeverConnectsOnceVerified() throws {
+        let folder = "FernletKit/Sources/FernletSocial/Household"
+        let names = try #require(FileManager.default.enumerator(atPath: RepoRoot.url(folder).path))
+            .compactMap { $0 as? String }.filter { $0.hasSuffix(".swift") }
+        #expect(names.contains("HouseholdCatchUpRadio+Connections.swift"), "the radio's file moved: \(names.count) files read")
+        var begins: [String] = []
+        for name in names {
+            let code = SwiftSourceLexer.lex(try RepoRoot.source("\(folder)/\(name)")).code
+            for word in Self.decidesAlone {
+                #expect(!code.contains(word), "\(name) names \(word): the household's own check would be skipped")
+            }
+            begins += code.components(separatedBy: "\n").filter { $0.contains(".begin(role:") }
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+        }
+        #expect(begins == ["await coordinator.begin(role: .browser, policy: .householdCatchUp)"])
+        guard case .whenClose = ProximityConnectionPolicy.householdCatchUp.confirmation else {
+            Issue.record("the household's policy is \(ProximityConnectionPolicy.householdCatchUp.confirmation)")
+            return
+        }
+    }
+
     // MARK: - The wait
 
     /// What the tests here wait by: with no time left at all, as when one turn on a busy machine took all of it, it still

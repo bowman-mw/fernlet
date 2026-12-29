@@ -5,6 +5,7 @@
 // `FriendPhotoReviewSheet` over the coordinator's snapshot, with "Not now", the failed-export
 // alert, and the scene phase the sheet's snapshot cover reads injected by hand.
 
+import FernletLook
 import SwiftUI
 import ProximityKit
 import FernletSocial

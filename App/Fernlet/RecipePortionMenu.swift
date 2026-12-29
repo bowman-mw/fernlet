@@ -10,6 +10,7 @@
 //  the list lives in `RecipePortionPicker`; this file is the SwiftUI half.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 

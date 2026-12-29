@@ -7,6 +7,7 @@
 // speech, sentence by sentence. It is the review's only: nothing here is saved with the recipe, and
 // the row is gone once the review closes (the video's link stays in the recipe's notes).
 
+import FernletLook
 import SwiftUI
 import FernletUI
 

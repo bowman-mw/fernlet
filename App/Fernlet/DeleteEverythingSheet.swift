@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletLook
 import SwiftUI
 // For `AXCustomContent.Importance` — the `importance:` argument of `.accessibilityCustomContent`.
 // SwiftUI declares the modifier but not the enum, and this target builds with
@@ -337,7 +338,7 @@ struct DeleteEverythingSheet: View {
                 // pixel icon under the framed look (`b3-delete-everything`).
                 Group {
                     if look != nil {
-                        WorldSpriteView(sprite: Self.sprite(forGlyph: glyph), scale: 2)
+                        WorldPlaqueIcon(sprite: Self.sprite(forGlyph: glyph), scale: 2)
                     } else {
                         Image(systemName: glyph)
                             .font(.footnote.weight(.semibold))

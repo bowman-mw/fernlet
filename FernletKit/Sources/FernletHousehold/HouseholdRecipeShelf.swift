@@ -65,7 +65,7 @@ public nonisolated struct HouseholdOwnRecipeRow: Equatable, Sendable {
 
 /// The household's recipes, as this device reads them.
 public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
-    /// Whether the rows were read. A shelf of headers only (``init(headersOf:now:)``) says who is in and which of the
+    /// Whether the rows were read. A shelf of headers only (`init(headersOf:now:)`) says who is in and which of the
     /// person's own recipes are there, and shows none: nothing may be taken for missing until it was read.
     public var isRead = false
     /// How many rows' words were read to make this shelf, those known from the last one left out: what a refresh costs.

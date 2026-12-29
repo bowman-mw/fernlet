@@ -33,6 +33,8 @@ import Foundation
 ///   (``scaled(by:)`` then ``rounded``) gives the same ``Macros/alcohol`` as ``Macros/scaled(by:)``,
 ///   and a row's calories read from ``rounded`` count it. ``hasFractionalPart`` and ``isValid``
 ///   speak for the three typed fields only.
+/// - ``fiber`` is a passenger in the same way (``Macros/fiber``): scaled and rounded with the rest so that
+///   ``rounded`` counts it, never written and never read from bytes.
 public nonisolated struct PreciseMacros: Codable, Equatable, Sendable {
     /// Largest gram value accepted from storage or a wire: the wire's per-ingredient macro ceiling.
     /// No real ingredient approaches it; typed rows stop at a few hundred grams.
@@ -43,36 +45,44 @@ public nonisolated struct PreciseMacros: Codable, Equatable, Sendable {
     public let fat: Double
     /// Grams of alcohol riding with these grams (``Macros/alcohol``); see the type's invariants.
     public private(set) var alcohol: Double = 0
+    /// Grams of fibre riding inside ``carbs`` (``Macros/fiber``); see the type's invariants.
+    public private(set) var fiber: Double = 0
 
-    /// Persisted and wire keys. Frozen tokens; ``alcohol`` is deliberately not one of them.
+    /// Persisted and wire keys. Frozen tokens; ``alcohol`` and ``fiber`` are deliberately not among them.
     private enum CodingKeys: String, CodingKey {
         case protein, carbs, fat
     }
 
     /// Sanitizing initializer: non-finite or negative grams become 0 (see the type's invariants).
-    public init(protein: Double, carbs: Double, fat: Double, alcohol: Double = 0) {
+    public init(protein: Double, carbs: Double, fat: Double, alcohol: Double = 0, fiber: Double = 0) {
         self.protein = Self.sanitized(protein)
         self.carbs = Self.sanitized(carbs)
         self.fat = Self.sanitized(fat)
         self.alcohol = Self.sanitized(alcohol)
+        self.fiber = Self.sanitized(fiber)
     }
 
-    /// The exact equivalent of whole-gram `macros`, its alcohol included.
+    /// The exact equivalent of whole-gram `macros`, its alcohol and fibre included.
     public init(_ macros: Macros) {
         self.init(protein: Double(macros.protein), carbs: Double(macros.carbs), fat: Double(macros.fat),
-                  alcohol: Double(macros.alcohol))
+                  alcohol: Double(macros.alcohol), fiber: Double(macros.fiber))
     }
 
     /// Whole grams, by the same rounding rule as ``Macros/scaled(by:)`` (half away from zero,
     /// clamped, never a trap).
     public var rounded: Macros {
         Macros(protein: Macros.clampedInt(protein), carbs: Macros.clampedInt(carbs), fat: Macros.clampedInt(fat),
-               alcohol: Macros.clampedInt(alcohol))
+               alcohol: Macros.clampedInt(alcohol), fiber: Macros.clampedInt(fiber))
     }
 
-    /// These grams carrying `alcohol` grams of alcohol instead of their own.
-    public func carrying(alcohol: Double) -> PreciseMacros {
-        PreciseMacros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol)
+    /// These grams' kilocalories before any rounding, by ``Macros/kilocalories(protein:carbs:fat:alcohol:fiber:)``.
+    public var calories: Double {
+        Macros.kilocalories(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol, fiber: fiber)
+    }
+
+    /// These grams carrying `alcohol` grams of alcohol and `fiber` grams of fibre instead of their own.
+    public func carrying(alcohol: Double, fiber: Double) -> PreciseMacros {
+        PreciseMacros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol, fiber: fiber)
     }
 
     /// True when any field is not a whole number of grams, i.e. when ``rounded`` would lose something.
@@ -92,7 +102,7 @@ public nonisolated struct PreciseMacros: Codable, Equatable, Sendable {
         guard scale.isFinite else { return self }
         let safeScale = max(scale, 0)
         return PreciseMacros(protein: protein * safeScale, carbs: carbs * safeScale, fat: fat * safeScale,
-                             alcohol: alcohol * safeScale)
+                             alcohol: alcohol * safeScale, fiber: fiber * safeScale)
     }
 
     /// Each field rounded to the nearest tenth of a gram (``MacroGramEntry/quantized(_:)``): the
@@ -101,7 +111,8 @@ public nonisolated struct PreciseMacros: Codable, Equatable, Sendable {
         PreciseMacros(protein: MacroGramEntry.quantized(protein),
                       carbs: MacroGramEntry.quantized(carbs),
                       fat: MacroGramEntry.quantized(fat),
-                      alcohol: MacroGramEntry.quantized(alcohol))
+                      alcohol: MacroGramEntry.quantized(alcohol),
+                      fiber: MacroGramEntry.quantized(fiber))
     }
 
     /// These grams for `scale` servings at the precision a row shows them: ``scaled(by:)``, then

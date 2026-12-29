@@ -6,6 +6,7 @@
 // off, the sheet says so and asks what to do with the person's change.
 
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 

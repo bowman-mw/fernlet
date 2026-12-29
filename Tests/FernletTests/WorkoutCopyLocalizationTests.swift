@@ -304,7 +304,7 @@ struct WorkoutCopyLocalizationTests {
         #expect(drawnSame.isEmpty, "English display differs from the frozen line: \(drawnSame)")
         let sport = WorkoutGoalStyle.style(for: .sportsPrep, energy: .moderate, sport: "basketball").conditioningLabel
         #expect(WorkoutPlanLine.displayed(sport) == sport)
-        #expect(WorkoutPlanLine.displayed("Bench press - 3 x 8") == "Bench press - 3 x 8", "a lift line draws as stored")
+        #expect(WorkoutPlanLine.displayed("Bench press - 3 x 8") == "Bench press - 3 x 8", "a lift line draws its exercise's drawn name, here the stored one")
     }
 
     /// Logs, exports, the AI path and HealthKit read the frozen names, never a display mapping.

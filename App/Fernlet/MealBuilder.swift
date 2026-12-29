@@ -114,7 +114,7 @@ struct MealBuilder {
 
     /// `servings` of `recipe` built from the lines that can be weighed, with the lines that cannot
     /// named ("Chicken and waffles: 150 g Waffle, NFS") for the review (F15 re-run, 2026-11-30); a
-    /// seasoning is never named (``RecipeSeasonings``). The meal's note names every line that adds no
+    /// seasoning is never named (`RecipeSeasonings`). The meal's note names every line that adds no
     /// nutrition, weighed or not (`RecipeNutritionGaps.uncountedLines`). Nil only for a recipe with no
     /// lines or an invalid `servings`.
     static func weighedMealFromRecipe(

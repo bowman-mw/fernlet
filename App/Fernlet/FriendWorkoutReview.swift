@@ -124,7 +124,8 @@ struct FriendWorkoutReview: Equatable {
     ) -> Row {
         let read = WorkoutTimedSessions.classify(line) == nil ? PlannedWorkoutRun.parsedLine(line) : nil
         let target = WorkoutExerciseCatalog.exercise(named: read?.name ?? line)
-        let warning = target.flatMap { Self.warning(for: $0, location: location, limits: limits) }
+        // In the words a trainer's plan uses.
+        let warning = target.flatMap { CoachPlanSafetyCheck.reason(for: $0, at: location, limits: limits) }
         guard var parsed = read else {
             return Row(id: index, line: line, name: line, isEditable: false, sets: 0, reps: "", takesWeight: false,
                        fromTraining: nil, theirs: nil, warning: warning, arrivedPrescription: nil)
@@ -147,15 +148,6 @@ struct FriendWorkoutReview: Equatable {
             theirs: theirs, warning: warning,
             arrivedPrescription: hasStrayWeight ? nil : "\(step.exercise.sets) x \(step.exercise.reps)"
         )
-    }
-
-    /// Why `target` clashes with the person's limits or the place they train, in the words a trainer's
-    /// plan uses; nil when it doesn't.
-    private static func warning(for target: ExerciseTarget, location: WorkoutLocation, limits: InjuryLimits) -> String? {
-        var reasons = FernletStore.injuryReasons(for: target, limits: limits)
-        let missing = WorkoutSafetyFilter.missingEquipment(for: target, at: location)
-        if !missing.isEmpty { reasons.append(FernletStore.missingEquipmentReason(missing, at: location)) }
-        return reasons.isEmpty ? nil : reasons.joined(separator: "; ")
     }
 
     /// The planned workout this review makes, or nil when every row is off.

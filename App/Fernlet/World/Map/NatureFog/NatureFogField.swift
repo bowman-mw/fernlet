@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
+#if os(iOS)
 import WorldMapStore
+#endif
 
 /// The size the fog draws at: a hex's centre-to-corner radius in points, and whether it draws its reduced
 /// detail (spec "Zoomed out, and the widget": a hex under 13 pt).

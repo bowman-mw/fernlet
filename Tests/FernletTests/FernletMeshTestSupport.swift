@@ -21,6 +21,20 @@ import Testing
 @testable import FernletSocial
 @testable import ProximityKit
 
+/// The clock every rig's mesh envelopes are signed and judged by: one instant, for the whole process.
+///
+/// A mesh envelope lapses five minutes after it is signed. On a crowded machine a test can sign one, yield, and
+/// deliver it later than that by the real clock, so the rigs hand ProximityKit (0.4.1 on) a clock that stands
+/// still. It stands an hour BEHIND the real one on purpose: a pump or a coordinator that judges a rig's
+/// envelope by `Date()` then refuses it on every run, on a fast machine too, instead of on a slow night.
+nonisolated enum MeshTestClock {
+    /// An hour before this process first asked.
+    static let instant = Date().addingTimeInterval(-3_600)
+
+    /// ``instant``, in the shape `envelopeClock:` takes.
+    static func now() -> Date { instant }
+}
+
 /// Builds Fernlet's mesh composition for a rig node.
 @MainActor
 enum FernletMeshRig {
@@ -46,14 +60,16 @@ enum FernletMeshRig {
         heldPhotoKeys: (any PrivateMediaKeyProviding)? = nil
     ) -> FernletMeshFeatures {
         let features = FernletMeshFeatures(host: store, identity: identity, heldPhotoKeys: heldPhotoKeys) { id in
-            MeshNetworkManager(store: store, transport: transport, identity: id)
+            MeshNetworkManager(
+                store: store, transport: transport, identity: id, envelopeClock: MeshTestClock.now
+            )
         }
         expectEveryInstallationHeld(by: features)
         return features
     }
 
     /// Every role the composition installs on its mesh is in place before it is handed out: today the
-    /// capability provider and the vouch-list exchange (plan step A0.5.5), the session observer (plan
+    /// capability provider and the vouch list's join message (plan step A0.5.5), the session observer (plan
     /// step A0.5.6), the payload handlers (``featurePayloadTokens``: the shop's two since A0.5.6, the
     /// moderation report's and the friend state's since A0.5.7, the activity manager's five since
     /// A0.5.8), each read off the mesh's registry, the activity manager's two mesh seams (A0.5.8), and
@@ -65,8 +81,8 @@ enum FernletMeshRig {
     private static func expectEveryInstallationHeld(by features: FernletMeshFeatures) {
         #expect(features.mesh.localCapabilitiesProvider != nil,
                 "the composition installed no capability provider on its mesh")
-        #expect(features.mesh.vouchListExchange != nil,
-                "the composition installed no vouch-list exchange on its mesh")
+        #expect(features.mesh.hasPayloadHandlerForTesting(forToken: PayloadType.meshFriendVouchList.rawValue),
+                "the composition registered no vouch-list join message on its mesh")
         #expect(features.mesh.sessionObserver != nil,
                 "the composition installed no session observer on its mesh")
         // R2: bounded by the composition's payload tokens.

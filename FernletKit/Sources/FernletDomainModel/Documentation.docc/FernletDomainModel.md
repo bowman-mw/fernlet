@@ -80,7 +80,14 @@ byte-identical to what already shipped and a separate reader-facing property add
 - ``ExerciseHowToCatalog/displayName(for:)`` — an exercise's ``ExerciseTarget/name`` is its identity,
   plan and log text, progression key, prompt vocabulary and coach-plan wire, so it never translates;
   screens draw it through this exact-match lookup (``ExerciseTarget/displayName``,
-  ``PrescribedExercise/displayLine``), which also carries each exercise's localized how-to text.
+  ``PrescribedExercise/displayLine``), which also carries each exercise's localized how-to text. That
+  text is the workout pack's (`Text-v1/<language>.json`), the one display text this module resolves
+  outside its string catalog: ``WorkoutPack`` picks the language this module's strings resolve in
+  (``WorkoutPack/textLocalizations``), else English, as the catalog did (LocalizationBoundaryTests, part J).
+  The drawn name can change with a pack while the stored one stays: ``ExerciseNameIndex`` holds the English
+  names a bundled exercise is and was drawn by, and ``WorkoutExerciseCatalog/normalizedName(_:)``, the key of
+  history and preferences, reads each as the stored name (``WorkoutExerciseCatalog/storedName(for:)``). A custom exercise
+  of that name keeps it. ``WorkoutPlanLine`` draws a stored lift line with the drawn name.
 
 Two more strings read exactly like UI copy and are not: ProximityKit's `PayloadSummary` `title`, `subtitle`,
 and every `extraDetails` key and value are folded into the Ed25519 canonical signing bytes by
@@ -176,8 +183,7 @@ synced like the macro overrides) read through `weightManagementDeficitPercent(fo
 `normalizedWeightManagementDeficitPercent(_:)` enforcing the range at decode, at the setter, and in
 the math. The floors bind at every choice; a pinned `calorieTargetOverride` outranks it; there is no
 under-18 exception (owner, 2026-09-24). `GoalType.nutritionSummary(weightManagementDeficitPercent:)`
-states the value in effect on the goal card. Evidence and options:
-`Docs/Calorie-Deficit-Research-2026-09-23.md`.
+states the value in effect on the goal card.
 
 ``MicronutrientGapAnalyzer`` rates a nutrient over a 7- or 14-day window only when that window holds
 ``MicronutrientGapAnalyzer/minimumDataDayFraction`` of its days with micronutrient data, and measures
@@ -204,6 +210,14 @@ the persisted derived signals; screens draw ``NutrientReference/displayName`` an
 - ``NutrientReference``
 
 ### Meals and macros
+
+``Macros`` also carries two figures that only make its calories right and are never shown as grams:
+alcohol (7 kcal per gram) and ``Macros/fiber``, the fibre inside the carbohydrate (2 kcal per gram, not 4;
+the owner's decision, 2026-12-04). ``Macros/kilocalories(protein:carbs:fat:alcohol:fiber:)`` is the one
+formula. A ``FoodItem`` works its fibre out from the micronutrients its row states, and a record that may
+be a European label is judged by its own calories (``Macros/fiberInsideCarbs(stated:of:statedCalories:)``).
+A stored value with no `fiber` key counts all its carbohydrate at 4, which is what keeps meals logged
+before the rule at the calories they were logged with.
 
 ``Macros`` is whole grams everywhere it is stored and summed: meals, day records, HealthKit, the widget,
 exports and targets. Decimal grams (2026-09-29) exist only where a person types an ingredient's
@@ -297,8 +311,7 @@ refuse (yield from 1 lb raw meat with refuse)" is a pound's cooked yield, 283 g 
 ("apricot half with liquid", "small box (1.5 oz)" of raisins) — frozen tokens beside the nouns.
 
 ``FoodItemSource`` gained its fourth frozen token, `openFoodFacts`, on 2026-09-24: a barcode product
-the user looked up on Open Food Facts (behind the web-nutrition-lookup consent, one explicit tap per
-lookup) and kept after reviewing it. It is a user food row — synced with the rest of `foodItems`,
+the user looked up on Open Food Facts (behind the web-nutrition-lookup consent) and kept after reviewing it. It is a user food row — synced with the rest of `foodItems`,
 never merged into the bundled catalog — whose values are Open Food Facts contributors', so it is
 not `.manual`. Two invariants ride on it: every surface that names such a row's source shows
 ``FoodItemSource/attributionLine`` (the ODbL notice), which ``FoodItem/dataSourceLabel`` does for
@@ -554,7 +567,7 @@ in ``ManualRecipeIngredientInput/pickedForSearch`` until the recipe is saved, an
 remembers them, so the next recipe search for the same words puts that food first. The field is
 in-memory form state only — never on a ``RecipeIngredient``, the synced blob or the wire.
 
-A saved recipe can be an ingredient of another (2026-11-15, Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md).
+A saved recipe can be an ingredient of another (2026-11-15).
 Each recipe has a RECIPE FOOD (``RecipeFood``): a ``FoodItem`` whose `id` is the recipe's `id`, source
 ``FoodItemSource/recipe``, holding the whole batch counted in servings. A parent's line points at it like
 any food, always in servings (``RecipeFood/line(using:servings:id:)``), so nutrition, logging, scaling,
@@ -696,6 +709,12 @@ It changes no distance, score or coins.
 - ``WorkoutExerciseCatalog``
 - ``ExerciseHowTo``
 - ``ExerciseHowToCatalog``
+- ``ExerciseNameIndex``
+- ``WorkoutPack``
+- ``WorkoutPackContents``
+- ``WorkoutPackHowTo``
+- ``WorkoutPackAnimation``
+- ``WorkoutPackError``
 - ``WorkoutSuggestion``
 - ``PoolLength``
 - ``PoolSwimPlanner``
@@ -705,6 +724,30 @@ It changes no distance, score or coins.
 - ``PoolSwimDrill``
 - ``PoolSwimStroke``
 - ``PoolSwimCopy``
+
+### The workout pack
+
+The exercise catalog is data, not code: ``WorkoutPack`` reads the app's bundled copy of the workout pack
+(the `Workouts` folder, from `WorkoutPack/Workouts` in the repository; the format is `WorkoutPack/README.md`),
+and ``WorkoutExerciseCatalog`` (catalog rows, area loads, search aliases), ``ExerciseHowToCatalog`` (how-to
+entries and text) and the app's animation catalog serve what it read. It is read once, whole: every file
+it reads must match the manifest's size and SHA-256, every row must carry tokens this build knows, every
+how-to key must have English, the rows must match the manifest's names in order, and no drawn or former
+name may be another exercise's. One fault refuses the
+whole pack with one audit line (`workout.pack.load.failed`, ``WorkoutPackError/reason``), and the catalogs
+are then empty rather than partial. A build without the folder (the extensions) has no pack, silently.
+Since build step 3 the app plays the baked motions instead of a live engine: ``WorkoutPackContents/motionData(_:)``
+hands one motion file to the app's frame player, checked against the manifest's size and SHA-256 when it is
+first played (the 219 motions, 3.4 MB, are not hashed at load), and ``WorkoutPackContents/stillURL(_:figure:)``
+finds a still the manifest lists (`Stills-v1/{female,male}/exercise-NNN.png`).
+
+Since build step 4 the same files can also arrive as a downloaded pack. The app offers its folder with
+``WorkoutPack/offerDownloaded(_:)`` before anything reads the catalog, and ``WorkoutPack/served``, the copy
+every catalog reads, chooses once per process: the download when its version is above the bundled copy's,
+every file it lists (motions and stills too) matches its hash, and no bundled name is gone or has another animation id; else
+``WorkoutPack/bundled``, whole, with one audit line (`workout.pack.download.notUsed`). The download is read
+from the app's own clone in Caches, because iOS may replace the original while the app runs; an update is
+taken at the next launch. This module downloads nothing itself.
 
 ### Workout programming
 
@@ -717,14 +760,30 @@ first for trained lifters' main lifts, dumbbells and machines for beginners, ban
 fallbacks), and an ``ExerciseDifficulty`` fit; only then does the name break a tie. A row marked
 ``ExerciseTarget/variation`` (an easier or harder step, or a staple's work with another tool — 37 of
 the 59 exercises added to the catalog on 2026-10-21, all 22 of the owner's additions on
-2026-10-27, all nine of 2026-11-13, both of 2026-11-29, and all seven of 2026-12-13) competes only where no staple is eligible, or as the supported
+2026-10-27, all nine of 2026-11-13, both of 2026-11-29, all seven of 2026-12-13, and the Glute push-through of 2026-12-21) competes only where no staple is eligible, or as the supported
 variant for a mild injury, so adding variations fills gaps without moving the plans people already
-follow. A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is
+follow. The one exception is an *extra* slot (``WorkoutSlotSpec/isExtra``), where staples and variations
+compete on score alone.
+
+Leg days carry isolation slots as upper-body days do (the owner's call, 2026-12-21): Lower and Legs run
+Squat, Hinge, Lunge, then **Quads** and **Hamstrings** (Leg extension and Leg curl in a full gym), Calves,
+the hip pair and Core. The hip pair, **Adductors** and **Abductors**, is for an intermediate or advanced
+lifter in a space with the hip machine, past the level's cap (`WorkoutSlotSpec.beyondCapFor`, `gear`). Quads and Hamstrings are extras: where the space has nothing for them they are left out
+without a word (a home gym has no quads isolation), and where only variations or harder staples fit,
+the best fit wins (a home Hamstrings slot takes the Hamstring slider curl, not the advanced Nordic
+curl). A **Glutes** slot is added last only when the person asks for it — a word of their interests,
+sport or today's note is "glute" or "glutes" (``WorkoutSlotSpec/askedFor``; the interest words are
+singularized, so "Glutes" also nudges the picks named "glute") — and takes a kickback where there is a
+cable or the machine, a Donkey kick elsewhere, rather than the Lateral band walk the staple-first rule
+would force wherever there is a band. ``ExperienceLevel/maxSlotsPerDay`` counts lifting slots only,
+the core slot and an asked-for slot planned besides (``WorkoutProgram/plannedSlots(_:experience:words:)``),
+so a beginner's leg day keeps Quads and Hamstrings and leaves Calves out, and a time budget drops
+Glutes, then the hip pair, then Calves, then Hamstrings and Quads before the Lunge (main lifts are never dropped). A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is
 feasible, for the same reason. The trap bar, the sled, the rotary torso machine and the six machines of 2026-12-13 (biceps curl,
 lateral raise, shrug, high row, glute kickback, triceps extension) are gear of their own (``GymEquipment``,
 ticked by the Full gym preset only), so only a space that has one gets Trap-bar deadlift, the sled
 moves, the Rotary torso machine or those machines' exercises. The picker's
-`WorkoutExerciseCatalog.search` also matches `searchAliases`, the names people call a bundled exercise
+`WorkoutExerciseCatalog.search` also matches `searchAliases` (the pack's `Aliases-v1.json`), the names people call a bundled exercise
 by ("ab roller" for the Ab wheel); an alias only adds results after the direct matches, so a lookup
 that takes the first result resolves as before.
 ``WorkoutSafetyFilter`` gates equipment on the exercise's tool or any alternative plus every piece of
@@ -853,7 +912,8 @@ minutes of it, a subset in its order chosen for the day's worked areas,
 ``WorkoutSessionBlocks/shortWarmUpSeconds``) or not at all; ``WorkoutCoolDownMode`` keeps or drops the
 cool-down; and ``WorkoutSessionLength`` sets a 20, 30, 45 or 60-minute budget. ``WorkoutSessionTime``
 times a session by the guided runner's own rule — the plan card's estimate and the run's countdown start
-equal, and both count about a minute of changeover before each exercise after the first
+equal, and both count a changeover before each exercise after the first: between two lifts the rest the
+runner gives there (the finished lift's own, at least a minute), else about a minute
 (``WorkoutSessionTime/changeoverSeconds``; the warm-up and cool-down flows take none); for a row
 logged with no minutes, ``WorkoutSessionTime/estimatedMinutes(ofLogged:goal:)`` adds up the row's own
 lines the same way, as a floor the exercise score reads and nothing stores or draws — and
@@ -863,6 +923,22 @@ the balance drill), accessory sets, the warm-up ramp cut to its one set nearest 
 main-lift sets down to two. Main lifts are never dropped and
 nothing grows, so the injury limits and the guard's lighter sets hold; when even the shortest version is
 over, the note says how long it runs. A cardio session's descriptor minutes are capped instead.
+
+Supersets and drop sets (2026-12-21). ``WorkoutSupersets`` groups neighbouring lifts under one letter
+(A–K, no I; at most six lifts): `PrescribedExercise.superset` holds the letter, the plan line ends with the
+frozen cue " (superset A)", the group rests once after each round, and the switch between members is 0–30
+seconds (10 by default). ``WorkoutSessionTime`` times a group as one exercise, with one changeover.
+``WorkoutDropSet`` prescribes a drop straight after each working set of a rep-counted lift, with no rest: the
+weight down to 30–90 % (half by default) for a set number of reps or to failure, cued as
+" (drop set: 50%, to failure)". ``WorkoutSupersetPairing`` has the planner pair two opposing isolation
+accessories in its own sessions (Leg extension with Leg curl, a curl with a pushdown, hip adduction with
+abduction, Pec deck with Reverse pec deck, Front raise with Rear delt fly), always on, whatever the session
+length. After "Adjust with AI" it pairs a match with at least one lift new to the session, or any match when
+the request asks for a shorter workout or for supersets (`WorkoutAdjustmentRequest.Pairing`, English and
+Spanish frozen words); a session edited by hand is never paired again. The hip pair, for an intermediate or advanced lifter and
+only where both lifts are loaded and neither is eased for a sore area, also (never on a light day) drops to half the weight, to failure, after each working set.
+A planned drop is logged as a row of its own, marked in `ExerciseResult.plannedDrops`: progression, the working weight and the
+last-rep note read `ExerciseResult.ownSets`, so a drop never counts as a lighter set the person chose.
 
 Exercise preferences (``WorkoutExercisePreferences``, synced at the top level of the settings blob as
 `workoutHiddenExercises` and `workoutExerciseAlternates`, frozen names decoded tolerantly and bounded)
@@ -921,6 +997,11 @@ names none gets the load engine's suggestion, for the sets and reps as written �
 space owns and at the person's training age for the lift, as the planner's own sessions are (w6,
 2026-11-10: this path used to plan every lift as a beginner's, on no particular weights).
 
+An imported plan can give a lift a tempo (roadmap N15, 2026-12-22). It stays in the plan's line, which the import
+writes as "tempo 3-1-1-0"; ``LiftTempo/split(_:)`` reads it back out, so the line and the tempo are each shown once.
+``LiftTempoStyle`` says which half a lift begins with and what its halves are called, and ``LiftTempoClock`` counts a set
+for the Apple Watch. The count says where a rep at this tempo would be: it is never logged as the reps done.
+
 The planner's words are localized without touching what it stores (2026-10-20, idea 16). Every session-note sentence is a String Catalog key in ``WorkoutPlannerCopy``, composed in the device's language when the plan is built. The names the planner stores and matches stay frozen English — a session's name is what its guided log is saved under and what the rotation matches, a split's and a location's name are what the trainer export carries, the plan text is what the history parser reads — and screens draw them through ``WorkoutSessionNames``, ``WorkoutSplitDayNames``, `TrainingSplit.displayName`, ``WorkoutSlotNames``, ``WorkoutLocationNames`` (`WorkoutLocation.displayedName`, which a rename field saves back through `savedName(editing:)`) and ``WorkoutPlanLine``. FernletScoring's AI-free fallback workouts are saved under a frozen ``WorkoutFallbackName`` ("Suggested Light", "Mood Reset"), which `Workout.displayedName` draws localized (2026-10-20, Spanish round step 2).
 
 - ``WorkoutPlannerCopy``
@@ -952,6 +1033,10 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``WorkoutCoolDownMode``
 - ``WorkoutSessionTime``
 - ``WorkoutSessionBudget``
+- ``WorkoutSupersets``
+- ``WorkoutDropSet``
+- ``WorkoutPacingCue``
+- ``WorkoutSupersetPairing``
 - ``ExperienceLevel``
 - ``WorkoutLocation``
 - ``LocationTemplate``
@@ -985,6 +1070,10 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``CardioPace``
 - ``HeartRateZones``
 - ``WorkoutPlanRun``
+- ``LiftTempo``
+- ``LiftTempoStyle``
+- ``LiftTempoWord``
+- ``LiftTempoClock``
 - ``WorkoutRestGuidance``
 
 ### Load-aware progression and plateaus
@@ -1184,13 +1273,21 @@ same facts are in the logged text, `ExerciseResult.loggedLine`).
 
 The same record is written after the fact (idea 6): a correction re-records a lift's sets
 (`ExerciseResult.record(_:unit:)`), and a lift entered set by set in the Log sheet is recorded the
-way a run records it (`ExerciseResult.handLogged(name:sets:unit:equipment:effort:)`), each set a
+way a run records it (`ExerciseResult.handLogged(name:sets:unit:equipment:lastRep:)`), each set a
 ``LoggedSet``. When the sets were not all lifted at one weight the result keeps `setWeights` and its
 line spells them out ("(did 8 @ 100, 8 @ 100, 6 @ 95)"); the engine judges such a session at its
 heaviest set's weight, and a lighter set keeps it from counting as completed
 (`LiftExposure.workingSetReps`). `Workout.replaceExerciseLine(_:with:)` keeps the line in step
 with the record. A result parks the keys a newer build adds and writes them back, so a re-save here
 never drops them; an older build that drops `setWeights` still has them in the line.
+
+A lift is asked "How was the last rep?" instead of how it felt (2026-12-22): a ``LastRepNote``, easy, clean,
+slow, or a missed next rep and how far it got. `ExerciseResult.answerLastRep(_:)` writes it with the
+``ExerciseEffort`` it counts as, so the engine and an older build read the effort as before; an effort
+changed without the note wins over it (`ExerciseResult.lastRep`). ``LastRepComparison`` says whether the
+same sets went better than last time, and stays silent when they did not. The note never raises a weight:
+its one rule of its own is that a miss that got further than the miss before it holds the load and is not
+counted (`WorkoutLoadEngine.gotFurther(_:than:)`).
 
 - ``WorkoutLoadContext``
 - ``WorkoutLoadEngine``
@@ -1205,6 +1302,9 @@ never drops them; an older build that drops `setWeights` still has them in the l
 - ``LoggedSet``
 - ``LoadUnit``
 - ``ExerciseEffort``
+- ``LastRepNote``
+- ``LastRepSession``
+- ``LastRepComparison``
 - ``OverrideReason``
 - ``OverrideDirection``
 - ``EstimateConfidence``
@@ -1252,7 +1352,7 @@ never drops them; an older build that drops `setWeights` still has them in the l
 
 ### Coach plans
 
-The `CoachPlan v1` wire schema (Fernlet Coach spec §3.5): a 1-30 day plan authored OUTSIDE Fernlet
+The `CoachPlan` wire schema (Fernlet Coach spec §3.5): a 1-30 day plan authored OUTSIDE Fernlet
 and ingested through a review gate. Transport-agnostic — today it arrives via the manual clipboard
 exchange, later over the signed `fernlet-coach` mesh — so nothing here knows which pipe it came
 down.
@@ -1275,6 +1375,36 @@ the person's own with ``CoachPlanExerciseMatcher``: a name with one possible rea
 so, any other is a question only the person can answer. An exercise its author marks new stays new, and
 may bring its own short how-to steps (`ExerciseTarget.howTo`). A plan from Messages skips all of this.
 
+Two schema versions (2026-12-24). This build reads both and refuses a newer one
+(``CoachPlan/newestReadableSchemaVersion``), and writes the LOWEST that carries the plan
+(``CoachPlan/lowestSchemaVersion``), so a plan without the new keys is byte for byte what it always was.
+Version 2 is any plan with its coach's id (``CoachPlan/coachID``) or a structured exercise
+(``CoachExercise/isStructured``): a `superset` letter and
+its `switchSeconds`, a `dropSet` (`weightPercent`, `reps`), a `block` label, a `backup`
+(``CoachBackupExercise``), a `coachVideoID` (opaque, never an address), a `description` or a `weight`
+(``CoachExerciseWeight``: a number and `kg` or `lb` as the coach entered them, never converted; in the
+imported line as " @ 60 kg", where the guided run reads its starting weight). They are read
+leniently whatever version a paste declares, and an exchange packet carries them only under a format
+version of its own. An exercise's `catalogID` is read before its name
+(``CoachPlan/resolvingCatalogIDs(in:)``), and the coach's own name for it is what screens draw.
+
+**A coach is a UUID, never a name.** Coaches rename themselves, so `coachDisplayName` is only text to show,
+and what is stored points at ``CoachPlan/coachID``. A planned workout keeps it in ``PlannedWorkoutCoach``,
+with the coach's names for its exercises by the names Fernlet stores. The review, the calendar and the run
+draw those; the line, the log, history and the how-to page keep Fernlet's.
+
+What the run needs goes into `CoachExercise.line` as frozen cues, because a planned workout stores text:
+the rest and the switch (``WorkoutPacingCue``, " (rest 90 s) (switch 0 s)"), then those of
+``WorkoutDropSet`` and ``WorkoutSupersets``. ``WorkoutPlanRun`` reads them back, so a coach's rest,
+0 included, reaches the guided run. The range a plan may prescribe is ``CoachPlanLimits/restRange``, wider
+than the runner's own editor. The text reader groups lifts under a "Superset:" heading,
+by A1 / A2 marks or "… superset with …", and reads drop-set words ("drop to half, to failure").
+
+``CoachPlanSafetyCheck`` says why a prescribed exercise clashes with the person's limits or their
+equipment, one localized clause per conflict (``CoachPlanSafetyFlag``). It is pure, takes the exercises the
+plan's names mean, and holds a backup to the check its exercise meets; the plan review and a friend's
+shared workout both ask it.
+
 The `edits` half is what makes "a coach adjusts my month" possible rather than only "a coach
 hands me a new block": `days` proposes new workouts, while ``CoachPlanEdit`` rewrites or removes
 ones already on the calendar, targeted by the `PlannedWorkout.id` the trainer export echoes.
@@ -1296,7 +1426,11 @@ through `PlannedWorkout.displayedNotes` and `Workout.displayedNotes`.
 - ``CoachPlanDay``
 - ``CoachSession``
 - ``CoachExercise``
+- ``CoachBackupExercise``
+- ``PlannedWorkoutCoach``
 - ``CoachExerciseDefinition``
+- ``CoachPlanSafetyCheck``
+- ``CoachPlanSafetyFlag``
 - ``CoachPlanEdit``
 - ``CoachPlanEditAction``
 - ``CoachPlanStartPolicy``
@@ -1395,8 +1529,8 @@ The companion is called Sprout. ``CompanionName`` is where that name comes from:
 Fernlet's proximity vocabulary and records. ``PayloadType`` and ``ProximityCapability`` are the
 tokens FernletConnections reads into `ProximityNamespace.fernlet`'s vocabulary, which is where
 ProximityKit's core takes every token from; ``ProximityMode`` is the session mode Fernlet persists on
-its trust records and session logs, converted case for case by FernletConnections from the
-coordinator's own `ProximitySessionMode`, whose frozen raw values it shares; ``ProximityTrustedPeerRecord`` and ``TrainerAuditEvent`` are the trust records and
+its trust records and session logs, whose frozen raw values label Fernlet's connection policies, which is
+how FernletConnections reads a session's back; ``ProximityTrustedPeerRecord`` and ``TrainerAuditEvent`` are the trust records and
 audit rows Fernlet's `ProximityTrustVault` (FernletConnections) keeps and the snapshot persists: a
 coordinator's audits arrive converted from ProximityKit's own `ProximitySessionAudit` by
 FernletConnections' one conversion, while the vault builds its block, revoke and report rows itself

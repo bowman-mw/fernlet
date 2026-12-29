@@ -109,7 +109,8 @@ struct RecipeShareCodec {
                         micronutrients: webImport.micronutrients,
                         steps: recipe.steps,
                         // Only when the recipe has some: a recipe without alcohol sends no key.
-                        alcohol: webImport.macros.alcohol > 0 ? webImport.macros.alcohol : nil
+                        alcohol: webImport.macros.alcohol > 0 ? webImport.macros.alcohol : nil,
+                        fiber: webImport.macros.fiber > 0 ? webImport.macros.fiber : nil
                     )
                 )
             )

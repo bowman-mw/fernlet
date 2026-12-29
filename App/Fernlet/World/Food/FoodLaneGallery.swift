@@ -10,7 +10,7 @@ import UIKit
 /// build's screenshots (lane food-log): sheets and steps a simulator can't reach by tapping (no camera,
 /// no web lookup, a capture that needs a photo). DEBUG only; the raw values are test tokens.
 nonisolated enum FoodLaneScreen: String, CaseIterable, Identifiable, Sendable {
-    case meal, macros, review, adjust, serving, recent, targets, chooser, veil, camera, cameraOff
+    case meal, macros, review, adjust, serving, recent, targets, chooser, veil, camera, cameraBarcode, cameraLabel, cameraOff
     case remember, remembered, labelScan, productReview, mealPhoto
     /// The alcohol screens (ALC-4): a beer label whose saturated fat also disagrees, so "Yes, count
     /// the alcohol" leads to the review dialog; a spirit's web page, which asks on confirm; and the
@@ -20,7 +20,16 @@ nonisolated enum FoodLaneScreen: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 
     /// Whether the screen is a full-screen cover rather than a sheet.
-    var isCover: Bool { self == .camera }
+    var isCover: Bool { [.camera, .cameraBarcode, .cameraLabel].contains(self) }
+
+    /// What the camera covers say they see.
+    var cameraSubject: FoodCameraSubject {
+        switch self {
+        case .cameraBarcode: .barcode
+        case .cameraLabel: .label
+        default: .food
+        }
+    }
 }
 
 extension View {
@@ -46,10 +55,10 @@ private struct FoodLaneGalleryHook: ViewModifier {
             .sheet(item: $sheet) { screen in
                 FoodLaneGallerySheet(store: store, screen: screen)
             }
-            .fullScreenCover(item: $cover) { _ in
+            .fullScreenCover(item: $cover) { screen in
                 FoodCaptureCameraView(onBarcode: { _ in }, onLabel: { _ in }, onPhoto: { _ in }, onLibraryPick: { _ in },
                                       onAddByHand: {}, onUnavailable: {}, onClose: { cover = nil },
-                                      showsLiveCamera: false)
+                                      showsLiveCamera: false, openingSubject: screen.cameraSubject)
             }
     }
 }

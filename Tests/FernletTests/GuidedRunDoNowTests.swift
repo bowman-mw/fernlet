@@ -82,6 +82,7 @@ import FernletDomainModel
         #expect(run.currentSet == 3)
         #expect(run.setsCompletedForCurrent == 2)
         #expect(run.currentExercise?.leftAfterSets == nil)
+        run.skipRest(now: now)
         run.markSetDone(now: now)
         #expect(run.isFinishedNaturally)
 

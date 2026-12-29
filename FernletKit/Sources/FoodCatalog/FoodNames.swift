@@ -9,8 +9,8 @@ import SQLite3
 ///
 /// A food's identity is its frozen English catalog name and id. Those are what is saved, synced, shared,
 /// exported, matched and handed to the on-device model, in every language; a screen draws
-/// ``shown(_:)`` of the name and nothing else changes. English draws the name itself and opens no file,
-/// but for the few names USDA leaves unclear (``clearerEnglish``).
+/// ``shown(_:)-(String)`` of the name and nothing else changes. English draws the name itself and opens no file,
+/// but for the few names USDA leaves unclear (`clearerEnglish`).
 ///
 /// One small SQLite file per language, `FoodNames-<code>.sqlite`: the English name, the language's base
 /// name (Spain's Spanish for `es`) and, only where it differs, another country's ("MX"). Built by
@@ -20,7 +20,7 @@ import SQLite3
 /// A name the table does not hold (a person's own food, a branded product, a recipe) is drawn as it is.
 ///
 /// **Concurrency:** immutable but for a lock-guarded cache and statement; safe from any actor. A lookup is a
-/// primary-key read, cached up to ``cacheLimit`` names.
+/// primary-key read, cached up to `cacheLimit` names.
 public nonisolated final class FoodNames: @unchecked Sendable {
     /// The most drawn names kept in memory.
     static let cacheLimit = 2_000
@@ -123,7 +123,9 @@ public nonisolated final class FoodNames: @unchecked Sendable {
     /// A meal's title as a screen draws it: a title that is its foods' names ("Rice, white, cooked, Egg,
     /// whole") is drawn food by food; a title the person wrote is drawn as written.
     ///
-    /// - Parameter components: The meal's food names, in order.
+    /// - Parameters:
+    ///   - title: The meal's title as stored.
+    ///   - components: The meal's food names, in order.
     public static func shownTitle(_ title: String, components: [String]) -> String {
         guard !components.isEmpty else { return shown(title) }
         // The merged meal is named by its first three foods (`MealResolutionService.mergedIntoSingleMeal`).

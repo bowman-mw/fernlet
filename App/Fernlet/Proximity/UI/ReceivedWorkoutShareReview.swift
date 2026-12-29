@@ -76,13 +76,15 @@ private struct ReceivedWorkoutShareReview: View {
 
     var body: some View {
         if let packet {
+            let sender = store.receivedShareSender(of: share)
             FriendWorkoutReviewSheet(
-                packet: packet, suggestedDayKey: nil, senderName: share.senderDisplayName, store: store,
+                packet: packet, suggestedDayKey: nil, sender: sender, store: store,
                 onAdded: {
                     wasAdded = true
                     return true
                 },
-                onClosed: drop
+                onClosed: drop,
+                onBlock: { store.blockProximityPeer(signingPublicKey: $0, shownName: sender.name) }
             )
             // Added, then covered by another sheet before it closed: it must not come back to be added twice.
             .onDisappear { if wasAdded { drop() } }

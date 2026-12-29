@@ -126,4 +126,25 @@ struct DisposableCameraControllerTests {
         #expect(camera.isArmed == true)
         #expect(camera.windProgress == 0.0)
     }
+
+    // MARK: - The iPhone's own buttons
+
+    @Test func aPressShootsOnlyOnceTheFilmIsWound() {
+        let camera = CameraCaptureController()
+        #expect(DisposableCameraButtons.press(isArmed: camera.isArmed) == .shoot)
+        camera.disarm()
+        #expect(DisposableCameraButtons.press(isArmed: camera.isArmed) == .windFirst)
+        camera.advanceWind(progress: 0.9)
+        #expect(DisposableCameraButtons.press(isArmed: camera.isArmed) == .windFirst)
+        camera.advanceWind(progress: 1)
+        #expect(DisposableCameraButtons.press(isArmed: camera.isArmed) == .shoot)
+    }
+
+    @Test func theButtonsAreTheVolumeAgainWheneverAPressCouldDoNothing() {
+        #expect(DisposableCameraButtons.listens(isInFront: true, isCovered: false, canShoot: true, filmLeft: 1))
+        #expect(!DisposableCameraButtons.listens(isInFront: false, isCovered: false, canShoot: true, filmLeft: 1))
+        #expect(!DisposableCameraButtons.listens(isInFront: true, isCovered: true, canShoot: true, filmLeft: 1))
+        #expect(!DisposableCameraButtons.listens(isInFront: true, isCovered: false, canShoot: false, filmLeft: 1))
+        #expect(!DisposableCameraButtons.listens(isInFront: true, isCovered: false, canShoot: true, filmLeft: 0))
+    }
 }

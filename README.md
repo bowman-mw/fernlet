@@ -9,7 +9,7 @@ yourself — not how optimized you have been. No streaks. No calorie targets. No
 No servers anyone operates.
 
 [fernlet.com](https://fernlet.com) · [Privacy policy](Docs/Privacy-Policy.md) ·
-[Verifiability](Docs/Verifiability.md) · [Specification](Docs/FernletSpecificationV3.md) ·
+[Verifiability](Docs/Verifiability.md) ·
 [Accessibility](ACCESSIBILITY.md)
 
 </div>
@@ -33,7 +33,7 @@ sealed peer-to-peer mesh. There is no friend server, no follow button and no dis
 **Free and open source, permanently.** Fernlet has no purchase price, no subscription, no in-app
 purchases and no ads, and its full source code, including every line of the cryptography, is published
 here under the Mozilla Public License 2.0. The artwork has its own terms. These are commitments rather than launch
-pricing, and the app's US export-control assessment relies on them. See [Docs/Export-Compliance-Encryption.md](Docs/Export-Compliance-Encryption.md) §6A.
+pricing, and the app's US export-control assessment relies on them.
 
 **The code is open; the name and the artwork are not.** Fernlet™ is a trademark of Michael Bowman Olay.
 Forks are welcome under the Mozilla Public License 2.0, but they ship under their own name, icon and artwork. See
@@ -78,17 +78,16 @@ at the app and check that the published egress list is the whole list.
 | Path | What lives there |
 | --- | --- |
 | [`App/Fernlet/`](App/Fernlet) | The app target — composition root, `FernletStore`, and the tab surfaces. |
-| [`FernletKit/`](FernletKit) | Local SPM package: 29 modules (domain, persistence, crypto, the sealed `Private*` stores, the walled `AIProviders` + `CloudKitSync`, Fernlet's connection rules and social features on top of `ProximityKit`, UI kits, services). |
-| [`bowman-mw/proximitykit`](https://github.com/bowman-mw/proximitykit) | `ProximityKit`, the peer-to-peer subsystem (radios, identity, sealing, the mesh engine), in a repository of its own: FernletKit depends on its tag `0.4.0`, exactly, and its own CI builds and tests it. |
+| [`FernletKit/`](FernletKit) | Local SPM package: 32 modules (domain, persistence, crypto, the sealed `Private*` stores, the walled `AIProviders` + `CloudKitSync`, Fernlet's connection rules and social features on top of `ProximityKit`, UI kits, services). |
+| [`bowman-mw/proximitykit`](https://github.com/bowman-mw/proximitykit) | `ProximityKit`, the peer-to-peer subsystem (radios, identity, sealing, the mesh engine), in a repository of its own: FernletKit depends on its tag `0.5.0`, exactly, and its own CI builds and tests it. |
 | [`App/FernletWidgets/`](App/FernletWidgets), [`App/FernletShareExtension/`](App/FernletShareExtension) | Widget and recipe-share extension targets. |
 | [`Tests/FernletTests/`](Tests/FernletTests), [`Tests/FernletUITests/`](Tests/FernletUITests) | Unit tests (including the grep-walls) and UI tests. |
 | [`Site/`](Site) | The whole public web presence — static files only. See [`Site/README.md`](Site/README.md). |
-| [`Docs/`](Docs) | Spec, privacy policy, the wall documents, and the file/function indexes. |
+| [`Docs/`](Docs) | The privacy policy, what backs it up, the list of every network destination, and the map data's format and licence. |
 | [`Scripts/`](Scripts) | Wall checks, git hooks, doc-coverage scan, release checksum. |
 
-Start with [`Docs/FernletSpecificationV3.md`](Docs/FernletSpecificationV3.md) for the product and
-architecture in one document and [`Docs/FileIndex.md`](Docs/FileIndex.md) for a map of every source
-file, then the DocC landing page for
+Start with the app's own landing page
+([`Fernlet.md`](App/Fernlet/Documentation.docc/Fernlet.md)), then the DocC landing page for
 whichever module you are touching (`FernletKit/Sources/<Module>/Documentation.docc/<Module>.md`) —
 every type in the codebase carries a `///` doc comment, and
 [`Scripts/doc-coverage-scan.py`](Scripts/doc-coverage-scan.py) keeps it that way.
@@ -139,10 +138,15 @@ Scripts/install-git-hooks.sh
 
 [`Site/`](Site) is the entire public web presence — landing page, privacy policy, support page —
 as static HTML/CSS/JS with no build step, no cookies, no analytics and no external requests. It
-deploys to GitHub Pages from `main` via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)
-(Settings → Pages → Source: **GitHub Actions**); [`Site/README.md`](Site/README.md) covers the
-one-time setup, the custom-domain step, and the Cloudflare Pages alternative that can also serve
-the security headers GitHub Pages cannot.
+deploys from `main` via [`.github/workflows/pages.yml`](.github/workflows/pages.yml), to GitHub
+Pages or, once the repository variable `FERNLET_SITE_HOST` is `cloudflare`, to Cloudflare Pages,
+which also serves the security headers GitHub Pages cannot. [`Site/README.md`](Site/README.md)
+covers the setup and the move.
+
+[`CoachSite/`](CoachSite) is the site for Fernlet Coach, the app for coaches that is still being
+built. It is published to `coach.fernlet.com` by
+[`.github/workflows/coach-site.yml`](.github/workflows/coach-site.yml) under the same rules, with
+no script at all; see [`CoachSite/README.md`](CoachSite/README.md).
 
 `Site/privacy/index.html` is a generated copy of [`Docs/Privacy-Policy.md`](Docs/Privacy-Policy.md).
 That document is the source of truth, and the same text is pinned in three places — the document,
@@ -167,9 +171,10 @@ to use with VoiceOver, Voice Control, a larger text size or any other accessibil
 Everything here is licensed under the [Mozilla Public License 2.0](LICENSE), except:
 
 - **Fernlet's own artwork and sounds**, which have their own [artwork terms](ARTWORK-LICENSE.md).
-- **The bundled fonts** in [`App/Fernlet/Fonts/`](App/Fernlet/Fonts), which are under the SIL Open Font
+- **The bundled fonts** in [`FernletKit/Sources/FernletUI/Resources/Fonts/`](FernletKit/Sources/FernletUI/Resources/Fonts), which are under the SIL Open Font
   License 1.1. Each family's copyright notice and license are in
-  [`App/Fernlet/Fonts/LICENSES/`](App/Fernlet/Fonts/LICENSES).
+  [`FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES/`](FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES).
+  The websites' copies in [`Site/fonts/`](Site/fonts) and [`CoachSite/fonts/`](CoachSite/fonts) are under the same license, with each family's text beside them.
 - **The third-party material** listed in [`NOTICE`](NOTICE).
 
 If you ship an app with Fernlet files you changed, you publish those changed files under the same

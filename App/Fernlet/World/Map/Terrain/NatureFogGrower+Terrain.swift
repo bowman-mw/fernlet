@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
+#if os(iOS)
 import WorldMapStore
+#endif
 
 nonisolated extension NatureFogGrower {
     /// The sand-ripple colours (the mockup's `ripples`).

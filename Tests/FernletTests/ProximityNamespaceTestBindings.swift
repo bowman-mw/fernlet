@@ -707,13 +707,13 @@ extension PeerNameDisplay {
 /// `family.vocabulary.routedTypes` (plan step A0.3.3), never respelled here.
 enum MeshRoutedTypeToken {
     /// `.fernlet`'s routed photo type.
-    static let photo = ProximityNamespace.fernlet.family.vocabulary.routedTypes.photo
+    static let photo = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes.photo
     /// `.fernlet`'s routed temporary-message type.
-    static let tempMessage = ProximityNamespace.fernlet.family.vocabulary.routedTypes.tempMessage
+    static let tempMessage = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes.tempMessage
     /// `.fernlet`'s routed heart type, whose manifest's item id is the gift id.
-    static let heart = ProximityNamespace.fernlet.family.vocabulary.routedTypes.heart
+    static let heart = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes.heart
     /// `.fernlet`'s reserved control type, registered for nothing.
-    static let control = ProximityNamespace.fernlet.family.vocabulary.routedTypes.control
+    static let control = ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes.control
 }
 
 /// The manifest mint in the shape the suites were written against, with the registry its retired
@@ -732,7 +732,7 @@ extension MeshRoutedManifest {
             meshID: meshID, target: target, typeToken: typeToken, contentHash: contentHash, size: size,
             createdAt: createdAt, hardDeadline: hardDeadline, contentKey: contentKey,
             recipientKeys: recipientKeys, identity: identity,
-            types: MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.routedTypes))
+            types: MeshRoutedTypeRegistry.increment1(ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes))
     }
 }
 
@@ -930,5 +930,47 @@ extension ProximityHost {
     /// (plan step A0.6.6).
     var proximitySupportDirectory: URL {
         proximityNamespace.installation.storage.directory(under: .applicationSupportDirectory)
+    }
+}
+
+// MARK: - A namespace's mesh, stated (ProximityKit 0.5.0)
+//
+// A namespace may have no mesh since 0.5.0, so its mesh radio, heartbeat, messages, record kinds and routed
+// types are optional. Every namespace the suites read them off states all five, and a fixture that stopped
+// would be a broken fixture, so the readers below stop there rather than hand a golden an empty value.
+
+extension ProximityNamespace.Radios {
+
+    /// The mesh's radio row, which this namespace states.
+    var statedMesh: ProximityNamespace.Radio {
+        guard let mesh else { preconditionFailure("the fixture namespace states no mesh radio") }
+        return mesh
+    }
+
+    /// The mesh's heartbeat datagram, which this namespace states.
+    var statedMeshHeartbeat: Data {
+        guard let meshHeartbeat else { preconditionFailure("the fixture namespace states no mesh heartbeat") }
+        return meshHeartbeat
+    }
+}
+
+extension ProximityNamespace.Vocabulary {
+
+    /// The mesh's messages, which this namespace states.
+    var statedMesh: ProximityNamespace.MeshMessages {
+        guard let mesh else { preconditionFailure("the fixture namespace states no mesh messages") }
+        return mesh
+    }
+
+    /// The membership record kinds, which this namespace states.
+    var statedRecordKinds: ProximityNamespace.MembershipRecordKinds {
+        guard let membershipRecordKinds else { preconditionFailure("the fixture namespace states no record kinds") }
+        return membershipRecordKinds
+    }
+
+    /// The routed types, which this namespace states.
+    var statedRoutedTypes: ProximityNamespace.RoutedTypes {
+        guard let routedTypes else { preconditionFailure("the fixture namespace states no routed types") }
+        return routedTypes
     }
 }

@@ -440,6 +440,17 @@ import Testing
     ///
     /// RE-MEASURED 2026-12-19 (watch plan step 8): `s3-grep` 12 → 13, for `WatchBoundaryTests`, what the Apple Watch
     /// app may link, import and ask for. Pinned by name in ``wallLines`` too. Counted off the line.
+    ///
+    /// MEASURED 2026-12-24 (coach links): a line of its own, `coach-links` 5, the suites that hold the off switch and
+    /// what a link from Fernlet Coach may do. Pinned by name in ``wallLines`` too. Counted off the line.
+    ///
+    /// MEASURED 2026-12-26 (coach pairing): a line of its own, `coach-pairing` 10, the rules and the bytes Fernlet shares
+    /// with Fernlet Coach. Pinned by name in ``wallLines`` too. Counted off the line.
+    ///
+    /// MEASURED 2026-12-27 (meeting a coach): a line of its own, `coach-meeting` 13, the trainee's side in the app, and
+    /// `coach-pairing` 10 → 11 for `CoachHandOverQuestionTests`. Pinned by name in ``wallLines`` too. Counted off the lines.
+    /// The same day (files, check-ins and copies): `coach-pairing` 11 → 15 and `coach-links` 5 → 6 for signed links.
+    /// RE-MEASURED 2026-12-28 (check-ins): `coach-meeting` 13 → 25, six of them for a trainee's check-in. Counted off the line.
     private static let measuredSuiteNameCounts: [String: Int] = [
         "s3-grep": 13,
         "no-tracking": 2,
@@ -456,6 +467,9 @@ import Testing
         "household-in-person": 8,
         "household": 207,
         "recipe-wire": 1,
+        "coach-links": 6,
+        "coach-pairing": 15,
+        "coach-meeting": 25,
         "food-search": 14,
         "ai-errors": 3,
         "ai-deadline": 1,
@@ -504,6 +518,18 @@ import Testing
                                 "HouseholdTodayTalkTests", "HouseholdCatchUpTagsTests", "HouseholdCatchUpTrustTests",
                                 "HouseholdCatchUpSealedChannelTests", "CatchUpReviewTests"],
         "recipe-wire": ["RecipeMultipartWireTests"],
+        "coach-links": ["CoachLinkFormatTests", "CoachLinkOriginTests", "CoachLinkReceivingTests", "CoachLinkDecisionTests",
+                        "CoachLinkPagesTests", "CoachLinksBoundaryTests"],
+        "coach-pairing": ["CoachCheckInFileTests", "CoachCopyTests", "CoachHandOverFileTests", "CoachNewKeyTests",
+                          "CoachHandOverQuestionTests", "CoachHandOverTests", "CoachHandOverWireTests",
+                          "CoachLinkDocumentsTests",
+                          "CoachPairingAttackTests", "CoachPairingCodeTests", "CoachPairingJoiningTests",
+                          "CoachPairingRulesTests", "CoachPairingSafetyCodeTests", "CoachPairingWaitingTests",
+                          "CoachPairingWireTests"],
+        "coach-meeting": ["CoachBookTests", "CoachHandedOverTests", "CoachKeychainTests", "CoachMeetScreensTests",
+                          "CoachMeetingBoundaryTests", "CoachMeetingDoubleTests", "CoachMeetingHandOverTests",
+                          "CoachMeetingNamespaceTests", "CoachMeetingPageTests", "CoachMeetingPairingTests",
+                          "CoachMeetingQuestionTests", "CoachMeetingStopTests", "CoachRadioTrailTests"],
         "ai-errors": ["AIModelFailureTests", "AIModelFailureIOS27Tests", "LongPageModelTextTests"],
         "ai-deadline": ["AIModelDeadlineTests"],
         "food-search": ["IngredientSearchCorpusTests", "CatalogDefaultUnitSweepTests", "FoodIngredientIdentityTests",
@@ -1094,7 +1120,9 @@ import Testing
         "0.2.2": "c960648c2c101c4dd8525ff0f8778bb3ac1485a5",
         "0.3.0": "7d40beab1cd8754b91ea661c00b089c2fe103848",
         "0.3.1": "ab9f5ed413c44dbbca14767c1068f87c2f9d920b",
-        "0.4.0": "8a3a03a8abc5ad0fb2bdcc33966a9cf07b6a2b7c"
+        "0.4.0": "8a3a03a8abc5ad0fb2bdcc33966a9cf07b6a2b7c",
+        "0.4.1": "2fd9026c33b734e61b7f5f4d7e38fcdaa96c14db",
+        "0.5.0": "4873a3b40314edd177bdf51c7d5555cdb8324e1d"
     ]
 
     /// Every tag of the CryptoSwift fork Fernlet has pinned, each with the commit its tag names, under
@@ -1416,7 +1444,13 @@ import Testing
     /// 842 → 843 on 2026-12-18 for `CoachPlanPasteTests` (on no line).
     /// 843 → 847 on 2026-12-19 for the four AI suites that came with the iOS 27 job's lines.
     /// 847 → 848 the same day for `WatchBoundaryTests`, which joined `s3-grep`.
-    static let measuredInventoryRows = 848
+    /// 848 → 853 on 2026-12-24 for the five suites the new `coach-links` line names.
+    /// 853 → 863 on 2026-12-26 for the ten suites the new `coach-pairing` line names.
+    /// 863 → 877 on 2026-12-27 for `CoachHandOverQuestionTests` and the 13 suites the new `coach-meeting` line names.
+    /// 877 → 882 the same day for the four suites that joined `coach-pairing` and `CoachLinkOriginTests` on `coach-links`.
+    /// 889 → 890 on 2026-12-28 for `CoachLinkPairedTests`, which joined `coach-links`.
+    /// 890 → 896 the same day for the six suites of a trainee's check-in, which joined `coach-meeting`.
+    static let measuredInventoryRows = 896
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

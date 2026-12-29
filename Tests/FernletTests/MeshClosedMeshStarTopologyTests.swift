@@ -292,7 +292,6 @@ struct MeshClosedMeshStarTopologyTests {
             ranging: MockRangingProvider(),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0
         )

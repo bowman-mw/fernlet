@@ -33,7 +33,7 @@ final class CoachPlanExchangeTests: XCTestCase {
                           sets: String = "3",
                           reps: String = "\"8-10\"",
                           definition: String? = nil,
-                          schemaVersion: Int = CoachPlan.currentSchemaVersion) -> String {
+                          schemaVersion: Int = CoachPlan.baseSchemaVersion) -> String {
         let definitionJSON = definition ?? """
         {
           "name": "\(exerciseName)",
@@ -230,7 +230,7 @@ final class CoachPlanExchangeTests: XCTestCase {
 
     /// A newer schema is refused outright rather than half-read.
     func testValidateRejectsNewerSchemaVersion() throws {
-        let plan = try decoded(planJSON(schemaVersion: CoachPlan.currentSchemaVersion + 1))
+        let plan = try decoded(planJSON(schemaVersion: CoachPlan.newestReadableSchemaVersion + 1))
         let issues = plan.validate(knownExerciseNames: catalogNames)
         XCTAssertEqual(issues.count, 1, "a newer schema must short-circuit, not list downstream noise")
         XCTAssertTrue(issues[0].isBlocking)

@@ -68,18 +68,31 @@ struct NutritionTargetsEditor: View {
         return NutritionTargetCalculator.targets(for: settings)
     }
 
-    /// The footer/caution copy, a `LocalizedStringKey` (as a `String` every variant was drawn verbatim).
-    /// Swaps to a gentle heads-up whenever the displayed totals read above the
-    /// stated calories — strongest when protein + fat alone clear the target, a softer variant when only
-    /// the carb minimum pushes the sum over; otherwise it explains the residual honestly without
-    /// promising the numbers always add up exactly.
-    private var footerText: LocalizedStringKey {
+    /// The caution when the displayed totals read above the stated calories, a `LocalizedStringKey` (as a
+    /// `String` every variant was drawn verbatim): strongest when protein + fat alone clear the target, a
+    /// softer variant when only the carb minimum pushes the sum over. Nil when they don't, and then
+    /// ``derivationNote`` explains the residual. A caution is always drawn whole.
+    private var totalsCaution: LocalizedStringKey? {
         if proteinAndFatExceedCalories {
             return "Your protein and fat alone are above your calorie target, so carbs sit at a gentle minimum and the totals come out a little higher than your calories."
         }
         if totalsExceedCalories {
             return "Your protein and fat leave less room than the carb minimum, so the totals come out a little above your calories."
         }
+        return nil
+    }
+
+    /// Where the numbers come from: a short line, with the whole explanation behind More.
+    private var derivationNote: SettingsMoreText {
+        let font = look == nil ? Font.fernlet(.bodySmall) : FernletFramedFont.body
+        return hasAnyOverride
+            ? SettingsMoreText(short: "Clear a field to let Fernlet set it again.", full: derivationText, font: font)
+            : SettingsMoreText(short: "These come from your goal and profile. Type a number to set your own.", full: derivationText, font: font)
+    }
+
+    /// The whole explanation. It is honest about the residual without promising the numbers always add up
+    /// exactly.
+    private var derivationText: LocalizedStringKey {
         // With Show calories off, the footnote never talks about "your calories" — the card above
         // promised not to put calorie figures in front of the user, and the two must agree.
         guard store.settings.showCalories else {
@@ -148,11 +161,7 @@ struct NutritionTargetsEditor: View {
                 // as "carbs rebalanced", not "carbs ignored".
                 carbsRow
 
-                Text(footerText)
-                    .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
-                    .foregroundStyle(totalsExceedCalories ? (look?.text ?? Color.bark) : (look?.dim ?? Color.slate))
-                    .fernletWrappingText()
-                    .accessibilityIdentifier("nutritionTargets.footer")
+                footer
 
                 if let note = lowTargetNote {
                     Text(note)
@@ -165,6 +174,21 @@ struct NutritionTargetsEditor: View {
                 caloriesOffNote
             }
         }
+    }
+
+    /// The note under the figures: the caution, whole, when there is one, else where the numbers come from.
+    private var footer: some View {
+        Group {
+            if let caution = totalsCaution {
+                Text(caution)
+                    .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fernletWrappingText()
+            } else {
+                derivationNote
+            }
+        }
+        .accessibilityIdentifier("nutritionTargets.footer")
     }
 
     /// Says why a calorie figure is on screen while "Show calories" is off, and offers the one tap

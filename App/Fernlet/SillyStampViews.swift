@@ -6,6 +6,7 @@
 //  says a stamp was just earned. In the app only — a stamp never raises a notification.
 //
 
+import FernletLook
 import SwiftUI
 import FernletUI
 import FernletFoundation

@@ -178,8 +178,15 @@ final class DataExportTests: XCTestCase {
     /// A user's authored cooking steps (F5) and their planner day-assignments (F3) are their own data, so
     /// "export my data" must carry both: the recipe's `steps` (a step's timer rendered inline) and the
     /// day's `plannedMeals` (recipe names). Guards against the export projection silently dropping either.
+    ///
+    /// The export writes a step's time in the person's locale, as the recipe page does (the owner-facing
+    /// rule, pinned with fixed locales in `RecipeStepTagTextTests`), so the expected tag line is built in
+    /// the simulator's locale: a fresh simulator takes its first language from the Mac, and an en-CA
+    /// language writes "10 mins" where en-US writes "10 min".
     func testExportCarriesRecipeStepsAndPlannedMeals() throws {
         let (store, _, _) = makeTestStoreWithRepositories()
+        let simmer = RecipeStep(text: "Simmer gently", durationSeconds: 600)
+        let simmerTags = try XCTUnwrap(RecipeStepTagText.line(for: simmer), "a timed step has a tag line")
 
         let recipe = store.addRecipe(
             name: "Ragù",
@@ -188,7 +195,7 @@ final class DataExportTests: XCTestCase {
             ingredients: [ManualRecipeIngredientInput(name: "Onion", quantity: 1, unit: "each", protein: 1, carbs: 9, fat: 0)],
             steps: [
                 RecipeStep(text: "Chop the onion"),
-                RecipeStep(text: "Simmer gently", durationSeconds: 600)
+                simmer
             ])
         // Assign it to today via the planner so the day carries a `plannedRecipeIDs` row.
         store.planRecipe(recipe.id, date: store.todayKey)
@@ -196,7 +203,7 @@ final class DataExportTests: XCTestCase {
         let export = store.buildDataExport()
 
         let exportedRecipe = try XCTUnwrap(export.recipes.first { $0.name == "Ragù" })
-        XCTAssertEqual(exportedRecipe.steps, ["Chop the onion", "Simmer gently (10 min)"],
+        XCTAssertEqual(exportedRecipe.steps, ["Chop the onion", "Simmer gently (\(simmerTags))"],
                        "authored cooking steps (with timers) must survive the export")
 
         let plannedDay = try XCTUnwrap(export.days.first { $0.day == store.todayKey })

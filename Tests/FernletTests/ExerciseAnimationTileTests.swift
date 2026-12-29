@@ -3,6 +3,7 @@ import CoreGraphics
 import Testing
 import FernletDomainModel
 @testable import Fernlet
+@testable import FernletExerciseArt
 
 /// The approved exercise animations' tile (package revision r12) in the how-to sheet.
 ///
@@ -195,7 +196,7 @@ struct ExerciseAnimationTileTests {
     /// mark; it ignores Smart Invert, stops off screen and in the background, and is 4:3 at the
     /// demonstration's width.
     @Test func theTileSharesTheDemonstrationsAccessAndStopsWhenUnseen() throws {
-        let tile = try RepoRoot.source("App/Fernlet/ExerciseAnimationTile.swift")
+        let tile = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseAnimationTile.swift")
         for needle in [".accessibilityLabel(ExerciseDemonstrationSpokenName.text(for: exerciseName))",
                        ".modifier(ExerciseDemonstrationPauseAccess(pausable: animates, isPaused: isPaused, toggle: togglePause))",
                        "ExerciseDemonstrationPauseBadge(isPaused: isPaused)", ".accessibilityElement(children: .ignore)",
@@ -210,26 +211,28 @@ struct ExerciseAnimationTileTests {
         }
         #expect(!tile.contains("Text(\""), "the tile adds no display string of its own")
         let view = try RepoRoot.source("App/Fernlet/ExerciseDemonstrationView.swift")
-        #expect(view.components(separatedBy: "Text(\"Demonstration of ").count - 1 == 1,
+        let chrome = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseDemonstrationChrome.swift")
+        #expect(!view.contains("Text(\"Demonstration of "), "the spoken name lives in the shared chrome only")
+        #expect(chrome.components(separatedBy: "Text(\"Demonstration of ").count - 1 == 1,
                 "the spoken name is written once, so its catalog key keeps one comment")
         #expect(view.contains("private var spokenName: Text {\n        ExerciseDemonstrationSpokenName.text(for: exerciseName)"))
     }
 
     /// One renderer on one serial queue, reached only through the frame source; no web view anywhere.
     @Test func oneRendererOnOneQueueAndNoWebView() throws {
-        let player = try RepoRoot.source("App/Fernlet/ExerciseAnimationPlayer.swift")
+        let player = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseAnimationPlayer.swift")
         #expect(player.components(separatedBy: "DispatchQueue(label:").count - 1 == 1)
         #expect(player.components(separatedBy: "ExerciseAnimationRenderer()").count - 1 == 1)
         #expect(player.contains("dispatchPrecondition(condition: .onQueue(queue))"))
         #expect(player.contains("static let shared = ExerciseAnimationFrameSource()"))
-        for path in ["App/Fernlet/ExerciseAnimationPlayer.swift", "App/Fernlet/ExerciseAnimationTile.swift",
+        for path in ["FernletKit/Sources/FernletExerciseArt/ExerciseAnimationPlayer.swift", "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationTile.swift",
                      "App/Fernlet/ExerciseHowToSheet.swift", "App/Fernlet/ExerciseDemonstrationView.swift"] {
             let source = try RepoRoot.source(path)
             for banned in ["WKWebView", "import WebKit"] {
                 #expect(!source.contains(banned), "\(path) names \(banned): the animations never use a web view")
             }
         }
-        let tile = try RepoRoot.source("App/Fernlet/ExerciseAnimationTile.swift")
+        let tile = try RepoRoot.source("FernletKit/Sources/FernletExerciseArt/ExerciseAnimationTile.swift")
         #expect(!tile.contains("ExerciseAnimationRenderer("), "the tile draws through the shared frame source only")
     }
 }

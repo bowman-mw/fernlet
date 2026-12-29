@@ -64,7 +64,7 @@ enum MeshReconcileFixtures {
         head: MeshEpochRef?
     ) -> MeshNetworkManager {
         let manager = MeshNetworkManager(
-            store: store, transport: FakeMeshTransportSession(), identity: identity
+            store: store, transport: FakeMeshTransportSession(), identity: identity, envelopeClock: MeshTestClock.now
         )
         MeshMergeWire.start(manager, ledger: ledger, founderKey: founderKey, meshID: meshID)
         if let head {

@@ -249,9 +249,11 @@ jobs:
           set -euo pipefail
           log="$RUNNER_TEMP/docc.log"
           status=0
+          # One architecture: the docs are the same for each, and with iOS 27 as the minimum Xcode 27 builds
+          # the packages for arm64 alone, so the extensions' x86_64 half found no FernletExchange to import.
           xcodebuild docbuild -workspace Fernlet.xcworkspace -scheme Fernlet \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/docc" \
-            2>&1 | tee "$log" || status=$?
+            ARCHS=arm64 2>&1 | tee "$log" || status=$?
           mkdir -p "$RUNNER_TEMP/doccarchives"
           find "$RUNNER_TEMP/docc/Build/Products" -name '*.doccarchive' -type d -prune \
             -exec cp -R {} "$RUNNER_TEMP/doccarchives/" \;
@@ -267,11 +269,23 @@ jobs:
           python3 Scripts/docc-warnings.py "$log" "$GITHUB_WORKSPACE" --max 0 --list >> "$GITHUB_STEP_SUMMARY" || status=1
           exit "$status"
 
+      # One file, because upload-artifact refuses a path with a colon in it and DocC names its pages after
+      # the symbols (`encode(to:).json`; run 49175730071, 2026-12-13).
+      - name: Pack the archives
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d "$RUNNER_TEMP/doccarchives" ]; then
+            tar -czf "$RUNNER_TEMP/doccarchives.tar.gz" -C "$RUNNER_TEMP" doccarchives
+          else
+            echo "::warning::No DocC archives to pack: the build step did not get that far."
+          fi
+
       - name: Keep the archives
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: doccarchives
-          path: ${{ runner.temp }}/doccarchives
+          path: ${{ runner.temp }}/doccarchives.tar.gz
           retention-days: 14
           if-no-files-found: warn

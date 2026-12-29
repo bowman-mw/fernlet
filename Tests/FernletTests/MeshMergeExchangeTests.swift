@@ -174,7 +174,7 @@ enum MeshMergeWire {
             moved += 1
             let envelope = try JSONDecoder().decode(ProximityIdentityEnvelope.self, from: frame.data)
             let plaintext = try envelope.verify(
-                identityService: node.manager.identityForTesting, replayCache: node.replayCache
+                identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
             )
             DeviceBindingID.$testOverride.withValue(.identifier(MeshP3Acceptance.install)) {
                 node.manager.proximityCoordinator(
@@ -258,10 +258,10 @@ struct MeshMergeExchangeTests {
             "the rig needs three distinct provisioned identities"
         )
         let managerA = MeshNetworkManager(
-            store: storeA, transport: FakeMeshTransportSession(), identity: idA
+            store: storeA, transport: FakeMeshTransportSession(), identity: idA, envelopeClock: MeshTestClock.now
         )
         let managerB = MeshNetworkManager(
-            store: storeB, transport: FakeMeshTransportSession(), identity: idB
+            store: storeB, transport: FakeMeshTransportSession(), identity: idB, envelopeClock: MeshTestClock.now
         )
 
         // B's branch admitted somebody A never saw. A's ledger is B's minus that one record — the

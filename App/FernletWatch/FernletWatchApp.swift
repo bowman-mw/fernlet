@@ -7,14 +7,20 @@ import SwiftUI
 /// network code of its own; `WatchBoundaryTests` holds both.
 @main
 struct FernletWatchApp: App {
-    /// Made with the app, so a plan the iPhone sent while it was closed is taken in at once.
-    @State private var keeper = WatchRunKeeper()
+    /// Made with the app, so a plan the iPhone sent while it was closed is taken in at once. What changes in it redraws the
+    /// faces and cards (step 11).
+    @State private var keeper = WatchPieceReloads.followedKeeper()
+    /// Whether Apple's street map can load.
+    @State private var connection = WatchConnection()
 
     var body: some Scene {
         WindowGroup {
             WatchRootView()
                 .environment(keeper)
+                .environment(connection)
         }
+        // A list for the faces and cards, or the word that a bottle was counted, with Fernlet off screen (step 11).
+        .backgroundTask(.watchConnectivity) { await keeper.takeWhatCame() }
     }
 }
 
@@ -22,72 +28,81 @@ struct FernletWatchApp: App {
 struct WatchRootView: View {
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.scenePhase) private var scenePhase
+    /// The page turned to outside a workout, and what is opened over it: the pages Start opens before a workout outdoors
+    /// (watch plan step 10) and Today's own (step 11). Gone once a run starts.
+    @State private var route = WatchHomeRoute()
+    /// The page a face's piece, a card or a control asked for (step 11), taken in outside a workout only, and gone once
+    /// ``route`` has it.
+    @State private var page: WatchDoor?
+    private let doorway = WatchDoorway.shared
 
     var body: some View {
-        NavigationStack {
-            if let run = keeper.carrier.run {
-                if run.isDone { WatchFinishView(run: run) } else { WatchRunView(run: run) }
-            } else if keeper.carrier.continuedOnPhone {
-                WatchContinuedView(title: keeper.carrier.continuedTitle)
-            } else if keeper.carrier.needsUpdate {
-                WatchUpdateView()
-            } else {
-                WatchHomeView()
+        NavigationStack(path: $route.path) {
+            Group {
+                if let run = keeper.carrier.run {
+                    if run.isDone { WatchFinishView(run: run) } else { WatchRunView(run: run) }
+                } else if keeper.carrier.continuedOnPhone {
+                    WatchContinuedView(title: keeper.carrier.continuedTitle)
+                } else if keeper.carrier.needsUpdate {
+                    WatchUpdateView()
+                } else {
+                    WatchHomePages(route: $route)
+                }
             }
+            .navigationDestination(for: WatchHomeRoute.Step.self) { step in opened(step) }
         }
+        .onChange(of: keeper.carrier.run?.sessionID) { route.runChanged() }
+        .onChange(of: keeper.carrier.canStart) { if !keeper.carrier.canStart { route.cannotStart() } }
         .sheet(isPresented: isAsking) {
             if let run = keeper.carrier.run, let lift = run.exercises.first(where: { $0.id == keeper.liftAsked }) {
-                WatchLiftFeelView(name: lift.displayedName, title: run.title)
+                WatchLiftFeelView(name: lift.displayedName, title: run.title, nextRep: GuidedWorkoutRunState.nextRep(of: lift),
+                                  rest: run.isBetweenLifts && !run.isPaused ? run.restWindow : nil)
+                    // A superset's next lift is a question of its own.
+                    .id(lift.id)
             }
         }
         .sensoryFeedback(trigger: keeper.cue) { _, cue in cue.playedHere ? nil : cue.feedback }
-        .onChange(of: scenePhase, initial: true) { _, phase in keeper.sceneChanged(isActive: phase == .active) }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            keeper.sceneChanged(isActive: phase == .active)
+            if phase == .background { keeper.sceneLeft() }
+        }
+        .onOpenURL { url in if let door = WatchDoor(url) { doorway.ask(for: door) } }
+        .onChange(of: doorway.asked, initial: true) {
+            if doorway.asked != nil { page = doorway.answer(duringWorkout: keeper.carrier.run != nil) }
+        }
+        .onChange(of: page, initial: true) {
+            guard let door = page else { return }
+            route.open(door)
+            page = nil
+        }
+        // Only once Fernlet is on screen: watchOS also builds the scene in the background, where it asks nothing.
+        .task(id: scenePhase) { if scenePhase == .active { await keeper.askLocationAtOpening() } }
+    }
+
+    /// A page opened over the first two.
+    @ViewBuilder private func opened(_ step: WatchHomeRoute.Step) -> some View {
+        switch step {
+        case .outdoor(let step): outdoorPage(step)
+        case .today(.water): WatchWaterPage(close: close)
+        case .today(.feeling): WatchFeelingPage(close: close)
+        case .today(.breathe): WatchSlowBreathingPage(close: close)
+        case .today(.grounding): WatchGroundingPage(close: close)
+        }
+    }
+
+    private func close() { route.path = [] }
+
+    /// A page Start opened, for the plan on offer.
+    @ViewBuilder private func outdoorPage(_ step: WatchOutdoorStep) -> some View {
+        let title = keeper.carrier.plan?.title ?? ""
+        switch step {
+        case .question: WatchOutdoorQuestionView(title: title) { route.path.append(.outdoor($0)) }
+        case .locationOff(let isApproximate): WatchLocationOffView(title: title, isApproximate: isApproximate)
+        }
     }
 
     private var isAsking: Binding<Bool> {
         Binding { keeper.liftAsked != nil } set: { if !$0 { keeper.answerLift(nil) } }
-    }
-}
-
-/// The first page: today's workout, ready to start, or what to do to get one.
-struct WatchHomeView: View {
-    @Environment(WatchRunKeeper.self) private var keeper
-    /// Finished workouts on the watch before the page says so.
-    private static let nearlyFull = 3
-
-    var body: some View {
-        let carrier = keeper.carrier
-        // Full by size too (1 MB, step 9's pick G), which can come before the count.
-        let isNearlyFull = carrier.waiting.count >= Self.nearlyFull || carrier.isFull
-        WatchPage {
-            if isNearlyFull { waiting(carrier.waiting.count, isFull: carrier.isFull) }
-            if let plan = carrier.plan {
-                Button { if !keeper.start() { return } } label: {
-                    WatchRow(name: plan.title, end: Text("Start"), isOn: carrier.canStart)
-                }
-                .buttonStyle(.plain)
-                .disabled(!carrier.canStart)
-                .handGestureShortcut(.primaryAction)
-                .accessibilityIdentifier("watch.home.start")
-            } else if !isNearlyFull {
-                Text("No workout ready", comment: "Apple Watch, first page: there is no workout to start.").watchHeading()
-                Text("Approve today’s workout on your iPhone, and it shows up here.", comment: "Apple Watch, first page: under 'No workout ready'.").watchLine()
-            }
-        } buttons: {
-            if isNearlyFull {
-                Text("Nothing is deleted", comment: "Apple Watch: under 'Reconnect your iPhone soon'. The waiting workouts stay on the watch.").watchLine()
-            }
-        }
-        .modifier(WatchTitle(title: Text("Fernlet"), color: isNearlyFull ? WatchLook.gold : WatchLook.moss))
-    }
-
-    @ViewBuilder private func waiting(_ count: Int, isFull: Bool) -> some View {
-        let room = isFull ? 0 : WatchRunCarrier.maxWaiting - count
-        Text("Reconnect your iPhone soon", comment: "Apple Watch, first page: finished workouts are waiting for the iPhone and space is running short.").watchHeading()
-        Text("\(count) workouts are waiting on this watch.", comment: "Apple Watch, first page: finished workouts the iPhone has not taken in yet.").watchLine()
-        if room > 0 {
-            Text("There’s room for \(room) more.", comment: "Apple Watch, first page: how many more finished workouts the watch can hold.").watchLine()
-        }
     }
 }
 

@@ -5,8 +5,8 @@ Usage: Scripts/cloudkit-schema-check.py <exported.ckdb> [--expected <file.json>]
                                         [--write-merged <out.ckdb>]
 
 <exported.ckdb> is the text file `xcrun cktool export-schema` writes (CloudKit Schema
-Language). The expected schema is Docs/CloudKit-Expected-Schema.json unless --expected
-names another file. The script reads both files and prints; it never talks to CloudKit
+Language). The expected schema is Tests/TestData/CloudKit-Expected-Schema.json unless
+--expected names another file. The script reads both files and prints; it never talks to CloudKit
 and writes nothing unless --write-merged is given.
 
 --write-merged <out.ckdb> also writes a schema file holding everything in the export plus
@@ -196,7 +196,7 @@ def main(argv):
         return 2
     if expected_path is None:
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        expected_path = os.path.join(root, "Docs", "CloudKit-Expected-Schema.json")
+        expected_path = os.path.join(root, "Tests", "TestData", "CloudKit-Expected-Schema.json")
     if len(args) != 1 or args[0] in ("-h", "--help"):
         print(__doc__, file=sys.stderr)
         return 2

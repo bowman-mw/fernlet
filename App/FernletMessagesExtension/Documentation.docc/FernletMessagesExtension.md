@@ -155,7 +155,7 @@ Nothing of its own. The composer used to remember the last-picked recipe in the 
 could never clear it — and that write was removed on 2026-09-23. Its only writes are the review-inbox
 records, which the app consumes and its wipe clears, and — since 2026-11-30 — the one outgoing file
 attachment in the App Group's `FernletMessages/Outgoing/`, which the next attachment replaces and the
-app's wipe clears too (`Docs/PrivacyWipeCoverage.md`). It is the App Group rather than the
+app's wipe clears too (`Tests/FernletTests/PrivacyWipeCoverageTests.swift`). It is the App Group rather than the
 extension's temporary directory for exactly that reason: the app can reach it.
 
 The appex ships its own `PrivacyInfo.xcprivacy`, because App Store Connect checks each executable
@@ -236,8 +236,8 @@ the envelope's own and opens as the same packet, and its face), `LocalizationBou
 every shipping-code wall, which since 2026-09-23 is held to
 the full set of shipping roots by
 `PowerOfTenBoundaryTests.everyShippingCodeWallScansEveryShippingRoot`. What a simulator cannot check
-— two phones, real delivery, locked devices — is the checklist in
-`Docs/MessagesExtensionReleaseChecklist.md`.
+— two phones, real delivery, locked devices — is checked by hand
+before a release.
 
 ``MessageTransportProbe`` is the Phase-0 device probe for carrying opaque bytes in `MSMessage.url`.
 It has no call site, in shipping code or tests.

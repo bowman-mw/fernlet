@@ -170,7 +170,7 @@ public struct CompanionThoughtPayload: AIContextPayload {
     /// `MemoryAgent.allowedPayloadKinds` (the payload itself has had no memory field since
     /// 2026-12-12). See ``AIContextPayload/payloadKind``.
     public let payloadKind = "companion-thought"
-    /// The companion's name: the person's choice, or Sprout. Typed by the person, so ``init`` cleans and
+    /// The companion's name: the person's choice, or Sprout. Typed by the person, so the initializer cleans and
     /// caps it like every other name that reaches a prompt.
     public let companionName: String
     /// Signal tokens as `DerivedSignalFactory` states them; the prompt says them in words.

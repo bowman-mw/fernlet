@@ -8,6 +8,7 @@
 // its sides (both drawn here from the half rows, NEW). The colours each look number picks, and the names VoiceOver reads, are below.
 
 import FernletHousehold
+import FernletLook
 import SwiftUI
 
 /// One colour a look can pick, with its name.

@@ -1436,7 +1436,7 @@ extension MeshConvergenceRun {
            member.node.manager.routedTypeRegistryForTesting?.entry(for: token) == nil { return true }
         if overlay.heartDeferredRecipient == member.index,
            token == MeshRoutedTypeToken.heart,
-           !member.node.manager.mayCommitRoutedHeartLedgerJudgement { return true }
+           !member.node.manager.mayCommitRoutedLedgerJudgement { return true }
         return false
     }
 

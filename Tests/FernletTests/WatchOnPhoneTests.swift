@@ -91,9 +91,9 @@ struct WatchOnPhoneTests {
     }
 
     /// A store with `planned` as today's approved workout, and the watch on the line.
-    private func linked(_ planned: WorkoutProgram.SessionSuggestion, watch: AwayWatch = AwayWatch()) -> FernletStore {
+    private func linked(_ planned: WorkoutProgram.SessionSuggestion, watch: AwayWatch? = nil) -> FernletStore {
         let store = makeTestStore(appGroupDirectory: directory)
-        store.startWatchLink(over: watch)
+        store.startWatchLink(over: watch ?? AwayWatch())
         let base = store.commitTodaysGuidedWorkoutPlan(intensity: .moderate)
         store.replaceGuidedWorkoutPlan(
             WorkoutProgram.DayPlan(splitName: "Test", dayTitle: "Day", sessions: [planned], droppedSlots: [], locationName: "Test"),
@@ -265,7 +265,8 @@ struct WatchOnPhoneTests {
             == "Your workout carries on here from set 2 of 2. Anything your watch records after this won't be used.")
         let cardio = GuidedOutdoorFixture.run([GuidedOutdoorFixture.part(60)])
         #expect(WatchRunWords.carriesOn(cardio)
-            == "Your workout carries on here from Steady cardio. Anything your watch records after this won't be used.")
+            == "Your workout carries on here from Steady cardio. Anything your watch records after this won't be used."
+            + " Your distance counts from here.")
     }
 
     // MARK: A higher maximum after a watch workout (D)

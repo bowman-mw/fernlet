@@ -156,7 +156,8 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
                                           protein: macros.protein, carbs: macros.carbs, fat: macros.fat,
                                           preciseMacros: wirePreciseMacros(for: foodItem, conversion: conversion),
                                           subRecipeIndex: subRecipeIndex[ingredient.foodItemId],
-                                          alcohol: macros.alcohol > 0 ? macros.alcohol : nil)
+                                          alcohol: macros.alcohol > 0 ? macros.alcohol : nil,
+                                          fiber: macros.fiber > 0 ? macros.fiber : nil)
         }
     }
 
@@ -180,7 +181,7 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
         guard foodItem.hasFractionalMacros else { return nil }
         let precise = conversion.scaledPreciseMacros(for: foodItem)
         guard precise.hasFractionalPart, precise.isValid else { return nil }
-        return precise.carrying(alcohol: 0)
+        return precise.carrying(alcohol: 0, fiber: 0)
     }
 }
 
@@ -215,7 +216,7 @@ public nonisolated enum ExchangeRecipePayloadValidator {
         ingredients.allSatisfy { ingredient in
             ingredient.quantity.isFinite && ingredient.quantity > 0 && ingredient.quantity <= 10_000
                 && ingredient.protein >= 0 && ingredient.carbs >= 0 && ingredient.fat >= 0
-                && (ingredient.alcohol ?? 0) >= 0
+                && (ingredient.alcohol ?? 0) >= 0 && (ingredient.fiber ?? 0) >= 0
                 && ingredient.preciseMacrosAgreeWithWholeGrams
         }
     }
@@ -368,7 +369,8 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
         // re-hashes the payload it decoded — without the keys it does not know. Step tags too, except
         // under scheme 3 (a recipe with alcohol), which only builds that read tags understand: there
         // they travel so the friend's copy cooks its alcohol off exactly as the sender's does.
-        let nested = ExchangeRecipePayloadBuilder.nestedPayload(for: definition, foodItems: foodItems, recipes: recipes)
+        // And the fibre counted at 2 kcal, which no version of the packet carries.
+        let nested = ExchangeRecipePayloadBuilder.nestedPayload(for: definition, foodItems: foodItems, recipes: recipes).droppingFiber()
         var payload = nested.droppingPreciseMacros().droppingSubRecipes()
         if !payload.carriesAlcohol { payload = payload.droppingStepTags() }
         if !includesNotes { payload.notes = "" }
@@ -462,18 +464,29 @@ public nonisolated struct ExchangeWorkoutWeight: Codable, Equatable, Sendable {
 /// One portable coach-plan exchange file. Its schema and canonical hash match the first file-based
 /// Shortcut release exactly, enabling the shared core to read all already-exported plan files.
 ///
-/// **Two format versions (2026-12-12).** A plan without ``weights`` is version 1, byte for byte what
+/// **Three format versions.** A plan without ``weights`` is version 1, byte for byte what
 /// every earlier build wrote and reads. A finished workout whose sender included their weights is
 /// version 2: an older reader would re-hash it without the key it doesn't know and call an honest file
 /// corrupt, so the version turns it away as a format it doesn't know instead. Each version carries only
 /// its own shape, and ``decode(_:)`` refuses them crossed even when the hash verifies, as
 /// ``RecipeExchangePacket`` does.
+///
+/// **Version 3 carries structured exercises (2026-12-24).** A plan with a superset, a drop set, a switch, a
+/// block, a backup, a coach's video, a description or a coach's weight (`CoachExercise/isStructured`), or with the id of the
+/// coach who wrote it (`CoachPlan/coachID`), writes keys a version 1
+/// or 2 reader would re-hash without, so it has a version of its own, and its plan's `schemaVersion` is 2.
+/// It never carries ``weights``, what a sender lifted: those belong to a shared workout, whose exercises are
+/// text. The weight a coach prescribes is the exercise's own key (`CoachExercise/weight`). The initializer
+/// stamps the plan with the lowest `schemaVersion` that carries it, so a plan without structured exercises
+/// still goes out as version 1, byte for byte as before.
 public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendable {
     public static let format = "fernlet.exchange.workout-plan"
     /// A plan without weights: every packet written before 2026-12-12, and every one without since.
     public static let formatVersion = 1
     /// A shared workout that carries the sender's weights, hashed with them.
     public static let weightsFormatVersion = 2
+    /// A plan with structured exercises or its coach's id (2026-12-24).
+    public static let structuredFormatVersion = 3
 
     public var format: String
     public var formatVersion: Int
@@ -500,7 +513,8 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
     /// The shared workout inside, or nil for a trainer's plan (several days or sessions, structured
     /// exercises, changes to planned workouts), which keeps the plan review.
     public var sharedWorkout: SharedWorkout? {
-        guard plan.coachDisplayName == ExchangeWorkoutPlanBuilder.senderLabel, plan.edits.isEmpty,
+        // The label is the app's, not a person's; a plan that says which coach wrote it is never a friend's.
+        guard plan.coachDisplayName == ExchangeWorkoutPlanBuilder.senderLabel, plan.coachID == nil, plan.edits.isEmpty,
               plan.newExercises.isEmpty, plan.days.count == 1, let day = plan.days.first, !day.isRestDay,
               day.sessions.count == 1, let session = day.sessions.first, session.exercises.isEmpty else { return nil }
         let lines = ExchangeWorkoutLine.lines(in: session.conditioning ?? "")
@@ -542,8 +556,10 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
     /// A packet for `plan`. `weights` is nil, or empty, for a plan that carries none.
     public init(plan: CoachPlan, weights: [ExchangeWorkoutWeight]? = nil) throws {
         let carried = weights?.isEmpty == false ? weights : nil
+        let plan = plan.atLowestSchemaVersion
         format = Self.format
-        formatVersion = carried == nil ? Self.formatVersion : Self.weightsFormatVersion
+        formatVersion = plan.needsStructuredVersion ? Self.structuredFormatVersion
+            : carried == nil ? Self.formatVersion : Self.weightsFormatVersion
         packetID = plan.planID
         originContentID = plan.planID
         self.plan = plan
@@ -563,7 +579,7 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
         guard data.count <= ExchangeLimits.maxWorkoutPlanPacketBytes else { throw ExchangePacketError.tooLarge }
         let packet = try ExchangeCoder.decode(WorkoutPlanExchangePacket.self, from: data)
         guard packet.format == format,
-              packet.formatVersion == formatVersion || packet.formatVersion == weightsFormatVersion else {
+              (formatVersion...structuredFormatVersion).contains(packet.formatVersion) else {
             throw ExchangePacketError.unsupportedFormat
         }
         let expected = try hash(format: packet.format, version: packet.formatVersion, packetID: packet.packetID,
@@ -574,8 +590,12 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
     }
 
     /// Version 1 carries no weights; version 2 carries at least one, each on its own line of a shared
-    /// workout, in line order, and a weight a person could have logged.
+    /// workout, in line order, and a weight a person could have logged. Version 3 carries at least one
+    /// structured exercise, or the coach's id, and no weights, and is the only one that may carry any.
     private var carriesItsVersionsShape: Bool {
+        let isStructured = plan.needsStructuredVersion
+        guard isStructured == (formatVersion == Self.structuredFormatVersion) else { return false }
+        if isStructured { return weights == nil && plan.schemaVersion >= CoachPlan.structuredSchemaVersion }
         guard let weights else { return formatVersion == Self.formatVersion }
         guard formatVersion == Self.weightsFormatVersion, !weights.isEmpty,
               let lineCount = sharedWorkout?.lines.count, weights.count <= lineCount else { return false }
@@ -974,6 +994,7 @@ private nonisolated struct WorkoutPlanHashInput: Codable {
     var packetID: UUID
     var originContentID: UUID
     var plan: CoachPlan
-    /// Version 2 only. Nil writes no key, so a version-1 digest is what it was before weights.
+    /// Version 2 only. Nil writes no key, so a version-1 digest is what it was before weights. Version 3
+    /// adds nothing here: its keys live on `CoachPlan` and `CoachExercise`, absent from every plan without them.
     var weights: [ExchangeWorkoutWeight]?
 }

@@ -1,3 +1,4 @@
+import FernletLook
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -91,7 +92,7 @@ struct WorldPhotoPlaceBar: View {
             Spacer(minLength: 8)
             Button(action: onCustomize) {
                 HStack(spacing: 6) {
-                    WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                    WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                     Text(WorldCustomizeCopy.open)
                 }
             }

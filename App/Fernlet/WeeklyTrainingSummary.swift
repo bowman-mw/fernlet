@@ -186,12 +186,13 @@ enum WeeklyTrainingSummaryBuilder {
         }
     }
 
-    /// One structured result: every set done with at least one rep, unless it was a ramp-up set.
+    /// One structured result: every set done with at least one rep (a planned drop is part of its set),
+    /// unless it was a ramp-up set.
     static func creditResult(_ result: ExerciseResult, index: [String: ExerciseTarget], into credit: inout [MuscleGroup: Double]) {
         guard result.calibration != .ramp,
               let target = index[WorkoutExerciseCatalog.normalizedName(result.name)],
               countsAsWorkingSets(target) else { return }
-        let done = result.repsPerSet.filter { $0 > 0 }.count
+        let done = result.ownSets.filter { $0.reps > 0 }.count
         add(sets: Double(done), of: target, to: &credit)
     }
 

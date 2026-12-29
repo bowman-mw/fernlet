@@ -210,7 +210,7 @@ nonisolated enum CoachPlanIssueCopy {
 
     /// "Row: 1200s rest is outside 0-900; it will be clamped." `s` is the seconds symbol.
     static func restClamped(name: String, seconds: Int) -> String {
-        String(localized: "coachPlan.issue.restClamped", defaultValue: "\(name): \(seconds)s rest is outside 0-\(CoachPlanLimits.maxRestSeconds); it will be clamped.", bundle: .module,
+        String(localized: "coachPlan.issue.restClamped", defaultValue: "\(name): \(seconds)s rest is outside 0-\(CoachPlanLimits.restRange.upperBound); it will be clamped.", bundle: .module,
                comment: "Coach plan review note (the plan still imports). Arguments: the exercise's name, its rest in seconds ('s' is the seconds symbol), then the most Fernlet accepts.")
     }
 

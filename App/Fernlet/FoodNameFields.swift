@@ -16,7 +16,7 @@ nonisolated extension Meal {
     /// The meal's title as a screen draws it: a title that is its foods' catalog names in the app's
     /// language, a title the person wrote as written. A saved recipe's meal keeps the recipe's own name.
     ///
-    /// Drawing only. ``name`` stays what is stored, matched and grouped by.
+    /// Drawing only. `name` stays what is stored, matched and grouped by.
     var shownName: String {
         guard mealSource == .manual else { return name }
         return FoodNames.shownTitle(name, components: componentSnapshots.map(\.name))

@@ -167,6 +167,7 @@ struct RecipePartsReviewModel {
     /// recipe's name for the share's note comes from (``nameAsRead(_:)``).
     private let readingAsRead: RecipePartsReading
 
+    /// - Parameter parts: The dish read in parts, with its pictures and where it came from.
     /// - Parameter initialPhoto: The picture the parts screen opens with already chosen as the dish's
     ///   photo (one recipe of a share that holds several comes with a proposal, owner pick
     ///   2026-12-02). Only a picture the photo offer lists is taken, so the person always sees the
@@ -408,6 +409,7 @@ struct RecipePartsReviewModel {
     /// as it was before Continue. The recipes saved before an interruption are among them, since the
     /// plan holds them as saved.
     ///
+    /// - Parameter store: The app's store, whose recipe book the recipes leave.
     /// - Parameter resume: The share's resume, whose note forgets every recipe the plan held as
     ///   saved, once the removal is on disk (``SharedRecipeResume/forgetParts(savedAs:)``); nil, the
     ///   default, when there is no share to note anything for.

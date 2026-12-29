@@ -6,6 +6,7 @@
 // the picture are the shared table's own (`HouseholdTableSprites`), the basket and Sprout's house the map's.
 
 import FernletHousehold
+import FernletLook
 import SwiftUI
 
 /// The house's pixel art.

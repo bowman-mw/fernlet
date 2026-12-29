@@ -50,7 +50,7 @@ public nonisolated enum BundledFoodSupplement {
 
 /// The base SQLite catalog plus its ``BundledFoodSupplement`` rows, served as ONE bundled source.
 ///
-/// ``FoodCatalog/bundled(bundle:includesLayers:)`` wraps the base catalog in this, so a supplement row is searched,
+/// ``FoodCatalog/bundled(bundle:includesLayers:homeRegion:)`` wraps the base catalog in this, so a supplement row is searched,
 /// point-looked-up and batch-resolved exactly like a row of the file (a saved recipe line on
 /// "Salt, table" resolves by id like any other). `count` is honest: file rows plus supplement rows.
 ///

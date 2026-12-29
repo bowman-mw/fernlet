@@ -93,8 +93,8 @@ struct PrivacyPolicyParityTests {
     /// - `holds the readings in memory only` — a reading is never saved, synced or exported, and
     ///   Fernlet writes no heart-rate value (`GuidedZones.swift`); a copy that drifted here would
     ///   under-describe a sensor read;
-    /// - `Easy, Good or Tough` — the stored workout details: per-set weights, warm-up sets, the effort
-    ///   rating and the override reason, pain among them (`ExerciseResult`);
+    /// - `Easy, Good or Tough`, and `how a lift's last rep went` (2026-12-22) — the stored workout details:
+    ///   per-set weights, warm-up sets, the effort and last-rep answers and the override reason, pain among them (`ExerciseResult`);
     /// - `Workout suggestions.` — sleep, resting heart rate and heart-rate variability shape the
     ///   planner's readiness, the stalled-lift check and the heart-rate zones, on the device.
     ///
@@ -205,6 +205,23 @@ struct PrivacyPolicyParityTests {
     /// - `delete one route from its workout in Move`, `never syncs and never goes to Apple Health` — a route's way
     ///   out, and where it never goes.
     private static let substanceMarkers = [
+        // On Apple Watch (2026-12-21, watch plan steps 7, 10 and 10b; owner-approved word for word): what goes
+        // between the iPhone and the watch, what the watch does with location, when a route leaves it, and what of the map goes to it and for how long.
+        "They talk directly to each other, not through us",
+        "A workout you finish without your iPhone stays on the watch until your iPhone has saved it",
+        "is deleted from the watch once your iPhone has it",
+        "and to guide you back to the start if you ask",
+        "apart from the part of your map near you that goes to your Apple Watch if you use Fernlet there",
+        "your iPhone sends the watch the part of your map near you, with your worn paths there",
+        "The watch keeps it only while Fernlet is open or the workout runs",
+        "Outside a workout, the watch uses your location only to show where you are on the map, to ask your iPhone for the part near you, and to notice when you leave a place, and keeps none of it",
+        // The watch's faces, cards and Today page (2026-12-22, watch plan step 11, pick L; owner-approved word for word):
+        // the list the iPhone sends, what is logged on the watch and when it leaves it, and what never goes there.
+        "For the watch face, the Smart Stack and the Today page, your iPhone also sends the watch your companion's name, look and how it's doing, today's water, whether today is a rest day, your bedtime and wake-up time, and how Fernlet addresses you; the watch keeps only the latest.",
+        "Water, a feeling or a breathing session you log on the watch goes to your iPhone and is removed from the watch once your iPhone has it.",
+        "Grounding is never recorded, and your cycle, intimacy log, journal text, calories and body weight are never sent to the watch.",
+        // §3, the one exception to the companion's settings staying on the iPhone (owner, 2026-12-22).
+        "never synced, though your bedtime and wake-up time also go to your Apple Watch if you use Fernlet there",
         // Households (2026-12-17, the switch-on; owner-approved word for word): sealed sync, in person only,
         // what stays after leaving, and the nearby-tools line.
         "sealed on your device first so that only the household can open them",
@@ -243,6 +260,7 @@ struct PrivacyPolicyParityTests {
         "work with or without a Fernlet passcode",
         "Heart rate during workouts",
         "holds the readings in memory only",
+        "how a lift's last rep went",
         "Easy, Good or Tough",
         "Workout suggestions.",
         "cells about 35 m across",
@@ -333,7 +351,13 @@ struct PrivacyPolicyParityTests {
         "it keeps the meal's name with that place so it can offer the meal there again",
         "It keeps no time or day with it",
         // Place buildings (2026-12-02, owner-approved word for word): the workouts noted at a gym or workout space.
-        "it keeps which workout it was, so the map can pick that place's building"
+        "it keeps which workout it was, so the map can pick that place's building",
+        // Coaches (2026-12-27, owner-approved): the one pairing key in iCloud Keychain, when a new iPhone knows the
+        // coach, the name pairing sends, and the coach's name in a planned workout's notes.
+        "Unlike the keys for friends, this key is stored in iCloud Keychain.",
+        "if your coach list comes over too, in a device backup",
+        "only the name you go by nearby in Fernlet",
+        "Their notes also say your coach's name."
     ]
 
     /// Loads each copy's text, keyed by its repo-relative path.

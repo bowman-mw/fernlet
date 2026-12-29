@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 
 #if canImport(UIKit)
@@ -515,9 +516,9 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
 /// nutrition label (the existing `NutritionLabelScanner` flow), and it becomes a user `FoodItem`
 /// with the barcode remembered — the next scan resolves instantly via `FoodCatalog.item(forBarcode:)`.
 ///
-/// **Optional online lookup (tracker §3.3).** For a valid barcode the screen also offers
-/// ``OpenFoodFactsLookupCard``: one explicit tap per lookup, only behind the web-nutrition-lookup
-/// consent, sending only the barcode digits to Open Food Facts. Scanning itself stays offline. A
+/// **Optional online lookup (tracker §3.3).** For a valid barcode the screen also shows
+/// ``OpenFoodFactsLookupCard``, which looks the code up by itself once, only behind the
+/// web-nutrition-lookup consent, sending only the barcode digits to Open Food Facts. A
 /// found product PREFILLS this screen (`applyOnlineImport(_:)`) rather than saving anything, so the
 /// screen's own review gate — the fix-1.14 plausibility and completeness nudges on "Remember this
 /// food" — runs over Open Food Facts' values exactly as over a scanned label. Remembering then saves
@@ -1257,7 +1258,7 @@ struct RememberedConfirmationView: View {
         FernletCard {
             HStack(spacing: 13) {
                 FernletIconTile(size: 44, fill: WorldPalette.rgb(0xF2D58A)) {
-                    WorldSpriteView(sprite: WorldSprites.basket, scale: 2)
+                    WorldPlaqueIcon(sprite: WorldSprites.basket, scale: 2)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: FoodNames.shown(item))

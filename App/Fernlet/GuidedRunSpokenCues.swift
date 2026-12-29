@@ -68,7 +68,7 @@ enum GuidedRunSpokenCue {
     /// Only a live run's real move speaks, in this order: a natural finish ("Workout done."), then a
     /// new step (its name and side, or an interval's pace and round, with a lift's suggested weight
     /// and last time), then a hold that ran out without moving on ("Hold's done."). A skipped rest, a
-    /// logged set that starts a rest, and an abandon say nothing. A hold that ran out INTO a new step
+    /// logged set that starts a rest between sets, and an abandon say nothing. A hold that ran out INTO a new step
     /// says only the new step — "Next: …" already says the hold is over.
     static func move(
         from before: GuidedWorkoutRunState?,
@@ -78,8 +78,14 @@ enum GuidedRunSpokenCue {
         guard let before, before.isWorking || before.isResting, let after, after != before else { return nil }
         if after.isFinishedNaturally { return workoutDone }
         guard !after.isDone else { return nil }
-        if after.isWorking, after.exerciseIndex != before.exerciseIndex, let exercise = after.currentExercise {
+        // The next lift is said as its rest begins, while there is time to set it up, and not again after it.
+        // After a superset's round, too: the next set is another lift's.
+        if after.isWorking || after.isBetweenLifts || after.currentSuperset != nil,
+           after.exerciseIndex != before.exerciseIndex, let exercise = after.currentExercise {
             return stepLine(exercise, in: after, first: false)
+        }
+        if after.isOnDrop, before.drop == nil {
+            return GuidedSupersetWords.drop(of: after, spoken: true).map { AddressedCopy.plain($0) }
         }
         guard cause == .holdRanOut else { return nil }
         return before.currentExercise?.segment == nil ? holdDone : partDone
@@ -97,7 +103,8 @@ enum GuidedRunSpokenCue {
     /// The new lift's suggested weight and last time for a move onto it — the one thing spoken cues
     /// add to VoiceOver's own "Next exercise: …" line — or nil for any other move.
     static func loadClause(from before: GuidedWorkoutRunState?, to after: GuidedWorkoutRunState?) -> String? {
-        guard let before, let after, after.isWorking, after.exerciseIndex != before.exerciseIndex else { return nil }
+        guard let before, let after, after.isWorking || after.isBetweenLifts, after.currentSet == 1,
+              after.exerciseIndex != before.exerciseIndex else { return nil }
         return loadClause(for: after)
     }
 
@@ -137,6 +144,8 @@ enum GuidedRunSpokenCue {
             return sentences(AddressedCopy.plain(line), loadClause(for: run))
         }
         let named = first ? firstName(exercise) : nextName(exercise)
+        // Come back to: its weight and last time were said on its first set.
+        guard run.currentSet == 1 else { return named }
         return sentences(named, loadClause(for: run))
     }
 

@@ -8,6 +8,7 @@
 // it is ("Rae picks Sam from who lives here"), then says what that does (`new2`) before Sam is asked.
 
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 

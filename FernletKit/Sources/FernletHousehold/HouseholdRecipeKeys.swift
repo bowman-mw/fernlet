@@ -62,7 +62,7 @@ public nonisolated enum HouseholdRecipeOlderBuilds {
         "step.durationUpToSeconds", "step.method", "step.heat",
         "webImport.imageURLString", "webImport.webImageSuppressed", "webImport.sourceIsPeerSupplied",
         "webImport.uncountedIngredientLines", "webImport.estimatedIngredientLines",
-        "macros.alcohol", "food.preciseMacros", "food.barcode", "food.portions", "food.servingDescription"
+        "macros.alcohol", "macros.fiber", "food.preciseMacros", "food.barcode", "food.portions", "food.servingDescription"
     ]
 
     /// Whether nothing of what an older Fernlet drops is in `recipe`: it may have been dropped. One thing left says that
@@ -70,10 +70,10 @@ public nonisolated enum HouseholdRecipeOlderBuilds {
     static func isBare(_ recipe: RecipeDefinition) -> Bool {
         (recipe.steps ?? []).allSatisfy { !$0.hasTags } && recipe.makes == nil && recipe.ingredients.allSatisfy { $0.householdMeasure == nil }
             && recipe.webImport?.uncountedIngredientLines == nil && recipe.webImport?.estimatedIngredientLines == nil
-            && (recipe.webImport?.macros.alcohol ?? 0) == 0
+            && (recipe.webImport?.macros.alcohol ?? 0) == 0 && (recipe.webImport?.macros.fiber ?? 0) == 0
     }
 
-    /// The same for a food.
+    /// The same for a food. Its `macros.fiber` says nothing here: it is worked out from the fibre it states.
     static func isBare(_ food: FoodItem) -> Bool {
         food.macros.alcohol == 0 && food.preciseMacros == nil && food.barcode == nil && food.portions.isEmpty && food.servingDescription == nil
     }

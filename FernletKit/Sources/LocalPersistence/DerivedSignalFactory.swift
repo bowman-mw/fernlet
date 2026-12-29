@@ -462,8 +462,8 @@ extension DerivedSignalFactory {
     /// mood counts days with journal moods, energy days with sleep, a mood or a workout, eating days
     /// with meals, progression days with workouts (each needs 2); readiness has its one day when the
     /// last three days hold anything it can read; the nutrient windows count the days in their last 7
-    /// or 14 that carry nutrient details (``MicronutrientGapAnalyzer/carriesMicronutrientData(_:)``)
-    /// against ``MicronutrientGapAnalyzer/minimumDaysWithData(forWindow:fraction:)``.
+    /// or 14 that carry nutrient details (`MicronutrientGapAnalyzer/carriesMicronutrientData(_:)`)
+    /// against `MicronutrientGapAnalyzer/minimumDaysWithData(forWindow:fraction:)`.
     ///
     /// Unlike `makeSignals`, an empty window still yields all seven, each at 0, so the card can show
     /// what each trend waits for before anything is logged. A nutrient window can be full while its

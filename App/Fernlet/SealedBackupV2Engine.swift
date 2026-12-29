@@ -195,14 +195,14 @@ final class SealedBackupV2Engine {
     let writerTag: () -> String?
     let now: () -> Date
     let backgroundTasks: any SealedBackupBackgroundTaskAsserting
-    /// The tag of the iCloud account signed in now (``ICloudAccountTag/current()`` in the app).
+    /// The tag of the iCloud account signed in now (`ICloudAccountTag/current()` in the app).
     let accountTag: () -> String?
     /// Whether iCloud sync is paused for the person's account choice (the synced store's account gate,
     /// `PersistenceController.accountSwitchPending()` in the app). While it is, G fails with
     /// ``SealedBackupV2GateFailure/syncPausedForAccount``: no set moves to an account nobody chose.
     let accountSyncPaused: () -> Bool
     /// The account the pass in flight checked at its start — recorded beside the bookkeeping when its
-    /// head commits (``finishCommit``). One pass runs at a time, so one value is enough.
+    /// head commits (`finishCommit`). One pass runs at a time, so one value is enough.
     var passAccountTag: String?
 
     /// The current status per payload (mirrored on the host for the UI).

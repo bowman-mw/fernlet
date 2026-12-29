@@ -76,7 +76,7 @@ nonisolated struct WorldArrivalOffer: Equatable, Sendable {
 /// Where a meal logged from a restaurant's drive-end offer counts (owner, 2026-12-02): Apple's reference to the
 /// restaurant and the person's own point when they opened Log meal from the offer. Taken when the sheet opens, so
 /// the meal still counts there if the offer goes while they type. In memory only; what is written is what any
-/// place to eat keeps (``EatingPlace``: the reference, Fernlet's point, the meals), never Apple's name or point.
+/// place to eat keeps (`EatingPlace`: the reference, Fernlet's point, the meals), never Apple's name or point.
 nonisolated struct WorldArrivalMealPlace: Equatable, Sendable {
     /// Apple's reference to the restaurant, from the drive-end lookup.
     let placeID: String

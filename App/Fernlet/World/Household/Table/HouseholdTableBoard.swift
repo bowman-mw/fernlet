@@ -11,6 +11,7 @@
 
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import Foundation
 
 /// Somebody at the table, or the cook of a dish.

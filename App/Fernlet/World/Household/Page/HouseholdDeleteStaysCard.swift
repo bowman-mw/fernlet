@@ -6,6 +6,7 @@
 // others (owner, 2026-12-03); the sentence about the person's other device shows only while one is in.
 
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 
@@ -56,7 +57,7 @@ struct HouseholdDeleteStaysCard: View {
     /// One thing that stays: one stop for VoiceOver.
     private func row(_ sprite: WorldSprite, _ title: LocalizedStringResource, detail: LocalizedStringResource?) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            if !dynamicTypeSize.isAccessibilitySize { WorldSpriteView(sprite: sprite, scale: 2).padding(.top, 2) }
+            if !dynamicTypeSize.isAccessibilitySize { WorldPlaqueIcon(sprite: sprite, scale: 2).padding(.top, 2) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(FernletFramedFont.rowTitleBold)

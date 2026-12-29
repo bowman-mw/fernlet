@@ -49,9 +49,10 @@ struct GuidedRunSkipAndFinishTests {
         var state = run([step("Row"), step("Curl")])
         #expect(!state.canSkipAndFinish && state.canSkipToNextExercise)
         walkToLastStep(&state)
-        #expect(state.currentExercise?.name == "Curl" && state.isWorking)
+        #expect(state.currentExercise?.name == "Curl" && state.isBetweenLifts)
         #expect(state.canSkipAndFinish && !state.canSkipToNextExercise)
         // Resting between the last lift's sets: still offered.
+        state.skipRest(now: Self.t0)
         state.markSetDone(now: Self.t0)
         #expect(state.isResting && state.canSkipAndFinish)
     }

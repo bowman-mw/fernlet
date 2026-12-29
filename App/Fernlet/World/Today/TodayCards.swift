@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletUI
@@ -78,7 +79,7 @@ struct TodayCompanionCard: View {
     private var customize: some View {
         let chip = Button(action: onCustomize) {
             HStack(spacing: 6) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                 // Never broken mid-word ("Personaliza/r"): the line beside it wraps instead.
                 Text("Customize").fixedSize(horizontal: true, vertical: false)
             }

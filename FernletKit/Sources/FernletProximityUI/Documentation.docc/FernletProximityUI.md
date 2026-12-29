@@ -20,8 +20,8 @@ Feedback goes through FernletUI's `FernletFeedback`, never a generator of its ow
 (sounds-and-haptics Tier B, 2026-10-20), and the shared save-failure alert plays `failed` as a failure
 arrives. Nothing here ever sounds.
 
-All of it lived in ProximityKit's `UI/` folder until step A0.1 of
-`Docs/Plan-FernletCoach-ProximityKit-2026-10-01.md` moved it here, unchanged apart from what the
+All of it lived in ProximityKit's `UI/` folder until ProximityKit plan
+step A0.1 (2026-10) moved it here, unchanged apart from what the
 module boundary required (imports, and the copy vault's name). The move is what lets ProximityKit
 become a drop-in package for any app: it now carries no SwiftUI view and no `FernletUI` edge.
 

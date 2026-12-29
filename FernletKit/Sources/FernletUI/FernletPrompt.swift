@@ -6,7 +6,7 @@
 //  alert and the system list of choices: paper in the 2-pt ink frame over the dimmed screen. An
 //  everyday question has Sprout asking beside it; an everyday note has a pixel icon in Sprout's place;
 //  a serious prompt is plain. Private pages and First Aid make every prompt plain
-//  (``SwiftUICore/View/fernletPlainPrompts()``). Without the framed look it is the system alert.
+//  (``SwiftUICore/View/fernletPlainPrompts()``). Without the framed look, and on the Mac, it is the system alert.
 //
 
 import SwiftUI
@@ -231,7 +231,13 @@ public extension View {
     /// Raises a framed prompt with a view of the caller's between its words and its buttons ("Add 1 thing you have that it
     /// doesn't", a tick box). Without the framed look it is the system alert, which can't hold it.
     ///
-    /// - Parameter accessory: What stands above the buttons; nil for none.
+    /// - Parameters:
+    ///   - title: The prompt's title.
+    ///   - isPresented: Whether the prompt is up; set to false as it closes.
+    ///   - tone: What kind of question it is, which the framed look draws.
+    ///   - accessory: What stands above the buttons; nil for none.
+    ///   - actions: The buttons, in order.
+    ///   - message: The words under the title; nil, the default, for none.
     func fernletPrompt(_ title: Text, isPresented: Binding<Bool>, tone: FernletPromptTone, accessory: AnyView?,
                        @FernletPromptButtons actions: @escaping () -> [FernletPromptButton],
                        message: @escaping () -> Text? = { nil }) -> some View {
@@ -242,8 +248,13 @@ public extension View {
     /// Raises a framed prompt with one text field above its buttons.
     ///
     /// - Parameters:
+    ///   - title: The prompt's title.
+    ///   - isPresented: Whether the prompt is up; set to false as it closes.
+    ///   - tone: What kind of question it is, which the framed look draws.
     ///   - text: What the person types.
     ///   - fieldPrompt: The field's placeholder.
+    ///   - actions: The buttons, in order.
+    ///   - message: The words under the title; nil, the default, for none.
     func fernletPrompt(_ title: Text, isPresented: Binding<Bool>, tone: FernletPromptTone, text: Binding<String>,
                        fieldPrompt: Text, @FernletPromptButtons actions: @escaping () -> [FernletPromptButton],
                        message: @escaping () -> Text? = { nil }) -> some View {
@@ -265,7 +276,7 @@ struct FernletPromptModifier: ViewModifier {
     @Environment(\.fernletFramedLook) private var look
 
     func body(content: Content) -> some View {
-        if look != nil {
+        if look != nil, FernletClearCoverSupport.isAvailable {
             content.modifier(FernletClearCover(isPresented: $isPresented) { close in
                 FernletPromptCover(title: title, message: message(), tone: tone, field: field,
                                    buttons: buttons(), close: close, accessory: accessory)

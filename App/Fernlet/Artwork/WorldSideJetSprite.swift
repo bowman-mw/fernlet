@@ -1,3 +1,4 @@
+import FernletLook
 import Foundation
 
 /// One run of sprite pixels in one key: row `y`, columns `from` through `to`.

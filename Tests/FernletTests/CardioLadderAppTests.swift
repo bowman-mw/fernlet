@@ -64,12 +64,12 @@ import FernletFoundation
     // MARK: Cardio and nothing else
 
     private func step(
-        _ name: String, sets: Int = 1, hold: Int? = nil, block: String = GuidedWorkoutRunState.BlockToken.lifting,
+        _ name: String, sets: Int = 1, hold: Int? = nil, block: String? = nil,
         segment: Bool = false
     ) -> GuidedWorkoutRunState.Exercise {
         GuidedWorkoutRunState.Exercise(
             name: name, sets: sets, reps: "", roleRaw: "accessory", fromCatalog: !segment, restSeconds: 0, holdSeconds: hold,
-            blockRaw: block,
+            blockRaw: block ?? GuidedWorkoutRunState.BlockToken.lifting,
             segment: segment ? GuidedWorkoutRunState.Segment(paceRaw: "easy", round: nil, rounds: nil, descriptor: "Easy cardio - 20 min") : nil
         )
     }

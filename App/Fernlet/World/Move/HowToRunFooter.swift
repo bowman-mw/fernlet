@@ -1,4 +1,5 @@
 import SwiftUI
+import FernletDomainModel
 import FernletUI
 
 /// Where the guided run is, for the how-to sheet opened from the runner (`b3-howto` draft 2: "the
@@ -11,7 +12,7 @@ struct HowToRunFooter {
     /// What comes after this set ("Rest 20 s next"), or nil.
     let next: Text?
     /// The runner's own primary for this moment ("Done set", "Skip rest", "Start next set", "Finish workout").
-    let actionLabel: LocalizedStringKey
+    let actionLabel: LocalizedStringResource
     /// The runner's own transition for that primary, with its cue and spoken line.
     let action: () -> Void
 }
@@ -19,6 +20,29 @@ struct HowToRunFooter {
 extension EnvironmentValues {
     /// The guided run's place, for a how-to sheet opened from the runner; nil anywhere else.
     @Entry var exerciseHowToRunFooter: HowToRunFooter? = nil
+}
+
+/// The words of the runner's primary ("Done set", "Start next set"), the button's whole width. At the largest text
+/// sizes they take two lines, and draw smaller where a word is wider than the button ("entrenamiento") or a third
+/// line would leave the page above no room ("Empezar la siguiente serie").
+/// Give the button a fixed vertical size too: both screens are short of room there, and a squeezed text ends in "…".
+struct GuidedPrimaryWords: View {
+    private let words: String
+    @Environment(\.fernletFramedLook) private var look
+
+    /// - Parameter label: The button's words for this moment of the run.
+    init(_ label: LocalizedStringResource) {
+        words = AddressedCopy.plain(label)
+    }
+
+    var body: some View {
+        Text(words)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: false, vertical: true)
+            .shrinksToWholeWords(words, font: look == nil ? .fernlet(.label) : FernletFramedFont.button, alignment: .center)
+    }
 }
 
 /// The how-to sheet's bottom bar when it was opened from the runner: where the run is in one framed
@@ -47,9 +71,10 @@ struct HowToRunFooterBar: View {
             .modifier(MoveInsetCardFrame(cornerRadius: 10))
             .accessibilityElement(children: .combine)
             Button(action: footer.action) {
-                Text(footer.actionLabel).frame(maxWidth: .infinity, minHeight: 34)
+                GuidedPrimaryWords(footer.actionLabel).frame(minHeight: 34)
             }
             .buttonStyle(ActionPillButtonStyle(.primary))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("workout.howTo.runAction")
         }
         .padding(.horizontal, 20)

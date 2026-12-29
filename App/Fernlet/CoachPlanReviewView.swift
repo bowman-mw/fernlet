@@ -13,6 +13,7 @@
 //  — which is the point of putting the gate here rather than in the transport.
 //
 
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletFoundation
@@ -25,7 +26,7 @@ import FernletUI
 /// changes, because the collision set and the plan itself depend on them.
 struct CoachPlanReviewView: View {
     var store: FernletStore
-    /// The plan as pasted; ``draft`` is what the review works from.
+    /// The plan as pasted; `draft` is what the review works from.
     let reading: CoachPlanReading
     /// Called with the applied result so the presenting screen can show a confirmation.
     var onImported: (CoachPlanImportResult) -> Void
@@ -35,7 +36,7 @@ struct CoachPlanReviewView: View {
     @State private var startDate: Date
     /// The pasted plan matched to the person's exercises, made on appear.
     @State private var draft: CoachPlanDraft?
-    /// What the person said about each name Fernlet couldn't place, by ``CoachPlanNameMatches/Question/id``.
+    /// What the person said about each name Fernlet couldn't place, by `CoachPlanNameMatches/Question/id`.
     @State private var answers: [String: CoachPlanNameAnswer] = [:]
     @State private var struckKeys: Set<String> = []
     @State private var collisionPolicy: CoachPlanCollisionPolicy = .keepBoth
@@ -286,16 +287,16 @@ struct CoachPlanReviewView: View {
             }
 
             if resolved.action == .delete {
-                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines,
+                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines, coach: resolved.before.coach,
                                  struck: true, tint: Color.slate)
             } else if exercisesChanged {
-                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines,
+                beforeAfterBlock(title: resolved.before.displayedName, lines: resolved.before.displayedExerciseLines, coach: resolved.before.coach,
                                  struck: false, tint: Color.slate)
                 Image(systemName: "arrow.down")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(dimInk)
                 beforeAfterBlock(title: after?.displayedName ?? resolved.before.displayedName,
-                                 lines: after?.displayedExerciseLines ?? [], struck: false, tint: Color.bark)
+                                 lines: after?.displayedExerciseLines ?? [], coach: after?.coach, struck: false, tint: Color.bark)
             } else {
                 // Nothing moved in the prescription — name the workout once and list what did change.
                 Text(resolved.before.displayedName)
@@ -343,14 +344,14 @@ struct CoachPlanReviewView: View {
             .joined(separator: " ")
     }
 
-    private func beforeAfterBlock(title: String, lines: [String], struck: Bool, tint: Color) -> some View {
+    private func beforeAfterBlock(title: String, lines: [String], coach: PlannedWorkoutCoach?, struck: Bool, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .font(.fernlet(.label))
                 .foregroundStyle(tint)
                 .strikethrough(struck)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(line)
+                Text(verbatim: WorkoutMeasurementEntry.drawnLine(line, coach: coach))
                     .font(.fernlet(.bodySmall))
                     .foregroundStyle(tint.opacity(struck ? 0.7 : 1))
                     .strikethrough(struck)
@@ -436,7 +437,7 @@ struct CoachPlanReviewView: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(group.name)
+                        Text(verbatim: group.coachName ?? ExerciseHowToCatalog.displayName(for: group.name))
                             .font(.fernlet(.body))
                             .foregroundStyle(textInk)
                         Text(group.reason)
@@ -584,7 +585,8 @@ struct CoachPlanReviewView: View {
                 }
                 ForEach(Array(session.exercises.enumerated()), id: \.offset) { _, exercise in
                     let struck = struckKeys.contains(CoachPlan.normalizedName(exercise.name))
-                    Text(exercise.line)
+                    // The superset and drop-set cues in the app's language; the plan keeps the frozen ones.
+                    Text(verbatim: exercise.displayLine)
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(struck ? dimInk : textInk)
                         .strikethrough(struck)
@@ -646,7 +648,7 @@ struct CoachPlanReviewView: View {
 
     /// One row per flagged exercise, listing every day it appears on.
     private func groupedFlags(_ review: CoachPlanImportReview)
-    -> [(key: String, name: String, reason: String, dayLabel: String)] {
+    -> [(key: String, name: String, coachName: String?, reason: String, dayLabel: String)] {
         var order: [String] = []
         var byKey: [String: [CoachPlanSafetyFlag]] = [:]
         for flag in review.safetyFlags {
@@ -656,7 +658,7 @@ struct CoachPlanReviewView: View {
         return order.compactMap { key in
             guard let flags = byKey[key], let first = flags.first else { return nil }
             let days = flags.map(\.dayIndex).sorted()
-            return (key: key, name: first.exerciseName, reason: first.reason, dayLabel: Self.flagDayLabel(days))
+            return (key: key, name: first.exerciseName, coachName: first.coachName, reason: first.reason, dayLabel: Self.flagDayLabel(days))
         }
     }
 

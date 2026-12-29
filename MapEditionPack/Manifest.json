@@ -1,0 +1,6 @@
+{
+  "assetPackID": "map-edition",
+  "downloadPolicy": { "onDemand": {} },
+  "fileSelectors": [ { "directory": "Maps" } ],
+  "platforms": [ "iOS" ]
+}

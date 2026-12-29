@@ -1,3 +1,4 @@
+import FernletLook
 import HealthKit
 import SwiftUI
 import FernletDomainModel
@@ -228,7 +229,7 @@ struct CycleDayDetailView: View {
         // button beside it. Both fill half the row and stay at least 44 pt tall (review T2-18).
         Button(action: onEdit) {
             HStack(spacing: 8) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                     .accessibilityHidden(true)
                 Text(hasCycleLog ? "Edit" : "Log this day")
             }

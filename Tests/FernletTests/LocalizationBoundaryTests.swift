@@ -3662,8 +3662,6 @@ struct LocalizationBoundaryTests {
             ("App/Fernlet/FoodView.swift", "Text(verbatim: StoredFoodNote.displayedMealNote(meal.note))", 1, "MealRow's note line"),
             ("App/Fernlet/FoodView.swift", "meal.note == StoredFoodNote.seededDemoMeal", 1, "MealRow's demo match, on the frozen note"),
             ("App/Fernlet/FoodView.swift", "let prefix = StoredFoodNote.matchedFromFoodSelectionPrefix", 1, "MealRow's legacy breakdown"),
-            ("App/Fernlet/FoodView.swift", "Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))", 2,
-             "the Food page's saved-recipe row and recipe row"),
             ("App/Fernlet/FoodView.swift", "RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes)", 1,
              "the recipe page's Notes card (World b3-recipe-notes), edited in place"),
             ("App/Fernlet/FoodView.swift", "StoredFoodNote.savedRecipeNotes(editing: typed, stored: recipe.notes)", 1,
@@ -3892,8 +3890,8 @@ struct LocalizationBoundaryTests {
             ("App/Fernlet/TrainerExportView.swift", "== 1 ? \"\" : \"s\"", "an English plural spliced into the summary copy"),
             ("App/Fernlet/TrainerExportView.swift", "\"was\" : \"were\"", "the Plan added alert's verb picked by count"),
             ("App/Fernlet/GuidedWorkoutEditorSheet.swift", "displayName.lowercased()", "the goal's name lowercased into the rest note"),
-            ("App/Fernlet/CoachPlanImporter.swift", "movementPattern.rawValue) movements", "a movement token shown in a safety reason"),
-            ("App/Fernlet/CoachPlanImporter.swift", ".lowercased())\")", "equipment names lowercased into a safety reason"),
+            ("FernletKit/Sources/FernletDomainModel/CoachPlanSafetyCheck.swift", "movementPattern.rawValue) movements", "a movement token shown in a safety reason"),
+            ("FernletKit/Sources/FernletDomainModel/CoachPlanSafetyCheck.swift", ".lowercased())\")", "equipment names lowercased into a safety reason"),
             ("App/Fernlet/MoveView.swift", "== 1 ? \"1 plan\"", "the week tile's count picked between two English strings"),
         ]
         for site in sites {
@@ -5346,12 +5344,12 @@ struct LocalizationBoundaryTests {
         // their display text as `String`, so every literal behind them was drawn verbatim.
         ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "let unit: LocalizedStringKey",
                      role: "the target row's unit ('cal', 'g')"),
-        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var footerText: LocalizedStringKey {",
-                     role: "the targets card's footnote, all four variants"),
+        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var totalsCaution: LocalizedStringKey? {",
+                     role: "the targets card's caution, both variants"),
+        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var derivationText: LocalizedStringKey {",
+                     role: "the targets card's whole footnote behind More, all four variants"),
         ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var lowTargetNote: LocalizedStringKey? {",
                      role: "the low-target heads-up"),
-        ForkedMember(path: "App/Fernlet/FoodView.swift", declaration: "var value: LocalizedStringKey",
-                     role: "NutritionPill's value (its title is forked beside it)"),
         ForkedMember(path: "App/Fernlet/FoodView.swift",
                      declaration: "private func actionButton(label: LocalizedStringKey, action: @escaping () -> Void) -> some View {",
                      role: "the Import product screen's Find product page button"),
@@ -5420,12 +5418,18 @@ struct LocalizationBoundaryTests {
         ForkedMember(path: "App/Fernlet/GroundingView.swift",
                      declaration: "let hint: LocalizedStringKey",
                      role: "each grounding sense's hint line"),
-        ForkedMember(path: "App/Fernlet/BreathingExerciseView.swift",
+        ForkedMember(path: "App/Fernlet/BreathingPattern.swift",
                      declaration: "let name: LocalizedStringResource",
                      role: "a breathing pattern tile's name (Box, Relax); `id` stays the stored token"),
-        ForkedMember(path: "App/Fernlet/BreathingExerciseView.swift",
+        ForkedMember(path: "App/Fernlet/BreathingPattern.swift",
                      declaration: "let caption: LocalizedStringResource",
                      role: "a breathing pattern tile's rhythm line"),
+        ForkedMember(path: "App/FernletWatch/WatchGroundingPage.swift",
+                     declaration: "let prompt: LocalizedStringKey",
+                     role: "each grounding sense's prompt on the watch"),
+        ForkedMember(path: "App/FernletWatch/WatchGroundingPage.swift",
+                     declaration: "let hint: LocalizedStringKey",
+                     role: "each grounding sense's hint line on the watch"),
         ForkedMember(path: "App/Fernlet/StressExplainerSheet.swift",
                      declaration: "private var currentReadingTitle: Text {",
                      role: "the body-signals explainer's reading title"),
@@ -6100,6 +6104,18 @@ struct LocalizationBoundaryTests {
                      source: "the coach-plan review subtitle's change count"),
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachPlan.count.workouts",
                      source: "the Plan added alert's workout count"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachLink.decide.left",
+                     source: "the button under a coach link's plan: how many questions are open"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachLink.decide.intro",
+                     source: "the sentence over a coach link's questions"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachLink.decide.daysIntro",
+                     source: "the sentence over a coach link's days that are taken"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachLink.decide.chooseThese",
+                     source: "the heading over a coach link's exercises and days to decide"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachLink.waiting.choose",
+                     source: "the Move card's button for a coach link's plan that waits"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachLink.saved.videos",
+                     source: "the saved plan page's line about new videos"),
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachPlan.count.replaced",
                      source: "the coach-plan changes card's replaced count"),
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "coachPlan.count.adjusted",
@@ -6347,9 +6363,10 @@ struct LocalizationBoundaryTests {
     /// `PeerNameDisplay.text(for:)` resolves (`FernletConnectionsCopy.Peer`, keys `proximity.peer.*`),
     /// the rest of what §4.0 put there. ProximityKit has no catalog: the camera's hold-failure line,
     /// its last key, is FernletSocial's, in that module's first catalog (`FernletSocialCopy.Camera`,
-    /// key `proximity.camera.holdFailed`, since plan step A0.5.11).
+    /// key `proximity.camera.holdFailed`, since plan step A0.5.11). `FernletLook` holds the App colors
+    /// page's nine wood and accent names, which moved there with the colours they name.
     @Test func theModuleStringCatalogsAddedBySection40StillExist() {
-        for module in ["FernletUI", "FernletSocial", "FernletProximityUI", "FernletConnections", "AppServices"] {
+        for module in ["FernletUI", "FernletLook", "FernletSocial", "FernletProximityUI", "FernletConnections", "AppServices"] {
             let catalog = RepoRoot.url("FernletKit/Sources/\(module)/Localizable.xcstrings")
             #expect(
                 FileManager.default.fileExists(atPath: catalog.path),
@@ -8990,6 +9007,10 @@ struct LocalizationBoundaryTests {
             line: "token == GuidedWorkoutRunState.AddressToken.feminine ? .feminine : .masculine",
             reason: "Reading the term the run saved at Start back for a cold-launched rest-over alert, before any profile is loaded; a run saved before the token existed reads as an unanswered profile."),
         MasculineDefault(
+            path: "App/FernletWatch/WatchShared.swift",
+            line: "address = list?.address == WatchList.feminine ? .feminine : .masculine",
+            reason: "Reading the profile's own term back from the list the iPhone sent, on a watch, which holds no profile; before the first list it reads as an unanswered profile."),
+        MasculineDefault(
             path: "FernletKit/Sources/AIContext/AIPromptLanguage.swift",
             line: "if address == .masculine { return \"When a word describes the person, use its masculine form.\" }",
             reason: "A comparison, not a default: the prompt line spells out the term the caller passed, which every prose call site reads from effectiveUserProfile.sex."),
@@ -9247,8 +9268,13 @@ struct LocalizationBoundaryTests {
     /// Keys whose count is never 1 where the string is used, or whose wording is someone else's call, each with why.
     /// An entry ending in "*" covers every key that starts with what comes before it.
     static let countedNounExemptions: [String: String] = [
+        "You got rep %lld this time. That's progress.": "the rep's number, not a count of reps",
+        "Last time: %@, rep %lld barely moved": "the rep's number", "Rep %lld barely moved": "the rep's number",
+        "Rep %lld barely moved. Something to aim past next time.": "the rep's number",
         // One thing is drawn another way, so this only ever reads two or more.
         "%lld meals logged": "the toast names a single meal instead",
+        "coachCopy.film.sides": "CoachCopyContent says it only for an exercise filmed from more than one side",
+        "coachCopy.deleteAll*": "only for three or more copies; one and two have words of their own",
         "%lld pieces · %lld m · %@ rowing · %@ /\u{2060}500\u{00A0}m average": "RowingWords.summary says it only for intervals (two or more pieces)",
         "%@, stamp, %lld trips": "only when trips > 1", "%lld trips": "always more than one trip",
         "Made in %lld parts. Start with %@.": "only when there are two or more parts",
@@ -9383,5 +9409,72 @@ struct LocalizationBoundaryTests {
             }
         }
         return (sites, filesScanned)
+    }
+}
+
+// MARK: - J. The workout pack's text: the one sanctioned lookup outside a string catalog (2026-12-21)
+
+/// Since build step 2 of the exercises-as-a-pack design, the how-to text (and so every exercise's drawn
+/// name) is the workout pack's `Text-v1/<language>.json`, not a `String(localized:)` key. That is display
+/// text resolved outside a string catalog, which every other part of this file forbids, so it gets
+/// exactly one sanctioned lookup: `WorkoutPack` reads the text in the language this module's own strings
+/// resolve in (else English, as the catalog fell back), and `ExerciseHowToCatalog.entries(from:)` is the
+/// only code that turns it into drawn text. Everything else draws through `ExerciseHowToCatalog`.
+extension LocalizationBoundaryTests {
+    /// The file that reads the pack's text files.
+    static let packTextReader = "FernletKit/Sources/FernletDomainModel/WorkoutPack.swift"
+    /// The file that turns the pack's text into drawn strings.
+    static let packTextLookup = "FernletKit/Sources/FernletDomainModel/ExerciseHowTo.swift"
+    /// Where the files that read the pack may live. Rows and aliases are tokens and matching inputs, never
+    /// display text; only `packTextLookup` may read text out of it.
+    static let packReaders: Set<String> = [
+        packTextReader, packTextLookup,
+        "FernletKit/Sources/FernletDomainModel/WorkoutPack+Check.swift",
+        // Chooses between the downloaded and the bundled copy (build step 4); reads no text of its own.
+        "FernletKit/Sources/FernletDomainModel/WorkoutPack+Download.swift",
+        "FernletKit/Sources/FernletDomainModel/WorkoutModels.swift",
+        "FernletKit/Sources/FernletDomainModel/WorkoutAreaLoads.swift",
+        // Each lift's tempo marks (which half a rep begins with, what its halves are called): tokens, never text.
+        "FernletKit/Sources/FernletDomainModel/LiftTempoStyle.swift",
+        "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationCatalog.swift",
+        // The baked motions (numbers, read through `motionData`), never text: since build step 3.
+        "FernletKit/Sources/FernletExerciseArt/ExerciseAnimationRenderer.swift",
+    ]
+
+    /// Every shipping Swift file under the package sources and the app targets, repo-relative, with its text.
+    static func shippingSources() throws -> [(path: String, text: String)] {
+        var found: [(path: String, text: String)] = []
+        for root in [packageSourceRoot, "App"] {
+            let url = RepoRoot.url(root)
+            let enumerator = try #require(FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil))
+            for case let file as URL in enumerator where file.pathExtension == "swift" {
+                let relative = root + "/" + file.path.dropFirst(url.path.count + 1)
+                found.append((relative, try String(contentsOf: file, encoding: .utf8)))
+            }
+        }
+        return found
+    }
+
+    @Test func thePackTextHasOneSanctionedLookup() throws {
+        let sources = try Self.shippingSources()
+        #expect(sources.count >= Self.minimumPackageFilesScanned)
+        let namesTextFiles = sources.filter { $0.text.contains("\"Text-v1\"") }.map(\.path)
+        #expect(namesTextFiles == [Self.packTextReader], "only WorkoutPack reads the pack's text files: \(namesTextFiles)")
+        let readsPack = Set(sources.filter { $0.text.contains("WorkoutPack.bundled") || $0.text.contains("WorkoutPack.served") || $0.text.contains("WorkoutPack.load(") }.map(\.path))
+        #expect(readsPack.isSubset(of: Self.packReaders), "new readers of the pack: \(readsPack.subtracting(Self.packReaders).sorted())")
+        let readsText = sources.filter { $0.text.contains("pack.text(") || $0.text.contains("ExerciseHowToCatalog.entries(from:") }
+            .map(\.path).filter { $0 != Self.packTextReader }
+        #expect(readsText == [Self.packTextLookup], "pack text is drawn only through ExerciseHowToCatalog: \(readsText)")
+        // The language is chosen as the module's own strings are.
+        let domain = try #require(Bundle.main.url(forResource: "FernletKit_FernletDomainModel", withExtension: "bundle"))
+        #expect(WorkoutPack.textLocalizations == Bundle(url: domain)?.preferredLocalizations)
+    }
+
+    /// No package code still asks its string catalog for a how-to key: those keys left it for the pack's
+    /// catalog (WorkoutPack/ExerciseText.xcstrings), so such a call would draw its English default forever.
+    @Test func noPackageCodeLooksUpAHowToKey() throws {
+        let howToKey = try Regex(#""exercise\.[A-Za-z0-9]+\.(name|cue[1-5]|mistake|easier)""#)
+        let offenders = try Self.shippingSources().filter { $0.text.contains(howToKey) }.map(\.path)
+        #expect(offenders.isEmpty, "how-to keys looked up outside the pack: \(offenders)")
     }
 }

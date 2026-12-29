@@ -615,13 +615,17 @@ enum FoodProductWebImporter {
               let fatGrams = Int(exactly: fat.rounded()) else {
             return nil
         }
+        var macros = Macros(protein: proteinGrams, carbs: carbGrams, fat: fatGrams)
+        // A shop's page does not say whether its carbohydrate includes the fibre: its calories tell.
+        macros.fiber = Macros.fiberInsideCarbs(
+            stated: micronutrients.fiber, of: macros, statedCalories: calories.map(Double.init))
         return ImportedFoodProduct(
             sourceURL: sourceURL,
             name: name,
             brand: brand,
             servingSize: servingSize,
             calories: calories,
-            macros: Macros(protein: proteinGrams, carbs: carbGrams, fat: fatGrams),
+            macros: macros,
             micronutrients: micronutrients
         )
     }

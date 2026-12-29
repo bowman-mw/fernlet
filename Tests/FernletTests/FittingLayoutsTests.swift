@@ -64,6 +64,19 @@ struct FittingLayoutsTests {
         #expect(height(of: view, at: 220) == line + 12 + 10)
     }
 
+    // MARK: FlowLayout
+
+    /// A child wider than a whole row wraps its words at the row's width; one that fits keeps its ideal size.
+    @Test func aFlowedChildWiderThanTheRowWraps() {
+        func flow(_ words: String) -> some View {
+            FlowLayout(spacing: 6) { Text(verbatim: words).font(.system(size: 30)) }
+        }
+        let ideal = width(of: "Push / Pull / Legs", size: 30)
+        let line = height(of: flow("Push / Pull / Legs"), at: ideal + 1)
+        #expect(height(of: flow("Push / Pull / Legs"), at: ideal - 20) > line * 1.5)
+        #expect(height(of: flow("Push"), at: ideal - 20) == line)
+    }
+
     // MARK: WholeWordsLayout
 
     /// A planner day's heading: the weekday and date beside a 44-pt button.
@@ -211,6 +224,39 @@ struct FittingLayoutsTests {
         #expect(blueColumns(of: WholeWordsStack(spacing: 8) { pieces }) == blueColumns(of: HStack(spacing: 8) { pieces }))
         #expect(blueColumns(of: WholeWordsStack(spacing: 8, stackSpacing: 0, stacks: true) { pieces }, row: 14)
                 == blueColumns(of: VStack(alignment: .leading, spacing: 0) { pieces }, row: 14))
+    }
+
+    // MARK: shrinksToWholeWords
+
+    /// The font context of a view at `size`, as the modifier reads it.
+    private func fontContext(at size: DynamicTypeSize) -> Font.Context {
+        var values = EnvironmentValues()
+        values.dynamicTypeSize = size
+        return values.fontResolutionContext
+    }
+
+    /// A word wider than its room is drawn small enough to stay whole, and no smaller than it has to be.
+    @Test(arguments: [FernletFramedFont.sheetTitle, FernletFramedFont.cardTitle, FernletFramedFont.button, FernletFramedFont.rowTitle])
+    func aWordWiderThanItsRoomIsDrawnSmaller(font: Font) {
+        let context = fontContext(at: .accessibility5), words = "Empezar entrenamiento"
+        let whole = font.narrowestWidth(of: words, in: context)
+        let room = (whole * 0.8).rounded()
+        let shrunk = font.shrunk(toKeepWhole: words, in: room, context: context).narrowestWidth(of: words, in: context)
+        #expect(shrunk <= room && shrunk >= room * 0.95)
+        #expect(font.shrunk(toKeepWhole: words, in: whole, context: context) == font)
+        #expect(font.shrunk(toKeepWhole: words, in: 0, context: context) == font)
+    }
+
+    /// Where every word fits, and for words that were not given, the text is drawn as it would be without it.
+    @Test func wordsThatFitAreDrawnAsTheyAre() {
+        let font = Font.system(size: 30)
+        let plain = Text(verbatim: "Empezar entrenamiento").fixedSize(horizontal: false, vertical: true)
+        let room = width(of: "entrenamiento", size: 30) + 1
+        #expect(height(of: plain.shrinksToWholeWords("Empezar entrenamiento", font: font), at: room)
+                == height(of: plain.font(font), at: room))
+        let alone = UIHostingController(rootView: plain.shrinksToWholeWords(nil, font: font))
+            .sizeThatFits(in: CGSize(width: 1000, height: 1000))
+        #expect(alone == UIHostingController(rootView: plain.font(font)).sizeThatFits(in: CGSize(width: 1000, height: 1000)))
     }
 
     // MARK: EqualColumnGrid

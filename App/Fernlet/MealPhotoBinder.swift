@@ -22,9 +22,11 @@ enum MealPhotoBinder {
     /// the caller then asks the Vision reader.
     ///
     /// - Parameters:
+    ///   - answer: What the model saw: the foods with their rough grams, and its name for the dish.
     ///   - typedName: What the person calls the meal. It is the meal's name, and the only thing that
     ///     keeps a drink.
     ///   - mealType: The slot chosen, or nil to read it from the name and the clock.
+    ///   - catalog: The food list each name is bound to.
     ///   - namesDish: Whether the model's own name for the dish may be the meal's name. It is English, so
     ///     only an app in English uses it; otherwise the meal is named by its foods.
     static func draft(

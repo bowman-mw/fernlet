@@ -16,7 +16,7 @@ import Foundation
 /// DEBUG-only: requests one canned Live Activity named by `FERNLET_UI_TEST_LIVE_ACTIVITY`.
 ///
 /// Scenes: `workout-set`, `workout-rest`, `workout-resume`, `workout-cardio`, `workout-hold`, `workout-warmup`,
-/// `workout-step`, `workout-paused`, `cook-step`, `cook-notimer`, `cook-last`, `cook-paused`, and `both`
+/// `workout-superset`, `workout-drop`, `workout-step`, `workout-paused`, `cook-step`, `cook-notimer`, `cook-last`, `cook-paused`, and `both`
 /// (a rest and a timed step at once, for the minimal island). A paused scene's snapshot goes stale and is
 /// re-posted, which is how an orphaned run looks; `workout-resume` is a rest the person paused. Every activity of both kinds is ended first,
 /// so one launch shows exactly one scene.
@@ -129,12 +129,24 @@ enum LiveActivityDemoHarness {
             state = State(exerciseName: "Side plank", setNumber: 1, totalSets: 1, reps: "20 s", phase: .working,
                           restStartedAt: nil, restEndsAt: nil, exerciseIndex: 3, totalExercises: 5,
                           holdStartsAt: now.addingTimeInterval(4), holdEndsAt: now.addingTimeInterval(24), sideRaw: "left")
+        case "workout-superset", "workout-drop":
+            state = supersetState(isDrop: scene == "workout-drop")
         case "workout-cardio":
             state = cardioState(now: now)
         default:
             break
         }
         return state
+    }
+
+    /// A superset's first lift with the second one next, or that lift's drop.
+    private static func supersetState(isDrop: Bool) -> WorkoutActivityAttributes.ContentState {
+        typealias State = WorkoutActivityAttributes.ContentState
+        let load = State.Load(weight: isDrop ? 45 : 90, unitRaw: "lb", lastSets: isDrop ? nil : 3, lastReps: isDrop ? nil : "8",
+                              lastWeight: isDrop ? nil : 90, lastUnitRaw: isDrop ? nil : "lb")
+        return State(exerciseName: "Hip adduction", setNumber: 1, totalSets: 3, reps: "8", phase: .working,
+                     restStartedAt: nil, restEndsAt: nil, exerciseIndex: 3, totalExercises: 5, load: load,
+                     isDrop: isDrop ? true : nil, isDropToFailure: isDrop ? true : nil, nextName: "Hip abduction", isLastSet: false)
     }
 
     /// A run-walk's easy round with a live heart rate in range.

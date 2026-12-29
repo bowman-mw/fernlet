@@ -147,8 +147,18 @@ enum GuidedRunAnnouncement {
         if after.isFinishedNaturally {
             return (.success, "Workout finished and logged.")
         }
+        // Between two lifts, the next one is named while there is time to set it up.
+        if after.isBetweenLifts, after.currentExercise?.id != before.currentExercise?.id, let next = stepLine(from: before, to: after) {
+            return (.status, before.isResting ? next : restingThen(next))
+        }
+        // Straight after a set, its drop: what to do now.
+        if after.isOnDrop, before.drop == nil { return GuidedSupersetWords.drop(of: after, spoken: true).map { (.status, $0) } }
         if after.isResting && !before.isResting {
-            return (.status, "Set done. Resting.")
+            // After a superset's round the next set is another lift's, so it is named while there is time to set up.
+            guard after.currentSuperset != nil, let next = after.currentExercise, after.exerciseIndex != before.exerciseIndex else {
+                return (.status, "Set done. Resting.")
+            }
+            return (.status, restingThen("Next: \(next.displayedName)."))
         }
         if after.isPaused { return (.status, "Paused") }
         // A resume on its own; a skip that also ended the pause says where it went, below.
@@ -157,36 +167,56 @@ enum GuidedRunAnnouncement {
             return (.status, "Workout in progress")
         }
         guard after.isWorking, let exercise = after.currentExercise else { return nil }
-        let countsSets = exercise.fromCatalog && exercise.sets >= 1
-        if after.exerciseIndex != before.exerciseIndex {
-            // A cardio segment says its pace, length and round — its name ("Intervals") is the same for
-            // every part, so "Next: Intervals." would say nothing. One line per change: the haptic and
-            // sound cue are separate channels, and a segment that follows straight on has no lead-in
-            // line after it.
-            if let segment = exercise.segment {
-                return (.status, GuidedSegmentWords.changeLine(segment, seconds: exercise.holdSeconds ?? 0))
-            }
-            // A warm-up set says which one ("Warm-up set 1 of 3: Back squat."), and the lift after its
-            // warm-ups says its working sets begin.
-            if let warmUp = GuidedWarmUpWords.changeLine(from: before, to: after) {
-                return (.status, warmUp)
-            }
-            // A one-sided step (a stretch, a balance hold) says its side; a single timed step has no
-            // set to count ("Set 1 of 1" for every stretch would be noise).
-            switch exercise.sideRaw {
-            case "left": return (.status, "Next: \(exercise.displayedName), left side.")
-            case "right": return (.status, "Next: \(exercise.displayedName), right side.")
-            default: break
-            }
-            if exercise.holdSeconds != nil && exercise.sets <= 1 {
-                return (.status, "Next: \(exercise.displayedName).")
-            }
-            return countsSets
-                ? (.status, "Next exercise: \(exercise.displayedName). Set 1 of \(after.totalSetsForCurrent).")
-                : (.status, "Next exercise: \(exercise.displayedName).")
-        }
-        guard countsSets else { return nil }
+        if after.exerciseIndex != before.exerciseIndex { return stepLine(from: before, to: after).map { (.status, $0) } }
+        if before.isBetweenLifts, let warmUp = GuidedWarmUpWords.changeLine(from: before, to: after) { return (.status, warmUp) }
+        guard exercise.fromCatalog && exercise.sets >= 1 else { return nil }
         return (.status, "Set \(after.currentSet) of \(after.totalSetsForCurrent).")
+    }
+
+    /// "Set done. Resting." with the next lift's line after it.
+    private static func restingThen(_ next: LocalizedStringResource) -> LocalizedStringResource {
+        sentences("Set done. Resting.", next)
+    }
+
+    /// Two spoken sentences as one line.
+    private static func sentences(_ first: LocalizedStringResource, _ second: LocalizedStringResource) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "workout.spoken.sentences", defaultValue: "\(first) \(second)",
+            comment: "Guided workout, spoken cues and VoiceOver: two spoken sentences joined into one line, e.g. 'Next: Bench press.' then 'Suggested weight 105 pounds, last time 3 by 8 at 100 pounds'. Change only the separator or the order.")
+    }
+
+    /// The line for the step the run moved on to: "Next exercise: Row. Set 1 of 3."
+    private static func stepLine(from before: GuidedWorkoutRunState, to after: GuidedWorkoutRunState) -> LocalizedStringResource? {
+        guard let exercise = after.currentExercise else { return nil }
+        // A cardio segment says its pace, length and round — its name ("Intervals") is the same for
+        // every part, so "Next: Intervals." would say nothing. One line per change: the haptic and
+        // sound cue are separate channels, and a segment that follows straight on has no lead-in
+        // line after it.
+        if let segment = exercise.segment {
+            return GuidedSegmentWords.changeLine(segment, seconds: exercise.holdSeconds ?? 0)
+        }
+        // A warm-up set says which one ("Warm-up set 1 of 3: Back squat."), and the lift after its
+        // warm-ups says its working sets begin.
+        if let warmUp = GuidedWarmUpWords.changeLine(from: before, to: after) {
+            return warmUp
+        }
+        // A one-sided step (a stretch, a balance hold) says its side; a single timed step has no
+        // set to count ("Set 1 of 1" for every stretch would be noise).
+        switch exercise.sideRaw {
+        case "left": return "Next: \(exercise.displayedName), left side."
+        case "right": return "Next: \(exercise.displayedName), right side."
+        default: break
+        }
+        if exercise.holdSeconds != nil && exercise.sets <= 1 {
+            return "Next: \(exercise.displayedName)."
+        }
+        // A lift come back to, as a superset's is each round, or one that was left halfway, says which set it is on.
+        if after.currentSet > 1 {
+            return sentences("Next: \(exercise.displayedName).", "Set \(after.currentSet) of \(after.totalSetsForCurrent).")
+        }
+        return exercise.fromCatalog && exercise.sets >= 1
+            ? "Next exercise: \(exercise.displayedName). Set 1 of \(after.totalSetsForCurrent)."
+            : "Next exercise: \(exercise.displayedName)."
     }
 
     /// Spoken when a rest's timer reaches zero. The rest does not end by itself — the user decides —

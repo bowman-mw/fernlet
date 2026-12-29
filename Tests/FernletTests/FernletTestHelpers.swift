@@ -277,7 +277,8 @@ func makeTestStoreWithRepositories(
     deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil,
     healthKitService: (any HealthKitServicing)? = nil,
     worldPlaceLookup: (any WorldPlaceLooking)? = nil,
-    wrapNarrativeStore: (JournalNarrativeRepository) -> any JournalNarrativeStoring = { $0 }
+    wrapNarrativeStore: (JournalNarrativeRepository) -> any JournalNarrativeStoring = { $0 },
+    wrapRepository: ((CoreDataFernletRepository) -> any FernletRepository)? = nil
 ) -> (store: FernletStore, repository: CoreDataFernletRepository, narratives: JournalNarrativeRepository) {
     precondition(
         foodCatalog == nil || bundledFoodItems.isEmpty,
@@ -310,7 +311,7 @@ func makeTestStoreWithRepositories(
     )
     let store = FernletStore(
         date: date,
-        repository: repository,
+        repository: wrapRepository?(repository) ?? repository,
         savedRecipeRepository: savedRecipeRepository,
         // Back custom items + the coin ledger with the same in-memory controller so these tests never fall
         // back to CustomItemRepository()/CoinLedgerRepository() on PersistenceController.shared (a real

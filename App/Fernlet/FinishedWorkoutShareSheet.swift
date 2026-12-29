@@ -10,6 +10,7 @@
 import FernletDomainModel
 import FernletExchange
 import FernletFoundation
+import FernletLook
 import FernletUI
 import SwiftUI
 
@@ -91,7 +92,7 @@ struct FinishedWorkoutShareSheet: View {
             HStack(alignment: .top, spacing: 12) {
                 ShoppingCheckbox(isOn: isOn)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: line.text)
+                    Text(verbatim: line.drawnName)
                         .font(FernletFramedFont.rowTitleBold)
                         .foregroundStyle(WorldPalette.bark)
                         .fernletWrappingText()
@@ -107,7 +108,7 @@ struct FinishedWorkoutShareSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityInputLabels([Text(verbatim: line.text)])
+        .accessibilityInputLabels([Text(verbatim: line.drawnName)])
         .accessibilityIdentifier("workoutShare.line.tick")
     }
 
@@ -150,7 +151,7 @@ struct FinishedWorkoutShareLineRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         layout {
-            Text(verbatim: shownName)
+            Text(verbatim: line.drawnName)
                 .font(FernletFramedFont.rowTitleBold)
                 .foregroundStyle(WorldPalette.bark)
                 .fernletWrappingText()
@@ -165,11 +166,6 @@ struct FinishedWorkoutShareLineRow: View {
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
-    }
-
-    /// A timed line ("Rowing machine - 20 min") is drawn as Move draws it; an exercise by its name.
-    private var shownName: String {
-        line.setsAndReps == nil ? WorkoutMeasurementEntry.drawnLine(line.text) : line.name
     }
 }
 

@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletUI
@@ -47,7 +48,7 @@ struct CustomizeLinkCard: View {
     var body: some View {
         FernletCard {
             HStack(spacing: 8) {
-                FernletIconTile(size: 40) { WorldSpriteView(sprite: sprite, scale: 2) }
+                FernletIconTile(size: 40) { WorldPlaqueIcon(sprite: sprite, scale: 2) }
                 VStack(alignment: .leading, spacing: 2) {
                     title
                         .font(FernletFramedFont.rowTitleBold)

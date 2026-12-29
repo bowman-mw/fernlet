@@ -13,16 +13,16 @@ import FernletDomainModel
 @MainActor
 struct ExerciseHowToTests {
 
-    static let domainCatalogPath = "FernletKit/Sources/FernletDomainModel/Localizable.xcstrings"
+    static let domainCatalogPath = "WorkoutPack/ExerciseText.xcstrings"
 
     /// The bundled catalog's rows, read from the repository rather than the host bundle, so the
     /// coverage check cannot pass against an empty catalog.
     static func catalogRows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
-    /// The domain String Catalog's `strings` table.
+    /// The how-to text's String Catalog's `strings` table (moved out of the domain module in build step 2).
     static func catalogStrings() throws -> [String: Any] {
         let data = try Data(contentsOf: RepoRoot.url(domainCatalogPath))
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -53,7 +53,7 @@ struct ExerciseHowToTests {
 
     @Test func everyCatalogRowHasThreeToFiveCuesOneMistakeAndOneEasierVersion() throws {
         let rows = try Self.catalogRows()
-        #expect(rows.count == 217, "the catalog changed size — write how-to text for any new row")
+        #expect(rows.count == WorkoutPackPins.exerciseCount, "the catalog changed size — write how-to text for any new row")
         for row in rows {
             let entry = try #require(ExerciseHowToCatalog.entry(for: row.name), "\(row.name) has no how-to entry")
             #expect(entry.name == row.name)
@@ -80,7 +80,7 @@ struct ExerciseHowToTests {
             expected += [(prefix + "mistake", entry.mistake), (prefix + "easier", entry.easier)]
             for (key, value) in expected {
                 #expect(Self.englishValue(strings, key) == value,
-                        "\(key) is missing from the domain catalog or differs from the code — re-run Scripts/sync-string-catalogs.sh")
+                        "\(key) is missing from the how-to text catalog or differs from what the pack serves — re-run Scripts/workout-pack/convert")
             }
             #expect(strings[prefix + "cue\(entry.cues.count + 1)"] == nil, "\(entry.name) has a stray cue key")
         }
@@ -249,7 +249,7 @@ struct ExerciseHowToTests {
              "the runner's Up next rotor entry (through GuidedSegmentWords.upNextName)"),
             ("App/Fernlet/GuidedWorkout.swift", "writtenLines[item.step.id] ?? item.step.displayLine", 1,
              "the runner's Ready list (a planned run's own written line first)"),
-            ("App/Fernlet/TaskConfirmations.swift", "\\(exercise.displayedName)", 5, "the spoken transitions"),
+            ("App/Fernlet/TaskConfirmations.swift", "\\(exercise.displayedName)", 6, "the spoken transitions"),
             ("App/FernletWidgets/GuidedWorkoutRunState+LiveActivity.swift", "exerciseName: currentExercise?.displayedName", 1,
              "the Live Activity and Dynamic Island"),
             ("App/Fernlet/FernletStore.swift", "displayName: pe.displayName", 1, "the name baked into a new run"),
@@ -341,7 +341,9 @@ struct ExerciseHowToTests {
         #expect(sheet.contains("sex: BiologicalSex, preferences: FernletStore? = nil"),
                 "a presenter that passes no store must get the read-only sheet")
         #expect(sheet.contains("if let preferences, ExerciseHowToHideControl.isOffered(for: exerciseName) {"))
-        #expect(sheet.contains("ExerciseHowToSheet(exerciseName: shown.name, sex: sex, preferences: preferences)"))
+        #expect(sheet.contains("CoachExerciseHowToPage(request: shown, sex: sex, store: preferences)"))
+        #expect(try RepoRoot.source("App/Fernlet/Coaches/Exercise/CoachExercisePageView.swift")
+            .contains("ExerciseHowToSheet(exerciseName: request.name, sex: sex, preferences: store)"))
     }
 
     /// The saved preference decides; this sheet's own mark only decides whether Undo is offered.

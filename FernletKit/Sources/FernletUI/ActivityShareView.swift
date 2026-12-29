@@ -7,7 +7,11 @@
 //  export, which didn't); hoisting it here gave the trainer/nutritionist summary — the third share
 //  surface, previously a `ShareLink` with no completion callback at all — the same cleanup seam.
 //
+//  iOS only, the whole file: the Mac has no `UIActivityViewController`. A Mac host shares a file with
+//  `ShareLink` or saves it with `fileExporter`.
+//
 
+#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -57,3 +61,4 @@ public struct ActivityShareView: UIViewControllerRepresentable {
 
     public func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
+#endif

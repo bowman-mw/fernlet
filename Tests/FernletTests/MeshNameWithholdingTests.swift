@@ -256,9 +256,9 @@ struct MeshNameWithholdingTests {
         try local.ensureProvisioned()
         let coordinator = ProximityCoordinator(
             identity: local, transport: transport, ranging: MockRangingProvider(isHardwareSupported: false),
-            inspector: nil, replayCache: ReplayCache(), foregroundAnchor: nil, displayName: "Local", timeoutSeconds: 0
+            inspector: nil, replayCache: ReplayCache(), displayName: "Local", timeoutSeconds: 0
         )
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         let introduction = try ProximityIdentityEnvelope.signed(
             identityService: remote, senderDisplayName: "", payloadType: .identityIntroduction,

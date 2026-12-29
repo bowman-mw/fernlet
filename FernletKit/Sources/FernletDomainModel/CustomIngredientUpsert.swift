@@ -46,7 +46,7 @@ public nonisolated struct CustomIngredientUpsert {
 
     /// The plausibility + completeness report for one editor row, before it is saved (fix 1.14).
     ///
-    /// Deliberately NOT wired into ``resolve(ingredient:in:verifiedAt:)``: the gate warns and routes
+    /// Deliberately NOT wired into ``resolve(ingredient:in:verifiedAt:keepingApart:as:)``: the gate warns and routes
     /// to review, it never blocks or rewrites a save, so it is the presenting surface — not the
     /// upsert — that decides what to do with a finding. Call this, show what it found, and let the
     /// user save anyway if they want to.
@@ -90,6 +90,9 @@ public nonisolated struct CustomIngredientUpsert {
     /// Saves one row as a food: over the food of its name, or as a new one, and answers with it as it is saved.
     ///
     /// - Parameters:
+    ///   - ingredient: The editor row to save.
+    ///   - foodItems: The person's foods; the food of the row's name is rewritten in place, or a new one is added.
+    ///   - verifiedAt: When the person confirmed the row's numbers.
     ///   - sharedFoods: See ``recipeIngredients(from:selectionCatalog:in:verifiedAt:keepingApart:recipeUses:)``.
     ///   - purpose: What the row is saved as.
     public static func resolve(
@@ -212,6 +215,10 @@ public nonisolated struct CustomIngredientUpsert {
             .allSatisfy { abs($0 * scale - $1) <= slack }
     }
 
+    /// - Parameter inputs: The editor's ingredient rows, in order; a row with no name and no kept line is passed over.
+    /// - Parameter selectionCatalog: The foods a picked row's id is looked up in; nil looks in `foodItems`.
+    /// - Parameter foodItems: The person's foods, to which typed rows are saved.
+    /// - Parameter verifiedAt: When the person confirmed the rows' numbers.
     /// - Parameter sharedFoods: Foods that recipes shared with a household use (household step 2d, owner 2026-12-11:
     ///   "Other numbers under a shared food's name make a food of your own"). Typed under the name of one with other
     ///   numbers, a row becomes a food beside it and the shared one stays as it is; typed with the same numbers, it is

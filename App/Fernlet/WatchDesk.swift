@@ -23,10 +23,79 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
     private(set) var isReady = false
     /// Sessions of finished runs that are in the Fernlet log.
     private(set) var saved: [UUID] = []
+    /// Sessions whose line from the watch was handled: kept, or thrown away with "Save new routes" off (watch plan step
+    /// 10, pick E). Ids only, never the line. Optional in the file, so a desk kept by an earlier build still opens.
+    private var linesHandled: [UUID]?
+    /// Which map this iPhone has, for the piece the watch holds (watch plan step 10b): new each time the map history is
+    /// deleted. Nil until then, and in a desk kept by an earlier build.
+    private(set) var mapID: UUID?
+    /// The ids of the bottles, feelings and breathing sessions taken from the watch (watch plan step 11), the latest last,
+    /// and how many of them came with its last message. Ids the watch made up, never what they were. Optional in the file,
+    /// so a desk kept by an earlier build still opens.
+    private var taken: [UUID]?
+    private var takenLast: Int?
+    /// When a check-in was last changed in place, which its date does not say (``WatchFeelingRule``): the latest few.
+    private var checkInChanges: [CheckInChange]?
     var updatedAt = Date(timeIntervalSince1970: 0)
 
     var context: WatchContext {
-        WatchContext(linkID: linkID, fences: fences, offer: offered.flatMap(WatchContext.Offer.init))
+        var context = WatchContext(linkID: linkID, fences: fences, offer: offered.flatMap { WatchContext.Offer($0) })
+        context.mapID = mapID
+        return context
+    }
+
+    /// The map history was deleted here: whatever piece of it the watch holds is of another map now.
+    mutating func startNewMap() { mapID = UUID() }
+
+    // MARK: What was logged on the watch
+
+    /// When the check-in `id` was last changed in place.
+    private struct CheckInChange: Codable, Hashable {
+        var id: UUID
+        var at: Date
+    }
+
+    /// The most ids remembered: more than twice what a watch can hold at once.
+    static let maxTaken = 800
+    /// The fewest ids the watch is told of, when there are that many.
+    static let minGot = 32
+    static let maxCheckInChanges = 14
+
+    /// Whether the bottle, feeling or breathing session `id` was taken already.
+    func has(_ id: UUID) -> Bool { taken?.contains(id) == true }
+
+    /// Notes that `ids`, all of one message, were taken. One known already counts as the latest again, so the watch is told
+    /// of it once more.
+    mutating func noteTaken(_ ids: [UUID]) {
+        guard !ids.isEmpty else { return }
+        let come = Set(ids), before = taken ?? []
+        taken = Array((before.filter { !come.contains($0) } + ids).suffix(Self.maxTaken))
+        takenLast = max(ids.count, Self.minGot)
+    }
+
+    /// Notes one more of the last message's, settled after the rest of it.
+    mutating func noteTaken(later id: UUID) {
+        let count = min((takenLast ?? Self.minGot) + 1, Self.maxTaken)
+        noteTaken([id])
+        takenLast = count
+    }
+
+    /// Takes `ids` back: they could not be kept, and the watch sends them again. Whether any was there.
+    mutating func forgetTaken(_ ids: [UUID]) -> Bool {
+        guard ids.contains(where: has) else { return false }
+        taken?.removeAll { ids.contains($0) }
+        return true
+    }
+
+    /// The ids the watch is told of: at least all of its last message's.
+    var got: [UUID] { Array((taken ?? []).suffix(takenLast ?? Self.minGot)) }
+
+    /// When the check-in `id` was last changed in place; nil when it was not, or long ago.
+    func checkInChange(of id: UUID) -> Date? { checkInChanges?.last { $0.id == id }?.at }
+
+    mutating func noteCheckIn(_ id: UUID, at date: Date) {
+        let others = (checkInChanges ?? []).filter { $0.id != id }
+        checkInChanges = Array((others + [CheckInChange(id: id, at: date)]).suffix(Self.maxCheckInChanges))
     }
 
     // MARK: Offering
@@ -132,6 +201,22 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
             return copy.isDone ? .save : .show
         }
         return copy.isFinishedNaturally ? .saveQuietly : .ignore
+    }
+
+    /// Whether a line the watch sent under `head` may be used: its grant was issued here, and the session was not taken
+    /// back from it (step 10, G: the watch's part of a run continued on the iPhone is not used).
+    func takesLine(_ head: WatchMessageHead) -> Bool {
+        guard let sessionID = head.sessionID, let epoch = head.authorityEpoch, epoch <= lastEpoch else { return false }
+        return !fences.contains { $0.sessionID == sessionID && epoch <= $0.through }
+    }
+
+    /// Whether the line of `sessionID` was handled.
+    func hasLine(_ sessionID: UUID) -> Bool { linesHandled?.contains(sessionID) == true }
+
+    /// Notes that the line of `sessionID` was handled, keeping the latest ``maxSaved``.
+    mutating func noteLineHandled(_ sessionID: UUID) {
+        guard !hasLine(sessionID) else { return }
+        linesHandled = Array(((linesHandled ?? []) + [sessionID]).suffix(Self.maxSaved))
     }
 
     /// Notes that the finished run `sessionID` is in the log.

@@ -110,6 +110,7 @@ import FernletDomainModel
         run.markSetDone(now: F.at(90))
         #expect(run.liftToAskAbout(after: last) == run.exercises[0].id)
         // The workout's last lift too.
+        run.skipRest(now: F.at(100))
         let end = run
         run.markSetDone(now: F.at(120))
         #expect(run.isDone && run.liftToAskAbout(after: end) == run.exercises[1].id)

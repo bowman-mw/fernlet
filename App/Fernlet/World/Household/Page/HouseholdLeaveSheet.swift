@@ -7,6 +7,7 @@
 // Your Just you list (step 3c) goes when the person leaves, so it is offered as text first: a tap copies it.
 
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 import UniformTypeIdentifiers

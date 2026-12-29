@@ -11,6 +11,8 @@ struct SetRowDraft: Identifiable, Equatable {
     var id = UUID()
     var reps: Int
     var weight: String
+    /// The drop a guided run logged under the set before it (`LoggedSet/isPlannedDrop`), kept through an edit.
+    var isPlannedDrop = false
 
     /// The typed weight, or nil when blank or unreadable.
     var weightValue: Double? { Self.weight(from: weight) }
@@ -38,7 +40,7 @@ struct SetRowDraft: Identifiable, Equatable {
 ///
 /// Saving goes through ``WorkoutSetEditing``: a result is re-recorded in place
 /// (`ExerciseResult/record(_:unit:)`) and its line rewritten; a hand-written line or a new entry
-/// becomes a structured record (`ExerciseResult/handLogged(name:sets:unit:equipment:effort:)`)
+/// becomes a structured record (`ExerciseResult/handLogged(name:sets:unit:equipment:lastRep:)`)
 /// beside its readable line. Always at least one row once it has any; at most
 /// `ExerciseResult/maxSets`.
 struct ExerciseSetsDraft: Identifiable, Equatable {
@@ -60,17 +62,18 @@ struct ExerciseSetsDraft: Identifiable, Equatable {
     var origin: Origin
     var rows: [SetRowDraft]
     var unit: LoadUnit
-    var effort: ExerciseEffort?
+    /// How the last rep went; an older Easy / Good / Tough opens as the answer it stands for.
+    var lastRep: LastRepNote?
     var overrideReason: OverrideReason?
     /// The lift had a prescribed range, so "why outside it" applies.
     var hasRange = false
     var equipment: Equipment?
-    /// Whether "How did it feel?" applies — not to a calibration ramp-up or a max single, which
+    /// Whether "How was the last rep?" applies — not to a calibration ramp-up or a max single, which
     /// the runner never asks about either.
-    var asksEffort = true
+    var asksLastRep = true
 
     /// The rows as the log records them.
-    var loggedSets: [LoggedSet] { rows.map { LoggedSet(reps: $0.reps, weight: $0.weightValue) } }
+    var loggedSets: [LoggedSet] { rows.map { LoggedSet(reps: $0.reps, weight: $0.weightValue, isPlannedDrop: $0.isPlannedDrop) } }
 
     /// The weight a blank row at `index` repeats — the nearest filled row above it — for its prompt.
     func inheritedWeight(before index: Int) -> Double? {
@@ -103,19 +106,19 @@ struct ExerciseSetsDraft: Identifiable, Equatable {
         rows.removeAll { $0.id == id }
     }
 
-    /// `result` with these sets, and the effort and reason when they changed (an unchanged answer
+    /// `result` with these sets, and the last rep and reason when they changed (an unchanged answer
     /// leaves the stored token alone, so one only a newer build knows survives the edit).
     func applied(to result: ExerciseResult) -> ExerciseResult {
         var updated = result
         updated.record(loggedSets, unit: unit)
-        if effort != result.effort { updated.effortToken = effort?.rawValue }
+        if lastRep != result.shownLastRep { updated.answerLastRep(lastRep) }
         if overrideReason != result.overrideReason { updated.overrideReasonToken = overrideReason?.rawValue }
         return updated
     }
 
     /// These sets as a new structured record — a hand-written line corrected, or a set-by-set entry.
     func handLoggedResult() -> ExerciseResult? {
-        ExerciseResult.handLogged(name: name, sets: loggedSets, unit: unit, equipment: equipment, effort: effort)
+        ExerciseResult.handLogged(name: name, sets: loggedSets, unit: unit, equipment: equipment, lastRep: lastRep)
     }
 }
 
@@ -124,17 +127,19 @@ extension ExerciseSetsDraft {
     init(result: ExerciseResult, index: Int, defaultUnit: LoadUnit) {
         self.init(
             name: result.name, origin: .result(index),
-            rows: result.loggedSets.map { SetRowDraft(reps: $0.reps, weight: SetRowDraft.text(for: $0.weight)) },
-            unit: result.unit ?? defaultUnit, effort: result.effort, overrideReason: result.overrideReason,
+            rows: result.loggedSets.map {
+                SetRowDraft(reps: $0.reps, weight: SetRowDraft.text(for: $0.weight), isPlannedDrop: $0.isPlannedDrop)
+            },
+            unit: result.unit ?? defaultUnit, lastRep: result.shownLastRep, overrideReason: result.overrideReason,
             hasRange: result.rangeLow != nil && result.rangeHigh != nil, equipment: result.equipment,
-            asksEffort: result.calibration != .ramp && result.calibration != .attempt
+            asksLastRep: result.calibration != .ramp && result.calibration != .attempt
         )
     }
 
     /// A hand-written line's sets ("Squat 5x5 @225lb" → five rows of 5 at 225), or nil for a line
     /// that is not sets × a rep count (a hold, a rep range, a note).
     init?(line: String, defaultUnit: LoadUnit) {
-        guard let parsed = ExerciseLineParser.parse(line), let reps = parsed.repsCount, reps > 0,
+        guard let parsed = ExerciseLineParser.parse(PlannedWorkoutRun.wordedLine(line) ?? line), let reps = parsed.repsCount, reps > 0,
               let sets = parsed.sets, sets > 0,
               !WorkoutExerciseCatalog.normalizedName(parsed.name).isEmpty else { return nil }
         let weight = SetRowDraft.text(for: parsed.weight)
@@ -160,7 +165,9 @@ extension ExerciseSetsDraft {
 ///
 /// Editable: every structured result (a guided lift, or one entered set by set), and on a row the
 /// person logged by hand, every other line that parses into sets × reps. A guided row's other lines
-/// are its plan, not a record, so they stay as they are; an Apple Health import is never editable.
+/// are its plan, not a record, so they stay as they are, except one whose sets and reps are in words
+/// ("Back squat 6 reps"): the runner could not count it, so nothing else records it. An Apple Health
+/// import is never editable.
 enum WorkoutSetEditing {
 
     /// The editable lifts of `workout`, results first in their stored order, then hand-written lines.
@@ -168,14 +175,56 @@ enum WorkoutSetEditing {
         guard !workout.isHealthImported else { return [] }
         let results = workout.exerciseResults ?? []
         var drafts = results.enumerated().map { ExerciseSetsDraft(result: $1, index: $0, defaultUnit: defaultUnit) }
-        guard workout.loggedFromGuidedSession != true else { return drafts }
+        let isGuided = workout.loggedFromGuidedSession == true
         let covered = Set(results.map { WorkoutExerciseCatalog.normalizedName($0.name) })
         for line in workout.exerciseLines.prefix(Workout.maxExerciseResults) {
-            guard let draft = ExerciseSetsDraft(line: line, defaultUnit: defaultUnit),
-                  !covered.contains(WorkoutExerciseCatalog.normalizedName(draft.name)) else { continue }
+            // A record writes its line in figures, so a worded line is never a record's, even of the same lift.
+            let isWorded = PlannedWorkoutRun.wordedLine(line) != nil
+            guard isWorded || !isGuided, let draft = ExerciseSetsDraft(line: line, defaultUnit: defaultUnit),
+                  isWorded || !covered.contains(WorkoutExerciseCatalog.normalizedName(draft.name)) else { continue }
             drafts.append(draft)
         }
         return drafts
+    }
+
+    /// The log's lines the Edit sheet can only take out: no record's, and not one of the hand-written
+    /// `drafts` ("Back squat 3 sets", "Leg press - skipped"). A timed line is left out: its minutes are
+    /// recorded elsewhere on the workout. Bounded by the workout's lines and `drafts`.
+    static func plainLines(of workout: Workout, drafts: [ExerciseSetsDraft]) -> [String] {
+        guard canAddExercises(to: workout) else { return [] }
+        var lines = workout.exerciseLines
+        var shown = (workout.exerciseResults ?? []).map(\.loggedLine)
+        shown += drafts.compactMap { draft in
+            if case .line(let text) = draft.origin { return text }
+            return nil
+        }
+        for line in shown {
+            if let index = lines.firstIndex(of: line) { lines.remove(at: index) }
+        }
+        return lines.filter { WorkoutTimedSessions.classify($0) == nil }
+    }
+
+    /// The lines whose hand-written draft was taken off the sheet.
+    static func removedLines(_ drafts: [ExerciseSetsDraft], original: [ExerciseSetsDraft]) -> [String] {
+        let kept = Set(drafts.map(\.id))
+        return original.compactMap { draft in
+            if case .line(let text) = draft.origin, !kept.contains(draft.id) { return text }
+            return nil
+        }
+    }
+
+    /// `workout` without `lines`, one written line taken out for each; every other line stays as it was.
+    static func removing(lines: [String], from workout: Workout) -> Workout {
+        guard !workout.isHealthImported, !lines.isEmpty else { return workout }
+        var updated = workout
+        var written = workout.exercises.components(separatedBy: "\n")
+        for line in lines {
+            if let index = written.firstIndex(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines) == line }) {
+                written.remove(at: index)
+            }
+        }
+        updated.exercises = written.joined(separator: "\n")
+        return updated
     }
 
     /// A lift with nothing prescribed behind it: logged by hand (set by set, or added in the Edit sheet as

@@ -220,11 +220,11 @@ struct WorkoutInjuryAreaTests {
     @Test func coachPlanFlagsFollowTheCombinedLimits() throws {
         let squat = try target("Back squat")
         let note = WorkoutProfile(injuryNotes: "sore knees").injuryLimits
-        #expect(FernletStore.injuryReasons(for: squat, limits: note).contains { $0.contains("resting") })
+        #expect(CoachPlanSafetyCheck.injuryReasons(for: squat, limits: note).contains { $0.contains("resting") })
         let mild = WorkoutProfile(injuryAreas: [.knee: .mild]).injuryLimits
-        #expect(FernletStore.injuryReasons(for: squat, limits: mild).contains { $0.contains("heavily") })
-        #expect(FernletStore.injuryReasons(for: try target("Leg press"), limits: mild).isEmpty)
-        #expect(FernletStore.injuryReasons(for: squat, limits: InjuryLimits.empty).isEmpty)
+        #expect(CoachPlanSafetyCheck.injuryReasons(for: squat, limits: mild).contains { $0.contains("heavily") })
+        #expect(CoachPlanSafetyCheck.injuryReasons(for: try target("Leg press"), limits: mild).isEmpty)
+        #expect(CoachPlanSafetyCheck.injuryReasons(for: squat, limits: InjuryLimits.empty).isEmpty)
     }
 
 

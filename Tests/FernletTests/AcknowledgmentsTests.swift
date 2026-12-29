@@ -9,6 +9,7 @@
 //  sentence too, and the Pages workflow checks that half without Xcode.
 //
 
+import FernletUI
 import Foundation
 import CryptoKit
 import Testing
@@ -95,10 +96,10 @@ struct AcknowledgmentsTests {
 
     // MARK: - Fonts
 
-    /// The screen lists exactly the OFL files the app bundle carries, each with a copyright paragraph
+    /// The screen lists exactly the OFL files FernletUI's bundle carries, each with a copyright paragraph
     /// of its own, and there are four of them, as the screen's copy says.
     @Test func everyBundledFontLicenseIsListedWithItsCopyright() throws {
-        let bundledOFL = Set((Bundle.main.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? [])
+        let bundledOFL = Set((FernletFonts.bundle.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? [])
             .map { $0.deletingPathExtension().lastPathComponent }
             .filter { $0.hasSuffix("-OFL") })
         let listed = AcknowledgmentNotices.fontFamilies.map(\.licenseResource)
@@ -106,7 +107,7 @@ struct AcknowledgmentsTests {
         #expect(listed.count == 4, "the screen's copy says four font families; it lists \(listed.count) — reword it")
         // R2: bounded by the family table.
         for family in AcknowledgmentNotices.fontFamilies {
-            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: .main))
+            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: FernletFonts.bundle))
             let notice = AcknowledgmentNotices.copyrightNotice(in: license)
             #expect(notice.hasPrefix("Copyright"), "\(family.licenseResource)'s notice does not open with its copyright")
             #expect(!notice.contains("SIL Open Font License"), "\(family.licenseResource)'s copyright paragraph ran into the license")
@@ -119,7 +120,7 @@ struct AcknowledgmentsTests {
     @Test func laidOutLicensesKeepEveryWordInOrder() throws {
         // R2: bounded by the family table.
         for family in AcknowledgmentNotices.fontFamilies {
-            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: .main))
+            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: FernletFonts.bundle))
             let blocks = AcknowledgmentNotices.readableBlocks(of: license)
             let drawn = blocks.compactMap { block -> String? in
                 if case .paragraph(let text) = block { return text }
@@ -164,7 +165,8 @@ struct AcknowledgmentsTests {
     @Test func theMapDataSectionCreditsOpenStreetMapUnderTheODbL() throws {
         let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
         let map = try #require(screen.range(of: "private var mapDataSection"))
-        let section = screen[map.lowerBound...].prefix(1_500)
+        let end = try #require(screen.range(of: "private var airportsSection"))
+        let section = screen[map.lowerBound..<end.lowerBound]
         #expect(section.contains("© OpenStreetMap contributors, under the Open Database License (ODbL)"),
                 "the Map data section lost OpenStreetMap's credit or the licence's name")
         #expect(section.contains("WorldOpenStreetMapCredit()"), "the Map data section lost the © OpenStreetMap link")
@@ -176,6 +178,39 @@ struct AcknowledgmentsTests {
             #expect(folded.contains("© OpenStreetMap contributors"), "\(path) lacks OpenStreetMap's credit")
             #expect(folded.contains("ODbL") || folded.contains("Open Database License"), "\(path) does not name the ODbL")
         }
+    }
+
+    /// Downloaded map regions are OpenStreetMap's under the ODbL too: the screen and NOTICE say where they come from and
+    /// where their public copy is, and neither says any more that the app never downloads map data.
+    @Test func theMapDataSectionCreditsTheDownloadedRegions() throws {
+        let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
+        #expect(screen.contains("With Download maps on, Fernlet downloads map regions from maps.fernlet.com."))
+        #expect(screen.contains("highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL"))
+        #expect(screen.contains("from the releases of Fernlet's source repository"))
+        let notice = try RepoRoot.source("NOTICE").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(notice.contains("the app downloads from maps.fernlet.com when Download maps is on"))
+        #expect(notice.contains("https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1"))
+        // R2: bounded by the two texts.
+        for text in [screen, notice] { #expect(!text.contains("never downloads map data")) }
+    }
+
+    /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022: the screen carries the approved short
+    /// line in the Map data section, in English and both Spanish copies, and NOTICE carries NOAA's citation, the
+    /// public-domain dedication and what Fernlet changed. A person checks the wording and the licence before launch.
+    @Test func theMapDataSectionCreditsTheLandHeights() throws {
+        let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
+        let map = try #require(screen.range(of: "private var mapDataSection"))
+        let end = try #require(screen.range(of: "private var airportsSection"))
+        #expect(screen[map.lowerBound..<end.lowerBound].contains(#"paragraph(Text("Land heights: NOAA ETOPO 2022."))"#))
+        let catalog = try RepoRoot.source("App/Fernlet/Localizable.xcstrings")
+        let entry = try #require(catalog.range(of: #""Land heights: NOAA ETOPO 2022." : {"#))
+        let next = try #require(catalog.range(of: #""Landed. %@ hopped off the plane.""#))
+        let spanish = catalog[entry.upperBound..<next.lowerBound].components(separatedBy: "Alturas del terreno: NOAA ETOPO 2022.")
+        #expect(spanish.count == 4, "es, es-MX and es-419 each carry the approved Spanish line")
+        let notice = try RepoRoot.source("NOTICE").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(notice.contains("Map data (the land heights, App/Fernlet/World/Atlas/WorldHeights.pack)"))
+        #expect(notice.contains("ETOPO 2022 15 Arc-Second Global Relief Model") && notice.contains("https://doi.org/10.25921/fd45-gt74"))
+        #expect(notice.contains("Creative Commons Zero 1.0 Universal") && notice.contains("Fernlet changed the data: it kept the land only"))
     }
 
     // MARK: - Settings

@@ -22,11 +22,23 @@ struct WatchPhoneLinkTests {
         var carrier = WatchRunCarrier()
         /// The kinds sent to the watch, in order.
         private(set) var sent: [String] = []
+        /// How often the last context was handed over again with a new list beside it.
+        private(set) var repeats = 0
+        private var lastContext: Data?
         func start() {}
 
         func send(_ data: Data, as delivery: WatchDelivery) -> Bool {
             guard isReachable || delivery != .live else { return false }
-            if case .message(let head, _) = WatchLink.read(data) { sent.append(head.kind) }
+            // The same context again, for the list beside it (step 11): the watch app does not answer it twice
+            // (`WatchRunKeeper.receive`).
+            guard data != lastContext else {
+                repeats += 1
+                return true
+            }
+            if case .message(let head, _) = WatchLink.read(data) {
+                sent.append(head.kind)
+                if head.kind == WatchLink.Kind.context { lastContext = data }
+            }
             deliver(carrier.receive(data, now: Date()))
             return true
         }
@@ -68,8 +80,12 @@ struct WatchPhoneLinkTests {
 
     private let directory = uniqueAppGroupDirectory()
 
-    private func session(_ name: String = "Push", lifts names: [String] = ["Bench"]) -> WorkoutProgram.SessionSuggestion {
-        let lifts = names.map { PrescribedExercise(name: $0, sets: 2, reps: "8", role: .main, fromCatalog: true) }
+    private func session(_ name: String = "Push", lifts names: [String] = ["Bench"], weighed: Bool = false) -> WorkoutProgram.SessionSuggestion {
+        let weight = WeightPrescription(low: 95, high: 110, suggested: 100, step: 5, unit: .lb, confidence: .low)
+        let guidance = LoadGuidance(targetReps: 8, prescription: weight, equipment: .barbell, unit: .lb)
+        let lifts = names.map {
+            PrescribedExercise(name: $0, sets: 2, reps: "8", role: .main, fromCatalog: true, guidance: weighed ? guidance : nil)
+        }
         return WorkoutProgram.SessionSuggestion(
             title: name, timeLabel: "", kind: .strength, exercises: lifts,
             suggestion: WorkoutSuggestion(name: name, exercises: lifts.map(\.line).joined(separator: "\n"), notes: ""))
@@ -86,6 +102,34 @@ struct WatchPhoneLinkTests {
             replacing: Set(base.sessions.map(\.id)))
         store.approveTodaysGuidedPlan()
         return (store, watch)
+    }
+
+    /// A superset with drops done on the watch: the iPhone shows the same step after every tap, asks the watch to skip a
+    /// drop rather than doing it itself, and logs the drops under their sets.
+    @Test func aSupersetOnTheWatchStaysInStep() throws {
+        var planned = session(lifts: ["Bench", "Row"], weighed: true)
+        for place in planned.exercises.indices { planned.exercises[place].superset = "A" }
+        planned.exercises[0].dropSet = WorkoutDropSet(weightPercent: 50, reps: nil)
+        let (store, watch) = linked(planned)
+        #expect(try watch.begin().supersetGroups.count == 1, "the plan went over without its superset")
+        var order: [String] = []
+        for _ in 1...40 {
+            guard let run = watch.carrier.run, !run.isDone else { break }
+            if run.isWorking { order.append("\(run.currentExercise?.name ?? "")\(run.currentSet)\(run.isOnDrop ? " drop" : "")") }
+            let sent = watch.carrier.move { $0.isResting ? $0.skipRest(now: Date()) : $0.markSetDone(now: Date()) }
+            let moved = try #require(sent)
+            watch.deliver([.state(moved)])
+            #expect(store.guidedRunState?.exerciseIndex == moved.exerciseIndex && store.guidedRunState?.currentSet == moved.currentSet)
+            #expect(store.guidedRunState?.drop == moved.drop && store.guidedRunState?.contentState == moved.contentState)
+            guard moved.isOnDrop, moved.currentSet == 2 else { continue }
+            order.append("Bench2 drop")
+            store.guidedSkipDrop()
+            #expect(watch.carrier.run?.isOnDrop == false && store.guidedRunState?.isOnDrop == false, "the watch skipped it")
+        }
+        #expect(order == ["Bench1", "Bench1 drop", "Row1", "Bench2", "Bench2 drop", "Row2"])
+        let finished = try #require(watch.carrier.run)
+        let results = try #require(store.loggedWorkout(forGuidedRun: finished)?.exerciseResults)
+        #expect(results.map(\.repsPerSet) == [[8, 8, 8], [8, 8]] && results[0].plannedDrops == [1])
     }
 
     @Test func anApprovedWorkoutIsReadyOnTheWatch() throws {
@@ -107,19 +151,25 @@ struct WatchPhoneLinkTests {
         let planned = session()
         let (store, watch) = linked(planned)
         let context = WatchLink.Kind.context, plan = WatchLink.Kind.plan
-        // The context, the plan it made the watch ask for, and the one that was on its way anyway.
-        #expect(watch.sent == [context, plan, plan])
+        // The first list took a context with it, before anything was approved: a watch must know the pairing to take it.
+        // Then the context, the plan it made the watch ask for, and the one that was on its way anyway.
+        #expect(watch.sent == [context, context, plan, plan])
         // Back in reach with the plan still there: the context alone.
         watch.onChange?()
-        #expect(watch.sent.dropFirst(3) == [context])
+        #expect(watch.sent.dropFirst(4) == [context])
         // A watch that lost everything asks once.
         watch.carrier = WatchRunCarrier()
         watch.onChange?()
-        #expect(watch.sent.dropFirst(4) == [context, plan])
+        #expect(watch.sent.dropFirst(5) == [context, plan])
         // One that hears the plan before it knows the pairing is told the pairing first.
         watch.carrier = WatchRunCarrier()
         store.watchLink.sendPlan()
-        #expect(watch.sent.dropFirst(6) == [plan, context, plan])
+        #expect(watch.sent.dropFirst(7) == [plan, context, plan])
+        // And the list ends too: with nothing new to say, neither it nor the context goes again.
+        let repeats = watch.repeats, sent = watch.sent
+        store.sendListToWatch()
+        store.offerTodaysPlanToWatch()
+        #expect(repeats > 0 && watch.repeats == repeats && watch.sent == sent)
         #expect(watch.carrier.plan?.sessionID == planned.id)
     }
 
@@ -288,6 +338,29 @@ struct WatchPhoneLinkTests {
         watch.deliver([.state(answered)])
         #expect(store.loggedWorkout(forGuidedRun: finished)?.effort == 3)
         #expect(store.loadDay(for: finished.committedDayKey).workouts.count { $0.id == finished.sessionID } == 1)
+    }
+
+    /// "Missed" reaches the logged row as it is tapped, how far the rep got after it, and neither undoes an answer
+    /// changed here since.
+    @Test func theLastRepAnsweredOnTheWatchLandsOnTheLoggedLift() throws {
+        let (store, watch) = linked(session(weighed: true))
+        _ = try watch.begin()
+        let finished = try watch.finish()
+        let lift = try #require(finished.lastRepLift?.id)
+        func answer(_ note: LastRepNote) throws {
+            let sent = watch.carrier.answerFinish { $0.setLastRep(note.rawValue, effort: note.effort.rawValue, forExercise: lift) }
+            watch.deliver([.state(try #require(sent))])
+        }
+        func logged() -> ExerciseResult? { store.loggedWorkout(forGuidedRun: finished)?.exerciseResults?.first }
+        try answer(.missed)
+        #expect(logged()?.lastRep == .missed && logged()?.effort == .tough)
+        try answer(.missedHalfway)
+        #expect(logged()?.lastRep == .missedHalfway)
+        let run = try #require(store.guidedRunState)
+        let asked = try #require(run.lastRepLift)
+        #expect(store.saveLastRep(.easy, reps: 8, for: asked, inGuidedRun: run) != nil)
+        try answer(.missedAlmost)
+        #expect(logged()?.lastRep == .easy)
     }
 
     /// Two workouts of the same name are two workouts: the watch's own id says which is which.

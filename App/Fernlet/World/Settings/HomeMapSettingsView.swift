@@ -1,5 +1,6 @@
 import FernletDomainModel
 import FernletFoundation
+import FernletLook
 import FernletUI
 import SwiftUI
 import UIKit
@@ -22,6 +23,7 @@ import WorldMapStore
 ///   counting drives stops with background mapping, F13 owner 2026-11-19), "Log my bike
 ///   rides" (off by default; round 7), how many routes are stored on this iPhone, and Delete all stored
 ///   routes (the walks and runs stay in Move).
+/// - **Download maps** (``MapDownloadsSwitch``, owner 2026-12-27): off until the person says yes, here or in setup.
 /// - **Log my bike rides** asks for Motion & Fitness only when it is turned on (decided 2026-10-22) and
 ///   shows the store's answer: on only while Motion is allowed. Once Motion was declined or is restricted,
 ///   iOS won't ask again, so turning it on opens Fernlet's page in the Settings app, and coming back with
@@ -29,8 +31,8 @@ import WorldMapStore
 /// - **Places:** "Remember where my workout spaces are", "Remember places I stop at" (on by default; off,
 ///   Where you've been notes nothing new and what it holds stays until deleted; round 5), the kinds of
 ///   place Fernlet can name, how many spaces are pinned, and Forget workout-space locations.
-/// - **Delete map history:** the fog, the walk, run and ride lines, Where you've been and the pins, after a
-///   confirmation.
+/// - **Delete map history:** the fog, the walk, run and ride lines, Where you've been, the pins and the
+///   downloaded maps, after a confirmation.
 ///
 /// A decoy shows the page with none of the history: no routes, no pins, and its deletes touch nothing real;
 /// its bike-ride switch works but logs nothing (the store sees to that).
@@ -131,14 +133,13 @@ struct HomeMapSettingsView: View {
             }
             .onChange(of: savesRoutes) { _, on in WorldMapPreferences.setSaveNewRoutes(on) }
             .accessibilityIdentifier("settings.homeMap.saveRoutes")
-            Toggle(isOn: $showsWornPaths) {
-                SettingsIconRowLabel(sprite: FriendsSprites.prints, title: Text("Show worn paths"),
-                                     detail: Text("The paths and roads you use most. To stop counting drives, turn off background mapping."))
-                    .padding(.vertical, 7)
-            }
-            .onChange(of: showsWornPaths) { _, on in WorldMapPreferences.setShowWornPaths(on) }
-            .accessibilityIdentifier("settings.homeMap.wornPaths")
+            SettingsMoreSwitchRow(title: Text("Show worn paths"), sprite: FriendsSprites.prints,
+                                  short: "The paths and roads you use most.",
+                                  full: "The paths and roads you use most. To stop counting drives, turn off background mapping.",
+                                  isOn: $showsWornPaths, identifier: "settings.homeMap.wornPaths")
+                .onChange(of: showsWornPaths) { _, on in WorldMapPreferences.setShowWornPaths(on) }
             LivePlanesSwitch()
+            MapDownloadsSwitch(maps: store.worldMaps) { store.wantWorldMaps() }
             Toggle(isOn: bikeRidesBinding) {
                 bikeRidesLabel.padding(.vertical, 7)
             }
@@ -193,7 +194,7 @@ struct HomeMapSettingsView: View {
 
     /// Delete map history, under its note.
     private var historySection: some View {
-        FernletFramedSection(footer: "Map history stays on this iPhone. A decoy session shows none of it.") {
+        FernletFramedSection(footer: "Map history stays on this iPhone, apart from the part near you that your Apple Watch shows. A decoy session shows none of it.") {
             Button { confirming = .history } label: {
                 FernletRowLabel("Delete map history", destructive: true)
             }
@@ -408,8 +409,9 @@ nonisolated enum HomeMapDeletion: String, Identifiable, Sendable {
                                     comment: "Settings, Home map: what forgetting workout-space locations does")
         case .history:
             // Round 6: homes and hotels and the places you eat out at live with the map history and go with it.
-            LocalizedStringResource("homeMap.delete.history.message.homes",
-                                    defaultValue: "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move.",
+            // Downloaded maps too (owner 2026-12-27).
+            LocalizedStringResource("homeMap.delete.history.message.maps",
+                                    defaultValue: "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, the pins and any downloaded maps on this iPhone go. Your workouts stay in Move.",
                                     comment: "Settings, Home map: what deleting the map history does")
         }
     }

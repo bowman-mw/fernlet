@@ -1130,7 +1130,7 @@ public final class PresenceManager: ProximityPayloadHandling {
         heartConnectionObservationRevision += 1
 
         spawnHostPinned { [weak self] in
-            await coordinator.begin(role: .browser, mode: .friend)
+            await coordinator.begin(role: .browser, policy: .friendOnceVerified)
             channel.notifyConnected()
             self?.checkHeartCoordinatorStates()
         }

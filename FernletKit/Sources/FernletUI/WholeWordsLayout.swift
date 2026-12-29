@@ -205,6 +205,21 @@ public extension View {
     func keepsWholeWords(_ texts: [(words: String, font: Font)], beside extra: CGFloat = 0) -> some View {
         modifier(WholeWordsModifier(texts: texts, extra: extra))
     }
+
+    /// Draws this view's text in `font`, and smaller only where a word of `words` is wider than all the room there
+    /// is ("entrenamiento" at the largest text size), so the word shrinks rather than breaks. It takes the whole
+    /// width it is offered, which is how it knows the room.
+    ///
+    /// For a line with nothing beside it left to move out of the way; with something beside it, stack first
+    /// (``WholeWordsStack``).
+    /// - Parameter words: The text the view draws; nil draws it in `font` at its own width, as if this were not here.
+    /// - Parameter font: The font it draws it in where its words fit.
+    /// - Parameter extra: What the view takes beside the text (an icon and its gap).
+    /// - Parameter alignment: Where the view stands in the width.
+    func shrinksToWholeWords(_ words: String?, font: Font, beside extra: CGFloat = 0,
+                             alignment: Alignment = .leading) -> some View {
+        modifier(ShrinkToWholeWordsModifier(words: words, font: font, extra: extra, alignment: alignment))
+    }
 }
 
 public extension Font {
@@ -222,6 +237,17 @@ public extension Font {
     nonisolated func narrowestWidth(of text: String, in context: Font.Context) -> CGFloat {
         WholeWords.narrowestWidth(of: text, in: resolve(in: context).ctFont)
     }
+
+    /// This font, or where a word of `text` is wider than `width` in it, this font just small enough for that word.
+    /// - Parameter text: The text, as it will be drawn.
+    /// - Parameter width: The room it has.
+    /// - Parameter context: The text size it will be drawn at (`fontResolutionContext`).
+    nonisolated func shrunk(toKeepWhole text: String, in width: CGFloat, context: Font.Context) -> Font {
+        let widest = narrowestWidth(of: text, in: context)
+        guard width > 0, widest > width else { return self }
+        // A whole percent, rounded down: letters do not scale exactly, and a hair too wide still breaks the word.
+        return scaled(by: max((width / widest * 100).rounded(.down) / 100, 0.5))
+    }
 }
 
 /// How narrow a child may get before one of its words breaks; nil on a child that has not said.
@@ -238,6 +264,29 @@ private struct WholeWordsModifier: ViewModifier {
     func body(content: Content) -> some View {
         let widest = texts.map { WholeWords.narrowestWidth(of: $0.words, in: $0.font.resolve(in: fontContext).ctFont) }.max()
         content.layoutValue(key: NarrowestWordsKey.self, value: (widest ?? 0) + extra)
+    }
+}
+
+/// Implements ``SwiftUICore/View/shrinksToWholeWords(_:font:beside:alignment:)``.
+private struct ShrinkToWholeWordsModifier: ViewModifier {
+    let words: String?
+    let font: Font
+    let extra: CGFloat
+    let alignment: Alignment
+    /// The width the view is given; nil until it has been laid out once.
+    @State private var room: CGFloat?
+    @Environment(\.fontResolutionContext) private var fontContext
+
+    private var fittingFont: Font {
+        guard let words, let room else { return font }
+        return font.shrunk(toKeepWhole: words, in: room - extra, context: fontContext)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .font(fittingFont)
+            .frame(maxWidth: words == nil ? nil : .infinity, alignment: alignment)
+            .onGeometryChange(for: CGFloat?.self) { [words] in words == nil ? nil : $0.size.width } action: { room = $0 }
     }
 }
 

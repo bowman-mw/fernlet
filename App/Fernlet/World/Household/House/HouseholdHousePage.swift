@@ -10,6 +10,7 @@
 
 import FernletDomainModel
 import FernletHousehold
+import FernletLook
 import FernletUI
 import SwiftUI
 
@@ -193,7 +194,7 @@ private struct HouseholdHouseTileButton: View {
     }
 
     private var icon: some View {
-        WorldSpriteView(sprite: tile.sprite, scale: 2)
+        WorldPlaqueIcon(sprite: tile.sprite, scale: 2)
             .frame(width: 36, height: 36)
             .fernletFrameRulePiece(.iconSquare, fill: WorldPalette.sage, cornerRadius: 8)
     }

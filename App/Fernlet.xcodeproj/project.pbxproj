@@ -18,7 +18,17 @@
 		FE41000000000000000000B3 /* FernletKit in Frameworks */ = {isa = PBXBuildFile; productRef = FE41000000000000000000B2 /* FernletKit */; };
 		F0DD00000000000000000009 /* FernletFoodDownloader.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = F0DD00000000000000000004 /* FernletFoodDownloader.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C40000000000000000000E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000000F /* WatchReady */; };
+		A7C400000000000000000034 /* GeoPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000030 /* GeoPoint.swift */; };
+		A7C400000000000000000035 /* Polyline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000031 /* Polyline.swift */; };
+		A7C400000000000000000036 /* RouteClimb.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000032 /* RouteClimb.swift */; };
+		A7C400000000000000000037 /* WorldRouteCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000033 /* WorldRouteCodec.swift */; };
+		A7C40000000000000000003B /* MercatorHexGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000039 /* MercatorHexGrid.swift */; };
+		A7C40000000000000000003E /* AtlasSeason.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003D /* AtlasSeason.swift */; };
+		A7C40000000000000000003C /* WebMercator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003A /* WebMercator.swift */; };
+		A7C40000000000000000004E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000004F /* WatchReady */; };
+		A7C400000000000000000048 /* FernletWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000044 /* FernletWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B0A7000000000000000000A2 /* Workouts in Resources */ = {isa = PBXBuildFile; fileRef = B0A7000000000000000000A1 /* Workouts */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,6 +81,13 @@
 			remoteGlobalIDString = A7C400000000000000000003;
 			remoteInfo = FernletWatch;
 		};
+		A7C40000000000000000004B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6869C2DA2FB8D39D0098A0F3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7C400000000000000000043;
+			remoteInfo = FernletWatchWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -109,6 +126,17 @@
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7C400000000000000000049 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A7C400000000000000000048 /* FernletWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -125,7 +153,16 @@
 		68FE5E00000000000000A011 /* FernletShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		68FE5E00000000000000B011 /* FernletWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0DD00000000000000000004 /* FernletFoodDownloader.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = FernletFoodDownloader.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C400000000000000000030 /* GeoPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoPoint.swift; sourceTree = "<group>"; };
+		A7C400000000000000000031 /* Polyline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Polyline.swift; sourceTree = "<group>"; };
+		A7C400000000000000000032 /* RouteClimb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteClimb.swift; sourceTree = "<group>"; };
+		A7C400000000000000000033 /* WorldRouteCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldRouteCodec.swift; sourceTree = "<group>"; };
+		A7C400000000000000000039 /* MercatorHexGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MercatorHexGrid.swift; sourceTree = "<group>"; };
+		A7C40000000000000000003D /* AtlasSeason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasSeason.swift; sourceTree = "<group>"; };
+		A7C40000000000000000003A /* WebMercator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMercator.swift; sourceTree = "<group>"; };
 		A7C400000000000000000004 /* FernletWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FernletWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C400000000000000000044 /* FernletWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0A7000000000000000000A1 /* Workouts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Workouts; path = ../WorkoutPack/Workouts; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -181,6 +218,7 @@
 				GuidedWorkoutLiveActivityIntents.swift,
 				"GuidedWorkoutRunState+Easing.swift",
 				"GuidedWorkoutRunState+LiveActivity.swift",
+				"GuidedWorkoutRunState+Supersets.swift",
 				GuidedWorkoutRunState.swift,
 				GuidedWorkoutRunStateStore.swift,
 				LiveActivityRunReflecting.swift,
@@ -205,15 +243,39 @@
 			);
 			target = A7C400000000000000000003 /* FernletWatch */;
 		};
+		A7C400000000000000000012 /* Exceptions for "Fernlet" folder in "FernletWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				BreathingPattern.swift,
+				World/Companion/WorldCompanionPainter.swift,
+				World/Map/NatureFog/NatureFogArt.swift,
+				World/Map/NatureFog/NatureFogAtlas.swift,
+				World/Map/NatureFog/NatureFogDrawing.swift,
+				World/Map/NatureFog/NatureFogField.swift,
+				"World/Map/NatureFog/NatureFogGrower+Layout.swift",
+				World/Map/NatureFog/NatureFogGrower.swift,
+				World/Map/NatureFog/NatureFogNoise.swift,
+				World/Map/NatureFog/NatureFogPalette.swift,
+				World/Map/NatureFog/NatureFogTreeArt.swift,
+				"World/Map/Terrain/NatureFogGrower+Terrain.swift",
+				World/Map/Terrain/TerrainArt.swift,
+				World/Map/Terrain/TerrainPalettes.swift,
+				World/Map/Terrain/TerrainRules.swift,
+				World/Map/Terrain/TerrainSet.swift,
+			);
+			target = A7C400000000000000000003 /* FernletWatch */;
+		};
 		A7C400000000000000000010 /* Exceptions for "FernletWidgets" folder in "FernletWatch" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AppGroupRunStateStore.swift,
+				Artwork/WidgetPixelArt.swift,
 				"Fonts/DMSans-Bold.ttf",
 				"Fonts/DMSans-Medium.ttf",
 				"Fonts/Fraunces-SemiBold.ttf",
 				GuidedRunAuthority.swift,
 				"GuidedWorkoutRunState+Easing.swift",
+				"GuidedWorkoutRunState+Supersets.swift",
 				GuidedWorkoutRunState.swift,
 				GuidedWorkoutRunStateStore.swift,
 				WorkoutRunReadouts.swift,
@@ -223,14 +285,72 @@
 		A7C400000000000000000011 /* Exceptions for "FernletWatch" folder in "Fernlet" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				GuidedOutdoorMeasure.swift,
 				GuidedRunHeartRate.swift,
+				WatchBreather.swift,
+				WatchBreathingClock.swift,
 				WatchConnectivityLink.swift,
+				WatchDoor.swift,
+				WatchEveryday.swift,
+				WatchHomeRoute.swift,
+				WatchKeptLog.swift,
 				WatchLink.swift,
+				WatchList.swift,
+				WatchLogged.swift,
+				WatchMapHolder.swift,
+				WatchMapPiece.swift,
+				WatchMapRules.swift,
+				WatchNextWorkout.swift,
+				WatchPieces.swift,
+				WatchRouteLine.swift,
 				WatchRunCarrier.swift,
 				WatchRunMoves.swift,
 				WatchSessionRules.swift,
+				WatchShared.swift,
+				WatchSproutLook.swift,
+				WatchTempoCounter.swift,
+				WatchWayBack.swift,
 			);
 			target = 6869C2E12FB8D39D0098A0F3 /* Fernlet */;
+		};
+		A7C400000000000000000042 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
+		};
+		A7C400000000000000000056 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				WatchPieceArt.swift,
+			);
+			target = A7C400000000000000000003 /* FernletWatch */;
+		};
+		A7C400000000000000000050 /* Exceptions for "FernletWatch" folder in "FernletWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				WatchDoor.swift,
+				WatchList.swift,
+				WatchLogged.swift,
+				WatchNextWorkout.swift,
+				WatchPieceIntents.swift,
+				WatchPieces.swift,
+				WatchShared.swift,
+				WatchSproutLook.swift,
+				WatchWater.swift,
+			);
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
+		};
+		A7C400000000000000000051 /* Exceptions for "FernletWidgets" folder in "FernletWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Artwork/WidgetPixelArt.swift,
+				"Fonts/DMSans-Bold.ttf",
+				"Fonts/DMSans-Medium.ttf",
+				WidgetPixelCompanion.swift,
+			);
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -248,6 +368,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				6869C3082FB8D39D0098A0F3 /* Exceptions for "Fernlet" folder in "Fernlet" target */,
+				A7C400000000000000000012 /* Exceptions for "Fernlet" folder in "FernletWatch" target */,
 			);
 			path = Fernlet;
 			sourceTree = "<group>";
@@ -275,6 +396,7 @@
 			exceptions = (
 				68FE5E00000000000000B003 /* Exceptions for "FernletWidgets" folder in "Fernlet" target */,
 				A7C400000000000000000010 /* Exceptions for "FernletWidgets" folder in "FernletWatch" target */,
+				A7C400000000000000000051 /* Exceptions for "FernletWidgets" folder in "FernletWatchWidgets" target */,
 				68FE5E00000000000000B002 /* Exceptions for "FernletWidgets" folder in "FernletWidgets" target */,
 			);
 			path = FernletWidgets;
@@ -293,8 +415,18 @@
 			exceptions = (
 				A7C400000000000000000011 /* Exceptions for "FernletWatch" folder in "Fernlet" target */,
 				A7C400000000000000000002 /* Exceptions for "FernletWatch" folder in "FernletWatch" target */,
+				A7C400000000000000000050 /* Exceptions for "FernletWatch" folder in "FernletWatchWidgets" target */,
 			);
 			path = FernletWatch;
+			sourceTree = "<group>";
+		};
+		A7C400000000000000000041 /* FernletWatchWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A7C400000000000000000056 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatch" target */,
+				A7C400000000000000000042 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatchWidgets" target */,
+			);
+			path = FernletWatchWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -363,6 +495,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7C400000000000000000046 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7C40000000000000000004E /* WatchReady in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -377,8 +517,11 @@
 				4D5347000000000000000001 /* FernletMessagesExtension */,
 				F0DD00000000000000000001 /* FernletFoodDownloader */,
 				A7C400000000000000000001 /* FernletWatch */,
+				A7C400000000000000000041 /* FernletWatchWidgets */,
+				A7C400000000000000000038 /* WorldMapStore route codec and hex grid */,
 				6869C2E32FB8D39D0098A0F3 /* Products */,
 				6869C37B2FBBF3450098A0F3 /* ../Docs */,
+				B0A7000000000000000000A1 /* Workouts */,
 			);
 			sourceTree = "<group>";
 		};
@@ -393,6 +536,7 @@
 				4D5347000000000000000011 /* FernletMessagesExtension.appex */,
 				F0DD00000000000000000004 /* FernletFoodDownloader.appex */,
 				A7C400000000000000000004 /* FernletWatch.app */,
+				A7C400000000000000000044 /* FernletWatchWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -408,6 +552,21 @@
 				68187DDC2FD261F7004E15E9 /* StoreRepositoryFunctionIndex.md */,
 			);
 			path = ../Docs;
+			sourceTree = "<group>";
+		};
+		A7C400000000000000000038 /* WorldMapStore route codec and hex grid */ = {
+			isa = PBXGroup;
+			children = (
+				A7C400000000000000000030 /* GeoPoint.swift */,
+				A7C400000000000000000031 /* Polyline.swift */,
+				A7C400000000000000000032 /* RouteClimb.swift */,
+				A7C400000000000000000033 /* WorldRouteCodec.swift */,
+				A7C400000000000000000039 /* MercatorHexGrid.swift */,
+				A7C40000000000000000003A /* WebMercator.swift */,
+				A7C40000000000000000003D /* AtlasSeason.swift */,
+			);
+			name = "WorldMapStore route codec and hex grid";
+			path = ../FernletKit/Sources/WorldMapStore;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -591,10 +750,12 @@
 				A7C400000000000000000005 /* Sources */,
 				A7C400000000000000000006 /* Frameworks */,
 				A7C400000000000000000007 /* Resources */,
+				A7C400000000000000000049 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A7C40000000000000000004A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A7C400000000000000000001 /* FernletWatch */,
@@ -606,6 +767,29 @@
 			productName = FernletWatch;
 			productReference = A7C400000000000000000004 /* FernletWatch.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A7C400000000000000000043 /* FernletWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7C400000000000000000052 /* Build configuration list for PBXNativeTarget "FernletWatchWidgets" */;
+			buildPhases = (
+				A7C400000000000000000045 /* Sources */,
+				A7C400000000000000000046 /* Frameworks */,
+				A7C400000000000000000047 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A7C400000000000000000041 /* FernletWatchWidgets */,
+			);
+			name = FernletWatchWidgets;
+			packageProductDependencies = (
+				A7C40000000000000000004F /* WatchReady */,
+			);
+			productName = FernletWatchWidgets;
+			productReference = A7C400000000000000000044 /* FernletWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -621,6 +805,9 @@
 						CreatedOnToolsVersion = 26.5;
 					};
 					A7C400000000000000000003 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A7C400000000000000000043 = {
 						CreatedOnToolsVersion = 27.2;
 					};
 					F0DD00000000000000000003 = {
@@ -677,6 +864,7 @@
 				4D5347000000000000000010 /* FernletMessagesExtension */,
 				F0DD00000000000000000003 /* FernletFoodDownloader */,
 				A7C400000000000000000003 /* FernletWatch */,
+				A7C400000000000000000043 /* FernletWatchWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -693,6 +881,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B0A7000000000000000000A2 /* Workouts in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -732,6 +921,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A7C400000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C400000000000000000047 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -816,6 +1012,20 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7C400000000000000000034 /* GeoPoint.swift in Sources */,
+				A7C400000000000000000035 /* Polyline.swift in Sources */,
+				A7C400000000000000000036 /* RouteClimb.swift in Sources */,
+				A7C400000000000000000037 /* WorldRouteCodec.swift in Sources */,
+				A7C40000000000000000003B /* MercatorHexGrid.swift in Sources */,
+				A7C40000000000000000003C /* WebMercator.swift in Sources */,
+				A7C40000000000000000003E /* AtlasSeason.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C400000000000000000045 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -856,6 +1066,11 @@
 			isa = PBXTargetDependency;
 			target = A7C400000000000000000003 /* FernletWatch */;
 			targetProxy = A7C400000000000000000022 /* PBXContainerItemProxy */;
+		};
+		A7C40000000000000000004A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
+			targetProxy = A7C40000000000000000004B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -968,8 +1183,8 @@
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fernlet reads selected Health data only when you enable it — including workouts, body metrics, sleep, recovery, heart rate during guided workouts, and (optionally) cycle data — to give you a complete, on-device picture of your wellbeing.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Fernlet writes the workouts and health observations you explicitly log into Apple Health, including a workout's distance, climb and effort, so they appear in Apple Fitness and across your devices.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Fernlet connects directly with nearby friends and the people you live with to share recipes and workouts, dishes on the table and leftovers and, during a hangout or road trip you start, photos, short-lived messages, hearts and the road you drove together. A hangout may continue in the background.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone, except the part of the map your Apple Watch shows.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone, except the part of the map your Apple Watch shows.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Fernlet uses motion to tell when you're walking, in a car or on a bike, so your walks and trips map properly and bike rides log. It stays on this iPhone.";
 				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "Fernlet uses Ultra Wideband to measure the distance to a nearby friend while you connect.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Fernlet saves the shared pictures you choose after a hangout with friends.";
@@ -1026,8 +1241,8 @@
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fernlet reads selected Health data only when you enable it — including workouts, body metrics, sleep, recovery, heart rate during guided workouts, and (optionally) cycle data — to give you a complete, on-device picture of your wellbeing.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Fernlet writes the workouts and health observations you explicitly log into Apple Health, including a workout's distance, climb and effort, so they appear in Apple Fitness and across your devices.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Fernlet connects directly with nearby friends and the people you live with to share recipes and workouts, dishes on the table and leftovers and, during a hangout or road trip you start, photos, short-lived messages, hearts and the road you drove together. A hangout may continue in the background.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone, except the part of the map your Apple Watch shows.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone, except the part of the map your Apple Watch shows.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Fernlet uses motion to tell when you're walking, in a car or on a bike, so your walks and trips map properly and bike rides log. It stays on this iPhone.";
 				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "Fernlet uses Ultra Wideband to measure the distance to a nearby friend while you connect.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Fernlet saves the shared pictures you choose after a hangout with friends.";
@@ -1085,8 +1300,8 @@
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fernlet reads selected Health data only when you enable it — including workouts, body metrics, sleep, recovery, heart rate during guided workouts, and (optionally) cycle data — to give you a complete, on-device picture of your wellbeing.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Fernlet writes the workouts and health observations you explicitly log into Apple Health, including a workout's distance, climb and effort, so they appear in Apple Fitness and across your devices.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Fernlet connects directly with nearby friends and the people you live with to share recipes and workouts, dishes on the table and leftovers and, during a hangout or road trip you start, photos, short-lived messages, hearts and the road you drove together. A hangout may continue in the background.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone, except the part of the map your Apple Watch shows.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone, except the part of the map your Apple Watch shows.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Fernlet uses motion to tell when you're walking, in a car or on a bike, so your walks and trips map properly and bike rides log. It stays on this iPhone.";
 				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "Fernlet uses Ultra Wideband to measure the distance to a nearby friend while you connect.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Fernlet saves the shared pictures you choose after a hangout with friends.";
@@ -1240,6 +1455,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
 				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 			};
 			name = Release;
@@ -1297,6 +1513,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
 				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 			};
 			name = Demo;
@@ -1784,6 +2001,93 @@
 			};
 			name = Demo;
 		};
+		A7C400000000000000000053 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FernletWatchWidgets/FernletWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3RTUPF8FFH;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FernletWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MBO.Fernlet.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		A7C400000000000000000054 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FernletWatchWidgets/FernletWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3RTUPF8FFH;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FernletWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MBO.Fernlet.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
+		A7C400000000000000000055 /* Demo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FernletWatchWidgets/FernletWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3RTUPF8FFH;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FernletWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MBO.Fernlet.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Demo;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1877,6 +2181,16 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A7C400000000000000000052 /* Build configuration list for PBXNativeTarget "FernletWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7C400000000000000000053 /* Debug */,
+				A7C400000000000000000054 /* Release */,
+				A7C400000000000000000055 /* Demo */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -1900,7 +2214,7 @@
 			repositoryURL = "https://github.com/bowman-mw/proximitykit";
 			requirement = {
 				kind = exactVersion;
-				version = 0.4.0;
+				version = 0.5.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -1934,6 +2248,10 @@
 			productName = FernletKit;
 		};
 		A7C40000000000000000000F /* WatchReady */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WatchReady;
+		};
+		A7C40000000000000000004F /* WatchReady */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WatchReady;
 		};

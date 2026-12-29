@@ -44,6 +44,20 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     private var heartRateAllowed: Bool?
     /// Whether the iPhone lets this watch read heart rate during a workout, as it last said.
     var readsHeartRate: Bool { heartRateAllowed == true }
+    /// Whether the iPhone would ask "Going outside?" for ``plan`` (watch plan step 10, pick A); nil for no, and from an
+    /// earlier build.
+    private var planOutdoor: Bool?
+    /// Whether the iPhone shows distances in miles, as it last said; nil for kilometres, and from an earlier build.
+    private var imperialUnits: Bool?
+    /// Whether the iPhone keeps new routes, as it last said. The watch sends a route either way (pick E): the iPhone
+    /// decides. Nil from an earlier build.
+    private var routesSaved: Bool?
+    /// The finished outdoor runs' distance, climb and line, one for each waiting run that has them, deleted with it.
+    /// Optional in the file, so a carrier kept by an earlier build still opens.
+    private var routesKept: [WatchRoute]?
+    /// The suggested workout the person left behind with the place it was for (watch plan step 10b, pick P): its plan is not
+    /// taken again. Nil once the iPhone offers anything else, and in a file kept by an earlier build.
+    private var passedUp: WatchContext.Offer?
     /// The iPhone's Fernlet writes a newer form than this build reads.
     private(set) var needsUpdate = false
     var updatedAt = Date(timeIntervalSince1970: 0)
@@ -81,7 +95,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     private mutating func take(_ head: WatchMessageHead, _ opened: Data, now: Date) -> [Reply] {
         if head.kind == WatchLink.Kind.context {
             guard let context = WatchLink.body(WatchContext.self, of: opened) else { return [] }
-            return adopt(context)
+            let isOld = context.arrival?.isSuggestion == true && context.arrival?.isOld(sentAt: head.sentAt, now: now) == true
+            return adopt(context, isOld: isOld)
         }
         // Only the context says which pairing holds, so a plan sent before an erase and delivered after it is
         // left alone.
@@ -89,7 +104,7 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         switch head.kind {
         case WatchLink.Kind.plan:
             guard let body = WatchLink.body(WatchPlanBody.self, of: opened), head.names(body.run) else { return [] }
-            return stage(body.run, zones: body.zones)
+            return stage(body.run, zones: body.zones, outdoor: body.outdoor == true)
         case WatchLink.Kind.zones:
             guard WatchSessionRules.takesRanges(head, for: self), let run,
                   let sent = WatchLink.body(WatchZoneRanges.self, of: opened), sent.aims.count <= WatchZoneRanges.maxAims else { return [] }
@@ -109,7 +124,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         }
     }
 
-    private mutating func adopt(_ context: WatchContext) -> [Reply] {
+    /// `isOld`: it offers a suggestion for an arrival too long ago, so that offer is left alone until it is made again.
+    private mutating func adopt(_ context: WatchContext, isOld: Bool) -> [Reply] {
         if linkID != context.linkID {
             self = WatchRunCarrier()
             linkID = context.linkID
@@ -117,6 +133,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         fences = context.fences
         savesToHealth = context.savesToHealth == true
         heartRateAllowed = context.readsHeartRate
+        imperialUnits = context.usesImperial
+        routesSaved = context.savesNewRoutes
         if let run, isFenced(run) {
             continuedTitle = run.title
             continuedOnPhone = !run.isDone || waiting.contains { $0.sessionID == run.sessionID }
@@ -124,7 +142,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         }
         waiting.removeAll(where: isFenced)
         // Anything the iPhone may have missed goes again with every context; it takes each once.
-        return unsent.map(Reply.state) + answer(to: context.offer)
+        if passedUp != context.offer { passedUp = nil }
+        return unsent.map(Reply.state) + answer(to: isOld || passedUp != nil ? nil : context.offer)
     }
 
     private func isFenced(_ run: GuidedWorkoutRunState) -> Bool { fences.contains { $0.covers(run) } }
@@ -148,11 +167,13 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
 
     /// Keeps `offered` ready to start, and says so. A plan the watch is already carrying, or whose grant does
     /// not count any more, or older than the one held, is not taken.
-    private mutating func stage(_ offered: GuidedWorkoutRunState, zones sent: WatchZoneRanges?) -> [Reply] {
+    private mutating func stage(_ offered: GuidedWorkoutRunState, zones sent: WatchZoneRanges?, outdoor: Bool) -> [Reply] {
         guard let grant = offered.authority, grant.carrierRaw == GuidedWorkoutRunState.CarrierToken.watch,
               !isFenced(offered), grant.epoch > run?.authority?.epoch ?? 0,
-              grant.epoch >= plan?.authority?.epoch ?? 0, !offered.exercises.isEmpty else { return [] }
+              grant.epoch >= plan?.authority?.epoch ?? 0, !offered.exercises.isEmpty,
+              passedUp == nil || passedUp != WatchContext.Offer(offered) else { return [] }
         plan = offered
+        planOutdoor = outdoor ? true : nil
         planZones = sent.flatMap { $0.aims.count <= WatchZoneRanges.maxAims ? .init(sessionID: offered.sessionID, ranges: $0) : nil }
         return [.ready(offered)]
     }
@@ -177,27 +198,91 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         return !isFenced(plan) && (run == nil || run?.isDone == true) && !isFull
     }
 
+    /// The person left the place `offer`'s workout was suggested for: it is let go, and not taken again. Whether it was the
+    /// plan here.
+    mutating func passUp(_ offer: WatchContext.Offer) -> Bool {
+        passedUp = offer
+        guard let plan, WatchContext.Offer(plan) == offer else { return false }
+        self.plan = nil
+        tidy()
+        return true
+    }
+
     /// Whether the finished runs waiting for the iPhone leave no room for another: ``maxWaiting`` of them, or
     /// ``maxWaitingBytes`` together.
     var isFull: Bool { waiting.count >= Self.maxWaiting || waitingBytes >= Self.maxWaitingBytes }
 
-    /// What the waiting runs take together, as JSON. A run that cannot be written counts as full.
+    /// What the waiting runs and their routes take together, as JSON (pick F: a route counts with its workout). One
+    /// that cannot be written counts as full.
     var waitingBytes: Int {
         let encoder = JSONEncoder()
-        return waiting.reduce(0) { total, run in
-            total + ((try? encoder.encode(run))?.count ?? Self.maxWaitingBytes)
+        let runs = waiting.reduce(0) { total, run in total + ((try? encoder.encode(run))?.count ?? Self.maxWaitingBytes) }
+        return routes.reduce(runs) { total, route in total + ((try? encoder.encode(route))?.count ?? Self.maxWaitingBytes) }
+    }
+
+    // MARK: Outdoors
+
+    /// Whether Start asks "Going outside?" (watch plan step 10, picks A and I): the plan can start, the iPhone would ask
+    /// about it, workouts go to Apple Health, and the workout session can run (`canRun`), without which watchOS puts the
+    /// app to sleep with the wrist down and the GPS with it.
+    func asksGoingOutside(canRun: Bool) -> Bool {
+        canStart && planOutdoor == true && savesToHealth && canRun
+    }
+
+    /// Whether the iPhone shows distances in miles.
+    var usesImperial: Bool { imperialUnits == true }
+
+    /// Whether the iPhone keeps new routes, as it last said.
+    var savesNewRoutes: Bool { routesSaved == true }
+
+    /// The finished outdoor runs' distance, climb and line, waiting with their runs.
+    var routes: [WatchRoute] { routesKept ?? [] }
+
+    /// What a state message about `run` carries: the run, and for a finished run outdoors with a line, what the line
+    /// adds up to and that the line follows (step 10, shape 5). Never a field of the run itself.
+    func stateBody(for run: GuidedWorkoutRunState) -> WatchStateBody {
+        guard let route = route(of: run) else { return WatchStateBody(run: run) }
+        return WatchStateBody(run: run, outdoor: route.summary, line: true)
+    }
+
+    /// The route file that goes with `run`'s state, every time it goes (pick E: whatever "Save new routes" says); nil
+    /// when no line waits with it.
+    func routeBody(for run: GuidedWorkoutRunState) -> WatchRouteBody? {
+        route(of: run).map {
+            WatchRouteBody(dayKey: run.committedDayKey, plannedWorkoutID: run.plannedWorkoutID, line: $0.line, fast: $0.fast,
+                           startedAt: run.startedAt, finishedAt: run.finishedAt)
         }
     }
 
-    /// Starts the plan as a run this watch carries. Returns the run to send, or nil when nothing started.
-    mutating func start(now: Date) -> GuidedWorkoutRunState? {
+    /// The line waiting with the finished run `run`.
+    private func route(of run: GuidedWorkoutRunState) -> WatchRoute? {
+        guard run.isFinishedNaturally else { return nil }
+        return routes.first { $0.sessionID == run.sessionID }
+    }
+
+    /// Keeps `route` with its waiting run, in place of one it had. Nothing for a run that isn't waiting.
+    mutating func keepRoute(_ route: WatchRoute) {
+        guard waiting.contains(where: { $0.sessionID == route.sessionID }) else { return }
+        routesKept = routes.filter { $0.sessionID != route.sessionID } + [route]
+    }
+
+    // MARK: Starting and moving
+
+    /// Starts the plan as a run this watch carries, outdoors as `outdoor` when the plan asks about it (nil: inside, as
+    /// before). Returns the run to send, or nil when nothing started.
+    mutating func start(now: Date, outdoor: GuidedOutdoorActivity? = nil) -> GuidedWorkoutRunState? {
         guard canStart, var starting = plan else { return nil }
-        guard starting.commit({ $0.begin(now: now) }) else { return nil }
+        let outside = planOutdoor == true ? outdoor?.rawValue : nil
+        guard starting.commit({
+            $0.outdoorRaw = outside
+            $0.begin(now: now)
+        }) else { return nil }
         run = starting
         zones = planZones?.sessionID == starting.sessionID ? planZones : nil
         heartRateShown = nil
         plan = nil
         planZones = nil
+        planOutdoor = nil
         continuedOnPhone = false
         isFinishSettled = false
         return starting
@@ -254,10 +339,15 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
 
     /// Deletes the heart-rate numbers and what the heart rate showed once they no longer belong to anything: the plan's
     /// with another plan or none, the run's once it ended or another began, and all of them once the iPhone says heart
-    /// rate is not read.
+    /// rate is not read. A route goes with its run: once saved, or taken back by the iPhone (step 10, G).
     private mutating func tidy() {
         let underWay = run?.isDone == false ? run?.sessionID : nil
         if planZones?.sessionID != plan?.sessionID || !readsHeartRate { planZones = nil }
+        if plan == nil { planOutdoor = nil }
+        if let kept = routesKept {
+            let left = kept.filter { route in waiting.contains { $0.sessionID == route.sessionID } }
+            routesKept = left.isEmpty ? nil : left
+        }
         zones = WatchSessionRules.keeps(zones, for: self)
         if underWay == nil || !readsHeartRate { heartRateShown = nil }
     }

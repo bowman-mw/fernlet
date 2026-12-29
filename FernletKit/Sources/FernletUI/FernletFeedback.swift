@@ -34,7 +34,8 @@
 //     switch (silent means no sound), play at the ringer volume, and mix with whatever is playing — no
 //     `AVAudioSession` category is set, so the person's music is never paused, ducked or interrupted.
 //     The files are short and authored quiet (see ``FernletSound``). The Core Haptics engine plays
-//     haptics only (`playsHapticsOnly`), so it never touches the audio session either.
+//     haptics only (`playsHapticsOnly`), so it never touches the audio session either. On the Mac there
+//     are no haptics, and sounds play at the alert volume.
 //     Two kinds of sound, two switches: a session's own sounds (the runner's and the cooking timer's,
 //     ``FernletFeedbackEvent/sound``, behind that surface's switch) and the game sounds (game feel item
 //     10, 2026-12-02, ``FernletFeedbackEvent/gameSound``, behind ``FernletGameSounds``, off until the
@@ -50,7 +51,9 @@ import AudioToolbox
 import CoreHaptics
 import os
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 // MARK: - Vocabulary
 
@@ -288,7 +291,7 @@ public nonisolated enum FernletFeedbackScope: String, CaseIterable, Sendable {
 /// 2026-10-20, "Like the three way").
 ///
 /// It sits ABOVE each surface's own switch (Workout haptics, breathing's Haptics); a haptic plays only
-/// when both allow it (``FernletFeedbackPreferences/resolved(haptics:sounds:in:)``). It governs
+/// when both allow it (``FernletFeedbackPreferences/resolved(haptics:sounds:quiet:in:)``). It governs
 /// haptics only: a surface's sounds keep their own switch, and the ring/silent switch still wins.
 ///
 /// **Device-local `UserDefaults`, never synced** — how a phone should feel belongs to the phone in
@@ -445,11 +448,13 @@ public nonisolated enum FernletAttentionRenderer: String, Sendable {
     }
 }
 
-/// The cue sounds, each a short, quiet file bundled with the app.
+/// The cue sounds, each a short, quiet file.
 ///
-/// The raw value is the file's base name and is FROZEN: the same files are named by the app's
-/// background cue notifications (`UNNotificationSound(named:)`), and like fonts (``FernletFontName``)
-/// they ship in the APP bundle and are resolved by name from here. The files are plain sine tones
+/// The raw value is the file's base name and is FROZEN. The files live in two places (``bundle``): the
+/// game sounds ship in this module, and the chime and the tick stay in the HOST app's bundle, because
+/// the host's background cue notifications name the same files (`UNNotificationSound(named:)`) and the
+/// system looks those up there. A host with timers of its own bundles both; without them the cue is
+/// logged and skipped. The files are plain sine tones
 /// written for Fernlet (22.05 kHz mono 16-bit PCM WAV): the chime is C6 with a soft G6 for half a
 /// second at about −14 dBFS, the tick one 90 ms A6 blip a little quieter.
 ///
@@ -481,6 +486,20 @@ public nonisolated enum FernletSound: String, CaseIterable, Sendable {
     /// The extension every cue sound file carries.
     public static let fileExtension = "wav"
 
+    /// Whether the system plays this file for the host's notifications too, so it stays in the host's bundle.
+    private var isNotificationSound: Bool {
+        switch self {
+        case .chime, .tick: true
+        case .knock, .paper, .click, .pop, .stamp, .coin, .chirp: false
+        }
+    }
+
+    /// The bundle that holds the file: the host app's for the notification sounds, this module's for the rest.
+    public var bundle: Bundle { isNotificationSound ? .main : .module }
+
+    /// Where the file is, or nil when its bundle does not carry it.
+    public var fileURL: URL? { bundle.url(forResource: rawValue, withExtension: Self.fileExtension) }
+
     /// The bundled file's name with its extension — what `UNNotificationSound(named:)` takes.
     public var fileName: String { "\(rawValue).\(Self.fileExtension)" }
 }
@@ -490,7 +509,7 @@ public nonisolated enum FernletSound: String, CaseIterable, Sendable {
 /// The surface's own switches are read by the caller from wherever that surface keeps them (the
 /// workout runner's are device-local `UserDefaults`, `WorkoutCuePreferences` in the app; breathing's
 /// is the `fernlet.breathing.haptics` switch on its screen). Production callers build the value through
-/// ``resolved(haptics:sounds:in:)``, the one resolver, so the app-wide level is never forgotten; the
+/// ``resolved(haptics:sounds:quiet:in:)``, the one resolver, so the app-wide level is never forgotten; the
 /// memberwise init stays for tests and for surfaces' stored drafts.
 public nonisolated struct FernletFeedbackPreferences: Equatable, Sendable {
     /// The surface's own haptics switch.
@@ -640,7 +659,7 @@ public struct FernletFeedback {
     /// - Parameters:
     ///   - event: What happened.
     ///   - preferences: The person's switches for the calling surface, from
-    ///     ``FernletFeedbackPreferences/resolved(haptics:sounds:in:)``.
+    ///     ``FernletFeedbackPreferences/resolved(haptics:sounds:quiet:in:)``.
     public func play(_ event: FernletFeedbackEvent, preferences: FernletFeedbackPreferences) {
         guard let cue = FernletFeedbackCue(event: event, preferences: preferences) else { return }
         guard pacer.admits(event, at: now()) else { return }
@@ -680,6 +699,7 @@ public struct FernletFeedback {
     /// The pause between the fallback's two impacts.
     public static let attentionGap: Duration = .milliseconds(150)
 
+    #if os(iOS)
     /// Plays one haptic through UIKit. The generators respect the system haptics setting themselves.
     private static func playHaptic(_ haptic: FernletHaptic) {
         switch haptic {
@@ -770,6 +790,12 @@ public struct FernletFeedback {
         }
     }
 
+    #else
+    /// Plays nothing: the Mac has no haptics for an app to play on its own. The cue's sound, if it has
+    /// one, still plays.
+    private static func playHaptic(_ haptic: FernletHaptic) {}
+    #endif
+
     /// Plays one cue sound as a system sound: silent-switch aware, mixed with other audio, disposed
     /// of when it finishes.
     ///
@@ -780,7 +806,7 @@ public struct FernletFeedback {
     /// R7: a missing file or a failed create is named in the log and skipped — the haptic beside it
     /// has already played, and a cue is never worth an error surface.
     private static func playSound(_ sound: FernletSound) {
-        guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: FernletSound.fileExtension) else {
+        guard let url = sound.fileURL else {
             logger.error("feedback.sound.missing: \(sound.rawValue, privacy: .public)")
             return
         }

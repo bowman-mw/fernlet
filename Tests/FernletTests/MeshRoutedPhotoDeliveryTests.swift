@@ -347,7 +347,7 @@ extension MeshRoutedDrainRig {
         let coordinator = try #require(node.coordinators[nodes[sender].handle.endpoint],
                                        "the pair must be linked before a frame can be attributed")
         let plaintext = try envelope.verify(
-            identityService: node.manager.identityForTesting, replayCache: node.replayCache
+            identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
         )
         // Resolved in the body, not as a default argument: `MeshP3Acceptance.install` is
         // `@MainActor`, and a `@MainActor` value cannot be a default-argument expression.
@@ -447,7 +447,7 @@ struct MeshRoutedPhotoSenderTests {
         #expect(record.isComplete, "the origin stages every chunk of its own item")
         #expect(record.chunkCount >= 1 && record.chunkCount <= 2, "a resized photo is one or two chunks")
         #expect(record.key.originFingerprint == rig.nodes[0].fingerprint)
-        #expect(rig.nodes[0].manager.meshError == nil, "a staged item is silent")
+        #expect(rig.nodes[0].manager.meshProblem == nil && rig.nodes[0].features.photos.captureProblem == nil, "a staged item is silent")
         #expect(rig.nodes[0].manager.routedShareRefusal == nil, "and publishes no refusal")
         #expect(HeldPhotos.all(rig.nodes[0].features.photos).count == 1, "and the sender's own copy is held for its review")
     }
@@ -495,7 +495,7 @@ struct MeshRoutedPhotoSenderTests {
 
         #expect(HeldPhotos.all(photos).count == 1, "the echo is unconditional")
         #expect(photos.photosAddedThisSession == 1, "and so is the session counter")
-        #expect(manager.meshError == nil, "sending to nobody is not an error")
+        #expect(manager.meshProblem == nil && photos.captureProblem == nil, "sending to nobody is not an error")
         #expect(manager.routedShareRefusal == nil, "and publishes no refusal")
         #expect(photos.photosKeptOnThisPhone == 1,
                 "but it is COUNTED: the photo is on this wall and no other, and never will be (P8 item 0 (c))")
@@ -551,7 +551,7 @@ struct MeshRoutedPhotoSenderTests {
 
         #expect(HeldPhotos.all(photos).count == 1, "the echo is unconditional here too")
         #expect(photos.photosAddedThisSession == 1, "and so is the session counter")
-        #expect(manager.meshError == nil, "a roster of one is not an error")
+        #expect(manager.meshProblem == nil && photos.captureProblem == nil, "a roster of one is not an error")
         #expect(manager.routedShareRefusal == nil, "and publishes no refusal")
         #expect(photos.photosKeptOnThisPhone == 1, "but the capture that reached nobody is counted")
         #expect(capture.count(of: "mesh.routedShare.skipped", where: heldBy(meshID)) == 1,
@@ -582,7 +582,7 @@ struct MeshRoutedPhotoSenderTests {
 
         #expect(rig.nodes[0].manager.routedShareRefusal == .destinationNotAddressable,
                 "a mint that failed must reach the user, as its frozen cause")
-        #expect(rig.nodes[0].manager.meshError == nil,
+        #expect(rig.nodes[0].manager.meshProblem == nil && rig.nodes[0].features.photos.captureProblem == nil,
                 "and no English sentence is composed in the package (P5 review finding 5)")
         #expect(rig.routedIndex(rig.nodes[0]) == nil, "nothing was staged")
         #expect(capture.values(of: "mesh.routedShare.refused", key: "reason")
@@ -1626,14 +1626,20 @@ struct MeshKeyAdvertisementDeliveryTests {
                 "a second verified key marks the member unaddressable")
         #expect(capture.count(of: "mesh.keyAgreement.conflicted", where: mine) == 1, "named once")
 
+        // The refusal line carries no mesh id, so it can't be scoped by `mine`, and `capture` also holds what a
+        // neighbour suite logged while this cell was suspended above. The mint never suspends and every refusal
+        // is logged on the main actor, so a capture open only around it hears this rig alone.
+        let duringTheMint = MeshRoutedBackpressureAuditCapture()
+        duringTheMint.install()
         rig.capturePhoto(at: 0)
+        duringTheMint.uninstall()
 
         #expect(rig.nodes[0].manager.routedShareRefusal == .keyMismatch,
                 "a conflicted destination refuses the mint by its own frozen name")
         #expect(rig.routedIndex(rig.nodes[0]) == nil, "and nothing is staged")
         #expect(HeldPhotos.all(rig.nodes[0].features.photos).count == 1, "the local echo still runs")
-        #expect(capture.values(of: "mesh.routedShare.refused", key: "reason") == ["keyMismatch"],
-                "the refusal is audited by its frozen token")
+        #expect(duringTheMint.values(of: "mesh.routedShare.refused", key: "reason") == ["keyMismatch"],
+                "the refusal is audited once, by its frozen token")
     }
 
     /// A handshake-verified key that DISAGREES with a verified advertisement refuses too, and for
@@ -1744,7 +1750,7 @@ struct MeshKeyAdvertisementDeliveryTests {
 
         let reborn = MeshNetworkManager(
             store: rig.nodes[0].store, transport: FakeMeshTransportSession(),
-            identity: rig.identities[0]
+            identity: rig.identities[0], envelopeClock: MeshTestClock.now
         )
         DeviceBindingID.$testOverride.withValue(.identifier(MeshP3Acceptance.install)) {
             _ = reborn.restoreSessionContextAtLaunch(now: MeshRoutedDrainRig.now)

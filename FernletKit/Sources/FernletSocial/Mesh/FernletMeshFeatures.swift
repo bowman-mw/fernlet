@@ -195,7 +195,7 @@ public final class FernletMeshFeatures {
             fileURL: ProximityActivityManager.fileURL(in: host.proximitySupportDirectory)
         )
         let meshHost = FernletMeshHost(host: host)
-        let routedRows = FernletRoutedTypes(meshHost.namespace.family.vocabulary.routedTypes)
+        let routedRows = FernletRoutedTypes(meshHost.namespace.family.vocabulary.routedTypes ?? .fernlet)
         // Right after the activity manager, as the mesh manager's initializer ordered them: the wall,
         // the pending corpus and the reconcile load as the photo object is built.
         let photos = MeshSessionPhotos(
@@ -233,8 +233,8 @@ public final class FernletMeshFeatures {
     }
 
     /// Installs every engine role a feature plays on the mesh, before the initializer returns: the
-    /// capability provider, in a closure that captures the capability list alone, the vouch-list
-    /// exchange, the payload handlers (the clothing shop's two, then the moderation report's, the
+    /// capability provider, in a closure that captures the capability list alone, the vouch
+    /// list's join message, the payload handlers (the clothing shop's two, then the moderation report's, the
     /// friend state's, the road trip's, the household's, the household walks', the hangout shares' two and the
     /// activity manager's five),
     /// the activity manager's two mesh seams, the chat's projection handler under the text row's token
@@ -245,7 +245,7 @@ public final class FernletMeshFeatures {
     private func installOnMesh() {
         let capabilities = self.capabilities
         mesh.localCapabilitiesProvider = { capabilities.localCapabilities() }
-        mesh.vouchListExchange = vouchList.makeExchange()
+        registerVouchList()
         shopExchange.registerHandlers(on: mesh)
         moderation.registerHandler(on: mesh)
         friendState.registerHandler(on: mesh)
@@ -260,6 +260,18 @@ public final class FernletMeshFeatures {
         let observer = SessionObserver(features: self)
         sessionObserver = observer
         mesh.sessionObserver = observer
+    }
+
+    /// Registers the vouch list as the mesh's join message and checks the answer, before the mesh can start.
+    ///
+    /// A refusal is unreachable for Fernlet's token, which is known, unsealed and none of the engine's own, so it
+    /// is not silent either: it is reported and kept like a refused routed row. Vouch lists are then neither
+    /// sent nor read, which is what the shipping gate does anyway.
+    private func registerVouchList() {
+        guard !vouchList.register(on: mesh) else { return }
+        let token = PayloadType.meshFriendVouchList.rawValue
+        FernletAuditLog.log("meshFeatures.registrationRefused", context: ["token": token, "kind": "joinMessage"])
+        refusedRoutedRegistrations.append(token)
     }
 
     /// Registers one feature's routed projection adapter on the mesh and checks the answer (S9).

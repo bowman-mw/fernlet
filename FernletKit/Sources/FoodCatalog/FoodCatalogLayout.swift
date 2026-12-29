@@ -11,7 +11,7 @@ public nonisolated enum FoodCatalogLayout: Sendable {
     /// Versions up to 2: ids, barcodes and normalized names are text, each with an index.
     case plain
     /// Version 3: an id is a number or 16 bytes, a barcode is a number, and a normalized name is stored
-    /// only where ``CompactCatalogRow/plainlyNormalizes(_:to:)`` cannot give it back from the name.
+    /// only where `CompactCatalogRow/plainlyNormalizes(_:to:)` cannot give it back from the name.
     case compact
 
     /// The newest version this build reads.

@@ -28,7 +28,7 @@ struct ExerciseSwapSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             SheetHeader(
-                title: Text("Swap \(originalName)"),
+                title: Text("Swap \(ExerciseHowToCatalog.displayName(for: originalName))"),
                 onCancel: { dismiss() }
             )
             ScrollView {

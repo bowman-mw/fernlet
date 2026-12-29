@@ -28,7 +28,7 @@ import Foundation
 /// Built by the mesh composition (``FernletMeshFeatures/householdWalks``) over its mesh; the app sets ``mayTalk``,
 /// ``onJoined`` and ``onChanged`` and calls ``offer(walk:startedAt:)``, ``over(walk:)``, ``join(_:)``, ``sweep()``
 /// and ``clear()``. It keeps nothing on disk. `@MainActor`, like the mesh. Bounded (Power of 10): at most
-/// ``maxOffers`` offers, ``maxLinksRead`` links read per send and ``maxJoinersRemembered`` joiners per walk.
+/// ``maxOffers`` offers, `maxLinksRead` links read per send and `maxJoinersRemembered` joiners per walk.
 @MainActor
 public final class HouseholdWalkExchange {
 

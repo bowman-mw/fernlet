@@ -44,7 +44,19 @@
 # reach the SwiftPM targets, and `.treatAllWarnings(as: .error)` in Package.swift collides with
 # Xcode's own `-suppress-warnings` ("conflicting options"), so the overrides on the strict build
 # commands, here and in Scripts/macos-build-check.sh, are the only place package warnings become
-# errors. A new warning anywhere in this build therefore fails this check.
+# errors.
+#
+# WHY IT READS THE OUTPUT TOO: those flags do not raise every warning. The app and test targets are in Swift 5
+# mode, and the compiler holds some diagnostics there at a warning whatever the flags say: nonisolated code that
+# uses something main-actor only by the target's default (the app, the Messages extension and the watch app set
+# SWIFT_DEFAULT_ACTOR_ISOLATION=MainActor), and in the tests a main-actor default argument and a closure passed
+# inside `#expect` (all seen 2026-12-22). So any `warning:` line fails this check but two: the App
+# Intents tool saying it had nothing to do, and the build phase saying the World shore pack was not fetched.
+#
+# WHY IT TOUCHES FILES: xcodebuild prints a file's warnings only when it compiles that file, so a second run
+# would print none and pass. Every file the last runs warned about is touched first, until a run passes. This
+# script shares Xcode's own derived data with the test runs, so it cannot start from an empty folder; a warning
+# only Xcode itself has printed is caught by CI, whose build is always from scratch.
 #
 # WHY THE WORKSPACE (ProximityKit plan steps A0.8 and A1.3): Fernlet.xcworkspace holds FernletKit as a
 # root beside the app project. It is where ProximityKit, a dependency from its own repository since plan
@@ -61,12 +73,20 @@ set -o pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DESTINATION="${FERNLET_DESTINATION:-platform=iOS Simulator,name=iPhone 17}"
+LOG="$REPO_ROOT/FernletKit/build/spm-wall-check.log"
+WARNED="$REPO_ROOT/FernletKit/build/spm-wall-check.warned"
+APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata extraction skipped, no AppIntents\.framework dependency found$'
+SHORE_NOTICE='^warning: App/Fernlet/World/Atlas/WorldShore\.pack is absent, so the map uses the atlas.s coarser land\.'
 
 cd "$REPO_ROOT" || exit 99
 # Run from a git hook (the pre-push leg), this script inherits GIT_DIR and the rest of the hook's git
 # environment, and so would SwiftPM's own `git` calls in its package checkouts, which would then read this
 # repository and fail to resolve proximitykit from cold derived data. Nothing here needs them.
 unset $(git rev-parse --local-env-vars)
+# Apple's `git` also hands a hook the macOS SDK as SDKROOT (with CPATH and LIBRARY_PATH). The package products'
+# link steps then warn "using sysroot for 'macOS' but targeting ... ios-simulator", which fails the warnings
+# check below on a push and never on a run from the shell (seen 2026-12-23).
+unset SDKROOT CPATH LIBRARY_PATH
 
 echo "==> SPM S3 wall check (+ Power-of-10 rule 10: warnings are errors)"
 echo "    repo:        $REPO_ROOT"
@@ -76,10 +96,20 @@ echo "    R10 flags:   SUPPRESS_WARNINGS=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES G
 echo "    container:   Fernlet.xcworkspace (scheme Fernlet)"
 echo
 
+mkdir -p "$REPO_ROOT/FernletKit/build" || exit 99
+if [ -f "$LOG" ]; then
+  # A warning inside a macro names its file on the next line, a note.
+  sed -nE 's/^(`- )?(\/.*\.swift):[0-9]+:[0-9]+: (warning:|note: expanded code originates here).*/\2/p' "$LOG" | sort -u >> "$WARNED"
+fi
+if [ -f "$WARNED" ]; then
+  while IFS= read -r file; do [ -f "$file" ] && touch "$file"; done < "$WARNED"
+fi
+
 xcodebuild build-for-testing -workspace Fernlet.xcworkspace -scheme Fernlet \
   -destination "$DESTINATION" \
   DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR \
-  SUPPRESS_WARNINGS=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES
+  SUPPRESS_WARNINGS=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES \
+  2>&1 | tee "$LOG"
 CODE=$?
 
 echo
@@ -90,6 +120,16 @@ if [ $CODE -ne 0 ]; then
   echo "be a warning), or the build is broken."
   exit $CODE
 fi
+# One line for each warning: a macro's with the place it was written, and without the compiler's second copy
+# under the source line ("   |   `- warning:").
+WARNINGS="$(LC_ALL=C awk '/^macro expansion .* warning:/ { m = $0; getline; $0 = m " " $0 } 1' "$LOG" | grep -a 'warning:' \
+  | grep -aEv "$APP_INTENTS_NOTICE" | grep -aEv "$SHORE_NOTICE" | grep -aEv '^ *\|.*- warning:' | sort -u)"
+if [ -n "$WARNINGS" ]; then
+  echo "WALL CHECK FAILED: the build finished, but with these warnings (Power-of-10 rule 10):"
+  printf '%s\n' "$WARNINGS"
+  exit 1
+fi
+rm -f "$WARNED"
 echo "WALL CHECK PASSED — the FernletKit dependency DAG is honest under enforcement, and the tree"
 echo "                    (app, extensions, the FernletTests and FernletUITests bundles, every"
 echo "                    FernletKit package target and ProximityKit's tag) built with zero warnings."

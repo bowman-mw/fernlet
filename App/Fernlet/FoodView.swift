@@ -1,4 +1,5 @@
 import FernletHousehold
+import FernletLook
 import ProximityKit
 import SwiftUI
 import AIContext
@@ -852,31 +853,6 @@ struct NutritionTargetsSheet: View {
     }
 }
 
-/// A small labeled stat tile (title over value) for macro and calorie figures.
-///
-/// Shared by the recipe detail's per-serving card, the web-product review sheet and the nearby-share
-/// review so nutrition numbers render identically wherever they appear. Both halves are
-/// `LocalizedStringKey`: every caller passes a literal ("Protein", "\(grams)g"), and as `String` they
-/// were drawn verbatim and never reached the catalog.
-struct NutritionPill: View {
-    var title: LocalizedStringKey
-    var value: LocalizedStringKey
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-                .font(.fernlet(.labelSmall))
-                .foregroundStyle(Color.slate)
-            Text(value)
-                .font(.fernlet(.stat))
-                .foregroundStyle(Color.bark)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(Color.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
-    }
-}
-
 /// The "Import recipe" sheet: paste Fernlet recipe data or pull a recipe URL from the pasteboard.
 ///
 /// Text imports decode through `FernletStore.importRecipe(from:)` (the ``RecipeShareCodec`` payload);
@@ -1227,68 +1203,6 @@ private struct RecipeImportSheet: View {
         #else
         notice = "Pasteboard recipe import is available on iOS."
         #endif
-    }
-}
-
-/// A list row for a saved/web-imported recipe: name, source host, notes, a preview of its free-text
-/// ingredient lines, and per-serving macros when the import carried them.
-///
-/// Interleaves with ``RecipeRow`` in the Food root's recipe preview and in the recipe book, so its
-/// title typography deliberately matches that row's.
-private struct SavedRecipeRow: View {
-    var recipe: RecipeDefinition
-
-    private var webImport: RecipeWebImport? { recipe.webImport }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "doc.text.magnifyingglass")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Color.moss)
-                    .frame(width: 24)
-                VStack(alignment: .leading, spacing: 3) {
-                    // Matches `RecipeRow`'s title size — the two row types interleave in the same list
-                    // on the main food page, so they must not disagree about how loud a recipe is.
-                    Text(recipe.name)
-                        .font(.fernlet(.headerMedium))
-                        .foregroundStyle(Color.bark)
-                        .fernletWrappingText()
-                    if let sourceURL = webImport?.sourceURL {
-                        Text(sourceURL.host() ?? sourceURL.absoluteString)
-                            .font(.fernlet(.labelSmall))
-                            .foregroundStyle(Color.slate)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            if !recipe.notes.isEmpty {
-                Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.bark)
-                    .fernletWrappingText()
-            }
-            Text((webImport?.ingredientLines ?? []).prefix(4).joined(separator: " | "))
-                .font(.fernlet(.bodySmall))
-                .foregroundStyle(Color.slate)
-                .fernletWrappingText()
-            if let macros = webImport?.macros, macros.protein > 0 || macros.carbs > 0 || macros.fat > 0 {
-                HStack(spacing: 14) {
-                    Text("P \(macros.protein)g").foregroundStyle(Color.moss)
-                    Text("C \(macros.carbs)g")
-                    Text("F \(macros.fat)g")
-                    if recipe.servings > 1 {
-                        Text("· ^[\(recipe.servings) serving](inflect: true)")
-                    }
-                }
-                .font(.fernlet(.stat))
-                .foregroundStyle(Color.slate)
-                WebImportEstimateNote(uncountedLines: webImport?.uncountedIngredientLines, estimatedLines: webImport?.estimatedIngredientLines)
-            }
-        }
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Saved recipe \(recipe.name)")
     }
 }
 
@@ -1836,6 +1750,7 @@ struct RecipeSheet: View {
         ingredients[index].name = food.name
         ingredients[index].selectedFoodItemId = food.id
         ingredients[index].alcohol = 0
+        ingredients[index].fiber = 0
         ingredients[index].quantity = Double(max(recipe.servings, 1))
         ingredients[index].unit = RecipeUnit.serving.rawValue
         ingredients[index].portion = nil
@@ -2074,7 +1989,7 @@ struct RecipeSheet: View {
     private func pastedReadNoteView(_ note: PastedReadNote) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             FernletNotice(text: note.text) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
             }
             .accessibilityIdentifier("recipeEditor.pastedNote")
             originalWordsRow
@@ -2484,8 +2399,10 @@ struct RecipeSheet: View {
         ingredient.protein = result.protein.map(Double.init) ?? ingredient.protein
         ingredient.carbs = result.carbs.map(Double.init) ?? ingredient.carbs
         ingredient.fat = result.fat.map(Double.init) ?? ingredient.fat
-        // The label's numbers replace the row's; a label states no alcohol, so none is carried over.
+        // The label's numbers replace the row's; a label states no alcohol, so none is carried over. Its
+        // fibre is in the scanned micronutrients.
         ingredient.alcohol = 0
+        ingredient.fiber = 0
         ingredient.scannedMicronutrients = result.micronutrients().hasAnyValue ? result.micronutrients() : ingredient.scannedMicronutrients
         ingredients[0] = ingredient
         expandedId = ingredient.id
@@ -3535,9 +3452,9 @@ struct MealSheet: View {
     /// composer closes once that sheet has, as after Recent.
     @State private var showingFridge = false
     @State private var didLogFromFridge = false
-    /// Every meal cell's usuals (``MealUsuals``), worked out once when the sheet opens and again after
-    /// "Don't show here". Never from the typed text: the row for the chosen cell is read from this, so
-    /// nothing is ranked or written on a keystroke (see ``MealFieldPick``).
+    /// Every meal cell's usuals (``MealUsuals``) and the hidden ones, worked out once when the sheet opens
+    /// and again after "Don't show here" and "Show again". Never from the typed text: the row for the chosen
+    /// cell is read from this, so nothing is ranked or written on a keystroke (see ``MealFieldPick``).
     @State private var usuals = MealUsualsBoard()
     /// Where the usuals lean (a known place the person is at, or after a workout), read once when the
     /// sheet opens for today; nil for another day's meal. Never read while typing.
@@ -4531,9 +4448,9 @@ struct MealSheet: View {
     /// while no cell is chosen, or once the meal has logged and the sheet only holds its notice.
     @ViewBuilder private var usualsSection: some View {
         if look != nil, !didLogMeal, let cell = chosenMealCell {
-            MealUsualsSection(type: cell, usuals: usuals.usuals(for: cell), lean: usualsLean,
-                              onLog: { logUsual($0, as: cell) }, onHide: hideUsual)
-                // Skipped while typing: equal on the cell and its row, whatever the closures.
+            MealUsualsSection(type: cell, usuals: usuals.usuals(for: cell), lean: usualsLean, hidden: usuals.hidden,
+                              onLog: { logUsual($0, as: cell) }, onHide: hideUsual, onShow: showUsual)
+                // Skipped while typing: equal on the cell, its row and the hidden ones, whatever the closures.
                 .equatable()
                 .disabled(isResolvingMeal)
         }
@@ -4553,6 +4470,13 @@ struct MealSheet: View {
     /// again. The meal stays in the log and in Recent.
     private func hideUsual(_ usual: MealUsual) {
         store.hideMealUsual(usual)
+        usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
+    }
+
+    /// "Show again": a hidden usual is back in the rows at once.
+    private func showUsual(_ hidden: HiddenMealUsual) {
+        FernletFeedback.system.play(.tick)
+        store.showMealUsual(hidden)
         usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
     }
 
@@ -5224,7 +5148,7 @@ private struct FoodProductPageImportView: View {
                     onLogAsTyped()
                 } label: {
                     HStack(spacing: 8) {
-                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                        WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                         Text("Log what you typed instead")
                     }
                     .frame(maxWidth: .infinity)
@@ -6119,7 +6043,8 @@ struct MealCorrectionSheet: View {
         } set: { typed in
             macro.wrappedValue = typed
             didTypeMacros = true
-            macroBase = (Macros(protein: protein, carbs: carbs, fat: fat), scale)
+            // With the alcohol and fibre the save keeps, so "How much?" shows the calories it will log.
+            macroBase = (handTypedMacros, scale)
         }
     }
 
@@ -6351,7 +6276,7 @@ private struct MealCorrectionItemsEditor: View {
 
 /// The debounced catalog typeahead field used by Adjust meal's Replace and "Add an item" paths —
 /// the recipe editor's search mechanics (``CatalogTypeahead``) and suggestion rows
-/// (``CatalogSuggestionRow``), reusable outside the ingredient editor's binding model.
+/// (`CatalogSuggestionRow`), reusable outside the ingredient editor's binding model.
 ///
 /// Picks hand back the raw `FoodItem` AND the text that was in the field when it was picked; the
 /// owner decides what to build from either. (The query rides along for research §26 fix 1.10's
@@ -6365,7 +6290,7 @@ struct MealItemSearchField: View {
     /// Seed text — the suspect match's name as drawn on the Replace path, empty for Add.
     var initialText: String
     /// The frozen English name behind `initialText`, which is searched and handed to `onPick` while the
-    /// field still reads the seed (``FoodNames``).
+    /// field still reads the seed (`FoodNames`).
     var storedText: String
     /// Persists the custom-food escape through the same upsert as recipe ingredients.
     var onCreate: (ManualRecipeIngredientInput) -> FoodItem?
@@ -6889,7 +6814,7 @@ struct MealReviewSheet: View {
         }
         FoodSheetField("Makes") {
             HStack {
-                // Grammar agreement, not a spliced English "s" (see `RecipeRow`).
+                // Grammar agreement, not a spliced English "s".
                 Text("^[\(offer.wrappedValue.servings) serving](inflect: true)")
                     .font(look == nil ? .fernlet(.body) : FernletFramedFont.rowTitle)
                     .foregroundStyle(look?.text ?? Color.bark)
@@ -7042,65 +6967,6 @@ private struct MealPhotoThumb: View {
 }
 #endif
 
-/// A manual recipe's row in the recipe lists: name, servings, ingredient count, notes preview, and
-/// per-serving macros.
-///
-/// Rendered at `.headerMedium` — a deliberate step down from `MealRow`'s title, since recipes are a
-/// shortcut list beneath the meal log rather than the log itself.
-private struct RecipeRow: View {
-    var recipe: RecipeDefinition
-    var totals: MacroTotals
-    var showCalories: Bool
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                // `.headerMedium` (20pt), a step down from the 24pt `.header` that `MealRow` uses above
-                // this section. Deliberate hierarchy rather than an inconsistency: meals are the log,
-                // recipes are a shortcut list beneath it.
-                Text(recipe.name)
-                    .font(.fernlet(.headerMedium))
-                Spacer()
-                // Automatic grammar agreement. These spliced an English "s" in by count, which no
-                // translation can follow.
-                Text("^[\(recipe.servings) serving](inflect: true)")
-                    .font(.fernlet(.stat))
-                    .foregroundStyle(Color.slate)
-            }
-            Text("^[\(recipe.ingredients.count) ingredient](inflect: true)")
-                .font(.fernlet(.stat))
-                .foregroundStyle(Color.slate)
-            if !recipe.notes.isEmpty {
-                Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))
-                    .font(.fernlet(.bubble))
-                    .foregroundStyle(Color.slate)
-                    // A two-line preview, except at accessibility sizes, where two lines held only
-                    // the first few words.
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-            }
-            HStack(spacing: 14) {
-                Text("P \(perServing.protein)g").foregroundStyle(Color.moss)
-                Text("C \(perServing.carbs)g")
-                Text("F \(perServing.fat)g")
-                if showCalories {
-                    // Slate like its neighbours: goldenrod on this 12pt row measured 2.4:1, and the
-                    // figure carries meaning rather than decoration.
-                    Text("\(perServing.calories) cal").foregroundStyle(Color.slate)
-                }
-            }
-            .font(.fernlet(.stat))
-            .foregroundStyle(Color.slate)
-        }
-        .padding(.vertical, 4)
-    }
-
-    private var perServing: MacroTotals {
-        let divisor = max(recipe.servings, 1)
-        return totals.dividedPerServing(by: Double(divisor))
-    }
-}
-
 #if canImport(UIKit)
 /// Read-only detail view for a saved recipe (#1): the user's OWN photo, per-serving + total macros, the
 /// ingredient list, and notes — plus log / edit / share.
@@ -7148,6 +7014,8 @@ struct RecipeDetailView: View {
     var onMealsLogged: MealLogReporter = .none
     /// Opens another recipe of the household in place of, or over, this one (step 2d): the original, or a version.
     var onOpenLinked: (UUID) -> Void = { _ in }
+    /// "Saved to your recipe book" with its Undo, for a recipe that just came in a coach's link.
+    var savedLine: CoachLinkSavedBanner?
     /// Draws the first of its two book pages alone: the contents' right page on the open iPhone Duo.
     var showsFirstPageOnly = false
     /// Which iPhone Duo screen this is, the recipe book this page is in, and the recipes either side of it there.
@@ -7168,9 +7036,11 @@ struct RecipeDetailView: View {
         onShare: @escaping (RecipeDefinition) -> Void,
         onCookLog: @escaping (RecipeDefinition, MealType, String, LoggedAmount) -> Meal? = { _, _, _, _ in nil },
         onMealsLogged: MealLogReporter = .none,
-        onOpenLinked: @escaping (UUID) -> Void = { _ in }
+        onOpenLinked: @escaping (UUID) -> Void = { _ in },
+        savedLine: CoachLinkSavedBanner? = nil
     ) {
         self.store = store
+        self.savedLine = savedLine
         self.onOpenLinked = onOpenLinked
         self.initialRecipe = recipe
         self.onEdit = onEdit
@@ -7301,7 +7171,8 @@ struct RecipeDetailView: View {
                 protein: webImport.macros.protein * servings,
                 carbs: webImport.macros.carbs * servings,
                 fat: webImport.macros.fat * servings,
-                alcohol: webImport.macros.alcohol * servings
+                alcohol: webImport.macros.alcohol * servings,
+                fiber: webImport.macros.fiber * servings
             )
         }
         return store.macroTotals(for: recipe)
@@ -7472,6 +7343,7 @@ struct RecipeDetailView: View {
 
     /// The photo-save and re-import outcome lines.
     @ViewBuilder private var noticeLines: some View {
+        savedLine
         if let photoNotice {
             FernletNotice(text: Text(verbatim: photoNotice), tone: .warn) { EmptyView() }
         }
@@ -8279,7 +8151,6 @@ struct RecipeBookSheet: View {
     @AppStorage("recipeBook.sort") private var bookSort: RecipeBookSort = .byType
     /// The kinds whose groups are folded away, remembered on this iPhone (``RecipeBookFilter/foldedKinds(from:)``).
     @AppStorage("recipeBook.foldedGroups") private var foldedGroupsStored = ""
-    @State private var showingFilterPanel = false
     /// The tile whose hold card is up.
     @State private var heldTile: RecipeTileHold?
     /// The recipe a tile's tap (or the hold card's Open recipe) pushed.
@@ -8402,7 +8273,7 @@ struct RecipeBookSheet: View {
     private var searchRow: some View {
         HStack(spacing: 8) {
             searchField
-            RecipeBookFilterButton(isFiltered: bookFilter.isFiltered) { showingFilterPanel.toggle() }
+            RecipeBookFilterButton(isFiltered: bookFilter.isFiltered) { filterPanel }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -8480,8 +8351,7 @@ struct RecipeBookSheet: View {
 
     private var bookPage: some View {
         contentsPage
-        // The filter panel drops from its button; the hold card dims the page under it.
-        .recipeBookFilterPanel(isPresented: $showingFilterPanel) { filterPanel }
+        // The hold card dims the page under it.
         .overlay {
             if let held = heldTile {
                 RecipeTileHoldLayer(hold: held, store: store) { chooseOnHoldCard($0, for: held) }
@@ -8731,7 +8601,6 @@ struct RecipeBookSheet: View {
 
     /// Raises the hold card over the dimmed page.
     private func showHoldCard(_ hold: RecipeTileHold) {
-        showingFilterPanel = false
         withAnimation(.easeOut(duration: 0.15)) { heldTile = hold }
     }
 
@@ -8878,8 +8747,8 @@ struct RecipeBookSheet: View {
         addedBy = filter.addedBy
     }
 
-    /// The panel under the filter button, its counts following the search.
-    private var filterPanel: some View {
+    /// The panel the filter button opens, its counts following the search.
+    private var filterPanel: RecipeBookFilterPanel {
         RecipeBookFilterPanel(filter: bookFilter,
                               counts: RecipeBookFilter.counts(of: bookCatalog.entries, query: searchQuery),
                               people: authors, inHousehold: board.isOn) { setBookFilter($0) }

@@ -21,7 +21,7 @@ import os
 import re
 import sys
 
-SHIPPING_ROOTS = ("FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch")  # noqa: E501 — one line: PowerOfTenBoundaryTests.pythonStringTuple parses a single-line tuple
+SHIPPING_ROOTS = ("FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets")  # noqa: E501 — one line: PowerOfTenBoundaryTests.pythonStringTuple parses a single-line tuple
 
 DECL_RE = re.compile(
     r"^\s*(?:@\w[\w.]*(?:\([^)]*\))?\s+)*"

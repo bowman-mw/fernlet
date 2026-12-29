@@ -89,7 +89,7 @@ final class FernletStoreLoader {
             statusMessage = "Getting Fernlet ready..."
             phase = .ready(store)
             // The Apple Watch may have sent something while the app was closed (watch plan step 8).
-            store.startWatchLink(over: WatchConnectivityLink())
+            store.startWatchLink(over: WatchConnectivityLink(), mindful: healthKitService as? any WatchMindfulSaving)
             // Apple Health hands over the watch's mirrored workout session only to a handler already set.
             store.watchHeartRate.listen()
             // World W-09 B1: background mapping, when the person turned it on, is armed at launch.

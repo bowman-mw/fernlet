@@ -1,3 +1,4 @@
+import FernletLook
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -84,6 +85,7 @@ struct WorldAtlasMapView: View {
         }
         .task {
             await model.prepare()
+            await model.prepareRivers()
             settle()
         }
         .onDisappear {
@@ -185,6 +187,7 @@ struct WorldAtlasMapView: View {
         model.placeGeneration &+ (model.raster == nil ? 0 : 1) &+ (model.found.isEmpty ? 0 : 2) &+ (model.roads.roadCount > 0 ? 4 : 0)
             &+ (model.airportCells.isEmpty ? 0 : 8) &+ (model.wornRoads.pieces.isEmpty ? 0 : 16)
             &+ (model.wornRails.pieces.isEmpty ? 0 : 32) &+ (model.wornFerries.pieces.isEmpty ? 0 : 64)
+            &+ (model.rivers.isEmpty ? 0 : 128)
     }
 
     /// The zoom level's spoken value.

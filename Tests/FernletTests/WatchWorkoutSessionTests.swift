@@ -391,7 +391,8 @@ import HealthKitGateway
         let catalogData = try Data(contentsOf: RepoRoot.url("App/FernletWatch/InfoPlist.xcstrings"))
         let catalog = try #require(try JSONSerialization.jsonObject(with: catalogData) as? [String: Any])
         let strings = try #require(catalog["strings"] as? [String: [String: Any]])
-        #expect(Set(strings.keys) == Set(approved.keys))
+        // The location sentence joined them in step 10 (`WatchOutdoorOfferTests`).
+        #expect(Set(strings.keys) == Set(approved.keys).union(["NSLocationWhenInUseUsageDescription"]))
         for (key, words) in approved {
             #expect(plist[key] as? String == words.en, "\(key) in Info.plist")
             let localizations = try #require(strings[key]?["localizations"] as? [String: [String: [String: String]]])
@@ -400,8 +401,12 @@ import HealthKitGateway
                 #expect(localizations[language]?["stringUnit"]?["value"] == words.es, "\(key) in \(language)")
             }
         }
-        let modes = plist["WKBackgroundModes"] as? [String]
-        #expect(modes == ["workout-processing"], "the session keeps the app running, and nothing else does")
+        // Location joined in step 10: CoreLocation stops the app when background location is allowed without it, which the
+        // watch does only while a run outdoors records, with the session running (`WatchLocation.swift`). It counts only
+        // under `UIBackgroundModes`: `WKBackgroundModes` has no such value (found in step 10b, at the first run started).
+        // Slow breathing's own session joined in step 11 (`WatchMindfulSession.swift`), and that value counts only here.
+        #expect(plist["WKBackgroundModes"] as? [String] == ["workout-processing", "mindfulness"], "the sessions keep the app running")
+        #expect(plist["UIBackgroundModes"] as? [String] == ["location"], "and location reads only with it")
     }
 
     @Test func theMirroredReadingIsKeptOnlyWhileAllowed() {

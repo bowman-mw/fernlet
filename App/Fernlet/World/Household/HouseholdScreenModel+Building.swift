@@ -160,7 +160,7 @@ nonisolated extension HouseholdScreenModel {
     // MARK: - Lines and notices
 
     /// The ids of every new-device line the replica holds now, shown or not: what a device that has just
-    /// joined marks seen (``HouseholdState/markLinesSeen(_:)``), since statements already in the hand-over
+    /// joined marks seen (``HouseholdState/markLinesSeen(_:at:)``), since statements already in the hand-over
     /// count as seen.
     static func newDeviceLineIDs(in replica: HouseholdReplica) -> [String] {
         newDeviceStatements(in: replica).map { newDeviceLineID($0.statement) }

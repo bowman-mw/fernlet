@@ -1,7 +1,8 @@
 # Legacy exercise media folder
 
-Fernlet uses its own [exercise animations](../ExerciseAnimations.bundle/) and
-[generated stills](../ExerciseAnimationStills.bundle/). Leave this legacy folder empty.
+Fernlet uses its own exercise animations and generated stills, both in the workout pack
+([baked motions](../../../WorkoutPack/Workouts/Motions-v1/), [stills](../../../WorkoutPack/Workouts/Stills-v1/)).
+Leave this legacy folder empty.
 Never commit media here.
 
 The fallback reader and its numeric ID mapping in

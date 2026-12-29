@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletExerciseArt
 import FernletUI
 import SwiftUI
 
@@ -123,9 +124,4 @@ private struct DuoPosePair: View {
         .aspectRatio(ExerciseAnimationPlayback.aspectRatio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: ExerciseDemonstrationLayout.cornerRadius))
     }
-}
-
-extension EnvironmentValues {
-    /// How fast an exercise's animation loops: 1 as approved, 0.5 for the open iPhone Duo's Slow.
-    @Entry var exerciseAnimationPace: Double = 1
 }

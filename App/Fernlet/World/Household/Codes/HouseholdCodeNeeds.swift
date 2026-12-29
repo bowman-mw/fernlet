@@ -147,13 +147,13 @@ nonisolated struct HouseholdCodeProgress: Equatable, Sendable {
 
 /// What the device that is in writes into code 2 for the new device's question: the household's name, the person's
 /// name and what it is itself. The core carries it as bytes it never reads (`display`, at most
-/// ``HouseholdDeviceCode/maxDisplayBytes``); it is signed and sealed with the rest of code 2.
+/// `HouseholdDeviceCode/maxDisplayBytes`); it is signed and sealed with the rest of code 2.
 nonisolated struct HouseholdCodeDisplay: Codable, Equatable, Sendable {
     /// The household's name as the device that is in shows it, or empty.
     var household: String
     /// The person's name as it shows it, or empty.
     var person: String
-    /// What the device that is in is (the core's ``FernletHousehold/HouseholdDeviceKind`` byte).
+    /// What the device that is in is (the core's `FernletHousehold/HouseholdDeviceKind` byte).
     var kind: UInt8
 
     /// The most characters of a name carried. Names are cut shorter still when their JSON would pass the core's

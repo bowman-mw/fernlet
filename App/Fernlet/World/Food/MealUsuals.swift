@@ -15,16 +15,33 @@ nonisolated struct MealUsual: Identifiable, Equatable {
     var id: String { key }
 }
 
+/// A meal the person took off the usuals ("Don't show here") that is still among the meals read, so it has
+/// a name to show and something to bring back.
+nonisolated struct HiddenMealUsual: Identifiable, Equatable {
+    /// The newest logged copy: its name is the newest spelling.
+    let meal: Meal
+    /// The hidden folded name (``MealUsuals/foldedName(_:)``).
+    let key: String
+
+    /// One entry per hidden name.
+    var id: String { key }
+}
+
 /// The usuals of every meal cell, worked out once when Log meal opens (and again after "Don't show
-/// here"). The sheet reads a cell's row from it while the person types, so nothing is ranked or
+/// here" and "Show again"). The sheet reads a cell's row from it while the person types, so nothing is ranked or
 /// written on a keystroke.
 nonisolated struct MealUsualsBoard: Equatable {
     /// Each cell's row, most-logged first. A cell with no usuals has no entry.
     private var rows: [MealType: [MealUsual]]
+    /// The meals taken off every cell, by name: what "Hidden meals" counts and lists.
+    let hidden: [HiddenMealUsual]
 
-    /// - Parameter rows: Each cell's usuals, in display order.
-    init(rows: [MealType: [MealUsual]] = [:]) {
+    /// - Parameters:
+    ///   - rows: Each cell's usuals, in display order.
+    ///   - hidden: The meals taken off the rows, in display order.
+    init(rows: [MealType: [MealUsual]] = [:], hidden: [HiddenMealUsual] = []) {
         self.rows = rows.filter { !$0.value.isEmpty }
+        self.hidden = hidden
     }
 
     /// The usuals for `type`, in display order; empty when the cell has none.
@@ -32,7 +49,7 @@ nonisolated struct MealUsualsBoard: Equatable {
         rows[type] ?? []
     }
 
-    /// Whether no cell has a usual.
+    /// Whether no cell has a usual (there may still be hidden ones).
     var isEmpty: Bool { rows.isEmpty }
 }
 
@@ -100,7 +117,25 @@ nonisolated enum MealUsuals {
         for type in MealType.allCases {
             rows[type] = rank(meals: meals, for: type, hidden: hidden, preferred: preferred)
         }
-        return MealUsualsBoard(rows: rows)
+        return MealUsualsBoard(rows: rows, hidden: hiddenMeals(in: meals, hidden: hidden))
+    }
+
+    /// The hidden names that still have a meal behind them, each with its newest copy, by name. A hidden
+    /// name no meal has any more is left out: there is nothing to show and nothing to bring back.
+    ///
+    /// - Parameters:
+    ///   - meals: The meals the usuals are read from. Bounded by ``maxMealsRead``.
+    ///   - hidden: Folded names the person took off the row.
+    static func hiddenMeals(in meals: [Meal], hidden: Set<String>) -> [HiddenMealUsual] {
+        guard !hidden.isEmpty else { return [] }
+        var newest: [String: Meal] = [:]
+        for meal in meals.prefix(maxMealsRead) where meal.unknownMealTypeToken == nil {
+            let key = foldedName(meal.name)
+            guard hidden.contains(key) else { continue }
+            if let known = newest[key], known.loggedAt >= meal.loggedAt { continue }
+            newest[key] = meal
+        }
+        return newest.map { HiddenMealUsual(meal: $0.value, key: $0.key) }.sorted { $0.key < $1.key }
     }
 
     /// The meals filed under `type`, grouped by folded name: each group's newest copy and its count.

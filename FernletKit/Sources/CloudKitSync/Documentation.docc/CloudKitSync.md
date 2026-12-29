@@ -135,8 +135,8 @@ syncs it. The Tier-2 refresh reads the synced settings' "Let Fernlet remember" s
 date (`TierTwoLearning`, passed to ``CoreDataFernletRepository/tierTwoRefresher``), and
 `purgeTierTwoMemories()` deletes the device-local sidecar alone ("Forget patterns").
 Because CloudKit mirrors by record identity rather than by logical id, two devices can produce
-duplicate rows for one logical key. Days avoid the problem by construction since G9-1
-(Docs/G9-Data-Integrity-Recovery-Plan-2026-11-15.md, Part 1): each device writes ONLY its own
+duplicate rows for one logical key. Days avoid the problem by construction since G9-1:
+each device writes ONLY its own
 ``DayRecordRepository`` row per day (the row's `deviceKey`, a random per-install id), so two devices
 never write the same CloudKit record and CloudKit's whole-record last-writer-wins cannot drop what
 the other device logged. Every element of a day (each meal, workout, planned workout, journal stub,
@@ -211,7 +211,6 @@ frozen bytes signed statements carry. What nobody has yet proved about shared zo
 tested against a fake iCloud, and ``HouseholdCloudKitDatabase`` is the one file that speaks CloudKit for
 it. ``HouseholdPush`` tells the household's silent pushes from the mirror's; nothing in the
 app calls it, because no method of the app's is handed a push, and a household is read while Fernlet is in front.
-`Docs/Household-CloudKit-Transport.md` tells the whole of it.
 
 Concurrency: the target compiles with `defaultIsolation(MainActor.self)`, so nearly everything here
 is MainActor-isolated and all Core Data work runs on the view context; the deliberate exceptions

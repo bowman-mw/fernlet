@@ -88,7 +88,7 @@ extension MeshRoutedTypeRegistry {
     /// ``increment1(_:)`` over `.fernlet`'s `family.vocabulary.routedTypes`: the registry the retired
     /// `increment1` value held.
     static var increment1: MeshRoutedTypeRegistry {
-        increment1(ProximityNamespace.fernlet.family.vocabulary.routedTypes)
+        increment1(ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes)
     }
 }
 
@@ -106,7 +106,7 @@ extension MeshRoutedAckStageTable {
     /// ``increment1(_:)`` over `.fernlet`'s `family.vocabulary.routedTypes`: the table the retired
     /// `increment1` value held.
     static var increment1: MeshRoutedAckStageTable {
-        increment1(ProximityNamespace.fernlet.family.vocabulary.routedTypes)
+        increment1(ProximityNamespace.fernlet.family.vocabulary.statedRoutedTypes)
     }
 }
 
@@ -144,8 +144,12 @@ extension ProximityHost {
     /// `FernletRoutedTypes.entries(proximityNamespace.family.vocabulary.routedTypes)`: Fernlet's host
     /// rows under the double's own namespace.
     var meshRoutedTypeEntries: [MeshRoutedTypeEntry] {
-        FernletRoutedTypes.entries(proximityNamespace.family.vocabulary.routedTypes)
+        FernletRoutedTypes.entries(proximityNamespace.family.vocabulary.statedRoutedTypes)
     }
+
+    /// Fernlet's own mesh settings, `ProximityMeshSettings.fernlet`: the numbers every suite was written
+    /// against, which ProximityKit held itself until 0.5.0 made them the host's to state.
+    var proximityMesh: ProximityMeshSettings { .fernlet }
 }
 
 // MARK: - The recipe-share manager's pair session (plan step A0.7)

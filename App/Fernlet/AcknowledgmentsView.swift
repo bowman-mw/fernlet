@@ -9,8 +9,8 @@
 //  lines and their OFL texts; the food data gets where it comes from.
 //
 //  The notices are read from the files the app bundle carries — `Acknowledgments/CryptoSwift-
-//  LICENSE.txt`, copied unaltered from the fork tag Fernlet pins, and `Fonts/LICENSES/*-OFL.txt` —
-//  never retyped here. So they stay word for word in English, as their authors wrote them, and their
+//  LICENSE.txt`, copied unaltered from the fork tag Fernlet pins, and FernletUI's `Resources/Fonts/LICENSES/
+//  *-OFL.txt`, in that module's bundle — never retyped here. So they stay word for word in English, as their authors wrote them, and their
 //  URLs stay out of Swift source, where `NoTrackingBoundaryTests` would read them as destinations.
 //  No notice is a link. The weather section (added 2026-10-25, the owner's pick of WeatherKit
 //  attribution placements) credits Apple Weather as WeatherKit's terms ask and carries the screen's one
@@ -50,8 +50,8 @@ nonisolated enum AcknowledgmentNotices {
     /// words recovery codes are written in (`RecoveryCodeWordList`), used unaltered.
     static let bip39LicenseResource = "BIP39-LICENSE"
 
-    /// The families in `App/Fernlet/Fonts`, in the order the screen lists them. The screen's copy
-    /// says "four"; `AcknowledgmentsTests` holds this table to the OFL files the bundle carries.
+    /// The families FernletUI bundles (``FernletFonts``), in the order the screen lists them. The screen's copy
+    /// says "four"; `AcknowledgmentsTests` holds this table to the OFL files that bundle carries.
     static let fontFamilies: [FontFamily] = [
         FontFamily(name: "Fraunces", licenseResource: "Fraunces-OFL"),
         FontFamily(name: "DM Serif Display", licenseResource: "DMSerifDisplay-OFL"),
@@ -157,7 +157,7 @@ struct AcknowledgmentsView: View {
     private let bip39License = AcknowledgmentNotices.bundledText(
         AcknowledgmentNotices.bip39LicenseResource, in: .main)
     private let fontNotices = AcknowledgmentNotices.fontFamilies.map {
-        FontNotice(family: $0, license: AcknowledgmentNotices.bundledText($0.licenseResource, in: .main))
+        FontNotice(family: $0, license: AcknowledgmentNotices.bundledText($0.licenseResource, in: FernletFonts.bundle))
     }
 
     var body: some View {
@@ -310,15 +310,22 @@ struct AcknowledgmentsView: View {
 
     /// Where the World map's data comes from: the land and water pack (`Docs/World-Shore-Pack.md`), OpenStreetMap
     /// under the ODbL, credited as "© OpenStreetMap contributors" with the licence's name and a note that Fernlet
-    /// changed the data, beside the same linked credit the map draws; and the atlas (round 7,
+    /// changed the data, beside the same linked credit the map draws; the regions Download maps fetches
+    /// (`Scripts/map-store/`), OpenStreetMap's too, with where their public copy is (ODbL 4.6); the Apple Watch map, whose own credit goes after five
+    /// seconds and can't be a link; and the atlas (round 7,
     /// `Docs/World-Atlas-Pack.md`): Natural Earth, public domain, credited though it asks for none; and Beck et al.'s Köppen-Geiger maps under CC BY 4.0, whose
     /// licence asks for the credit, the licence's name and a note that Fernlet changed the data. The
     /// citation stays in English, as its authors wrote it; the licence's address is in NOTICE, not here.
+    /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022, in the public domain (CC0), which asks
+    /// for no credit; the short line is a courtesy (owner's pick 16, 2026-12-28), and NOTICE carries NOAA's citation.
     private var mapDataSection: some View {
         FernletFramedSection(header: Text("Map data")) {
             paragraph(Text("The land, coasts, lakes and rivers on the World map and in the passport's land rules come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database License (ODbL). Fernlet changed the data: it turned the shapes into grids of land and water and left out small and seasonal water. That database and how it's made are public in Fernlet's source repository."))
+            paragraph(Text("With Download maps on, Fernlet downloads map regions from maps.fernlet.com. Their land, water, rivers, small lakes, highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Fernlet changed the data: it picked out rivers, lakes and roads by kind and size, simplified them and cut them into squares. The app downloads encrypted files; the same regions, not encrypted, are free to download from the releases of Fernlet's source repository."))
+            paragraph(Text("The water on the Apple Watch map comes from the same OpenStreetMap data."))
             WorldOpenStreetMapCredit()
-            paragraph(Text("The countries, states and provinces, seas, cities, major roads, railways and ferry routes, and the coarser land and lakes the passport's rules start from, come from Natural Earth, which is in the public domain and asks for no credit. All of the map's sources travel inside the app: Fernlet never downloads map data."))
+            paragraph(Text("Land heights: NOAA ETOPO 2022."))
+            paragraph(Text("The countries, states and provinces, seas, cities, railways and ferry routes, the major roads built into the app, and the coarser land and lakes the passport's rules start from, come from Natural Earth, which is in the public domain and asks for no credit. All of these travel inside the app."))
             paragraph(Text("The climate zones that pick the map's terrain and plants come from this work, under the Creative Commons Attribution 4.0 International license (CC BY 4.0). Fernlet changed the data: it reduced the map to cells a tenth of a degree wide and turned its climate classes into terrain."))
             Text(verbatim: Self.koppenCitation)
                 .font(.fernlet(.body))

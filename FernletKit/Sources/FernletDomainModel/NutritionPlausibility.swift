@@ -457,8 +457,9 @@ public nonisolated enum NutritionPlausibility {
     /// kcal per gram of fibre that sits OUTSIDE the carbohydrate figure, as a European label
     /// declares it: Regulation (EU) No 1169/2011, Annex XIV, gives fibre 2 kcal/g (8 kJ/g), and
     /// Annex I defines carbohydrate as excluding it. Read only for a record whose
-    /// ``NutritionFacts/carbsMayExcludeFiber`` is set.
-    public static let kcalPerGramFiberOutsideCarbs = 2.0
+    /// ``NutritionFacts/carbsMayExcludeFiber`` is set. The same number a food's own calories use for the
+    /// fibre inside its carbohydrate.
+    public static let kcalPerGramFiberOutsideCarbs = Double(Macros.kcalPerGramFiber)
 
     /// Grams of alcohol (ethanol) in one millilitre of it: its density at 20 °C, 0.789 g/ml. It
     /// turns a strength printed in % vol into grams, `millilitres × strength ÷ 100 × 0.789`, which

@@ -85,6 +85,7 @@ extension FernletStore {
     @discardableResult
     func startWorldTrip(to destination: WorldTripDestination?, at date: Date = Date()) -> Bool {
         guard worldMayTakeTrip else { return false }
+        defer { wantWorldMaps() }
         return worldLocation.flights.startTrip(to: destination, at: date)
     }
 

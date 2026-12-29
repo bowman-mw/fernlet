@@ -6,10 +6,10 @@ import SwiftUI
 /// Privacy & Data's note while iCloud sync is paused because this iPhone is now signed in to a
 /// different iCloud account (state-map risk `persistence-icloud-reload#2`, owner picks 2026-12-01).
 ///
-/// Shown under the "Sync to iCloud" switch while ``PersistenceController/accountSwitchPaused`` holds and
+/// Shown under the "Sync to iCloud" switch while `PersistenceController/accountSwitchPaused` holds and
 /// sync is still chosen. Two answers:
 /// - **Sync to this account** records the account signed in now and reloads, so the store attaches
-///   CloudKit (``PersistenceController/syncToCurrentAccount()``).
+///   CloudKit (`PersistenceController/syncToCurrentAccount(preferences:)`).
 /// - **Keep on this iPhone only** records the account and turns sync off. Nothing in either iCloud
 ///   account is deleted, and no "kept copy" is recorded: the copy in the earlier account is out of this
 ///   iPhone's reach, and Delete everything must never aim at the account signed in now for it.

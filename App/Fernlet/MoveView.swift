@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 import LocalPersistence
 import FernletFoundation
@@ -125,6 +126,8 @@ struct MoveView: View {
 
     /// The single seam for reloading `allDays` — keeps the derived coach-tag gate in step.
     private func refreshAllDays() {
+        // So that today's card still knows a coach's workout once it is done.
+        store.refreshShownCoaches()
         allDays = store.loadDays()
         showsCoachPlanSourceTag = Self.hasCoachSourcedPlans(in: allDays, today: store.day)
         friendWorkoutWeights = store.friendWorkoutWeights(in: store.day.plannedWorkouts)
@@ -214,6 +217,7 @@ struct MoveView: View {
             ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title),
                               // A paused rest isn't running down, so the card says where to pick it up.
                               isResting: activeRun.isResting && !activeRun.isPaused,
+                              isBetweenLifts: activeRun.isBetweenLifts,
                               trail: activeRun.trailProgress) {
                 if let session = store.guidedSessionForResume() { guidedSession = session }
             }
@@ -229,6 +233,13 @@ struct MoveView: View {
                 readyCardioChange: guidedReadyCardioChange,
                 watchPlan: guidedReadyWatchPlan,
                 onStart: startTodaysGuidedWorkout
+            )
+        } else if let planned = PlannedWorkoutCard.resolve(store.day.plannedWorkouts, logged: store.day.workouts, isFromCoach: store.coachBook.isFromPlan) {
+            StartTodaysWorkoutCard(
+                state: planned.state,
+                loggedSessionName: nil,
+                isRestDay: store.needsRestToday,
+                onStart: planned.next.flatMap(startAction(for:)) ?? {}
             )
         } else {
             StartTodaysWorkoutCard(
@@ -361,7 +372,8 @@ struct MoveView: View {
                         },
                         onStart: startAction(for: plannedWorkout),
                         lineWeights: friendWorkoutWeights[plannedWorkout.id] ?? [:],
-                        sharing: .init(store: store, dayKey: store.todayKey)
+                        sharing: .init(store: store, dayKey: store.todayKey),
+                        onCoachChange: refreshAllDays
                     )
                 }
                 // Watch plan step 9, F: a workout still on the watch holds its place in the day.
@@ -476,6 +488,7 @@ struct MoveView: View {
     private var scrollContent: some View {
         DuoColumns(alignment: .leading, spacing: look == nil ? 16 : 18, margin: 20) {
             headerRow
+            CoachLinkWaitingSlot(store: store)
             // Watch plan step 9, D: after a watch workout, the finish screen's card, once, at the top of Move.
             if let notice = store.maxHeartRateCardOnMove {
                 GuidedMaxHeartRateCard(notice: notice, store: store)
@@ -637,6 +650,7 @@ struct MoveView: View {
             loadInitialSnapshotsIfNeeded()
             store.reconcileGuidedRunFromAppGroup()
             openRequestedTrainerExportIfNeeded()
+            store.coachLinkInbox.refresh()
             // Travel days are remembered as day keys for later forgiveness (§13.4).
             store.rememberWorkoutTravelDays()
             #if DEBUG
@@ -776,6 +790,13 @@ enum GuidedWorkoutCardState: Equatable {
     /// No guidable session today (a rest, or cardio/mobility-only day). Carries a gentle reason.
     case noneToGuide(reason: String)
 
+    /// Why there is nothing to guide on a day with only easy movement.
+    static var easyMovementReason: String {
+        String(localized: "move.guided.noneToGuide.easyMovement",
+               defaultValue: "Today's about easy movement — no guided sets, but anything you do still counts.",
+               comment: "Move tab, today's workout card on a day with only easy movement planned")
+    }
+
     /// Derives the card state for today's plan, routing every already-logged check through
     /// ``GuidedWorkoutAvailability`` so the result stays truthful after a relaunch.
     static func resolve(
@@ -793,9 +814,7 @@ enum GuidedWorkoutCardState: Equatable {
                     comment: "Move tab, today's workout card on a day whose plan is a pool swim, read from its card rather than guided"))
             }
             return .noneToGuide(reason: hasMovement
-                ? String(localized: "move.guided.noneToGuide.easyMovement",
-                         defaultValue: "Today's about easy movement — no guided sets, but anything you do still counts.",
-                         comment: "Move tab, today's workout card on a day with only easy movement planned")
+                ? easyMovementReason
                 : String(localized: "move.guided.noneToGuide.rest",
                          defaultValue: "Rest day. Nothing to push — let your body settle.",
                          comment: "Move tab, today's workout card on a rest day"))
@@ -816,6 +835,29 @@ enum GuidedWorkoutCardState: Equatable {
     }
 }
 
+/// What the "Today's workout" card says on a day with a workout from a coach's plan and without an approved plan of Fernlet's. The
+/// card used to know only that one, and said "Nothing planned yet." over the coach's.
+struct PlannedWorkoutCard: Equatable {
+    /// `.ready` for the first workout with sets to guide, else that the day has only easy movement, or that all of it is done.
+    let state: GuidedWorkoutCardState
+    /// The workout Start opens.
+    let next: PlannedWorkout?
+
+    /// Nil when nothing of a coach's was planned.
+    ///
+    /// - Parameter isFromCoach: Whether the planned workout with this id was a coach's. Asked about what is done, which the plan no longer has.
+    static func resolve(_ planned: [PlannedWorkout], logged: [Workout], isFromCoach: (UUID) -> Bool) -> PlannedWorkoutCard? {
+        let done = Set(logged.compactMap(\.plannedWorkoutID))
+        guard planned.contains(where: { $0.coach != nil }) || done.contains(where: isFromCoach) else { return nil }
+        let left = planned.filter { !done.contains($0.id) }
+        if let next = left.first(where: { $0.mode != .activity && PlannedWorkoutRun.canGuide($0) }) {
+            return PlannedWorkoutCard(state: .ready(sessionID: next.id), next: next)
+        }
+        if !left.isEmpty { return PlannedWorkoutCard(state: .noneToGuide(reason: GuidedWorkoutCardState.easyMovementReason), next: nil) }
+        return done.isEmpty ? nil : PlannedWorkoutCard(state: .allComplete(remainingMovement: false), next: nil)
+    }
+}
+
 /// Shown while a guided run is in progress — the resume entry point.
 ///
 /// Driven purely by the persisted run state (not the in-memory committed plan), so a workout
@@ -828,10 +870,17 @@ enum GuidedWorkoutCardState: Equatable {
 struct ResumeWorkoutCard: View {
     var title: String
     var isResting: Bool
+    /// The rest is the one before the next lift.
+    var isBetweenLifts = false
     /// The run as a trail, for the strip; nil, or a run with no stops, draws no strip.
     var trail: MoveTrailProgress? = nil
     var onResume: () -> Void
     @Environment(\.fernletFramedLook) private var look
+
+    private var whereItStands: LocalizedStringKey {
+        guard isResting else { return "\(title) — pick up where you left off." }
+        return isBetweenLifts ? "\(title) — you're resting between lifts." : "\(title) — you're resting between sets."
+    }
 
     var body: some View {
         FernletCard {
@@ -854,7 +903,7 @@ struct ResumeWorkoutCard: View {
                             .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
                             .foregroundStyle(look?.text ?? Color.bark)
                             .accessibilityAddTraits(.isHeader)
-                        Text(isResting ? "\(title) — you're resting between sets." : "\(title) — pick up where you left off.")
+                        Text(whereItStands)
                             .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
                             .foregroundStyle(look?.dim ?? Color.slate)
                             .fernletWrappingText()
@@ -998,13 +1047,17 @@ struct StartTodaysWorkoutCard: View {
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
+        let title = String(localized: "Today's workout")
+        let titleFont = look == nil ? Font.fernlet(.headerMedium) : FernletFramedFont.cardTitle
         FernletCard {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: look == nil ? .center : .top, spacing: 12) {
+                // The icon over the words where a word of the title would break beside it, and the title smaller
+                // where the word is wider than the card too ("Entrenamiento" at the largest text size).
+                WholeWordsStack(alignment: look == nil ? .center : .top, spacing: 12) {
                     cardIcon
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Today's workout")
-                            .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
+                        Text(title)
+                            .shrinksToWholeWords(title, font: titleFont)
                             .foregroundStyle(look?.text ?? Color.bark)
                             // The guided workout's way in, findable from the Headings rotor.
                             .accessibilityAddTraits(.isHeader)
@@ -1013,7 +1066,7 @@ struct StartTodaysWorkoutCard: View {
                             .foregroundStyle(look?.dim ?? Color.slate)
                             .fernletWrappingText()
                     }
-                    Spacer(minLength: 0)
+                    .keepsWholeWords(title, font: titleFont)
                 }
 
                 if look != nil, isReady, readyStopCount > 0 {
@@ -1100,15 +1153,18 @@ struct StartTodaysWorkoutCard: View {
             .accessibilityIdentifier("workout.startToday")
         } else if look != nil {
             // World build: the framed primary, full width, the word alone (`b2-move-root`).
-            Button(action: onStart) { primaryLabel.frame(maxWidth: .infinity) }
-                .buttonStyle(ActionPillButtonStyle(.primary))
-                .accessibilityIdentifier(state == .noPlan ? "workout.suggestToday" : "workout.startToday")
+            Button(action: onStart) {
+                Text(primaryLabel)
+                    .shrinksToWholeWords(primaryLabel, font: FernletFramedFont.button, alignment: .center)
+            }
+            .buttonStyle(ActionPillButtonStyle(.primary))
+            .accessibilityIdentifier(state == .noPlan ? "workout.suggestToday" : "workout.startToday")
         } else {
             Button(action: onStart) {
                 HStack(spacing: 8) {
                     Image(systemName: "play.circle.fill")
                         .font(.body.weight(.semibold))
-                    primaryLabel
+                    Text(primaryLabel)
                         .font(.fernlet(.label))
                 }
                 .foregroundStyle(Color.onMoss)
@@ -1122,20 +1178,20 @@ struct StartTodaysWorkoutCard: View {
     }
 
     /// 1a·AX3: labels shorten at accessibility sizes so they hold one line in the button.
-    private var primaryLabel: Text {
+    private var primaryLabel: String {
         if case .noPlan = state, isRestDay {
             return dynamicTypeSize.isAccessibilitySize
-                ? Text(MoveRestDayCopy.suggestGentleShort)
-                : Text(MoveRestDayCopy.suggestGentle)
+                ? AddressedCopy.plain(MoveRestDayCopy.suggestGentleShort)
+                : AddressedCopy.plain(MoveRestDayCopy.suggestGentle)
         }
         if case .noPlan = state {
             return dynamicTypeSize.isAccessibilitySize
-                ? Text("Suggest workout")
-                : Text("Suggest today's workout")
+                ? String(localized: "Suggest workout")
+                : String(localized: "Suggest today's workout")
         }
         return dynamicTypeSize.isAccessibilitySize
-            ? Text("Start workout")
-            : Text("Start today's workout")
+            ? String(localized: "Start workout")
+            : String(localized: "Start today's workout")
     }
 
     private var iconName: String {
@@ -1424,9 +1480,11 @@ struct WorkoutSheet: View {
         lastLogged = store.mostRecentLoggedWorkout(mode: logMode)
     }
 
-    /// Prefills the builder's draft from a Recent chip — a tap instead of a keyboard trip.
+    /// Prefills the builder's draft from a Recent chip — a tap instead of a keyboard trip. The exercise of
+    /// exactly that name first: a search for "Calf raise" finds the Standing calf raise before it.
     private func prefillDraft(from entry: TrainerExportBundle.ExerciseHistoryEntry) {
-        guard let target = WorkoutExerciseCatalog.search(entry.name).first else { return }
+        guard let target = WorkoutExerciseCatalog.exercise(named: entry.name)
+                ?? WorkoutExerciseCatalog.search(entry.name).first else { return }
         draft.clear()
         draft.exercise = target
         if let sets = entry.lastSets, sets > 0 { draft.sets = String(sets) }
@@ -2012,16 +2070,18 @@ enum WorkoutSheetRules {
     static func exerciseEntries(from text: String, imperial: Bool? = nil) -> [WorkoutExerciseEntry] {
         text.components(separatedBy: .newlines).compactMap { line in
             let trimmed = withoutLoggedOutcome(line).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, let exercise = catalogExercise(namedBy: trimmed) else {
+            guard !trimmed.isEmpty, let named = catalogExercise(namedBy: trimmed) else {
                 return nil
             }
+            let exercise = named.exercise
 
             let setRep = firstMatch(in: trimmed, pattern: #"(\d+)\s*x\s*(\d+)"#)
             let load = loadSegment(in: trimmed)
             let weight = load?.value ?? ""
             let treadmill = exercise.inputKind == .treadmill ? treadmillFields(in: trimmed) : nil
             let timed = exercise.inputKind == .timed ? firstMatch(in: trimmed, pattern: #"-\s*(\d{1,3})\s*min\b"#) : nil
-            var details = trimmed.replacingOccurrences(of: exercise.name, with: "")
+            let tempo = PlannedWorkoutRun.tempoSplit(trimmed)
+            var details = (tempo?.line ?? trimmed).replacingOccurrences(of: named.text, with: "")
             let consumed = [setRep.fullMatch, load?.text, timed?.fullMatch] + (treadmill?.consumed ?? [])
             for match in consumed.compactMap({ $0 }) {
                 details = details.replacingOccurrences(of: match, with: "")
@@ -2039,7 +2099,8 @@ enum WorkoutSheetRules {
                 } ?? "",
                 incline: treadmill?.incline ?? "",
                 details: details,
-                minutes: timed?.groups.first ?? ""
+                minutes: timed?.groups.first ?? "",
+                tempo: tempo?.tempo
             )
         }
     }
@@ -2074,19 +2135,29 @@ enum WorkoutSheetRules {
     /// (case-insensitive, ending at a word boundary), since ``WorkoutExerciseEntry/summary`` always
     /// writes the name first.
     ///
+    /// A bundled exercise is also found by an English name a screen drew it by; `text` is the name as it is
+    /// spelled in the stored line, for the caller to take out of the details.
+    ///
     /// The lookup used to be `WorkoutExerciseCatalog.search(line)`, which matches only when an
     /// exercise's NAME contains the whole line. Any line carrying its numbers ("Bench press 3x8 @95",
     /// "Treadmill walk 3.5 mph") therefore matched nothing and was dropped on reopen. That search is
     /// kept as the fallback, so a line that is just a name (or that only it matched before) still
     /// resolves as it did.
-    private static func catalogExercise(namedBy line: String) -> ExerciseTarget? {
+    private static func catalogExercise(namedBy line: String) -> (exercise: ExerciseTarget, text: String)? {
         let lower = line.lowercased()
-        let named = WorkoutExerciseCatalog.allExercises.filter { exercise in
-            let name = exercise.name.lowercased()
+        func starts(with name: String) -> Bool {
             guard !name.isEmpty, lower.hasPrefix(name) else { return false }
             return lower.dropFirst(name.count).first.map { !$0.isLetter } ?? true
         }
-        return named.max { $0.name.count < $1.name.count } ?? WorkoutExerciseCatalog.search(line).first
+        let named = WorkoutExerciseCatalog.allExercises.compactMap { exercise -> (exercise: ExerciseTarget, text: String)? in
+            let drawn = WorkoutExerciseCatalog.otherNames(of: exercise.name).filter(starts).max { $0.count < $1.count }
+            if let drawn, drawn.count > exercise.name.count || !starts(with: exercise.name.lowercased()) {
+                return (exercise, String(line.prefix(drawn.count)))
+            }
+            return starts(with: exercise.name.lowercased()) ? (exercise, exercise.name) : nil
+        }
+        return named.max { $0.text.count < $1.text.count }
+            ?? WorkoutExerciseCatalog.search(line).first.map { ($0, $0.name) }
     }
 
     /// The speed and incline a treadmill line's ``WorkoutExerciseEntry/summary`` wrote ("5.5 mph",
@@ -2196,12 +2267,19 @@ struct LogAgainCard: View {
             if let minutes { return Text("\(minutes) min") }
             return nil
         }
-        let names = workout.exerciseLines.compactMap { ExerciseLineParser.parse($0)?.name }
-        let shown = names.isEmpty ? workout.exerciseLines : names
+        let shown = Self.drawnExercises(of: workout)
         guard !shown.isEmpty else { return nil }
         let leading = shown.prefix(3).joined(separator: ", ")
         let more = shown.count - min(3, shown.count)
         return more > 0 ? Text("\(leading) · \(more) more") : Text(verbatim: leading)
+    }
+
+    /// The workout's exercises as the summary names them: each by its drawn name, or the lines themselves as
+    /// drawn when none reads as an exercise.
+    static func drawnExercises(of workout: Workout) -> [String] {
+        let names = workout.exerciseLines.compactMap { ExerciseLineParser.parse($0)?.name }
+        return names.isEmpty ? workout.exerciseLines.map { WorkoutMeasurementEntry.drawnLine($0) }
+            : names.map(WorkoutPlanLine.displayed)
     }
 }
 
@@ -2338,7 +2416,7 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
-    /// ``spaceRow``, or for the household's place (step 3d) its name, how much the household's list has and the household's name.
+    /// `spaceRow`, or for the household's place (step 3d) its name, how much the household's list has and the household's name.
     @ViewBuilder private var spaceField: some View {
         let space = store.trainingSettings.activeWorkoutLocation
         if let household = store.household.gym.householdName(of: space.id) {
@@ -3875,6 +3953,10 @@ struct EditWorkoutSheet: View {
     /// Exercises added on this visit that carry no sets (a treadmill walk, a timed row): their
     /// readable lines, appended to the log on save. Added lifts join ``setDrafts`` instead.
     @State private var addedLines: [String] = []
+    /// The log's lines with no sets to correct (``WorkoutSetEditing/plainLines(of:drafts:)``), and what they
+    /// were when the sheet opened: one taken off here leaves the log on save.
+    @State private var plainLines: [String]
+    @State private var originalPlainLines: [String]
     /// The row's monitor numbers (``RowingLogEditor``) on a workout that has a row
     /// (``Workout/offersRowingLog``), and what they were when the sheet opened.
     @State private var rowingDraft: RowingLogDraft
@@ -3900,6 +3982,9 @@ struct EditWorkoutSheet: View {
             for: workout, defaultUnit: WorkoutLoadContextBuilder.defaultUnit(for: .current))
         _setDrafts = State(initialValue: drafts)
         _originalSetDrafts = State(initialValue: drafts)
+        let plain = WorkoutSetEditing.plainLines(of: workout, drafts: drafts)
+        _plainLines = State(initialValue: plain)
+        _originalPlainLines = State(initialValue: plain)
         let rowing = RowingLogDraft(log: workout.rowingLog)
         _rowingDraft = State(initialValue: rowing)
         originalRowingDraft = rowing
@@ -3920,6 +4005,7 @@ struct EditWorkoutSheet: View {
         // and a page re-renders only when state this view read changes.
         setDrafts != originalSetDrafts
             || !addedLines.isEmpty
+            || plainLines != originalPlainLines
             || name != workout.displayedName
             || intensity != workout.intensity
             || duration != (workout.duration.map(String.init) ?? "")
@@ -4031,7 +4117,7 @@ struct EditWorkoutSheet: View {
                     .fernletWrappingText()
                     .padding(.horizontal, 4)
             }
-            if !setDrafts.isEmpty || !addedLines.isEmpty {
+            if !setDrafts.isEmpty || !addedLines.isEmpty || !plainLines.isEmpty {
                 FernletFramedSection {
                     ForEach(setDrafts) { draft in
                         MoveLiftListRow(name: ExerciseHowToCatalog.displayName(for: draft.name),
@@ -4039,6 +4125,9 @@ struct EditWorkoutSheet: View {
                                         color: WorkoutExerciseCatalog.exercise(named: draft.name)?.category.color ?? Color.moss,
                                         identifier: "workout.edit.lift",
                                         onRemove: removeAction(for: draft)) { liftPath = [.lift(draft.id)] }
+                    }
+                    ForEach(Array(plainLines.enumerated()), id: \.offset) { index, line in
+                        WorkoutPlainLineRow(line: line, onRemove: canRemoveExercise ? { removePlainLine(at: index) } : nil)
                     }
                     ForEach(Array(addedLines.enumerated()), id: \.offset) { index, line in
                         WorkoutExerciseRow(exercise: line)
@@ -4060,11 +4149,24 @@ struct EditWorkoutSheet: View {
         }
     }
 
-    /// Remove, for a lift added on this visit only: a lift already in the log is corrected, not
-    /// dropped, here (Remove on the workout's own row drops the whole workout).
+    /// Remove, for a lift added on this visit and for a line written by hand, which can be a slip (owner's
+    /// report 2026-12-22). A lift with a record is corrected, not dropped, here (Remove on the workout's
+    /// own row drops the whole workout).
     private func removeAction(for draft: ExerciseSetsDraft) -> (() -> Void)? {
-        guard draft.origin == .new else { return nil }
-        return { setDrafts.removeAll { $0.id == draft.id } }
+        switch draft.origin {
+        case .new: return { setDrafts.removeAll { $0.id == draft.id } }
+        case .line: return canRemoveExercise ? { setDrafts.removeAll { $0.id == draft.id } } : nil
+        case .result: return nil
+        }
+    }
+
+    /// The log keeps at least one exercise: removing the last is removing the workout, on its own row.
+    private var canRemoveExercise: Bool { setDrafts.count + plainLines.count + addedLines.count > 1 }
+
+    /// Drops one of the log's plain lines.
+    private func removePlainLine(at index: Int) {
+        guard plainLines.indices.contains(index) else { return }
+        plainLines.remove(at: index)
     }
 
     /// Drops an exercise line added on this visit.
@@ -4110,6 +4212,18 @@ struct EditWorkoutSheet: View {
                                                       setDrafts[at] = updated
                                                   }),
                                    identifier: "workout.edit.sets.\(index)")
+                if case .line = current.origin, let remove = removeAction(for: current) {
+                    Button(role: .destructive) {
+                        liftPath = []
+                        remove()
+                    } label: {
+                        Text("Remove exercise",
+                             comment: "Edit workout, an exercise's own page: takes a line written by hand out of the logged workout.")
+                            .frame(maxWidth: .infinity)
+                    }
+                        .buttonStyle(ActionPillButtonStyle(.secondary))
+                        .accessibilityIdentifier("workout.edit.removeExercise")
+                }
             }
         }
     }
@@ -4136,6 +4250,13 @@ struct EditWorkoutSheet: View {
         guard !trimmedName.isEmpty, !rowingIncomplete else { return }
         // Corrected sets first: each changed lift's record and its line, rewritten together.
         var updated = WorkoutSetEditing.applying(setDrafts, original: originalSetDrafts, to: workout)
+        // Lines taken off the sheet leave the log.
+        var removed = WorkoutSetEditing.removedLines(setDrafts, original: originalSetDrafts)
+        var kept = plainLines
+        for line in originalPlainLines {
+            if let index = kept.firstIndex(of: line) { kept.remove(at: index) } else { removed.append(line) }
+        }
+        updated = WorkoutSetEditing.removing(lines: removed, from: updated)
         // Then exercises added without sets, after every lift, in the order they were added.
         updated = WorkoutSetEditing.appending(lines: addedLines, to: updated)
         updated.name = workout.savedName(editing: trimmedName)
@@ -4588,10 +4709,19 @@ struct WorkoutExerciseEntry: Identifiable, Equatable {
     var details: String
     /// Free-text minutes for a `.timed` cardio row ("20"), written as " - 20 min" after its name.
     var minutes = ""
+    /// The tempo an imported plan gave the lift. It can be taken off, never typed in.
+    var tempo: LiftTempo? = nil
     /// The structured record of a lift entered set by set in the Log sheet (idea 6); nil for every
     /// free-text row. When set, the row's line is the record's own `ExerciseResult/loggedLine`, so
     /// the readable log and the record cannot disagree.
     var result: ExerciseResult? = nil
+
+    /// ``detailSummary`` without the tempo, for a row that shows it on a line of its own.
+    var detailWithoutTempo: String {
+        var plain = self
+        plain.tempo = nil
+        return plain.detailSummary
+    }
 
     /// The row's line without its name, for the added-row card ("3 x 8 @ 100 lb (did 8, 8, 6)").
     var detailSummary: String {
@@ -4644,7 +4774,9 @@ struct WorkoutExerciseEntry: Identifiable, Equatable {
             break
         }
         if !cleanDetails.isEmpty { parts.append(cleanDetails) }
-        return parts.joined(separator: " ")
+        let line = parts.joined(separator: " ")
+        // Before a superset or drop-set cue the details end with, which must stay last to be read.
+        return tempo.map { LiftTempo.line(line, withTempo: $0.text) } ?? line
     }
 }
 
@@ -5218,49 +5350,9 @@ private struct SearchRowFrame: ViewModifier {
     }
 }
 
-/// A read-only added-exercise row in the Log sheet, with a remove button.
-///
-/// Shows the entry's name, its summary minus the name, and its muscles; corrections happen by
-/// removing the row and re-adding it through the builder.
-struct LoggedExerciseRow: View {
-    var entry: WorkoutExerciseEntry
-    var onRemove: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: entry.exercise.displayName)
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.bark)
-                Text(WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailSummary))
-                    .font(.fernlet(.labelSmall))
-                    .foregroundStyle(Color.slate)
-                Text(entry.exercise.muscles.joined(separator: ", "))
-                    .font(.fernlet(.labelSmall))
-                    .foregroundStyle(entry.exercise.category.color)
-            }
-            Spacer()
-            Button(action: onRemove) {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.slate)
-            }
-            .buttonStyle(.plain)
-            .fernletIconButton("Remove \(entry.exercise.displayName)")
-            // T2-12: the spoken name interpolates the exercise, so a Voice Control user had to
-            // say "tap remove barbell back squat". Duplicate short names across rows are fine —
-            // Voice Control numbers ambiguous matches.
-            .accessibilityInputLabels([Text("Remove")])
-        }
-        .padding(14)
-        .background(Color.cream, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.bark.opacity(0.10), lineWidth: 1))
-    }
-}
-
 /// An in-place editable exercise row in the plan sheet — fields vary by the exercise's input kind.
 ///
-/// Unlike ``LoggedExerciseRow`` its fields stay live; every keystroke calls `onChange` so
+/// Its fields stay live; every keystroke calls `onChange` so
 /// ``WorkoutPlanSheet`` can re-fold the rows into its plan-steps text.
 struct EditablePlannedExerciseRow: View {
     @Binding var entry: WorkoutExerciseEntry
@@ -5282,6 +5374,12 @@ struct EditablePlannedExerciseRow: View {
                     .font(FernletFramedFont.body)
                     .foregroundStyle(entry.exercise.category.color)
                 fields
+                if let tempo = entry.tempo {
+                    LiftTempoRemoval(tempo: tempo, style: WorkoutExerciseCatalog.tempoStyle(for: entry.exercise.name)) {
+                        entry.tempo = nil
+                        onChange()
+                    }
+                }
                 Button(role: .destructive, action: onRemove) { Text("Remove").frame(maxWidth: .infinity) }
                     .buttonStyle(ActionPillButtonStyle(.destructive))
                     .accessibilityIdentifier("plan.removeExercise")
@@ -5309,7 +5407,7 @@ struct EditablePlannedExerciseRow: View {
                     }
                     .buttonStyle(.plain)
                     .fernletIconButton("Remove \(entry.exercise.displayName)")
-                    // T2-12, as on ``LoggedExerciseRow``.
+                    // T2-12.
                     .accessibilityInputLabels([Text("Remove")])
                 }
             }
@@ -5915,7 +6013,8 @@ struct MoveDayDetailView: View {
             },
             onStart: startAction(for: workout),
             lineWeights: friendWorkoutWeights[workout.id] ?? [:],
-            sharing: .init(store: store, dayKey: dateKey)
+            sharing: .init(store: store, dayKey: dateKey),
+            onCoachChange: { reloadToken += 1 }
         )
     }
 
@@ -6133,6 +6232,8 @@ struct PlannedWorkoutRow: View {
     var lineWeights: [Int: String] = [:]
     /// What Share needs: the store and the plan's day. Nil leaves Share out.
     var sharing: Sharing?
+    /// A page opened from a coach's exercise closed; it can have changed the plan.
+    var onCoachChange: () -> Void = {}
 
     /// The store that sends a plan, and the day it is planned for.
     struct Sharing {
@@ -6219,15 +6320,21 @@ struct PlannedWorkoutRow: View {
         }
     }
 
-    /// The first few plan steps, and the plan note.
+    /// The first few plan steps, or all of a coach's, and the plan note.
     @ViewBuilder private var stepPreview: some View {
-        if !stepLines.isEmpty {
+        if let sharing, let coach = sharing.store.shownCoach(of: plannedWorkout) {
+            CoachPlannedLines(row: plannedWorkout, dayKey: sharing.dayKey, coach: coach, store: sharing.store, onChanged: onCoachChange)
+        } else if !stepLines.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(stepLines.prefix(4).enumerated()), id: \.offset) { index, line in
-                    stepText(WorkoutMeasurementEntry.drawnLine(line), weight: lineWeights[index])
-                        .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
-                        .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
-                        .lineLimit(2)
+                    let tempo = PlannedWorkoutRun.tempoSplit(line)
+                    VStack(alignment: .leading, spacing: 2) {
+                        stepText(WorkoutMeasurementEntry.drawnLine(tempo?.line ?? line, coach: plannedWorkout.coach), weight: lineWeights[index])
+                            .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
+                            .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
+                            .lineLimit(2)
+                        if let tempo { LiftTempoLine(tempo.tempo, style: tempo.style) }
+                    }
                 }
             }
         }
@@ -6337,6 +6444,7 @@ struct PlannedWorkoutRow: View {
         }
         .padding(.vertical, 4)
         .destructiveConfirmation($pendingDestructiveAction)
+        .task { if plannedWorkout.coach != nil { sharing?.store.refreshShownCoaches() } }
     }
 }
 
@@ -6616,6 +6724,13 @@ struct WorkoutPlanSheet: View {
         foldRowsIntoPlanSteps()
     }
 
+    /// Puts the exercise picked for a name Fernlet doesn't know into its plan step. Rows already listed are
+    /// read again from the steps, so a row that guessed another exercise can't write its guess back.
+    private func namePlannedLift(_ question: PlannedLiftNameQuestion, as exercise: ExerciseTarget) {
+        plannedExerciseText = question.answered(with: exercise, in: plannedExerciseText)
+        if !exerciseRows.isEmpty { exerciseRows = WorkoutSheetRules.exerciseEntries(from: plannedExerciseText) }
+    }
+
     /// Writes the planned rows, in their order, back into the free-text plan steps.
     private func foldRowsIntoPlanSteps() {
         plannedExerciseText = exerciseRows.map(\.summary).joined(separator: "\n")
@@ -6668,7 +6783,8 @@ struct WorkoutPlanSheet: View {
     private func plannedLiftRow(_ entry: WorkoutExerciseEntry, at index: Int) -> some View {
         HStack(spacing: 4) {
             MoveLiftListRow(name: entry.exercise.displayName,
-                            detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailSummary),
+                            detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailWithoutTempo),
+                            tempo: entry.tempo.map { LiftTempoLine($0, style: WorkoutExerciseCatalog.tempoStyle(for: entry.exercise.name)) },
                             color: entry.exercise.category.color,
                             identifier: "plan.row",
                             onRemove: { removePlannedRow(entry.id) }) { liftPath = [.row(entry.id)] }
@@ -6798,10 +6914,11 @@ struct WorkoutPlanSheet: View {
         SheetField("Plan steps") {
             SheetTextEditor(
                 text: $plannedExerciseText,
-                placeholder: "One exercise per line, e.g. Squat 3x8 @60",
+                placeholder: "One exercise per line, e.g. Back squat 3x8 @60",
                 minHeight: 100
             )
         }
+        PlannedLiftNameQuestions(text: plannedExerciseText, onPick: namePlannedLift)
     }
 
     /// The activity fields, for a non-strength plan.
@@ -6886,6 +7003,7 @@ struct WorkoutPlanSheet: View {
                 targetDistanceMiles: WorkoutMeasurementEntry.miles(fromEntry: distance),
                 targetEnergyKcal: LocaleTolerantNumber.double(from: energyKcal),
                 targetEffort: LocaleTolerantNumber.int(from: effort),
+                coach: editingPlan?.coach,
                 createdAt: editingPlan?.createdAt ?? Date()
             ),
             date: dateKey

@@ -10,7 +10,7 @@ import FoundationModels
 /// `MealPhotoPrivacyTests` and the router tests:
 /// - The picture is handed in by the caller for this one call. This file opens no photo store, and the
 ///   S3 wall keeps it from naming one.
-/// - It routes as ``AICapabilityTier/picture``, whose only rung is the on-device model, and checks the
+/// - It routes as `AICapabilityTier/picture`, whose only rung is the on-device model, and checks the
 ///   destination again before it makes a session. The session is made on `SystemLanguageModel.default`
 ///   by name, so no later default can move it to a server.
 /// - The audit row records the field names, never the picture or the typed name.

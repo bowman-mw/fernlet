@@ -6,6 +6,7 @@
 //  (``FinishedWorkoutShareSheet``) with the plan's day and notes listed, and no weights to include.
 //
 
+import FernletLook
 import FernletUI
 import SwiftUI
 

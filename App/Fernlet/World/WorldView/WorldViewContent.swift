@@ -24,12 +24,18 @@ nonisolated struct WorldViewContent: Sendable {
     /// The flights' arcs, the airports' marks and the plate's counts (World-Airports-Spec §8; none in a decoy,
     /// and none in fixed demo content unless it carries flights).
     var flights = WorldFlightMap.none
-    /// The fine land and water its hexes draw (`WorldShoreMask`), or nil to draw the atlas's land.
-    var shore: WorldShoreMask?
+    /// The fine land and water its hexes draw (`WorldDrawnShore`), or nil to draw the atlas's land.
+    var shore: (any WorldShoreReading)?
     /// The frequent-road counter (owner 2026-11-15, call 4: long roads show on Your world), and today's `WornDay`
     /// for fading; empty in a decoy and while "Show worn paths" is off.
     var wornWays: [WornWayKey: WornTally] = [:]
     var wornToday: UInt16 = 0
+
+    /// The downloaded regions' rivers and small lakes (owner 2026-12-27), none until the person chose "Download maps".
+    /// Only the picture reads them: the passport and the lines keep to the bundled map.
+    var rivers: [WorldMapRegion] = []
+    /// The major roads it may draw (`WorldDrawnRoads`), or nil for the atlas's own.
+    var roads: WorldDrawnRoads?
 
     /// Nothing at all: no atlas, no cities, no fog.
     static let empty = WorldViewContent(atlas: nil, pins: [], cityCount: 0, countryCount: 0, liftedCells: [], start: nil)
@@ -64,7 +70,9 @@ extension WorldViewContent {
         var content = make(atlas: fog.atlas.openedAtlas, book: book, cells: decoy ? [] : Array(fog.visibleCells),
                            start: home ?? store.worldLocation.latest?.point,
                            airports: flown ? store.worldLocation.flights.airportsShelf.pack() : nil)
-        content.shore = fog.atlas.openedShore
+        content.shore = fog.atlas.drawnShore
+        content.rivers = fog.atlas.mapRegions
+        content.roads = fog.atlas.drawnRoads
         content.wornWays = decoy ? [:] : store.wornYourWorldTallies()
         content.wornToday = WornDay.number(for: Date())
         return content

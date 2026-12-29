@@ -549,7 +549,7 @@ struct MeshRoutedHeartCeremonyTests {
         rig.nodes[1].manager.applySessionEvent(MeshSessionEvent.backgrounded)
         #expect(rig.nodes[1].manager.sessionState == .continuingInBackground,
                 "the precondition: the session is continuing in the background")
-        #expect(!rig.nodes[1].manager.mayCommitRoutedHeartLedgerJudgement,
+        #expect(!rig.nodes[1].manager.mayCommitRoutedLedgerJudgement,
                 "so the heart stage's predicate is closed")
 
         let giftID = try #require(rig.sendHeartReturningItemID(from: 0, to: 1, name: "Robin"))
@@ -558,7 +558,7 @@ struct MeshRoutedHeartCeremonyTests {
         let held = try #require(rig.routedIndex(1)?.record(for: rig.key(origin: 0, itemID: giftID)))
         #expect(held.isComplete, "but it HOLDS the ciphertext")
         #expect(held.deliveredAt == nil, "and has stamped no delivery")
-        #expect(!rig.nodes[1].manager.routedHeartRefusedKeys.contains(rig.key(origin: 0, itemID: giftID)),
+        #expect(!rig.nodes[1].manager.routedJudgementRefusedKeys.contains(rig.key(origin: 0, itemID: giftID)),
                 "and nothing is marked — a closed predicate is retryable by construction")
 
         rig.nodes[1].manager.applySessionEvent(MeshSessionEvent.foregrounded)
@@ -578,7 +578,7 @@ struct MeshRoutedHeartCeremonyTests {
         try await rig.settle()
         let key = rig.key(origin: 0, itemID: giftID)
         #expect(ledger.receivedHearts.isEmpty, "hearts-off judges nothing")
-        #expect(!rig.nodes[1].manager.routedHeartRefusedKeys.contains(key),
+        #expect(!rig.nodes[1].manager.routedJudgementRefusedKeys.contains(key),
                 "and marks nothing, or the flip could not heal")
 
         rig.nodes[1].store.setAllowNearbyHearts(true)
@@ -618,7 +618,7 @@ struct MeshRoutedHeartCeremonyTests {
         #expect(!ledger.receivedHearts.map(\.id).contains(giftID), "the cooldown refuses the gift")
         let held = try #require(rig.routedIndex(1)?.record(for: key))
         #expect(held.deliveredAt == nil, "nothing is stamped")
-        #expect(!rig.nodes[1].manager.routedHeartRefusedKeys.contains(key),
+        #expect(!rig.nodes[1].manager.routedJudgementRefusedKeys.contains(key),
                 "and it is NOT marked — a cooldown is a not-yet, not a no")
 
         clock = day.addingTimeInterval(600)
@@ -639,7 +639,7 @@ struct MeshRoutedHeartCeremonyTests {
         let key = rig.key(origin: 0, itemID: giftID)
 
         #expect(ledger.receivedHearts.isEmpty, "an unknown sender's heart is never recorded")
-        #expect(rig.nodes[1].manager.routedHeartRefusedKeys.contains(key),
+        #expect(rig.nodes[1].manager.routedJudgementRefusedKeys.contains(key),
                 "and it is marked FINAL, so sixteen of them cannot hold the ack allowance")
         let held = try #require(rig.routedIndex(1)?.record(for: key))
         #expect(held.isComplete, "custody is kept until expiry — the bytes are not dropped")
@@ -662,14 +662,14 @@ struct MeshRoutedHeartCeremonyTests {
         let key = rig.key(origin: 0, itemID: giftID)
 
         #expect(ledger.receivedHearts.isEmpty, "a blocked origin's heart is never recorded")
-        #expect(rig.nodes[1].manager.routedHeartRefusedKeys.contains(key),
+        #expect(rig.nodes[1].manager.routedJudgementRefusedKeys.contains(key),
                 "and the leg is MARKED — the defect this cell exists for was a bare return")
         // Fix review P3-3: a key marked FINAL is UNFINISHABLE, not deferred. Both answers keep it
-        // out of the allowance, but only one keeps `heartsPending` — which the app reads and which
+        // out of the allowance, but only one keeps `smallItemsPending` — which the app reads and which
         // item 9 writes invariants over — meaning "waiting" rather than "refused for good".
         let report = try #require(rig.pushGateEdgeReturningReport(at: 1),
                                   "a rising access-gate edge owes a re-entry pass")
-        #expect(report.heartsPending == 0, """
+        #expect(report.smallItemsPending == 0, """
             a heart refused for good is not pending: counting it would leave the number climbing \
             for a session that can never move it
             """)
@@ -945,7 +945,7 @@ extension MeshFoundingRig {
     }
 
     /// A falling then rising access-gate edge at one node — the re-entry pass's own trigger — and
-    /// the report the rising half produced, which is the channel `heartsPending` is reported through.
+    /// the report the rising half produced, which is the channel `smallItemsPending` is reported through.
     ///
     /// **There is deliberately no `ensureForeground` here any more.** It used to inject a further
     /// commit so both nodes reached `.activeForeground`, because the yielding half of a pairwise

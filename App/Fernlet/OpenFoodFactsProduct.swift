@@ -525,12 +525,7 @@ nonisolated extension OpenFoodFactsProduct {
             brandSource: brand,
             servingSize: serving.size,
             servingUnit: serving.unit,
-            macros: Macros(
-                protein: Macros.clampedInt(protein ?? 0),
-                carbs: Macros.clampedInt(carbs ?? 0),
-                fat: Macros.clampedInt(fat ?? 0),
-                alcohol: confirmedAlcoholGrams ?? alcoholGrams
-            ),
+            macros: savedMacros(alcohol: confirmedAlcoholGrams ?? alcoholGrams),
             micronutrients: micronutrients,
             category: "packaged product",
             source: .openFoodFacts,
@@ -540,6 +535,19 @@ nonisolated extension OpenFoodFactsProduct {
             tags: [],
             barcode: barcode.localCode
         )
+    }
+
+    /// The whole grams a saved food carries, with the fibre its carbohydrate includes (`Macros.fiber`): all
+    /// of it when OFF states the total carbohydrate, else what the record's own calories say
+    /// (`Macros.fiberInsideCarbs(stated:of:statedCalories:)`), since a European label leaves it out.
+    private func savedMacros(alcohol: Int) -> Macros {
+        let grams = Macros(
+            protein: Macros.clampedInt(protein ?? 0), carbs: Macros.clampedInt(carbs ?? 0),
+            fat: Macros.clampedInt(fat ?? 0), alcohol: alcohol)
+        let inside = carbsMayExcludeFiber
+            ? Macros.fiberInsideCarbs(stated: micronutrients.fiber, of: grams, statedCalories: calories)
+            : Macros.clampedInt(micronutrients.fiber ?? 0)
+        return Macros(protein: grams.protein, carbs: grams.carbs, fat: grams.fat, alcohol: grams.alcohol, fiber: inside)
     }
 
     /// The serving a saved food is expressed on: the real gram/ml quantity when OFF knows it (so

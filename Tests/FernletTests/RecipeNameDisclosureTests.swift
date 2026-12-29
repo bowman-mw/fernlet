@@ -14,6 +14,8 @@
 //     a blocked friend neither advertised nor matched, and the switch reaches the pair session;
 //   - it recognizes a friend, with the keys held for them, by that tag alone: never a blocked one, never
 //     one past the tags it advertises, and never a record carrying two friends' tags;
+//   - the radio takes a new name every epoch with no friends kept too, and one put off by a connection
+//     attempt follows at the next ask;
 //   - Settings search finds the switch, in English and in Spanish.
 
 import CryptoKit
@@ -138,6 +140,55 @@ struct RecipeNameDisclosureTests {
         #expect(manager.friend(matching: [tags[0]]) == nil, "a blocked friend is still shown the lasting identity")
     }
 
+    /// **With no friends kept, the radio still takes a new name every epoch, and only then.**
+    ///
+    /// The record is the same one at every epoch, so nothing but the epoch itself can ask for the name.
+    @Test func theRadioIsRenamedEveryEpochWithNoFriendsKept() throws {
+        let (me, idMe) = try makeProvisionedService()
+        defer { KeychainItem.deleteAll(service: idMe) }
+        let host = NameDisclosureTestHost()
+        let (radio, manager) = try makeListeningManager(on: host)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let epoch = IdentityService.presenceEpochSeconds
+        func refresh(at now: Date) -> String {
+            manager.applyNameDisclosure(toEveryone: false, friends: [], identity: me, at: now)
+            return radio.advertisedSessionID
+        }
+
+        let first = refresh(at: start)
+        #expect(refresh(at: start.addingTimeInterval(1)) == first, "the same epoch renamed the radio twice")
+        let second = refresh(at: start.addingTimeInterval(epoch))
+        #expect(second != first && !second.isEmpty, "an epoch with no friends kept left the old name on the air")
+
+        // A dial in flight keeps the name its hello claims; the next ask after it gives the new one.
+        let link = MeshLinkKey("fernlet-f00000000001.\(radio.serviceType).local.")
+        radio.bookTunnelForTesting(link, role: .initiator)
+        #expect(refresh(at: start.addingTimeInterval(2 * epoch)) == second, "a dial lost the name it was made under")
+        #expect(manager.postureRotationIsOwed, "the put-off name is not owed")
+        radio.failDialForTesting(link)
+        manager.rotatePostureIfOwed()
+        #expect(radio.advertisedSessionID != second && !manager.postureRotationIsOwed, "the owed name never came")
+        manager.stop()
+    }
+
+    /// **A friend's new tag renames the radio by itself, so the epoch owes nothing more.**
+    @Test func anEpochWithAFriendKeptOwesNoSecondName() throws {
+        let (me, idMe) = try makeProvisionedService()
+        defer { KeychainItem.deleteAll(service: idMe) }
+        let (sam, idSam) = try makeProvisionedService()
+        defer { KeychainItem.deleteAll(service: idSam) }
+        let host = NameDisclosureTestHost()
+        let (radio, manager) = try makeListeningManager(on: host)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let friends = [record(named: "Sam", for: sam)]
+        manager.applyNameDisclosure(toEveryone: false, friends: friends, identity: me, at: start)
+        let first = radio.advertisedSessionID
+        manager.applyNameDisclosure(toEveryone: false, friends: friends, identity: me,
+                                    at: start.addingTimeInterval(IdentityService.presenceEpochSeconds))
+        #expect(radio.advertisedSessionID != first && !manager.postureRotationIsOwed)
+        manager.stop()
+    }
+
     /// **The store's own wiring names a kept friend (release review since build 460).**
     ///
     /// The cell above hands the manager an identity this file provisioned, so it could not see that the
@@ -203,6 +254,18 @@ struct RecipeNameDisclosureTests {
     }
 
     // MARK: - Helpers
+
+    /// A manager over a listening share radio whose framework objects are suppressed: no Bonjour.
+    private func makeListeningManager(
+        on host: NameDisclosureTestHost
+    ) throws -> (NetworkPairSession, ProximityRecipeShareManager) {
+        let profile = ProximityPairProfile.recipeShare(in: host.proximityNamespace)
+        let radio = NetworkPairSession(namespace: host.proximityNamespace, profile: profile)
+        try radio.runWithoutRadiosForTesting()
+        let session = ProximityPairSession(host: host, profile: profile, makeRadio: { radio })
+        session.markRunningForTesting()
+        return (radio, ProximityRecipeShareManager(pairSession: session))
+    }
 
     private func makeProvisionedService() throws -> (IdentityService, String) {
         let serviceID = "com.fernlet.identity.test.\(UUID().uuidString)"

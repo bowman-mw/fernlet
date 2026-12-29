@@ -392,6 +392,10 @@ final class VoiceOverTaskUITests: XCTestCase {
                       "the chosen eating pattern does not read as selected")
         try walk.audit("Dietary pattern")
         walk.press("Continue")
+        // The step's second page: "Download better maps?", then either answer.
+        let standardMaps = walk.button("onboarding.maps.standard")
+        try walk.audit("Maps choice")
+        walk.activate(standardMaps)
         hearHeading(of: .permissions, walk)
         try walk.audit("Permissions")
         walk.press("Start Fernlet")

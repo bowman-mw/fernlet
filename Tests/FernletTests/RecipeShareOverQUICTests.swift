@@ -91,6 +91,12 @@ final class FakeRecipeShareRadioSession: ProximityPairRadioSession, NetworkChann
         advertised.append(advertisement)
     }
 
+    /// The owner asked for a fresh posture with its record unchanged: a new session id, as the radio mints.
+    func rotatePosture() {
+        guard isStarted, !isDiscoveryPaused else { return }
+        advertisedSessionID = UUID().uuidString
+    }
+
     func stop() {
         stopCount += 1
         isStarted = false
@@ -917,9 +923,9 @@ struct RecipeShareOverQUICTests {
         let radios = ProximityNamespace.fernlet.family.radios
         #expect(radios.pair.serviceType == "_fernlet-recipe2._udp")
         #expect(radios.pair.alpn == "fernlet-recipe-v1")
-        #expect(radios.pair.serviceType != radios.mesh.serviceType)
+        #expect(radios.pair.serviceType != radios.statedMesh.serviceType)
         #expect(radios.pair.serviceType != radios.presence.serviceType)
-        #expect(radios.pair.alpn != radios.mesh.alpn)
+        #expect(radios.pair.alpn != radios.statedMesh.alpn)
         #expect(radios.pair.alpn != radios.presence.alpn)
         let plist = try RepoRoot.source("App/Fernlet/Info.plist")
         #expect(plist.contains("<string>\(radios.pair.serviceType)</string>"))

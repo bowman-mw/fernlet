@@ -374,9 +374,10 @@ extension FernletStore {
     /// start from (state map `discovery-radio#0`).
     private func armDiscoveryTimeout() {
         discoveryTimeoutTask?.cancel()
+        let patience = meshNetworkManager.settings.searchGiveUpSeconds
         discoveryTimeoutTask = Task { @MainActor [weak self] in
             do {
-                try await Task.sleep(for: .seconds(MeshNetworkManager.discoveryGiveUpInterval))
+                try await Task.sleep(for: .seconds(patience))
             } catch {
                 // Cancellation means the timeout was superseded (a stand-down, or a new start).
                 return
@@ -458,7 +459,7 @@ extension PresenceManager {
 
 extension ProximityRecipeShareManager {
 
-    /// The share listener's one seam (recipes and workouts), on the same terms as ``PresenceManager/apply(_:)``.
+    /// The share listener's one seam (recipes and workouts), on the same terms as `PresenceManager/apply(_:)`.
     ///
     /// - Parameter state: The share radio's verdict.
     func apply(_ state: ProximityRunState) {
@@ -471,7 +472,7 @@ extension ProximityRecipeShareManager {
 }
 
 extension HouseholdCatchUp {
-    /// The household radio's one seam, on the same terms as ``PresenceManager/apply(_:)``. Under every hard stop the
+    /// The household radio's one seam, on the same terms as `PresenceManager/apply(_:)`. Under every hard stop the
     /// household's gate was closed before this is called.
     ///
     /// - Parameter state: The household radio's verdict.

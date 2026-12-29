@@ -35,6 +35,12 @@ struct FinishedWorkoutShare: Equatable {
         /// the person seeing it first, as in the Messages list.
         var isKnown = false
 
+        /// The name a person reads, on the sheet and in the shared text: a timed line as Move draws it, an
+        /// exercise by its drawn name. ``text``, which a Fernlet reads back, keeps the stored one.
+        var drawnName: String {
+            setsAndReps == nil ? WorkoutMeasurementEntry.drawnLine(text) : ExerciseHowToCatalog.displayName(for: name)
+        }
+
         /// "185 lb", or nil without a weight.
         var weightText: String? {
             guard let weight, let unit else { return nil }
@@ -94,9 +100,9 @@ struct FinishedWorkoutShare: Equatable {
     /// Readable text for someone without Fernlet: the name, then a line per exercise.
     func text(named displayedName: String, including ids: Set<Int>, includesWeights: Bool) -> String {
         let rows = lines.filter { ids.contains($0.id) }.map { line -> String in
-            guard let setsAndReps = line.setsAndReps else { return line.name }
-            guard includesWeights, let weightText = line.weightText else { return "\(line.name): \(setsAndReps)" }
-            return "\(line.name): \(setsAndReps) · \(weightText)"
+            guard let setsAndReps = line.setsAndReps else { return line.drawnName }
+            guard includesWeights, let weightText = line.weightText else { return "\(line.drawnName): \(setsAndReps)" }
+            return "\(line.drawnName): \(setsAndReps) · \(weightText)"
         }
         return ([displayedName] + rows).joined(separator: "\n")
     }
@@ -126,11 +132,12 @@ struct FinishedWorkoutShare: Equatable {
             return Line(id: id, text: text, name: text, setsAndReps: nil, weight: nil, unit: nil,
                         isReadable: isPlain, isKnown: isPlain)
         }
-        guard let parsed = PlannedWorkoutRun.parsedLine(written), let name = exerciseName(parsed, in: written) else {
+        guard let parsed = PlannedWorkoutRun.parsedLine(written), let read = exerciseName(parsed, in: written) else {
             let text = withoutEffort(ExchangeWorkoutLine.withoutWeights(written))
             guard !text.isEmpty else { return nil }
             return Line(id: id, text: text, name: text, setsAndReps: nil, weight: nil, unit: nil, isReadable: false)
         }
+        let name = WorkoutExerciseCatalog.storedName(for: read)
         var weight = parsed.weight
         var unit = parsed.unit
         let key = WorkoutExerciseCatalog.normalizedName(parsed.name)

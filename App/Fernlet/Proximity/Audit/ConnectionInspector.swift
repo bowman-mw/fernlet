@@ -19,9 +19,9 @@ import FernletConnections
 ///   `ProximityInspectorDistanceSample`, `ProximityInspectorPeer`,
 ///   `ProximityInspectorTransportEvent`, `ProximityRole`, `ProximityRangingMode`); this class
 ///   converts each into the persisted `ConnectionSessionLog`'s own nested types, field for field and
-///   case for case (the converters at the end of this file). Its session mode, ProximityKit's
-///   `ProximitySessionMode`, becomes the log's FernletDomainModel `ProximityMode` through
-///   FernletConnections' one conversion, the trust vault's too. A transport state change sets the
+///   case for case (the converters at the end of this file). The label of the policy the session runs
+///   under becomes the log's FernletDomainModel `ProximityMode` through FernletConnections' one
+///   conversion; a label that names no mode is parked in `unknownModeToken`. A transport state change sets the
 ///   state, keeps the session's FIRST connected stamp and takes each disconnected stamp, all on the
 ///   coordinator's clock; a round trip joins the latest 50.
 /// - Recording is gated on `FernletSettings.connectionInspectorMode != .disabled`, checked at
@@ -85,16 +85,23 @@ final class ConnectionInspector: ProximityInspectorRecording {
 
     /// Opens a fresh live log for a starting coordinator session; a no-op while the inspector
     /// mode is `.disabled`.
-    func beginSession(role: ProximityCoordinator.Role, mode: ProximityCoordinator.Mode, localFingerprint: String) {
+    ///
+    /// The policy's label is free text to ProximityKit. One that names no `ProximityMode` files the
+    /// session as a newer build's log is filed: the plain `friend` mode, with the word itself kept in
+    /// `unknownModeToken`. It is never taken for a trainer session.
+    func beginSession(role: ProximityCoordinator.Role, policy: ProximityConnectionPolicy, localFingerprint: String) {
         guard store?.settings.connectionInspectorMode != .disabled else { return }
         sampleSubsamplingCounter = 0
-        liveLog = ConnectionSessionLog(
+        let mode = ProximityMode(policyLabel: policy.label)
+        var log = ConnectionSessionLog(
             startedAt: now(),
             role: ConnectionSessionLog.Role(role),
-            mode: ProximityMode(mode),
+            mode: mode ?? .friend,
             localFingerprint: localFingerprint,
             ranging: ConnectionSessionLog.RangingInfo(mode: .none)
         )
+        log.unknownModeToken = mode == nil ? policy.label : nil
+        liveLog = log
         recordEvent(.stateTransition, message: "session started")
     }
 

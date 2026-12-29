@@ -8,6 +8,7 @@
 // and every sentence wraps whole words (the AX3 drawings); the switch is one layout over one set of children,
 // so nothing is rebuilt. Each row is one stop for VoiceOver.
 
+import FernletLook
 import FernletUI
 import SwiftUI
 
@@ -195,7 +196,7 @@ struct HouseholdJoinLine: View {
         AdaptiveStack(spacing: large ? 4 : 11, horizontalAlignment: .leading, verticalAlignment: .top) {
             Group {
                 switch icon {
-                case .sprite(let sprite): WorldSpriteView(sprite: sprite, scale: large ? 3 : 2)
+                case .sprite(let sprite): WorldPlaqueIcon(sprite: sprite, scale: large ? 3 : 2)
                 case .face(let face): HouseholdJoinCompanion(face: face, scale: large ? 1.8 : 1.2)
                 }
             }

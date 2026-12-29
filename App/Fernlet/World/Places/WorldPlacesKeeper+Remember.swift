@@ -133,7 +133,7 @@ extension WorldPlacesKeeper {
 
     /// Seeds the building of each favourite place to eat and remembered restaurant or gym that has none yet
     /// (place buildings, owner's pick A): asks Apple Maps again by reference (the same in-memory request as
-    /// its name, at most ``WorldPlaceMarks/maxKept`` + ``EatingPlace/maxPlaces``, one at a time) and keeps only
+    /// its name, at most ``WorldPlaceMarks/maxKept`` + `EatingPlace/maxPlaces`, one at a time) and keeps only
     /// Fernlet's building key. A place Apple gives no kind for stays unseeded and stands as its family's fallback.
     func seedBuildings() async {
         for place in eatingPlaces.prefix(EatingPlace.maxPlaces) where place.isFavourite && place.building == nil {

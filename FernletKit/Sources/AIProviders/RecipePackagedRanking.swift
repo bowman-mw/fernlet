@@ -180,8 +180,7 @@ nonisolated struct RecipePackagedRanking {
 
     /// Kilocalories per gram or millilitre of a label's serving.
     private static func energyPerUnit(_ item: FoodItem) -> Double {
-        let macros = item.exactMacros
         let amount = RecipeUnit.normalized(item.servingUnit)?.baseAmount(for: item.servingSize) ?? 100
-        return (macros.protein * 4 + macros.carbs * 4 + macros.fat * 9) / max(amount, 0.01)
+        return item.exactMacros.calories / max(amount, 0.01)
     }
 }

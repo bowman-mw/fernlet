@@ -101,8 +101,8 @@ struct WorkoutSetEditingTests {
     }
 
     @Test func effortAndReasonAreEditableAndAnUnknownTokenSurvivesOtherEdits() throws {
-        let rated = try edited(guidedWorkout(guidedBench())) { $0.effort = .tough; $0.overrideReason = .pain }
-        #expect(rated.exerciseResults?.first?.effort == .tough)
+        let rated = try edited(guidedWorkout(guidedBench())) { $0.lastRep = .slow; $0.overrideReason = .pain }
+        #expect(rated.exerciseResults?.first?.effort == .tough && rated.exerciseResults?.first?.lastRep == .slow)
         #expect(rated.exerciseResults?.first?.overrideReason == .pain)
 
         var future = guidedBench()
@@ -143,6 +143,45 @@ struct WorkoutSetEditingTests {
         imported.healthKitUUID = UUID()
         #expect(imported.isHealthImported)
         #expect(WorkoutSetEditing.drafts(for: imported, defaultUnit: .lb).isEmpty)
+    }
+
+    /// The owner's log of 2026-12-22: a lift typed without its sets, then the same lift logged properly.
+    @Test func aWordedLineInAGuidedLogCanBeCorrectedOrTakenOut() throws {
+        var workout = guidedWorkout(guidedBench())
+        workout.exercises += "\nBench press 6 reps\nBack squat 3 sets"
+        let original = WorkoutSetEditing.drafts(for: workout, defaultUnit: .lb)
+        #expect(original.map(\.origin) == [.result(0), .line("Bench press 6 reps")], "listed beside the lift's own record")
+        #expect(original[1].loggedSets == [LoggedSet(reps: 6, weight: nil)])
+
+        var drafts = original
+        drafts[1].rows[0].reps = 5
+        let corrected = WorkoutSetEditing.applying(drafts, original: original, to: workout)
+        #expect(corrected.exerciseResults?.count == 2)
+        #expect(corrected.exerciseLines.contains("Bench press - 1 x 5"))
+        #expect(!corrected.exerciseLines.contains("Bench press 6 reps"))
+
+        drafts.remove(at: 1)
+        let gone = WorkoutSetEditing.removedLines(drafts, original: original)
+        #expect(gone == ["Bench press 6 reps"])
+        let removed = WorkoutSetEditing.removing(lines: gone, from: workout)
+        #expect(removed.exerciseLines == workout.exerciseLines.filter { $0 != "Bench press 6 reps" })
+        #expect(removed.exerciseResults == workout.exerciseResults)
+    }
+
+    @Test func aLineWithNoSetsToCorrectCanBeTakenOutButARecordsCannot() {
+        var workout = guidedWorkout(guidedBench())
+        workout.exercises += "\nBack squat 3 sets\nBack squat 3 sets\nEasy cardio - 20 min"
+        let drafts = WorkoutSetEditing.drafts(for: workout, defaultUnit: .lb)
+        let plain = WorkoutSetEditing.plainLines(of: workout, drafts: drafts)
+        #expect(plain.filter { $0 == "Back squat 3 sets" }.count == 2)
+        #expect(!plain.contains(guidedBench().loggedLine))
+        #expect(!plain.contains("Easy cardio - 20 min"), "its minutes are recorded elsewhere")
+        let once = WorkoutSetEditing.removing(lines: ["Back squat 3 sets"], from: workout)
+        #expect(once.exerciseLines.filter { $0 == "Back squat 3 sets" }.count == 1)
+        var imported = workout
+        imported.healthKitUUID = UUID()
+        #expect(WorkoutSetEditing.plainLines(of: imported, drafts: []).isEmpty)
+        #expect(WorkoutSetEditing.removing(lines: ["Back squat 3 sets"], from: imported) == imported)
     }
 
     @Test func aCorrectedHandWrittenLineBecomesARecordInPlace() throws {

@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 
@@ -95,7 +96,7 @@ struct YourSpacesNameChip: View {
                         .accessibilityIdentifier("workout.location.name")
                 }
             (look?.ink ?? WorldPalette.ink).frame(width: 2, height: 22)
-            WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+            WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                 .accessibilityHidden(true)
         }
         .padding(EdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 8))

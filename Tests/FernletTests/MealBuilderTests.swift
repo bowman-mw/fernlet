@@ -541,7 +541,7 @@ struct MealBuilderTests {
         #expect(meal.componentSnapshots.count == 1)
         #expect(component.name == "Cooked rice")
         #expect(component.quantity == 2)
-        #expect(component.macros == Macros(protein: 6, carbs: 56, fat: 0))
+        #expect(component.macros == Macros(protein: 6, carbs: 56, fat: 0, fiber: 2))
         #expect(meal.macros == component.macros)
         #expect(meal.micronutrientSnapshot.fiber == 2)
     }

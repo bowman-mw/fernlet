@@ -44,13 +44,58 @@ enum PlannedWorkoutRun {
     /// A single timed hold with no sets: "Plank - 45 s", "Side plank: 30 sec".
     private static let singleHold = #/^(.+?)\s*(?:[-–—:]\s*|\s)(\d{1,3})\s*(?:s|sec|secs|seconds)\s*$/#.ignoresCase()
 
+    /// Sets and reps in words: "Back squat 1 set of 6", "Bench press: 3 sets, 8-12 reps". A bare number after
+    /// the sets has to be "of" or "x" that many, or say "reps", so "3 sets 90 s rest" is not read as a hold,
+    /// and a number with a weight's unit is never reps.
+    private static let wordedSets =
+        #/^(.+?)[\s,:–—-]+(\d{1,2})\s*sets?\s*(?:(?:of|[xX×])\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)(?!\d|[.,]\d|\s*[-–]\s*\d|\s*(?:lbs?|kgs?|kilos?|%))|,?\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)(?=\s*reps?\b))(.*)$/#
+            .ignoresCase()
+
+    /// Reps alone, which is one set of them: "Back squat 6 reps", as the plan sheet writes a lift whose Sets
+    /// field was left blank.
+    private static let wordedReps = #/^([^\d]+?)[\s,:–—-]+(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s*reps?\b(.*)$/#.ignoresCase()
+
+    /// Words that make a line with reps alone more than one plain set of one lift ("AMRAP 10 min: 5 reps").
+    private static let severalSetsWords =
+        #/\b(?:sets?|rounds?|emom|amrap|circuit|ladder|tabata|every|total|times)\b/#.ignoresCase()
+
+    /// A weight after the reps, and a cue in parentheses: the only digits a line with reps alone may still hold.
+    private static let weightOrCue =
+        #/\([^)]*\)|@\s*\d{1,4}(?:[.,]\d{1,2})?|\b\d{1,4}(?:[.,]\d{1,2})?\s*(?:lbs?|kgs?|kilos?)\b/#.ignoresCase()
+
+    /// A line that says its sets and reps in words, as the "Back squat - 1 x 6" the line parser reads, with
+    /// what follows them kept; nil when it does not say them.
+    private static func inFigures(_ text: String) -> String? {
+        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let match = line.firstMatch(of: wordedSets), let reps = match.output.3 ?? match.output.4 {
+            return "\(match.output.1) - \(match.output.2) x \(reps.replacing("–", with: "-"))\(match.output.5)"
+        }
+        guard line.firstMatch(of: severalSetsWords) == nil, let match = line.firstMatch(of: wordedReps),
+              !match.output.3.replacing(weightOrCue, with: " ").contains(where: \.isNumber) else { return nil }
+        return "\(match.output.1) - 1 x \(match.output.2.replacing("–", with: "-"))\(match.output.3)"
+    }
+
+    /// ``inFigures(_:)`` for a logged line that only words make sets and reps ("Back squat 6 reps"), so the Edit
+    /// sheet can correct it; nil for a line the shared parser reads, and for one that is no lift's reps.
+    static func wordedLine(_ line: String) -> String? {
+        guard ExerciseLineParser.parse(line) == nil, let figures = inFigures(line),
+              figures.firstMatch(of: measuredReps) == nil else { return nil }
+        return figures
+    }
+
     /// One line read into the pieces `WorkoutPlanRun` builds a step from, or nil for a line that is
     /// not sets × reps or a timed hold (it becomes a step marked done, showing the line).
     ///
     /// The app's ``ExerciseLineParser`` reads sets × reps and the weight ("Bench press - 3 x 8 @ 135 lb");
     /// a hold reads as "30 s" there and keeps its seconds here ("Plank - 3 x 30 s"; a range such as
-    /// "30-45 s" holds its lower end, the line itself still shown).
-    static func parsedLine(_ text: String) -> WorkoutPlanRun.ParsedLine? {
+    /// "30-45 s" holds its lower end, the line itself still shown). Sets and reps in words read the same way
+    /// ("Back squat 1 set of 6", "Back squat 6 reps"; owner's report 2026-12-22). Only here, not in the
+    /// shared parser, so what the log's history reads from old lines does not change.
+    ///
+    /// A tempo ("tempo 3-1-1-0") is read out first, so its numbers are never taken for sets or reps.
+    static func parsedLine(_ written: String) -> WorkoutPlanRun.ParsedLine? {
+        let untimed = LiftTempo.split(written)?.line ?? written
+        let text = ExerciseLineParser.parse(untimed) == nil ? inFigures(untimed) ?? untimed : untimed
         guard text.firstMatch(of: measuredReps) == nil else { return nil }
         if let parsed = ExerciseLineParser.parse(text), let sets = parsed.sets, sets >= 1, let reps = parsed.reps {
             let hold = reps.hasSuffix(" s") ? Int(reps.prefix(while: \.isNumber)) : nil
@@ -67,6 +112,14 @@ enum PlannedWorkoutRun {
         return WorkoutPlanRun.ParsedLine(
             name: name, sets: 1, reps: PrescribedExercise.holdText(seconds: seconds), holdSeconds: seconds
         )
+    }
+
+    /// A plan's line cut into what it says without its tempo, and the tempo. Nil unless it is a lift counted in reps
+    /// with a tempo that can be read: any other line stays in the plan's own words.
+    static func tempoSplit(_ line: String) -> (line: String, tempo: LiftTempo, style: LiftTempoStyle)? {
+        guard let split = LiftTempo.split(line), let parsed = parsedLine(line), parsed.holdSeconds == nil,
+              WorkoutExerciseCatalog.takesTempo(WorkoutExerciseCatalog.exercise(named: parsed.name)) else { return nil }
+        return (split.line, split.tempo, WorkoutExerciseCatalog.tempoStyle(for: parsed.name))
     }
 
     // MARK: The session
@@ -192,15 +245,19 @@ struct PlannedRunLink: Equatable {
     /// The lines that say more than their step shows (a cue, another spelling), by step id — shown
     /// under the exercise's name during the run.
     let writtenLines: [UUID: String]
+    /// The tempo a line gives its lift, by step id.
+    let tempos: [UUID: LiftTempo]
     /// Steps whose weight the line named: preselected as written, with no range around it.
     let writtenWeightIDs: Set<UUID>
+    /// The coach's own names for the plan's exercises, by step id, drawn in place of Fernlet's.
+    let coachNames: [UUID: String]
     /// The activity the plan names (a planned run, ride or swim), which says whether it can be done outdoors
     /// (`GuidedOutdoorChoice`); nil for a lifting plan.
     let activity: WorkoutActivityType?
 
     /// The link for a session built from `steps`.
     init(sessionID: UUID, plannedWorkoutID: UUID, dayKey: String, steps: [WorkoutPlanRun.Step],
-         activity: WorkoutActivityType? = nil) {
+         activity: WorkoutActivityType? = nil, coach: PlannedWorkoutCoach? = nil) {
         assert(!dayKey.isEmpty, "a planned run files under its plan's day")
         self.sessionID = sessionID
         self.plannedWorkoutID = plannedWorkoutID
@@ -208,27 +265,38 @@ struct PlannedRunLink: Equatable {
         self.activity = activity
         var lines: [UUID: String] = [:]
         var written: [UUID: String] = [:]
+        var tempos: [UUID: LiftTempo] = [:]
         var weights: Set<UUID> = []
+        var coachNames: [UUID: String] = [:]
         for step in steps {
             lines[step.exercise.id] = step.line
             if let line = step.writtenLine { written[step.exercise.id] = line }
+            tempos[step.exercise.id] = step.tempo
+            coachNames[step.exercise.id] = coach?.exerciseNames[step.exercise.name]
             if step.weightAsWritten { weights.insert(step.exercise.id) }
         }
         self.lines = lines
         self.writtenLines = written
+        self.tempos = tempos
         self.writtenWeightIDs = weights
+        self.coachNames = coachNames
     }
 
     /// The intensity the run logs at — moderate, as "log it" logs a planned row.
     var intensity: WorkoutIntensity { .moderate }
 
-    /// Hangs each step's written line on the run's steps, and turns a written weight into a weight as
+    /// Hangs each step's written line and tempo on the run's steps, and turns a written weight into a weight as
     /// written: preselected (the guidance already suggests it), with no range — so leaving it is never
     /// read as an override of Fernlet's range, and the picker says it is the plan's.
     func annotate(_ exercises: inout [GuidedWorkoutRunState.Exercise]) {
         for index in exercises.indices {
             let id = exercises[index].id
             exercises[index].writtenLine = writtenLines[id]
+            // Drawn only: the step's own name stays the one its log and history go by.
+            if let name = coachNames[id] { exercises[index].displayName = name }
+            exercises[index].tempo = tempos[id].map { tempo in
+                GuidedWorkoutRunState.Tempo(tempo, style: WorkoutExerciseCatalog.tempoStyle(for: exercises[index].name))
+            }
             guard writtenWeightIDs.contains(id), var tracking = exercises[index].tracking else { continue }
             tracking.rangeLow = nil
             tracking.rangeHigh = nil
@@ -274,7 +342,7 @@ extension FernletStore {
             id: plannedRunSessionID(for: planned)
         )
         let link = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps,
-                                  activity: planned.mode == .activity ? planned.activityType : nil)
+                                  activity: planned.mode == .activity ? planned.activityType : nil, coach: planned.coach)
         return (session, link)
     }
 
@@ -321,7 +389,7 @@ extension FernletStore {
     /// The lifts are not counted toward the generated plan's rep ladder (`recordCompletedExercises`),
     /// just as "log it" does not count them, so removing the row undoes everything it did; the load
     /// engine still reads their structured results.
-    func logPlannedRun(_ state: GuidedWorkoutRunState) -> Bool {
+    func logPlannedRun(_ state: GuidedWorkoutRunState, watchSummary: GuidedOutdoorSummary? = nil) -> Bool {
         guard let plannedID = state.plannedWorkoutID else { return false }
         let dayKey = state.committedDayKey
         let record = loadDay(for: dayKey)
@@ -338,11 +406,12 @@ extension FernletStore {
             return false
         }
         let logged = PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey)
-        let outdoors = takeGuidedOutdoor(for: state)
+        let outdoors = takeGuidedOutdoor(for: state, watchSummary: watchSummary)
         let workout = markingHeartRate(measuringOutdoors(logged, from: state, outdoors: outdoors), from: state)
         addWorkout(workout, date: dayKey)
         keepHeartRateMarks(of: workout, date: dayKey)
         keepGuidedOutdoor(outdoors, of: workout, from: state)
+        coachBook.noteDone(planned)
         diary.removePlannedWorkout(planned, date: dayKey)
         markGuidedSessionCompleted(state.sessionID)
         if pendingPlannedRun?.sessionID == state.sessionID { pendingPlannedRun = nil }

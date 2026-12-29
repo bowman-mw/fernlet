@@ -7,7 +7,7 @@ import FernletDomainModel
 ///
 /// The owner's 2026-11-13 "compact option": the committed base catalog is never regenerated for a data
 /// change and holds only 202 of FNDDS's survey foods, so the rest ship as layers and
-/// ``FoodCatalog/bundled(bundle:includesLayers:)`` unions them in through ``LayeredBundledFoodSource``:
+/// ``FoodCatalog/bundled(bundle:includesLayers:homeRegion:)`` unions them in through ``LayeredBundledFoodSource``:
 ///
 /// - `FoodCatalogSurvey.sqlite` — FNDDS 2021-2023 (USDA, CC0): the 5,219 survey foods the base lacks,
 ///   with the base's own FDC-derived ids (`00000000-0000-5000-8000-<fdcId>`), source `usda`, category

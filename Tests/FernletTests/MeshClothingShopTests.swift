@@ -113,7 +113,6 @@ struct MeshClothingShopTests {
             ranging: MockRangingProvider(),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0
         )
@@ -657,7 +656,7 @@ struct MeshClothingShopTests {
         // Trainer harness reaches handleInbound with the simplest deterministic path (tapToConfirm); the
         // banned-key gate there runs before any mode-specific identity handling, so it exercises the same
         // enforcement the friend-mode production session relies on.
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         // Poll for the state the hop SETTLES on: a connected trainer passes the tap gate and sends its
         // introduction within the one hop (ProximityCoordinatorTests'

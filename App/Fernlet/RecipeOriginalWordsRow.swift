@@ -8,6 +8,7 @@
 
 import AIProviders
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 

@@ -45,6 +45,13 @@ enum WatchSessionRules {
         return run.holdWindow?.upperBound
     }
 
+    /// Whether the outdoor `run` with a line being recorded needs location now, with the wrist down too: to its last
+    /// cardio part, and past it while the person goes back to the start (watch plan step 10b, pick G).
+    static func wantsLocation(for run: GuidedWorkoutRunState?, isGoingBack: Bool) -> Bool {
+        guard let run, run.outdoor != nil, !run.isDone else { return false }
+        return isGoingBack || GuidedOutdoorGate.wantsClaim(run)
+    }
+
     // MARK: The heart-rate line on a cardio part
 
     /// The heart-rate numbers the watch holds for one workout, in its file until the workout ends (owner, 2026-12-20,

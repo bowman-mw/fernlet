@@ -15,7 +15,7 @@ public nonisolated struct HouseholdGymWeight: Hashable, Codable, Sendable, Compa
     /// The weight in hundredths of ``unit``.
     public let hundredths: Int
 
-    /// `nil` for something no dumbbell, kettlebell, bar or plate weighs (``WorkoutWeightInventory/maxLoad``).
+    /// `nil` for something no dumbbell, kettlebell, bar or plate weighs (`WorkoutWeightInventory/maxLoad`).
     public init?(_ value: Double, unit: LoadUnit) {
         guard value.isFinite, value > 0, value <= WorkoutWeightInventory.maxLoad else { return nil }
         let hundredths = Int((value * 100).rounded())

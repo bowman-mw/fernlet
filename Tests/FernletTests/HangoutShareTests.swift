@@ -188,7 +188,7 @@ private final class HangoutShareRig {
         let transport = MockMultipeerTransport()
         let coordinator = ProximityCoordinator(
             identity: local, transport: transport, ranging: MockRangingProvider(), inspector: nil,
-            replayCache: ReplayCache(), foregroundAnchor: nil, displayName: "Local", timeoutSeconds: 0)
+            replayCache: ReplayCache(), displayName: "Local", timeoutSeconds: 0)
         let handle = PeerHandle(
             id: UUID(), displayHint: name, discoveryInfo: ["fp": remote.localFingerprint],
             advertisedFingerprint: remote.localFingerprint)
@@ -200,7 +200,7 @@ private final class HangoutShareRig {
             payloadSummary: PayloadSummary(title: "Hello from \(name)"), payload: body)
         // The trainer handshake `ProximityCoordinatorTests` drives: connect, the tap, the introduction,
         // the confirmation. Each hop is a `Task` off a Combine sink, so each is waited for by its state.
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: handle)
         await waitUntil {
             if case .awaitingIdentityIntroduction = coordinator.state { return true }

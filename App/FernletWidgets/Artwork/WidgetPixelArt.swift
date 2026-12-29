@@ -4,7 +4,7 @@
 // The World's pixel icons inside the widgets (World Review Batch 4, approved 2026-10-24): Home's six
 // hearts and its water drops, the bottle, the plus on the moss button, the asleep "z", and the empty
 // ring of a stamp still to come. The extension links nothing of the app's, so each sprite is a
-// hand-copied twin of the app's `WorldSprite` table (App/Fernlet/Artwork/WorldSprites.swift);
+// hand-copied twin of the app's `WorldSprite` table (FernletKit/Sources/FernletLook/Artwork/WorldSprites.swift);
 // `WidgetWorldTwinTests` pins every copied row and colour against the app's.
 
 import SwiftUI

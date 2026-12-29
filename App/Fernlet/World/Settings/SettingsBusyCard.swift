@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The busy card over a dimmed page while Settings does something long and irreversible
 /// (`b3-deleting`, approved 2026-10-24): "Deleting everything…" or "Updating storage settings…" on
-/// paper in a 2-pt ink frame with the solid shadow, after the pixel ring (``FernletUI/FernletLoadingMark``). Without the framed look
+/// paper in a 2-pt ink frame with the solid shadow, after the pixel ring (`FernletUI/FernletLoadingMark`). Without the framed look
 /// it is today's cream card with the system spinner.
 ///
 /// The ring is decorative (hidden from VoiceOver): the sentence is the label, and on the app's

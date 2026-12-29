@@ -87,6 +87,10 @@ extension FernletStore: ProximityHost {
     /// instance per call and this body as source, since whether a provider has UWB is the device's
     /// answer, not this code's.
     func makeProximityRangingProvider() -> any RangingProvider { NIRangingSession() }
+    /// How Fernlet's hangout behaves: FernletSocial's `ProximityMeshSettings.fernlet` (25 cm for a second, five
+    /// minutes of searching, five to answer a join request, two random words for a name). Read once, by the
+    /// mesh's initializer. The requirement has no default, so a host that left this out would not compile.
+    var proximityMesh: ProximityMeshSettings { .fernlet }
     /// The identity the mesh, presence and recipe-share managers build when they are handed none:
     /// Fernlet's, from the app's one factory, `IdentityService.fernletApp()` (`SealedBackupEscrowKey.swift`),
     /// so it carries the sealed-backup escrow key as its provisioning participant and runs the escrow's

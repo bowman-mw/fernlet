@@ -286,20 +286,18 @@ nonisolated enum OutdoorWords {
 
     /// `metres` in miles or kilometres.
     static func shown(metres: Double, imperial: Bool) -> Double {
-        imperial ? metres / metresPerMile : metres / 1_000
+        OutdoorDistance.shown(metres: metres, imperial: imperial)
     }
 
     /// One decimal, so the live number keeps its shape; two under a tenth, so a short way never reads as none.
     static func number(_ shown: Double) -> FloatingPointFormatStyle<Double> {
-        .number.precision(.fractionLength(shown > 0 && shown < 0.095 ? 2 : 1))
+        OutdoorDistance.number(shown)
     }
 
     /// "2.4 mi", or "3.9 km".
     static func distance(metres: Double, imperial: Bool? = nil, locale: Locale = .current) -> String {
-        let imperial = imperial ?? WorkoutMeasurementEntry.usesImperial
-        let value = shown(metres: max(metres, 0), imperial: imperial)
-        return Measurement(value: value, unit: imperial ? UnitLength.miles : UnitLength.kilometers)
-            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: number(value)).locale(locale))
+        // The Apple Watch's round line says it the same way (`OutdoorDistance`, watch plan step 10).
+        OutdoorDistance.text(metres: metres, imperial: imperial ?? WorkoutMeasurementEntry.usesImperial, locale: locale)
     }
 
     /// A height as "84 ft" or "26 m"; nil when it isn't known or rounds to none.

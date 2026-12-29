@@ -12,8 +12,8 @@
     "ASSET_PROVENANCE.md": "af9b992048e534bd665561536456b791b9a024a475bbb719d844f82e84a46d90",
     "CLAUDE_HANDOFF.md": "53e182ce803ac685265b261c778176e888e1c27389c2634ca5cc5c67dc0f954e",
     "README.md": "d5dfc77649455c7dbdfa4078468a66e2e9930eb1b9825474aa6438c4cb015c40",
-    "Resources/FernletAnimations/motion-engine.js": "dad413b049be65111a587ef0faf3e1a0510d66c0859d612b7eb82acd7c9c2b14",
-    "Resources/FernletAnimations/movements.js": "ebfa5faf1831f38602e2226b67ef42bbada741e1e5c2dd6b5ce0c9beb14c1374",
+    "Resources/FernletAnimations/motion-engine.js": "57f4869a70f2c7d339dbb5397286c34f1c13e790613a352061ec4a23d6904365",
+    "Resources/FernletAnimations/movements.js": "1a8c908eb84945c4dd58d71f957b3b7619553aa5c126651a829dbee5fc9756ee",
     "Resources/FernletAnimations/movements.json": "7aeb15bed63f5fbe5bdee1ae3cbddfd64ecd5d4e4664da56b3394259345f1619",
     "Resources/FernletAnimations/player.css": "3a5b23031e05c29fe14be22798627270ca394bb1c9f436cda9b1d57155c5be28",
     "Resources/FernletAnimations/player.html": "5f7692568af0e4b3d4ce54d3fa5f4f24fe2f3c80ba3643741b7167921f59a72f",
@@ -237,6 +237,8 @@
     "Stills/female/exercise-215.png": "40085c487f6031ed53730baa2c09fc4052035bf8c76e6ebadfe4ffe9499b3b95",
     "Stills/female/exercise-216.png": "da24d1f373414bea701b81b7a8e6602d75829749eba55ae87b70816113aa9346",
     "Stills/female/exercise-217.png": "b679169eb0cacb113e0ecf20f7e5360ab439354b39a6eb52b5744e6a984df45e",
+    "Stills/female/exercise-218.png": "5f4668bced93ffef94d1ddcc9035df2ef6530aff84080ade50850723669c3072",
+    "Stills/female/exercise-219.png": "6452b49ed087ed02142a3c63bfc23a9f4126c27e47516d1d4cd1c26e2520bfb4",
     "Stills/index.json": "eaacaf2420d9e9b8b947577421d2cca3462b4d4f51a615947eb1bb8de100092c",
     "Stills/male/exercise-001.png": "d95c2ef81f58c73a19c6cd46d009e96583e958d04017e7b2436ecf7028b31a1a",
     "Stills/male/exercise-002.png": "d82f4445f411870e3524373934489a23de88f6d30d21be4db758dd4654645cf7",
@@ -455,6 +457,8 @@
     "Stills/male/exercise-215.png": "a2b20b0eff0fe21d5053985e1cb48281899d5a58c2bf27ce18458ee9e9102799",
     "Stills/male/exercise-216.png": "4b8f7be70d9b4b01aab69a938cd7668b2caa6e013e0f3868376d4708da57f796",
     "Stills/male/exercise-217.png": "46bc94786c8f02a1e2148c09904e03ed6bb2657a5409bb402e824fc2bc134f45",
+    "Stills/male/exercise-218.png": "c3a7370d0309828e2bf527f2a8fbef21f54c1c96c5a7ed2acd6f7980b4d31719",
+    "Stills/male/exercise-219.png": "80b772e74c62cce644fb63412a8389b1ac53885e4cde97fff555a6f03e086037",
     "Swift/ExerciseAnimationExample.swift": "096b917e2d45f98e7d55b31a06368b20f0d0942fcd9d5c88ad003f59e119dffc",
     "Swift/FernletAnimationView.swift": "4c033bd3f1df1368d011b515396defb1fbebdccd477646d3b55b26b5c6574d7a",
     "approval-status.json": "68886015cdc56ef5a7d66e5f15fa53b6f5078e134ad8c0de7fb86792d107b5fd",
@@ -471,9 +475,9 @@
   },
   "localAdditions": {
     "date": "2026-11-13",
-    "ids": "exercise-200 to exercise-217",
+    "ids": "exercise-200 to exercise-219",
     "approved": false,
-    "note": "Nine catalog additions appended to movements.js, each reusing an approved motion and borrowing its source exercise's number (the engine picks a pose variant by number); stills rendered by renderer.js and PNG-encoded in this repository, not by the package tools. movements.js and the new stills are hashed here; everything else is the r12 package. Owner review owed. 2026-11-29: two more with motions of their own, not borrowed: exercise-209 Rotary torso machine and exercise-210 Squish the bug, drawn by a Round 13 block appended to motion-engine.js (registered in R7D_MODELS under their own numbers) from the owner's reference videos; their stills rendered by renderer.js at progress 0.5. motion-engine.js is hashed here for that. Owner review owed. 2026-12-12: exercise-205 Tibialis raise and exercise-206 Sled push stopped borrowing: a Round 14 block in motion-engine.js draws them under their own numbers, with new stills and movements.js entries (Sled push loops in 2 seconds). Owner review owed. 2026-12-13: the owner's seven machine and bench additions, exercise-211 to exercise-217, each with a motion of its own from a Round 15 block in motion-engine.js; their stills rendered by renderer.js at progress 0.5. Owner review owed.",
+    "note": "Nine catalog additions appended to movements.js, each reusing an approved motion and borrowing its source exercise's number (the engine picks a pose variant by number); stills rendered by renderer.js and PNG-encoded in this repository, not by the package tools. movements.js and the new stills are hashed here; everything else is the r12 package. Owner review owed. 2026-11-29: two more with motions of their own, not borrowed: exercise-209 Rotary torso machine and exercise-210 Squish the bug, drawn by a Round 13 block appended to motion-engine.js (registered in R7D_MODELS under their own numbers) from the owner's reference videos; their stills rendered by renderer.js at progress 0.5. motion-engine.js is hashed here for that. Owner review owed. 2026-12-12: exercise-205 Tibialis raise and exercise-206 Sled push stopped borrowing: a Round 14 block in motion-engine.js draws them under their own numbers, with new stills and movements.js entries (Sled push loops in 2 seconds). Owner review owed. 2026-12-13: the owner's seven machine and bench additions, exercise-211 to exercise-217, each with a motion of its own from a Round 15 block in motion-engine.js; their stills rendered by renderer.js at progress 0.5. Owner review owed. 2026-12-21: the owner's Glute push-through, exercise-218, with a motion of its own from a Round 16 block in motion-engine.js, drawn from the owner's reference video; its stills rendered by renderer.js at progress 0.5. Owner review owed. 2026-12-21: Reverse curl, exercise-219, the first exercise added through the workout pack. It borrows the approved Barbell curl motion and its number (the owner's pick; the figure's hands show no palm direction); its stills rendered by renderer.js at progress 0.5.",
     "borrowed": {
       "Trap-bar deadlift": "Deadlift",
       "Sumo deadlift": "Deadlift",
@@ -481,7 +485,8 @@
       "Landmine press": "Overhead press",
       "Single-leg hip thrust": "Single-leg glute bridge",
       "Sled pull": "Easy walk",
-      "90/90 hip switch": "Pigeon stretch"
+      "90/90 hip switch": "Pigeon stretch",
+      "Reverse curl": "Barbell curl"
     },
     "ownMotions": {
       "Rotary torso machine": "r13Torso",
@@ -494,7 +499,8 @@
       "Machine shrug": "r15Shrug",
       "Machine high row": "r15HighRow",
       "Machine glute kickback": "r15Kickback",
-      "Machine triceps extension": "r15Triceps"
+      "Machine triceps extension": "r15Triceps",
+      "Glute push-through": "r16PushThrough"
     }
   }
 }

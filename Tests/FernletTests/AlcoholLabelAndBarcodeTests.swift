@@ -346,7 +346,7 @@ struct AlcoholLabelAndBarcodeTests {
         let clif = try Self.product(OpenFoodFactsLookupTests.clifJSON)
         #expect(clif.alcoholStrengthPercent == nil)
         #expect(clif.alcoholGrams == 0)
-        #expect(try Self.food(clif).macros == Macros(protein: 10, carbs: 43, fat: 6))
+        #expect(try Self.food(clif).macros == Macros(protein: 10, carbs: 43, fat: 6, fiber: 5))
         #expect(try #require(clif.nutritionFacts).alcohol == 0)
 
         // The lager with its alcohol keys left out: 3.6 g of carbohydrate rounds to 4, and nothing

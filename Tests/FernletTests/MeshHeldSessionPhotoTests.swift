@@ -335,7 +335,7 @@ struct MeshHeldSessionPhotoTests {
         LastMemberReviewFixtures.capture(1, on: photos)
         #expect(photos.sessionPhotos.map(\.id) == [held.id], "no capture is held under duress")
         #expect(photos.filmRemaining == film, "and no film is spent")
-        #expect(manager.meshError != nil, "the capture says it could not keep the photo")
+        #expect(photos.captureProblem != nil, "the capture says it could not keep the photo")
         let answer = photos.finishSessionPhotos(keeping: [], of: [held.id])
         #expect(answer.notApplied == [held.id] && answer.failure == .unavailable, "no answer runs")
         #expect(HeldPhotos.persistedIndex(store)?.heldLocalIDs == [held.id], "and nothing held was deleted")

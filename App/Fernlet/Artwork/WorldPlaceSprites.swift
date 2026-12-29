@@ -1,3 +1,4 @@
+import FernletLook
 import Foundation
 
 /// Round 6's pixel art on the map (owner-approved 2026-10-25), key for key from the design page's own

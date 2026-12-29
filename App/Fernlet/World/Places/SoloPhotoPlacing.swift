@@ -1,3 +1,4 @@
+import FernletLook
 import FernletUI
 import PrivateMediaStore
 import SwiftUI

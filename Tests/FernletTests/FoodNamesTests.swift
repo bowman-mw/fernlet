@@ -253,7 +253,7 @@ struct FoodNamesTests {
             "App/Fernlet/FoodSearchCorrectionMemory.swift", "App/Fernlet/RecipeSearchPick.swift",
             "App/Fernlet/SillyFoodCounter.swift", "App/Fernlet/FernletStore+MealPlaces.swift",
             "App/Fernlet/RecipePartsDraft.swift", "App/Fernlet/FoodPlanning.swift",
-            "App/Fernlet/World/Recipes/DishArt.swift", "App/Fernlet/World/Recipes/RecipeTile.swift",
+            "FernletKit/Sources/FernletLook/Artwork/DishArt.swift", "App/Fernlet/World/Recipes/RecipeTile.swift",
             "App/Fernlet/World/Food/MealUsuals.swift", "FernletKit/Sources/CloudKitSync/DayRecordRepository.swift",
         ]
         for path in frozenFiles { Self.expectFrozen(try RepoRoot.source(path), path) }
@@ -306,7 +306,7 @@ struct FoodNamesTests {
             ("App/Fernlet/MealBuilder.swift", "FoodNames.shown($0)", 1, "the review's unweighed line"),
             ("App/Fernlet/World/Food/FoodTray.swift", ".shownName", 4, "the tray's captions and spoken labels"),
             ("App/Fernlet/World/Food/FoodTraySlotSheet.swift", "\\(meal.shownName)", 1, "the remove confirmation"),
-            ("App/Fernlet/World/Food/MealUsualsRow.swift", "usual.meal.shownName", 3, "the usuals"),
+            ("App/Fernlet/World/Food/MealUsualsRow.swift", "usual.meal.shownName", 4, "the usuals and the hidden ones"),
             ("App/Fernlet/World/Theme/WorldSharedPieces.swift", "meal.shownName", 2, "the World's meal toast"),
             ("App/Fernlet/ContentView.swift", "\\(meal.shownName) logged", 1, "the meal toast"),
             ("App/Fernlet/JournalView.swift", "meal.shownName", 2, "Journal's meals"),

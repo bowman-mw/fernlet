@@ -21,7 +21,7 @@ nonisolated protocol BrandedFoodPack: Sendable {
 /// The branded food database as an Apple-hosted Background Assets pack (`BrandedFoodPack/README.md`).
 ///
 /// The App Store hosts the pack and the system downloads and unpacks it; Fernlet names the pack and
-/// sends nothing else. The only file that talks to `AssetPackManager` (`BrandedFoodPackTests`).
+/// sends nothing else. The only file that talks to `AssetPackManager` for this pack (`BrandedFoodPackTests`).
 ///
 /// **Versions.** Every installed version of the app is served the same live pack, and a new pack can
 /// arrive while the app holds the old database open. So each published database has a file name of its

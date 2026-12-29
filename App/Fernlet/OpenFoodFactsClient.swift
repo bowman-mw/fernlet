@@ -21,7 +21,7 @@ import WebScrapingKit
 ///
 /// **Bounds:** a 10 s idle timeout, a 20 s whole-lookup deadline, a 128 KB response cap enforced
 /// while streaming, redirects refused outright (a 3xx is a failed lookup — never a second host), and
-/// exactly one request per call: nothing here retries. The caller makes one call per explicit tap.
+/// exactly one request per call: nothing here retries. The caller makes one call per scan, and one per "Try again".
 ///
 /// **Gate:** ``lookUp(_:under:appVersion:transport:deadlineSeconds:)`` re-checks the
 /// web-nutrition-lookup consent itself and returns `.notPermitted` without building a request when

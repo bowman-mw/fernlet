@@ -2,7 +2,9 @@
 // The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
 import Foundation
+#if os(iOS)
 import WorldMapStore
+#endif
 
 /// Each terrain set's and season's colours over the approved nature fog's (the mockup's `BIO[set].pal`, then
 /// `SEASON[season].pal` for the temperate sets, as `palFor` lays them): light values, before Dark Mode's mix.

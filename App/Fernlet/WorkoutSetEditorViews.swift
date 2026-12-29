@@ -60,7 +60,7 @@ struct ExerciseSetsEditor: View {
     private var plainContent: some View {
         VStack(alignment: .leading, spacing: 14) {
             if showsName {
-                Text(verbatim: draft.name)
+                Text(verbatim: ExerciseHowToCatalog.displayName(for: draft.name))
                     .font(.fernlet(.headerMedium))
                     .foregroundStyle(Color.bark)
                     .fernletWrappingText()
@@ -77,7 +77,7 @@ struct ExerciseSetsEditor: View {
     private var framedContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
-                Text(verbatim: draft.name)
+                Text(verbatim: ExerciseHowToCatalog.displayName(for: draft.name))
                     .font(MoveFont.rowTitle)
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()
@@ -111,10 +111,12 @@ struct ExerciseSetsEditor: View {
         }
     }
 
-    /// How it felt, and why the weight left the range, where they apply.
+    /// How the last rep went, and why the weight left the range, where they apply.
     @ViewBuilder private var questions: some View {
-        if draft.asksEffort {
-            SetEffortChips(selected: $draft.effort, identifier: "\(identifier).effort")
+        if draft.asksLastRep {
+            LastRepQuestion(selected: draft.lastRep, nextRep: (draft.rows.last?.reps ?? 0) + 1, identifier: "\(identifier).lastRep") { note in
+                FernletFeedback.system.select(note, in: &draft.lastRep)
+            }
         }
         if draft.hasRange {
             SetOverrideReasonChips(selected: $draft.overrideReason, identifier: "\(identifier).reason")
@@ -294,10 +296,42 @@ struct SetRowEditor: View {
     }
 }
 
+// MARK: - A line with no sets
+
+/// One of a logged workout's lines with no sets to correct ("Back squat 3 sets"), with a button that takes
+/// it out of the log; no button when it is the only exercise left.
+struct WorkoutPlainLineRow: View {
+    let line: String
+    let onRemove: (() -> Void)?
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        HStack(spacing: 6) {
+            WorkoutExerciseRow(exercise: line)
+                .accessibilityIdentifier("workout.edit.plainLine")
+            if let onRemove {
+                Button(action: onRemove) {
+                    if look != nil {
+                        FernletIcon(.close, scale: 2).frame(width: 30, height: 44)
+                    } else {
+                        Image(systemName: "minus.circle")
+                            .font(.fernlet(.label))
+                            .foregroundStyle(Color.slate)
+                    }
+                }
+                .buttonStyle(.plain)
+                .fernletIconButton("Remove \(WorkoutMeasurementEntry.drawnLine(line))")
+                .accessibilityInputLabels([Text("Remove \(WorkoutMeasurementEntry.drawnLine(line))"), Text("Remove")])
+                .accessibilityIdentifier("workout.edit.plainLine.remove")
+            }
+        }
+    }
+}
+
 // MARK: - Effort and reason
 
-/// "How did it feel?" — Easy · Good · Tough, optional, tap again to clear (the runner's chips, after
-/// the fact). World build: the question is a section label over framed chips.
+/// "How did it feel?" — Easy · Good · Tough, optional, tap again to clear: asked after a workout of cardio
+/// alone. A lift is asked ``LastRepQuestion`` instead. World build: the question is a section label over framed chips.
 struct SetEffortChips: View {
     @Binding var selected: ExerciseEffort?
     let identifier: String
@@ -316,12 +350,20 @@ struct SetEffortChips: View {
             FlowLayout(spacing: 8) {
                 ForEach(ExerciseEffort.allCases, id: \.self) { effort in
                     Button { FernletFeedback.system.select(selected == effort ? nil : effort, in: &selected) } label: {
-                        GuidedEffortPicker.label(effort)
+                        Self.label(effort)
                     }
                     .buttonStyle(ChipButtonStyle(selected: selected == effort))
                     .accessibilityIdentifier("\(identifier).\(effort.rawValue)")
                 }
             }
+        }
+    }
+
+    private static func label(_ effort: ExerciseEffort) -> Text {
+        switch effort {
+        case .easy: Text("Easy")
+        case .good: Text("Good")
+        case .tough: Text("Tough")
         }
     }
 }

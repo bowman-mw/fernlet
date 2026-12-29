@@ -44,7 +44,11 @@ A workout plan's session notes are the sender's own words and travel inside the 
 is neither encoded nor hashed. The iMessage app's composer reads it to say "Notes included" before
 the person sends (2026-10-18), while the card face shows only the date and the session count.
 
-A workout plan is version 1. A recipe is version 1 when it is one part — byte-for-byte what every
+A workout plan is version 1, version 2 when a shared workout carries the sender's weights, and
+**version 3 when it has structured exercises** (2026-12-24, `CoachExercise.isStructured`: a superset, a
+drop set, a backup and the like) or its coach's id, whose keys an older reader would re-hash without. Each carries only its
+own shape, the packet stamps the plan with the lowest `schemaVersion` that holds it, and a plan without
+structured exercises is byte for byte what it was. A recipe is version 1 when it is one part — byte-for-byte what every
 earlier build wrote — and **version 2 when it is made in parts** (2026-09-24): a salad and its
 homemade dressing carry the payload's `components` partition, which an older reader could not keep
 (it re-hashes the payload it decoded, without the unknown key), so the version is the gate and an
@@ -141,6 +145,7 @@ then becomes the inflater's hard ceiling — the output closure throws the momen
 would pass it — and the inflated count must equal it exactly, so a truncated stream or one that lies
 about its length is refused rather than half-read. The Swift overlay's `OutputFilter` does the work,
 so the seam needs no unsafe pointer and no Power-of-10 allowlist entry.
+`FernletCoachLink` reuses this module's DEFLATE and base64url helpers through `package` access.
 
 The bounds in ``ExchangeLimits`` come from Apple, not from taste. Apple documents that an
 `MSMessage` URL "cannot be longer than 5,000 characters"; ``ExchangeLimits/maxMessageURLCharacters``
@@ -151,7 +156,7 @@ prefix). ``ExchangeLimits/maxMessagePacketBytes`` is the review inbox's per-reco
 that opens can be handed to Fernlet for review. Until 2026-09-23 the envelope bound was 16 KiB, so a
 large recipe passed every check here and then failed inside `MSConversation.insert` with nothing to
 say why; now anything too large is refused up front with ``ExchangePacketError/tooLarge``. The limit
-is still unmeasured on hardware — the first item of `Docs/MessagesExtensionReleaseChecklist.md` —
+is still unmeasured on hardware,
 and raising it needs that measurement, never the file limits (64 KiB recipes, the coach-plan paste
 limit for plans).
 
@@ -220,7 +225,7 @@ failure rather than writing somewhere less protected.
 
 **Wiping.** All three documents are content the user can delete. The app's "Delete everything"
 funnel clears the catalog (`messagesCatalogPublisher.clear`, unconditionally since 2026-09-23) and
-both inboxes (`FernletMessagesRecipeInboxCoordinator.clear`); see `Docs/PrivacyWipeCoverage.md`. The
+both inboxes (`FernletMessagesRecipeInboxCoordinator.clear`); see `Tests/FernletTests/PrivacyWipeCoverageTests.swift`. The
 extension itself persists nothing outside these files.
 
 ### Position relative to the walls

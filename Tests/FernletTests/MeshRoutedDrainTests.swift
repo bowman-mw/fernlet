@@ -261,13 +261,13 @@ struct MeshRoutedDrainRig {
         let node = nodes[receiver]
         let coordinator = try #require(node.coordinators[nodes[sender].handle.endpoint])
         let plaintext = try frame.verify(
-            identityService: node.manager.identityForTesting, replayCache: node.replayCache
+            identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
         )
         var slot = node.manager.slots.first { $0.coordinator === coordinator }
         if !committedSlot { slot?.fingerprint = nil }
         // The door takes the frame's role, which the manager reads off its namespace's mesh messages.
         let role = try #require(MeshPayloadRole.role(
-            for: type.rawValue, in: ProximityNamespace.fernlet.family.vocabulary.mesh), "\(type) is no mesh role")
+            for: type.rawValue, in: ProximityNamespace.fernlet.family.vocabulary.statedMesh), "\(type) is no mesh role")
         DeviceBindingID.$testOverride.withValue(binding) {
             node.manager.dispatchRoutedPayload(
                 role, plaintext: plaintext, decoder: JSONDecoder(), slot: slot, now: now

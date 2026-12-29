@@ -156,7 +156,7 @@ struct SharedRecipeDishesSeed {
     /// The pictures, in share order.
     let pictures: [Data]
     /// Each picture's lines, kept so the same pictures can be read again as ONE dish when the person
-    /// says that is what they are (``SharedRecipeReader/readAsOneDish(lines:pictures:source:progress:)``).
+    /// says that is what they are (``SharedRecipeReader/readAsOneDish(lines:pictures:source:note:progress:)``).
     let lines: [PictureRecipeLines]
     /// Where the share came from.
     let source: SharedRecipeSource
@@ -231,7 +231,9 @@ enum SharedRecipeReading {
     /// dish's steps, since speech does not say which part a sentence belongs to. Unchanged when
     /// `spoken` holds no step, and for a gap.
     ///
-    /// - Parameter said: The sentences the steps were written from, as spoken, for "What was said".
+    /// - Parameters:
+    ///   - spoken: The steps written from the video's spoken words.
+    ///   - said: The sentences the steps were written from, as spoken, for "What was said".
     func withSpokenSteps(_ spoken: SpokenSteps, said: [String]) -> SharedRecipeReading {
         guard !spoken.steps.isEmpty else { return self }
         switch self {
@@ -597,7 +599,7 @@ struct SharedRecipeReader {
 
     /// `text` read into parts when it has part headings and reads as two or more parts; nil for any
     /// other text, which is one recipe. Shared with the in-app paste path
-    /// (``FernletStore/pastedRecipeReading(from:)``).
+    /// (``FernletStore/pastedRecipeReading(from:allowsDishes:)``).
     func partsReading(inText text: String, note: RecipeTranslationNote? = nil) async -> RecipePartsReading? {
         if Task.isCancelled { return nil }
         guard let blocks = RecipePartsReader.blocks(fromText: text) else { return nil }
@@ -614,7 +616,7 @@ struct SharedRecipeReader {
     /// Reads one or more photos or screenshots, each recognised on the phone and cleaned of screen
     /// clutter (`AIProviders/PictureRecipeText`).
     ///
-    /// One picture is read as text, as ``read(text:source:allowsParts:)`` reads it. Two or more are read as parts,
+    /// One picture is read as text, as ``read(text:source:allowsParts:allowsDishes:preparing:)`` reads it. Two or more are read as parts,
     /// one per picture: two or more parts come back as ``SharedRecipeReading/parts(_:)``, and none as
     /// a gap (no text in any picture, or text with no ingredient). Exactly one part is the editor's
     /// seed, unless a picture with no recipe text came with it: then it too comes back as

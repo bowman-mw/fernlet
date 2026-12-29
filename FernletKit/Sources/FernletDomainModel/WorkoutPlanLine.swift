@@ -10,32 +10,55 @@
 // the frozen English the planner has always written — the warm-up and cool-down summaries
 // (``WorkoutSessionBlocks/planText(for:)``), the conditioning descriptors (``WorkoutSessions``,
 // ``WorkoutGoalStyle``), the short-session offer (WorkoutProgram+Fill) and the fallback circuit older
-// builds wrote, which logged rows still carry — and a screen draws each through ``displayed(_:)``.
+// builds wrote, which logged rows still carry — and a screen draws each through ``displayed(_:)``. A lift
+// line is stored with the exercise's stored name and drawn with its drawn one (2026-12-22).
 
 import Foundation
 
 /// The draw-time mapping from a frozen plan-text line to the line a screen shows.
 public nonisolated enum WorkoutPlanLine {
 
-    /// The line to draw: the localized form of a descriptor the planner writes, with its minutes kept,
-    /// or `line` unchanged — a lift line ("Bench press - 3 x 8"), a typed line, anything else.
+    /// The line to draw: the localized form of a descriptor the planner writes, with its minutes kept; a
+    /// lift line ("Bench press - 3 x 8") with the exercise's drawn name in place of its stored one; or
+    /// `line` unchanged, for a typed line and anything else.
     public static func displayed(_ line: String) -> String {
+        descriptorLine(line) ?? liftLine(line) ?? line
+    }
+
+    /// The localized form of a descriptor or a cardio machine's line, or nil for any other line.
+    private static func descriptorLine(_ line: String) -> String? {
         if let fixed = fixedLine(line) { return fixed }
         if let machine = WorkoutCardioMachines.machine(in: line), let drawn = machineLine(line, machine: machine) {
             return drawn
         }
-        guard let range = line.range(of: " - ") else { return line }
+        guard let range = line.range(of: " - ") else { return nil }
         let head = String(line[..<range.lowerBound])
         let tail = line[range.upperBound...]
-        guard tail.hasSuffix(" min"), let minutes = Int(tail.dropLast(4)), minutes > 0 else { return line }
+        guard tail.hasSuffix(" min"), let minutes = Int(tail.dropLast(4)), minutes > 0 else { return nil }
         if head.hasSuffix(sportSuffix) {
             let sport = String(head.dropLast(sportSuffix.count))
-            guard !sport.isEmpty else { return line }
+            guard !sport.isEmpty else { return nil }
             return String(localized: "workoutPlanLine.sportDrills", defaultValue: "\(sport) drills / conditioning - \(minutes) min",
                           bundle: .module,
                           comment: "A line of a workout plan: drills for the person's sport. Arguments: the sport as they typed it, then minutes.")
         }
-        return timedLine(head, minutes: minutes) ?? line
+        return timedLine(head, minutes: minutes)
+    }
+
+    /// `line` with the bundled exercise it starts with drawn as a screen names it, the rest as written; nil
+    /// when it starts with none, or with a custom exercise of a longer name ("Calf raise (seated)").
+    private static func liftLine(_ line: String) -> String? {
+        guard let named = WorkoutExerciseCatalog.nameIndex.leadingName(in: line) else { return nil }
+        let drawn = ExerciseHowToCatalog.displayName(for: named.stored)
+        guard drawn != String(named.text) else { return nil }
+        let fold = WorkoutExerciseCatalog.foldedName
+        let folded = fold(line)
+        let length = fold(String(named.text)).count
+        let isOwn = WorkoutExerciseCatalog.customExercises.map { fold($0.name) }.contains { own in
+            own != fold(named.stored) && own.count >= length && folded.hasPrefix(own)
+        }
+        guard !isOwn else { return nil }
+        return drawn + line[named.text.endIndex...]
     }
 
     /// A cardio line naming a machine (``WorkoutCardioMachines``), with the machine's name in the user's

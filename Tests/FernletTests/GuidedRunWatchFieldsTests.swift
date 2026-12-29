@@ -45,6 +45,7 @@ import FernletDomainModel
         #expect(run.exercises[1].startedAt == nil)
         run.markSetDone(now: at(50))
         #expect(run.exercises[0].endedAt == at(50) && run.exercises[1].startedAt == at(50))
+        run.skipRest(now: at(60))
         run.markSetDone(now: at(90))
         #expect(run.exercises[1].endedAt == at(90) && run.finishedAt == at(90))
         #expect(run.schemaVersion == Run.currentSchemaVersion && run.engineVersion == Run.currentEngineVersion)
@@ -123,6 +124,7 @@ import FernletDomainModel
         run.skipRest(now: at(400))
         #expect(run.exercises[0].restTaken == [40])               // the pause is not rest
         run.markSetDone(now: at(420))
+        run.skipRest(now: at(430))
         run.markSetDone(now: at(480))
         run.skipRest(now: at(490))
         run.markSetDone(now: at(900))

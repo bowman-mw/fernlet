@@ -70,6 +70,25 @@ struct ProtectedSidecarTests {
         )
     }
 
+    // MARK: - A file from ProximityKit 0.1.0
+
+    /// `ProtectedSidecar` was ProximityKit's until 0.5.0 and is FernletSocial's now. The file ProximityKit
+    /// 0.1.0 wrote, byte for byte (`Tests/TestData/ProtectedSidecar-0.1.0.json`, held to its SHA-256), still
+    /// opens ready, with no loss, to the value written, so every heart file on a phone does.
+    @Test func aFileFromProximityKit010StillOpens() throws {
+        let kept = try Data(contentsOf: RepoRoot.url("Tests/TestData/ProtectedSidecar-0.1.0.json"))
+        #expect(SHA256.hash(data: kept).map { String(format: "%02x", $0) }.joined()
+                == "63eeef8bf01eba9bbb14f440d6cddb361a861edd10e3f3beaf7c9bd09e0e1876", "the fixture's bytes moved")
+        let url = tempFile("protected-sidecar.json")
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try kept.write(to: url)
+        let sidecar = ProtectedSidecar<[String: Int]>(
+            fileURL: url, empty: [:], auditPrefix: "test.sidecar", observeProtectedData: false)
+        #expect(sidecar.state == .ready && !sidecar.dataLossOccurred)
+        #expect(sidecar.read() == ["alpha": 1, "beta": 2, "gamma": 3])
+    }
+
     private func seed(_ url: URL, _ value: [String]) throws {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

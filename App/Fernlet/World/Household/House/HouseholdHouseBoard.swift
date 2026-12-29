@@ -34,7 +34,7 @@ nonisolated struct HouseholdHouseTileEntry: Equatable, Sendable {
 nonisolated struct HouseholdHouseBoard: Equatable, Sendable {
     /// The household's name as it stands in a sentence, "Maple Street" or the word for one without a name.
     var household = ""
-    /// Everyone drawn, in the order they joined, blocked people already left out. At most ``HouseholdBounds/maxMembers`` are drawn.
+    /// Everyone drawn, in the order they joined, blocked people already left out. At most `HouseholdBounds/maxMembers` are drawn.
     var people: [HouseholdHousePerson] = []
     /// The things in the room, laid out the same on every device.
     var room = HouseholdHouseRoom()

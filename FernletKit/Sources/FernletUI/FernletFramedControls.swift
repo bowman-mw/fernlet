@@ -277,6 +277,7 @@ public struct FernletStepper: View {
     var canDecrement: Bool
     var canIncrement: Bool
     @Environment(\.fernletFramedLook) private var look
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The general form: the caller owns the arithmetic.
     public init(_ label: LocalizedStringKey, value: Text? = nil, canDecrement: Bool = true, canIncrement: Bool = true,
@@ -330,7 +331,11 @@ public struct FernletStepper: View {
             .accessibilityRepresentation {
                 system.labelsHidden().frame(maxWidth: .infinity).frame(height: drawnHeight)
             }
+            .layoutPriority(title == nil ? Self.controlPriority : 0)
     }
+
+    /// The control's layout priority in a row: it keeps its ideal width and the words beside it wrap.
+    private static let controlPriority: Double = 1
 
     /// The title when there is one, then the control: in a row, or as the caller asked the control under
     /// the title where they don't fit (``SpreadOrStackLayout``, so the audit's text-size pass can follow both).
@@ -346,7 +351,7 @@ public struct FernletStepper: View {
                     title.fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                 }
-                control
+                control.layoutPriority(Self.controlPriority)
             }
         }
     }
@@ -397,7 +402,8 @@ public struct FernletStepper: View {
                     .foregroundStyle(look.text)
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 10)
+                    // Less air at accessibility sizes, where a long word needs all the room there is.
+                    .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 4 : 10)
                     .frame(minWidth: 40, minHeight: 36)
                     // Both rules on the value, the tallest piece, so they run the control's full depth.
                     .overlay(alignment: .leading) { rule }
@@ -406,9 +412,11 @@ public struct FernletStepper: View {
             stepButton("+", enabled: canIncrement, action: onIncrement, look: look)
                 .overlay(alignment: .leading) { if value == nil { rule } }
         }
-        // Its ideal width, never squeezed, except under its own title, where it has the whole row and a
-        // value too wide even for that wraps between its words.
-        .fixedSize(horizontal: !stacksTitle, vertical: true)
+        // Its ideal width wherever there is room for it (it takes its row's width before the words beside it,
+        // ``controlPriority``); a value too wide for the room it is given wraps between its words. Fixed at
+        // its ideal width instead, "3 days a week" at the largest text size drew its whole sheet wider than
+        // the screen (2026-12-19).
+        .fixedSize(horizontal: false, vertical: true)
         .background(look.raised)
         .clipShape(shape)
         .overlay(shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth))

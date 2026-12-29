@@ -16,6 +16,9 @@ nonisolated struct CoachPlanTextLine: Equatable, Sendable {
     var isHeading: Bool
     /// The cells of a table row (pipes, or the tabs a copied table pastes as), else nil.
     var cells: [String]?
+    /// The superset mark the line opened with, read before it is taken off: "A1." / "B2)" / "C3" give the
+    /// letter, "1a." / "2b)" the number. Lines with the same mark one after another are one group.
+    var groupMark: String?
 
     /// `raw` read as one line, or nil for a blank one, a rule or a table's `|---|` row.
     init?(_ raw: String) {
@@ -28,15 +31,31 @@ nonisolated struct CoachPlanTextLine: Equatable, Sendable {
         let bare = Self.withoutMarks(cells?.filter { !Self.isBlank($0) }.joined(separator: ", ") ?? plain)
         guard !bare.isEmpty else { return nil }
         text = bare
+        groupMark = cells == nil ? Self.groupMark(plain) : nil
         isHeading = cells == nil && (isMarked || isBold || bare.hasSuffix(":"))
     }
 
-    /// `plain` without emphasis marks, a bullet, a list number or a leading symbol.
+    /// `plain` without emphasis marks, a bullet, a list number, a superset mark (A1 to K9, 1a to 9f) or a
+    /// leading symbol.
     private static func withoutMarks(_ plain: String) -> String {
-        let words = plain.replacing(/\*\*|__|`/, with: "")
-        let start = words.drop { !$0.isLetter && !$0.isNumber }
-        let unnumbered = start.replacing(/^(?:[A-Da-d]?\d{1,2}[a-d]?[.)]|[A-D][.)]|[A-D]\d)\s+/, with: "", maxReplacements: 1)
+        let start = markedStart(plain)
+        let unnumbered = start.replacing(
+            /^(?:[A-Ka-k]\d{1,2}[.):]?|\d{1,2}[a-fA-F][.):]?|[A-Da-d]?\d{1,2}[a-d]?[.)]|[A-D][.)])\s+/, with: "", maxReplacements: 1)
         return unnumbered.drop { !$0.isLetter && !$0.isNumber }.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// `plain` from its first letter or digit, without emphasis marks.
+    private static func markedStart(_ plain: String) -> String {
+        String(plain.replacing(/\*\*|__|`/, with: "").drop { !$0.isLetter && !$0.isNumber })
+    }
+
+    /// The superset mark `plain` opens with: the letter of "A1." / "b2)" / "C3", uppercased, or the number of
+    /// "1a." / "2b)". Nil for a plain list number ("1.") or no mark.
+    static func groupMark(_ plain: String) -> String? {
+        let start = markedStart(plain)
+        if let match = start.prefixMatch(of: /([A-Ka-k])\d{1,2}[.):]?\s+/) { return String(match.output.1).uppercased() }
+        guard let match = start.prefixMatch(of: /(\d{1,2})[a-fA-F][.):]?\s+/) else { return nil }
+        return String(match.output.1)
     }
 
     /// A table row's trimmed cells. A row needs two, so a stray pipe or tab is not a table.

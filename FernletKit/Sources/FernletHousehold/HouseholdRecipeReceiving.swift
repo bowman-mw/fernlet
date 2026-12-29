@@ -163,7 +163,7 @@ nonisolated enum HouseholdRecipeReceiving {
     private static func checked(_ macros: Macros) -> Macros {
         func bounded(_ grams: Int) -> Int { min(max(grams, 0), SharedRecipeLimits.maxMacroGrams) }
         return Macros(protein: bounded(macros.protein), carbs: bounded(macros.carbs), fat: bounded(macros.fat),
-                      alcohol: bounded(macros.alcohol))
+                      alcohol: bounded(macros.alcohol), fiber: bounded(macros.fiber))
     }
 
     private static func count(_ value: Int?) -> Int? { value.map { min(max($0, 0), maxLines) } }

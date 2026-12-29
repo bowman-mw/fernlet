@@ -28,7 +28,8 @@
 //     just after it with `.notifyOthersOnDeactivation`. A session that cannot be configured or
 //     activated means the line is NOT spoken — speaking on the default solo-ambient category would
 //     stop the person's music, which is the one thing this seam exists to avoid. Volume is the
-//     system's; there is no volume control here.
+//     system's; there is no volume control here. The Mac has no audio session and no such switch:
+//     there a line is simply spoken, mixed with whatever is playing.
 //
 //  3. NO COPY. Nothing in this file is ever spoken or shown, so it holds no user-visible string; the
 //     words come resolved from the caller, like ``FernletAnnouncer``'s.
@@ -39,10 +40,10 @@
 
 import AVFAudio
 import os
-import UIKit
 
 // MARK: - Audio policy
 
+#if os(iOS)
 /// How a spoken line's audio session behaves: the same on every route — the phone's speaker,
 /// headphones, Bluetooth, CarPlay and AirPlay alike — so the speaker never asks where the audio is
 /// going.
@@ -63,6 +64,7 @@ public nonisolated enum FernletSpeechAudioPolicy {
     /// None: `.ambient` already mixes, and an option that dips or pauses other audio is never set.
     public static var options: AVAudioSession.CategoryOptions { [] }
 }
+#endif
 
 /// One call the speech player makes on the shared audio session, in the order it makes them.
 ///
@@ -166,7 +168,7 @@ public final class FernletSpeaker {
     /// - Parameters:
     ///   - voice: The voice; nil means an `AVSpeechSynthesizer` in the app's language.
     ///   - session: Performs one session call; nil performs it on the shared `AVAudioSession`.
-    ///   - isVoiceOverRunning: Whether VoiceOver is on, read at every line; nil reads `UIAccessibility`.
+    ///   - isVoiceOverRunning: Whether VoiceOver is on, read at every line; nil reads ``FernletAssistiveTechnology``.
     ///   - announcer: Where a line goes under VoiceOver; nil means ``FernletAnnouncer/system``.
     ///   - settle: The wait between the voice going idle and the release; nil means ``defaultSettle``.
     public init(
@@ -178,7 +180,7 @@ public final class FernletSpeaker {
     ) {
         self.voice = voice ?? FernletSynthesizerVoice(language: FernletSpeaker.voiceLanguage())
         self.session = session ?? { try FernletSpeaker.perform($0) }
-        self.isVoiceOverRunning = isVoiceOverRunning ?? { UIAccessibility.isVoiceOverRunning }
+        self.isVoiceOverRunning = isVoiceOverRunning ?? { FernletAssistiveTechnology.isVoiceOverRunning }
         self.announcer = announcer ?? .system
         self.settle = settle ?? Self.defaultSettle
     }
@@ -272,6 +274,7 @@ public final class FernletSpeaker {
         }
     }
 
+    #if os(iOS)
     /// The production session: one call on the shared `AVAudioSession`.
     private static func perform(_ call: FernletSpeechSessionCall) throws {
         let audio = AVAudioSession.sharedInstance()
@@ -288,6 +291,10 @@ public final class FernletSpeaker {
             try audio.setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
+    #else
+    /// Nothing to do: the Mac has no audio session, and speech there mixes with whatever is playing.
+    private static func perform(_ call: FernletSpeechSessionCall) throws {}
+    #endif
 }
 
 // MARK: - Production voice
@@ -340,7 +347,9 @@ final class FernletSynthesizerVoice: NSObject, FernletSpeechVoice, AVSpeechSynth
     /// Makes the synthesizer on first use, on the app's own audio session.
     private func makeSynthesizer() -> AVSpeechSynthesizer {
         let made = AVSpeechSynthesizer()
+        #if os(iOS)
         made.usesApplicationAudioSession = true
+        #endif
         made.delegate = self
         synthesizer = made
         return made

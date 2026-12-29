@@ -16,15 +16,20 @@ enum WatchLook {
     static let ending = Color(red: 0.941, green: 0.643, blue: 0.553)
     static let endingLine = Color(red: 0.545, green: 0.298, blue: 0.227)
 
-    static let title = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 19, relativeTo: .title3)
+    static func title(size: CGFloat) -> Font { Font.custom("Fraunces-72ptSemiBoldNonWonky", size: size, relativeTo: .title3) }
     static let name = Font.custom("DMSans-Bold", size: 15, relativeTo: .footnote)
     static let number = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 25, relativeTo: .title2)
     static let dial = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 40, relativeTo: .title)
     static let count = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 46, relativeTo: .largeTitle).monospacedDigit()
+    static let tempoWord = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 38, relativeTo: .largeTitle)
+    static let tempoSeconds = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 45, relativeTo: .largeTitle).monospacedDigit()
+    static let breath = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 16, relativeTo: .footnote)
     static let button = Font.custom("DMSans-Bold", size: 16, relativeTo: .body)
     static let line = Font.custom("DMSans-14ptMedium", size: 14.5, relativeTo: .footnote)
     static let lineBold = Font.custom("DMSans-Bold", size: 14.5, relativeTo: .footnote)
+    static let lineBoldSmall = Font.custom("DMSans-Bold", size: 11.5, relativeTo: .footnote)
     static let tag = Font.custom("DMSans-Bold", size: 13, relativeTo: .caption2)
+    static let small = Font.custom("DMSans-14ptMedium", size: 12, relativeTo: .caption2)
 }
 
 /// A framed button: moss for the one thing to do, quiet for the rest, red for an ending.
@@ -114,18 +119,49 @@ extension EnvironmentValues {
 }
 
 /// A screen's name in the top left corner, beside the clock. A page opened over another has its close or back
-/// button there, so its name goes under the clock, where watchOS puts it.
+/// button there, so its name goes under the clock, where watchOS puts it. The pages of Today (watch plan step 11) keep the
+/// name beside the clock, with an arrow before it that goes back.
 struct WatchTitle: ViewModifier {
     let title: Text
     var color = WatchLook.moss
     var isOpened = false
+    /// What the arrow does; nil for no arrow.
+    var back: (() -> Void)?
     /// The row's height and the room under it, the screen's round corner, and the clock's width.
-    private static let row = 20.0, gap = 8.0, corner = 12.0, clock = 64.0
+    private static let row = 20.0, gap = 8.0, corner = 12.0, clock = 64.0, edge = 24.0
 
     /// One line whatever the text size: it shares its row, and shrinks before it is cut.
     private var name: some View {
         title.font(WatchLook.name).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    /// The arrow and the name. A finger may land anywhere on them, and a little above and below.
+    @ViewBuilder private func row(width: Double) -> some View {
+        HStack(spacing: 4) {
+            if let back {
+                Button(action: back) {
+                    Image(systemName: "chevron.backward").font(.system(size: 14, weight: .bold)).foregroundStyle(color)
+                        .frame(width: width, height: Self.row + 2 * Self.gap, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Back"))
+                .accessibilityIdentifier("watch.back")
+                .frame(width: 11, height: Self.row, alignment: .leading)
+            }
+            name.accessibilityAddTraits(.isHeader).allowsHitTesting(false)
+        }
+        .frame(width: width, height: Self.row, alignment: .leading)
+    }
+
+    /// watchOS's swipe from the left edge goes with its back button, so this stands in for it.
+    private var backSwipe: some Gesture {
+        DragGesture(minimumDistance: 20).onEnded { drag in
+            guard drag.startLocation.x < Self.edge, drag.translation.width > 60,
+                  abs(drag.translation.height) < drag.translation.width / 2 else { return }
+            back?()
+        }
     }
 
     func body(content: Content) -> some View {
@@ -136,14 +172,16 @@ struct WatchTitle: ViewModifier {
         } else {
             // Drawn in the clock's row: a toolbar item there keeps a second row empty under it.
             content
+                .contentShape(.rect)
+                .simultaneousGesture(backSwipe, isEnabled: back != nil)
+                // watchOS keeps a row for its own back button, drawn or not, unless told there is none.
+                .navigationBarBackButtonHidden()
                 .toolbar(.hidden, for: .navigationBar)
                 .overlay {
                     GeometryReader { room in
-                        name.accessibilityAddTraits(.isHeader)
-                            .frame(width: max(0, room.size.width - Self.corner - Self.clock), height: Self.row, alignment: .leading)
+                        row(width: max(0, room.size.width - Self.corner - Self.clock))
                             .offset(x: Self.corner, y: -Self.row - Self.gap)
                     }
-                    .allowsHitTesting(false)
                 }
         }
     }
@@ -152,8 +190,8 @@ struct WatchTitle: ViewModifier {
 extension Text {
     /// A screen's heading. It stops growing two sizes before the largest: past that "entrenamiento?" no longer
     /// fits the small watch in one piece.
-    func watchHeading() -> some View {
-        font(WatchLook.title).foregroundStyle(WatchLook.ink).minimumScaleFactor(0.7)
+    func watchHeading(size: CGFloat = 19) -> some View {
+        font(WatchLook.title(size: size)).foregroundStyle(WatchLook.ink).minimumScaleFactor(0.7)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityAddTraits(.isHeader)
     }

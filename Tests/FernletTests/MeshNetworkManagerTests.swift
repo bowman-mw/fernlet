@@ -112,7 +112,7 @@ struct MeshNetworkManagerTests {
 
     // MARK: - Per-sender send quota (film = 10 per session)
 
-    /// The first 10 calls to addPhoto succeed; the 11th sets meshError.
+    /// The first 10 calls to addPhoto succeed; the 11th sets captureProblem.
     @Test func photoQuota_blocksEleventhPhoto() {
         let features = FernletMeshRig.features(store: store)
         let manager = features.mesh
@@ -123,12 +123,12 @@ struct MeshNetworkManagerTests {
         for _ in 0..<10 {
             photos.addPhoto(imageData)
         }
-        #expect(manager.meshError == nil,
-                "First 10 photos should not set meshError")
+        #expect(photos.captureProblem == nil,
+                "First 10 photos should not set captureProblem")
 
         photos.addPhoto(imageData)
-        #expect(manager.meshError != nil,
-                "11th photo must set meshError — quota exceeded")
+        #expect(photos.captureProblem != nil,
+                "11th photo must set captureProblem — quota exceeded")
     }
 
     /// Regression for prior finding #6: in-session photos must hold metadata only, not
@@ -174,10 +174,10 @@ struct MeshNetworkManagerTests {
 
         manager.leaveMesh()
         manager.currentMesh = makeTestMesh()   // join a new mesh
-        manager.meshError = nil                // clear any previous error
+        photos.clearCaptureProblem()          // clear any previous error
 
         photos.addPhoto(imageData)
-        #expect(manager.meshError == nil,
+        #expect(photos.captureProblem == nil,
                 "Quota must reset after leaveMesh — first photo in new session should succeed")
     }
 
@@ -192,10 +192,10 @@ struct MeshNetworkManagerTests {
         for _ in 0..<10 { photos.addPhoto(imageData) }
 
         manager.currentMesh = makeTestMesh(name: "Mesh B")  // different UUID
-        manager.meshError = nil
+        photos.clearCaptureProblem()
 
         photos.addPhoto(imageData)
-        #expect(manager.meshError == nil,
+        #expect(photos.captureProblem == nil,
                 "Quota must reset when currentMesh changes to a new meshID")
     }
 
@@ -210,9 +210,9 @@ struct MeshNetworkManagerTests {
         for i in 1...11 {
             photos.addPhoto(imageData)
             if i < 11 {
-                #expect(manager.meshError == nil, "Photo \(i) should succeed")
+                #expect(photos.captureProblem == nil, "Photo \(i) should succeed")
             } else {
-                #expect(manager.meshError != nil, "Photo 11 should fail")
+                #expect(photos.captureProblem != nil, "Photo 11 should fail")
             }
         }
     }
@@ -242,7 +242,7 @@ struct MeshNetworkManagerTests {
 
         manager.leaveSession()
         manager.currentMesh = makeTestMesh()
-        manager.meshError = nil
+        photos.clearCaptureProblem()
         #expect(photos.filmRemaining == 10, "Film should reset to 10 after leaveSession")
     }
 
@@ -349,7 +349,6 @@ struct MeshNetworkManagerTests {
             ranging: MockRangingProvider(),
             inspector: nil,
             replayCache: ReplayCache(),
-            foregroundAnchor: nil,
             displayName: "Local",
             timeoutSeconds: 0
         )
@@ -884,7 +883,7 @@ struct MeshNetworkManagerTests {
 
         #expect(handlerCalled == false)
         #expect(manager.currentMesh == nil)
-        #expect(manager.meshError == nil)
+        #expect(manager.meshProblem == nil)
     }
 
     // MARK: - Invite tie-break

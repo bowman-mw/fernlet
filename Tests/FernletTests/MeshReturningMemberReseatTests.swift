@@ -156,7 +156,7 @@ struct MeshReturningMemberReseatTests {
             payloadSummary: PayloadSummary(title: "Hello"),
             payload: Data()
         )
-        await coordinator.begin(role: .browser, mode: .friend)
+        await coordinator.begin(role: .browser, policy: .friendWhenClose)
         transport.simulateConnected(peer: peer)
         await waitUntil {
             if case .awaitingIdentityIntroduction = coordinator.state { return true }

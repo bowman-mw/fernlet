@@ -160,7 +160,7 @@ struct CatalogHygieneTests {
         let chex = try Self.shipped(catalog, Self.chexMixID)
         #expect(chex.category == "Snacks" && BundledRowCorrection.srLegacyFoodGroups.contains(chex.category))
         #expect(chex.dataType == .branded)
-        #expect(chex.servingSize == 100 && chex.macros == Macros(protein: 7, carbs: 77, fat: 11))
+        #expect(chex.servingSize == 100 && chex.macros == Macros(protein: 7, carbs: 77, fat: 11, fiber: 3))
         #expect(chex.portions.map(\.gramWeight) == [31] && chex.preferredRecipeUnit == .each)
         let ritz = try Self.shipped(catalog, Self.ritzBaconID)
         #expect(ritz.dataType == .branded && ritz.servingSize == 100 && ritz.portions.isEmpty,

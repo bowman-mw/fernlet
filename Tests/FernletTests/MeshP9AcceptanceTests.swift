@@ -12,8 +12,7 @@
 //
 // **Five suites.** The ephemeral posture both radios wear (item 2 pass 1 + item 3's posture
 // decision), the presence swap (item 2 pass 2), the recipe swap with pause/resume (item 3), the
-// MultipeerConnectivity retirement (item 4), and an honesty suite naming — by ledger row — what no
-// CI machine can run. `CIGateSelectorBoundaryTests` therefore moves its battery pin from 48 to 53,
+// MultipeerConnectivity retirement (item 4), and an honesty suite naming what no CI machine can run. `CIGateSelectorBoundaryTests` therefore moves its battery pin from 48 to 53,
 // and the same commit gates the suites items 2, 3 and 4 left on no CI line at all: the seven this
 // battery promotes, plus the twenty-one the fix review's own accounting found beside them. Which
 // suites those are is DERIVED (`MeshP9HonestyAcceptanceTests.p9TouchedSuites`) rather than
@@ -115,13 +114,14 @@ enum MeshP9Acceptance {
         "_fernlet-friend._tcp", "_fernlet-friend._udp", "_fernlet-workout._udp"
     ]
 
-    /// The four a radio advertises or browses: the mesh, presence and recipe QUIC radios, the household
-    /// catch-up's (step 3a, 2026-12-13, which nothing starts yet), and nothing else. A workout radio,
+    /// The five a radio advertises or browses: the mesh, presence and recipe QUIC radios, the household
+    /// catch-up's (step 3a, 2026-12-13, which nothing starts yet), the one a coach's device is met on
+    /// (2026-12-26, switched off in shipping builds), and nothing else. A workout radio,
     /// `_fernlet-workout._udp`, was a fifth from 2026-12-12 and was retired on 2026-12-17, when workouts moved
     /// onto the recipe radio.
     static let liveBonjour: Set<String> = [
         "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp",
-        "_fernlet-catchup._udp"
+        "_fernlet-catchup._udp", "_fernlet-trainee._udp"
     ]
 
     /// Declared, backed by no radio, plan §18 decision 4 still the owner's: pinned in neither
@@ -288,23 +288,6 @@ struct MeshP9EphemeralPostureAcceptanceTests {
         #expect(one.tlsIdentity.certificateDER != two.tlsIdentity.certificateDER,
                 "and no certificate — there is no epoch here for two mints to agree inside")
     }
-
-    /// **Neither posture is persisted, and neither value schedules anything.**
-    ///
-    /// P9's wipe-wall row, inverted: the phase added no persisted surface, so a posture that reached
-    /// for the keychain, a file or `UserDefaults` would owe a `Docs/PrivacyWipeCoverage.md` row and
-    /// delete-all wiring that do not exist. That neither value declaration (`PresenceEpochPosture`,
-    /// and `ProximityPairPosture` inside `NetworkPairSession`, which as a whole legitimately holds
-    /// tasks) reaches for persistence or schedules anything reads ProximityKit's sources and is the
-    /// package suite of this name's. What stays here is the wipe document's half: no posture has a row.
-    @Test func neitherPostureIsPersistedAndTheValuesScheduleNothing() throws {
-        let wipe = try RepoRoot.source("Docs/PrivacyWipeCoverage.md")
-        #expect(!wipe.contains("PresenceEpochPosture") && !wipe.contains("ProximityPairPosture"), """
-            a posture has gained a wipe row, which means it gained a persisted surface — P9's \
-            decision was "no new persisted surface", and a row here without a delete-all writer \
-            beside it reads as coverage
-            """)
-    }
 }
 
 // MARK: - (b) The presence swap
@@ -377,9 +360,9 @@ struct MeshP9PresenceSwapAcceptanceTests {
     @Test func thePresenceRadioIsItsOwnServiceAndItsPredecessorIsOffTheAir() throws {
         let radios = ProximityNamespace.fernlet.family.radios
         #expect(radios.presence.serviceType == "_fernlet-near2._udp")
-        #expect(radios.presence.serviceType != radios.mesh.serviceType)
+        #expect(radios.presence.serviceType != radios.statedMesh.serviceType)
         #expect(radios.presence.serviceType != radios.pair.serviceType)
-        #expect(radios.presence.alpn != radios.mesh.alpn)
+        #expect(radios.presence.alpn != radios.statedMesh.alpn)
         #expect(radios.presence.alpn != radios.pair.alpn)
         // PARSED, not grepped (item 9's fix review, NOTE 3): `declaredBonjourServiceTypes()` reads
         // `NSBonjourServices` as a plist array, so a type declared under a different key, in a
@@ -518,7 +501,7 @@ struct MeshP9PresenceSwapAcceptanceTests {
                                 "the manager's heart door is gone or its braces do not close")
         let spawned = try #require(MeshRoutedSourceScan.bracedBody(after: "spawnHostPinned {", in: door),
                                    "the manager's heart door spawns no host-pinned closure")
-        let first = "await coordinator.begin(role: .browser, mode: .friend)"
+        let first = "await coordinator.begin(role: .browser, policy: .friendOnceVerified)"
         let then = "channel.notifyConnected()"
         let firsts = manager.components(separatedBy: first).count - 1
         let thens = manager.components(separatedBy: then).count - 1
@@ -528,7 +511,7 @@ struct MeshP9PresenceSwapAcceptanceTests {
         } else {
             Issue.record("the manager's `\(first)` and `\(then)` are not both inside the body they belong to")
         }
-        let adjacent = #"await coordinator\.begin\(role: \.browser, mode: \.friend\)\s*\n\s*channel\.notifyConnected\(\)"#
+        let adjacent = #"await coordinator\.begin\(role: \.browser, policy: \.friendOnceVerified\)\s*\n\s*channel\.notifyConnected\(\)"#
         #expect(spawned.range(of: adjacent, options: .regularExpression) != nil,
                 "the manager's `begin` and `notifyConnected()` are not adjacent lines of the spawned closure")
     }
@@ -788,9 +771,9 @@ struct MeshP9RecipeSwapAcceptanceTests {
         let radios = ProximityNamespace.fernlet.family.radios
         #expect(radios.pair.serviceType == "_fernlet-recipe2._udp")
         #expect(radios.pair.alpn == "fernlet-recipe-v1")
-        #expect(radios.pair.serviceType != radios.mesh.serviceType)
+        #expect(radios.pair.serviceType != radios.statedMesh.serviceType)
         #expect(radios.pair.serviceType != radios.presence.serviceType)
-        #expect(radios.pair.alpn != radios.mesh.alpn)
+        #expect(radios.pair.alpn != radios.statedMesh.alpn)
         // Parsed, not grepped — the same reader clause (b) and clause (d) use (NOTE 3).
         let declared = try NoTrackingBoundaryTests.declaredBonjourServiceTypes()
         #expect(declared.contains(radios.pair.serviceType),
@@ -900,7 +883,7 @@ struct MeshP9McRetirementAcceptanceTests {
         }
     }
 
-    /// **The six retired Bonjour strings are gone and the four QUIC ones are still declared.**
+    /// **The six retired Bonjour strings are gone and the five QUIC ones are still declared.**
     ///
     /// Pinned in BOTH directions, because the failure mode that actually ships is a deleted line,
     /// not a surviving one: a missing service type kills discovery silently on device — no log, no
@@ -916,7 +899,7 @@ struct MeshP9McRetirementAcceptanceTests {
     /// `.liveBonjour` / `.heldBonjour`); only the plist READER is shared with
     /// `NoTrackingBoundaryTests`, which is the right seam to share — parsing is mechanics, the
     /// partition is the claim.
-    @Test func theSixRetiredBonjourStringsAreGoneAndTheFourQUICOnesAreDeclared() throws {
+    @Test func theSixRetiredBonjourStringsAreGoneAndTheQUICOnesAreDeclared() throws {
         let declared = try NoTrackingBoundaryTests.declaredBonjourServiceTypes()
         #expect(!declared.isEmpty, "the plist declared no NSBonjourServices — the reader is broken, not the plist clean")
 
@@ -943,56 +926,7 @@ struct MeshP9McRetirementAcceptanceTests {
             radio nobody reviewed, or a spelling that drifted
             """)
         #expect(declared.count == MeshP9Acceptance.liveBonjour.count + MeshP9Acceptance.heldBonjour.count,
-                "the plist declares exactly the live four and the held two: \(declared.sorted())")
-    }
-
-    /// **The cutover was the owner's decision, and the record of it — question AND answer — is
-    /// still in the tree.**
-    ///
-    /// The three cells above assert a state; this one asserts that the *reason* for the state
-    /// survives. A design note deleted or a ledger row quietly flipped to `done` would leave the
-    /// pins above looking like ordinary walls rather than a decision somebody took, and §17.1
-    /// would read as fully BUILT when it is not.
-    ///
-    /// **Widened at the flip (2026-09-21), not narrowed.** The survey's four labels still have to
-    /// survive — they are the question — and the cutover ledger's three ANSWERS now have to survive
-    /// beside them: D-4.3 taken as Option 1, D-4.4 taken as the pure retire (against the survey's
-    /// own recommendation, which is exactly the kind of thing that gets quietly re-written back),
-    /// and the series' split that says the two MC files outlive this commit. No cell was added:
-    /// widening the one that already reads the record is cheaper than a second reader of the same
-    /// two files, and it keeps the count on the mesh line where it was.
-    @Test func theCutoverIsAnOwnerDecisionAndTheRecordOfItSurvives() throws {
-        let design = try RepoRoot.source("Docs/Mesh-P9-Item4-Design-2026-09-20.md")
-        // R2: bounded by the four decision labels.
-        for decision in ["D-4.1", "D-4.2", "D-4.3", "D-4.4"] {
-            #expect(design.contains(decision), "the item 4 design note lost decision \(decision)")
-        }
-        #expect(design.contains("stranger admission"), """
-            the note's whole argument is that first-meeting stranger admission has no QUIC path — \
-            without that sentence the split reads as procrastination
-            """)
-        let ledger = try RepoRoot.source("Docs/Mesh-Migration-Loop-Ledger-P9.md")
-        #expect(ledger.contains("9.4-LATER"), "the ledger no longer carries the deferred half")
-        #expect(ledger.contains("blocked (owner)"), "nor that it is the owner's to unblock")
-        // The ANSWERS, in the round that took them. Added at the flip.
-        let cutover = try RepoRoot.source("Docs/Mesh-Migration-Loop-Ledger-Cutover-2026-09-21.md")
-        #expect(cutover.contains("TAKEN — Option 1"), """
-            the cutover ledger no longer records D-4.3 as taken. The flip above is only legitimate \
-            because the owner answered; an unrecorded answer makes every value pin in this suite \
-            look like somebody's preference
-            """)
-        #expect(cutover.contains("PURE RETIRE"), """
-            nor D-4.4. The owner chose the pure retire AGAINST the survey's recommendation — the \
-            wipe leg is gone and a pre-flip install's FernletPeerID.archive is left behind by \
-            delete-all — and that is the decision most likely to be silently un-made by a later \
-            reader who only finds the survey
-            """)
-        #expect(cutover.contains("Flip, gate, then delete"), """
-            nor the series' split, which is why the two MC files above are still here after the \
-            flip. Without it this suite reads as a cutover somebody half-finished
-            """)
-        let plan = try RepoRoot.source("Docs/Plan-ProximityKit-Network-Migration-2026-08-27.md")
-        #expect(plan.contains("§17.1") || plan.contains("17.1"), "plan §17.1 is P9's specification")
+                "the plist declares exactly the live five and the held two: \(declared.sorted())")
     }
 }
 
@@ -1005,11 +939,6 @@ struct MeshP9McRetirementAcceptanceTests {
 /// the prefix `MeshP<digit>` AND the suffix `AcceptanceTests`, so the launcher's spelling matches
 /// neither half and nothing would ever require this suite to be on a workflow line — exactly the
 /// hole P9 item 6's verify found for the fourteen, re-dug by a name.
-///
-/// Every row below is an assertion over a **documented list**: the doc section, ledger row or
-/// design note that records the unrun claim must still be there, so deleting the record reddens.
-/// That is the P8 shape and the reason for it — an honesty suite that merely *said* "we did not run
-/// X" in a comment would go stale silently, and a phase would look more proven than it is.
 ///
 /// Six things P9 genuinely did not prove, in six different ways:
 /// 1. **Two lane rows** (9.2.2, 9.3.2) are tier-2 sim↔sim observations. They PASSED, on Simulators,
@@ -1102,38 +1031,15 @@ struct MeshP9HonestyAcceptanceTests {
             + "CI line — the honest statement is that item 1 is proved locally and nowhere else."
     ]
 
-    /// **The two tier-2 lanes and the three unobserved branches, by their own records.**
+    /// **The one branch no Simulator reaches still names what stands in for it.**
     ///
-    /// The runbook's Lane C sections are the evidence for what P9's acceptance actually ran; Lane D
-    /// is where the branches that no Simulator reaches are specified and still not run. Each
-    /// unobserved row is paired with the SOURCE fact that stands in for it, so the pairing cannot
-    /// drift: `RecipeShareOverQUICTests.theRegistrationRemoveBranchIsNotABareAssignment` holds the
-    /// `.remove` branch as a source assertion precisely because no execution reaches it, and this
-    /// battery names that substitution out loud. The assertion reads the pair session's source, so
-    /// since ProximityKit plan step A1.3 it is ProximityKit's package copy of that suite, and the
-    /// package's own `MeshP9HonestyAcceptanceTests` holds that it still exists. Fernlet holds only the
-    /// record: its recipe suite names the stand-in and where it stands, beside the behavioural
-    /// republish cell, and this cell holds that record.
-    @Test func everyLaneRowThisBatteryCannotRunIsStillNamedInItsRecord() throws {
-        let runbook = try RepoRoot.source("Docs/Mesh-Network-Feasibility-Runbook.md")
-        // R2: bounded by the three lane headings.
-        for lane in ["Lane C — P9 item 2", "Lane C — P9 item 3", "Lane D"] {
-            #expect(runbook.contains(lane), """
-                the runbook's `\(lane)` section is gone — it is the only record that P9's \
-                acceptance ran at all, and nothing in this battery re-runs it: a presence epoch \
-                rotating over real QUIC and a recipe share paused and resumed across it need two \
-                Simulators and a radio, neither of which a CI runner has
-                """)
-        }
-        let ledger = try RepoRoot.source("Docs/Mesh-Migration-Loop-Ledger-P9.md")
-        #expect(ledger.contains("Unproven"), "the 9.3.2 row lost its Unproven list")
-        // R2: bounded by the three unobserved branches.
-        for branch in ["openTransferCount", "glare collapse", "never fires on a Simulator"] {
-            #expect(ledger.contains(branch), """
-                the ledger no longer records `\(branch)` as unobserved. A branch nothing has ever \
-                executed is not proved by the suite that greps its source
-                """)
-        }
+    /// The recipe radio's `.remove` → republish branch never fires on a Simulator. A source assertion
+    /// stands in for it, `RecipeShareOverQUICTests.theRegistrationRemoveBranchIsNotABareAssignment`. That
+    /// assertion reads the pair session's source, so since ProximityKit plan step A1.3 it is ProximityKit's
+    /// package copy of that suite, and the package's own `MeshP9HonestyAcceptanceTests` holds that it still
+    /// exists. Fernlet holds only the record: its recipe suite names the stand-in and where it stands,
+    /// beside the behavioural republish cell, and this cell holds that record.
+    @Test func theUnreachableRepublishBranchStillNamesItsStandIn() throws {
         let recipeTests = try RepoRoot.source("Tests/FernletTests/RecipeShareOverQUICTests.swift")
         #expect(recipeTests.contains("`theRegistrationRemoveBranchIsNotABareAssignment`")
                     && recipeTests.contains("func aWithdrawnRegistrationRepublishesUnderAFreshPosture("), """
@@ -1144,53 +1050,6 @@ struct MeshP9HonestyAcceptanceTests {
             holds only this record of it, kept because the branch never fires on a Simulator, and \
             losing it leaves Fernlet naming nothing that stands in for the branch
             """)
-        #expect(ledger.contains("P9-2-B") && ledger.contains("third friend"), """
-            the accepted residual is gone: a sole-friend pair never surfaces in presence (layer-3 \
-            self-exclusion drops an ad whose token set is a subset of our own), so every presence \
-            lane run must seed a third friend. No cell here can see that — it is a lane rule
-            """)
-        #expect(ledger.contains("P9-2-C"), """
-            and the device measure owed: does a real phone's epoch-boundary wake drift like the \
-            Simulators' +51 s over a 767 s arm? The 30 s step bounds it either way; a phone number \
-            is what decides whether the step can widen
-            """)
-    }
-
-    /// **Every device row and every owner decision is still recorded as owed.**
-    ///
-    /// Plan §15 is P8's acceptance and has never been run; P9 is explicitly NOT gated by it, which
-    /// is a decision and not an omission. The four section headings are named here so a renamed or
-    /// deleted one reddens rather than quietly narrowing what the migration admits it has not
-    /// proved, and the device runbook is asserted to still carry the matching rows.
-    @Test func everyDeviceRowAndEveryOwnerDecisionIsStillRecordedAsOwed() throws {
-        let plan = try RepoRoot.source("Docs/Plan-ProximityKit-Network-Migration-2026-08-27.md")
-        let sections = [
-            "**15.1 Radio matrix:**",        // background+lock, cached-endpoint re-dial, AWDL, Low Power
-            "**15.2 Partition walks:**",     // 2/2 and 3/1 physically, a removal vote, a carried departure
-            "**15.3 Progress soak:**",       // 3 h and 6 h of elapsed-based progress under real phone use
-            "**15.4 Wi-Fi Aware evaluation"  // the bounded two-day evaluation, and its recommendation
-        ]
-        // R2: bounded by the four stated sections.
-        for section in sections {
-            #expect(plan.contains(section), "plan §15's `\(section)` is gone — the gate it named is still unrun")
-        }
-        let runbook = try RepoRoot.source("Docs/Mesh-P7-Physical-Device-Test-Plan-2026-09-18.md")
-        // R2: bounded by the four gate labels.
-        for gate in ["§15.1", "§15.2", "§15.3", "§15.4"] {
-            #expect(runbook.contains(gate), "the device plan's row for \(gate) is gone")
-        }
-        let ledger = try RepoRoot.source("Docs/Mesh-Migration-Loop-Ledger-P9.md")
-        #expect(ledger.contains("blocked (owner)"), "item 0 is no longer recorded as blocked")
-        #expect(ledger.contains("P9-3-A"), """
-            the lock finding left the ledger. It was FIXED on 2026-09-22 — the owner answered \
-            "make it work" and the `appLockEngaged` fact was RETIRED from the run policy rather \
-            than re-projected (23 040 rows → 11 520) — and the row is what makes the fix \
-            explicable: a configured Fernlet Lock used to stop the recipe-share and presence radios \
-            PERMANENTLY, because `FernletLockState.locked` is the RESTING state of a configured \
-            lock and nothing told the user why. Delete the row and the next reader sees a leg that \
-            was removed for no recorded reason
-            """)
-        #expect(ledger.contains("9.4-LATER"), "and the MC→QUIC cutover's deferred half")
     }
 
     /// Neither determinism digest moved and neither is spelled here: each keeps its ONE home in

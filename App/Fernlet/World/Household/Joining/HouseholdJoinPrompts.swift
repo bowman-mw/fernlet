@@ -95,7 +95,7 @@ nonisolated enum HouseholdJoinAnswer: Equatable, Sendable {
     }
 
     /// How the prompt draws it beside other answers: the main answer in the accent, the way out (OK, Cancel)
-    /// last and plain. A prompt's only answer is its main one (``FernletPromptRole/plain``).
+    /// last and plain. A prompt's only answer is its main one (`FernletPromptRole/plain`).
     var role: FernletPromptRole {
         switch self {
         case .ok: .cancel

@@ -79,7 +79,7 @@ struct SealedBackupAcceptedHead: Equatable, Sendable {
 ///   never be merged back (R2-F11).
 ///
 /// - **Account tag** `fernlet.sealedBackup.accountTag` (one for every payload): the
-///   ``ICloudAccountTag`` of the iCloud account this bookkeeping belongs to, written at every head commit
+///   `ICloudAccountTag` of the iCloud account this bookkeeping belongs to, written at every head commit
 ///   and compared at the start of every pass (state-map risk `own-photo-backup#2`'s v2 half). Under a
 ///   different account the engine clears what ``clearForKeyLoss()`` clears plus the v2 payloads'
 ///   rollback floors, and records the new account — never deleting anything in either account. Cleared

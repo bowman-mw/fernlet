@@ -5,8 +5,8 @@
 // Fernlet's persisted types (FernletDomainModel's `ProximityTrustedPeerRecord`, with its mode and
 // report fields, and `TrainerAuditEvent`), which it mints, normalizes and caps and the app's
 // `FernletStore` persists. They are Fernlet's records, so the vault lives with Fernlet's connection
-// rules: ProximityKit asks its trust questions through its own `ProximityTrustStore`, which the vault
-// answers, and the session policies beside it wrap it.
+// rules: Fernlet's features ask their trust questions through `ProximityTrustStore` beside it, which the
+// vault answers, and the session policies beside it wrap it.
 
 import Foundation
 import Observation
@@ -24,7 +24,7 @@ import ProximityKit
 /// states); `trust` clears both, re-activating a removed friend. `report` stamps report metadata
 /// and, by default, blocks + revokes too.
 ///
-/// Conforms to ProximityKit's `ProximityTrustStore`: the app answers FernletSocial's
+/// Conforms to ``ProximityTrustStore``: the app answers FernletSocial's
 /// `FernletSocialHost.proximityTrustStore` with its vault, as every test double answers with its
 /// own, so the friend-state and moderation-report exchanges' kept-friend gates and the
 /// heart-eligibility check (presence's and the session hearts') ask
@@ -116,13 +116,18 @@ public final class ProximityTrustVault: ProximityTrustStore {
 
     // MARK: - Writes
 
-    public func trust(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityCoordinator.Mode) {
+    /// Remembers `peer`, or refreshes and revives the record already held for its signing key.
+    ///
+    /// - Parameters:
+    ///   - peer: The verified peer.
+    ///   - mode: What the person accepted them as. Never read off a connection's policy label.
+    public func trust(_ peer: ProximityCoordinator.PeerIdentity, mode: ProximityMode) {
         let fingerprint = IdentityService.fingerprint(of: peer.signingPublicKey)
         if let index = trustedPeers.firstIndex(where: { $0.signingPublicKey == peer.signingPublicKey }) {
             trustedPeers[index].displayName = peer.displayNameOrFingerprint
             trustedPeers[index].fingerprint = fingerprint
             trustedPeers[index].keyAgreementPublicKey = peer.keyAgreementPublicKey
-            trustedPeers[index].mode = ProximityMode(mode)
+            trustedPeers[index].mode = mode
             trustedPeers[index].lastSeenAt = Date()
             trustedPeers[index].revokedAt = nil
             trustedPeers[index].blockedAt = nil
@@ -132,13 +137,19 @@ public final class ProximityTrustVault: ProximityTrustStore {
                 fingerprint: fingerprint,
                 signingPublicKey: peer.signingPublicKey,
                 keyAgreementPublicKey: peer.keyAgreementPublicKey,
-                mode: ProximityMode(mode)
+                mode: mode
             ))
         }
         onChange()
     }
 
-    public func block(signingPublicKey: Data) {
+    /// Blocks the person whose key this is, filing a record for someone the vault never held.
+    ///
+    /// - Parameters:
+    ///   - signingPublicKey: Their full signing key.
+    ///   - shownName: The name they showed, already cleaned for display: kept on a record that has none, so
+    ///     the list of people blocked says who this is.
+    public func block(signingPublicKey: Data, shownName: String? = nil) {
         // R5: the vault keys records on the FULL signing key, so an empty key would mint a stub
         // keyed on nothing (and fingerprinted from nothing) that no real peer can ever match.
         guard !signingPublicKey.isEmpty else { return }
@@ -146,7 +157,7 @@ public final class ProximityTrustVault: ProximityTrustStore {
         guard let index = trustedPeers.firstIndex(where: { $0.signingPublicKey == signingPublicKey }) else {
             let fingerprint = IdentityService.fingerprint(of: signingPublicKey)
             trustedPeers.append(ProximityTrustedPeerRecord(
-                displayName: fingerprint,
+                displayName: shownName ?? fingerprint,
                 fingerprint: fingerprint,
                 signingPublicKey: signingPublicKey,
                 keyAgreementPublicKey: Data(),
@@ -158,6 +169,9 @@ public final class ProximityTrustVault: ProximityTrustStore {
             ))
             onChange()
             return
+        }
+        if let shownName, trustedPeers[index].displayName == trustedPeers[index].fingerprint {
+            trustedPeers[index].displayName = shownName
         }
         trustedPeers[index].blockedAt = now
         trustedPeers[index].revokedAt = now
@@ -252,7 +266,7 @@ public final class ProximityTrustVault: ProximityTrustStore {
     /// Adds one line to the audit, and asks for a save unless the line is routine.
     ///
     /// A hangout writes three lines for every message it sends, and `onChange` saves the whole app a second
-    /// later, on the main thread. A routine line (``isRoutine(_:)``) waits in memory for the next save anything
+    /// later, on the main thread. A routine line (`isRoutine(_:)`) waits in memory for the next save anything
     /// else asks for; only the last few can be lost, if the app is killed first. Every line about who was let
     /// in, turned away or blocked, and how a session ended, still saves at once.
     public func recordTrainerAudit(_ event: TrainerAuditEvent) {

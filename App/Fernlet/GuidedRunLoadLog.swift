@@ -91,7 +91,7 @@ enum GuidedRunLoadLog {
     /// is the run's answer to the Ready screen's food question (G12).
     static func result(for exercise: GuidedWorkoutRunState.Exercise, unfueled: Bool = false) -> ExerciseResult? {
         guard let tracking = exercise.tracking, tracking.skipped != true, exercise.fromCatalog else { return nil }
-        let result = ExerciseResult(
+        var result = ExerciseResult(
             name: exercise.name, prescribedSets: max(1, exercise.sets), targetReps: tracking.targetReps,
             rangeLow: tracking.rangeLow, rangeHigh: tracking.rangeHigh,
             suggestedWeight: tracking.suggested, selectedWeight: tracking.selected,
@@ -106,7 +106,19 @@ enum GuidedRunLoadLog {
             compoundsBefore: tracking.compoundsBefore,
             unfueled: unfueled, restSeconds: exercise.usualRestTaken
         )
-        return withDoneWeights(withEditedWeights(result, tracking: tracking), tracking: tracking)
+        result.lastRepToken = tracking.lastRepRaw
+        if exercise.dropSet != nil, let drops = tracking.actualDrops {
+            let places = drops.prefix(ExerciseResult.maxSets).indices.filter { $0 > 0 && drops[$0] }
+            result.plannedDrops = places.isEmpty ? nil : places
+        }
+        return withDoneWeights(withEditedWeights(result, tracking: tracking), exercise: exercise)
+    }
+
+    /// The record's sets with these reps and weights, the planned drops still marked.
+    private static func sets(of result: ExerciseResult, reps: [Int], weights: [Double]) -> [LoggedSet] {
+        zip(reps, weights).enumerated().map { place, set in
+            LoggedSet(reps: set.0, weight: set.1, isPlannedDrop: result.plannedDrops?.contains(place) == true)
+        }
     }
 
     /// `result` with each set at the weight it was done at (s4): the weight on the bar when its Done
@@ -116,16 +128,16 @@ enum GuidedRunLoadLog {
     /// counting as completed, so a dropped set repeats the load. Unchanged when the reps editor listed
     /// the weights itself (the edit wins), when no set recorded one (an older run), and when every set
     /// was done at the selected weight — which stays byte-identical to the log before.
-    static func withDoneWeights(_ result: ExerciseResult, tracking: GuidedWorkoutRunState.Tracking) -> ExerciseResult {
-        guard tracking.actualWeights == nil, tracking.doneWeights?.isEmpty == false else { return result }
+    static func withDoneWeights(_ result: ExerciseResult, exercise: GuidedWorkoutRunState.Exercise) -> ExerciseResult {
+        guard let tracking = exercise.tracking, tracking.actualWeights == nil, tracking.doneWeights?.isEmpty == false else { return result }
         let reps = result.repsPerSet
-        guard let weights = tracking.setWeights(count: reps.count), weights.count == reps.count else { return result }
+        guard let weights = exercise.rowWeights(count: reps.count, drops: tracking.actualDrops), weights.count == reps.count else { return result }
         let allAtSelected = tracking.selected.map { selected in
             weights.allSatisfy { abs($0 - selected) <= WorkoutLoadEngine.weightTolerance }
         } ?? false
         guard !allAtSelected else { return result }
         var recorded = result
-        recorded.record(zip(reps, weights).map { LoggedSet(reps: $0.0, weight: $0.1) },
+        recorded.record(sets(of: result, reps: reps, weights: weights),
                         unit: tracking.unitRaw.flatMap(LoadUnit.init(rawValue:)))
         return recorded
     }
@@ -138,7 +150,7 @@ enum GuidedRunLoadLog {
         let reps = tracking.actualReps ?? Array(repeating: tracking.targetReps, count: weights.count)
         guard reps.count == weights.count else { return result }
         var recorded = result
-        recorded.record(zip(reps, weights).map { LoggedSet(reps: $0.0, weight: $0.1) },
+        recorded.record(sets(of: result, reps: reps, weights: weights),
                         unit: tracking.unitRaw.flatMap(LoadUnit.init(rawValue:)))
         return recorded
     }
@@ -159,12 +171,15 @@ enum GuidedRunLoadLog {
         var lines: [UUID: String] = [:]
         var results: [ExerciseResult] = []
         for exercise in kept {
-            if let result = result(for: exercise, unfueled: state.unfueled == true) {
+            if isUntouchedUnknownLift(exercise), let written = plannedLine(of: exercise) {
+                // Done as written: the line keeps its cue and its tempo, and there is nothing else to record.
+                lines[exercise.id] = written
+            } else if let result = result(for: exercise, unfueled: state.unfueled == true) {
                 results.append(result)
                 lines[exercise.id] = result.loggedLine
             } else if exercise.tracking?.skipped == true {
                 lines[exercise.id] = "\(exercise.name) - skipped"
-            } else if let written = exercise.writtenLine {
+            } else if let written = plannedLine(of: exercise) {
                 // A planned workout's untracked line logs as its plan wrote it, cue and all.
                 lines[exercise.id] = written
             }
@@ -173,13 +188,28 @@ enum GuidedRunLoadLog {
         return (WorkoutSessionBlocks.planText(for: steps, loggedLines: lines), results)
     }
 
+    /// Whether the step is a lift the catalog does not know, done exactly as its line says: no weight, no
+    /// reps corrected, no answer to how it felt. Its record would say nothing its written line does not.
+    private static func isUntouchedUnknownLift(_ exercise: GuidedWorkoutRunState.Exercise) -> Bool {
+        guard let tracking = exercise.tracking, tracking.skipped != true else { return false }
+        return tracking.selected == nil && tracking.actualReps == nil && tracking.effortRaw == nil
+            && WorkoutExerciseCatalog.exercise(named: exercise.name) == nil
+    }
+
     /// The run's steps as plain text, the form a session's exercise list is kept in: what the log falls
     /// back to when nothing was tracked, rewritten when the person changes the workout during the run. A
     /// planned workout's written lines stay as written.
     static func planText(for state: GuidedWorkoutRunState) -> String {
         var lines: [UUID: String] = [:]
-        for exercise in state.exercises { lines[exercise.id] = exercise.writtenLine }
+        for exercise in state.exercises { lines[exercise.id] = plannedLine(of: exercise) }
         return WorkoutSessionBlocks.planText(for: state.exercises.map { prescribed($0) }, loggedLines: lines)
+    }
+
+    /// A planned step's line with its tempo back in it, which the run keeps apart from the line: after what the line
+    /// says and before a superset or drop-set cue at its end. Nil when the step says it all.
+    private static func plannedLine(of exercise: GuidedWorkoutRunState.Exercise) -> String? {
+        guard let tempo = exercise.tempo else { return exercise.writtenLine }
+        return LiftTempo.line(exercise.writtenLine ?? prescribed(exercise).line, withTempo: tempo.text)
     }
 
     /// Whether the step at `index` is a skipped max attempt straight after another skipped attempt of
@@ -207,15 +237,34 @@ enum GuidedRunLoadLog {
     }
 
     /// A run step back as a domain step, for the plan-text layout (warm-up and cool-down summaries, and
-    /// a cardio line's segments folded back into the line they came from).
+    /// a cardio line's segments folded back into the line they came from). Its superset and drop set come with it,
+    /// so the text keeps their cues.
     static func prescribed(_ exercise: GuidedWorkoutRunState.Exercise) -> PrescribedExercise {
         PrescribedExercise(
             id: exercise.id, name: exercise.name, sets: exercise.sets, reps: exercise.reps,
             role: role(fromRaw: exercise.roleRaw), fromCatalog: exercise.fromCatalog,
             block: SessionBlock(rawValue: exercise.block) ?? .lifting, holdSeconds: exercise.holdSeconds,
             side: exercise.sideRaw.flatMap(ExerciseSide.init(rawValue:)),
-            segment: GuidedRunTimedLog.cardioSegment(of: exercise)
+            segment: GuidedRunTimedLog.cardioSegment(of: exercise),
+            superset: exercise.superset, supersetSwitchSeconds: exercise.switchSeconds, dropSet: dropSet(of: exercise)
         )
+    }
+
+    /// The drop a run step carries, as the plan says it.
+    static func dropSet(of exercise: GuidedWorkoutRunState.Exercise) -> WorkoutDropSet? {
+        exercise.dropSet.map { WorkoutDropSet(weightPercent: $0.weightPercent, reps: $0.reps) }
+    }
+
+    /// Gives a run's step its place in a superset, when it is in one, and its drop set.
+    static func carrySupersetAndDrop(
+        of planned: PrescribedExercise, onto step: inout GuidedWorkoutRunState.Exercise, isGrouped: Bool
+    ) {
+        if isGrouped {
+            step.superset = planned.superset
+            step.switchSeconds = WorkoutSupersets.switchSeconds(after: planned)
+        }
+        guard planned.sets >= 1, planned.holdSeconds == nil else { return }
+        step.dropSet = planned.dropSet.map { GuidedWorkoutRunState.DropSet(weightPercent: $0.weightPercent, reps: $0.reps) }
     }
 
     /// The run's role token back as the domain role.

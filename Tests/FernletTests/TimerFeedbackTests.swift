@@ -157,14 +157,17 @@ private final class TimerPlayedLog {
     }
 
     /// The live runner's chips tick through ``GuidedTouchCue`` (B7), never the app-wide helper, so
-    /// they answer to Workout haptics: the effort chips and the override-reason chips (2026-10-21) each
-    /// play one detent per tap. A SwiftUI button's action can't be pressed here, so the source is pinned.
+    /// they answer to Workout haptics: the last-rep answers (which took the effort chips' place,
+    /// 2026-12-22) and the override-reason chips (2026-10-21) each play one detent per tap. A SwiftUI
+    /// button's action can't be pressed here, so the source is pinned.
     @Test func theRunnersChipsTickThroughTheRunnersOwnCue() throws {
-        let source = try RepoRoot.source("App/Fernlet/GuidedWorkoutLoadViews.swift")
-        #expect(source.components(separatedBy: "GuidedTouchCue.play(.tick)").count - 1 >= 2,
-                "the effort chips and the override-reason chips tick")
-        #expect(!source.contains("FernletFeedback.system.select("),
-                "a runner chip that ticked through the app-wide helper would ignore the Workout haptics switch")
+        for (file, what) in [("App/Fernlet/GuidedLastRepViews.swift", "the last-rep answers tick"),
+                             ("App/Fernlet/GuidedWorkoutLoadViews.swift", "the override-reason chips tick")] {
+            let source = try RepoRoot.source(file)
+            #expect(source.contains("GuidedTouchCue.play(.tick)"), "\(what)")
+            #expect(!source.contains("FernletFeedback.system.select("),
+                    "a runner chip that ticked through the app-wide helper would ignore the Workout haptics switch")
+        }
     }
 
     // MARK: The cooking walker

@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletUI
@@ -83,6 +84,8 @@ enum WorkoutSetSummary {
 struct MoveLiftListRow: View {
     let name: String
     let detail: String
+    /// The tempo a plan gave the lift, on a line of its own.
+    var tempo: LiftTempoLine? = nil
     let color: Color
     let identifier: String
     var onRemove: (() -> Void)? = nil
@@ -104,6 +107,7 @@ struct MoveLiftListRow: View {
                             .foregroundStyle(look?.dim ?? Color.slate)
                             .fernletWrappingText()
                     }
+                    tempo
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -6,7 +6,7 @@ import FernletDomainModel
 /// The companion in one colour (phone test W-11, approved 2026-10-26) and a feeling's bubble beside a worn
 /// piece (Refinements group 16, approved 2026-10-26), pinned through the app's painter, whose twin the
 /// widget copies word for word: every reference mask and bubble spot against the design session's
-/// reference painter (`Docs/World-Companion-OneColour-Grids.txt`), the spec's list piece by piece, the
+/// reference painter (`Tests/TestData/World-Companion-OneColour-Grids.txt`), the spec's list piece by piece, the
 /// placements and the fallback, and the widget's wiring in its own sources (the extension has no test
 /// target).
 @MainActor
@@ -210,7 +210,7 @@ struct WorldCompanionOneColourTests {
     /// The silhouette draws the twin's rule; the small card makes room for a left bubble and the medium
     /// card and the map don't; the motif draws the placement's rows, so behind masks by painted cells.
     @Test func theWidgetDrawsTheRuleAndThePlacement() throws {
-        let sprite = try RepoRoot.source("App/FernletWidgets/WidgetPixelCompanion.swift")
+        let sprite = try RepoRoot.source("App/FernletWidgets/WidgetCompanionSprite.swift")
         #expect(sprite.contains("case .silhouette(let hex): return grid.takesOneColour(frameX: x, y: y) ? hex : nil"))
         #expect(sprite.contains("WidgetCompanionMotifPlacement(rows: motif.sprite.rows, on: grid, movable: motif != .twinkle,"))
         #expect(sprite.contains("oneColour: ink != .color)"))
@@ -324,7 +324,7 @@ struct WorldCompanionOneColourTests {
     }
 
     static func referenceMasks() throws -> [ReferenceMask] {
-        let lines = try RepoRoot.source("Docs/World-Companion-OneColour-Grids.txt").components(separatedBy: "\n")
+        let lines = try RepoRoot.source("Tests/TestData/World-Companion-OneColour-Grids.txt").components(separatedBy: "\n")
         var masks: [ReferenceMask] = []
         var index = 0
         while index < lines.count {

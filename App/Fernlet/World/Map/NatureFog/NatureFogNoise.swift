@@ -1,5 +1,7 @@
 import Foundation
+#if os(iOS)
 import WorldMapStore
+#endif
 
 /// The nature fog's randomness, ported exactly from the approved mockup (`World-Nature-Fog-mockup.js`, the
 /// review page's `nature.js`): a 32-bit integer hash, a slow value noise over the grid, and JavaScript's

@@ -53,10 +53,20 @@ public nonisolated struct CoachPlanExerciseMatcher: Sendable {
         exactNames = Set(catalog.map { CoachPlan.normalizedName($0.name) })
     }
 
-    /// The person's exercise called exactly `name`, whatever its case.
+    /// The person's exercise called exactly `name`, whatever its case, or by a name a screen drew it by.
     func target(named name: String) -> ExerciseTarget? {
+        exactTarget(named: name) ?? drawnTarget(named: name)
+    }
+
+    private func exactTarget(named name: String) -> ExerciseTarget? {
         let key = CoachPlan.normalizedName(name)
         return entries.first { CoachPlan.normalizedName($0.target.name) == key }?.target
+    }
+
+    /// The bundled exercise `name` is a drawn or former name of, or nil.
+    private func drawnTarget(named name: String) -> ExerciseTarget? {
+        let stored = WorkoutExerciseCatalog.storedName(for: name)
+        return stored == name ? nil : exactTarget(named: stored)
     }
 
     // MARK: - Matching
@@ -64,6 +74,8 @@ public nonisolated struct CoachPlanExerciseMatcher: Sendable {
     /// What `name` means, given the plan's own definition of it when it has one.
     public func match(_ name: String, definition: CoachExerciseDefinition? = nil) -> CoachPlanExerciseMatch {
         if exactNames.contains(CoachPlan.normalizedName(name)) { return .known }
+        // Before "new": a name Fernlet drew for an exercise the person has is that exercise.
+        if let drawn = drawnTarget(named: name) { return .same(as: drawn.name) }
         let defined = definition.flatMap { try? $0.resolved().get() }
         if definition?.isNew == true, defined != nil { return .new }
         let query = Self.words(name)

@@ -86,7 +86,8 @@ extension ProximityRecipeShareManager {
     /// The workout lane's inbound rules: the size gate before any decoding, the format and version, the
     /// app's own check of the packet, then the rate limit and the queue both lanes share.
     func receiveWorkout(
-        senderName rawSenderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
+        senderName rawSenderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?,
+        keyLasts: Bool
     ) {
         let senderName = ProximityDisplayName.peerDisplayName(rawSenderName, in: namespace)
         guard plaintext.count <= ProximityWorkoutSharePayload.maxWireBytes else {
@@ -104,7 +105,9 @@ extension ProximityRecipeShareManager {
         switch admitSender(named: rawSenderName, from: peer, waiting: pendingWorkoutShares.count) {
         case .accepted(let now):
             queue(PendingProximityWorkoutShare(
-                senderDisplayName: senderName, senderFingerprint: peer?.fingerprint, receivedAt: now, payload: payload))
+                senderDisplayName: senderName, senderFingerprint: peer?.fingerprint,
+                senderShownName: shownName(rawSenderName, of: peer),
+                senderSigningPublicKey: keyLasts ? peer?.signingPublicKey : nil, receivedAt: now, payload: payload))
             recordDiagnostic("Received workout share from \(senderName).")
         case .rateLimited:
             recordDiagnostic("Rate-limited workout share from \(senderName).")

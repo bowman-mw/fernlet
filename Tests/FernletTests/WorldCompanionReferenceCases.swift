@@ -3,7 +3,7 @@ import FernletDomainModel
 @testable import Fernlet
 
 /// The reference cases' inputs, one for one with the design session's dump of its reference painter
-/// (the cases that drew `Docs/World-Companion-Reference-Grids.txt`).
+/// (the cases that drew `Tests/TestData/World-Companion-Reference-Grids.txt`).
 extension WorldCompanionWardrobeTests {
     static let moss: UInt32 = 0x5E844D, rose: UInt32 = 0xB67073, sun: UInt32 = 0xEBB551, slate: UInt32 = 0x71808C
     static let clay: UInt32 = 0xB8543D, cream: UInt32 = 0xF3E6CB, bark: UInt32 = 0x3A2414, night: UInt32 = 0xB8A892

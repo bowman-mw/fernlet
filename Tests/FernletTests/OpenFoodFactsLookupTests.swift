@@ -298,7 +298,8 @@ struct OpenFoodFactsLookupTests {
         #expect(item.brandSource == "CLIF")
         #expect(item.servingSize == 68 && item.servingUnit == RecipeUnit.gram.rawValue)
         #expect(item.servingDescription == "1 bar (68 g)")
-        #expect(item.macros == Macros(protein: 10, carbs: 43, fat: 6))
+        // The record states the total carbohydrate, so its 5 g of fibre are inside it.
+        #expect(item.macros == Macros(protein: 10, carbs: 43, fat: 6, fiber: 5))
         #expect(item.barcode == FoodBarcode.normalized("722252100900"))
         #expect(item.sourceURL == nil)
     }
@@ -472,7 +473,7 @@ struct OpenFoodFactsLookupTests {
         #expect(store.saveOpenFoodFactsFood(clif, named: "   ") == nil)
 
         let meal = store.logBarcodeScannedFoodItem(again, mealType: .snack, servings: 2)
-        #expect(meal.macros == Macros(protein: 20, carbs: 86, fat: 12))
+        #expect(meal.macros == Macros(protein: 20, carbs: 86, fat: 12, fiber: 10))
     }
 
     @Test func upsertNeverOverwritesAHandEnteredFood() throws {
@@ -501,6 +502,33 @@ struct OpenFoodFactsLookupTests {
         #expect(OpenFoodFactsLookupAccess.access(for: settings) == .askFirst, "re-requested in Settings: ask again")
         settings.aiStatus = .off
         #expect(OpenFoodFactsLookupAccess.access(for: settings) == .offBecauseAIOff)
+    }
+
+    @Test func aScanLooksUpWithoutATapOnlyAfterAYesToThat() {
+        func opening(_ access: OpenFoodFactsLookupAccess, _ noTap: Bool?) -> OpenFoodFactsOpening {
+            .resolve(access: access, noTap: noTap)
+        }
+        #expect(opening(.permitted, true) == .lookUp)
+        #expect(opening(.permitted, nil) == .askForNoTap, "allowed earlier, when it took a tap: ask once")
+        #expect(opening(.permitted, false) == .wait, "the button stays")
+        #expect(opening(.askFirst, nil) == .askForLookup)
+        for noTap in [true, false, nil] {
+            #expect(opening(.off, noTap) == .wait, "a yes never outlives the lookup being off")
+            #expect(opening(.offBecauseAIOff, noTap) == .wait)
+        }
+    }
+
+    @Test func theNoTapAnswerIsKeptAndCleared() throws {
+        let suite = "test.barcodeAutoLookup.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(BarcodeAutoLookupChoice.answer(defaults: defaults) == nil)
+        BarcodeAutoLookupChoice.set(false, defaults: defaults)
+        #expect(BarcodeAutoLookupChoice.answer(defaults: defaults) == false)
+        BarcodeAutoLookupChoice.set(true, defaults: defaults)
+        #expect(BarcodeAutoLookupChoice.answer(defaults: defaults) == true)
+        BarcodeAutoLookupChoice.clearAll(defaults: defaults)
+        #expect(BarcodeAutoLookupChoice.answer(defaults: defaults) == nil)
     }
 
     // MARK: - Provenance token, attribution, ranking, audit display

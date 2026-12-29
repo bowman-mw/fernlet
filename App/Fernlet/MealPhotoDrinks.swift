@@ -129,7 +129,7 @@ nonisolated enum MealPhotoDrinks {
     }
 
     /// What one drink of `item` weighs, from the portions its own source states: one can, bottle, shot or
-    /// glass (``FoodPortionReader/oneDrinkPortion(in:)``), else one cup, else eight fluid ounces. Nil when it
+    /// glass (`FoodPortionReader/oneDrinkPortion(in:)`), else one cup, else eight fluid ounces. Nil when it
     /// states none of them, so no size is invented.
     static func oneDrinkGrams(of item: FoodItem) -> Double? {
         if let one = FoodPortionReader.oneDrinkPortion(in: item.portions) { return one.gramWeight }

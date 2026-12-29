@@ -125,6 +125,23 @@ struct RecipeStepTagTextTests {
         #expect(metricLines.last == "Bake it (Bake · 50–60 min · 180°C)")
     }
 
+    /// The export is the person's own readable copy, so a step's time follows their locale exactly as the
+    /// recipe page writes it (owner's rule, 2026-11-30), not a fixed English form: en_CA's "10 mins" and
+    /// en_US's "10 min" each reach the export unchanged.
+    @Test func theExportWritesAStepsTimeInThePersonsLocale() throws {
+        let simmer = RecipeStep(text: "Simmer gently", durationSeconds: 10 * 60)
+        let recipe = RecipeDefinition(name: "Ragù", servings: 1, ingredients: [], source: "manual",
+                                      createdAt: Date(timeIntervalSince1970: 0), updatedAt: Date(timeIntervalSince1970: 0),
+                                      steps: [simmer])
+        for identifier in ["en_US", "en_CA", "de_DE"] {
+            let locale = Locale(identifier: identifier)
+            let pageLine = try #require(RecipeStepTagText.line(for: simmer, measurementSystem: us, locale: locale))
+            let exported = try #require(FernletStore.recipeStepLines(recipe, measurementSystem: us, locale: locale))
+            #expect(exported == ["Simmer gently (\(pageLine))"], "\(identifier)")
+        }
+        #expect(RecipeStepTagText.line(for: simmer, measurementSystem: us, locale: english) == "10 min")
+    }
+
     // MARK: - Cooking mode
 
     @Test func theWalkerTakesEachStepsTagsFromTheRecipeByPosition() {

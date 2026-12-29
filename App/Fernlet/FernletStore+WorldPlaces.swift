@@ -82,11 +82,14 @@ extension FernletStore {
         moveWaitingGuidedLines()
         Task { await catchUpWorldBikeRides() }
         worldFog.load()
+        answerWaitingWatchMap()
         worldLocation.startForeground()
         // Calendar flights counted without proof by earlier builds go back to the upcoming flights, once.
         upgradeUnconfirmedCalendarFlights()
         // Tier-2's travel snapshot, now that the passport is loaded (launch and each return to the front).
         publishTierTwoTravel()
+        // The map regions of the homes and flights, if the person chose "Download maps".
+        wantWorldMaps()
     }
 
     /// The app went to the background: the map's own updates stop (a walk and background mapping keep
@@ -126,7 +129,9 @@ extension FernletStore {
         defer { workoutRoutesChanged() }
         let waitingGone = removeWaitingGuidedLines()
         do {
-            return try worldRoutes.deleteAll() && waitingGone
+            let gone = try worldRoutes.deleteAll() && waitingGone
+            // The worn paths on the Apple Watch come from these lines.
+            return forgetMapOnWatch() && gone
         } catch {
             FernletAuditLog.log("worldMap.routes.deleteAllFailed")
             return false
@@ -142,7 +147,8 @@ extension FernletStore {
     }
 
     /// "Delete map history": the fog, the lines, Where you've been, the pins and the photos' places, with
-    /// the vault's keys (the same reach as the wipes'). Nothing real in a decoy.
+    /// the vault's keys (the same reach as the wipes'), and the downloaded maps, since which regions are here says where
+    /// the person has been (owner 2026-12-27). The answer to "Download maps" stays. Nothing real in a decoy.
     func deleteWorldMapHistory() -> Bool {
         guard !duressSessionActive else { return true }
         worldPlaces.forget()
@@ -151,7 +157,10 @@ extension FernletStore {
         let cleared = worldFog.clearAll()
         // Road trip photos (PR 3) stay, as solo photos do; their places went with the vault, so their prints go.
         roadTripPhotos.mapHistoryDeleted()
-        return cleared
+        // The maps last: clearing the passport asks for the regions still wanted, and this stops that request.
+        let mapsGone = worldMaps.deleteMaps()
+        // The piece of it on the Apple Watch goes too.
+        return forgetMapOnWatch() && cleared && mapsGone
     }
 
     /// The delete funnel's (`resetAll()`) World map step between the fog and the settings: Where you've been's

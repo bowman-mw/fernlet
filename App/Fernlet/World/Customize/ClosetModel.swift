@@ -83,7 +83,7 @@ nonisolated enum ClosetStarter: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The key its worn date is kept under in ``FernletSettings/lastWornAtByItemID``.
+    /// The key its worn date is kept under in `FernletSettings/lastWornAtByItemID`.
     var wornKey: String { "starter." + rawValue }
 
     /// The piece's name: today's built-in label, so no new string.
@@ -167,7 +167,7 @@ nonisolated struct ClosetPiece: Identifiable, Equatable, Sendable {
     let createdAt: Date?
     let isWorn: Bool
     let isListed: Bool
-    /// When it was last put on (``FernletSettings/lastWornAtByItemID``), if ever since that was recorded.
+    /// When it was last put on (`FernletSettings/lastWornAtByItemID`), if ever since that was recorded.
     let lastWornAt: Date?
 
     /// The key its worn date is kept under.

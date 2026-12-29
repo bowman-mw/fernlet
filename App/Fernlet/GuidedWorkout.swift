@@ -1,3 +1,4 @@
+import FernletLook
 import SwiftUI
 import FernletDomainModel
 import FernletFoundation
@@ -201,6 +202,7 @@ struct GuidedWorkoutSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(24)
             }
+            .modifier(GuidedStepScroll(run: run))
             // The two-finger scrub is the close button: without this, mid-run it hit the swipe block
             // below and did nothing, where the button asks "Keep going / End without logging". On the
             // content and the bar — where the cursor sits during a run — not on the whole sheet:
@@ -331,6 +333,7 @@ struct GuidedWorkoutSheet: View {
     /// A planned workout lists its lines as written; the app's own sessions, their steps.
     private var readyList: some View {
         GuidedReadyList(exercises: session.exercises, writtenLines: store.plannedRunLink(for: session)?.lines ?? [:],
+                        coachNames: store.plannedRunLink(for: session)?.coachNames ?? [:],
                         store: store)
     }
 
@@ -349,11 +352,16 @@ struct GuidedWorkoutSheet: View {
                 announcingTransition(store.guidedSkipRest, cue: .skip)
             }
         }
+        if run.isOnDrop, let line = GuidedSupersetWords.drop(of: run) {
+            return HowToRunFooter(now: Text(line), next: nil, actionLabel: doneSetLabel(run)) {
+                announcingTransition(store.guidedMarkSetDone, cue: .setDone)
+            }
+        }
         let set = exercise.reps.isEmpty
             ? Text("Now · Set \(run.currentSet) of \(run.totalSetsForCurrent)")
             : Text("Now · Set \(run.currentSet) of \(run.totalSetsForCurrent) · \(exercise.reps)")
-        let rests = run.currentSet < run.totalSetsForCurrent && exercise.restSeconds > 0
-        return HowToRunFooter(now: set, next: rests ? Text("Rest \(exercise.restSeconds) s next") : nil,
+        let rest = run.isBeforeLastSet && exercise.dropSet == nil ? run.restAfterCurrentSet ?? 0 : 0
+        return HowToRunFooter(now: set, next: rest > 0 ? Text("Rest \(rest) s next") : nil,
                               actionLabel: doneSetLabel(run)) {
             announcingTransition(store.guidedMarkSetDone, cue: .setDone)
         }
@@ -526,17 +534,27 @@ struct GuidedWorkoutSheet: View {
     /// and the encouragement line. No controls — the fixed bottom bar owns those (MOVE-26).
     private func workingView(_ run: GuidedWorkoutRunState) -> some View {
         VStack(alignment: .leading, spacing: 22) {
-            if let exercise = run.currentExercise {
+            if let exercise = run.currentExercise, let drop = run.drop {
+                GuidedDropCard(store: store, exercise: exercise, drop: drop, tracking: run.currentTracking)
+                if exercise.sets >= 1 {
+                    // The drop is part of its set, so that set is still the one being done.
+                    GuidedSetStrip(total: run.totalSetsForCurrent, completed: run.currentSet - 1)
+                }
+                GuidedUpNextList(store: store, run: run, exercises: upcomingExercises(run))
+            } else if let exercise = run.currentExercise {
+                GuidedLastRepCard(store: store, run: run)
+                GuidedSwitchCard(run: run)
                 exerciseCard(run, exercise)
                 GuidedOutdoorDistanceCard(store: store)
                 GuidedPreviousLiftFix(store: store, run: run)
-                GuidedLoadPanel(store: store, exercise: exercise, isLastSet: run.currentSet >= run.totalSetsForCurrent,
+                GuidedLoadPanel(store: store, exercise: exercise,
                                 onPutOffStrengthCheck: { announcingTransition(store.guidedPutOffStrengthCheck, cue: .skip) })
 
                 // A warm-up set is one set: its card says "Warm-up set 1 of 3", so no strip of one.
                 if exercise.fromCatalog && exercise.sets >= 1 && !Self.isSingleHold(exercise) && !exercise.isRampSet {
                     GuidedSetStrip(total: run.totalSetsForCurrent, completed: run.setsCompletedForCurrent)
-                    restPreview(run, exercise)
+                    GuidedDropAhead(run: run)
+                    if exercise.dropSet == nil { restPreview(run) }
                 }
 
                 // Drawn at every text size since each row can be taken out (2026-12-13): a control
@@ -572,7 +590,7 @@ struct GuidedWorkoutSheet: View {
             }
         }
         guard let now = store.guidedRunState, now.isWorking, !now.isPaused,
-              now.exerciseIndex == run.exerciseIndex, now.currentSet == run.currentSet else { return }
+              now.exerciseIndex == run.exerciseIndex, now.currentSet == run.currentSet, now.drop == nil else { return }
         let onTime = GuidedRunCuePlan.isOnTime(end, now: Date())
         announcingTransition(store.guidedMarkSetDone, cue: onTime ? .holdRanOut : nil)
     }
@@ -586,6 +604,7 @@ struct GuidedWorkoutSheet: View {
     /// The cream card naming the current exercise with its Set / Reps / Last-time pills.
     private func exerciseCard(_ run: GuidedWorkoutRunState, _ exercise: GuidedWorkoutRunState.Exercise) -> some View {
         VStack(alignment: .leading, spacing: 10) {
+            GuidedSupersetLine(run: run)
             exerciseCardHeader(run, exercise)
             if let side = GuidedSideLabel(raw: exercise.sideRaw) {
                 side.text
@@ -594,11 +613,12 @@ struct GuidedWorkoutSheet: View {
             }
             // A planned workout's line as written, when it says more than the card does (a coach's cue).
             if let written = exercise.writtenLine {
-                Text("Your plan: \(written)")
+                Text("Your plan: \(PlannedWorkoutCoach.line(written, naming: exercise.name, as: exercise.displayedName))")
                     .font(.fernlet(.bodySmall))
                     .foregroundStyle(Color.slate)
                     .fernletWrappingText()
             }
+            if let tempo = exercise.tempo { LiftTempoLine(tempo) }
             // An interval's round; its pace is the countdown's caption, in words.
             if let round = exercise.segment?.round, let rounds = exercise.segment?.rounds {
                 Text("Round \(round) of \(rounds)")
@@ -639,6 +659,7 @@ struct GuidedWorkoutSheet: View {
                     .font(.fernlet(.body))
                     .foregroundStyle(look?.dim ?? Color.slate)
             }
+            GuidedLastRepLine(exercise: exercise)
             GuidedChangeButtons(store: store, run: run, request: $changeRequest)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -659,7 +680,9 @@ struct GuidedWorkoutSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if !WorkoutExerciseCatalog.howToSteps(for: exercise.name).isEmpty {
                 ExerciseHowToButton(exerciseName: exercise.name) {
-                    howTo = ExerciseHowToRequest(name: exercise.name)
+                    howTo = ExerciseHowToRequest(name: exercise.name, plannedIn: run.plannedWorkoutID.map {
+                        PlannedExerciseSource(workoutID: $0, dayKey: run.committedDayKey)
+                    })
                 }
             }
         }
@@ -728,32 +751,46 @@ struct GuidedWorkoutSheet: View {
     }
 
     /// The rest screen's "Set 1 of 4" line ("1/4" at accessibility sizes).
-    private func restingSetLine(_ run: GuidedWorkoutRunState) -> Text {
-        dynamicTypeSize.isAccessibilitySize
+    /// Before another lift, its reps too: "Set 1 of 3 · 10 reps".
+    private func restingSetLine(_ run: GuidedWorkoutRunState, _ exercise: GuidedWorkoutRunState.Exercise) -> Text {
+        let set = dynamicTypeSize.isAccessibilitySize
             ? Text(verbatim: "\(run.currentSet)/\(run.totalSetsForCurrent)")
             : Text("Set \(run.currentSet) of \(run.totalSetsForCurrent)")
+        guard showsSetUp(run), let reps = exercise.tracking?.targetReps else { return set }
+        return Text("\(set) · \(Text("\(reps) reps"))")
+    }
+
+    /// Whether the rest leads to another lift than the one just done, so its weight and gear are worth setting up now:
+    /// between two lifts, and between a superset's rounds.
+    private func showsSetUp(_ run: GuidedWorkoutRunState) -> Bool { run.isBetweenLifts || run.currentSuperset != nil }
+
+    /// The rest after the current set and the words over it; nil when none follows. A lift's last set has the rest
+    /// before the next lift, and in a superset only the round's last lift is followed by one.
+    private func restAhead(_ run: GuidedWorkoutRunState) -> (seconds: Int, title: LocalizedStringKey)? {
+        guard run.isWorking, let seconds = run.restAfterCurrentSet, seconds > 0 else { return nil }
+        return (seconds, run.isBeforeLastSet ? "Rest after this set" : "Rest after this lift")
     }
 
     /// The rest that will follow this set — shown DURING the work phase so the rest is never a
-    /// surprise (MOVE-26). Absent on the exercise's last set (no rest follows; the run moves on).
-    @ViewBuilder private func restPreview(_ run: GuidedWorkoutRunState, _ exercise: GuidedWorkoutRunState.Exercise) -> some View {
-        if run.isWorking, run.currentSet < run.totalSetsForCurrent, exercise.restSeconds > 0 {
+    /// surprise (MOVE-26). Absent when no rest follows.
+    @ViewBuilder private func restPreview(_ run: GuidedWorkoutRunState) -> some View {
+        if let rest = restAhead(run) {
             VStack(alignment: .leading, spacing: 2) {
                 if look != nil {
-                    SectionLabel(dynamicTypeSize.isAccessibilitySize ? "Rest next" : "Rest after this set")
+                    SectionLabel(dynamicTypeSize.isAccessibilitySize ? "Rest next" : rest.title)
                 } else {
-                    Text(dynamicTypeSize.isAccessibilitySize ? "Rest next" : "Rest after this set")
+                    Text(dynamicTypeSize.isAccessibilitySize ? "Rest next" : rest.title)
                         .font(.fernlet(.labelSmall))
                         .tracking(0.6)
                         .textCase(.uppercase)
                         .foregroundStyle(Color.slate)
                 }
                 if dynamicTypeSize.isAccessibilitySize {
-                    Text("\(exercise.restSeconds) seconds")
+                    Text("\(rest.seconds) seconds")
                         .font(.fernlet(.body))
                         .foregroundStyle(look?.text ?? Color.bark)
                 } else {
-                    Text("\(exercise.restSeconds) seconds — I'll count it for you")
+                    Text("\(rest.seconds) seconds — I'll count it for you")
                         .font(.fernlet(.body))
                         .foregroundStyle(look?.text ?? Color.bark)
                         .fernletWrappingText()
@@ -765,59 +802,26 @@ struct GuidedWorkoutSheet: View {
         }
     }
 
-    /// The next two exercises after the current one — read-ahead, never controls (MOVE-26).
+    /// The next two exercises after the current one — read-ahead, never controls (MOVE-26). In a superset its other
+    /// lifts come first, while they have sets left.
     private func upcomingExercises(_ run: GuidedWorkoutRunState) -> [GuidedWorkoutRunState.Exercise] {
-        let next = run.exerciseIndex + 1
-        guard next < run.exercises.count else { return [] }
-        return Array(run.exercises[next...].prefix(2))
+        run.stepsAhead.prefix(2).map { run.exercises[$0] }
     }
 
     private func restingView(_ run: GuidedWorkoutRunState) -> some View {
-        VStack(alignment: .center, spacing: 22) {
+        // Between two lifts the question and the next lift share the screen with the countdown, so it is smaller.
+        VStack(alignment: .center, spacing: run.isBetweenLifts ? 12 : 22) {
             Text("Rest")
                 .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
                 .foregroundStyle(look?.link ?? Color.moss)
                 .accessibilityAddTraits(.isHeader)
 
-            if let restStartedAt = run.restStartedAt, let restEndsAt = run.restEndsAt, restStartedAt <= restEndsAt {
-                if run.isPaused {
-                    GuidedPausedRest(secondsLeft: run.pausedSecondsLeft)
-                } else {
-                    restTimer(restStartedAt...restEndsAt)
-                }
-                GuidedUsualRestLine(exercise: run.currentExercise).padding(.top, -12)
-                // Its room stays while paused, so nothing under the ring moves.
-                GuidedRestAdjustRow(store: store).keepingItsRoom(whilePaused: run.isPaused)
-            }
+            if let window = run.restWindow { restClock(run, window) }
             GuidedEasingCard(run: run, store: store).keepingItsRoom(whilePaused: run.isPaused)
 
-            if let exercise = run.currentExercise {
-                VStack(spacing: 4) {
-                    if look != nil {
-                        SectionLabel("Next up")
-                    } else {
-                        Text("Next up")
-                            .font(.fernlet(.labelSmall))
-                            .foregroundStyle(Color.slate)
-                    }
-                    Text(verbatim: exercise.displayedName)
-                        .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
-                        .foregroundStyle(look?.text ?? Color.bark)
-                    ExerciseGearLine(gear: exercise.gearName)
-                    if exercise.fromCatalog && exercise.sets >= 1 {
-                        restingSetLine(run)
-                            .font(.fernlet(.labelSmall))
-                            .foregroundStyle(look?.dim ?? Color.slate)
-                    }
-                    if exercise.tracking != nil {
-                        GuidedEditRepsButton(store: store, exercise: exercise, label: Text("Edit reps so far"))
-                            .padding(.top, 6)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(look == nil ? 0 : 16)
-                .modifier(RunnerCardFrame(isFramed: look != nil))
-            }
+            // Between two lifts the question is about the one just done, so it comes before the next.
+            if run.isBetweenLifts { GuidedLastRepCard(store: store, run: run) }
+            nextUpCard(run)
 
             Text("Rest as long as you need — the timer's only a nudge.")
                 .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
@@ -826,24 +830,99 @@ struct GuidedWorkoutSheet: View {
                 .fernletWrappingText()
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 12)
+        .padding(.top, run.isBetweenLifts ? 0 : 12)
+    }
+
+    /// The countdown with "−15 s" and "+15 s": under it, or between two lifts on either side of it, so the next lift
+    /// is on screen without scrolling (owner, 2026-12-22). At the largest text sizes they stay under it.
+    @ViewBuilder private func restClock(_ run: GuidedWorkoutRunState, _ window: ClosedRange<Date>) -> some View {
+        // The buttons' room stays while paused, so nothing around them moves.
+        if run.isBetweenLifts, !dynamicTypeSize.isAccessibilitySize {
+            HStack(spacing: 12) {
+                GuidedRestAdjustButton(store: store, adds: false).keepingItsRoom(whilePaused: run.isPaused)
+                restRing(run, window).frame(maxWidth: .infinity)
+                GuidedRestAdjustButton(store: store, adds: true).keepingItsRoom(whilePaused: run.isPaused)
+            }
+            .padding(.horizontal, 28)
+            GuidedUsualRestLine(exercise: run.restedLift)
+        } else {
+            restRing(run, window)
+            GuidedUsualRestLine(exercise: run.restedLift).padding(.top, -12)
+            GuidedRestAdjustRow(store: store).keepingItsRoom(whilePaused: run.isPaused)
+        }
+    }
+
+    /// The time left, running or paused.
+    @ViewBuilder private func restRing(_ run: GuidedWorkoutRunState, _ window: ClosedRange<Date>) -> some View {
+        if run.isPaused {
+            GuidedPausedRest(secondsLeft: run.pausedSecondsLeft, isSmall: run.isBetweenLifts)
+        } else {
+            restTimer(window, isSmall: run.isBetweenLifts)
+        }
+    }
+
+    /// "Next up": the exercise and set after this rest. After a lift's last set it is the next lift, with its weight
+    /// and gear to set up.
+    @ViewBuilder private func nextUpCard(_ run: GuidedWorkoutRunState) -> some View {
+        if let exercise = run.currentExercise {
+            VStack(spacing: 4) {
+                if look != nil {
+                    SectionLabel("Next up")
+                } else {
+                    Text("Next up")
+                        .font(.fernlet(.labelSmall))
+                        .foregroundStyle(Color.slate)
+                }
+                Text(verbatim: exercise.displayedName)
+                    .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .multilineTextAlignment(.center)
+                if showsSetUp(run), let setUp = GuidedLoadFormat.setUp(exercise) {
+                    Text(verbatim: setUp)
+                        .font(look == nil ? .fernlet(.label) : FernletFramedFont.bodyBold)
+                        .foregroundStyle(look?.text ?? Color.bark)
+                        .fernletWrappingText()
+                        .accessibilityIdentifier("workout.guided.setUp")
+                } else {
+                    ExerciseGearLine(gear: exercise.gearName)
+                }
+                if exercise.fromCatalog && exercise.sets >= 1 {
+                    restingSetLine(run, exercise)
+                        .font(.fernlet(.labelSmall))
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                }
+                if let next = run.switchesToAfterNext {
+                    Text("Then \(next.displayedName)", comment: "Guided workout, on the rest's Next up card: the superset's exercise that follows the next set with no rest, e.g. 'Then Leg curl'.")
+                        .font(.fernlet(.labelSmall))
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                        .fernletWrappingText()
+                }
+                if exercise.tracking != nil, !run.isBetweenLifts {
+                    GuidedEditRepsButton(store: store, exercise: exercise, label: Text("Edit reps so far"))
+                        .padding(.top, 6)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(look == nil ? 0 : 16)
+            .modifier(RunnerCardFrame(isFramed: look != nil))
+        }
     }
 
     /// The rest countdown over a fixed window: Text(timerInterval:) clamps to 0:00 once it expires, and
     /// the range stays valid however long the user over-rests. A live `Date()` lower bound would invert
     /// past the deadline and trap on the next body re-evaluation. World build (`b3-runner-rest`): big
     /// Fraunces in a framed ring; today, the design system's timer face (DM Sans, monospaced digits).
-    @ViewBuilder private func restTimer(_ window: ClosedRange<Date>) -> some View {
+    @ViewBuilder private func restTimer(_ window: ClosedRange<Date>, isSmall: Bool) -> some View {
         let timer = Text(timerInterval: window, countsDown: true)
         if look != nil {
-            FernletRing(diameter: 210) {
-                FernletBigTime(timer, size: 66)
+            FernletRing(diameter: GuidedPausedRest.diameter(isSmall: isSmall)) {
+                FernletBigTime(timer, size: GuidedPausedRest.timeSize(isSmall: isSmall))
                     .accessibilityIdentifier("workout.guided.restTimer")
                     .task(id: window.upperBound) { await announceRestOver(at: window.upperBound) }
             }
         } else {
             timer
-                .font(.fernletTimer(size: 68))
+                .font(.fernletTimer(size: isSmall ? 46 : 68))
                 .foregroundStyle(Color.bark)
                 // Without it VoiceOver keeps the time it read when the cursor arrived, as the
                 // Live Activity's own timer already notes (`WorkoutLiveActivity.swift`).
@@ -940,7 +1019,7 @@ struct GuidedWorkoutSheet: View {
     /// What the bar's primary says and does now: "Resume" while paused, the rest's way on, or the set's.
     private func barAction(
         _ run: GuidedWorkoutRunState
-    ) -> (label: LocalizedStringKey, identifier: String, move: @MainActor () -> Void, cue: GuidedRunCuePlan.Cause?) {
+    ) -> (label: LocalizedStringResource, identifier: String, move: @MainActor () -> Void, cue: GuidedRunCuePlan.Cause?) {
         if run.isPaused { return ("Resume", "workout.guided.resume", store.guidedResume, nil) }
         if run.isResting { return (restLabel(run), "workout.guided.skipRest", store.guidedSkipRest, .skip) }
         return (doneSetLabel(run), "workout.guided.doneSet", store.guidedMarkSetDone, .setDone)
@@ -948,7 +1027,9 @@ struct GuidedWorkoutSheet: View {
 
     /// The quiet skip under the primary: the one this moment of the run has.
     @ViewBuilder private func barSkip(_ run: GuidedWorkoutRunState) -> some View {
-        if run.canSkipBlock {
+        if run.isOnDrop {
+            skipDropButton
+        } else if run.canSkipBlock {
             skipBlockButton(run)
         } else if run.canSkipWarmUpSets {
             skipWarmUpSetsButton
@@ -960,24 +1041,26 @@ struct GuidedWorkoutSheet: View {
     }
 
     /// The bar's 56pt filled primary — thumb reach, unmoved as the set count changes (MOVE-26). World
-    /// build: the framed primary, full width, on the dotted page.
+    /// build: the framed primary, full width, on the dotted page. It keeps the height its words need: the
+    /// scrolling page gives way, not the button.
     @ViewBuilder
-    private func barPrimary(_ label: LocalizedStringKey, identifier: String, action: @escaping () -> Void) -> some View {
+    private func barPrimary(_ label: LocalizedStringResource, identifier: String, action: @escaping () -> Void) -> some View {
         if look != nil {
             Button(action: action) {
-                Text(label).frame(maxWidth: .infinity, minHeight: 34)
+                GuidedPrimaryWords(label).frame(minHeight: 34)
             }
             .buttonStyle(ActionPillButtonStyle(.primary))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(identifier)
         } else {
             Button(action: action) {
-                Text(label)
-                    .font(.fernlet(.label))
+                GuidedPrimaryWords(label)
                     .foregroundStyle(Color.onMoss)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(minHeight: 56)
                     .background(Color.mossFill, in: RoundedRectangle(cornerRadius: 16))
             }
             .buttonStyle(.plain)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(identifier)
         }
     }
@@ -1020,6 +1103,8 @@ struct GuidedWorkoutSheet: View {
             skip.label
                 .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
                 .foregroundStyle(quietInk)
+                // Beside a tall primary there may be one line for "Omitir enfriamiento": smaller, not cut.
+                .minimumScaleFactor(0.7)
         }
         .buttonStyle(.plain)
         .fernletTapTarget()
@@ -1064,6 +1149,24 @@ struct GuidedWorkoutSheet: View {
         }
     }
 
+    /// The quiet "Skip drop" secondary while a drop is done, in the skip-to-next slot: on to what follows the set,
+    /// the drop left out of the log.
+    private var skipDropButton: some View {
+        Button {
+            announcingTransition(store.guidedSkipDrop, cue: .skip)
+        } label: {
+            Text(dynamicTypeSize.isAccessibilitySize ? "Skip" : "Skip drop")
+                .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
+                .foregroundStyle(quietInk)
+        }
+        .buttonStyle(.plain)
+        .fernletTapTarget()
+        // The bare "Skip" of the largest sizes is spoken whole, as on the skip-to-next button.
+        .accessibilityLabel(Text("Skip drop", comment: "Guided workout: the quiet button that leaves out the drop straight after a set and goes on."))
+        .accessibilityInputLabels([Text("Skip drop"), Text("Skip")])
+        .accessibilityIdentifier("workout.guided.skipDrop")
+    }
+
     /// The quiet "Skip warm-up sets" secondary on a lift's warm-up set, in the skip-to-next slot:
     /// straight to the lift's first working set, the skipped warm-ups left out of the log.
     private var skipWarmUpSetsButton: some View {
@@ -1090,9 +1193,11 @@ struct GuidedWorkoutSheet: View {
     /// See ``GuidedRunAnnouncement`` for the spoken line and ``GuidedRunCuePlan`` for the cue; `cue`
     /// is why the run moved, or nil for a move that should stay quiet. With spoken cues on, the
     /// VoiceOver line also carries the new lift's weight (``GuidedRunCueDirector/voiceOverAddition(from:to:)``)
-    /// — one announcement, never a second voice beside it.
+    /// — one announcement, never a second voice beside it. The second tap of a double tap on "Done set" does nothing
+    /// (``GuidedWorkoutRunState/isRepeatTap(at:)``).
     private func announcingTransition(_ transition: @MainActor () -> Void, cue: GuidedRunCuePlan.Cause?) {
         let before = run
+        if cue == .setDone, before?.isRepeatTap(at: Date()) == true { return }
         transition()
         let after = store.guidedRunState
         if let cue {
@@ -1132,15 +1237,14 @@ struct GuidedWorkoutSheet: View {
     // MARK: Pieces
 
     /// The resting primary: "Skip rest" while the timer runs, "Start next set" once it is over.
-    private func restLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
+    private func restLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringResource {
         run.isRestOver(finishedEnd: finishedRestEnd) ? "Start next set" : "Skip rest"
     }
 
-    private func doneSetLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
+    private func doneSetLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringResource {
         guard let exercise = run.currentExercise else { return "Done" }
-        let isLastSet = run.currentSet >= max(1, exercise.sets)
-        let isLastExercise = run.exerciseIndex >= run.totalExercises - 1
-        if isLastSet && isLastExercise { return "Finish workout" }
+        if run.isOnLastSet { return "Finish workout" }
+        if run.isOnDrop { return "Done drop" }
         // A one-set timed step (a stretch) moves on; "Done set" would name a set it is not.
         if exercise.holdSeconds != nil && exercise.sets <= 1 { return "Next" }
         // A line walked as one step (a planned line the runner can't count) is simply done.
@@ -1281,6 +1385,28 @@ private struct GuidedRestAdjustRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            GuidedRestAdjustButton(store: store, adds: false)
+            GuidedRestAdjustButton(store: store, adds: true)
+        }
+    }
+}
+
+/// "+15 s", or "−15 s".
+private struct GuidedRestAdjustButton: View {
+    var store: FernletStore
+    let adds: Bool
+
+    var body: some View {
+        if adds {
+            Button { adjust(by: GuidedWorkoutRunState.restAdjustStepSeconds) } label: {
+                Text("+15 s")
+            }
+            .buttonStyle(ChipButtonStyle(selected: false))
+            .fernletTapTarget()
+            .accessibilityLabel("Add 15 seconds of rest")
+            .accessibilityInputLabels([Text("Plus 15 seconds"), Text("Plus 15"), Text("Longer rest")])
+            .accessibilityIdentifier("workout.guided.rest.longer")
+        } else {
             Button { adjust(by: -GuidedWorkoutRunState.restAdjustStepSeconds) } label: {
                 Text("−15 s")
             }
@@ -1290,15 +1416,6 @@ private struct GuidedRestAdjustRow: View {
             // Voice Control: the drawn "−15 s", spoken, plus the plain verbs.
             .accessibilityInputLabels([Text("Minus 15 seconds"), Text("Minus 15"), Text("Shorter rest")])
             .accessibilityIdentifier("workout.guided.rest.shorter")
-
-            Button { adjust(by: GuidedWorkoutRunState.restAdjustStepSeconds) } label: {
-                Text("+15 s")
-            }
-            .buttonStyle(ChipButtonStyle(selected: false))
-            .fernletTapTarget()
-            .accessibilityLabel("Add 15 seconds of rest")
-            .accessibilityInputLabels([Text("Plus 15 seconds"), Text("Plus 15"), Text("Longer rest")])
-            .accessibilityIdentifier("workout.guided.rest.longer")
         }
     }
 
@@ -1547,6 +1664,8 @@ private struct GuidedReadyList: View {
     /// A planned workout's lines exactly as written, by step id — listed in place of the step's own line,
     /// so a coach's weights and cues read as the coach wrote them. Empty for the app's own sessions.
     var writtenLines: [UUID: String] = [:]
+    /// The coach's own names for the plan's exercises, by step id.
+    var coachNames: [UUID: String] = [:]
     /// Where the trail's Sprout reads its look (World build).
     var store: FernletStore?
 
@@ -1564,7 +1683,7 @@ private struct GuidedReadyList: View {
         let warmUp = exercises.filter { $0.block == .warmUp }
         let coolDown = exercises.filter { $0.block == .coolDown }
         if !warmUp.isEmpty {
-            row(Text("Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"), kind: .warmUp)
+            stretchRow(String(localized: "Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"), kind: .warmUp)
         }
         // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); a planned workout's
         // own written line comes first, else the step's line in the user's language.
@@ -1572,28 +1691,42 @@ private struct GuidedReadyList: View {
         let planRows = GuidedPlanRow.rows(exercises.filter { $0.block != .warmUp && $0.block != .coolDown })
         ForEach(MoveTrailPlanStop.stops(planRows, folded: look != nil)) { stop in
             let item = stop.row
+            let tempo = item.warmUpCount > 0 ? nil : writtenLines[item.step.id].flatMap { PlannedWorkoutRun.tempoSplit($0) }
             row(item.warmUpCount > 0
                 ? GuidedWarmUpWords.summary(name: item.step.displayName, count: item.warmUpCount)
-                : Text(verbatim: writtenLines[item.step.id] ?? item.step.displayLine),
+                : Text(verbatim: named(tempo?.line ?? writtenLines[item.step.id] ?? item.step.displayLine, step: item.step)),
                 above: stop.warmUps.map { GuidedWarmUpWords.summary(name: $0.step.displayName, count: $0.warmUpCount) },
                 gear: ExerciseGear.name(forExercise: item.step.name, weighedWith: item.step.guidance?.equipment),
-                kind: stop.kind)
+                tempo: tempo.map { LiftTempoLine($0.tempo, style: $0.style) }, kind: stop.kind)
         }
         if !coolDown.isEmpty {
-            row(Text("Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
+            stretchRow(String(localized: "Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
         }
     }
 
     /// World build (the Move trail, `b1`): each step of the plan is a stop on the trail.
     @Environment(\.fernletFramedLook) private var look
 
+    /// A step's `line` with the coach's name for the exercise, when they have one.
+    private func named(_ line: String, step: PrescribedExercise) -> String {
+        guard let name = coachNames[step.id] else { return line }
+        return PlannedWorkoutCoach.line(line, naming: step.name, as: name)
+    }
+
+    /// The warm-up's or the cool-down's row; its long words ("Calentamiento") draw smaller rather than break.
+    private func stretchRow(_ words: String, kind: MoveTrailStopKind) -> some View {
+        row(Text(verbatim: words), words: words, kind: kind)
+    }
+
     /// One row: `text`, under `above` when the stop also holds its lift's warm-up sets (World build only).
-    @ViewBuilder private func row(_ text: Text, above: Text? = nil, gear: String? = nil, kind: MoveTrailStopKind) -> some View {
+    @ViewBuilder private func row(_ text: Text, words: String? = nil, above: Text? = nil, gear: String? = nil,
+                                  tempo: LiftTempoLine? = nil, kind: MoveTrailStopKind) -> some View {
         if look != nil {
             VStack(alignment: .leading, spacing: 0) {
                 if let above { GuidedTrailRowText(text: above) }
-                GuidedTrailRowText(text: text)
+                GuidedTrailRowText(text: text, words: words)
                 ExerciseGearLine(gear: gear)
+                tempo
             }
             .moveTrailStop(kind)
         } else {
@@ -1608,6 +1741,7 @@ private struct GuidedReadyList: View {
                         .font(.fernlet(.body))
                         .foregroundStyle(Color.bark)
                     ExerciseGearLine(gear: gear)
+                    tempo
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -1630,7 +1764,8 @@ extension FernletStore {
     /// finish-and-log.
     ///
     /// Bounded: each iteration consumes one set or one rest of the current exercise, and per-set
-    /// counts are capped, so the budget below is generous and the loop always terminates.
+    /// counts are capped, so the budget below is generous and the loop always terminates. A superset's lift is
+    /// left at once: skipped, it takes no more turns.
     func guidedSkipToNextExercise() {
         guard let start = guidedRunState, start.canSkipToNextExercise else { return }
         // A run the watch carries is the watch's to skip: one request, never a walk of set-done requests.

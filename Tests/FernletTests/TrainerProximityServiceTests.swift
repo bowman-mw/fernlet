@@ -72,7 +72,7 @@ struct TrainerProximityServiceTests {
         let peer = makePeerHandle(name: "Coach Alex", fingerprint: remote.localFingerprint)
         let data = try JSONEncoder().encode(signedIntroduction(from: remote))
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
         transport.simulateConnected(peer: peer)
         try await Task.sleep(nanoseconds: 10_000_000)
         await coordinator.tapToConfirm()
@@ -101,7 +101,7 @@ struct TrainerProximityServiceTests {
             timeoutSeconds: 0
         )
 
-        await coordinator.begin(role: .browser, mode: .trainer)
+        await coordinator.begin(role: .browser, policy: .trainer)
 
         #expect(store.trainerAuditEvents.contains { $0.kind == .pairingStarted })
         #expect(store.trainerAuditEvents.contains { $0.kind == .stateTransition && $0.message == "starting" })

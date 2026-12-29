@@ -166,11 +166,13 @@ struct NearbyCheckView: View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    ScreenHeader(
-                        title: "Nearby check",
-                        subtitle: "What Fernlet's nearby radios are doing on this phone, to read out when two phones won't meet.",
-                        identifier: "screen.settings.nearbyCheck"
+                    // The title is on the plate (`fernletPushedPage`), so the page opens on its line.
+                    SettingsMoreText(
+                        short: "What Fernlet's nearby radios are doing on this phone.",
+                        full: "What Fernlet's nearby radios are doing on this phone, to read out when two phones won't meet.",
+                        font: .fernlet(.bodySmall)
                     )
+                    .accessibilityIdentifier("screen.settings.nearbyCheck")
                     if heldSession != .absent { hangoutCard(heldSession) }
                     ringsCard
                     nowCard
@@ -205,10 +207,7 @@ struct NearbyCheckView: View {
 
     /// A hangout is held: say so, and offer the app's own way out of it.
     private func hangoutCard(_ session: ProximitySessionPresence) -> some View {
-        FernletFramedSection(
-            "Hangout on this phone",
-            footer: "While a hangout is held, Home shows no rings for new people. Ending it here is the same as End hangout on Home."
-        ) {
+        FernletFramedSection("Hangout on this phone") {
             row("Hangout", value: Text(NearbyCheckCopy.hangout(session)), identifier: "nearbyCheck.hangout")
             Button { endHangoutConfirm = true } label: {
                 FernletRowLabel("End hangout", destructive: true)
@@ -216,6 +215,10 @@ struct NearbyCheckView: View {
             .buttonStyle(FernletRowButtonStyle(showsChevron: false))
             .accessibilityIdentifier("nearbyCheck.endHangout")
         }
+        .settingsMoreFooter(
+            short: "While a hangout is held, Home shows no rings for new people.",
+            full: "While a hangout is held, Home shows no rings for new people. Ending it here is the same as End hangout on Home."
+        )
     }
 
     /// The app's leave (`MeshNetworkManager.leaveHangout()`), then the policy re-decides.
@@ -232,10 +235,7 @@ struct NearbyCheckView: View {
     /// The tap radio, read back from the last run with Home or Friends nearby in front.
     @ViewBuilder
     private var ringsCard: some View {
-        FernletFramedSection(
-            "Rings, last time Home was in front",
-            footer: "The rings' radio only runs with Home or Friends nearby in front, so it is always off while Settings is open. This is what Fernlet decided the last time it could run."
-        ) {
+        FernletFramedSection("Rings, last time Home was in front") {
             if let sample = recorder.lastOnTapPage {
                 let explanation = ProximityRunPolicy.explanation(
                     of: .tapRendezvous, for: sample.input, setupInProgress: sample.setupInProgress)
@@ -255,6 +255,10 @@ struct NearbyCheckView: View {
             row("Times the rings showed", value: Text(verbatim: recorder.ringsShown.formatted()),
                 identifier: "nearbyCheck.rings.shown")
         }
+        .settingsMoreFooter(
+            short: "This is what Fernlet decided the last time the rings could run.",
+            full: "The rings' radio only runs with Home or Friends nearby in front, so it is always off while Settings is open. This is what Fernlet decided the last time it could run."
+        )
     }
 
     private var stillListening: Text {
@@ -299,10 +303,7 @@ struct NearbyCheckView: View {
     private var liveCard: some View {
         // One radio for recipes and workouts since 2026-12-17.
         let recipe = store.recipeShareManager
-        return FernletFramedSection(
-            "The radios themselves, this second",
-            footer: "Workout and recipe shares keep listening under Settings when Home, Food or Move is the tab behind it. Open this page on both phones: each should list the other within a minute. A radio the list above wants on that is not listening here did not start."
-        ) {
+        return FernletFramedSection("The radios themselves, this second") {
             row("Setup still in progress", value: yesNo(store.onboardingInProgress), identifier: "nearbyCheck.live.setup")
             row("Recipe and workout share radio", value: listening(recipe.isListening), identifier: "nearbyCheck.live.recipe")
             row("Phones it lists now", value: Text(verbatim: recipe.nearbyRecipients.count.formatted()),
@@ -316,6 +317,10 @@ struct NearbyCheckView: View {
             row("Somebody linked", value: yesNo(store.meshNetworkManager.hasCommittedPeer), identifier: "nearbyCheck.live.linked")
             row("Hangout search running", value: yesNo(store.meshNetworkManager.isSearching), identifier: "nearbyCheck.live.searching")
         }
+        .settingsMoreFooter(
+            short: "Open this page on both phones: each should list the other within a minute.",
+            full: "Workout and recipe shares keep listening under Settings when Home, Food or Move is the tab behind it. Open this page on both phones: each should list the other within a minute. A radio the list above wants on that is not listening here did not start."
+        )
     }
 
     private func yesNo(_ value: Bool) -> Text { value ? Text("Yes") : Text("No") }
@@ -324,10 +329,7 @@ struct NearbyCheckView: View {
 
     /// What the device itself says. iOS gives an app no answer for the two permissions, and the page says so.
     private var phoneCard: some View {
-        FernletFramedSection(
-            "This phone",
-            footer: "iOS doesn't tell an app whether Local Network or Nearby Interaction is allowed. Check both in the Settings app, under Fernlet. Without Ultra Wideband a phone shows no rings."
-        ) {
+        FernletFramedSection("This phone") {
             row("Ultra Wideband", value: NISession.deviceCapabilities.supportsPreciseDistanceMeasurement ? Text("Yes") : Text("No"),
                 identifier: "nearbyCheck.phone.uwb")
             row("Low Power Mode", value: ProcessInfo.processInfo.isLowPowerModeEnabled ? Text("On") : Text("Off"),
@@ -335,6 +337,10 @@ struct NearbyCheckView: View {
             row("Local Network allowed", value: Text("Can't be read here"), identifier: "nearbyCheck.phone.localNetwork")
             row("Nearby Interaction allowed", value: Text("Can't be read here"), identifier: "nearbyCheck.phone.nearbyInteraction")
         }
+        .settingsMoreFooter(
+            short: "Check Local Network and Nearby Interaction in the Settings app, under Fernlet.",
+            full: "iOS doesn't tell an app whether Local Network or Nearby Interaction is allowed. Check both in the Settings app, under Fernlet. Without Ultra Wideband a phone shows no rings."
+        )
     }
 
     // MARK: Counts
@@ -342,10 +348,7 @@ struct NearbyCheckView: View {
     /// How many of each thing the radios reported, never who.
     private var countsCard: some View {
         let counts = recorder.currentCounts
-        return FernletFramedSection(
-            header: Text("Counted since \(time(recorder.countingSince))"),
-            footer: Text("To check two phones: clear the counts on both, close Settings, hold the phones together on Home for a minute, then come back and read both pages out. These counts cover the rings', recipe and workout radios together and name nobody. The lists above count each radio by itself.")
-        ) {
+        return FernletFramedSection(header: Text("Counted since \(time(recorder.countingSince))")) {
             ForEach(NearbyCheckCounts.Kind.allCases, id: \.self) { kind in
                 row(NearbyCheckCopy.name(of: kind), value: Text(verbatim: counts.total(kind).formatted()),
                     identifier: "nearbyCheck.count.\(kind)")
@@ -363,6 +366,10 @@ struct NearbyCheckView: View {
             .buttonStyle(FernletRowButtonStyle(showsChevron: false))
             .accessibilityIdentifier("nearbyCheck.clearCounts")
         }
+        .settingsMoreFooter(
+            short: "These counts cover the rings', recipe and workout radios together and name nobody.",
+            full: "To check two phones: clear the counts on both, close Settings, hold the phones together on Home for a minute, then come back and read both pages out. These counts cover the rings', recipe and workout radios together and name nobody. The lists above count each radio by itself."
+        )
     }
 
     // MARK: Steps
@@ -371,10 +378,7 @@ struct NearbyCheckView: View {
     /// a distance being read.
     private var linkStepsCard: some View {
         let counts = recorder.currentCounts
-        return FernletFramedSection(
-            "Rings, step by step",
-            footer: "A link has to pass every step for the rings to show: both phones make a measuring token, send it, receive the other's, start measuring, and read a distance. Read this list down on both phones. The first step that is 0 where the one above it is not is the step that's missing. The phone that calls counts a link before the other has answered, so a call the other phone turns away still counts as opened on the caller."
-        ) {
+        return FernletFramedSection("Rings, step by step") {
             ForEach(NearbyCheckCounts.Step.linkSteps, id: \.self) { step in
                 row(NearbyCheckCopy.name(of: step), value: Text(verbatim: counts.total(step, for: .tapConnect).formatted()),
                     detail: linkDetail(step, counts), identifier: "nearbyCheck.step.\(step.rawValue)")
@@ -382,6 +386,10 @@ struct NearbyCheckView: View {
             row("Reasons links ended", value: Text(verbatim: (counts.reasons[.linkEnded]?.values.reduce(0, +) ?? 0).formatted()),
                 detail: tokens(counts.reasonLines(for: .linkEnded)), identifier: "nearbyCheck.step.endReasons")
         }
+        .settingsMoreFooter(
+            short: "Read this list down on both phones. The first step that is 0 where the one above it is not is the step that's missing.",
+            full: "A link has to pass every step for the rings to show: both phones make a measuring token, send it, receive the other's, start measuring, and read a distance. Read this list down on both phones. The first step that is 0 where the one above it is not is the step that's missing. The phone that calls counts a link before the other has answered, so a call the other phone turns away still counts as opened on the caller."
+        )
     }
 
     /// What goes under a link step: the reasons calls were turned away or the other phone was dropped, or how long the last first distance took.
@@ -400,12 +408,24 @@ struct NearbyCheckView: View {
     }
 
     /// One radio coming up, step by step, and what it has heard and opened since.
+    @ViewBuilder
     private func radioStepsCard(_ radio: NearbyCheckCounts.Radio) -> some View {
+        if radio == .recipeShare {
+            radioStepsRows(radio)
+                .settingsMoreFooter(
+                    short: "A wait usually means Wi-Fi is off or Local Network isn't allowed.",
+                    full: "A listener that is created but never ready, or never confirmed on the air, can't be found by another phone. A wait usually means Wi-Fi is off or Local Network isn't allowed; the line under it is what iOS said."
+                )
+        } else {
+            radioStepsRows(radio)
+        }
+    }
+
+    /// ``radioStepsCard(_:)`` without its note, which only the share radio's card carries.
+    private func radioStepsRows(_ radio: NearbyCheckCounts.Radio) -> some View {
         let counts = recorder.currentCounts
         return FernletFramedSection(
-            header: Text("Coming up · \(AddressedCopy.plain(NearbyCheckCopy.name(of: NearbyCheckCopy.policyRadio(radio))))"),
-            footer: radio == .recipeShare
-                ? Text("A listener that is created but never ready, or never confirmed on the air, can't be found by another phone. A wait usually means Wi-Fi is off or Local Network isn't allowed; the line under it is what iOS said.") : nil
+            header: Text("Coming up · \(AddressedCopy.plain(NearbyCheckCopy.name(of: NearbyCheckCopy.policyRadio(radio))))")
         ) {
             ForEach(NearbyCheckCounts.Step.radioSteps, id: \.self) { step in
                 row(NearbyCheckCopy.name(of: step), value: Text(verbatim: counts.total(step, for: radio).formatted()),

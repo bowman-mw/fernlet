@@ -2,7 +2,7 @@
 import PackageDescription
 
 // FernletKit — the local Swift package for the SPM module carve-up (plan §6).
-// The layered DAG below (29 targets, one umbrella product) IS the S3 privacy
+// The layered DAG below (33 targets, one umbrella product) IS the S3 privacy
 // wall: the walled AI (`AIProviders`) and iCloud-sync (`CloudKitSync`) targets
 // have no dependency edge to the sealed `Private*` stores, and the build runs with
 // `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR` so a forbidden import is a
@@ -27,11 +27,11 @@ let package = Package(
     // iOS 27 is the floor the app claims. It is a string because `.v27` needs tools version 6.4, and this
     // manifest has no other use for that.
     // macOS 26 is declared package-wide, which is how SwiftPM declares a platform. The Mac-ready set
-    // builds for it: the three modules a Mac host of Fernlet's will need (FernletFoundation,
-    // FernletCrypto and FernletDomainModel), each named in the `MacReady` product, which
-    // Scripts/macos-build-check.sh builds on every push (plan step A0.6). ProximityKit builds for macOS
-    // in its own repository, whose CI builds and tests it there (plan step A1.3). Every other target is
-    // iOS-only until a plan step says otherwise (FernletUI: workstream B).
+    // builds for it: the eleven modules a Mac host of Fernlet's will need (FernletFoundation,
+    // FernletCrypto, FernletDomainModel, FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook, FernletExerciseArt, FernletCoachLink and FernletCoachPairing), each named
+    // in the `MacReady` product, which Scripts/macos-build-check.sh builds on every push (plan step
+    // A0.6). ProximityKit builds for macOS in its own repository, whose CI builds and tests it there
+    // (plan step A1.3). Every other target is iOS-only until a plan step says otherwise.
     // watchOS 27 is declared for the same reason and as narrowly: the Apple Watch app links the
     // `WatchReady` product and nothing else here, and Scripts/watchos-build-check.sh builds it.
     platforms: [
@@ -44,14 +44,25 @@ let package = Package(
         // repository beside it (an umbrella names its own targets only, so it carries no remote one).
         // An extension that needs only a portable exchange boundary links `FernletExchange` directly,
         // avoiding the app's wider module graph.
-        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainModel", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore", "FernletHousehold"]),
+        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainModel", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore", "FernletHousehold", "FernletLook", "FernletExerciseArt", "FernletCoachLink", "FernletCoachPairing"]),
         .library(name: "FernletExchange", targets: ["FernletExchange"]),
-        // The Mac-ready set, each module named: FernletFoundation, FernletCrypto and FernletDomainModel,
-        // which a Mac host of Fernlet's (workstream B, the Coach app) needs. Each is named rather than
+        // The narrow products the Coach app links, one module each, so it never links the umbrella and
+        // with it the sealed stores, sync, AI or Health modules.
+        .library(name: "FernletDomainModel", targets: ["FernletDomainModel"]),
+        .library(name: "FernletScoring", targets: ["FernletScoring"]),
+        .library(name: "FoodCatalog", targets: ["FoodCatalog"]),
+        .library(name: "FernletUI", targets: ["FernletUI"]),
+        .library(name: "FernletLook", targets: ["FernletLook"]),
+        .library(name: "FernletExerciseArt", targets: ["FernletExerciseArt"]),
+        .library(name: "FernletCoachLink", targets: ["FernletCoachLink"]),
+        .library(name: "FernletCoachPairing", targets: ["FernletCoachPairing"]),
+        // The Mac-ready set, each module named: FernletFoundation, FernletCrypto, FernletDomainModel,
+        // FernletScoring, FernletExchange, FoodCatalog, FernletUI, FernletLook, FernletExerciseArt,
+        // FernletCoachLink and FernletCoachPairing, which a Mac host of Fernlet's (workstream B, the Coach app) needs. Each is named rather than
         // reached through an edge, so each one's Mac build is checked on its own.
         // Scripts/macos-build-check.sh builds this product's scheme for native macOS on every push, and
         // ProximityPlatformBoundaryTests pins this line. No app target links it.
-        .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel"]),
+        .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel", "FernletScoring", "FernletExchange", "FoodCatalog", "FernletUI", "FernletLook", "FernletExerciseArt", "FernletCoachLink", "FernletCoachPairing"]),
         // The Apple Watch app's one product (watch plan step 8): the portable value types and nothing
         // that stores, syncs, seals or reads Health. WatchBoundaryTests pins this line and that the
         // FernletWatch target links no other product.
@@ -73,7 +84,7 @@ let package = Package(
         // (CIGateSelectorBoundaryTests holds both Package.resolved files to the same pin). It depends on
         // nothing; FernletProximityUI, FernletConnections and FernletSocial depend on its product, never
         // the reverse.
-        .package(url: "https://github.com/bowman-mw/proximitykit", exact: "0.4.0"),
+        .package(url: "https://github.com/bowman-mw/proximitykit", exact: "0.5.0"),
     ],
     targets: [
         .target(
@@ -140,6 +151,22 @@ let package = Package(
             name: "FernletExchange",
             dependencies: ["FernletDomainModel"]
         ),
+        // Layer 1 — a coach's plan or recipe as a fernlet.com link, written by the Coach app and read by
+        // Fernlet. It reuses FernletExchange's DEFLATE and base64url (`package` there) and its recipe
+        // validator, and FernletCoachPairing signs and checks with the coach's key. It must never depend on
+        // any `Private*`, `AIProviders`, `CloudKitSync` or HealthKit-holding module. Builds for iOS and the Mac; in `MacReady`. Nonisolated.
+        .target(
+            name: "FernletCoachLink",
+            dependencies: ["FernletDomainModel", "FernletExchange", "FernletCoachPairing"]
+        ),
+        // Layer 0 — the rules by which a coach's device and a trainee's phone pair in person and then hand
+        // things over, for both sides, and the bytes they send: Fernlet runs the phone's side, the Coach
+        // app the coach's. Foundation and CryptoKit only. ZERO in-package dependencies, and it must STAY
+        // that way: no radio, no store, no screen and nothing on either side of the S3 wall. Builds for
+        // iOS and the Mac; in `MacReady`. Nonisolated.
+        .target(
+            name: "FernletCoachPairing"
+        ),
         // Layer 1 — scoring/goal-weight/meal-parse/workout-plan engine + the
         // abstract period-scoring SIGNAL types that scoring consumes (the raw→
         // abstract conversion stays up in PeriodContextBridge). Pure logic, no
@@ -154,11 +181,38 @@ let package = Package(
         // FernletPrimitives), and the domain-enum color extensions (ModelColors —
         // the §5a strip re-added package-side). Depends only on DomainModel;
         // deliberately NO app-navigation types (FernletTab/FernletSheet stay in the
-        // app). MainActor: SwiftUI surface. Fonts resolve by PostScript name — the
-        // font FILES stay registered by the app's Info.plist UIAppFonts.
+        // app). MainActor: SwiftUI surface. Builds for iOS and the Mac. Fonts resolve by
+        // PostScript name: the files are resources here, registered by the host app's
+        // `FernletFonts.register()` at launch. The UI sounds are resources here too; the
+        // `fernlet-cue-*` files stay in the app, where the system looks up a notification's sound.
         .target(
             name: "FernletUI",
             dependencies: ["FernletDomainModel"],
+            resources: [
+                // The seven faces and their SIL Open Font License texts (FernletFonts).
+                .process("Resources/Fonts"),
+                // The seven game sounds (FernletSound).
+                .process("Resources/Sounds"),
+            ],
+            swiftSettings: [
+                .defaultIsolation(MainActor.self),
+            ]
+        ),
+        // Layer 1.5 — Fernlet's look, shared with the Coach app: colours, sprites and dish art.
+        // It must never depend on any `Private*`, `AIProviders`, `CloudKitSync`, HealthKit-holding or
+        // location-history module (`WorldMapStore`). Builds for iOS and the Mac; in `MacReady`.
+        .target(
+            name: "FernletLook",
+            dependencies: ["FernletFoundation", "FernletDomainModel", "FernletUI"],
+            swiftSettings: [
+                .defaultIsolation(MainActor.self),
+            ]
+        ),
+        // Layer 1.5 — the exercise animations and the demonstration tile, shared with the Coach app.
+        // The same wall position as `FernletLook`. Builds for iOS and the Mac; in `MacReady`.
+        .target(
+            name: "FernletExerciseArt",
+            dependencies: ["FernletFoundation", "FernletDomainModel", "FernletUI"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]
@@ -471,14 +525,15 @@ let package = Package(
         // PayloadType also the envelope's typed view's cases; ItemNameModeration, whose name cap the
         // peer-name policy reads; and TrainerAuditEvent and ProximityTrustedPeerRecord with its
         // ProximityMode, the persisted records the vault builds and
-        // keeps and the policies and the review read). MainActor default: the vault and the two trust
+        // keeps and the policies and the review read) + FernletCoachPairing (`CoachMeetingNames`, the
+        // names both apps meet under, which `ProximityNamespace.coachMeeting` reads). MainActor default: the vault and the two trust
         // policies are main-actor classes, like the main-actor protocols, coordinator, managers and
         // store they serve, beside nonisolated value data and stateless seams (the namespace and its
         // vocabulary, the adapter, the bridge, the review, the export body, the audit and mode
         // conversions, the envelope's typed view and the name placeholders).
         .target(
             name: "FernletConnections",
-            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletCrypto", "FernletFoundation", "FernletDomainModel"],
+            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletCrypto", "FernletFoundation", "FernletDomainModel", "FernletCoachPairing"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]
@@ -582,3 +637,13 @@ let package = Package(
         ),
     ]
 )
+
+// Build for size (owner, 2026-12-27): release builds optimize for a smaller binary instead of speed.
+// The app's own setting (SWIFT_OPTIMIZATION_LEVEL = -Osize in the project's Release configurations)
+// does not reach package targets, so each target here asks for it itself. The flag comes after the
+// `-O` Xcode passes for a release build, and the last one wins. Debug builds and tests are unchanged.
+// Measured on the app's arm64 code: 52.2 MB at `-O`, 42.9 MB at `-Osize`.
+for target in package.targets where target.type == .regular {
+    target.swiftSettings = (target.swiftSettings ?? [])
+        + [.unsafeFlags(["-Osize"], .when(configuration: .release))]
+}

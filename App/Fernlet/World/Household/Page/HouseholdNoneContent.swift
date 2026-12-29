@@ -6,6 +6,7 @@
 // device. A device that can't meet someone new (no ultra-wideband) is told so here, and only here.
 
 import FernletDomainModel
+import FernletLook
 import FernletUI
 import SwiftUI
 

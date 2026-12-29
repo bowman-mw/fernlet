@@ -2,6 +2,14 @@
   "applinks": {
     "details": [
       {
+        "appIDs": ["3RTUPF8FFH.MBO.Fernlet"],
+        "components": [
+          { "/": "/plan/*", "comment": "A coach's workout plan." },
+          { "/": "/recipe/*", "comment": "A coach's recipe." },
+          { "/": "/coach-key/*", "comment": "A coach's new key for check-ins." }
+        ]
+      },
+      {
         "appIDs": ["3RTUPF8FFH.MBO.FernletLinkProbe"],
         "components": [
           { "/": "/probe/*", "comment": "Phase 0 link probe only. Temporary." }

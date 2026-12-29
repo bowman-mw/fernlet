@@ -59,6 +59,12 @@ public struct PendingProximityWorkoutShare: Identifiable, Equatable {
     public var senderDisplayName: String
     /// The sender's verified identity, when the transport has one.
     public var senderFingerprint: String?
+    /// The name the sender showed, cleaned for display; nil when they showed none and
+    /// ``senderDisplayName`` is the floor that stands in.
+    public var senderShownName: String?
+    /// The sender's verified signing key, when it is one they will show again; nil for a key that may have
+    /// been made for that one connection, which nothing lasting is filed under. Memory only.
+    public var senderSigningPublicKey: Data?
     /// When it arrived on this phone.
     public var receivedAt: Date
     /// What arrived.
@@ -68,11 +74,15 @@ public struct PendingProximityWorkoutShare: Identifiable, Equatable {
     public init(
         senderDisplayName: String,
         senderFingerprint: String?,
+        senderShownName: String? = nil,
+        senderSigningPublicKey: Data? = nil,
         receivedAt: Date,
         payload: ProximityWorkoutSharePayload
     ) {
         self.senderDisplayName = senderDisplayName
         self.senderFingerprint = senderFingerprint
+        self.senderShownName = senderShownName
+        self.senderSigningPublicKey = senderSigningPublicKey
         self.receivedAt = receivedAt
         self.payload = payload
     }

@@ -180,7 +180,7 @@ enum UITestSupport {
     /// whole app: every framed primitive, no store load. Consumed by `FernletApp`.
     static var worldFoundationGallery: String? { env["FERNLET_UI_TEST_WORLD_GALLERY"] }
 
-    /// `FERNLET_UI_TEST_FOOD_SCREEN=meal|macros|review|adjust|serving|recent|targets|chooser|veil|camera|cameraOff|remember|remembered|labelScan|productReview|mealPhoto|rememberDrink|productReviewDrink|recipeLabelScan`
+    /// `FERNLET_UI_TEST_FOOD_SCREEN=meal|macros|review|adjust|serving|recent|targets|chooser|veil|camera|cameraBarcode|cameraLabel|cameraOff|remember|remembered|labelScan|productReview|mealPhoto|rememberDrink|productReviewDrink|recipeLabelScan`
     /// — open that Food screen over the Food panel with fixtures (`FoodLaneScreen`): the World build's
     /// screenshots of sheets a simulator cannot reach by tapping. Consumed by `FoodView`.
     static var foodLaneScreen: String? { env["FERNLET_UI_TEST_FOOD_SCREEN"] }
@@ -300,6 +300,19 @@ enum UITestSupport {
     /// `FernletApp`.
     static var householdRecipeScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_RECIPES"] }
 
+    /// `FERNLET_UI_TEST_COACH_LINKS=<scene>`: one coach link page on a store in memory (`CoachLinkTestScene.names`:
+    /// `broken`, `decide`, `saved` …). Consumed by `FernletApp`.
+    static var coachLinkScene: String? { env["FERNLET_UI_TEST_COACH_LINKS"] }
+
+    /// `FERNLET_UI_TEST_COACH_MEET=<scene>`: one page of meeting a coach near by, or of a saved coach, on a store in memory
+    /// (`CoachMeetTestScene.names`: `list`, `compare`, `coach` …). Consumed by `FernletApp`; it also switches the feature on.
+    nonisolated
+    static var coachMeetScene: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_COACH_MEET"] }
+
+    /// `FERNLET_UI_TEST_COACH_EXERCISE=<scene>`: a coach's exercise page, its swap or its day, on a store in memory
+    /// (`CoachExerciseTestScene.names`: `video`, `swap`, `day` …). Consumed by `FernletApp`; it needs `-coachMeetingOn` too.
+    static var coachExerciseScene: String? { env["FERNLET_UI_TEST_COACH_EXERCISE"] }
+
     /// `FERNLET_UI_TEST_HOUSEHOLD_FOODS=<scene>` — one products and foods screen in a household (step 2e;
     /// `HouseholdFoodTestScenes.names`: `f_shelf`, `f_rae`, `f_scan2` …), the app's own screen on a store in memory with the
     /// drawing's foods. Consumed by `FernletApp`.
@@ -409,6 +422,9 @@ enum UITestSupport {
     static var householdJoinScene: String? { nil }
     static var householdPageScene: String? { nil }
     static var householdRecipeScene: String? { nil }
+    static var coachLinkScene: String? { nil }
+    static var coachMeetScene: String? { nil }
+    static var coachExerciseScene: String? { nil }
     static var householdFoodScene: String? { nil }
     static var householdGroceryScene: String? { nil }
     static var householdTableScene: String? { nil }

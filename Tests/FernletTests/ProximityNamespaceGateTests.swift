@@ -403,8 +403,8 @@ struct ProximityNamespaceGateTests {
         let store = makeTestStore()
         let radios = store.proximityNamespace.family.radios
         let profiles = [
-            ProximityPairProfile(auditArea: "recipeShare", radio: radios.mesh, advertisementMode: "recipe"),
-            ProximityPairProfile(auditArea: "recipeShare", radio: radios.pair, advertisementMode: "")
+            ProximityPairProfile(auditArea: "recipeShare", radio: radios.statedMesh, advertisementMode: "recipe", policy: .friendOnceVerified),
+            ProximityPairProfile(auditArea: "recipeShare", radio: radios.pair, advertisementMode: "", policy: .friendOnceVerified)
         ]
         // R2: bounded by the two profiles.
         for profile in profiles {
@@ -1008,7 +1008,7 @@ private enum GateFixtureApp {
     }
 
     /// Its payload vocabulary: its own session messages and titles, four payload tokens of which one
-    /// must arrive sealed and its thirty mesh messages, two capabilities with no legacy peers to assume
+    /// must arrive sealed and its twenty-nine mesh messages, two capabilities with no legacy peers to assume
     /// anything for, and its own record kinds and routed types.
     static func vocabulary() -> ProximityNamespace.Vocabulary {
         let meshToken = { (name: String) in "gate.mesh.\(name).v1" }

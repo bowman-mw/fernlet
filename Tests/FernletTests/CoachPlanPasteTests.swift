@@ -283,6 +283,8 @@ struct CoachPlanPasteTests {
             for alias in aliases {
                 let match = matcher.match(alias)
                 #expect(match == .same(as: name) || match == .known, "\(alias) reads as \(match)")
+                let stored = WorkoutExerciseCatalog.storedName(for: alias)
+                #expect(stored == alias || stored == name, "\(alias) is a name of \(stored)")
             }
         }
     }

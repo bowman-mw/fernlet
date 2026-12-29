@@ -1,4 +1,5 @@
 #if canImport(UIKit)
+import FernletLook
 import ProximityKit
 import UIKit
 import LocalPersistence
@@ -107,6 +108,10 @@ struct SettingsSheet: View {
     /// Presents the typed-gate ``DeleteEverythingSheet`` for this screen's Danger-zone row (the
     /// pushed Privacy & Data screen owns its own presentation and its own flow).
     @State private var showDeleteEverything = false
+    /// Whether the pages that look for a coach near by are up, over Settings.
+    @State private var isConnectingToCoach = false
+    /// A coach's copy that came in that meeting, until its page is up.
+    @State private var copyToShow: CoachCopyPlace?
     /// Sub-labels drop at accessibility sizes (5a·AX3): the breadcrumb line is the first casualty.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The World's framed look (set at the app's root): Settings draws its own framed search field
@@ -239,6 +244,11 @@ struct SettingsSheet: View {
         }
         // The typed-gate confirm (artboard 5e). The offer and iCloud claims are computed at
         // presentation time; nothing mutates until the sheet's armed confirm calls `runWipe`.
+        .modifier(CoachConnectCover(isOpen: $isConnectingToCoach, store: store, onSeeCoaches: { takeRequestedRoute(.coaches) }, onSeeCopy: { copy in
+            copyToShow = copy
+            takeRequestedRoute(.coaches)
+        }))
+        .task(id: store.mayShowCoaches) { if store.mayShowCoaches { store.coachBook.refresh() } }
         .sheet(isPresented: $showDeleteEverything) {
             DeleteEverythingSheet(
                 offer: deleteFlow.healthSampleOffer(
@@ -389,13 +399,11 @@ struct SettingsSheet: View {
                     .listRowBackground(Color.cream)
                 } else {
                     ForEach(results) { entry in
-                        SettingsListLink(route: entry.route, path: $settingsPath) {
-                            // Game feel, item 3: each result wears the icon of the tile it lives under.
-                            if framedLook != nil {
-                                SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: entry.route),
-                                                     title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+                        Group {
+                            if entry.route == .connectToCoach {
+                                Button { isConnectingToCoach = true } label: { searchResultLabel(entry) }
                             } else {
-                                FernletRowLabel(title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+                                SettingsListLink(route: entry.route, path: $settingsPath) { searchResultLabel(entry) }
                             }
                         }
                         .listRowBackground(Color.cream)
@@ -405,6 +413,17 @@ struct SettingsSheet: View {
         }
         .scrollContentBackground(.hidden)
         .fernletPageBackground()
+    }
+
+    /// Game feel, item 3: each result wears the icon of the tile it lives under.
+    @ViewBuilder
+    private func searchResultLabel(_ entry: SettingsSearchEntry) -> some View {
+        if framedLook != nil {
+            SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: entry.route),
+                                 title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+        } else {
+            FernletRowLabel(title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+        }
     }
 
     /// The route factory: the single place each sub-page destination is built, replacing the former
@@ -469,8 +488,8 @@ struct SettingsSheet: View {
                 .fernletPushedPage("Friends & Blocks")
                 // Someone you live with gets the household's Block and Report words (step 2c).
                 .environment(\.householdSafety, store.householdSafetyContext)
-        case .household:
-            householdPage
+        case .household, .coaches, .connectToCoach:
+            peoplePage(route)
         case .periodSensitive:
             PeriodSensitiveSettingsView(store: store)
         }
@@ -584,6 +603,7 @@ struct SettingsSheet: View {
             if store.listsHouseholdInSettings {
                 tileRow(single: true) { householdTile }
             }
+            CoachSettingsRows(store: store, isTiles: true, path: $settingsPath, isConnecting: $isConnectingToCoach)
         }
         SettingsHubGroup("Data & sources") {
             tileRow {
@@ -634,6 +654,13 @@ struct SettingsSheet: View {
     /// The Household tile's value: the household's name, or "Not in one".
     private var householdTileValue: Text {
         store.household.model.tileTitle?.label ?? Text(HouseholdCopy.notInOne)
+    }
+
+    /// The pages of the people the person lives or trains with. "Connect to a coach" opens over Settings
+    /// (`CoachConnectCover`), never as a page of it.
+    @ViewBuilder
+    private func peoplePage(_ route: SettingsRoute) -> some View {
+        if route == .household { householdPage } else { CoachesPage(store: store, copyToShow: $copyToShow) }
     }
 
     /// Settings › Household (household step 2c): the page, its handlers and the sheets it opens
@@ -872,6 +899,7 @@ struct SettingsSheet: View {
                 }
                 .accessibilityIdentifier("settings.row.household")
             }
+            CoachSettingsRows(store: store, isTiles: false, path: $settingsPath, isConnecting: $isConnectingToCoach)
         } header: {
             hubSectionHeader("Friends")
         }
@@ -977,6 +1005,12 @@ struct SettingsSheet: View {
             FernletRowLabel(title: Text(title), detail: detail)
                 .padding(.vertical, detail == nil ? 0 : 7)
         }
+    }
+
+    /// ``hubToggle(_:detail:isOn:)`` with its second line cut short: More beside the switch shows `full`.
+    private func hubToggle(_ title: LocalizedStringKey, short: LocalizedStringKey, full: LocalizedStringKey,
+                           isOn: Binding<Bool>, identifier: String? = nil) -> some View {
+        SettingsMoreSwitchRow(title: Text(title), short: short, full: full, isOn: isOn, identifier: identifier)
     }
 
     private var dangerSection: some View {
@@ -1094,10 +1128,9 @@ struct SettingsSheet: View {
 
     private var memoriesTab: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Edit or remove the notes Fernlet keeps from journals, plus the local trends it is inferring.")
-                .font(FernletFramedFont.body)
-                .foregroundStyle(framedLook?.dim ?? Color.slate)
-                .fernletWrappingText()
+            SettingsMoreText(short: "Edit or remove the notes Fernlet keeps from journals.",
+                             full: "Edit or remove the notes Fernlet keeps from journals, plus the local trends it is inferring.",
+                             font: FernletFramedFont.body)
                 .padding(.horizontal, 4)
 
             CoreMemoryRememberSection(store: store, pendingDestructiveAction: $pendingDestructiveAction)
@@ -1341,9 +1374,13 @@ struct SettingsSheet: View {
         // Home's Today card. Settings keeps only this control-free explanation of what gentle
         // scoring means, written from what `Scoring` actually does (workout weight → 0,
         // redistributed to sleep/hydration/care; hydration target ×1.2; companion → .sick).
-        FernletFramedSection(header: nil, footer: Text("Feeling unwell? Mark “I'm unwell today” on the Today card, on Home. Scoring goes gentle for that day only: workouts stop counting against you, rest, water and personal care count for a little more, your water target nudges up, and your companion rests. It clears itself tomorrow.")) {
+        FernletFramedSection {
             hubToggle("Show calories", isOn: settingsBinding(\.showCalories))
         }
+        .settingsMoreFooter(
+            short: "Feeling unwell? Mark “I'm unwell today” on the Today card, on Home.",
+            full: "Feeling unwell? Mark “I'm unwell today” on the Today card, on Home. Scoring goes gentle for that day only: workouts stop counting against you, rest, water and personal care count for a little more, your water target nudges up, and your companion rests. It clears itself tomorrow."
+        )
     }
 
     /// The body profile (HealthKit-synced) and the nutrition targets editor.
@@ -1379,7 +1416,7 @@ struct SettingsSheet: View {
                     .fernletWrappingText()
                     .accessibilityIdentifier("settings.ai.gettingReadyNote")
             }
-            hubToggle("Web nutrition lookup", detail: Text("When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, you can also tap to look up an unknown scanned barcode on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission."), isOn: webNutritionLookupBinding)
+            hubToggle("Web nutrition lookup", detail: Text("When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, a scanned barcode Fernlet doesn't know can also be looked up on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission."), isOn: webNutritionLookupBinding)
                 .disabled(store.settings.aiStatus == .off)
             hubToggle("Weather-aware recovery prompts", detail: Text("On heavy, gloomy days Fernlet can offer a gentle recovery nudge. Uses your approximate location for weather only, never stored or shared."), isOn: weatherPromptsBinding)
             // The Apple Weather credit WeatherKit's terms ask for, where the feature is chosen: its own
@@ -1428,7 +1465,10 @@ struct SettingsSheet: View {
     private var bodySignalsSection: some View {
         FernletFramedSection(header: Text("Body signals"),
                              footer: Text("This is a wellbeing reflection, not medical advice. If you're worried about how you feel, please talk to a health professional.")) {
-            hubToggle("Notice body tension", detail: Text("When this is on, Fernlet gently compares your heart rate variability, resting heart rate, respiration, and sleeping wrist temperature from Apple Health with your own usual range — never anyone else's — and may quietly note when your body seems a bit more tense than usual. Estimated and stored on this device only."), isOn: stressAwarenessBinding)
+            hubToggle("Notice body tension",
+                      short: "Compares Apple Health readings with your own usual range. Estimated and stored on this device only.",
+                      full: "When this is on, Fernlet gently compares your heart rate variability, resting heart rate, respiration, and sleeping wrist temperature from Apple Health with your own usual range — never anyone else's — and may quietly note when your body seems a bit more tense than usual. Estimated and stored on this device only.",
+                      isOn: stressAwarenessBinding)
         }
         if store.settings.stressAwarenessEnabled && !storagePreferencesStore.preferences.healthKitMasterEnabled {
             FernletNotice("Body signals needs Apple Health. Turn on “Share with Health” under Settings › Health to feed it.", tone: .warn)
@@ -1439,8 +1479,7 @@ struct SettingsSheet: View {
     /// and the reschedule-on-time-change handler.
     private var remindersSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            FernletFramedSection(header: Text("Reminders"),
-                                 footer: Text("One gentle nudge a day — however the day went, a small note of care still counts. Change or turn it off any time.")) {
+            FernletFramedSection("Reminders") {
                 hubToggle("Daily check-in", isOn: dailyCheckInBinding)
                 if dailyCheckInEnabled {
                     // Game feel, item 3: the time on a framed chip that opens the World wheel, in place
@@ -1449,13 +1488,17 @@ struct SettingsSheet: View {
                                     identifier: "settings.reminders.time")
                 }
             }
+            .settingsMoreFooter(short: "One gentle nudge a day. Change or turn it off any time.",
+                                full: "One gentle nudge a day — however the day went, a small note of care still counts. Change or turn it off any time.")
             if dailyCheckInAuthDenied {
                 FernletNotice("Notifications are off for Fernlet in iOS Settings — allow them there and this toggle will work.", tone: .warn)
             }
             // G8: one switch for every gentle reminder card on Home (forgotten good things, seasonal rhythm).
             FernletFramedSection {
-                hubToggle("Gentle reminders", detail: Text("Now and then Home brings back a good thing from before — a recipe, a calm tool, a favourite meal — or what this time of year was like for you last year. Never more than two a day."), isOn: settingsBinding(\.gentleRemindersEnabled))
-                    .accessibilityIdentifier("settings.toggle.gentleReminders")
+                hubToggle("Gentle reminders",
+                          short: "Now and then Home brings back a good thing from before. Never more than two a day.",
+                          full: "Now and then Home brings back a good thing from before — a recipe, a calm tool, a favourite meal — or what this time of year was like for you last year. Never more than two a day.",
+                          isOn: settingsBinding(\.gentleRemindersEnabled), identifier: "settings.toggle.gentleReminders")
             }
         }
         .task { await loadDailyCheckInState() }
@@ -1723,7 +1766,7 @@ struct SettingsSheet: View {
         HStack(spacing: 12) {
             FernletIconTile(size: 34) {
                 // The log sheets' own icon set (game feel, gf-log-sheets), so a task wears one icon everywhere.
-                WorldSpriteView(sprite: PersonalCareSprites.sprite(forSymbol: task.systemImage), scale: 2,
+                WorldPlaqueIcon(sprite: PersonalCareSprites.sprite(forSymbol: task.systemImage), scale: 2,
                                 tint: PersonalCareSprites.tint(forSymbol: task.systemImage))
             }
             // `displayLabel`: the stored `label` is the frozen English a built-in task was first
@@ -2142,7 +2185,7 @@ struct SettingsSheet: View {
                             detail: Text(memory.sourceDate.formatted(.dateTime.month(.abbreviated).day().year())))
                 .padding(.vertical, 10)
             Button { editingMemory = memory } label: {
-                FernletIconTile(size: 32, isControl: true) { WorldSpriteView(sprite: WorldSprites.pen, scale: 2) }
+                FernletIconTile(size: 32, isControl: true) { WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2) }
             }
             .buttonStyle(.plain)
             .fernletIconButton("Edit memory")
@@ -2541,8 +2584,7 @@ struct AppLockSettingsView: View {
     // Moved here from Privacy & Data, where it sat under an "App lock data" header above the
     // Delete everything button and described neither. The note under Manage.
     private var actionsCard: some View {
-        FernletFramedSection(header: Text("Manage"),
-                             footer: Text("Fernlet protects your data with its own passcode, separate from your device passcode. Removing your device passcode won't affect your Fernlet app lock or erase your protected data.")) {
+        FernletFramedSection("Manage") {
             Button {
                 showChangePasscode = true
             } label: {
@@ -2567,6 +2609,10 @@ struct AppLockSettingsView: View {
             .buttonStyle(FernletRowButtonStyle())
             .accessibilityIdentifier("appLock.turnOffPasscode")
         }
+        .settingsMoreFooter(
+            short: "Fernlet protects your data with its own passcode, separate from your device passcode.",
+            full: "Fernlet protects your data with its own passcode, separate from your device passcode. Removing your device passcode won't affect your Fernlet app lock or erase your protected data."
+        )
     }
 
     private var biometricCard: some View {

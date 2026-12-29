@@ -664,7 +664,7 @@ struct MeshContinuationDisagreementTests {
         rig.openGate(at: 1)
         #expect(rig.nodes[1].manager.sessionState == .activeForeground,
                 "the precondition: a live FOREGROUND session, which is what this item takes away")
-        #expect(rig.nodes[1].manager.mayCommitRoutedHeartLedgerJudgement,
+        #expect(rig.nodes[1].manager.mayCommitRoutedLedgerJudgement,
                 "and an open heart stage, so the closure below is this cell's doing")
         return (rig, ledger)
     }
@@ -710,7 +710,7 @@ struct MeshContinuationDisagreementTests {
         #expect(driver.taskDidStart(sceneIsDark: true) == .ownerless, "the task is adopted")
         #expect(recipient.sessionState == .continuingInBackground,
                 "and the mesh knows it is being continued rather than merely dark")
-        #expect(!recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(!recipient.mayCommitRoutedLedgerJudgement,
                 "so the heart stage's predicate is closed — a continued mesh custodies ciphertext and judges nothing")
 
         // 3. A heart sent now is held, unjudged and unmarked.
@@ -722,7 +722,7 @@ struct MeshContinuationDisagreementTests {
         let held = try #require(rig.routedIndex(1)?.record(for: key))
         #expect(held.isComplete, "but it HOLDS the ciphertext — custody is ciphertext-only")
         #expect(held.deliveredAt == nil, "and stamps no delivery")
-        #expect(!recipient.routedHeartRefusedKeys.contains(key),
+        #expect(!recipient.routedJudgementRefusedKeys.contains(key),
                 "and marks nothing: a closed predicate is retryable by construction")
 
         // 4. The person comes back. One foreground edge on each leg, and exactly one ack.
@@ -747,7 +747,7 @@ struct MeshContinuationDisagreementTests {
     /// This is the cell the first draft reddens. A `BGContinuedProcessingTask` is delivered promptly
     /// after the submission, normally with the app still on screen, so raising at the delivery put a
     /// live FOREGROUND mesh into `continuingInBackground` and closed
-    /// `mayCommitRoutedHeartLedgerJudgement` while the person was using Fernlet — every routed heart
+    /// `mayCommitRoutedLedgerJudgement` while the person was using Fernlet — every routed heart
     /// deferring silently until they left the app and came back, which is a P6-scale outage bought
     /// for nothing. The delivery here is `.claimed` rather than ownerless, because that is the shape
     /// the host actually produces: a first peer commits, a request goes in, the system answers.
@@ -763,19 +763,19 @@ struct MeshContinuationDisagreementTests {
 
         #expect(recipient.sessionState == .activeForeground,
                 "so the session is exactly where it was — the person is still here")
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(recipient.mayCommitRoutedLedgerJudgement,
                 "and the heart stage stays OPEN: nothing defers while Fernlet is being used")
 
         driver.sceneDidGoDark()
 
         #expect(recipient.sessionState == .continuingInBackground,
                 "the dark scene is what hands the session over to the task")
-        #expect(!recipient.mayCommitRoutedHeartLedgerJudgement, "and closes the stage behind it")
+        #expect(!recipient.mayCommitRoutedLedgerJudgement, "and closes the stage behind it")
 
         driver.taskDidEnd(.appForegrounded)
 
         #expect(recipient.sessionState == .activeForeground, "the return gives the session leg back")
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement, "and reopens the stage")
+        #expect(recipient.mayCommitRoutedLedgerJudgement, "and reopens the stage")
         #expect(driver.consumePendingCompletion() == .succeeded,
                 "with exactly one completion owed for the task the person spent")
         #expect(driver.consumePendingCompletion() == nil, "and takeable once")
@@ -788,27 +788,27 @@ struct MeshContinuationDisagreementTests {
         defer { rig.teardown() }
         let recipient = rig.nodes[1].manager
         let driver = MeshContinuationDriver(meshNetworkManager: recipient)
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement, "corner 1: both legs open ⇒ open")
+        #expect(recipient.mayCommitRoutedLedgerJudgement, "corner 1: both legs open ⇒ open")
 
         driver.taskDidStart(sceneIsDark: false)
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(recipient.mayCommitRoutedLedgerJudgement,
                 "a task delivered to an app still ON SCREEN moves neither leg (item 6's fix round, F2)")
         driver.sceneDidGoDark()
 
         #expect(recipient.routedAccessGate.isOpen, "the raise touched the gate not at all")
-        #expect(!recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(!recipient.mayCommitRoutedLedgerJudgement,
                 "corner 2: gate OPEN, session continuing in the background ⇒ still closed")
 
         driver.taskDidEnd(.appForegrounded)
         pushGate(Self.backgroundedGate, at: 1, in: rig)
 
         #expect(recipient.sessionState == .activeForeground, "the gate push moved the session leg not at all")
-        #expect(!recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(!recipient.mayCommitRoutedLedgerJudgement,
                 "corner 3: gate CLOSED, session foreground ⇒ still closed")
 
         pushGate(MeshRoutedDrainRig.openGate, at: 1, in: rig)
 
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement, "corner 4: and only both together open it")
+        #expect(recipient.mayCommitRoutedLedgerJudgement, "corner 4: and only both together open it")
     }
 
     /// A second delivery on a live session re-raises nothing — the absorbed row, measured where a
@@ -858,7 +858,7 @@ struct MeshContinuationDisagreementTests {
                 "…the cancelled one — the app cannot serve a task it is wiping — taken exactly once")
         #expect(recipient.sessionState == .activeForeground,
                 "leg B: and returns the session leg; nothing else in shipping raises `.foregrounded`")
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(recipient.mayCommitRoutedLedgerJudgement,
                 "leg C: so a wipe does not close the heart stage for the life of the mesh")
         #expect(driver.state == .idle && driver.lastAudit == nil,
                 "and the projection is back where a driver is born, with nothing to present")
@@ -884,13 +884,13 @@ struct MeshContinuationDisagreementTests {
 
         #expect(recipient.sessionState == .continuingInBackground,
                 "and it moves a LIVE foreground mesh into the background for the turn it is held")
-        #expect(!recipient.mayCommitRoutedHeartLedgerJudgement, "deferring every routed heart meanwhile")
+        #expect(!recipient.mayCommitRoutedLedgerJudgement, "deferring every routed heart meanwhile")
 
         driver.taskDidEnd(.cancelled)
 
         #expect(driver.consumePendingCompletion() == .failed, "the handle is completed once, false")
         #expect(recipient.sessionState == .activeForeground, "the session leg is given straight back")
-        #expect(recipient.mayCommitRoutedHeartLedgerJudgement,
+        #expect(recipient.mayCommitRoutedLedgerJudgement,
                 "and the heart stage reopens: the pair on an unwanted task leaves nothing behind")
         #expect(driver.lastAudit == nil,
                 "with nothing to present about a background session that never existed")

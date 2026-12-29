@@ -16,9 +16,8 @@ them nothing. Fernlet also collects no telemetry or analytics of any kind (see t
 [no-tracking wall](Docs/No-Tracking-Wall.md)), so nothing would ever tell us after the fact that a
 claim was wrong. The evidence has to come first.
 
-The full working record, with every measurement, is
-[Docs/Accessibility-Nutrition-Labels.md](Docs/Accessibility-Nutrition-Labels.md). It is the source
-for everything below, and it is what Fernlet's App Store accessibility labels will be filled in from.
+Everything below comes from a working record of every measurement, which Fernlet's App Store
+accessibility labels will be filled in from too.
 
 ## Supported today
 
@@ -139,7 +138,7 @@ Because no field data will ever check these claims, the checking lives in the re
   hides what it covers from VoiceOver and is modal.
 - **Words stay words.** Spoken labels and Voice Control names are translated with the app's other
   text, while accessibility identifiers and stored values stay fixed, so a translation cannot break
-  a test or a saved setting ([the localization plan](Docs/Localization-Plan-2026-07-19.md)).
+  a test or a saved setting.
 
 What no machine checks: where VoiceOver's focus goes, whether a label that is present is also
 right, and whether a task can actually be completed. Those are why the device checks above exist.

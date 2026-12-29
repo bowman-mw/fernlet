@@ -129,11 +129,12 @@ private final class GameCueLog {
 
     // MARK: The files
 
-    /// Every game sound ships in the app, as a mono 16-bit WAV under half a second.
+    /// Every game sound ships in FernletUI, and nowhere else, as a mono 16-bit WAV under half a second.
     @Test func everyGameSoundShipsShort() throws {
         for sound in [FernletSound.knock, .paper, .click, .pop, .stamp, .coin, .chirp] {
-            let url = try #require(Bundle.main.url(forResource: sound.rawValue, withExtension: FernletSound.fileExtension),
-                                   "\(sound.fileName) is not in the app bundle")
+            let url = try #require(sound.fileURL, "\(sound.fileName) is not in FernletUI's bundle")
+            #expect(Bundle.main.url(forResource: sound.rawValue, withExtension: FernletSound.fileExtension) == nil,
+                    "\(sound.fileName) is in the app bundle as well")
             let data = try Data(contentsOf: url)
             let header = [UInt8](data.prefix(44))
             #expect(header.count == 44 && header[22] == 1 && header[34] == 16, "\(sound) is not mono 16-bit")
