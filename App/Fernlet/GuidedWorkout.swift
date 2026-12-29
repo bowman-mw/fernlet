@@ -220,8 +220,17 @@ struct GuidedWorkoutSheet: View {
         }
     }
 
+    /// The phase's page, in a box. A Debug build keeps a copy of the view built so far for every modifier step of a
+    /// `some View` property, and the four pages together are one large value: unboxed, `runner` and `body` held it
+    /// many times over and a lift's page used 940 KB of an iPhone's 1,024 KB main-thread stack (measured
+    /// 2026-12-29; Settings crashed the same way that day). The box has the same page inside every time, so each
+    /// page keeps its identity. Guard: `GuidedRunnerViewTypeSizeTests`.
+    private var phaseContent: AnyView {
+        AnyView(phasePage)
+    }
+
     /// The phase-appropriate scroll content.
-    @ViewBuilder private var phaseContent: some View {
+    @ViewBuilder private var phasePage: some View {
         if let run {
             switch run.phase {
             case .working: workingView(run)
@@ -544,7 +553,8 @@ struct GuidedWorkoutSheet: View {
             } else if let exercise = run.currentExercise {
                 GuidedLastRepCard(store: store, run: run)
                 GuidedSwitchCard(run: run)
-                exerciseCard(run, exercise)
+                // Boxed for the same reason as `phaseContent`: the card is the largest piece of this page.
+                AnyView(exerciseCard(run, exercise))
                 GuidedOutdoorDistanceCard(store: store)
                 GuidedPreviousLiftFix(store: store, run: run)
                 GuidedLoadPanel(store: store, exercise: exercise,
@@ -1783,3 +1793,23 @@ extension FernletStore {
         }
     }
 }
+
+#if DEBUG
+extension GuidedWorkoutSheet {
+    /// The bytes one value of each of the runner's outer views takes, read from the types without drawing anything.
+    /// `GuidedRunnerViewTypeSizeTests` holds them to limits, so a page put back inline turns a test red before it
+    /// overflows a phone's main-thread stack.
+    static var viewTypeByteSizes: [String: Int] {
+        [
+            "body": byteSize { $0.body },
+            "runner": byteSize { $0.runner },
+            "phaseContent": byteSize { $0.phaseContent },
+        ]
+    }
+
+    /// The size of the view `make` would build. `make` is never run: only its result type is read.
+    private static func byteSize<Content: View>(_ make: (GuidedWorkoutSheet) -> Content) -> Int {
+        MemoryLayout<Content>.size
+    }
+}
+#endif
