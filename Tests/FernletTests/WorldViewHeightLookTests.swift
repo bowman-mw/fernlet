@@ -122,6 +122,11 @@ struct WorldViewHeightLookTests {
                 #expect(WorldHeightHexLook(code: look.code) == look)
             }
         }
+        for band in 0..<WorldHeightLook.bandCount {
+            let park = WorldHeightHexLook(band: band, shade: 1).inPark(true)
+            #expect(WorldHeightHexLook(code: park.code) == park && !park.drawsAsToday)
+            #expect(park.isPark == (band <= WorldHeightHexLook.highestParkBand), "rock and snow are never green")
+        }
         #expect(WorldHeightHexLook(code: 40) == .flat && WorldHeightHexLook(code: 255) == .flat)
         #expect(WorldHeightHexLook(band: 99, shade: -9) == WorldHeightHexLook(band: 7, shade: -2))
         #expect(WorldHeightHexLook.flat.drawsAsToday && WorldHeightHexLook(band: 1, shade: 0).drawsAsToday)

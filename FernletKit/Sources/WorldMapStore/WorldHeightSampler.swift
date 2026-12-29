@@ -1,35 +1,59 @@
 import Foundation
 
-/// The look of one hex of a height-coloured map: its colour band and its shade step (``WorldHeightLook``). Two small
-/// whole numbers, so a map draws a handful of fills and never one per hex.
+/// The look of one hex of a height-coloured map: its colour band and its shade step (``WorldHeightLook``), and whether it
+/// draws park green. Small whole numbers, so a map draws a handful of fills and never one per hex.
 public nonisolated struct WorldHeightHexLook: Hashable, Sendable {
     /// The colour band, 0 (lowland green) to 7 (snow).
     public let band: Int
     /// The shade step, -2 (deep shadow) to +2 (brightly lit).
     public let shade: Int
+    /// Whether it draws park green in place of its band's colour, under the same shade. Never above
+    /// ``highestParkBand``: rock and snow stay, so a mountain park keeps its shape (the owner's pick 21 of 2026-12-28).
+    public let isPark: Bool
+
+    /// The highest band a park turns green: the last one below the rock.
+    public static let highestParkBand = 3
+    /// The bit of a ``code`` that says park.
+    private static let parkBit: UInt8 = 0x80
 
     /// Low, level ground: the look land has with no heights at all.
     public static let flat = WorldHeightHexLook(band: 0, shade: 0)
 
     /// A look, held to the bands and steps there are.
-    public init(band: Int, shade: Int) {
+    public init(band: Int, shade: Int, isPark: Bool = false) {
         self.band = min(max(band, 0), WorldHeightLook.bandCount - 1)
         self.shade = min(max(shade, WorldHeightLook.shadeSteps.lowerBound), WorldHeightLook.shadeSteps.upperBound)
+        self.isPark = isPark && band <= Self.highestParkBand
     }
 
-    /// The look packed into one byte (band times five, plus the shade step from 0), for a per-hex cache.
-    public var code: UInt8 { UInt8(band * WorldHeightLook.shadeSteps.count + shade - WorldHeightLook.shadeSteps.lowerBound) }
+    /// The look of the hex centred on the Mercator point (`x`, `y`), `across` wide, from the heights in metres at its
+    /// centre and one hex to the east, west, north and south: the band by the tree line there, the shade by the slope.
+    init(x: Double, y: Double, across: Double, height: Double, east: Double, west: Double, north: Double, south: Double) {
+        let centre = WebMercator.geo(x: x - x.rounded(.down), y: y), metres = across / WebMercator.unitsPerMetre(at: centre.latitude)
+        self.init(band: WorldHeightLook.band(height: height, treeLine: WorldHeightLook.treeLine(at: centre)),
+                  shade: WorldHeightLook.shadeStep(east: east, west: west, north: north, south: south, spacing: metres,
+                                                   exaggeration: WorldHeightLook.exaggeration(cellMetres: metres)))
+    }
+
+    /// The same hex, inside a park or not.
+    public func inPark(_ isPark: Bool) -> WorldHeightHexLook { WorldHeightHexLook(band: band, shade: shade, isPark: isPark) }
+
+    /// The look packed into one byte (band times five, plus the shade step from 0, and the top bit for a park), for a
+    /// per-hex cache.
+    public var code: UInt8 {
+        UInt8(band * WorldHeightLook.shadeSteps.count + shade - WorldHeightLook.shadeSteps.lowerBound) | (isPark ? Self.parkBit : 0)
+    }
 
     /// The look a ``code`` stands for; a byte that is no code reads as ``flat``.
     public init(code: UInt8) {
-        let steps = WorldHeightLook.shadeSteps.count
-        guard Int(code) < WorldHeightLook.bandCount * steps else { self = .flat; return }
-        self.init(band: Int(code) / steps, shade: Int(code) % steps + WorldHeightLook.shadeSteps.lowerBound)
+        let steps = WorldHeightLook.shadeSteps.count, look = Int(code & ~Self.parkBit)
+        guard look < WorldHeightLook.bandCount * steps else { self = .flat; return }
+        self.init(band: look / steps, shade: look % steps + WorldHeightLook.shadeSteps.lowerBound, isPark: code & Self.parkBit != 0)
     }
 
     /// Whether the hex draws exactly as it would with no heights: one of the two lowland bands, which share a colour,
-    /// and no shade.
-    public var drawsAsToday: Bool { band <= 1 && shade == 0 }
+    /// no shade and no park.
+    public var drawsAsToday: Bool { band <= 1 && shade == 0 && !isPark }
 }
 
 /// Reads one copy of the ``WorldHeightOverview`` many times in a row, for a map that asks for thousands of hexes in
@@ -114,12 +138,8 @@ public nonisolated struct WorldHeightSampler: Sendable {
     public mutating func hexLook(x: Double, y: Double, across: Double) -> WorldHeightHexLook {
         guard x.isFinite, y.isFinite, across.isFinite, across > 0 else { return .flat }
         let centre = WebMercator.geo(x: x - x.rounded(.down), y: y)
-        let metres = across / WebMercator.unitsPerMetre(at: centre.latitude)
-        let band = WorldHeightLook.band(height: height(latitude: centre.latitude, longitude: centre.longitude),
-                                        treeLine: WorldHeightLook.treeLine(at: centre))
-        let shade = WorldHeightLook.shadeStep(east: height(x: x + across, y: y), west: height(x: x - across, y: y),
-                                              north: height(x: x, y: y - across), south: height(x: x, y: y + across),
-                                              spacing: metres, exaggeration: WorldHeightLook.exaggeration(cellMetres: metres))
-        return WorldHeightHexLook(band: band, shade: shade)
+        return WorldHeightHexLook(x: x, y: y, across: across, height: height(latitude: centre.latitude, longitude: centre.longitude),
+                                  east: height(x: x + across, y: y), west: height(x: x - across, y: y),
+                                  north: height(x: x, y: y - across), south: height(x: x, y: y + across))
     }
 }

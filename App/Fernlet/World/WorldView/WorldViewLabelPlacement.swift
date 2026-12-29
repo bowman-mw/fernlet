@@ -172,7 +172,7 @@ nonisolated enum WorldViewLabelPlacement {
     }
 
     /// What the airport marks fill, at `scale`: a tower and its code beside its foot, a ring and (when `named`) its code.
-    private static func markRects(_ flights: WorldFlightMap, scale: Double, named: Bool) -> [CGRect] {
+    static func markRects(_ flights: WorldFlightMap, scale: Double, named: Bool) -> [CGRect] {
         let plate = { (code: String) in Double(code.count) * 8 + 10 + 3 }
         let towers = flights.found.map { mark -> CGRect in
             CGRect(x: Double(mark.mercator.x) * scale - 11, y: Double(mark.mercator.y) * scale - 20,

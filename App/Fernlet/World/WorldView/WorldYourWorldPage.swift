@@ -14,6 +14,8 @@ struct WorldYourWorldPage: View {
     let source: WorldAtlasMapView.Source
     /// The level it opens at.
     var initialLevel: AtlasZoomLevel = .world
+    /// The free zoom it opens at instead (``WorldAtlasMapView/initialZoom``).
+    var initialZoom: Double?
     /// Where it opens; nil opens on home.
     var initialCentre: GeoPoint?
     /// ‹ Passport: back to the passport's world page.
@@ -30,7 +32,8 @@ struct WorldYourWorldPage: View {
     var body: some View {
         GeometryReader { outer in
             ZStack(alignment: .top) {
-                WorldAtlasMapView(source: source, initialLevel: initialLevel, initialCentre: initialCentre,
+                WorldAtlasMapView(source: source, initialLevel: initialLevel, initialZoom: initialZoom,
+                                  initialCentre: initialCentre,
                                   chromeInsets: EdgeInsets(top: outer.safeAreaInsets.top + barHeight + 18, leading: 14,
                                                            bottom: outer.safeAreaInsets.bottom + 186, trailing: 14),
                                   onOpenCity: onOpenCity)

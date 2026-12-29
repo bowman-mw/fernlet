@@ -5,7 +5,8 @@ import WorldMapStore
 /// the level's uncovered hexes, the land they draw (the half-degree raster at World and Country; from State in the
 /// shore mask sampled over each hex, or without a mask the atlas's at its centre, kept per hex), the land the lines read
 /// (always the atlas's), the places looked up so far, and the crossed roads. With the heights overview it also works
-/// out each land hex's height look (``look(_:x:y:)``), kept per hex like the land.
+/// out each land hex's height look (``look(_:x:y:)``), kept per hex like the land; close in, where a land
+/// file is on the phone, from its 460 m heights and with its parks.
 nonisolated struct WorldViewMapFacts: Sendable {
     /// The hex detail the facts are for.
     let detail: AtlasZoomDetail
@@ -47,6 +48,16 @@ nonisolated struct WorldViewMapFacts: Sendable {
     /// The height look of the level's land hexes, per hex (``WorldHeightHexLook/code``): the model's cache, plus what
     /// this drawing worked out (handed back to the model).
     private(set) var looks: [HexCell: UInt8]
+    /// The downloaded land files' heights and parks, at the details that read them; nil farther out and with none.
+    let land: WorldViewLand?
+    /// Which ``WorldViewModel/landVersion`` the looks belong to.
+    let landVersion: Int
+    /// Reads ``land``'s heights at the three closest details; holds the square degrees one drawing touches.
+    private var fine: WorldFineHeightSampler?
+    /// What the drawing being built sees, and the parks along its rows once the first hex asks.
+    private var view: MapViewport?
+    private var parkRows: WorldParkRows?
+    private var firstParkRow = 0
 
     /// The named level the detail belongs to.
     var level: AtlasZoomLevel { detail.level }
@@ -56,7 +67,8 @@ nonisolated struct WorldViewMapFacts: Sendable {
          places: [HexCell: AtlasPlaceName?], roads: WorldRoadDrawing, lands: [HexCell: Bool],
          airports: Set<HexCell> = [], runways: [WorldViewRunway] = [], shore: (any WorldShoreReading)? = nil,
          wornRoads: WorldRoadDrawing = .none, wornRails: WorldRoadDrawing = .none, wornFerries: WorldRoadDrawing = .none,
-         rivers: WorldRiverTiles = .none, heights: WorldHeightOverview? = nil, looks: [HexCell: UInt8] = [:]) {
+         rivers: WorldRiverTiles = .none, heights: WorldHeightOverview? = nil, looks: [HexCell: UInt8] = [:],
+         land: WorldViewLand? = nil, landVersion: Int = 0) {
         self.detail = detail
         self.raster = raster
         self.atlas = atlas
@@ -73,9 +85,19 @@ nonisolated struct WorldViewMapFacts: Sendable {
         self.wornFerries = wornFerries
         self.rivers = rivers
         self.heights = heights
-        across = 3.0.squareRoot() * detail.hexGrid.radius
-        sampler = heights.flatMap { WorldHeightSampler(overview: $0, hexAcross: 3.0.squareRoot() * detail.hexGrid.radius) }
-        self.looks = heights == nil ? [:] : looks
+        let across = 3.0.squareRoot() * detail.hexGrid.radius
+        self.across = across
+        sampler = heights.flatMap { WorldHeightSampler(overview: $0, hexAcross: across) }
+        self.land = detail.halfSteps >= WorldViewLand.firstHalfSteps ? land : nil
+        self.landVersion = landVersion
+        fine = detail.halfSteps >= WorldViewLand.firstFineHalfSteps
+            ? land.map { WorldFineHeightSampler(field: $0.field, overview: heights, hexAcross: across) } : nil
+        self.looks = heights == nil && land == nil ? [:] : looks
+    }
+
+    /// Says what the drawing about to be built sees, so the parks are looked up along its rows alone.
+    mutating func begin(_ camera: WorldViewCamera) {
+        (view, parkRows) = (camera.viewport, nil)
     }
 
     /// Whether `hex` is uncovered.
@@ -93,15 +115,31 @@ nonisolated struct WorldViewMapFacts: Sendable {
     }
 
     /// The height look of the land hex `hex` (drawn at the unwrapped Mercator centre `x`, `y`): its colour band and
-    /// shade step from the overview, worked out once and kept (under ``WorldViewModel/maxCachedHexes``, as the land
-    /// is). ``WorldHeightHexLook/flat`` with no heights, so the hex draws as it always has.
+    /// shade step from the land file there (the closest details) or else from the overview, and whether it is in a park,
+    /// worked out once and kept (under ``WorldViewModel/maxCachedHexes``, as the land is). ``WorldHeightHexLook/flat`` with no heights, so the hex draws as it always has.
     mutating func look(_ hex: HexCell, x: Double, y: Double) -> WorldHeightHexLook {
-        guard sampler != nil else { return .flat }
+        guard sampler != nil || land != nil else { return .flat }
         if let known = looks[hex] { return WorldHeightHexLook(code: known) }
-        let look = sampler?.hexLook(x: x, y: y, across: across) ?? .flat
+        let ground = fine?.hexLook(x: x, y: y, across: across) ?? sampler?.hexLook(x: x, y: y, across: across) ?? .flat
+        let look = ground.inPark(isInPark(x: x, y: y))
         if looks.count >= WorldViewModel.maxCachedHexes { looks = [:] }
         looks[hex] = look.code
         return look
+    }
+
+    /// Whether the middle of the hex drawn at `x`, `y` is in a park. The first hex a drawing has not kept asks for the
+    /// parks along every row it sees; a drawing whose hexes are all kept never does.
+    private mutating func isInPark(x: Double, y: Double) -> Bool {
+        guard let land, !land.parks.isEmpty, let view else { return false }
+        let row = 1.5 * detail.hexGrid.radius
+        if parkRows == nil {
+            let pad = 4 * across
+            firstParkRow = Int(((view.minY - pad) / row).rounded(.down))
+            let last = min(Int(((view.minY + view.height + pad) / row).rounded(.up)), firstParkRow + WorldParkRows.maxRows - 1)
+            let latitudes = (firstParkRow...max(last, firstParkRow)).map { WebMercator.geo(x: 0.5, y: Double($0) * row).latitude }
+            parkRows = land.parks.rows(latitudes: latitudes, west: (view.minX - pad) * 360 - 180, east: (view.minX + view.width + pad) * 360 - 180)
+        }
+        return parkRows?.contains(row: Int((y / row).rounded()) - firstParkRow, longitude: x * 360 - 180) ?? false
     }
 
     /// Whether the hex at the unwrapped Mercator centre `x`, `y` has a place for the lines to compare (the atlas's land).
@@ -176,7 +214,8 @@ nonisolated struct WorldViewMapDrawing: Sendable {
     }
 
     /// One fill colour's hexes, with their edge colour and whether they are uncovered. With heights a screen has one
-    /// per colour band and shade step it shows, found and fogged apart (80 at most, far fewer in practice).
+    /// per colour band and shade step it shows and per shade of park green, found and fogged apart (90 at most, far fewer in
+    /// practice).
     struct HexFill: Sendable {
         let fill: UInt32, edge: UInt32
         let found: Bool
@@ -245,6 +284,7 @@ nonisolated struct WorldViewMapDrawing: Sendable {
         let camera = key.camera
         let visible = camera.visibleHexes(limit: WorldViewCamera.maxDrawnHexes)
         let corners = cornerOffsets(camera)
+        facts.begin(camera)
         // Keyed by found plus colour, never colour alone: a fogged and a found colour can never share a path.
         var fills: [UInt32: HexFill] = [:]
         var uncovered = Path()

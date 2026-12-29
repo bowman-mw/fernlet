@@ -26,15 +26,33 @@ struct WorldViewMapSpeedTests {
         let atlas: WorldAtlas
         let shore: WorldShoreMask
         let heights: WorldHeightOverview
+        /// The sample land files, when this Mac has them (`FERNLET_LAND_SAMPLES`); none on another machine.
+        let land: WorldViewLand?
+    }
+
+    /// The land files in the folder `FERNLET_LAND_SAMPLES` names, as the page reads them. Without it the land lines are
+    /// left out, so the test never needs a file that is not in the repository.
+    private static func land(_ heights: WorldHeightOverview) throws -> WorldViewLand? {
+        guard let folder = ProcessInfo.processInfo.environment["FERNLET_LAND_SAMPLES"] else { return nil }
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder).filter { $0.hasSuffix(".pack") }.sorted()
+        let regions = try names.map { try WorldLandRegion(data: Data(contentsOf: URL(filePath: folder).appending(path: $0))) }
+        var land: WorldViewLand?
+        let took = milliseconds {
+            land = WorldViewLand(field: WorldHeightField(overview: heights, regions: regions), parks: WorldParkIndex(regions: regions),
+                                 plans: WorldViewLandPlan.all(regions: regions, cities: [:], flights: .none))
+        }
+        print(String(format: "YW-SPEED land files %d prepared off the main actor in %.1f ms", regions.count, took))
+        return land
     }
 
     private static func packs() throws -> Packs {
         let atlasURL = try #require(Bundle.main.url(forResource: "WorldAtlas", withExtension: "pack"))
         let shoreURL = try #require(Bundle.main.url(forResource: "WorldShore", withExtension: "pack"))
         let heightsURL = try #require(Bundle.main.url(forResource: "WorldHeights", withExtension: "pack"))
+        let heights = try WorldHeightOverview(data: Data(contentsOf: heightsURL, options: .mappedIfSafe))
         return Packs(atlas: try WorldAtlas(data: Data(contentsOf: atlasURL, options: .mappedIfSafe)),
                      shore: try WorldShoreMask(data: Data(contentsOf: shoreURL, options: .mappedIfSafe)),
-                     heights: try WorldHeightOverview(data: Data(contentsOf: heightsURL, options: .mappedIfSafe)))
+                     heights: heights, land: try land(heights))
     }
 
     private static func camera(_ centre: GeoPoint, zoom: Double) -> WorldViewCamera {
@@ -114,6 +132,14 @@ struct WorldViewMapSpeedTests {
                     }
                     #expect(!drawing.hexes.isEmpty)
                 }
+                guard let land = packs.land, scene.zoom >= 3 else { continue }
+                let drawing = Self.measure(scene.name, (dark ? "dark" : "light") + " land files", key: key) {
+                    packs.heights.forgetTiles()
+                    land.field.forgetTiles()
+                    return WorldViewMapFacts(detail: detail, raster: raster, atlas: packs.atlas, found: found, places: [:],
+                                             roads: .none, lands: [:], shore: packs.shore, heights: packs.heights, land: land)
+                }
+                #expect(!drawing.hexes.isEmpty)
             }
         }
     }

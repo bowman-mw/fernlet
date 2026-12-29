@@ -223993,6 +223993,66 @@
         }
       }
     },
+    "worldView.park.spoken" : {
+      "comment" : "World view: VoiceOver name of a park's name on the map: its name, then what it is",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, park"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, parque"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, parque"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, parque"
+          }
+        }
+      }
+    },
+    "worldView.peak.spoken" : {
+      "comment" : "World view: VoiceOver name of a mountain drawn on the map: its name, then what it is",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, mountain"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, montaña"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, montaña"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, montaña"
+          }
+        }
+      }
+    },
     "worldView.plate.flights" : {
       "comment" : "Your world plate: the airports found, then every flight flown, e.g. 6 airports · 53 flights",
       "extractionState" : "extracted_with_value",

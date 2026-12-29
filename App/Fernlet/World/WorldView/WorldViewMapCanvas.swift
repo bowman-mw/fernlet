@@ -137,7 +137,7 @@ struct WorldViewMapCanvas: View {
         }.value
         guard !Task.isCancelled else { return }
         model.keepLands(built.lands, at: detail)
-        model.keepLooks(built.looks, at: detail)
+        model.keepLooks(built.looks, at: detail, version: start.landVersion)
         finished = key
         if drawing?.key.camera.detail == detail || !model.isLookingUpPlaces || drawing == nil { show(built.drawing) }
     }
@@ -165,7 +165,7 @@ struct WorldViewMapCanvas: View {
         context.translateBy(x: placement.centre.x, y: placement.centre.y)
         context.scaleBy(x: placement.scale, y: placement.scale)
         context.translateBy(x: -built.size.width / 2, y: -built.size.height / 2)
-        // Bounded: one entry per fill colour (five with no heights; with them, one per band and shade on screen).
+        // Bounded: one entry per fill colour (five with no heights; with them, one per band and shade on screen, 90 at most).
         for hexes in drawing.hexes {
             context.fill(hexes.path, with: .color(WorldPalette.rgb(hexes.fill)))
             context.stroke(hexes.path, with: .color(WorldPalette.rgb(hexes.edge)), lineWidth: WorldViewInk.hexEdgeWidth)
