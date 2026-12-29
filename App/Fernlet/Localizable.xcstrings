@@ -110652,6 +110652,24 @@
             "state" : "new",
             "value" : "%@ cal"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cal"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cal"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cal"
+          }
         }
       }
     },
@@ -110664,6 +110682,24 @@
             "state" : "new",
             "value" : "Each meal goes in with its name, calories and protein, carbs and fat. Meal photos and where you ate stay out."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada comida va con su nombre, calorías y proteína, carbohidratos y grasa. Las fotos y el lugar donde comiste se quedan fuera."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada comida va con su nombre, calorías y proteína, carbohidratos y grasa. Las fotos y el lugar donde comiste se quedan fuera."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada comida va con su nombre, calorías y proteína, carbohidratos y grasa. Las fotos y el lugar donde comiste se quedan fuera."
+          }
         }
       }
     },
@@ -110674,6 +110710,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@, %2$@"
           }
         }
@@ -110699,6 +110753,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los registros de comida son demasiado largos para un check-in. El día más antiguo, %2$@, se queda fuera."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los registros de comida son demasiado largos para un check-in. Los %1$lld días más antiguos, %2$@, se quedan fuera."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los registros de comida son demasiado largos para un check-in. El día más antiguo, %2$@, se queda fuera."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los registros de comida son demasiado largos para un check-in. Los %1$lld días más antiguos, %2$@, se quedan fuera."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los registros de comida son demasiado largos para un check-in. El día más antiguo, %2$@, se queda fuera."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los registros de comida son demasiado largos para un check-in. Los %1$lld días más antiguos, %2$@, se quedan fuera."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -110710,6 +110818,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "From Apple Health"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Salud"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Salud"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Salud"
           }
         }
       }
@@ -110723,6 +110849,24 @@
             "state" : "new",
             "value" : "%1$@, for %2$@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, en lugar de %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, en lugar de %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, en lugar de %2$@"
+          }
         }
       }
     },
@@ -110735,6 +110879,24 @@
             "state" : "new",
             "value" : "%@ g protein"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g de proteína"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g de proteína"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g de proteína"
+          }
         }
       }
     },
@@ -110745,6 +110907,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%lld s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%lld s"
           }
         }
@@ -110759,6 +110939,24 @@
             "state" : "new",
             "value" : "%1$@ for %2$@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
         }
       }
     },
@@ -110770,6 +110968,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Skipped"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitido"
           }
         }
       }
@@ -110783,6 +110999,24 @@
             "state" : "new",
             "value" : "Time"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
         }
       }
     },
@@ -110794,6 +111028,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "What %1$@ gets, %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que recibe %1$@, %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que recibe %1$@, %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que recibe %1$@, %2$@."
           }
         }
       }
@@ -110807,6 +111059,24 @@
             "state" : "new",
             "value" : "Last one sent %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último envío: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último envío: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último envío: %@"
+          }
         }
       }
     },
@@ -110818,6 +111088,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Make a check-in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparar un check-in"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparar un check-in"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparar un check-in"
           }
         }
       }
@@ -110831,6 +111119,24 @@
             "state" : "new",
             "value" : "Check-ins"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-ins"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-ins"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-ins"
+          }
         }
       }
     },
@@ -110842,6 +111148,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "About you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre ti"
           }
         }
       }
@@ -110866,6 +111190,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy, %2$@. Desactiva lo que quieras guardarte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los últimos %1$lld días, %2$@. Desactiva lo que quieras guardarte."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy, %2$@. Desactiva lo que quieras guardarte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los últimos %1$lld días, %2$@. Desactiva lo que quieras guardarte."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy, %2$@. Desactiva lo que quieras guardarte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los últimos %1$lld días, %2$@. Desactiva lo que quieras guardarte."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -110877,6 +111255,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Fernlet couldn’t put this check-in together. Switch something off, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no ha podido preparar este check-in. Desactiva algo e inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo preparar este check-in. Desactiva algo e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo preparar este check-in. Desactiva algo e inténtalo de nuevo."
           }
         }
       }
@@ -110890,6 +111286,24 @@
             "state" : "new",
             "value" : "From you"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tu parte"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tu parte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tu parte"
+          }
         }
       }
     },
@@ -110901,6 +111315,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your journal, periods, intimacy, friends and places never go in. %@ isn’t told what you leave out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, tu periodo, tu intimidad, tus amistades y tus lugares nunca se incluyen. %@ no sabe lo que dejas fuera."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, tu periodo, tu intimidad, tus amistades y tus lugares nunca se incluyen. %@ no sabe lo que dejas fuera."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, tu periodo, tu intimidad, tus amistades y tus lugares nunca se incluyen. %@ no sabe lo que dejas fuera."
           }
         }
       }
@@ -110914,6 +111346,24 @@
             "state" : "new",
             "value" : "There’s nothing in this check-in yet."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay nada en este check-in."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay nada en este check-in."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay nada en este check-in."
+          }
         }
       }
     },
@@ -110926,6 +111376,24 @@
             "state" : "new",
             "value" : "Off unless you turn it on"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado si no lo activas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado si no lo activas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado si no lo activas"
+          }
         }
       }
     },
@@ -110937,6 +111405,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Check-in for %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in para %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in para %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in para %@"
           }
         }
       }
@@ -110961,6 +111447,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Estos %lld días"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Estos %lld días"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Estos %lld días"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -110972,6 +111512,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "This week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana"
           }
         }
       }
@@ -110985,6 +111543,24 @@
             "state" : "new",
             "value" : "Your week, %@. Switch off anything you want to keep to yourself."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana, %@. Desactiva lo que quieras guardarte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana, %@. Desactiva lo que quieras guardarte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana, %@. Desactiva lo que quieras guardarte."
+          }
         }
       }
     },
@@ -110996,6 +111572,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ to %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "del %1$@ al %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "del %1$@ al %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "del %1$@ al %2$@"
           }
         }
       }
@@ -111009,6 +111603,24 @@
             "state" : "new",
             "value" : "It’s still ready here. If you leave this page, you make it again."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue listo aquí. Si sales de esta página, tendrás que prepararlo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue listo aquí. Si sales de esta página, tendrás que prepararlo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue listo aquí. Si sales de esta página, tendrás que prepararlo de nuevo."
+          }
         }
       }
     },
@@ -111020,6 +111632,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "None of your check-in reached %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada de tu check-in ha llegado a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada de tu check-in llegó a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada de tu check-in llegó a %@."
           }
         }
       }
@@ -111033,6 +111663,24 @@
             "state" : "new",
             "value" : "You choose what goes in, and look it over every time before you send it."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges qué incluir y lo revisas cada vez antes de enviarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges qué incluir y lo revisas cada vez antes de enviarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges qué incluir y lo revisas cada vez antes de enviarlo."
+          }
         }
       }
     },
@@ -111044,6 +111692,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Once you’ve sent a check-in, Fernlet can’t take it back or delete it for you. If you change your mind, ask %@ to delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando envíes un check-in, Fernlet no puede recuperarlo ni borrarlo por ti. Si cambias de opinión, pide a %@ que lo elimine."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vez que envíes un check-in, Fernlet no puede recuperarlo ni borrarlo por ti. Si cambias de opinión, pídele a %@ que lo elimine."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vez que envíes un check-in, Fernlet no puede recuperarlo ni borrarlo por ti. Si cambias de opinión, pídele a %@ que lo elimine."
           }
         }
       }
@@ -111057,6 +111723,24 @@
             "state" : "new",
             "value" : "%@ could keep a copy"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ podría guardar una copia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ podría guardar una copia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ podría guardar una copia"
+          }
         }
       }
     },
@@ -111068,6 +111752,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "I understand, go on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendido, continuar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendido, continuar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendido, continuar"
           }
         }
       }
@@ -111081,6 +111783,24 @@
             "state" : "new",
             "value" : "Only %@’s Fernlet Coach can open it. You hand it over when you’re together."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el Fernlet Coach de %@ puede abrirlo. Lo entregas cuando estáis juntos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el Fernlet Coach de %@ puede abrirlo. Lo entregas cuando están juntos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el Fernlet Coach de %@ puede abrirlo. Lo entregas cuando están juntos."
+          }
         }
       }
     },
@@ -111092,6 +111812,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your journal, periods, intimacy, friends and places can never go in a check-in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, tu periodo, tu intimidad, tus amistades y tus lugares nunca pueden ir en un check-in."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, tu periodo, tu intimidad, tus amistades y tus lugares nunca pueden ir en un check-in."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, tu periodo, tu intimidad, tus amistades y tus lugares nunca pueden ir en un check-in."
           }
         }
       }
@@ -111105,6 +111843,24 @@
             "state" : "new",
             "value" : "Check in with %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in con %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in con %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in con %@"
+          }
         }
       }
     },
@@ -111116,6 +111872,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Before your first one"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes del primero"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes del primero"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes del primero"
           }
         }
       }
@@ -111129,6 +111903,24 @@
             "state" : "new",
             "value" : "A check-in shows %@ how your week went, when you’re not training together."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un check-in le enseña a %@ cómo te ha ido la semana cuando no entrenáis juntos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un check-in le muestra a %@ cómo te fue en la semana cuando no entrenan juntos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un check-in le muestra a %@ cómo te fue en la semana cuando no entrenan juntos."
+          }
         }
       }
     },
@@ -111140,6 +111932,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "If you change your mind, ask %@ to delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cambias de opinión, pide a %@ que lo elimine."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cambias de opinión, pídele a %@ que lo elimine."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cambias de opinión, pídele a %@ que lo elimine."
           }
         }
       }
@@ -111153,6 +111963,24 @@
             "state" : "new",
             "value" : "Fernlet keeps a list of what you sent and when, but not the check-in itself."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet guarda una lista de lo que enviaste y cuándo, pero no el check-in."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet guarda una lista de lo que enviaste y cuándo, pero no el check-in."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet guarda una lista de lo que enviaste y cuándo, pero no el check-in."
+          }
         }
       }
     },
@@ -111164,6 +111992,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@ has your check-in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ya tiene tu check-in"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ya tiene tu check-in"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ya tiene tu check-in"
           }
         }
       }
@@ -111177,6 +112023,24 @@
             "state" : "new",
             "value" : "Handed over %1$@ at %2$@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregado: %1$@, %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregado: %1$@, %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregado: %1$@, %2$@."
+          }
         }
       }
     },
@@ -111188,6 +112052,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Going to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando a %@"
           }
         }
       }
@@ -111201,6 +112083,24 @@
             "state" : "new",
             "value" : "Your check-in"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu check-in"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu check-in"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu check-in"
+          }
         }
       }
     },
@@ -111212,6 +112112,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "If you stop now, %@ gets none of it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si paras ahora, %@ no recibe nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si detienes ahora, %@ no recibe nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si detienes ahora, %@ no recibe nada."
           }
         }
       }
@@ -111225,6 +112143,24 @@
             "state" : "new",
             "value" : "All of it goes in, or none of it."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va entera o no va."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va entera o no va."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va entera o no va."
+          }
         }
       }
     },
@@ -111236,6 +112172,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Areas to work around"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas que cuidar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas que cuidar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas que cuidar"
           }
         }
       }
@@ -111260,6 +112214,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "OK, se incluye %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "OK, se incluyen %lld"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "OK, se incluye %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "OK, se incluyen %lld"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "OK, se incluye %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "OK, se incluyen %lld"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -111271,6 +112279,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@ isn’t told about the ones you leave out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no sabe cuáles dejas fuera."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no sabe cuáles dejas fuera."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no sabe cuáles dejas fuera."
           }
         }
       }
@@ -111284,6 +112310,24 @@
             "state" : "new",
             "value" : "Pick the ones %@ should read. None goes in unless you pick it."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige las que %@ debe leer. No se incluye ninguna si no la eliges."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige las que %@ debe leer. No se incluye ninguna si no la eliges."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige las que %@ debe leer. No se incluye ninguna si no la eliges."
+          }
         }
       }
     },
@@ -111295,6 +112339,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your own note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propia nota"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propia nota"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propia nota"
           }
         }
       }
@@ -111308,6 +112370,24 @@
             "state" : "new",
             "value" : "age"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "edad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "edad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "edad"
+          }
         }
       }
     },
@@ -111319,6 +112399,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "what to avoid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "qué evitar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "qué evitar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "qué evitar"
           }
         }
       }
@@ -111332,6 +112430,24 @@
             "state" : "new",
             "value" : "food"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comida"
+          }
         }
       }
     },
@@ -111343,6 +112459,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "goal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objetivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objetivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objetivo"
           }
         }
       }
@@ -111356,6 +112490,24 @@
             "state" : "new",
             "value" : "injury notes"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notas sobre lesiones"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notas sobre lesiones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notas sobre lesiones"
+          }
         }
       }
     },
@@ -111367,6 +112519,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "measurements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "medidas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "medidas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "medidas"
           }
         }
       }
@@ -111380,6 +112550,24 @@
             "state" : "new",
             "value" : "a note"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una nota"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una nota"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una nota"
+          }
         }
       }
     },
@@ -111391,6 +112579,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "sleep"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sueño"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sueño"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sueño"
           }
         }
       }
@@ -111404,6 +112610,24 @@
             "state" : "new",
             "value" : "water"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agua"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agua"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agua"
+          }
         }
       }
     },
@@ -111415,6 +112639,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "weight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "peso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "peso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "peso"
           }
         }
       }
@@ -111428,6 +112670,24 @@
             "state" : "new",
             "value" : "workouts"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamientos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamientos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamientos"
+          }
         }
       }
     },
@@ -111440,6 +112700,24 @@
             "state" : "new",
             "value" : "Also says"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También dice"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También dice"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También dice"
+          }
         }
       }
     },
@@ -111451,6 +112729,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, and %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ y %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ y %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ y %2$@"
           }
         }
       }
@@ -111475,6 +112771,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tu plan está guardado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tus %lld planes están guardados"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tu plan está guardado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tus %lld planes están guardados"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tu plan está guardado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tus %lld planes están guardados"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -111486,6 +112836,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "the %@ video arrived"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha llegado el vídeo de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llegó el video de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llegó el video de %@"
           }
         }
       }
@@ -111510,6 +112878,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ha llegado %lld vídeo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "han llegado %lld vídeos"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "llegó %lld video"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "llegaron %lld videos"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "llegó %lld video"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "llegaron %lld videos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -111522,6 +112944,24 @@
             "state" : "new",
             "value" : "Avoid"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evitar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evitar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evitar"
+          }
         }
       }
     },
@@ -111533,6 +112973,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar"
           }
         }
       }
@@ -111553,6 +113011,60 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "The last %1$lld days, %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los últimos %1$lld días, %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los últimos %1$lld días, %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hoy, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los últimos %1$lld días, %2$@"
                 }
               }
             }
@@ -111580,6 +113092,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día, todas las comidas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días, todas las comidas"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día, todas las comidas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días, todas las comidas"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día, todas las comidas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días, todas las comidas"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -111592,6 +113158,24 @@
             "state" : "new",
             "value" : "Hand it to %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregar a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregar a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregar a %@"
+          }
         }
       }
     },
@@ -111602,6 +113186,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@, %2$@"
           }
         }
@@ -111616,6 +113218,24 @@
             "state" : "new",
             "value" : "None"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
         }
       }
     },
@@ -111627,6 +113247,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nota"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nota"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nota"
           }
         }
       }
@@ -111640,6 +113278,24 @@
             "state" : "new",
             "value" : "Not going in: your %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se incluye: %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se incluye: %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se incluye: %@."
+          }
         }
       }
     },
@@ -111651,6 +113307,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Look it over"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar"
           }
         }
       }
@@ -111664,6 +113338,24 @@
             "state" : "new",
             "value" : "See all"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todo"
+          }
         }
       }
     },
@@ -111675,6 +113367,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@ a night"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por noche"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por noche"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por noche"
           }
         }
       }
@@ -111688,6 +113398,24 @@
             "state" : "new",
             "value" : "%@ a night, from Apple Health"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por noche, de Salud"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por noche, de Salud"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por noche, de Salud"
+          }
         }
       }
     },
@@ -111699,6 +113427,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "To %@, your coach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para %@, tu coach"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para %@, tu coach"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para %@, tu coach"
           }
         }
       }
@@ -111712,6 +113458,24 @@
             "state" : "new",
             "value" : "%@ a day"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ al día"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ al día"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ al día"
+          }
         }
       }
     },
@@ -111723,6 +113487,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your week, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana, %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana, %@"
           }
         }
       }
@@ -111736,6 +113518,24 @@
             "state" : "new",
             "value" : "%lld, every set"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, todas las series"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, todas las series"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, todas las series"
+          }
         }
       }
     },
@@ -111747,6 +113547,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%lld, sets and weights"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, con series y pesos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, con series y pesos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, con series y pesos"
           }
         }
       }
@@ -111760,6 +113578,24 @@
             "state" : "new",
             "value" : "%@ is too big for an upper arm."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es demasiado para un brazo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es demasiado para un brazo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es demasiado para un brazo."
+          }
         }
       }
     },
@@ -111771,6 +113607,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ is too big for an upper arm. Did you mean %2$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es demasiado para un brazo. ¿Querías decir %2$@?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es demasiado para un brazo. ¿Querías decir %2$@?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es demasiado para un brazo. ¿Querías decir %2$@?"
           }
         }
       }
@@ -111784,6 +113638,24 @@
             "state" : "new",
             "value" : "%@ is too small for an upper arm."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es muy poco para un brazo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es muy poco para un brazo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es muy poco para un brazo."
+          }
         }
       }
     },
@@ -111795,6 +113667,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "That isn’t a number."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es un número."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es un número."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es un número."
           }
         }
       }
@@ -111808,6 +113698,24 @@
             "state" : "new",
             "value" : "%@ is too big for a waist."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es demasiado para una cintura."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es demasiado para una cintura."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es demasiado para una cintura."
+          }
         }
       }
     },
@@ -111819,6 +113727,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ is too big for a waist. Did you mean %2$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es demasiado para una cintura. ¿Querías decir %2$@?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es demasiado para una cintura. ¿Querías decir %2$@?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es demasiado para una cintura. ¿Querías decir %2$@?"
           }
         }
       }
@@ -111832,6 +113758,24 @@
             "state" : "new",
             "value" : "%@ is too small for a waist."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es muy poco para una cintura."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es muy poco para una cintura."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es muy poco para una cintura."
+          }
         }
       }
     },
@@ -111843,6 +113787,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Or ask %@ to use another of their devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pide a %@ que use otro de sus dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pídele a %@ que use otro de sus dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pídele a %@ que use otro de sus dispositivos."
           }
         }
       }
@@ -111856,6 +113818,24 @@
             "state" : "new",
             "value" : "It doesn’t have the key that opens check-ins. Your check-in didn’t go over."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tiene la clave que abre los check-ins. Tu check-in no se ha enviado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tiene la clave que abre los check-ins. Tu check-in no se envió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tiene la clave que abre los check-ins. Tu check-in no se envió."
+          }
         }
       }
     },
@@ -111867,6 +113847,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@’s device can’t take it yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo de %@ aún no puede recibirlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo de %@ todavía no puede recibirlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo de %@ todavía no puede recibirlo"
           }
         }
       }
@@ -111880,6 +113878,24 @@
             "state" : "new",
             "value" : "On a new device the key can take a few minutes. Then try again."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un dispositivo nuevo, la clave puede tardar unos minutos. Luego, inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un dispositivo nuevo, la clave puede tardar unos minutos. Luego, inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un dispositivo nuevo, la clave puede tardar unos minutos. Luego, inténtalo de nuevo."
+          }
         }
       }
     },
@@ -111891,6 +113907,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your check-in didn’t go over."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu check-in no se ha enviado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu check-in no se envió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu check-in no se envió."
           }
         }
       }
@@ -111904,6 +113938,24 @@
             "state" : "new",
             "value" : "%@ oz"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ oz"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ oz"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ oz"
+          }
         }
       }
     },
@@ -111915,6 +113967,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nota"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nota"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nota"
           }
         }
       }
@@ -111939,6 +114009,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ sigue teniendo el check-in que enviaste. Para que lo elimine, pídeselo a %3$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ sigue teniendo los %2$lld check-ins que enviaste. Para que los elimine, pídeselo a %3$@."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ sigue teniendo el check-in que enviaste. Para que lo elimine, pídeselo a %3$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ sigue teniendo los %2$lld check-ins que enviaste. Para que los elimine, pídeselo a %3$@."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ sigue teniendo el check-in que enviaste. Para que lo elimine, pídeselo a %3$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ sigue teniendo los %2$lld check-ins que enviaste. Para que los elimine, pídeselo a %3$@."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -111950,6 +114074,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Movements to avoid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movimientos que evitar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movimientos que evitar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movimientos que evitar"
           }
         }
       }
@@ -111963,6 +114105,24 @@
             "state" : "new",
             "value" : "%1$@. From your areas to work around. %2$@ sees the movement, not why."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. De tus zonas que cuidar. %2$@ ve el movimiento, no el motivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. De tus zonas que cuidar. %2$@ ve el movimiento, no el motivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. De tus zonas que cuidar. %2$@ ve el movimiento, no el motivo."
+          }
         }
       }
     },
@@ -111974,6 +114134,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Food logs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros de comida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros de comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros de comida"
           }
         }
       }
@@ -111987,6 +114165,24 @@
             "state" : "new",
             "value" : "Injury notes"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas sobre lesiones"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas sobre lesiones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas sobre lesiones"
+          }
         }
       }
     },
@@ -111998,6 +114194,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@. Pick which go in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Elige cuáles incluir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Elige cuáles incluir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Elige cuáles incluir."
           }
         }
       }
@@ -112011,6 +114225,24 @@
             "state" : "new",
             "value" : "your own note"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu propia nota"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu propia nota"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu propia nota"
+          }
         }
       }
     },
@@ -112022,6 +114254,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Measurements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medidas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medidas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medidas"
           }
         }
       }
@@ -112035,6 +114285,24 @@
             "state" : "new",
             "value" : "Leave one empty and it isn’t sent. Fernlet doesn’t keep these anywhere else."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si dejas una vacía, no se envía. Fernlet no las guarda en ningún otro sitio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si dejas una vacía, no se envía. Fernlet no las guarda en ningún otro lugar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si dejas una vacía, no se envía. Fernlet no las guarda en ningún otro lugar."
+          }
         }
       }
     },
@@ -112046,6 +114314,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Type any you took lately"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe las que hayas tomado hace poco"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe las que hayas tomado últimamente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe las que hayas tomado últimamente"
           }
         }
       }
@@ -112059,6 +114345,24 @@
             "state" : "new",
             "value" : "Type any you took this week"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe las que hayas tomado esta semana"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe las que tomaste esta semana"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe las que tomaste esta semana"
+          }
         }
       }
     },
@@ -112070,6 +114374,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "A short note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nota corta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nota corta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nota corta"
           }
         }
       }
@@ -112083,6 +114405,24 @@
             "state" : "new",
             "value" : "Write it fresh each time"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escríbela de nuevo cada vez"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escríbela de nuevo cada vez"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escríbela de nuevo cada vez"
+          }
         }
       }
     },
@@ -112094,6 +114434,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "A short note for %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nota corta para %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nota corta para %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nota corta para %@"
           }
         }
       }
@@ -112114,6 +114472,60 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld nights, from Apple Health"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noche, de Salud"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noches, de Salud"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noche, de Salud"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noches, de Salud"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noche, de Salud"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noches, de Salud"
                 }
               }
             }
@@ -112141,6 +114553,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noches"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noches"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noches"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -112152,6 +114618,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ on %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ el %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ el %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ el %2$@"
           }
         }
       }
@@ -112165,6 +114649,60 @@
             "state" : "new",
             "value" : "%lld done"
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -112176,6 +114714,60 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%lld done, with sets and reps"
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho, con series y repeticiones"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos, con series y repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho, con series y repeticiones"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos, con series y repeticiones"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho, con series y repeticiones"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos, con series y repeticiones"
+                }
+              }
+            }
           }
         }
       }
@@ -112189,6 +114781,60 @@
             "state" : "new",
             "value" : "%lld done, with sets, reps and weights"
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho, con series, repeticiones y pesos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos, con series, repeticiones y pesos"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho, con series, repeticiones y pesos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos, con series, repeticiones y pesos"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hecho, con series, repeticiones y pesos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hechos, con series, repeticiones y pesos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -112200,6 +114846,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Fernlet keeps this list, not the check-ins. To have one deleted, ask %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet guarda esta lista, no los check-ins. Para que se elimine alguno, pídeselo a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet guarda esta lista, no los check-ins. Para que se elimine alguno, pídeselo a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet guarda esta lista, no los check-ins. Para que se elimine alguno, pídeselo a %@."
           }
         }
       }
@@ -112213,6 +114877,24 @@
             "state" : "new",
             "value" : "What you’ve sent"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que has enviado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que enviaste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que enviaste"
+          }
         }
       }
     },
@@ -112224,6 +114906,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, clip %2$lld of %3$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, clip %2$lld de %3$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, clip %2$lld de %3$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, clip %2$lld de %3$lld"
           }
         }
       }
@@ -112248,6 +114948,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosa que trabajar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosas que trabajar"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosa que trabajar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosas que trabajar"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosa que trabajar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosas que trabajar"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -112259,6 +115013,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Delete this copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar esta copia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar esta copia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar esta copia"
           }
         }
       }
@@ -112283,6 +115055,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El clip, en qué trabajar y las medidas se borran de este móvil."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los %lld clips, en qué trabajar y las medidas se borran de este móvil."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El clip, en qué trabajar y las medidas se borran de este teléfono."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los %lld clips, en qué trabajar y las medidas se borran de este teléfono."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El clip, en qué trabajar y las medidas se borran de este teléfono."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los %lld clips, en qué trabajar y las medidas se borran de este teléfono."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -112294,6 +115120,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "To have the clips deleted there too, ask %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que también elimine los clips, pídeselo a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que también elimine los clips, pídeselo a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que también elimine los clips, pídeselo a %@."
           }
         }
       }
@@ -112307,6 +115151,24 @@
             "state" : "new",
             "value" : "Everything in it goes from this phone."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que contiene se borra de este móvil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que contiene se borra de este teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que contiene se borra de este teléfono."
+          }
         }
       }
     },
@@ -112318,6 +115180,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "There’s no other copy on your side, and you can’t undo it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes otra copia y no se puede deshacer."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes otra copia y no se puede deshacer."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes otra copia y no se puede deshacer."
           }
         }
       }
@@ -112331,6 +115211,24 @@
             "state" : "new",
             "value" : "%@ still has theirs."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sigue teniendo la suya."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sigue teniendo la suya."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sigue teniendo la suya."
+          }
         }
       }
     },
@@ -112342,6 +115240,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Delete this copy?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta copia?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta copia?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta copia?"
           }
         }
       }
@@ -112355,6 +115271,24 @@
             "state" : "new",
             "value" : "Delete all %lld copies"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar las %lld copias"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar las %lld copias"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar las %lld copias"
+          }
         }
       }
     },
@@ -112366,6 +115300,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Everything in them goes from this phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que contienen se borra de este móvil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que contienen se borra de este teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que contienen se borra de este teléfono."
           }
         }
       }
@@ -112379,6 +115331,24 @@
             "state" : "new",
             "value" : "Delete all %lld copies?"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las %lld copias?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las %lld copias?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las %lld copias?"
+          }
         }
       }
     },
@@ -112391,6 +115361,24 @@
             "state" : "new",
             "value" : "Delete both copies"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar las dos copias"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar las dos copias"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar las dos copias"
+          }
         }
       }
     },
@@ -112402,6 +115390,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Delete both copies?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las dos copias?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las dos copias?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las dos copias?"
           }
         }
       }
@@ -112426,6 +115432,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tú, en vídeo: %lld clip"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tú, en vídeo: %lld clips"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tú, en video: %lld clip"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tú, en video: %lld clips"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tú, en video: %lld clip"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tú, en video: %lld clips"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -112437,6 +115497,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, the %2$@ from %3$lld sides"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ desde %3$lld ángulos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ desde %3$lld ángulos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ desde %3$lld ángulos"
           }
         }
       }
@@ -112450,6 +115528,24 @@
             "state" : "new",
             "value" : "%@ keeps this too, with notes that aren’t in your copy."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ también guarda esto, con notas que no están en tu copia."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ también guarda esto, con notas que no están en tu copia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ también guarda esto, con notas que no están en tu copia."
+          }
         }
       }
     },
@@ -112461,6 +115557,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "You can ask %@ to delete the clips any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes pedir a %@ que elimine los clips cuando quieras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes pedirle a %@ que elimine los clips cuando quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes pedirle a %@ que elimine los clips cuando quieras."
           }
         }
       }
@@ -112474,6 +115588,24 @@
             "state" : "new",
             "value" : "Keep it"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarla"
+          }
         }
       }
     },
@@ -112485,6 +115617,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Keep them"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlas"
           }
         }
       }
@@ -112498,6 +115648,24 @@
             "state" : "new",
             "value" : "%1$@ chose to give you these. If you remove %2$@, they go too."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ha querido dártelas. Si quitas a %2$@, también desaparecen."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ quiso dártelas. Si quitas a %2$@, también desaparecen."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ quiso dártelas. Si quitas a %2$@, también desaparecen."
+          }
         }
       }
     },
@@ -112509,6 +115677,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "They aren’t in your workouts, your check-ins, iCloud or a backup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No están en tus entrenamientos, tus check-ins, iCloud ni ninguna copia de seguridad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No están en tus entrenamientos, tus check-ins, iCloud ni ninguna copia de seguridad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No están en tus entrenamientos, tus check-ins, iCloud ni ninguna copia de seguridad."
           }
         }
       }
@@ -112522,6 +115708,24 @@
             "state" : "new",
             "value" : "Body weight"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso corporal"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso corporal"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso corporal"
+          }
         }
       }
     },
@@ -112533,6 +115737,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Hips"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadera"
           }
         }
       }
@@ -112546,6 +115768,24 @@
             "state" : "new",
             "value" : "Plank"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plancha"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plancha"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plancha"
+          }
         }
       }
     },
@@ -112557,6 +115797,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Push-ups in a minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexiones en un minuto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagartijas en un minuto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagartijas en un minuto"
           }
         }
       }
@@ -112570,6 +115828,24 @@
             "state" : "new",
             "value" : "Sit and reach"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexión de tronco sentado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexión de tronco sentado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexión de tronco sentado"
+          }
         }
       }
     },
@@ -112581,6 +115857,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Upper arm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brazo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brazo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brazo"
           }
         }
       }
@@ -112594,6 +115888,24 @@
             "state" : "new",
             "value" : "Waist"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cintura"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cintura"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cintura"
+          }
         }
       }
     },
@@ -112605,6 +115917,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Measured together"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido juntos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido juntos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido juntos"
           }
         }
       }
@@ -112618,6 +115948,24 @@
             "state" : "new",
             "value" : "It isn’t in your workouts, your check-ins or iCloud."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en tus entrenamientos, tus check-ins ni iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en tus entrenamientos, tus check-ins ni iCloud."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en tus entrenamientos, tus check-ins ni iCloud."
+          }
         }
       }
     },
@@ -112629,6 +115977,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Only on this phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este móvil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este teléfono."
           }
         }
       }
@@ -112642,6 +116008,24 @@
             "state" : "new",
             "value" : "With %1$@, %2$@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %1$@, %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %1$@, %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %1$@, %2$@"
+          }
         }
       }
     },
@@ -112653,6 +116037,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "What to work on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En qué trabajar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En qué trabajar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En qué trabajar"
           }
         }
       }
@@ -112666,6 +116068,24 @@
             "state" : "new",
             "value" : "%@’s backup"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternativa de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternativa de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternativa de %@"
+          }
         }
       }
     },
@@ -112677,6 +116097,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Today, instead of %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy, en lugar de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy, en lugar de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy, en lugar de %@."
           }
         }
       }
@@ -112690,6 +116128,24 @@
             "state" : "new",
             "value" : "See Fernlet’s version"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver la versión de Fernlet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver la versión de Fernlet"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver la versión de Fernlet"
+          }
         }
       }
     },
@@ -112701,6 +116157,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "This plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan"
           }
         }
       }
@@ -112714,6 +116188,24 @@
             "state" : "new",
             "value" : "%1$@ to %2$@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@"
+          }
         }
       }
     },
@@ -112724,6 +116216,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$lld × %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$lld × %2$@"
           }
         }
@@ -112738,6 +116248,24 @@
             "state" : "new",
             "value" : "%1$lld × %2$@, rest %3$lld s"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$@, descanso de %3$lld s"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$@, descanso de %3$lld s"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$@, descanso de %3$lld s"
+          }
         }
       }
     },
@@ -112749,6 +116277,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Instead of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lugar de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lugar de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lugar de %@"
           }
         }
       }
@@ -112762,6 +116308,24 @@
             "state" : "new",
             "value" : "Equipment taken, or not feeling right? %@ picked this one for you."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿El equipo está ocupado o algo no va bien? %@ ha elegido esto para ti."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿El equipo está ocupado o algo no se siente bien? %@ eligió esto para ti."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿El equipo está ocupado o algo no se siente bien? %@ eligió esto para ti."
+          }
         }
       }
     },
@@ -112773,6 +116337,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "If something hurts, stop. Your plan stays the same next time, and %@ sees the swap if you send a check-in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si algo te duele, para. Tu plan sigue igual la próxima vez, y %@ ve el cambio si envías un check-in."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si algo te duele, para. Tu plan sigue igual la próxima vez, y %@ ve el cambio si envías un check-in."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si algo te duele, para. Tu plan sigue igual la próxima vez, y %@ ve el cambio si envías un check-in."
           }
         }
       }
@@ -112786,6 +116368,24 @@
             "state" : "new",
             "value" : "Same sets and reps: %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismas series y repeticiones: %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismas series y repeticiones: %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismas series y repeticiones: %@."
+          }
         }
       }
     },
@@ -112797,6 +116397,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Same sets and reps: %@. No weight needed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismas series y repeticiones: %@. Sin peso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismas series y repeticiones: %@. Sin peso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismas series y repeticiones: %@. Sin peso."
           }
         }
       }
@@ -112810,6 +116428,24 @@
             "state" : "new",
             "value" : "Skip it today"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir hoy"
+          }
         }
       }
     },
@@ -112821,6 +116457,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Swap for today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar por hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar por hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar por hoy"
           }
         }
       }
@@ -112834,6 +116488,24 @@
             "state" : "new",
             "value" : "Use %@ today"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer %@ hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer %@ hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer %@ hoy"
+          }
         }
       }
     },
@@ -112845,6 +116517,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@ has a video for this. It comes over next time you meet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tiene un vídeo de esto. Llegará la próxima vez que os veáis."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tiene un video de esto. Llegará la próxima vez que se vean."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tiene un video de esto. Llegará la próxima vez que se vean."
           }
         }
       }
@@ -114996,6 +118686,24 @@
             "state" : "new",
             "value" : "Ask %@ on a call or face to face. Not in the chat the link came from."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregúntaselo a %@ en una llamada o en persona. No en el chat del que llegó el enlace."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregúntaselo a %@ en una llamada o en persona. No en el chat del que llegó el enlace."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregúntaselo a %@ en una llamada o en persona. No en el chat del que llegó el enlace."
+          }
         }
       }
     },
@@ -115007,6 +118715,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Check the number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar el número"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar el número"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar el número"
           }
         }
       }
@@ -115020,6 +118746,24 @@
             "state" : "new",
             "value" : "The number %@ tells you, six digits"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número que te dice %@, seis dígitos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número que te dice %@, seis dígitos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número que te dice %@, seis dígitos"
+          }
         }
       }
     },
@@ -115031,6 +118775,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Nothing else changes. Plans, recipes and videos stay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada más. Los planes, las recetas y los vídeos se quedan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada más. Los planes, las recetas y los videos se quedan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada más. Los planes, las recetas y los videos se quedan."
           }
         }
       }
@@ -115044,6 +118806,24 @@
             "state" : "new",
             "value" : "From now on your check-ins are locked for %@’s new key."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, tus check-ins se protegen con la nueva clave de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, tus check-ins se protegen con la nueva clave de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, tus check-ins se protegen con la nueva clave de %@."
+          }
         }
       }
     },
@@ -115055,6 +118835,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "It matches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide"
           }
         }
       }
@@ -115068,6 +118866,24 @@
             "state" : "new",
             "value" : "%@’s new key"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nueva clave de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nueva clave de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nueva clave de %@"
+          }
         }
       }
     },
@@ -115079,6 +118895,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "This link asks Fernlet to lock your check-ins for a new key. Type the number %1$@ tells you, so it’s really %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace pide a Fernlet que proteja tus check-ins con una clave nueva. Escribe el número que te diga %1$@, para saber que de verdad es %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace pide a Fernlet que proteja tus check-ins con una clave nueva. Escribe el número que te diga %1$@, para saber que de verdad es %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace pide a Fernlet que proteja tus check-ins con una clave nueva. Escribe el número que te diga %1$@, para saber que de verdad es %2$@."
           }
         }
       }
@@ -115092,6 +118926,24 @@
             "state" : "new",
             "value" : "Did %@ change devices?"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿%@ ha cambiado de dispositivo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿%@ cambió de dispositivo?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿%@ cambió de dispositivo?"
+          }
         }
       }
     },
@@ -115103,6 +118955,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Until then, your check-ins stay locked to the old key."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta entonces, tus check-ins siguen protegidos con la clave anterior."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta entonces, tus check-ins siguen protegidos con la clave anterior."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta entonces, tus check-ins siguen protegidos con la clave anterior."
           }
         }
       }
@@ -115116,6 +118986,24 @@
             "state" : "new",
             "value" : "Type it again"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribirlo de nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribirlo de nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribirlo de nuevo"
+          }
         }
       }
     },
@@ -115127,6 +119015,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Check the number with %@ and type it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba el número con %@ y escríbelo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica el número con %@ y escríbelo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica el número con %@ y escríbelo de nuevo."
           }
         }
       }
@@ -115140,6 +119046,24 @@
             "state" : "new",
             "value" : "Fernlet didn’t change anything. The link may not be from %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no ha cambiado nada. Puede que el enlace no sea de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no cambió nada. Puede que el enlace no sea de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no cambió nada. Puede que el enlace no sea de %@."
+          }
         }
       }
     },
@@ -115152,6 +119076,24 @@
             "state" : "new",
             "value" : "Still different? Don’t open the link again, and tell %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sigue sin coincidir? No vuelvas a abrir el enlace y avisa a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sigue sin coincidir? No vuelvas a abrir el enlace y avisa a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sigue sin coincidir? No vuelvas a abrir el enlace y avisa a %@."
+          }
         }
       }
     },
@@ -115163,6 +119105,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "That number doesn’t match"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese número no coincide"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese número no coincide"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese número no coincide"
           }
         }
       }
@@ -116363,6 +120323,24 @@
             "state" : "new",
             "value" : "This came from %@, but Fernlet can’t tell yet if it was made for you."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto viene de %@, pero Fernlet aún no puede saber si se ha hecho para ti."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto viene de %@, pero Fernlet todavía no puede saber si se hizo para ti."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto viene de %@, pero Fernlet todavía no puede saber si se hizo para ti."
+          }
         }
       }
     },
@@ -116374,6 +120352,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Check that this is for you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que es para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa que sea para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa que sea para ti"
           }
         }
       }
@@ -117274,6 +121270,24 @@
             "state" : "new",
             "value" : "Videos"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
         }
       }
     },
@@ -117447,6 +121461,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld clip"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld clips"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld clip"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld clips"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld clip"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld clips"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -117458,6 +121526,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Copies from sessions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias de las sesiones"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias de las sesiones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias de las sesiones"
           }
         }
       }
@@ -117482,6 +121568,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medida"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medidas"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medida"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medidas"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medida"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medidas"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -117493,6 +121633,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "See the copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver la copia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver la copia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver la copia"
           }
         }
       }
@@ -117506,6 +121664,24 @@
             "state" : "new",
             "value" : "Your copy of %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu copia de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu copia de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu copia de %@"
+          }
         }
       }
     },
@@ -117518,6 +121694,24 @@
             "state" : "new",
             "value" : "The copy is on %@’s page, under Copies from sessions."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia está en la página de %@, en Copias de las sesiones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia está en la página de %@, en Copias de las sesiones."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia está en la página de %@, en Copias de las sesiones."
+          }
         }
       }
     },
@@ -117529,6 +121723,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "what to work on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en qué trabajar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en qué trabajar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en qué trabajar"
           }
         }
       }
@@ -118056,6 +122268,24 @@
             "state" : "new",
             "value" : "%1$@ of %2$@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
         }
       }
     },
@@ -118067,6 +122297,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "It carries on next time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue la próxima vez"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue la próxima vez"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue la próxima vez"
           }
         }
       }
@@ -118080,6 +122328,24 @@
             "state" : "new",
             "value" : "If you lose each other, the videos carry on from here next time."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si perdéis la conexión, los vídeos siguen desde aquí la próxima vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si pierden la conexión, los videos siguen desde aquí la próxima vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si pierden la conexión, los videos siguen desde aquí la próxima vez."
+          }
         }
       }
     },
@@ -118091,6 +122357,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Half of it is here. It carries on next time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha llegado la mitad. Sigue la próxima vez"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegó la mitad. Sigue la próxima vez"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegó la mitad. Sigue la próxima vez"
           }
         }
       }
@@ -118104,6 +122388,24 @@
             "state" : "new",
             "value" : "Until it comes over, you’ll see Fernlet’s own version of the %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que llegue, verás la versión de Fernlet de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que llegue, verás la versión de Fernlet de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que llegue, verás la versión de Fernlet de %@."
+          }
         }
       }
     },
@@ -118115,6 +122417,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@. It carries on next time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Sigue la próxima vez"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Sigue la próxima vez"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Sigue la próxima vez"
           }
         }
       }
@@ -118128,6 +122448,24 @@
             "state" : "new",
             "value" : "%@ video"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeo de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video de %@"
+          }
         }
       }
     },
@@ -118135,6 +122473,60 @@
       "comment" : "A row in a hand-over: a coach's own videos of exercises. Needs a plural variation.",
       "localizations" : {
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld video"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld videos"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vídeo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vídeos"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld video"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld videos"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -118170,6 +122562,60 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$lld videos from %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld vídeo de %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld vídeos de %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld video de %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld videos de %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld video de %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld videos de %2$@"
                 }
               }
             }
@@ -119026,6 +123472,24 @@
             "state" : "new",
             "value" : "%@’s videos come over next time you meet. Your copies from sessions stayed on your old phone."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los vídeos de %@ llegarán la próxima vez que os veáis. Tus copias de las sesiones se quedaron en el móvil anterior."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los videos de %@ llegarán la próxima vez que se vean. Tus copias de las sesiones se quedaron en tu teléfono anterior."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los videos de %@ llegarán la próxima vez que se vean. Tus copias de las sesiones se quedaron en tu teléfono anterior."
+          }
         }
       }
     },
@@ -119218,6 +123682,24 @@
             "state" : "new",
             "value" : "Free up some space, then try again while you’re with %@. Or get them next time you meet."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera espacio e inténtalo de nuevo mientras estás con %@. O recíbelos la próxima vez que os veáis."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera espacio e inténtalo de nuevo mientras estás con %@. O recíbelos la próxima vez que se vean."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera espacio e inténtalo de nuevo mientras estás con %@. O recíbelos la próxima vez que se vean."
+          }
         }
       }
     },
@@ -119229,6 +123711,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Free up some space, then try again while you’re with %@. Or get it next time you meet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera espacio e inténtalo de nuevo mientras estás con %@. O recíbelo la próxima vez que os veáis."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera espacio e inténtalo de nuevo mientras estás con %@. O recíbelo la próxima vez que se vean."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera espacio e inténtalo de nuevo mientras estás con %@. O recíbelo la próxima vez que se vean."
           }
         }
       }
@@ -119242,6 +123742,24 @@
             "state" : "new",
             "value" : "They need %@, and this iPhone is almost full."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan %@ y este iPhone está casi lleno."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan %@ y este iPhone está casi lleno."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan %@ y este iPhone está casi lleno."
+          }
         }
       }
     },
@@ -119253,6 +123771,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "It needs %@, and this iPhone is almost full."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan %@ y este iPhone está casi lleno."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan %@ y este iPhone está casi lleno."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan %@ y este iPhone está casi lleno."
           }
         }
       }
@@ -119277,6 +123813,60 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No hay sitio para %lld vídeo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No hay sitio para %lld vídeos"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No hay espacio para %lld video"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No hay espacio para %lld videos"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No hay espacio para %lld video"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No hay espacio para %lld videos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -119288,6 +123878,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Waiting for room"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando sitio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando espacio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando espacio"
           }
         }
       }
@@ -120171,6 +124779,24 @@
             "state" : "new",
             "value" : "%1$@’s videos, and any copies %2$@ gave you, go from this phone."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los vídeos de %1$@ y las copias que te haya dado %2$@ se borran de este móvil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los videos de %1$@ y las copias que te haya dado %2$@ se borran de este teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los videos de %1$@ y las copias que te haya dado %2$@ se borran de este teléfono."
+          }
         }
       }
     },
@@ -121026,20 +125652,20 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ ha tocado Detener, o la distancia entre vosotros era demasiada. No se ha compartido nada."
+            "state" : "translated",
+            "value" : "La conexión con el dispositivo de %@ terminó antes de que os vincularais. No se ha compartido nada."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ tocó Detener, o la distancia entre ustedes era demasiada. No se compartió nada."
+            "state" : "translated",
+            "value" : "La conexión con el dispositivo de %@ terminó antes de que se vincularan. No se compartió nada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ tocó Detener, o la distancia entre ustedes era demasiada. No se compartió nada."
+            "state" : "translated",
+            "value" : "La conexión con el dispositivo de %@ terminó antes de que se vincularan. No se compartió nada."
           }
         }
       }
