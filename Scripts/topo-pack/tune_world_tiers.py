@@ -3,6 +3,7 @@
 
     python3 -I Scripts/topo-pack/tune_world_tiers.py --etopo ETOPO1_Ice_g_geotiff.tif [--dir DIR]
         [--full-km 20] [--small-km 1] [--relief 100] [--small-only S,W,N,E ...] [--group-files 32]
+        [--high-ground S,W,N,E ...] [--high-m 1500] [--towns FILE]
         [--search] [--write OUTDIR]
 
 Reads cells.npz from count_world_cells.py and NOAA's ETOPO1 grid (public domain, 1 arc-minute, grid registered).
@@ -13,8 +14,11 @@ The rule, per cell:
     small  at least --small-km of trail, or a hiking route crosses it
     none   everything else
 
---small-only names boxes where a full cell is stored as small all the same (the owner's pick of 2026-12-28 for the
-Alps, the Pyrenees and Nepal). Peaks are in both tiers, so they stay.
+--small-only names boxes where a full cell is stored as small all the same (the owner's pick of 2026-12-28 for
+Nepal). --high-ground does the same with a soft edge (the pick for the Alps and the Pyrenees): inside its boxes only
+cells whose highest point reaches --high-m are stored as small, and of those a cell with a town or city in it or
+within --town-reach cells of it (--towns, a file of lat,lon lines from OpenStreetMap's place=town and place=city) stays full. So the
+outline follows the mountains, and the valleys with towns keep full detail. Peaks are in both tiers, so they stay.
 
 Stored size: a square alone is padded to whole 500 KB files. With --group-files, neighbouring squares share files
 instead: the world starts as blocks of 32 degrees, and a block holding more than that many files is halved, down to one
@@ -49,9 +53,9 @@ SEA, NONE, SMALL, FULL = (222, 232, 241), (236, 233, 226), (240, 160, 40), (60, 
 
 def relief_and_land(etopo, folder):
     """Relief (max minus min, edges shared with the neighbours) and land share per cell, kept beside cells.npz."""
-    paths = [os.path.join(folder, n) for n in ("relief.npy", "land.npy")]
+    paths = [os.path.join(folder, n) for n in ("relief.npy", "land.npy", "highest.npy")]
     if all(os.path.exists(p) for p in paths):
-        return np.load(paths[0]), np.load(paths[1])
+        return np.load(paths[0]), np.load(paths[1]), np.load(paths[2])
     import rasterio
     with rasterio.open(etopo) as src:
         z = src.read(1).astype(np.int32)
@@ -65,16 +69,26 @@ def relief_and_land(etopo, folder):
     land = (z[:10800, :21600].reshape(ROWS, 6, COLS, 6) > 0).mean(axis=(1, 3)).astype(np.float32)
     np.save(paths[0], high - low)
     np.save(paths[1], land)
-    return high - low, land
+    np.save(paths[2], high)
+    return high - low, land, high
 
 
 class World:
-    def __init__(self, folder, etopo, small_only=(), group_files=32):
+    def __init__(self, folder, etopo, small_only=(), group_files=32, high_ground=(), high_m=1500, towns=None, town_reach=1):
         self.small_only, self.group_files = list(small_only), group_files
+        self.high_ground, self.high_m = list(high_ground), high_m
+        self.near_town = np.zeros((ROWS, COLS), dtype=bool)
+        if towns:
+            with open(towns) as fh:
+                spots = np.array([[float(v) for v in line.split(",")] for line in fh if line.strip()])
+            rows, cols = ((90 - spots[:, 0]) * 10).astype(int), ((spots[:, 1] + 180) * 10).astype(int)
+            for dr in range(-town_reach, town_reach + 1):
+                for dc in range(-town_reach, town_reach + 1):
+                    self.near_town[np.clip(rows + dr, 0, ROWS - 1), (cols + dc) % COLS] = True
         with np.load(os.path.join(folder, "cells.npz")) as z:
             self.trail, self.park_trail, self.route = z["trail_km"], z["park_trail_km"], z["route"]
             self.national, self.protected = z["national"], z["protected"]
-        self.relief_coarse, self.land = relief_and_land(etopo, folder)
+        self.relief_coarse, self.land, self.highest = relief_and_land(etopo, folder)
         self.relief = self.relief_coarse / RELIEF_SHARE
         self.lat = 90 - (np.arange(ROWS) + 0.5) * 0.1
         self.cell_km2 = np.cos(np.radians(self.lat))[:, None] * 123.64 * np.ones((1, COLS))
@@ -90,6 +104,9 @@ class World:
         full = ((self.trail >= full_km) & (self.relief >= relief)) | (self.park_trail >= small_km)
         for s, w, n, e in self.small_only:
             full[round((90 - n) * 10):round((90 - s) * 10), round((w + 180) * 10):round((e + 180) * 10)] = False
+        for s, w, n, e in self.high_ground:
+            box = (slice(round((90 - n) * 10), round((90 - s) * 10)), slice(round((w + 180) * 10), round((e + 180) * 10)))
+            full[box] &= (self.highest[box] < self.high_m) | self.near_town[box]
         small = ~full & ((self.trail >= small_km) | self.route)
         return np.where(full, 2, np.where(small, 1, 0)).astype(np.uint8)
 
@@ -134,6 +151,7 @@ class World:
         return tier, {
             "thresholds": {"full_km": full_km, "small_km": small_km, "relief_m": relief},
             "small_only_boxes": self.small_only,
+            "high_ground": {"boxes": self.high_ground, "small_from_m": self.high_m, "towns_keep_full": bool(self.near_town.any())},
             "grouped": {"most_files_in_a_group": self.group_files, "groups": len(groups), "stored_files": int(group_parts.sum()),
                         "stored_gb": gb(group_parts.sum() * PART), "groups_by_side_degrees": {str(n): sides.count(n) for n in sorted(set(sides))},
                         "groups_over_the_limit": int((group_parts > self.group_files).sum())},
@@ -220,10 +238,15 @@ def main():
     ap.add_argument("--relief", type=float, default=100)
     ap.add_argument("--small-only", nargs="*", default=[], help="south,west,north,east boxes where full is stored as small")
     ap.add_argument("--group-files", type=int, default=32)
+    ap.add_argument("--high-ground", nargs="*", default=[], help="boxes where high cells away from towns are stored as small")
+    ap.add_argument("--high-m", type=float, default=1500)
+    ap.add_argument("--towns", help="lat,lon lines; a cell with one in it or beside it stays full inside --high-ground")
+    ap.add_argument("--town-reach", type=int, default=1, help="cells around a town that stay full: 0 is the town's own cell only")
     ap.add_argument("--search", action="store_true")
     ap.add_argument("--write")
     a = ap.parse_args()
-    world = World(a.dir, a.etopo, [tuple(float(v) for v in box.split(",")) for box in a.small_only], a.group_files)
+    boxes = lambda items: [tuple(float(v) for v in box.split(",")) for box in items]
+    world = World(a.dir, a.etopo, boxes(a.small_only), a.group_files, boxes(a.high_ground), a.high_m, a.towns, a.town_reach)
     if a.search:
         search(world)
     tier, rep = world.report(a.full_km, a.small_km, a.relief)
