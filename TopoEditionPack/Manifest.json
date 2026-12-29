@@ -1,0 +1,6 @@
+{
+  "assetPackID": "topo-edition",
+  "downloadPolicy": { "onDemand": {} },
+  "fileSelectors": [ { "directory": "TopoMaps" } ],
+  "platforms": [ "iOS" ]
+}

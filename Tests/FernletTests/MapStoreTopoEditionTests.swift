@@ -57,18 +57,18 @@ struct MapStoreTopoTestList {
     }
 }
 
+/// `Tests/TestData/Topo-Sample-Edition.json`: what `edition_selftest.py --write-sample` wrote, with a made-up key.
+struct MapStoreTopoSample: Decodable {
+    let edition: Data
+    let files: [String: Data]
+
+    static func read() throws -> MapStoreTopoSample {
+        try JSONDecoder().decode(MapStoreTopoSample.self, from: Data(contentsOf: RepoRoot.url("Tests/TestData/Topo-Sample-Edition.json")))
+    }
+}
+
 /// The topographic edition's reader: held to a whole edition the build script made, and what it refuses.
 struct MapStoreTopoEditionTests {
-    /// `Tests/TestData/Topo-Sample-Edition.json`: what `edition_selftest.py --write-sample` wrote, with a made-up key.
-    private struct Sample: Decodable {
-        let edition: Data
-        let files: [String: Data]
-
-        static func read() throws -> Sample {
-            try JSONDecoder().decode(Sample.self, from: Data(contentsOf: RepoRoot.url("Tests/TestData/Topo-Sample-Edition.json")))
-        }
-    }
-
     /// Whether the reader refuses `data` as a bad edition. Any other error is a failure.
     private func isRefused(_ data: Data) -> Bool {
         do {
@@ -83,7 +83,7 @@ struct MapStoreTopoEditionTests {
     /// Every square of the script's edition is found, fetched by the names the script gave its files, opened, and is a
     /// square the topographic reader takes: one key, the same names and the same bytes on both sides.
     @Test func everySquareOfTheBuildScriptsEditionOpens() throws {
-        let sample = try Sample.read(), edition = try MapStoreTopoEdition(data: sample.edition)
+        let sample = try MapStoreTopoSample.read(), edition = try MapStoreTopoEdition(data: sample.edition)
         #expect(edition.files.number == 3 && edition.files.partBytes == 1_000 && edition.squareCount == 6 && edition.files.squares.count == 3)
         var asked: Set<String> = []
         for (south, west) in [(-3, -72), (-3, -71), (38, -108), (58, 179), (60, 172), (60, 174)] {
@@ -100,7 +100,7 @@ struct MapStoreTopoEditionTests {
 
     /// Whole groups open as the other edition's squares do, and the list's places are the ones the group's own list has.
     @Test func theListSaysWhatTheGroupsOwnListSays() throws {
-        let sample = try Sample.read(), edition = try MapStoreTopoEdition(data: sample.edition)
+        let sample = try MapStoreTopoSample.read(), edition = try MapStoreTopoEdition(data: sample.edition)
         for (group, entry) in edition.files.squares {
             let count = edition.files.parts(of: entry)
             let parts = try (0..<count).map { part in
@@ -140,7 +140,7 @@ struct MapStoreTopoEditionTests {
 
     /// A key that is not the edition's own is refused at opening, and neither map's list or files pass for the other's.
     @Test func aWrongKeyOrTheOtherMapsListIsRefused() throws {
-        let sample = try Sample.read()
+        let sample = try MapStoreTopoSample.read()
         var otherKey = sample.edition
         otherKey.replaceSubrange(28..<60, with: Data(repeating: 9, count: 32))
         #expect(isRefused(otherKey))
@@ -162,7 +162,7 @@ struct MapStoreTopoEditionTests {
 
     /// Every byte of the list counts: one changed anywhere, or a file cut short or run on, is refused and never traps.
     @Test func aDamagedFileIsRefusedWhereverTheDamageIs() throws {
-        let good = try Sample.read().edition
+        let good = try MapStoreTopoSample.read().edition
         #expect(!isRefused(good))
         for offset in good.indices {
             var bytes = good

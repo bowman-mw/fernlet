@@ -1,0 +1,26 @@
+import Foundation
+
+/// Whether the iPhone downloads the Apple Watch's topographic map (watch plan, step 10c).
+///
+/// Off, neither Apple nor the map host is asked for any of it, and nothing kept of it is opened. It stays off in shipping
+/// builds until the watch draws the map.
+nonisolated enum WatchTopoFeature {
+    /// What every shipping build does. This constant is the whole Release answer.
+    static let isOnInShippingBuilds = false
+
+    #if DEBUG
+    /// The launch argument that turns the downloads on in a debug build.
+    static let launchArgument = "-watchTopoOn"
+
+    /// A test's own answer, for the task it is set in and no other.
+    @TaskLocal static var testOverride: Bool?
+
+    /// Whether topographic squares are asked for here.
+    static var isOn: Bool {
+        testOverride ?? (isOnInShippingBuilds || ProcessInfo.processInfo.arguments.contains(launchArgument))
+    }
+    #else
+    /// Whether topographic squares are asked for here.
+    static var isOn: Bool { isOnInShippingBuilds }
+    #endif
+}

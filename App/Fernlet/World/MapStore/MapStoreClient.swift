@@ -8,7 +8,8 @@ import WorldMapStore
 //
 // What a file means, and whether it is genuine, is `MapStoreEdition`'s (WorldMapStore), which opens no connection.
 
-/// Fetches encrypted map squares (World regions, and land files where heights are on) from Fernlet's map host (owner, 2026-12-27: Cloudflare R2 alone).
+/// Fetches encrypted map squares (World regions, land files where heights are on, and the watch's topographic squares where
+/// those are) from Fernlet's map host (owner, 2026-12-27: Cloudflare R2 alone).
 ///
 /// **What leaves the device, exhaustively:** `GET`s to `maps.fernlet.com` whose path is the edition's folder and a file
 /// name, both meaningless without the edition's key, and four headers that are the same on every phone. No place,
@@ -24,7 +25,7 @@ import WorldMapStore
 /// dropped connection; redirects refused outright. ``MapStorePace`` keeps the files under the host's rate limit, and holds
 /// them all back when the host answers 429.
 ///
-/// **Gate:** ``init(choice:edition:transport:)`` is nil unless the person chose "Download maps".
+/// **Gate:** both initialisers are nil unless the person chose "Download maps".
 nonisolated struct MapStoreClient: Sendable {
     /// Where the files are. The bucket hands out files and runs no code of ours.
     static let base = "https://maps.fernlet.com/"
@@ -43,6 +44,8 @@ nonisolated struct MapStoreClient: Sendable {
 
     /// The edition the files belong to.
     let edition: MapStoreEdition
+    /// The topographic edition whose groups ``edition`` is, or nil for the World map's.
+    private let topo: MapStoreTopoEdition?
     private let transport: any MapStoreTransporting
     private let pace: MapStorePace
 
@@ -51,6 +54,18 @@ nonisolated struct MapStoreClient: Sendable {
           pace: MapStorePace = .shared) {
         guard choice == .download else { return nil }
         self.edition = edition
+        self.topo = nil
+        self.transport = transport
+        self.pace = pace
+    }
+
+    /// The client for the watch's topographic squares (``fetchTopo(_:)``), or nil when the person has not chosen
+    /// "Download maps".
+    init?(choice: MapsChoice, topo: MapStoreTopoEdition, transport: any MapStoreTransporting = EphemeralMapStoreTransport(),
+          pace: MapStorePace = .shared) {
+        guard choice == .download else { return nil }
+        self.edition = topo.files
+        self.topo = topo
         self.transport = transport
         self.pace = pace
     }
@@ -72,8 +87,37 @@ nonisolated struct MapStoreClient: Sendable {
         return assembled(opened, wanted: wanted, failure: failure)
     }
 
+    /// Fetches single topographic squares, each held to its own checksum: only the files they lie in, a file two of them share
+    /// once, all in a random order. Fails as ``fetch(_:)`` does.
+    func fetchTopo(_ wanted: Set<MapStoreSquare>) async -> MapStoreFetch {
+        guard let topo else { return MapStoreFetch(failure: .notOffered) }
+        var jobs: Set<Job> = [], places: [MapStoreSquare: MapStoreTopoEdition.Place] = [:]
+        // Bounded: maxFilesPerFetch, checked as the jobs are listed.
+        for square in wanted {
+            guard let place = topo.place(of: square), let group = edition.squares[place.group] else { return MapStoreFetch(failure: .notOffered) }
+            let parts = edition.parts(of: group)
+            jobs.formUnion(place.parts.map { Job(square: place.group, part: $0, parts: parts) })
+            guard jobs.count <= Self.maxFilesPerFetch else { return MapStoreFetch(failure: .tooMany) }
+            places[square] = place
+        }
+        var opened: [MapStoreSquare: [Int: Data]] = [:]
+        var fetch = MapStoreFetch()
+        fetch.failure = await run(jobs.shuffled()) { job, data in opened[job.square, default: [:]][job.part] = data }
+        // Bounded: the wanted squares.
+        for (square, place) in places {
+            let parts = place.parts.compactMap { opened[place.group]?[$0] }
+            guard parts.count == place.parts.count else { continue }
+            do {
+                fetch.squares[square] = try topo.assemble(parts, at: place)
+            } catch {
+                fetch.failure = fetch.failure ?? .notGenuine
+            }
+        }
+        return fetch
+    }
+
     /// One file to fetch.
-    private struct Job: Sendable {
+    private struct Job: Hashable, Sendable {
         let square: MapStoreSquare
         let part: Int
         let parts: Int
