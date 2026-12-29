@@ -16,6 +16,12 @@ give it a --work of its own, since a region on the edge of a missing continent w
 A region with nothing in it is left out: no river, lake or road, and all of it sea or all of it land. The app shows its
 own map there. Regions already made are kept only while the sources and the scripts are the same (WORK/stamp.json).
 It holds the Mac's one-heavy-job lock for a few minutes at a time and lets it go in between.
+
+--land builds the land files instead (heights, peaks and parks: build_land_region.py), for every region with land:
+    1. Scripts/map-store/fetch_map_sources.py --land              87 GB again; NOAA's heights go to WORK/heights/sources15
+    2. Scripts/map-store/build_world.py --land --work WORK
+It works in the same folder beside the World's own files and touches none of them: WORK/split-land, packs/land,
+report-land.csv and stamp-land.json. The builder opens each file with the reference reader before it writes it.
 """
 import argparse, csv, fcntl, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, time, zlib
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -35,6 +41,9 @@ INPUT_AT_ONCE = 80 << 20        # packed source being read at one time: Python n
 HOLD_SECONDS, REST_SECONDS = 180, 5
 KEEP_FREE = 16_000_000_000
 RIVER_WAY = re.compile(rb'^\{"type":"Feature","id":"(w\d+)","geometry":\{"type":"LineString"')
+LAND_SCRIPTS = ["build_land_region.py", "read_land_region.py", "build_heights_overview.py", "split_land_sources.py", "split_sources.py"]
+LAND_COLUMNS = ["region", "bytes", "files", "height_bytes", "peaks", "peaks_found", "peak_bytes", "parks", "parks_found", "park_bytes",
+                "park_points", "source_bytes", "seconds"]
 COLUMNS = ["region", "bytes", "files", "rivers", "lakes", "roads", "shore_bytes", "source_bytes", "seconds"]
 
 
@@ -139,49 +148,79 @@ def build(name, inputs, a, packs):
     return row
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--work", default=os.path.expanduser("~/Library/Caches/Fernlet/map-build")); ap.add_argument("--check", required=True)
-    ap.add_argument("--sources"); ap.add_argument("--only", default=""); ap.add_argument("--partial", action="store_true")
-    ap.add_argument("--shore", default=os.path.join(WORLD, "WorldShore.pack"))
-    ap.add_argument("--atlas", default=os.path.join(WORLD, "WorldAtlas.pack"))
-    a = ap.parse_args()
-    a.check = os.path.abspath(a.check)
-    sources, split = a.sources or os.path.join(a.work, "sources"), os.path.join(a.work, "split")
-    packs, report = os.path.join(a.work, "packs", "world"), os.path.join(a.work, "report.csv")
-    os.makedirs(split, exist_ok=True); os.makedirs(packs, exist_ok=True)
+def build_land(name, inputs, a, packs):
+    """Makes and files one region's land file; its row for the report."""
+    south, west = corner(name)
+    room = os.path.join(a.work, "making", "land-" + name)
+    shutil.rmtree(room, ignore_errors=True)
+    os.makedirs(room)
+    began, counts = time.time(), os.path.join(room, "counts.json")
+    ran = subprocess.run([sys.executable, os.path.join(HERE, "build_land_region.py"), "--south", str(south), "--west", str(west),
+                          "--heights", a.heights, "--shore", a.shore, "--out", room, "--report", counts,
+                          *(["--osm-day", a.day] if a.day else []), *sorted(inputs)], capture_output=True, text=True)
+    if ran.returncode:
+        raise RuntimeError(f"{name}: {ran.stderr[-1500:]}")
+    with open(counts) as fh:
+        row = dict(dict.fromkeys(LAND_COLUMNS, 0), **json.load(fh))
+    if row["bytes"] > MAX_PARTS * PART_BYTES:
+        raise RuntimeError(f"{name}: {row['bytes']} bytes is over {MAX_PARTS} files")
+    row.update(region=name, files=-(-row["bytes"] // PART_BYTES), source_bytes=sum(map(os.path.getsize, inputs)),
+               seconds=round(time.time() - began, 1), empty=not row["bytes"])
+    if not row["empty"]:
+        os.replace(os.path.join(room, name + ".pack"), os.path.join(packs, name + ".pack"))
+    shutil.rmtree(room)
+    return row
 
+
+def dry(shore_pack):
+    """The regions with land in them."""
+    with open(shore_pack, "rb") as fh:
+        head = fh.read(24)
+        coast = zlib.decompress(fh.read(struct.unpack("<I", head[8:12])[0]), -15)[:180 * 360]
+    return {region_name(south, west) for south, west in corners()
+            if any(coast[(89 - (south // 2 + r)) * 360 + west // 2 + c + 180] for r in range(5) for c in range(5))}
+
+
+def sort_sources(a, sources, split, part, script):
+    """Sorts every continent's <continent>.<part>.osm.pbf into `split`; the continents there are."""
+    os.makedirs(split, exist_ok=True)
+    path = lambda n: os.path.join(sources, f"{n}.{part}.osm.pbf")
     with open(os.path.join(HERE, "map-sources.md5")) as fh:
         wanted = [line.split()[1].split(".")[0] for line in fh if line.strip()]
-    here = [n for n in wanted if os.path.exists(os.path.join(sources, n + ".kept.osm.pbf")) or os.path.isdir(os.path.join(split, n))]
+    here = [n for n in wanted if os.path.exists(path(n)) or os.path.isdir(os.path.join(split, n))]
     if here != wanted and not a.partial:
         sys.exit(f"missing continents: {', '.join(sorted(set(wanted) - set(here)))}")
     for n in here:
         if not os.path.isdir(os.path.join(split, n)):
-            if free(a.work) < KEEP_FREE + 2 * os.path.getsize(os.path.join(sources, n + ".kept.osm.pbf")):
+            if free(a.work) < KEEP_FREE + 2 * os.path.getsize(path(n)):
                 sys.exit(f"{n}: too little free space to sort it")
             with heavy_lock():
-                subprocess.run([sys.executable, os.path.join(HERE, "split_sources.py"), "--out", split,
-                                "--source", os.path.join(sources, n + ".kept.osm.pbf")], check=True)
+                subprocess.run([sys.executable, os.path.join(HERE, script), "--out", split, "--source", path(n)], check=True)
             time.sleep(REST_SECONDS)
+    return here
 
-    stamp = {"sources": here, "made by": digest([os.path.join(HERE, "build_world_region.py"), os.path.join(HERE, "region_roads.py"),
-                                                 os.path.join(HERE, "split_sources.py"), os.path.join(HERE, "river_sizes.py"), a.shore, a.atlas])}
-    stamp_path = os.path.join(a.work, "stamp.json")
-    if os.path.exists(stamp_path):
-        with open(stamp_path) as fh:
+
+def keep_stamp(path, stamp, what):
+    """Stops when what is there was made from other sources or by other scripts than `stamp` says."""
+    if os.path.exists(path):
+        with open(path) as fh:
             if json.load(fh) != stamp:
-                sys.exit(f"{packs} was made from other sources or by other scripts. Move it, rivers.tsv, report.csv and stamp.json away to start again.")
-    with open(stamp_path, "w") as fh:
+                sys.exit(f"{what[0]} was made from other sources or by other scripts. Move {', '.join(['it', *what[1:]])} and {os.path.basename(path)} away to start again.")
+    with open(path, "w") as fh:
         json.dump(stamp, fh)
 
-    a.ground = ground(a.shore)
+
+def split_files(split, here):
+    """Each region's extracts, over every continent."""
     files = {}
     for n in here:
         for f in os.scandir(os.path.join(split, n)):
             files.setdefault(f.name.split(".")[0], []).append(f.path)
-    a.sizes = river_table(os.path.join(a.work, "rivers.tsv"), files)
-    names = sorted(a.only.split(",") if a.only else a.ground | set(files))
+    return files
+
+
+def make_all(a, names, files, make, packs, report, columns):
+    """Makes every region of `names` that has no row in `report` yet, several at a time."""
     done = {}
     if os.path.exists(report):
         with open(report) as fh:
@@ -194,7 +233,7 @@ def main():
     fresh = not os.path.exists(report)
     bad, began = [], time.time()
     with open(report, "a", newline="") as fh, ThreadPoolExecutor(JOBS) as pool:
-        out = csv.DictWriter(fh, COLUMNS, extrasaction="ignore")
+        out = csv.DictWriter(fh, columns, extrasaction="ignore")
         if fresh:
             out.writeheader()
         while todo:
@@ -208,7 +247,7 @@ def main():
                         if nxt is None:
                             break
                         todo.remove(nxt)
-                        running[pool.submit(build, nxt, files.get(nxt, []), a, packs)] = nxt
+                        running[pool.submit(make, nxt, files.get(nxt, []), a, packs)] = nxt
                     ready, _ = wait(running, return_when=FIRST_COMPLETED)
                     for job in ready:
                         name = running.pop(job)
@@ -231,6 +270,54 @@ def main():
           f"the largest is {max((int(r['bytes']) for r in rows), default=0) / 1e6:.1f} MB")
     if bad:
         sys.exit(f"not made: {', '.join(bad)}")
+
+
+def land(a):
+    """The land files of the world."""
+    sources, split = a.sources or os.path.join(a.work, "sources"), os.path.join(a.work, "split-land")
+    packs, report = os.path.join(a.work, "packs", "land"), os.path.join(a.work, "report-land.csv")
+    a.heights = a.heights or os.path.join(a.work, "heights", "sources15")
+    os.makedirs(packs, exist_ok=True)
+    here = sort_sources(a, sources, split, "land", "split_land_sources.py")
+    tiles = sorted((f.name, f.stat().st_size) for f in os.scandir(a.heights) if f.name.endswith(".tif"))
+    if len(tiles) != 288 and not a.partial:
+        sys.exit(f"{a.heights}: {len(tiles)} of NOAA's 288 height tiles")
+    keep_stamp(os.path.join(a.work, "stamp-land.json"),
+               {"sources": here, "heights": hashlib.sha256(json.dumps(tiles).encode()).hexdigest(),
+                "made by": digest([*(os.path.join(HERE, script) for script in LAND_SCRIPTS), a.shore])}, [packs, "report-land.csv"])
+    days = {m[1] for n in here for m in [re.search(r"-(\d{6})$", n)] if m}
+    a.day = "20{}{}-{}{}-{}{}".format(*days.pop()) if len(days) == 1 else None
+    make_all(a, sorted(a.only or dry(a.shore)), split_files(split, here), build_land, packs, report, LAND_COLUMNS)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--work", default=os.path.expanduser("~/Library/Caches/Fernlet/map-build")); ap.add_argument("--check")
+    ap.add_argument("--sources"); ap.add_argument("--only", default=""); ap.add_argument("--partial", action="store_true")
+    ap.add_argument("--shore", default=os.path.join(WORLD, "WorldShore.pack"))
+    ap.add_argument("--atlas", default=os.path.join(WORLD, "WorldAtlas.pack"))
+    ap.add_argument("--land", action="store_true"); ap.add_argument("--heights")
+    a = ap.parse_args()
+    a.only = [region_name(*corner(name)) for name in a.only.split(",") if name]
+    if a.land:
+        return land(a)
+    if not a.check:
+        ap.error("the World regions need --check")
+    a.check = os.path.abspath(a.check)
+    sources, split = a.sources or os.path.join(a.work, "sources"), os.path.join(a.work, "split")
+    packs, report = os.path.join(a.work, "packs", "world"), os.path.join(a.work, "report.csv")
+    os.makedirs(packs, exist_ok=True)
+
+    here = sort_sources(a, sources, split, "kept", "split_sources.py")
+    stamp = {"sources": here, "made by": digest([os.path.join(HERE, "build_world_region.py"), os.path.join(HERE, "region_roads.py"),
+                                                 os.path.join(HERE, "split_sources.py"), os.path.join(HERE, "river_sizes.py"), a.shore, a.atlas])}
+    keep_stamp(os.path.join(a.work, "stamp.json"), stamp, [packs, "rivers.tsv", "report.csv"])
+
+    a.ground = ground(a.shore)
+    files = split_files(split, here)
+    a.sizes = river_table(os.path.join(a.work, "rivers.tsv"), files)
+    names = sorted(a.only or a.ground | set(files))
+    make_all(a, names, files, build, packs, report, COLUMNS)
 
 
 if __name__ == "__main__":
