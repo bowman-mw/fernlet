@@ -128,6 +128,45 @@ struct MapStoreEditionTests {
         #expect(try edition.assemble(parts, entry: entry) == Data("Fernlet map store test square, forty-eight bytes!".utf8))
     }
 
+    /// The two lists the build script wrote in one run (`edition_selftest.py --write`, a made-up key): the second has the
+    /// land files, and without them it is, byte for byte, the first, which every app from before land files reads.
+    @Test func theSecondListIsTheFirstAndTheLandFiles() throws {
+        let bytes = try hex("""
+        464d453107000000e803000060318a94fb763c8a578c8b137a7243fda8289da979fb4a4d957d5403b0fbb588ba858d84782e618603f7238bf6273430\
+        0500000002500006ff0a00090000a8b2beedb2cb53792d92eb492452bf39025a000a000abc020000d95a28d895676e6754d1207a9f03a85b02d8ff98\
+        fe0ae8030000353c38352a855c80f4ecb0793a76493203460038ff0a3c00000003569f40c56af44a1ed949ab16fdcb9503500006ff0af00a00001780\
+        ccaf124b19630d7f4e04614505f9
+        """)
+        let second = try MapStoreEdition(data: bytes)
+        let land = MapStoreSquare(layer: .land, south: 80, west: -250, side: 10), wichita = MapStoreSquare(layer: .land, south: 70, west: -200, side: 10)
+        #expect(second.number == 7 && second.partBytes == 1_000 && second.squares.count == 5)
+        #expect(Set(second.squares.keys.filter { $0.layer == .land }) == [land, wichita])
+        #expect(second.squares[land]?.length == 2_800 && second.squares[wichita]?.length == 60)
+        #expect(second.fileName(of: land, part: 2) == "bd1d8c326ab1e1c5ec4feb0cca7ddb1a")
+        #expect(second.fileName(of: wichita, part: 0) == "18b27a3c7a8e3ecbc4f3453ba447e1da")
+
+        let firstBytes = bytes[..<60] + MapStoreTestEdition.little(3, 4) + bytes[64..<(64 + 3 * 26)]
+        // V1_SHA256 of edition_selftest.py: what the script wrote before there were land files.
+        #expect(SHA256.hash(data: firstBytes).map { String(format: "%02x", $0) }.joined()
+                == "e7f070145632bb23585700082d0f6a618b4030df9b66639ed0dc2ea00687528e")
+        let first = try MapStoreEdition(data: Data(firstBytes))
+        #expect(first.squares == second.squares.filter { $0.key.layer == .world })
+        #expect(first.folder == second.folder && first.fileName(of: oregon, part: 1) == second.fileName(of: oregon, part: 1))
+        #expect(first.fileName(of: oregon, part: 0) == "1eb790fdb9c62306a95b3420090dadd5")
+        #expect(first.fileName(of: oregon, part: 0) != second.fileName(of: land, part: 0), "a region and its land file share no name")
+    }
+
+    /// A list that names a layer this reader doesn't know is refused whole. The layers' numbers are the format's, frozen.
+    @Test func aLayerNotKnownRefusesTheWholeList() throws {
+        #expect(MapStoreSquare.Layer.allCases.map(\.rawValue) == [1, 2, 3])
+        let good = MapStoreTestEdition(squares: [(oregon, Data([1])), (alps, Data([2]))]).file
+        for layer in [0, 4, 9, 255] as [UInt8] {
+            var bytes = good
+            bytes[64 + 26] = layer
+            #expect(throws: MapStoreFormatError.badEdition, "layer \(layer)") { try MapStoreEdition(data: bytes) }
+        }
+    }
+
     @Test func refusesADamagedList() throws {
         let good = MapStoreTestEdition(squares: [(oregon, Data([1, 2, 3]))]).file
         #expect(throws: Never.self) { try MapStoreEdition(data: good) }

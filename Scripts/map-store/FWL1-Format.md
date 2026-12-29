@@ -2,8 +2,9 @@
 
 What a 5 x 5 degree region of the World map holds beside its rivers and roads (`FWR4`): heights every 15 arc-seconds
 (460 m), named peaks and park outlines. The contract between the builder (`build_land_region.py`), the reference reader
-(`read_land_region.py`) and the app's reader, which is not written yet. `land_selftest.py` holds the first two together.
-Version 1, 2026-12-29. Nothing in the app reads or fetches it yet.
+(`read_land_region.py`) and the app's reader (`WorldLandRegion`, in `FernletKit/Sources/WorldMapStore/`).
+`land_selftest.py` holds the first two together, `WorldLandRegionTests` and `check_maps.swift land` the third with them.
+Version 1, 2026-12-29. The app fetches it only where its heights are switched on, which no shipping build is.
 
 All integers are little-endian. A *varint* is a LEB128 number of at most five bytes and at most 32 bits. A *zigzag*
 stores a signed number n as 2n when n is 0 or more and as -2n - 1 otherwise.

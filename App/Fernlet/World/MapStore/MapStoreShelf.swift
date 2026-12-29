@@ -3,7 +3,7 @@ import Foundation
 import Synchronization
 import WorldMapStore
 
-/// The downloaded map regions on this iPhone: one file each, in a folder beside the map's vault.
+/// The downloaded map files on this iPhone, World regions and land files alike: one file each, in a folder beside the map's vault.
 ///
 /// Which regions are here says roughly where the person lives and goes, so a file's name is a random identifier and the
 /// square it covers is written inside; files are protected until the first unlock and kept out of backups. Deleted by
@@ -17,8 +17,11 @@ nonisolated final class MapStoreShelf: Sendable {
     static let folderSuffix = ".regions"
     /// The first bytes of a kept region.
     static let magic: [UInt8] = Array("FMK1".utf8)
-    /// The most regions kept: 5 x 5 degrees each, more than any person's travels.
+    /// The most regions kept of one layer: 5 x 5 degrees each, more than any person's travels. A limit a layer, so land
+    /// files never take a World region's place.
     static let maxRegions = 400
+    /// The most files read: every layer full.
+    static let maxFiles = maxRegions * MapStoreSquare.Layer.allCases.count
 
     /// A kept region: its square and its data, as the edition's checksum covers it.
     struct Region: Sendable, Equatable {
@@ -56,8 +59,8 @@ nonisolated final class MapStoreShelf: Sendable {
     /// Every region that reads. A file that can't be read now is left alone; one that is no region is removed.
     func regions() -> [Region] {
         visits.withLock { _ in
-            // Bounded: maxRegions files.
-            files().prefix(Self.maxRegions).compactMap { url in
+            // Bounded: maxFiles.
+            files().prefix(Self.maxFiles).compactMap { url in
                 let bytes: Data
                 do {
                     bytes = try Data(contentsOf: url)
@@ -74,13 +77,16 @@ nonisolated final class MapStoreShelf: Sendable {
     }
 
     /// Keeps `region`, in place of the one kept for its square; whether it was written. Refused when `visit` is past, or
-    /// with ``maxRegions`` others here.
+    /// with ``maxRegions`` others of its layer here.
     @discardableResult
     func keep(_ region: Region, visit: Int) -> Bool {
         visits.withLock { now in
             guard now == visit else { return false }
-            let kept = files(), old = kept.filter { Self.square(at: $0) == region.square }
-            guard kept.count - old.count < Self.maxRegions else { return false }
+            let kept = files().map { (url: $0, square: Self.square(at: $0)) }
+            let old = kept.filter { $0.square == region.square }.map(\.url)
+            // One that can't be read now counts for every layer.
+            let sameLayer = kept.filter { $0.square == nil || $0.square?.layer == region.square.layer }
+            guard sameLayer.count - old.count < Self.maxRegions else { return false }
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 var flagged = folder, values = URLResourceValues()

@@ -18,6 +18,13 @@ extension FernletStore {
         worldFog.atlas.mapRegions = regions
     }
 
+    /// Hands the land files a map may read to the maps, as ``showWorldMapRegions()`` does the regions: none in a decoy.
+    func showWorldMapLand() {
+        let land = worldMaps.visibleLand
+        guard !(land.isEmpty && worldFog.atlas.mapLand.isEmpty) else { return }
+        worldFog.atlas.mapLand = land
+    }
+
     /// Asks for the regions of the places the person has or is going to: at launch and each return to the front, when a
     /// home or a flight is added, and when downloads are turned on.
     func wantWorldMaps(now: Date = Date()) {

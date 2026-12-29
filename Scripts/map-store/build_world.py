@@ -19,9 +19,11 @@ It holds the Mac's one-heavy-job lock for a few minutes at a time and lets it go
 
 --land builds the land files instead (heights, peaks and parks: build_land_region.py), for every region with land:
     1. Scripts/map-store/fetch_map_sources.py --land              87 GB again; NOAA's heights go to WORK/heights/sources15
-    2. Scripts/map-store/build_world.py --land --work WORK
+    2. Scripts/map-store/check-maps.sh CHECK
+    3. Scripts/map-store/build_world.py --land --work WORK --check CHECK
 It works in the same folder beside the World's own files and touches none of them: WORK/split-land, packs/land,
-report-land.csv and stamp-land.json. The builder opens each file with the reference reader before it writes it.
+report-land.csv and stamp-land.json. Each file is opened by the reference reader and by the app's own, and is kept only when both
+read the same out of it.
 """
 import argparse, csv, fcntl, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, time, zlib
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -164,6 +166,10 @@ def build_land(name, inputs, a, packs):
         row = dict(dict.fromkeys(LAND_COLUMNS, 0), **json.load(fh))
     if row["bytes"] > MAX_PARTS * PART_BYTES:
         raise RuntimeError(f"{name}: {row['bytes']} bytes is over {MAX_PARTS} files")
+    if row["bytes"]:
+        read = subprocess.run([a.check, "land", os.path.join(room, name + ".pack")], capture_output=True, text=True)
+        if read.returncode or f"decoded sha256 {row['decoded']}\n" not in read.stdout:
+            raise RuntimeError(f"{name}: the app's reader reads something else: {read.stdout + read.stderr}")
     row.update(region=name, files=-(-row["bytes"] // PART_BYTES), source_bytes=sum(map(os.path.getsize, inputs)),
                seconds=round(time.time() - began, 1), empty=not row["bytes"])
     if not row["empty"]:
@@ -299,11 +305,11 @@ def main():
     ap.add_argument("--land", action="store_true"); ap.add_argument("--heights")
     a = ap.parse_args()
     a.only = [region_name(*corner(name)) for name in a.only.split(",") if name]
+    if not a.check:
+        ap.error("--check is needed: the app's own reader opens every file")
+    a.check = os.path.abspath(a.check)
     if a.land:
         return land(a)
-    if not a.check:
-        ap.error("the World regions need --check")
-    a.check = os.path.abspath(a.check)
     sources, split = a.sources or os.path.join(a.work, "sources"), os.path.join(a.work, "split")
     packs, report = os.path.join(a.work, "packs", "world"), os.path.join(a.work, "report.csv")
     os.makedirs(packs, exist_ok=True)

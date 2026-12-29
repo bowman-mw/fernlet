@@ -115,6 +115,12 @@ final class WorldAtlasKeeper {
     }
     /// Goes up when ``mapRegions`` changes, so Home makes its terrain again.
     private(set) var mapRegionsChange = 0
+    /// The downloaded land files a map may read, none in a decoy. The passport never reads them.
+    var mapLand: [WorldLandRegion] = [] {
+        didSet { field = nil }
+    }
+    /// ``heightField``, once made for the files in ``mapLand``.
+    @ObservationIgnored private var field: WorldHeightField?
     @ObservationIgnored private var atlas: AtlasState = .notOpened
     /// Whether ``beginOpening()``'s background open is running: readers get nil meanwhile. Observed, so a view
     /// that read ``openedAtlas`` while it ran draws again when it ends.
@@ -291,6 +297,18 @@ final class WorldAtlasKeeper {
         let opened = openHeights()
         heights = .some(opened)
         return opened
+    }
+
+    /// How high the ground is, for the maps and the fog: the land files in ``mapLand`` where there are any, the heights in
+    /// the app elsewhere, so a decoy has the second alone. Nil with neither. Nothing draws from it yet.
+    var heightField: WorldHeightField? {
+        let land = mapLand
+        if let field { return field }
+        let overview = openedHeights
+        guard overview != nil || !land.isEmpty else { return nil }
+        let made = WorldHeightField(overview: overview, regions: land)
+        field = made
+        return made
     }
 
     /// The shore mask in the app, which the passport and a trip's geography read, opened on first use like the

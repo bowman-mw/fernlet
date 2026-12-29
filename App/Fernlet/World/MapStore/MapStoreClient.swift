@@ -8,7 +8,7 @@ import WorldMapStore
 //
 // What a file means, and whether it is genuine, is `MapStoreEdition`'s (WorldMapStore), which opens no connection.
 
-/// Fetches encrypted map squares from Fernlet's map host (owner, 2026-12-27: Cloudflare R2 alone).
+/// Fetches encrypted map squares (World regions, and land files where heights are on) from Fernlet's map host (owner, 2026-12-27: Cloudflare R2 alone).
 ///
 /// **What leaves the device, exhaustively:** `GET`s to `maps.fernlet.com` whose path is the edition's folder and a file
 /// name, both meaningless without the edition's key, and four headers that are the same on every phone. No place,
