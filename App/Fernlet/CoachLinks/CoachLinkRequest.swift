@@ -21,7 +21,7 @@ final class CoachLinkRequest {
     /// Takes `url` when it has a coach link's address, looking at nothing after the "#"; false leaves it to
     /// the next router.
     func request(from url: URL) -> Bool {
-        guard CoachLinkReader.isCoachLink(url) else { return false }
+        guard CoachLinkReader.isCoachLink(url) || CoachKeyLink.isKeyLink(url) else { return false }
         pending = url
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: Self.requestNotification, object: nil)

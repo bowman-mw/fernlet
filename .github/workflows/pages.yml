@@ -122,9 +122,9 @@ jobs:
           exit "$missing"
 
       # Universal links: Apple fetches /.well-known/apple-app-site-association for fernlet.com. The
-      # file claims exactly one thing for now, the Phase 0 link probe's /probe/ path. Claiming more
-      # (Fernlet's own /plan/ and /recipe/) is a deliberate edit here and in Site/README.md.
-      - name: The association file is valid JSON and claims only the probe path
+      # file claims a coach's links for Fernlet, and the Phase 0 link probe's /probe/ path. Claiming
+      # more is a deliberate edit here and in Site/README.md.
+      - name: The association file is valid JSON and claims only the coach links and the probe path
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -132,7 +132,8 @@ jobs:
           with open("Site/.well-known/apple-app-site-association") as handle:
               details = json.load(handle)["applinks"]["details"]
           claimed = [(app, part.get("/")) for entry in details for app in entry["appIDs"] for part in entry["components"]]
-          expected = [("3RTUPF8FFH.MBO.FernletLinkProbe", "/probe/*")]
+          expected = [("3RTUPF8FFH.MBO.Fernlet", path) for path in ("/plan/*", "/recipe/*", "/coach-key/*")]
+          expected.append(("3RTUPF8FFH.MBO.FernletLinkProbe", "/probe/*"))
           if claimed != expected:
               raise SystemExit(f"::error::the association file claims {claimed}, expected {expected}")
           PY
@@ -150,12 +151,12 @@ jobs:
 
       # The deploy job publishes the artifact, not the folder, so this reads the tar the step above
       # built and uploaded ($RUNNER_TEMP/artifact.tar).
-      - name: The uploaded artifact carries the association file and the probe page
+      - name: The uploaded artifact carries the association file and the pages it names
         if: vars.FERNLET_SITE_HOST != 'cloudflare'
         run: |
           set -euo pipefail
           tar -tf "$RUNNER_TEMP/artifact.tar" > "$RUNNER_TEMP/artifact-files.txt"
-          for path in .well-known/apple-app-site-association probe/index.html; do
+          for path in .well-known/apple-app-site-association plan/index.html recipe/index.html coach-key/index.html probe/index.html; do
             grep -qxF -e "./$path" -e "$path" "$RUNNER_TEMP/artifact-files.txt" \
               || { echo "::error::$path is missing from the Pages artifact"; exit 1; }
           done

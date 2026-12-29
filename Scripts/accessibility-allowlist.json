@@ -79,6 +79,12 @@
  },
  {
   "rule": "A10-FIELD-PROMPT",
+  "path": "App/Fernlet/CoachLinks/CoachLinkNewKeyView.swift",
+  "line_contains": "TextField(text: $typed, prompt: Text(verbatim: \"\"))",
+  "reason": "The field lies unseen over six drawn boxes and its prompt is empty, so it never draws one; the words over the boxes say what to type, and VoiceOver has the label."
+ },
+ {
+  "rule": "A10-FIELD-PROMPT",
   "path": "App/Fernlet/FoodView.swift",
   "line_contains": "TextField(\"\", text: $textValue)",
   "reason": "MacroInputRow's inline gram editor never shows a prompt, so there is no placeholder ink to fix. The field exists only while `isEditing` is true, and the tap that sets it first writes the current value into `textValue` (`MacroGramEntry.display(grams)`), so the field opens prefilled; clearing it and leaving commits nothing and closes the field (`commit()` ends editing whether or not the text parses). Its title is empty because the row's own bark label beside it names the value."

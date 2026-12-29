@@ -174,11 +174,11 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: bench.inboxURL.path))
     }
 
-    @Test("Every link is a stranger's today, and a stranger's plan never saves by itself")
+    @Test("A link nobody signed is a stranger's, and a stranger's plan never saves by itself")
     func alwaysAStranger() throws {
         let bench = Bench()
         let url = try Bench.url(Self.twoDays())
-        #expect(CoachLinkStanding.standing(of: try CoachLinkReader.read(url)) == .stranger(claimedName: "Sam"))
+        #expect(CoachLinkStanding.stranger(of: try CoachLinkReader.read(url)) == .stranger(claimedName: "Sam"))
         guard case .plan(let link, let standing, _) = bench.open(url) else {
             Issue.record("a stranger's plan did not ask")
             return

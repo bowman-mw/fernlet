@@ -45,8 +45,13 @@ struct CoachLinkRefusalView: View {
         .accessibilityIdentifier("coachLink.refusal")
     }
 
+    private var isUpdate: Bool {
+        if case .needsUpdate = refusal { return true }
+        return refusal == .keyNeedsUpdate
+    }
+
     @ViewBuilder private var mark: some View {
-        if case .needsUpdate = refusal {
+        if isUpdate {
             WorldSpriteView(sprite: HouseholdPageSprites.phone, scale: 5)
         } else {
             CoachLinkMark(text: "!", size: 58)
@@ -54,7 +59,7 @@ struct CoachLinkRefusalView: View {
     }
 
     @ViewBuilder private var footer: some View {
-        if case .needsUpdate = refusal {
+        if isUpdate {
             CoachLinkButton(title: Self.openStore, identifier: "coachLink.appStore") {
                 if let store = Self.appStore { openURL(store) }
             }
@@ -81,6 +86,8 @@ struct CoachLinkRefusalView: View {
                     defaultValue: "Ask your coach to send it again. If it was copied by hand, make sure the whole link came along.",
                     comment: "What to do about a coach's link that lost a part"))
         case .needsUpdate(let isRecipe): Self.updateWords(isRecipe: isRecipe)
+        case .keyNeedsUpdate:
+            (Self.updateWords(isRecipe: false).title, CoachLinkCopy.nothingChanged, Self.updateWords(isRecipe: false).note)
         case .expired:
             (String(localized: "coachLink.expired.title", defaultValue: "This link is too old",
                     comment: "Title of the page for a coach's link that has run out"),

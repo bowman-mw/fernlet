@@ -54,9 +54,9 @@ enum CoachLinkReceiver {
     /// The switch and the decoy are looked at before anything else, so off, the link is not read, nothing is
     /// stored and nothing is logged. A link saved before answers ``CoachLinkArrival/alreadyHave(_:)`` however
     /// old it is, unless its recipe has been deleted. One that is waiting opens as it was left. Only a plan
-    /// from the person's own coach, with nothing to ask, saves by itself; so does that coach's recipe.
+    /// from the person's own coach, made for them and with nothing to ask, saves by itself; so does such a recipe.
     ///
-    /// - Parameter standing: Who it is from. Nil asks ``CoachLinkStanding/standing(of:)``, as the app always does.
+    /// - Parameter standing: Who it is from. Nil asks ``recognised(_:in:)``, as the app always does.
     static func open(_ url: URL, store: FernletStore, isDecoy: Bool, standing: CoachLinkStanding? = nil,
                      now: Date = Date()) -> CoachLinkArrival {
         guard CoachLinksFeature.isOn, !isDecoy else { return .off }
@@ -79,9 +79,15 @@ enum CoachLinkReceiver {
             return refusal(for: error)
         }
         if let coach = link.coach, let coachID = coach.id, kept.receivingOff.contains(coachID) {
-            return .receivingOff(coachID: coachID, coachName: coach.name, url: url)
+            return .receivingOff(coachID: coachID, coachName: savedName(ofCoach: coachID, in: store) ?? coach.name, url: url)
         }
-        return arrival(of: link, from: standing ?? CoachLinkStanding.standing(of: link), url: url, store: store)
+        do {
+            let found = try standing.map { (link: link, standing: $0) } ?? recognised(link, in: store)
+            return arrival(of: found.link, from: found.standing, url: url, store: store)
+        } catch {
+            FernletAuditLog.log("coachLink.coaches.unreadable")
+            return .notSaved
+        }
     }
 
     /// "Turn on and open it": switches the coach's links on, then opens this one.

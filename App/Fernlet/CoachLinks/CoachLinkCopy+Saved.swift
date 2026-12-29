@@ -24,7 +24,7 @@ extension CoachLinkCopy {
     /// One line for `standing`, true whoever it is.
     static func source(_ standing: CoachLinkStanding) -> String {
         switch standing {
-        case .yourCoach(let name): from(name)
+        case .yourCoach(let name), .cannotTellWhose(let name): from(name)
         case .someoneElse(let name): notMadeForYou(name)
         case .stranger: notFromYourCoach
         }

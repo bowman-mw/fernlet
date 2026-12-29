@@ -110635,7 +110635,6 @@
     },
     "coachCopy.count.workOn" : {
       "comment" : "Under a copy's day, after '3 clips'. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -110671,7 +110670,6 @@
     },
     "coachCopy.delete.all" : {
       "comment" : "What happens when a copy is deleted. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -110815,7 +110813,6 @@
     },
     "coachCopy.film" : {
       "comment" : "Heading over the short films of the person in a copy. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -113395,6 +113392,186 @@
         }
       }
     },
+    "coachLink.key.ask" : {
+      "comment" : "Where the number for a coach's new key has to come from. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ask %@ on a call or face to face. Not in the chat the link came from."
+          }
+        }
+      }
+    },
+    "coachLink.key.check" : {
+      "comment" : "Button: compares the six digits the person typed with the coach's new key",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check the number"
+          }
+        }
+      }
+    },
+    "coachLink.key.field" : {
+      "comment" : "VoiceOver, for the box where the person types six digits. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The number %@ tells you, six digits"
+          }
+        }
+      }
+    },
+    "coachLink.key.matches.rest" : {
+      "comment" : "Once a coach's new key was confirmed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing else changes. Plans, recipes and videos stay."
+          }
+        }
+      }
+    },
+    "coachLink.key.matches.sentence" : {
+      "comment" : "Under 'It matches'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From now on your check-ins are locked for %@’s new key."
+          }
+        }
+      }
+    },
+    "coachLink.key.matches.title" : {
+      "comment" : "Heading once a coach's new key was confirmed with its number",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It matches"
+          }
+        }
+      }
+    },
+    "coachLink.key.plate" : {
+      "comment" : "Title of the page that a coach's link with a new key for check-ins opens. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@’s new key"
+          }
+        }
+      }
+    },
+    "coachLink.key.sentence" : {
+      "comment" : "Under 'Did Sam change devices?'. Both arguments: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This link asks Fernlet to lock your check-ins for a new key. Type the number %1$@ tells you, so it’s really %2$@."
+          }
+        }
+      }
+    },
+    "coachLink.key.title" : {
+      "comment" : "Heading over the box for the number that confirms a coach's new key. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Did %@ change devices?"
+          }
+        }
+      }
+    },
+    "coachLink.key.until" : {
+      "comment" : "While the number for a coach's new key hasn't been typed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Until then, your check-ins stay locked to the old key."
+          }
+        }
+      }
+    },
+    "coachLink.key.wrong.again" : {
+      "comment" : "Button: goes back to typing the number for a coach's new key",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Type it again"
+          }
+        }
+      }
+    },
+    "coachLink.key.wrong.check" : {
+      "comment" : "What to do when the number for a coach's new key doesn't match. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check the number with %@ and type it again."
+          }
+        }
+      }
+    },
+    "coachLink.key.wrong.sentence" : {
+      "comment" : "Under 'That number doesn’t match'. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet didn’t change anything. The link may not be from %@."
+          }
+        }
+      }
+    },
+    "coachLink.key.wrong.still" : {
+      "comment" : "What to do when the number for a coach's new key doesn't match a second time. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Still different? Don’t open the link again, and tell %@."
+          }
+        }
+      }
+    },
+    "coachLink.key.wrong.title" : {
+      "comment" : "Heading when the six digits typed aren't the ones for the coach's new key",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That number doesn’t match"
+          }
+        }
+      }
+    },
     "coachLink.notSaved.note" : {
       "comment" : "What to do when a coach's link could not be saved",
       "extractionState" : "extracted_with_value",
@@ -114582,6 +114759,30 @@
         }
       }
     },
+    "coachLink.unsure.sentence" : {
+      "comment" : "A plan or recipe from the person's own coach that may be for somebody else. Argument: the coach's first name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This came from %@, but Fernlet can’t tell yet if it was made for you."
+          }
+        }
+      }
+    },
+    "coachLink.unsure.title" : {
+      "comment" : "Title of the page for a plan or recipe from the person's own coach when Fernlet can't tell whom it was made for",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that this is for you"
+          }
+        }
+      }
+    },
     "coachLink.update.note" : {
       "comment" : "What to do about a link a newer Fernlet made",
       "extractionState" : "extracted_with_value",
@@ -115633,7 +115834,6 @@
     },
     "coachMeet.copy.clips" : {
       "comment" : "In 'Your copy': short films of the person. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -115669,7 +115869,6 @@
     },
     "coachMeet.copy.measurements" : {
       "comment" : "In 'Your copy'. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -116339,7 +116538,6 @@
     },
     "coachMeet.files.videos" : {
       "comment" : "A row in a hand-over: a coach's own videos of exercises. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -116363,7 +116561,6 @@
     },
     "coachMeet.files.videosFrom" : {
       "comment" : "A row: videos the phone has no room for. Arguments: how many, then the coach's first name. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -117467,7 +117664,6 @@
     },
     "coachMeet.noRoom.title" : {
       "comment" : "Heading: the iPhone is too full for a coach's videos. Needs a plural variation.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "variations" : {
