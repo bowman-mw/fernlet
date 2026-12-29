@@ -45,6 +45,26 @@ import WorldMapStore
         #expect(WatchMapRules.noStreetsSeconds == 4)
     }
 
+    /// The credit for the map's water stands five seconds in sight, then goes (owner's pick B, 2026-12-28).
+    @Test func openStreetMapsCreditStandsUntilItWasSeen() {
+        #expect(WatchMapRules.showsCredit(drawsPiece: true, isInSight: true, wasSeen: false))
+        #expect(!WatchMapRules.showsCredit(drawsPiece: true, isInSight: true, wasSeen: true))
+        #expect(!WatchMapRules.showsCredit(drawsPiece: false, isInSight: true, wasSeen: false), "nothing of OpenStreetMap's is drawn yet")
+        #expect(!WatchMapRules.showsCredit(drawsPiece: true, isInSight: false, wasSeen: false), "nobody sees it, so its time doesn't run")
+        #expect(WatchMapRules.creditSeconds >= 5, "the OSMF's guideline: five seconds at least")
+        #expect(WatchMapRules.credit == WorldOpenStreetMapCredit.notice)
+    }
+
+    /// The map page shows the credit and lets it go only after its time, and the iPhone's Acknowledgments keep naming the
+    /// watch's map beside the link to the licence.
+    @Test func theCreditIsOnTheMapAndInAcknowledgments() throws {
+        let page = try RepoRoot.source("App/FernletWatch/WatchMapPage.swift")
+        #expect(page.contains("WatchMapTopCredit(isShown: showsCredit"))
+        #expect(page.contains("Task.sleep(for: .seconds(WatchMapRules.creditSeconds))"))
+        let thanks = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
+        #expect(thanks.contains("The water on the Apple Watch map comes from the same OpenStreetMap data."))
+    }
+
     // MARK: The pointer
 
     @Test func thePointerIsTheCompassOrTheWayBack() {
