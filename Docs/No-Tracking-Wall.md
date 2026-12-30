@@ -19,9 +19,9 @@ analytics, crash telemetry, or any other form of tracking — in this version or
 
 Three concrete commitments follow from it:
 
-1. **There is no developer-operated server that learns anything about a person.** Fernlet has no backend. The one
-   host of the developer's own the app may contact is `maps.fernlet.com` (since 2026-12-27, §3), a storage bucket
-   that hands out encrypted map files, runs no code and is asked only after **Download maps**. `fernlet.com` hosts a static
+1. **No server of the developer's receives user data.** The one thing the developer hosts for the app is a
+   store of encrypted map files at Cloudflare, `maps.fernlet.com`, asked only after someone chooses Download
+   maps. It takes requests for files and nothing else. `fernlet.com` hosts a static
    marketing/privacy site ([`Site/`](../Site/README.md)) and nothing else — the app never contacts
    it. There is no account, no login, no device ID, no install ping, no crash reporter, no
    feature-flag fetch, no "anonymous usage statistics".
@@ -66,7 +66,8 @@ Three concrete commitments follow from it:
    iCloud, shared read-only with the people they set the household up with in person; built 2026-12-03,
    switched on 2026-12-17), one of two fixed lookup endpoints behind a single explicit off-by-default toggle (a
    search endpoint for typed product searches, and Open Food Facts' product database for a scanned
-   barcode, looked up on the scan once the person has said yes to that), a URL the *user* pasted, or a link-local peer in the same room.
+   barcode, looked up on the scan once the person has said yes to that), requests for encrypted map files
+   from `maps.fernlet.com` once the person has chosen **Download maps**, a URL the *user* pasted, or a link-local peer in the same room.
 
 The point of writing this down mechanically is not that the current code is clean — it is, and the
 numbers in §7 prove it. The point is the **next** commit. A well-meaning contributor adding Firebase
@@ -234,7 +235,8 @@ for.
 
 **Conspicuously absent: `fernlet.com`.** The developer's own domain is not on this list because the
 app never talks to it. If a row for a developer-operated host ever appears here, that is the moment to
-ask what it carries. `maps.fernlet.com` is the one that has (2026-12-27), and its row says so.
+ask what it carries. `maps.fernlet.com` is the one that has (2026-12-27): it carries encrypted map files, and its
+row says so.
 
 Fernlet does recognise links to it: a coach's plan or recipe can arrive as `https://fernlet.com/plan/#…` or
 `https://fernlet.com/recipe/#…` (`FernletCoachLink`). The app reads the content out of the link itself and
