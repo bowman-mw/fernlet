@@ -6,6 +6,9 @@ import Foundation
 /// Only the picture reads it. The passport, the fog and the lines on hex edges keep reading the bundled map, so the same
 /// place never gives a different stamp depending on what was downloaded.
 ///
+/// **The fog's one exception is not this file** (the owner's pick 7, 2026-12-28): the fog keeper may hold a
+/// ``WorldHeightField``, the heights of the land files and nothing else, to see farther from high ground (``FogReach``).
+///
 /// `Scripts/map-store/build_world_region.py` writes the file and describes its layout. **Refuses, never traps**: bytes
 /// that end early or go on too long, counts over the caps below, and a point outside the region. The data is
 /// OpenStreetMap's (ODbL), so a map drawing it carries the credit.
