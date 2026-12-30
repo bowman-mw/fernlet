@@ -17,26 +17,6 @@ struct WorldFineHeightSamplerTests {
         try WorldHeightField(overview: overview, regions: [WorldLandRegion(data: file.build())])
     }
 
-    /// A tile whose cell heights, in steps of 10 m, are what `level` says.
-    private func ground(_ level: (_ row: Int, _ column: Int) -> Int) -> Data {
-        var raw = Data(), above = [Int](repeating: 0, count: File.side)
-        raw.reserveCapacity(File.cells * 2 + 5)
-        raw += WorldHeightTestPack.varint(zigzag: level(0, 0))
-        for row in 0..<File.side {
-            var west = 0, corner = 0
-            for column in 0..<File.side {
-                let value = level(row, column), north = above[column]
-                let low = min(west, north), high = max(west, north)
-                let middle = corner >= high ? low : corner <= low ? high : west + north - corner
-                let guess = row == 0 ? (column == 0 ? value : west) : column == 0 ? north : middle
-                raw += WorldHeightTestPack.varint(zigzag: value - guess)
-                (west, corner) = (value, north)
-                above[column] = value
-            }
-        }
-        return raw
-    }
-
     private func across(_ zoom: Double) -> Double { 3.0.squareRoot() * AtlasZoomDetail(zoom: zoom).hexGrid.radius }
 
     /// The hexes of zoom 3.5, 4 and 4.5 read 4 x 4, 2 x 2 and single cells.
@@ -62,7 +42,7 @@ struct WorldFineHeightSamplerTests {
 
     /// A slope facing the light and one facing away get opposite shades, from the 460 m cells.
     @Test func slopesTakeLightAndShade() throws {
-        let ridge = ground { _, column in 100 + 6 * min(column, File.side - 1 - column) }
+        let ridge = File.ground { _, column in 100 + 6 * min(column, File.side - 1 - column) }
         let field = try field(File(tiles: [0: .init(raw: ridge)]))
         let wide = across(4.5)
         var sampler = WorldFineHeightSampler(field: field, overview: nil, hexAcross: wide)

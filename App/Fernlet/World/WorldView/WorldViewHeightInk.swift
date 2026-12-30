@@ -3,9 +3,9 @@ import Foundation
 import WorldMapStore
 
 /// Whether Your world colours and shades its land by height, and shows the parks and peaks of the downloaded land files
-/// (heights build plan, steps 4 and 7).
+/// (heights build plan, steps 4 and 7), and Home's fog takes the mountain's shape and the parks' (step 8).
 ///
-/// Off, the map draws exactly as before: the page is handed no heights and no land files, so nothing is read from
+/// Off, both maps draw exactly as before: they are handed no heights and no land files, so nothing is read from
 /// `WorldHeights.pack` or a land file.
 /// It stays off in shipping builds until the look and the speed have been checked on a real phone.
 nonisolated enum WorldHeightsFeature {
@@ -19,12 +19,12 @@ nonisolated enum WorldHeightsFeature {
     /// A test's own answer, for the task it is set in and no other.
     @TaskLocal static var testOverride: Bool?
 
-    /// Whether Your world draws heights here.
+    /// Whether the maps draw heights here.
     static var isOn: Bool {
         testOverride ?? (isOnInShippingBuilds || ProcessInfo.processInfo.arguments.contains(launchArgument))
     }
     #else
-    /// Whether Your world draws heights here.
+    /// Whether the maps draw heights here.
     static var isOn: Bool { isOnInShippingBuilds }
     #endif
 }

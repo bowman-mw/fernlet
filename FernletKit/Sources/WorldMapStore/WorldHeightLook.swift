@@ -151,4 +151,42 @@ public nonisolated enum WorldHeightLook {
         let index = step - shadeSteps.lowerBound
         return shadeStepStrengths.indices.contains(index) ? shadeStepStrengths[index] : 0
     }
+
+    // MARK: The Home fog
+
+    /// What a height makes of a hex of the Home fog.
+    public enum FogGround: Sendable {
+        /// The climate decides, as with no heights.
+        case asClimate
+        /// Bare rock.
+        case rock
+        /// Snow.
+        case snow
+    }
+
+    /// How far from the tree line the fog's rock starts, in metres: a little below it, where the forest thins.
+    public static let fogRockMargin = -120.0
+    /// How far above the tree line the fog's snow starts, in metres.
+    public static let fogSnowMargin = 380.0
+    /// The lowest ground that turns to rock, in metres. Where the tree line is at sea level (the far north) a flat coast
+    /// stays the climate's tundra.
+    public static let fogLowestRock = 120.0
+
+    /// What the fog draws on land `height` metres high where the trees stop at `treeLine` metres. `isFine` says the height
+    /// is a land file's: the overview's 3.7 km cells may give rock but never snow (the owner's round 2 pick 6 of
+    /// 2026-12-28), because they are too coarse to say where snow starts.
+    public static func fogGround(height: Double, treeLine: Double, isFine: Bool) -> FogGround {
+        guard height.isFinite, treeLine.isFinite, height > max(treeLine + fogRockMargin, fogLowestRock) else { return .asClimate }
+        return isFine && height > treeLine + fogSnowMargin ? .snow : .rock
+    }
+
+    /// The smooth shade at which each of the fog's steps ends, from -2 up; anything above the last is +2. The approved
+    /// Home pictures' own: the fog's hexes are a hundredth of Your world's, so their slopes are steeper.
+    public static let fogShadeStepEdges: [Double] = [-0.44, -0.04, 0.04, 0.30]
+
+    /// The fog's shade step, -2 to +2, of a smooth shade. Bounded: four edges.
+    public static func fogShadeStep(_ shade: Double) -> Int {
+        guard shade.isFinite else { return 0 }
+        return shadeSteps.lowerBound + fogShadeStepEdges.reduce(0) { $0 + ($1 < shade ? 1 : 0) }
+    }
 }

@@ -127,3 +127,25 @@ nonisolated struct NatureFogPalette: Equatable, Hashable {
         return mixed
     }
 }
+
+/// The light and shade a slope lays over the fog's ground (heights build plan, step 8; the approved Home pictures' own
+/// strengths): warm light on the sides facing the upper left, cool shadow on the others, as one translucent colour a step.
+/// Over any ground this gives the pictures' colours exactly, so a set needs no shaded palette of its own.
+nonisolated enum NatureFogShade {
+    /// Whether the small hexes of the zoomed-out fog are shaded too. The approved 7,000 m picture is one. A dial for the
+    /// phone's speed: off, zoomed-out tiles lay out and paint no shade.
+    static let showsInReducedDetail = true
+    /// What a lit slope leans toward, by day and at night.
+    static let light: (day: UInt32, night: UInt32) = (0xFFF8DE, 0xAA9E80)
+    /// What a shaded slope leans toward, by day and at night.
+    static let shadow: (day: UInt32, night: UInt32) = (0x2C3446, 0x0E1016)
+    /// How strongly each step is laid on, from -2 to +2.
+    static let strengths: [CGFloat] = [0.319, 0.096, 0, 0.097, 0.252]
+
+    /// The translucent colour of `step`; nil for level ground (0) and a step there is not.
+    static func color(ofStep step: Int, dark: Bool) -> CGColor? {
+        guard step != 0, strengths.indices.contains(step + 2) else { return nil }
+        let tone = step > 0 ? light : shadow
+        return NatureFogPalette.color(rgb: dark ? tone.night : tone.day).copy(alpha: strengths[step + 2])
+    }
+}

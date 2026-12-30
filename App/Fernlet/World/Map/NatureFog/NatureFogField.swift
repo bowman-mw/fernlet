@@ -122,11 +122,12 @@ nonisolated struct NatureStandingTree: Hashable {
 /// along the coast, then the growing pieces sorted top of screen to bottom. Each land hex keeps its terrain
 /// look; with no atlas every look is the approved one and the layout is today's nature fog exactly.
 nonisolated struct NatureFogLayout {
-    var hexes: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook)] = []
+    /// The land hexes, each with its slope's shade step (``NatureFogShade``; 0 draws nothing more).
+    var hexes: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook, shade: Int)] = []
     /// The hexes drawn translucent over a found airport's grounds, under everything else (``NatureFogVeils``).
-    var veils: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook)] = []
+    var veils: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook, shade: Int)] = []
     /// The hexes only driven past, drawn see-through the same way at their own strength (owner 2026-11-09).
-    var drivenVeils: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook)] = []
+    var drivenVeils: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook, shade: Int)] = []
     /// Water-set hexes (World-Exploration-Spec §1: no seams), in the water look.
     var seas: [(centre: CGPoint, paint: NaturePaint)] = []
     var specks: [NatureFogBlock] = []

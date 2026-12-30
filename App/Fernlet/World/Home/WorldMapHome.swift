@@ -233,8 +233,10 @@ struct WorldMapHome: View {
         .task(id: cornerLine) { await letCornerLineStand() }
         .environment(\.worldTileStatus, tiles)
         .task { await applyTestScenes() }
-        // Again once the atlas, opening off the main actor at launch, is open, and when the downloaded regions change.
-        .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange]) { makeTerrain() }
+        // Again once the atlas, opening off the main actor at launch, is open, and when the downloaded regions or land
+        // files change.
+        .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange,
+                   WorldHeightsFeature.isOn ? store.worldFog.atlas.mapLandChange : 0]) { makeTerrain() }
         .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, roads: store.worldFog.atlas.drawnRoads) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.
         .onChange(of: store.worldFog.wornWays) { updateWorn() }
@@ -272,11 +274,11 @@ struct WorldMapHome: View {
         .onChange(of: store.worldLocation.permission) { updateLocation() }
     }
 
-    /// The land under the fog, made once and kept while it reads the same land and water.
+    /// The land under the fog, made once and kept while it reads the same land, water and heights.
     private func makeTerrain() {
-        let shore = store.worldFog.atlas.drawnShore
-        guard terrain == nil || terrain?.shore !== shore else { return }
-        terrain = NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: shore) ?? terrain
+        let shore = store.worldFog.atlas.drawnShore, heights = NatureFogHeights.live(store.worldFog.atlas)
+        guard terrain == nil || terrain?.shore !== shore || terrain?.heights != heights else { return }
+        terrain = NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: shore, heights: heights) ?? terrain
     }
 
     /// Home at `date`: the plane's window in the air, the open scene with location off, else the map; and the
@@ -1280,7 +1282,7 @@ extension WorldMapHome {
     /// touch, Sprout off the visible map, a panel closing), the map gliding back (Reduce Motion: jumping,
     /// the base map's rule). By itself, VoiceOver hears "Following Sprout again" once, politely.
     private func refollow(announce: Bool) {
-        guard !camera.follows, hasPlace else { return }
+        guard !camera.follows, hasPlace, UITestSupport.homeMapPlace == nil else { return }
         cityVisit = nil
         camera.follows = true
         follow(store.worldLocation.latest)
@@ -1476,6 +1478,7 @@ extension WorldMapHome {
         // The camera on your own, as the blue button opens it (`FERNLET_UI_TEST_SOLO_CAMERA`).
         if FriendsUITestHooks.opensSoloCamera, !store.meshNetworkManager.isInSession { cameraMode = .solo(placeName: nil) }
         if let distance = UITestSupport.exploreCameraDistance { camera.distance = distance }
+        if let place = UITestSupport.homeMapPlace { camera.move(to: Self.lookAt(place, distance: camera.distance), follows: false) }
         if UITestSupport.stagesCorner { Task { await stageTestCorner() } }
         let scenes = testScenes
         guard !scenes.isEmpty else { return }
