@@ -55,8 +55,8 @@ USGS_FOLDER = "StagedProducts/Elevation/1/TIFF/current/"
 KEEP_FREE = 15_300_000_000
 SORTED_SHARE = 0.9              # room set aside for a file's filtered and sorted copies, as a share of the file
 FILE_LANES, HEIGHT_LANES = 2, 4
-WAITING_FILES = 2               # downloaded files that may wait to be sorted before the next download starts
-HEIGHTS_AHEAD = 600             # squares whose heights may lie ready
+WAITING_FILES = 40              # downloaded files that may wait for the lock; the room on the disk is what mostly limits them
+HEIGHTS_AHEAD = 4000            # squares whose heights may lie ready, 1.2 MB each
 JOBS = 7
 INPUT_AT_ONCE = 60 << 20        # sorted source being read at one time; Python needs many times this in memory
 BATCH_BYTES, BATCH_SQUARES = 4 << 20, 12
@@ -77,18 +77,18 @@ def say(text):
 
 @contextmanager
 def heavy_lock():
-    """The lock `lockf -k` takes."""
-    fd = os.open(LOCK, os.O_RDWR | os.O_CREAT, 0o644)
+    """The lock `lockf -k` takes. A thread waits in the queue for it, as lockf does: only asking now and then would let every
+    other job that waits go first, for as long as there is one."""
+    fd, held = os.open(LOCK, os.O_RDWR | os.O_CREAT, 0o644), threading.Event()
+    threading.Thread(target=lambda: (fcntl.flock(fd, fcntl.LOCK_EX), held.set()), daemon=True).start()
+    while not held.wait(1):
+        if stop.is_set():
+            break                           # the thread ends with this process, and what it holds with it
     try:
-        while not stop.is_set():
-            try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                stop.wait(2)
         yield
     finally:
-        os.close(fd)
+        if held.is_set():
+            fcntl.flock(fd, fcntl.LOCK_UN); os.close(fd)
 
 
 def free(path):
