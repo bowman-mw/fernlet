@@ -363,6 +363,8 @@ struct PrivacyPolicyParityTests {
         "Fernlet has no backend that holds your data.",
         "It holds only maps, and nothing about you",
         "Downloaded maps (off unless you choose them).",
+        // When they download, checked against `FernletStore+MapRegions` (owner-approved word for word, 2026-12-30).
+        "around your home or a hotel you've marked, where your flights and trips are going, including flights found in your calendar, and around you and ahead of you on a drive.",
         "the request carries no name, account, device identifier or location",
         "It could still be worked out.",
         "an area about 550 km from north to south",

@@ -405,7 +405,8 @@
      maps", after "Live planes nearby"; §1 says Fernlet has no backend that holds your data, in place of none that we
      operate, and that the map files come from storage we rent; §8 says no record is kept of who downloads which maps;
      §12 says how long the maps stay. The in-app copy has no retention section, so there §12's paragraph follows the §6
-     passage. It holds only while the bucket's request logs stay off. The effective date is unchanged here: it is reset
+     passage. On 2026-12-30 the owner approved a fuller list of when maps download, after a check against the code: a
+     marked hotel, trips, flights found in the calendar, and the ground around a drive. It holds only while the bucket's request logs stay off. The effective date is unchanged here: it is reset
      to the release day just before this merges. -->
 
 **Effective date:** December 23, 2026
@@ -842,7 +843,7 @@ Sprout's memory can note which city you travelled to, so the AI on your iPhone c
 
 **Live planes nearby (off by default).** If you turn on Live planes nearby, then while the map is open Fernlet asks adsb.lol, a community flight tracker, for the planes in the area the map shows. adsb.lol receives that area, rounded to a fixed grid about 55 km across, and your internet address, under its own privacy policy; nothing else about you is sent. Fernlet asks at most once every 30 seconds and 400 times a day, only while the map is in front, keeps nothing about the planes, and never adds them to your passport.
 
-**Downloaded maps (off unless you choose them).** If you choose Download maps, in setup or in Settings, Fernlet downloads detailed map regions, with rivers, lakes and coasts, as you need them: around your home, for a flight you've added, and ahead of you on a drive. The map files come from storage we rent from Cloudflare. Your iPhone works out which regions it needs, and the request carries no name, account, device identifier or location. Cloudflare sees your internet address, the time and a meaningless file name. The files are encrypted, and Cloudflare isn't told which region you downloaded.
+**Downloaded maps (off unless you choose them).** If you choose Download maps, in setup or in Settings, Fernlet downloads detailed map regions, with rivers, lakes and coasts, as you need them: around your home or a hotel you've marked, where your flights and trips are going, including flights found in your calendar, and around you and ahead of you on a drive. The map files come from storage we rent from Cloudflare. Your iPhone works out which regions it needs, and the request carries no name, account, device identifier or location. Cloudflare sees your internet address, the time and a meaningless file name. The files are encrypted, and Cloudflare isn't told which region you downloaded.
 
 It could still be worked out. Every copy of Fernlet can read the maps, so someone who took the app apart and had Cloudflare's records could match a file to its region, an area about 550 km from north to south.
 
