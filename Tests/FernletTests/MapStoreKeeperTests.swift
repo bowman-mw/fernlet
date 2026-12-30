@@ -283,7 +283,7 @@ private func landFile(_ square: MapStoreSquare, number: Int = 5) throws -> Data 
     try WorldLandTestFile(south: square.south, west: square.west, tiles: [0: .init(raw: WorldLandTestFile.level(number))]).build()
 }
 
-/// Land files: they come, hide and go with the World regions, never hold one back, and are asked for by no shipping build.
+/// Land files: they come, hide and go with the World regions, never hold one back, and are asked for only with the heights on.
 @MainActor
 struct MapStoreLandTests {
     private func edition(_ number: UInt32 = 3) throws -> MapStoreTestEdition {
@@ -312,18 +312,37 @@ struct MapStoreLandTests {
 
     private func asked(_ host: MapStoreTestHost) -> [String] { host.requests.compactMap { $0.url?.lastPathComponent } }
 
-    /// The switch as every shipping build has it: a list with land files brings the region alone, and a land file already
-    /// here stays packed on the shelf, goes with the maps, and is not read.
-    @Test func aShippingBuildAsksForNoLandFile() async throws {
+    /// The switch off: a list with land files brings the region alone, and a land file already here stays packed on the
+    /// shelf, goes with the maps, and is not read.
+    @Test func withHeightsOffNoLandFileIsAskedFor() async throws {
         let map = try edition(), host = MapStoreTestHost(try map.hosted()), shelf = freshMapShelf()
-        #expect(!WorldHeightsFeature.isOnInShippingBuilds)
         shelf.keep(.init(square: alpsLand, data: try landFile(alpsLand)), visit: shelf.visit)
-        let keeper = try keeper(map, host, shelf: shelf, bringsLand: nil)
+        let keeper = try WorldHeightsFeature.$testOverride.withValue(false) { try self.keeper(map, host, shelf: shelf, bringsLand: nil) }
         keeper.want([corvallis])
         await keeper.task?.value
         #expect(keeper.regions.map(\.square) == [oregon] && keeper.land.isEmpty)
         #expect(Set(asked(host)) == (try names([oregon], in: map)))
         #expect(shelf.regions().count == 2 && keeper.deleteMaps() && shelf.isEmpty)
+    }
+
+    /// The switch as it ships, over the pack that is live today: its folder holds `edition-v1.bin` alone, which is read, and
+    /// the World region comes from it. No land file is on its list, so none is asked for.
+    @Test func aShippingBuildReadsTodaysPackAndBringsItsRegions() async throws {
+        let map = MapStoreTestEdition(squares: [(oregon, try mapStoreRegionFile())]), host = MapStoreTestHost(try map.hosted())
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("maps-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try map.file.write(to: folder.appendingPathComponent("edition-v1.bin"))
+        let shipping = AppleHostedMapEdition()
+        #expect(WorldHeightsFeature.isOnInShippingBuilds && shipping.bringsLand)
+        let read = AppleHostedMapEdition.edition(in: folder, named: shipping.fileNames)
+        #expect(read == map.file)
+        let keeper = MapStoreKeeper(shelf: freshMapShelf(), source: MapEditionTestSource(here: read, newest: read), transport: host,
+                                    pace: MapStorePace(clock: MapStoreTestClock().clock), defaults: try freshMapDefaults(), isDecoy: { false })
+        keeper.choose(.download)
+        keeper.want([corvallis])
+        await keeper.task?.value
+        #expect(keeper.regions.map(\.square) == [oregon] && keeper.land.isEmpty)
+        #expect(Set(asked(host)) == (try names([oregon], in: map)))
     }
 
     /// The land file comes after its region, in a fetch of its own, and its arrival does not make the maps draw the
@@ -635,9 +654,11 @@ struct MapRegionChoiceTests {
         #expect(ignored.contains("MapEditionPack/Maps/") && ignored.contains("edition*.bin"))
     }
 
-    /// Without heights the app reads the list it always read; with them the second, or the first from a pack that has no other.
+    /// Without heights the app reads the list it always read; with them, as it ships, the second, or the first from a pack
+    /// that has no other.
     @Test func whichListIsRead() throws {
-        #expect(AppleHostedMapEdition().fileNames == ["edition-v1.bin"], "a shipping build reads what it did")
+        #expect(AppleHostedMapEdition(bringsLand: false).fileNames == ["edition-v1.bin"])
+        #expect(AppleHostedMapEdition().fileNames == ["edition-v2.bin", "edition-v1.bin"], "as it ships")
         let names = AppleHostedMapEdition(bringsLand: true).fileNames
         #expect(names == ["edition-v2.bin", "edition-v1.bin"])
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("maps-\(UUID().uuidString)", isDirectory: true)

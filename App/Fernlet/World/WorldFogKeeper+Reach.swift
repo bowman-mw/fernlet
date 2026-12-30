@@ -10,10 +10,10 @@ import WorldMapStore
 /// Only readings that lift the walked circle are asked about: a drive's lane, and anything faster than a car, stay as they
 /// were. Every reach is worked out and dropped; what is kept is the cells, as ever, on this iPhone alone.
 extension WorldFogKeeper {
-    /// The heights the reach is worked out from: none with ``WorldHeightsFeature`` off, in a decoy, or with no land file in
+    /// The heights the reach is worked out from: none with ``WorldFogReachFeature`` off, in a decoy, or with no land file in
     /// use. Land files are held in memory once opened, so a phone locked again still has them.
     private var groundHeights: WorldHeightField? {
-        guard WorldHeightsFeature.isOn, !isDecoy else { return nil }
+        guard WorldFogReachFeature.isOn, !isDecoy else { return nil }
         return atlas.fogHeights
     }
 

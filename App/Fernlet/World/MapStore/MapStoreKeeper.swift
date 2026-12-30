@@ -14,7 +14,8 @@ import WorldMapStore
 /// **Land files** (``WorldLandRegion``: heights, peaks and parks; heights build plan, step 6) come with the regions: for
 /// the same places, at the same moments, behind the same answer, and they are hidden and deleted with them. They are
 /// fetched after the World regions and apart from them, so a land file never holds a region back. Only where
-/// ``WorldHeightsFeature`` is on, which no shipping build is: there, nothing asks for one or opens one.
+/// ``WorldHeightsFeature`` is on: elsewhere, nothing asks for one or opens one. Three more are bundled for a field trial
+/// (``WorldTrialLand``) and shown with them.
 ///
 /// **The watch's topographic squares** are ``topo``'s: told the same places at the same moments, stopped and deleted with
 /// the regions, and fetched in a run of their own, so one that fails or takes long holds back neither of the others.
@@ -36,6 +37,9 @@ final class MapStoreKeeper {
     private(set) var regions: [WorldMapRegion] = []
     /// The land files on this iPhone, still packed. A map reads ``visibleLand``.
     private(set) var land: [WorldLandRegion] = []
+    /// The land files bundled for the field trial (``WorldTrialLand``), once ``openTrialLand()`` ran. Never on the shelf, so
+    /// deleting maps leaves them.
+    private(set) var trialLand: [WorldLandRegion] = []
 
     /// Runs after ``regions`` changed.
     @ObservationIgnored var onRegionsChanged: (@MainActor () -> Void)?
@@ -50,6 +54,8 @@ final class MapStoreKeeper {
     @ObservationIgnored private let isDecoy: @MainActor () -> Bool
     /// Whether land files are asked for and opened.
     @ObservationIgnored private let bringsLand: Bool
+    /// Opens the land files bundled for the field trial. A keeper made without it (tests) has none.
+    @ObservationIgnored private let trialLandFiles: @Sendable () -> [WorldLandRegion]
     @ObservationIgnored private var checksums: [MapStoreSquare: Data] = [:]
     @ObservationIgnored private var wanted: Set<MapStoreSquare> = []
     /// The squares this launch already held against the newest edition: here and current, or not on offer. A drive names
@@ -73,6 +79,7 @@ final class MapStoreKeeper {
     init(shelf: MapStoreShelf, source: any MapEditionSource, transport: any MapStoreTransporting = EphemeralMapStoreTransport(),
          pace: MapStorePace = .shared, defaults: UserDefaults = .standard, bringsLand: Bool = WorldHeightsFeature.isOn,
          topoSource: any MapEditionSource = AppleHostedTopoEdition(), bringsTopo: Bool = WatchTopoFeature.isOn,
+         trialLandFiles: @escaping @Sendable () -> [WorldLandRegion] = { [] },
          hasWatchApp: @escaping @MainActor () -> Bool = { false }, isDecoy: @escaping @MainActor () -> Bool) {
         self.shelf = shelf
         self.source = source
@@ -81,6 +88,7 @@ final class MapStoreKeeper {
         self.defaults = defaults
         self.isDecoy = isDecoy
         self.bringsLand = bringsLand
+        self.trialLandFiles = trialLandFiles
         choice = WorldMapPreferences.mapsChoice(in: defaults)
         topo = MapStoreTopoKeeper(shelf: shelf, source: topoSource, transport: transport, pace: pace, isOn: bringsTopo,
                                   hasWatchApp: hasWatchApp, isDecoy: isDecoy)
@@ -96,8 +104,13 @@ final class MapStoreKeeper {
     /// The regions a screen may draw now: none in a decoy.
     var visibleRegions: [WorldMapRegion] { isDecoy() ? [] : regions }
 
-    /// The land files a map may read now: none in a decoy.
-    var visibleLand: [WorldLandRegion] { isDecoy() ? [] : land }
+    /// The land files a map may read now: the downloaded ones, then the bundled ones of other squares; none in a decoy. A
+    /// downloaded file wins over the bundled one of its square: it is the newer, and two would draw each peak and park twice.
+    var visibleLand: [WorldLandRegion] {
+        guard !isDecoy() else { return [] }
+        let downloaded = Set(land.map(\.square))
+        return land + trialLand.filter { !downloaded.contains($0.square) }
+    }
 
     /// Whether Settings may offer to delete maps: some are here, and this is no decoy.
     var offersDelete: Bool { !isDecoy() && !shelf.isEmpty }
@@ -107,6 +120,16 @@ final class MapStoreKeeper {
     func loadIfNeeded() async {
         guard !isLoaded else { return }
         await load()
+    }
+
+    /// Opens the land files bundled for the field trial, off the main actor, and hands them to the maps. Once a launch,
+    /// whatever the answer to "Download maps" is; it asks for nothing.
+    func openTrialLand() async {
+        guard trialLand.isEmpty else { return }
+        let files = trialLandFiles
+        trialLand = await Task.detached(priority: .utility) { files() }.value
+        guard !trialLand.isEmpty else { return }
+        onLandChanged?()
     }
 
     /// Reads the shelf off the main actor, again when it was emptied meanwhile.

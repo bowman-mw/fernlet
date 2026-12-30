@@ -29,7 +29,7 @@ import WorldMapStore
 ///   "6 airports · 53 flights". Only this full-screen page draws them (Home never shows arcs).
 /// - **Found airports** show their grounds as blue hexes, with their real runways from City in
 ///   (``WorldViewAirportTiles``).
-/// - **Heights, parks and peaks** (``WorldHeightsFeature``, off in shipping builds): the land's colour and shade by
+/// - **Heights, parks and peaks** (``WorldHeightsFeature``): the land's colour and shade by
 ///   height; from City in, where a land file is on the phone, park green, a small mountain on each peak and, at the
 ///   closest zooms, their names (``WorldViewLandLayer``).
 /// - **VoiceOver**: the land is decoration, each marker a button, each arc on screen a button
