@@ -53,7 +53,7 @@ nonisolated extension NatureFogGrower {
             if ground { sea(kind, spot: spot, random: &random, into: &layout) }
             return
         }
-        if ground { layout.hexes.append((centre, groundPaint(kind, land: land, col: at.col, row: at.row, hash: hash), land.look)) }
+        if ground { layout.hexes.append((centre, groundPaint(kind, land: land, col: at.col, row: at.row, hash: hash), land.look, shade(of: land))) }
         guard !covered.contains(cell) else { return }
         if scale.reduced {
             guard land.set.isApproved, kind == .flowers, ground else { return }
@@ -73,11 +73,16 @@ nonisolated extension NatureFogGrower {
     }
 
     /// A veiled hex in the shade its own land's fog would be, so the veil reads as that fog gone thin.
-    private func veil(_ cell: HexCell) -> (centre: CGPoint, paint: NaturePaint, look: TerrainLook) {
+    private func veil(_ cell: HexCell) -> (centre: CGPoint, paint: NaturePaint, look: TerrainLook, shade: Int) {
         let land = self.land(cell), at = NatureFogRules.offset(of: cell)
         let hash = NatureFogNoise.hash(at.col + 1_000, at.row + 1_000)
         let kind = TerrainRules.ground(land, col: at.col, row: at.row)
-        return (scale.centre(of: cell), groundPaint(kind, land: land, col: at.col, row: at.row, hash: hash), land.look)
+        return (scale.centre(of: cell), groundPaint(kind, land: land, col: at.col, row: at.row, hash: hash), land.look, shade(of: land))
+    }
+
+    /// The shade step a hex of `land` draws at this scale.
+    private func shade(of land: TerrainHex) -> Int {
+        scale.reduced && !NatureFogShade.showsInReducedDetail ? 0 : land.shade
     }
 
     /// What grows on a meadow or forest hex: the approved nature fog's specks, grass, flowers and boulder.

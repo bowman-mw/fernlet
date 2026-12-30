@@ -305,7 +305,8 @@ final class WorldAtlasKeeper {
     }
 
     /// How high the ground is, for the maps and the fog: the land files in ``mapLand`` where there are any, the heights in
-    /// the app elsewhere, so a decoy has the second alone. Nil with neither. Your world's closest zooms draw from it.
+    /// the app elsewhere, so a decoy has the second alone. Nil with neither. Your world's closest zooms and Home's
+    /// fog draw from it.
     var heightField: WorldHeightField? {
         let land = mapLand
         if let field { return field }

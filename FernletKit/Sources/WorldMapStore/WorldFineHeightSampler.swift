@@ -61,11 +61,28 @@ public nonisolated struct WorldFineHeightSampler: Sendable {
     /// The look of the hex centred on the Mercator point (`x`, `y`), `across` wide, as
     /// ``WorldHeightSampler/hexLook(x:y:across:)`` works it out; nil where no land file holds its centre.
     public mutating func hexLook(x: Double, y: Double, across: Double) -> WorldHeightHexLook? {
+        guard let ground = heights(x: x, y: y, across: across) else { return nil }
+        return WorldHeightHexLook(x: x, y: y, across: across, height: ground.here, east: ground.east, west: ground.west,
+                                  north: ground.north, south: ground.south)
+    }
+
+    /// The height in metres of the hex centred on the Mercator point (`x`, `y`), `across` wide, and its smooth shade
+    /// (``WorldHeightLook/shade(east:west:north:south:spacing:exaggeration:)``), for a map with steps of its own (the
+    /// Home fog); nil where no land file holds its centre.
+    public mutating func ground(x: Double, y: Double, across: Double) -> (height: Double, shade: Double)? {
+        guard let ground = heights(x: x, y: y, across: across) else { return nil }
+        let metres = across / WebMercator.unitsPerMetre(at: WebMercator.geo(x: x - x.rounded(.down), y: y).latitude)
+        return (ground.here, WorldHeightLook.shade(east: ground.east, west: ground.west, north: ground.north, south: ground.south,
+                                                   spacing: metres, exaggeration: WorldHeightLook.exaggeration(cellMetres: metres)))
+    }
+
+    /// The heights at (`x`, `y`) and `across` to its east, west, north and south; nil where no land file holds the middle.
+    private mutating func heights(x: Double, y: Double, across: Double) -> (here: Double, east: Double, west: Double, north: Double, south: Double)? {
         guard x.isFinite, y.isFinite, across.isFinite, across > 0,
               let height = self.height(x: x, y: y), let east = self.height(x: x + across, y: y, beside: height),
               let west = self.height(x: x - across, y: y, beside: height), let north = self.height(x: x, y: y - across, beside: height),
               let south = self.height(x: x, y: y + across, beside: height) else { return nil }
-        return WorldHeightHexLook(x: x, y: y, across: across, height: height, east: east, west: west, north: north, south: south)
+        return (height, east, west, north, south)
     }
 
     /// The height at the normalised Web Mercator point (`x`, `y`) in metres, read between the four block middles round it;

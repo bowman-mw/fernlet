@@ -63,6 +63,9 @@ nonisolated struct TerrainHex: Hashable {
     /// Whether the flora picks the pieces: every set but grassland and temperate forest, and the savanna and
     /// shrubland that draw the meadow's ground.
     let floraPicks: Bool
+    /// How lit or shaded its slope is, -2 to +2 (``NatureFogShade``); 0 on level ground and wherever no downloaded land file
+    /// gives the height. No part of the ``look``: every look has its own sprites, and the sprites are never shaded.
+    var shade = 0
 
     /// Today's nature fog: what every hex is with no atlas.
     static let approved = TerrainHex(set: .meadow, season: .summer, flora: .everything, floraPicks: false)

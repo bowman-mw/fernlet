@@ -10,8 +10,19 @@ import WorldMapStore
 // `FERNLET_UI_TEST_WORLD_FOUND=<metres>` lifts the fog that far round it.
 // `FERNLET_UI_TEST_WORLD_LAND=<folder>` hands the map every land file (`*.pack`, FWL1) in a folder of this Mac, or on a
 // phone in a folder of the app's own (no leading slash, such as `tmp/land`), as if the phone had downloaded them (step 7).
+// Home's map reads the same files (step 8), and with no `FERNLET_UI_TEST_WORLD_VIEW` it is Home that `..._WORLD_AT` moves:
+// its map goes to that place and stays, wherever the phone is (`FERNLET_UI_TEST_EXPLORE_DISTANCE` sets how far out).
 // Nothing is fetched. The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never written.
 // Absent in Release.
+
+extension UITestSupport {
+    #if DEBUG
+    /// Where Home's map goes and stays (`FERNLET_UI_TEST_WORLD_AT` with no hooked world view); nil to follow the person.
+    static var homeMapPlace: GeoPoint? { worldViewScreen == nil ? worldViewPlace : nil }
+    #else
+    static var homeMapPlace: GeoPoint? { nil }
+    #endif
+}
 
 #if DEBUG
 extension UITestSupport {

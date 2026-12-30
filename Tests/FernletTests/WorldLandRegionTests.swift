@@ -35,6 +35,26 @@ struct WorldLandTestFile {
     /// A tile of level land, `number` steps of 10 m high.
     static func level(_ number: Int) -> Data { WorldHeightTestPack.varint(zigzag: number) + Data(count: cells) }
 
+    /// A tile whose cell heights, in steps of 10 m, are what `level` says.
+    static func ground(_ level: (_ row: Int, _ column: Int) -> Int) -> Data {
+        var raw = Data(), above = [Int](repeating: 0, count: side)
+        raw.reserveCapacity(cells * 2 + 5)
+        raw += WorldHeightTestPack.varint(zigzag: level(0, 0))
+        for row in 0..<side {
+            var west = 0, corner = 0
+            for column in 0..<side {
+                let value = level(row, column), north = above[column]
+                let low = min(west, north), high = max(west, north)
+                let middle = corner >= high ? low : corner <= low ? high : west + north - corner
+                let guess = row == 0 ? (column == 0 ? value : west) : column == 0 ? north : middle
+                raw += WorldHeightTestPack.varint(zigzag: value - guess)
+                (west, corner) = (value, north)
+                above[column] = value
+            }
+        }
+        return raw
+    }
+
     /// A bit per cell, set where `isOn` says so.
     static func mask(_ isOn: (_ row: Int, _ column: Int) -> Bool) -> Data {
         var bits = [UInt8](repeating: 0, count: cells / 8)

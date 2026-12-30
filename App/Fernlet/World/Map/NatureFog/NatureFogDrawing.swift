@@ -11,7 +11,8 @@ import WorldMapStore
 /// Each land hex paints in its terrain look's palette (``NatureFogPalette/with(_:)``), the approved look first;
 /// a layout of the approved look alone makes exactly the calls the nature fog made before the terrain.
 nonisolated enum NatureFogDrawer {
-    /// The ground, back to front: every land hex filled (one path a colour, look by look) with its seam, the
+    /// The ground, back to front: every land hex filled (one path a colour, look by look), its slopes' light and shade
+    /// (one translucent path a step, ``NatureFogShade``; none on level ground), its seam, the
     /// sea's hexes (R + 0.4, no seam), the specks and terrain marks, then the water (R + 0.5, covering the
     /// seams), its shores, the sand line along the coast, ripples, lilies and far-off flowers.
     static func drawGround(_ layout: NatureFogLayout, scale: NatureFogScale, palette: NatureFogPalette,
@@ -19,7 +20,7 @@ nonisolated enum NatureFogDrawer {
         guard !layout.hexes.isEmpty || !layout.seas.isEmpty else { return }
         var palettes = NatureFogPalettes(base: palette)
         let looks = order(layout.hexes.map(\.look))
-        var seams: [(TerrainLook, CGMutablePath)] = []
+        var seams: [(TerrainLook, CGMutablePath)] = [], shades: [Int: CGMutablePath] = [:]
         for look in looks {
             var fills: [NaturePaint: CGMutablePath] = [:]
             let seam = CGMutablePath()
@@ -29,6 +30,10 @@ nonisolated enum NatureFogDrawer {
                 fill.addPath(path)
                 fills[hex.paint] = fill
                 seam.addPath(path)
+                guard hex.shade != 0 else { continue }
+                let shade = shades[hex.shade] ?? CGMutablePath()
+                shade.addPath(path)
+                shades[hex.shade] = shade
             }
             let colours = palettes[look]
             for paint in NaturePaint.allCases {
@@ -39,6 +44,7 @@ nonisolated enum NatureFogDrawer {
             }
             seams.append((look, seam))
         }
+        drawShades(shades, dark: palette.dark, in: context)
         for (look, seam) in seams {
             context.addPath(seam)
             context.setStrokeColor(palettes[look].color(.seam))
@@ -49,6 +55,16 @@ nonisolated enum NatureFogDrawer {
         fill(layout.specks, palettes: &palettes, in: context, origin: origin)
         mark(layout.marks, palettes: &palettes, in: context, origin: origin)
         drawWater(layout, scale: scale, palettes: &palettes, in: context, origin: origin)
+    }
+
+    /// The light and shade over the hexes' fills, a path a step. Bounded: the four steps there are.
+    private static func drawShades(_ shades: [Int: CGMutablePath], dark: Bool, in context: CGContext) {
+        for (step, path) in shades.sorted(by: { $0.key < $1.key }) {
+            guard let colour = NatureFogShade.color(ofStep: step, dark: dark) else { continue }
+            context.addPath(path)
+            context.setFillColor(colour)
+            context.fillPath()
+        }
     }
 
     /// How much of the fog a found airport's grounds keep (owner 2026-11-02: translucent, the map showing through).
@@ -65,7 +81,7 @@ nonisolated enum NatureFogDrawer {
     }
 
     /// `hexes` as one translucent layer at `opacity`.
-    private static func drawLayer(_ hexes: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook)], opacity: CGFloat,
+    private static func drawLayer(_ hexes: [(centre: CGPoint, paint: NaturePaint, look: TerrainLook, shade: Int)], opacity: CGFloat,
                                   scale: NatureFogScale, palette: NatureFogPalette, in context: CGContext, origin: CGPoint) {
         guard !hexes.isEmpty else { return }
         var veils = NatureFogLayout()
