@@ -149,13 +149,13 @@ struct FogReachKeeperTests {
     /// Whether the phone is unlocked, as the test turns it.
     private final class Lock { var isOpen = true }
 
-    /// A keeper with its own vault and settings, holding `land`; `body` runs with the heights switch as `heights` says.
-    private func with<Result>(_ land: [WorldLandRegion], heights: Bool = true, lock: Lock? = nil, vault given: WorldMapVault? = nil,
+    /// A keeper with its own vault and settings, holding `land`; `body` runs with the fog's switch as `reach` says (nil: as it ships).
+    private func with<Result>(_ land: [WorldLandRegion], reach: Bool? = true, lock: Lock? = nil, vault given: WorldMapVault? = nil,
                               _ body: (WorldFogKeeper) throws -> Result) throws -> Result {
         let vault = given ?? .ephemeral(), lock = lock ?? Lock()
         defer { _ = vault.clearAll() }
         let defaults = try #require(UserDefaults(suiteName: "FogReachKeeperTests.\(UUID().uuidString)"))
-        return try WorldHeightsFeature.$testOverride.withValue(heights) {
+        return try WorldFogReachFeature.$testOverride.withValue(reach) {
             let keeper = WorldFogKeeper(vault: vault, defaults: defaults, isProtectedDataAvailable: { lock.isOpen })
             keeper.atlas.mapLand = land
             keeper.load()
@@ -169,8 +169,8 @@ struct FogReachKeeperTests {
     }
 
     /// The cells `fixes` lift on a keeper of their own.
-    private func lifted(_ fixes: [WorldFix], over land: [WorldLandRegion], heights: Bool = true, thinLine: Bool = false) throws -> Set<HexCell> {
-        try with(land, heights: heights) { keeper in
+    private func lifted(_ fixes: [WorldFix], over land: [WorldLandRegion], reach: Bool? = true, thinLine: Bool = false) throws -> Set<HexCell> {
+        try with(land, reach: reach) { keeper in
             for fix in fixes { keeper.handle(fix, thinLine: thinLine) }
             return keeper.visibleCells
         }
@@ -203,12 +203,28 @@ struct FogReachKeeperTests {
         let climb = walk(40) { 1_000 + Double($0) * 10 }, level = walk(40) { _ in 1_000 }
         let before = climb.reduce(into: Set<HexCell>()) { $0.formUnion(usual($1.point)) }
         let gaps = Set(FogGapCloser.closing(around: before.sorted(), in: before))
-        #expect(try lifted(climb, over: [Ground.ridge()], heights: false) == before.union(gaps), "the switch off")
+        #expect(try lifted(climb, over: [Ground.ridge()], reach: false) == before.union(gaps), "the switch off")
         #expect(try lifted(climb, over: []) == before.union(gaps), "no land file")
         #expect(try lifted(level, over: [Ground.plain()]) == before.union(gaps), "level ground")
         let wandering = walk(40) { 1_000 + Double($0 % 21) - 10 }
         #expect(try lifted(wandering, over: [Ground.plain()]) == before.union(gaps), "level ground, the height 10 m out either way")
         #expect(try lifted(climb, over: [Ground.ridge()]).isStrictSuperset(of: before))
+    }
+
+    /// As it ships, with the height look on: high ground clears exactly the cells it always did, over made-up land and over
+    /// the bundled files of the field trial, from the iPhone and from the watch's line.
+    @Test func asShippedHighGroundClearsNoFarther() throws {
+        #expect(WorldHeightsFeature.isOn && !WorldFogReachFeature.isOnInShippingBuilds && !WorldFogReachFeature.isOn)
+        let climb = walk(40) { 1_000 + Double($0) * 10 }
+        let before = climb.reduce(into: Set<HexCell>()) { $0.formUnion(usual($1.point)) }
+        let gaps = Set(FogGapCloser.closing(around: before.sorted(), in: before))
+        #expect(try lifted(climb, over: [Ground.ridge()], reach: nil) == before.union(gaps))
+        let bloodMountain = GeoPoint(34.7399, -83.9369), top = [fix(bloodMountain, 1_358)], trial = WorldTrialLand.bundled()
+        #expect(try lifted(top, over: trial, reach: nil) == usual(bloodMountain))
+        #expect(try lifted(top, over: trial).count > usual(bloodMountain).count, "the rule would have cleared more there")
+        try with([Ground.ridge()], reach: nil) { keeper in
+            #expect(keeper.reaches(ofReceived: [RoutePoint(Ground.middle(), altitude: 1_300)], isAtAirport: { _ in false }).isEmpty)
+        }
     }
 
     /// Everything the rule leaves alone, on the very ridge that clears wide.
@@ -247,7 +263,7 @@ struct FogReachKeeperTests {
             #expect(keeper.reaches(ofReceived: line, isAtAirport: { _ in true }).allSatisfy { $0 == 50 }, "an airport's grounds")
             #expect(keeper.reaches(ofReceived: line.map { RoutePoint($0.point) }, isAtAirport: { _ in false }).allSatisfy { $0 == 50 }, "no heights")
         }
-        try with(ridge, heights: false) { #expect($0.reaches(ofReceived: line, isAtAirport: { _ in false }).isEmpty) }
+        try with(ridge, reach: false) { #expect($0.reaches(ofReceived: line, isAtAirport: { _ in false }).isEmpty) }
     }
 
     /// Between two points of a line the smaller reach counts, each point keeps its own, and a stretch faster than a car is
@@ -294,7 +310,7 @@ struct FogReachKeeperTests {
     /// A long high walk clears about three times a level one's ground, and at the limit it stops: nothing old goes.
     @Test func theCellLimitHoldsUnderALongHighWalk() throws {
         let high = walk(400, spacing: 25) { _ in 1_300 }
-        let wide = try lifted(high, over: [Ground.ridge()]), narrow = try lifted(high, over: [Ground.ridge()], heights: false)
+        let wide = try lifted(high, over: [Ground.ridge()]), narrow = try lifted(high, over: [Ground.ridge()], reach: false)
         let times = Double(wide.count) / Double(narrow.count)
         // Three times the width, give or take: a line due north lies along the grid, so a narrow one takes fewer cells.
         #expect((2.5...3.5).contains(times), "\(wide.count) cells for 10 km high up, \(narrow.count) on level ground")
@@ -339,6 +355,6 @@ struct FogReachBoundaryTests {
             }
             if file != reach { #expect(!code.contains("WorldHeightField") && !code.contains("fogHeights"), "\(file) reads heights") }
         }
-        #expect(try Self.code(reach).contains("WorldHeightsFeature.isOn, !isDecoy"))
+        #expect(try Self.code(reach).contains("WorldFogReachFeature.isOn, !isDecoy"))
     }
 }

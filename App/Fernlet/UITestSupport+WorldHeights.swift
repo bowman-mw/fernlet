@@ -10,7 +10,7 @@ import WorldMapStore
 // `FERNLET_UI_TEST_WORLD_FOUND=<metres>` lifts the fog that far round it.
 // `FERNLET_UI_TEST_WORLD_LAND=<folder>` hands the map every land file (`*.pack`, FWL1) in a folder of this Mac, or on a
 // phone in a folder of the app's own (no leading slash, such as `tmp/land`), as if the phone had downloaded them (step 7).
-// Nothing is fetched. The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never written.
+// Nothing is fetched. The look itself is on (`WorldHeightsFeature`). In memory only, never written.
 // Absent in Release.
 
 #if DEBUG

@@ -109,12 +109,12 @@ struct WorldViewLandTests {
 
     // MARK: The switch
 
-    /// Off, as in every shipping build, the page is handed no land file, whatever the phone holds, and never asks for the
+    /// Off, the page is handed no land file, whatever the phone holds, and never asks for the
     /// heights; on, the files on the phone; and in a decoy, or with none downloaded, nothing.
     @Test func theSwitchDecidesWhetherLandFilesAreRead() throws {
         let atlas = WorldAtlasKeeper(vault: .ephemeral(), openAtlas: { nil })
         atlas.mapLand = [try Self.sample()]
-        #expect(WorldViewLandFiles.live(atlas) == nil)
+        WorldHeightsFeature.$testOverride.withValue(false) { #expect(WorldViewLandFiles.live(atlas) == nil) }
         WorldHeightsFeature.$testOverride.withValue(true) {
             #expect(WorldViewLandFiles.live(atlas)?.regions.count == 1)
             atlas.mapLand = []

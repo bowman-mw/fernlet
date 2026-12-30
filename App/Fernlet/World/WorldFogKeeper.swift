@@ -78,8 +78,8 @@ import WorldMapStore
 /// app keeps it. An unsure guess becomes ``transitQuestion``, at most once a day. Fog lifting is unchanged: a train or
 /// a ferry still lifts the see-through driven lane.
 ///
-/// **Seeing farther from high ground** (heights build plan, section 7, picks 7 to 9; behind ``WorldHeightsFeature``). On
-/// foot the circle grows with how far the person stands above the ground around them (`FogReach`), up to 150 m
+/// **Seeing farther from high ground** (heights build plan, section 7, picks 7 to 9; behind ``WorldFogReachFeature``,
+/// off in shipping builds). On foot the circle grows with how far the person stands above the ground around them (`FogReach`), up to 150 m
 /// (`WorldFogKeeper+Reach.swift`). This is the one thing the fog reads from a downloaded file, and it reads heights alone.
 ///
 /// **A locked phone.** The store's key works only while the phone is unlocked, so readings that

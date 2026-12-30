@@ -7,13 +7,17 @@ import WorldMapStore
 ///
 /// Off, the map draws exactly as before: the page is handed no heights and no land files, so nothing is read from
 /// `WorldHeights.pack` or a land file.
-/// It stays off in shipping builds until the look and the speed have been checked on a real phone.
+/// It also decides whether land files are downloaded with the map regions (``MapStoreKeeper``, ``AppleHostedMapEdition``).
+/// How far the fog clears is not its question: that is ``WorldFogReachFeature``.
+///
+/// The owner turned it on in shipping builds on 2026-12-30, for a field trial on a hike in Georgia, before the look and
+/// the speed had been checked on a real phone.
 nonisolated enum WorldHeightsFeature {
     /// What every shipping build does. This constant is the whole Release answer.
-    static let isOnInShippingBuilds = false
+    static let isOnInShippingBuilds = true
 
     #if DEBUG
-    /// The launch argument that turns the height look on in a debug build.
+    /// The launch argument that turns the height look on in a debug build of a tree where it ships off.
     static let launchArgument = "-worldHeightsOn"
 
     /// A test's own answer, for the task it is set in and no other.
@@ -25,6 +29,26 @@ nonisolated enum WorldHeightsFeature {
     }
     #else
     /// Whether Your world draws heights here.
+    static var isOn: Bool { isOnInShippingBuilds }
+    #endif
+}
+
+/// Whether the fog clears farther from high ground (heights build plan, section 7; `WorldFogKeeper+Reach.swift`).
+///
+/// Off, the fog keeper asks for no heights and uncovers exactly the cells it always did, land files or not. The owner asked
+/// for it off while ``WorldHeightsFeature`` is on trial (2026-12-30): a cell once cleared stays cleared.
+nonisolated enum WorldFogReachFeature {
+    /// What every shipping build does. This constant is the whole Release answer.
+    static let isOnInShippingBuilds = false
+
+    #if DEBUG
+    /// A test's own answer, for the task it is set in and no other.
+    @TaskLocal static var testOverride: Bool?
+
+    /// Whether high ground clears a wider circle here.
+    static var isOn: Bool { testOverride ?? isOnInShippingBuilds }
+    #else
+    /// Whether high ground clears a wider circle here.
     static var isOn: Bool { isOnInShippingBuilds }
     #endif
 }

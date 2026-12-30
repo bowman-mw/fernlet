@@ -105,11 +105,11 @@ struct WorldViewHeightLookTests {
         }
     }
 
-    /// The look ships off: a shipping build hands the page no heights.
-    @Test func theLookIsOffUntilThePhoneCheck() {
-        #expect(!WorldHeightsFeature.isOnInShippingBuilds)
-        #expect(!WorldHeightsFeature.isOn)
-        WorldHeightsFeature.$testOverride.withValue(true) { #expect(WorldHeightsFeature.isOn) }
+    /// The look ships on, for the owner's field trial (2026-12-30), and a test can still turn it off.
+    @Test func theLookIsOnForTheFieldTrial() {
+        #expect(WorldHeightsFeature.isOnInShippingBuilds)
+        #expect(WorldHeightsFeature.isOn)
+        WorldHeightsFeature.$testOverride.withValue(false) { #expect(!WorldHeightsFeature.isOn) }
     }
 
     // MARK: The looks
