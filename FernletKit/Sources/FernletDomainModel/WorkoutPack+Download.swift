@@ -12,22 +12,13 @@ import Synchronization
 
 public nonisolated extension WorkoutPack {
     /// The downloaded pack's folder, as offered before the first read of ``served``.
-    private static let offer = Mutex<Offer>(Offer())
-
-    /// What ``served`` chooses from, and whether it has chosen.
-    private struct Offer: Sendable {
-        var folder: URL?
-        var isTaken = false
-    }
+    private static let offer = WorkoutPackOffer()
 
     /// The copy the whole app serves, chosen once per process on first use and never changed after: the
     /// catalogs built from it are resolved once too, so a pack that arrives while the app runs is taken
-    /// at the next launch.
+    /// at the next launch. A lookup begun by ``offerDownloaded(lookingUp:)`` is waited for first.
     static let served: WorkoutPackContents? = {
-        let folder = offer.withLock { offer in
-            offer.isTaken = true
-            return offer.folder
-        }
+        let folder = offer.take()
         guard let bundled else { return nil }
         return newest(downloaded: folder, bundled: bundled, copies: copiesFolder, localizations: textLocalizations)
     }()
@@ -37,13 +28,15 @@ public nonisolated extension WorkoutPack {
     /// leaves an audit line and returns false.
     @discardableResult
     static func offerDownloaded(_ folder: URL?) -> Bool {
-        let isInTime = offer.withLock { offer in
-            guard !offer.isTaken else { return false }
-            offer.folder = folder
-            return true
-        }
-        if !isInTime { FernletAuditLog.log("workout.pack.download.offeredLate") }
-        return isInTime
+        offer.offer(folder)
+    }
+
+    /// Offers the folder `lookUp` finds, as ``offerDownloaded(_:)`` does, without running `lookUp` on the
+    /// calling thread: asking iOS where a pack is can take long, and the caller is the app's launch on the
+    /// main thread. ``served`` waits for the answer, so the copy it chooses is the same either way.
+    @discardableResult
+    static func offerDownloaded(lookingUp lookUp: @escaping @Sendable () -> URL?) -> Bool {
+        offer.offer(lookingUp: lookUp)
     }
 
     /// Where the app keeps its own copy of the downloaded pack, or nil when there is no Caches folder.
@@ -73,6 +66,70 @@ public nonisolated extension WorkoutPack {
         }
         FernletAuditLog.log("workout.pack.download.notUsed", context: ["reason": reason])
         return bundled
+    }
+}
+
+/// One process's offer of a downloaded pack: made at launch, taken once by ``WorkoutPack/served``.
+///
+/// The folder is offered outright, or as a lookup that runs on a background queue while the launch goes on.
+/// Whoever takes the offer waits for a running lookup, so nothing reads the catalog before the answer is in.
+/// Safe from any thread: the state is behind a `Mutex`, and the lookup's end is a `DispatchGroup`.
+nonisolated final class WorkoutPackOffer: Sendable {
+    /// What was offered, and whether it has been taken.
+    private struct State: Sendable {
+        var folder: URL?
+        var isTaken = false
+        /// Left when the lookup has stored its folder; nil when none was begun.
+        var lookup: DispatchGroup?
+    }
+
+    private let state = Mutex(State())
+
+    /// Offers `folder` (nil when no pack is on the device). False, with an audit line, once the offer is taken.
+    @discardableResult
+    func offer(_ folder: URL?) -> Bool {
+        let isInTime = state.withLock { state in
+            guard !state.isTaken else { return false }
+            state.folder = folder
+            return true
+        }
+        if !isInTime { FernletAuditLog.log("workout.pack.download.offeredLate") }
+        return isInTime
+    }
+
+    /// Offers what `lookUp` returns, which it runs once on a background queue. False, with an audit line and
+    /// `lookUp` never run, once the offer is taken or when a lookup was already begun.
+    @discardableResult
+    func offer(lookingUp lookUp: @escaping @Sendable () -> URL?) -> Bool {
+        let lookup = DispatchGroup()
+        lookup.enter()
+        let isInTime = state.withLock { state in
+            guard !state.isTaken, state.lookup == nil else { return false }
+            state.lookup = lookup
+            return true
+        }
+        guard isInTime else {
+            FernletAuditLog.log("workout.pack.download.offeredLate")
+            return false
+        }
+        // Just under the main thread's own priority, since the launch may come to wait for this in `take()`.
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            let folder = lookUp()
+            state.withLock { $0.folder = folder }
+            lookup.leave()
+        }
+        return true
+    }
+
+    /// The offered folder, after which every later offer is refused. Blocks until a running lookup has
+    /// answered: one wait, as long as the lookup itself, which before ran on the caller's thread in full.
+    func take() -> URL? {
+        let lookup = state.withLock { state in
+            state.isTaken = true
+            return state.lookup
+        }
+        lookup?.wait()
+        return state.withLock { $0.folder }
     }
 }
 

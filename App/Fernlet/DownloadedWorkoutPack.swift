@@ -11,7 +11,7 @@ import System
 /// Connect behind it.
 nonisolated protocol DownloadedWorkoutPack: Sendable {
     /// The unpacked `Workouts` folder when the pack is on this device, else nil. Asked once per launch and
-    /// never stored: the system may move the files when it updates the pack.
+    /// never stored: the system may move the files when it updates the pack. Never call it on the main thread.
     func localFolder() -> URL?
     /// Has the system bring the newest pack to this device, and returns once it is here (at once when it
     /// already is). Throws when it cannot: offline, no such pack, no space.
@@ -21,9 +21,13 @@ nonisolated protocol DownloadedWorkoutPack: Sendable {
 nonisolated extension DownloadedWorkoutPack {
     /// Offers this launch's pack to `WorkoutPack`, which picks the copy the app serves. Call it before anything reads the exercise
     /// catalog; false when it came too late, and the running app keeps the copy it has.
+    ///
+    /// ``localFolder()`` runs on a background queue, not on the caller's thread: the caller is the app's launch
+    /// on the main thread, and iOS warns that asking where a pack is can hang there. The first read of the
+    /// catalog waits for the answer.
     @discardableResult
     func offerToCatalog() -> Bool {
-        WorkoutPack.offerDownloaded(localFolder())
+        WorkoutPack.offerDownloaded(lookingUp: { localFolder() })
     }
 }
 
