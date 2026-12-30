@@ -147,6 +147,9 @@
   Revised 2026-12-27 (pairing with a coach in person, still switched off; approved by the owner; effective date
   unchanged): §1 names pairing with a coach and §6 gains "Coaches."; the account is the maintainer note in
   Docs/Privacy-Policy.md.
+  Revised 2026-12-27 (downloaded maps, off unless chosen; the wording approved by the owner that day; effective date
+  unchanged until it is reset to the release day just before the merge): "Downloaded maps" after "Live planes nearby",
+  and what sections 1, 8 and 12 say of them; the account is the maintainer note in Docs/Privacy-Policy.md.
 -->
 
 <nav id="nav">
@@ -210,12 +213,13 @@
 
     <section>
       <h2 id="s1">1. Who controls your data</h2>
-      <p>Fernlet has no backend that we operate. Your data lives in three places, all under your control:</p>
+      <p>Fernlet has no backend that holds your data. Your data lives in three places, all under your control:</p>
       <ul>
         <li><strong>On your device</strong> — the default home for nearly everything you log.</li>
         <li><strong>Your personal iCloud account</strong> — if you turn on iCloud sync, encrypted backup or a household's sharing, or pair with a coach (Section 6). This is Apple's infrastructure tied to your Apple ID, not ours. We never receive a copy.</li>
         <li><strong>Directly between phones, in person</strong> — for the optional friend features and coaches, which work over a short-range peer-to-peer connection when two people are physically near each other.</li>
       </ul>
+      <p>If you choose Download maps, the map files come from storage we rent. It holds only maps, and nothing about you (Section 6).</p>
       <p>When you choose to send a recipe or a workout in Messages, that copy goes to the people you send it to (Section 6).</p>
       <p>We, Michael Bowman Olay, do not receive, store, or have access to your health information, journal entries, photos, memories, cycle data, friend list, or location.</p>
     </section>
@@ -314,6 +318,10 @@
       <p>To name a place you stop at, or to offer a meal or a workout where you've stopped, or to check where a photo you take on your own was taken, Fernlet asks Apple Maps what is near you, only while Fernlet is open. For a place you return to, Fernlet keeps Apple's reference to it and, for a place to eat or a gym, its own word for the kind of building to draw, such as café or gym, never Apple's name or details. It asks Apple Maps about the place again, by that reference, when you look at your places or your map. When a drive ends, Fernlet asks Apple Maps which places are nearby, so it can offer things like checking in at a hotel, logging a meal at a restaurant or starting a workout at a gym; only that location is sent, with nothing about you attached. When you tap a subway ride on your map, Fernlet asks Apple Maps for the stations near its two ends, in the same way.</p>
       <p><strong>Airports and flights.</strong> With Airports and flights on, Fernlet notes the airports you visit and the flights you take from your location, and keeps them in your passport, encrypted on this iPhone and carried only in the passport's own sealed backup if you use it. If you add past flights from a Flighty export file, Fernlet reads the file on this iPhone and keeps only each flight's date, airports, gate times, aircraft type and tail number; it doesn't keep the file and never contacts Flighty. The aircraft type and tail number stay in your passport, encrypted on this iPhone, so the map can point out a plane you've flown on and the passport can stamp each type you've flown. If you turn on Flights from Calendar (iOS asks for full access to your calendar), Fernlet reads your calendar's events on this iPhone to find flights, keeping only each flight's date, airports and times, plus a scrambled tag so it won't add an event twice, and dropping booking codes, links and notes as it reads; it never opens a link or changes your calendar. It looks from two days back to 60 days ahead each time you open Fernlet, and once further back when you turn it on. A flight it finds counts as yours only once Fernlet sees you take it or you add it yourself; then it draws your routes and fills the passport's Flights page, but never stamps an airport or uncovers the map. A flight that's only in your calendar, like a friend's you're picking up, stays planned and is let go a couple of days after it leaves. Sprout's memory can note which city you travelled to, so the AI on your iPhone can mention it; only the city and the day, never the airport, times or where you were.</p>
       <p><strong>Live planes nearby (off by default).</strong> If you turn on Live planes nearby, then while the map is open Fernlet asks adsb.lol, a community flight tracker, for the planes in the area the map shows. adsb.lol receives that area, rounded to a fixed grid about 55 km across, and your internet address, under its own privacy policy; nothing else about you is sent. Fernlet asks at most once every 30 seconds and 400 times a day, only while the map is in front, keeps nothing about the planes, and never adds them to your passport.</p>
+      <p><strong>Downloaded maps (off unless you choose them).</strong> If you choose Download maps, in setup or in Settings, Fernlet downloads detailed map regions, with rivers, lakes and coasts, as you need them: around your home or a hotel you've marked, where your flights and trips are going, including flights found in your calendar, and around you and ahead of you on a drive. The map files come from storage we rent from Cloudflare. Your iPhone works out which regions it needs, and the request carries no name, account, device identifier or location. Cloudflare sees your internet address, the time and a meaningless file name. The files are encrypted, and Cloudflare isn't told which region you downloaded.</p>
+      <p>It could still be worked out. Every copy of Fernlet can read the maps, so someone who took the app apart and had Cloudflare's records could match a file to its region, an area about 550 km from north to south.</p>
+      <p>We keep detailed request logs switched off. Cloudflare's reports show us totals, such as downloads by country. If its protection blocks or flags a request, we can also see that request's internet address and file name for about a month. We use that only to stop abuse.</p>
+      <p>You can turn this off at any time and delete the maps you downloaded. With it off, Fernlet uses its standard maps and asks Cloudflare for nothing.</p>
     </section>
 
     <section>
@@ -336,6 +344,7 @@
         <li>We do <strong>not</strong> embed third-party analytics SDKs that profile you.</li>
         <li>We do <strong>not</strong> perform face recognition or biometric identification of people in your photos.</li>
         <li>We do <strong>not</strong> operate a server that collects your health or journal data.</li>
+        <li>We do <strong>not</strong> keep a record of who downloads which maps.</li>
         <li>We do <strong>not</strong> require an account or a login to use the app.</li>
         <li>We do <strong>not</strong> hold a master key or any recovery backdoor. We cannot bypass or remove your app lock for you, and we cannot recover your sealed data — nobody can, not us, not Apple, not any future owner of the app. The only recovery route is the encrypted sealed backup you may opt into (Section 4).</li>
       </ul>
@@ -375,6 +384,7 @@
       <h2 id="s12">12. Data retention</h2>
       <p>Data is retained on your device until you delete it or delete the app. iCloud copies are retained in your iCloud account until you delete them in the app or in your Apple ID storage settings. We hold no copy we can read.</p>
       <p>Things you put in a household are kept on its members' devices and, sealed, in their iCloud. After you leave, or use Delete Everything, they stay with the household with your name on them, and are the others' to keep or delete. Delete Everything tells you this before it starts.</p>
+      <p>Maps you download stay on your iPhone until you delete them or use <strong>Delete Everything</strong>. Cloudflare handles the requests under its own privacy policy.</p>
       <p>A recipe or workout you send in Messages stays in that conversation — on your phone, on the recipients' phones, and wherever it is forwarded — under Apple's retention, not ours; Fernlet cannot delete it. The copy Fernlet keeps while a card you received waits for your review is deleted after seven days, or by <strong>Delete Everything</strong>, which also empties the list the iMessage app shows.</p>
       <p>One thing does sit outside your own iCloud storage, and only if you turned it on: <strong>away hearts</strong> (Section 6). A heart you send while your friend is elsewhere is stored, sealed, in a shared area of our iCloud database until their phone picks it up or your phone cleans it up. It is unreadable to us and carries no name. Only the device that wrote a heart can delete it — so if you delete Fernlet without first using <strong>Delete Everything</strong>, or turn the setting off, the hearts you already sent stay there, because the information needed to delete them lived only on your phone. They remain sealed, unreadable ciphertext that is never linked to you by name. Use Delete Everything, or turn away hearts off, before you uninstall, and Fernlet clears them for you.</p>
       <p>If you configured a duress PIN (Section 10), its responses have specific retention consequences:</p>

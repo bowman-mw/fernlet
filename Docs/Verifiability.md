@@ -21,10 +21,13 @@ names the exact command, test, or file that backs it, so "trust us" can be repla
 
 ## 1. What Fernlet guarantees
 
-1. **No developer server, no telemetry, no tracking.** No user data reaches the developer or any
+1. **No server that receives your data, no telemetry, no tracking.** No user data reaches the developer or any
    third party for advertising, attribution, analytics, crash telemetry, or any other form of
-   tracking — there is no backend, no account, no install ping, no crash reporter, no
-   "anonymous usage statistics". ([`No-Tracking-Wall.md`](No-Tracking-Wall.md) §1)
+   tracking. No server of the developer's receives user data. The one thing the developer hosts for the
+   app is a store of encrypted map files at Cloudflare, `maps.fernlet.com`, asked only after
+   someone chooses Download maps. It takes requests for files and nothing else. There is no
+   account, no install ping, no crash reporter, no "anonymous usage statistics".
+   ([`No-Tracking-Wall.md`](No-Tracking-Wall.md) §1)
 2. **Every byte that leaves the device is enumerable, and enumerated.** The complete outbound
    surface — six hardcoded hosts, Apple-operated system services the user opts into, URLs the
    user themself supplies, and link-local peer-to-peer — is written down in

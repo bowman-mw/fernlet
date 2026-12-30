@@ -98578,19 +98578,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
           }
         }
