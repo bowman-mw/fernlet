@@ -1801,44 +1801,53 @@ struct RecipeSheet: View {
         }
     }
 
+    /// The editor's scrolling fields, boxed in an `AnyView` for the main thread's stack (the recipe book's rule,
+    /// ``RecipeBookSheet``'s `contentsPage`). Unboxed they were 13.7 KB of one value that each of ``recipeContent``'s
+    /// modifier steps and `body` copied, and a Debug build keeps all the copies live at once: 545 KB of an iPhone's
+    /// 1 MB main-thread stack on 2026-12-29. The box holds the same view type every render, so identity and
+    /// @State are kept.
+    private var editorFields: AnyView {
+        AnyView(VStack(alignment: .leading, spacing: 22) {
+            // Pushed pages title themselves in the nav bar (see `.navigationTitle` below);
+            // the sheet presentation titles itself in the draft guard's pinned header.
+            if let pastedReadNote, version == nil {
+                pastedReadNoteView(pastedReadNote)
+            }
+            nameFields
+
+            SheetField("Notes") {
+                SheetTextEditor(text: $notes, placeholder: "prep notes, substitutions, storage", minHeight: 82)
+            }
+
+            if partsDraft.isMultipart {
+                partsSection
+            } else {
+                ingredientsSection
+            }
+
+            perServingCard
+
+            servingsField
+
+            buildingBlockFields
+
+            if !partsDraft.isMultipart {
+                // Parts are now recipes of their own (pick P07a): a recipe uses another one as
+                // an ingredient ("From your recipes") instead of being split.
+                stepsSection
+            }
+
+            deleteRecipeButton
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 10)
+        .padding(.bottom, 10))
+    }
+
     private var recipeContent: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    // Pushed pages title themselves in the nav bar (see `.navigationTitle` below);
-                    // the sheet presentation titles itself in the draft guard's pinned header.
-                    if let pastedReadNote, version == nil {
-                        pastedReadNoteView(pastedReadNote)
-                    }
-                    nameFields
-
-                    SheetField("Notes") {
-                        SheetTextEditor(text: $notes, placeholder: "prep notes, substitutions, storage", minHeight: 82)
-                    }
-
-                    if partsDraft.isMultipart {
-                        partsSection
-                    } else {
-                        ingredientsSection
-                    }
-
-                    perServingCard
-
-                    servingsField
-
-                    buildingBlockFields
-
-                    if !partsDraft.isMultipart {
-                        // Parts are now recipes of their own (pick P07a): a recipe uses another one as
-                        // an ingredient ("From your recipes") instead of being split.
-                        stepsSection
-                    }
-
-                    deleteRecipeButton
-                }
-                .padding(.horizontal, 18)
-                .padding(.top, 10)
-                .padding(.bottom, 10)
+                editorFields
             }
 
             saveBar
@@ -8288,9 +8297,19 @@ struct RecipeBookSheet: View {
         }
     }
 
+    /// The contents, boxed in an `AnyView` for the main thread's stack, as ``bookPage`` is. Unboxed, the contents were
+    /// one value of 9.8 KB that every one of ``bookPage``'s thirteen modifier steps copied, and ``bookContent``,
+    /// ``bookBody`` and `body` each copied the 14.6 KB page again; a Debug build keeps all the copies live at once.
+    /// On 2026-12-29 opening the book used 732 KB of an iPhone's 1 MB main-thread stack in a Debug build (the
+    /// simulator's 8 MB stack hides it). A box holds the same view type every render, so identity and @State are
+    /// kept. `RecipeBookViewTypeSizeTests` holds the sizes down.
+    private var contentsPage: AnyView {
+        AnyView(contentsColumns)
+    }
+
     /// The contents: one column, or two book pages on the open iPhone Duo (`duo-book-contents`). The book Home presents as
     /// a sheet stays one column there: a sheet has no fold of its own.
-    @ViewBuilder private var contentsPage: some View {
+    @ViewBuilder private var contentsColumns: some View {
         if let foldX = duo.foldX, isEmbeddedInNavigationStack {
             let recipes = duoRecipes
             DuoBookSpread(tab: .recipes, leftPage: 1, next: recipes.first.map(turnTo), foldX: foldX) {
@@ -8349,7 +8368,13 @@ struct RecipeBookSheet: View {
         DuoBookFollower(book: duoBook, openedRecipe: $openedRecipe)
     }
 
-    private var bookPage: some View {
+    /// The contents with the pages they push and the sheets they raise. Boxed for the main thread's stack, as
+    /// ``contentsPage`` is.
+    private var bookPage: AnyView {
+        AnyView(bookPageWithDestinations)
+    }
+
+    private var bookPageWithDestinations: some View {
         contentsPage
         // The hold card dims the page under it.
         .overlay {
@@ -8864,3 +8889,44 @@ extension URL {
         return scheme == "http" || scheme == "https"
     }
 }
+
+#if DEBUG
+extension RecipeBookSheet {
+    /// The bytes one value of each of the book's outer views takes, read from the types without drawing anything.
+    /// `RecipeBookViewTypeSizeTests` holds them to limits, so a page put back inline turns a test red before it
+    /// nears the end of a phone's main-thread stack.
+    static var viewTypeByteSizes: [String: Int] {
+        [
+            "body": byteSize { $0.body },
+            "bookBody": byteSize { $0.bookBody },
+            "bookContent": byteSize { $0.bookContent },
+            "bookPage": byteSize { $0.bookPage },
+            "bookPageWithDestinations": byteSize { $0.bookPageWithDestinations },
+            "contentsPage": byteSize { $0.contentsPage },
+            "contentsColumns": byteSize { $0.contentsColumns },
+        ]
+    }
+
+    /// The size of the view `make` would build. `make` is never run: only its result type is read.
+    private static func byteSize<Content: View>(_ make: (RecipeBookSheet) -> Content) -> Int {
+        MemoryLayout<Content>.size
+    }
+}
+
+extension RecipeSheet {
+    /// The bytes one value of each of the editor's outer views takes, as ``RecipeBookSheet/viewTypeByteSizes`` gives the
+    /// book's.
+    static var viewTypeByteSizes: [String: Int] {
+        [
+            "body": byteSize { $0.body },
+            "recipeContent": byteSize { $0.recipeContent },
+            "editorFields": byteSize { $0.editorFields },
+        ]
+    }
+
+    /// The size of the view `make` would build. `make` is never run: only its result type is read.
+    private static func byteSize<Content: View>(_ make: (RecipeSheet) -> Content) -> Int {
+        MemoryLayout<Content>.size
+    }
+}
+#endif

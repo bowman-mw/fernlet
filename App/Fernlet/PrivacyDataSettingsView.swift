@@ -543,7 +543,18 @@ struct PrivacyDataSettingsView: View {
     /// 5f order: protection first, deletion last, with "Connect by tapping phones" at the very top (World
     /// Friends spec §1.6). The two terracotta controls live only in the Delete group at the bottom, so the
     /// two reds on this page are the two deletes.
-    private var privacyControls: some View {
+    ///
+    /// **Boxed in an `AnyView`, as ``sealedBackupStatusBanner`` is**, to keep the page off the main thread's stack.
+    /// Unboxed, the controls were one value of 17.3 KB that ``content``, every modifier step of ``screenContent``
+    /// and of `body`, and both alert wrappers each copied, and a Debug build keeps all the copies live at once: on
+    /// 2026-12-29 the verified page used 792 KB of an iPhone's 1 MB main-thread stack in a Debug build (the
+    /// simulator's 8 MB stack hides it). A box holds the same view type every render, so identity and @State are
+    /// kept. `PrivacyDataViewTypeSizeTests` holds the sizes down.
+    private var privacyControls: AnyView {
+        AnyView(privacyControlsStack)
+    }
+
+    private var privacyControlsStack: some View {
         VStack(alignment: .leading, spacing: 16) {
             connectByTappingSection
             photoProtectionCard
@@ -1303,8 +1314,14 @@ struct PrivacyDataSettingsView: View {
     /// Non-silent surface for sealed-backup restore problems (WS-4) and cross-device escrow-key
     /// conflicts (WS-3). Hidden entirely when there is nothing to report. Reads the store's observable
     /// status so a deferred/failed restore is visible and retryable instead of silently swallowed.
+    ///
+    /// Boxed for the main thread's stack, as ``privacyControls`` is: its lines are 6.6 KB of the controls' value.
+    private var sealedBackupStatusBanner: AnyView {
+        AnyView(sealedBackupStatusLines)
+    }
+
     @ViewBuilder
-    private var sealedBackupStatusBanner: some View {
+    private var sealedBackupStatusLines: some View {
         if showsSealedBackupStatusBanner {
             VStack(alignment: .leading, spacing: 12) {
                 ownPhotoStatusLines
@@ -3185,3 +3202,27 @@ private struct PrivacyIconToggle: View {
         }
     }
 }
+
+#if DEBUG
+extension PrivacyDataSettingsView {
+    /// The bytes one value of each of the page's outer views takes, read from the types without drawing anything.
+    /// `PrivacyDataViewTypeSizeTests` holds them to limits, so the controls put back inline turn a test red before
+    /// the page nears the end of a phone's main-thread stack.
+    static var viewTypeByteSizes: [String: Int] {
+        [
+            "body": byteSize { $0.body },
+            "screenContent": byteSize { $0.screenContent },
+            "content": byteSize { $0.content },
+            "privacyControls": byteSize { $0.privacyControls },
+            "privacyControlsStack": byteSize { $0.privacyControlsStack },
+            "sealedBackupStatusBanner": byteSize { $0.sealedBackupStatusBanner },
+            "sealedBackupStatusLines": byteSize { $0.sealedBackupStatusLines },
+        ]
+    }
+
+    /// The size of the view `make` would build. `make` is never run: only its result type is read.
+    private static func byteSize<Content: View>(_ make: (PrivacyDataSettingsView) -> Content) -> Int {
+        MemoryLayout<Content>.size
+    }
+}
+#endif
