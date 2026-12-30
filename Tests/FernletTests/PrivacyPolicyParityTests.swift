@@ -357,7 +357,21 @@ struct PrivacyPolicyParityTests {
         "Unlike the keys for friends, this key is stored in iCloud Keychain.",
         "if your coach list comes over too, in a device backup",
         "only the name you go by nearby in Fernlet",
-        "Their notes also say your coach's name."
+        "Their notes also say your coach's name.",
+        // Downloaded maps (2026-12-27, owner-approved word for word): when they are fetched, what the host sees and
+        // could work out, that request logs stay off, that no record is kept, and how long the maps stay.
+        "Fernlet has no backend that holds your data.",
+        "It holds only maps, and nothing about you",
+        "Downloaded maps (off unless you choose them).",
+        // When they download, checked against `FernletStore+MapRegions` (owner-approved word for word, 2026-12-30).
+        "around your home or a hotel you've marked, where your flights and trips are going, including flights found in your calendar, and around you and ahead of you on a drive.",
+        "the request carries no name, account, device identifier or location",
+        "It could still be worked out.",
+        "an area about 550 km from north to south",
+        "We keep detailed request logs switched off.",
+        "With it off, Fernlet uses its standard maps and asks Cloudflare for nothing.",
+        "keep a record of who downloads which maps.",
+        "Maps you download stay on your iPhone until you delete them or use"
     ]
 
     /// Loads each copy's text, keyed by its repo-relative path.

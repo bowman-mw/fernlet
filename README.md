@@ -6,7 +6,7 @@
 
 An iOS self-care companion where a small creature reflects how you have been treating
 yourself — not how optimized you have been. No streaks. No calorie targets. No leaderboards.
-No servers anyone operates.
+No accounts. No server that holds your data.
 
 [fernlet.com](https://fernlet.com) · [Privacy policy](Docs/Privacy-Policy.md) ·
 [Verifiability](Docs/Verifiability.md) ·
