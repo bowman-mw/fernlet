@@ -21,7 +21,7 @@ names the exact command, test, or file that backs it, so "trust us" can be repla
 
 ## 1. What Fernlet guarantees
 
-1. **No developer server, no telemetry, no tracking.** No user data reaches the developer or any
+1. **No server that receives your data, no telemetry, no tracking.** No user data reaches the developer or any
    third party for advertising, attribution, analytics, crash telemetry, or any other form of
    tracking. No server of the developer's receives user data. The one thing the developer hosts for the
    app is a store of encrypted map files at Cloudflare, `maps.fernlet.com`, asked only after
