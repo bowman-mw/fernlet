@@ -26,8 +26,8 @@ extension WorldFogKeeper {
 
     /// How far each point of a line from the Apple Watch reaches, by its place in `points` (pick 9); empty when every point
     /// reaches ``liftRadius``. The watch keeps a height only when it is good to `RouteLineRules.maxVerticalAccuracy`, which is
-    /// stricter than the iPhone's own guard, and sends no accuracy with it, so that bound stands for it here. Bounded by the
-    /// codec's own bound.
+    /// stricter than the iPhone's own guard, and sends no accuracy with it, so that bound stands for it here: a small rise the
+    /// iPhone was surer of may count there and not here, never the other way round. Bounded by the codec's own bound.
     func reaches(ofReceived points: [RoutePoint], isAtAirport: (GeoPoint) -> Bool) -> [Double] {
         guard let heights = groundHeights else { return [] }
         return points.prefix(WorldRouteCodec.maxPoints).map { point in

@@ -63,10 +63,18 @@ struct FogReachTests {
 
     @Test func aMetreFartherForEachMetreAbove() {
         let cases: [(altitude: Double, reach: Double)] = [
-            (900, 50), (1_000, 50), (1_001, 51), (1_084, 134), (1_100, 150), (1_101, 150), (8_000, 150), (-400, 50)
+            (900, 50), (1_000, 50), (1_010, 50), (1_011, 61), (1_084, 134), (1_100, 150), (1_101, 150), (8_000, 150), (-400, 50)
         ]
         for (altitude, reach) in cases {
             #expect(FogReach.metres(altitude: altitude, verticalAccuracy: 5, meanGround: 1_000) == reach, "\(altitude) m")
+        }
+    }
+
+    /// A rise counts once it is more than the height's own accuracy and 5 m, and then all of it does.
+    @Test func aRiseWithinTheHeightsDoubtIsLevelGround() {
+        for (accuracy, rise) in [(1.0, 6.0), (5, 10), (15, 20), (20, 25)] {
+            #expect(FogReach.metres(altitude: 1_000 + rise, verticalAccuracy: accuracy, meanGround: 1_000) == 50)
+            #expect(FogReach.metres(altitude: 1_000.5 + rise, verticalAccuracy: accuracy, meanGround: 1_000) == 50.5 + rise)
         }
     }
 
@@ -198,6 +206,8 @@ struct FogReachKeeperTests {
         #expect(try lifted(climb, over: [Ground.ridge()], heights: false) == before.union(gaps), "the switch off")
         #expect(try lifted(climb, over: []) == before.union(gaps), "no land file")
         #expect(try lifted(level, over: [Ground.plain()]) == before.union(gaps), "level ground")
+        let wandering = walk(40) { 1_000 + Double($0 % 21) - 10 }
+        #expect(try lifted(wandering, over: [Ground.plain()]) == before.union(gaps), "level ground, the height 10 m out either way")
         #expect(try lifted(climb, over: [Ground.ridge()]).isStrictSuperset(of: before))
     }
 
@@ -217,9 +227,12 @@ struct FogReachKeeperTests {
         #expect(try lifted([rough], over: ridge).isEmpty, "a reading that lifts nothing still lifts nothing")
     }
 
-    /// The same readings, from the iPhone and as the watch's line, clear the same cells.
+    /// The same readings, from the iPhone and as the watch's line, clear the same cells. The watch sends no accuracy, so
+    /// its line counts as good to 15 m; an iPhone surer than that sees a small rise sooner, and is never behind.
     @Test func aWatchWalkClearsWhatAPhoneWalkDoes() throws {
-        let climb = walk(60) { 1_000 + Double($0) * 5 }, ridge = [try Ground.ridge()]
+        let sure = walk(60) { 1_000 + Double($0) * 5 }
+        let climb = sure.enumerated().map { fix($1.point, $1.altitude, accuracy: RouteLineRules.maxVerticalAccuracy, step: $0) }
+        let ridge = [try Ground.ridge()]
         let phone = try lifted(climb, over: ridge)
         let line = climb.map { RoutePoint($0.point, altitude: $0.altitude) }
         let watch = try with(ridge) { keeper in
@@ -229,6 +242,7 @@ struct FogReachKeeperTests {
             return keeper.visibleCells
         }
         #expect(watch == phone)
+        #expect(try lifted(sure, over: ridge).isSuperset(of: watch))
         try with(ridge) { keeper in
             #expect(keeper.reaches(ofReceived: line, isAtAirport: { _ in true }).allSatisfy { $0 == 50 }, "an airport's grounds")
             #expect(keeper.reaches(ofReceived: line.map { RoutePoint($0.point) }, isAtAirport: { _ in false }).allSatisfy { $0 == 50 }, "no heights")
