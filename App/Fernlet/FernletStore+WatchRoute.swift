@@ -40,7 +40,8 @@ extension FernletStore {
     /// nothing is kept.
     private func fileWatchLine(_ body: WatchRouteBody, of sessionID: UUID, defaults: UserDefaults) {
         guard let points = WorldRouteCodec.decode(body.line), points.count >= 2 else { return }
-        worldFog.liftReceivedWalk(points.map(\.point), fast: Set(body.fast ?? []), span: Self.span(of: body))
+        let reaches = worldFog.reaches(ofReceived: points, isAtAirport: { self.isInsideAnAirport($0) })
+        worldFog.liftReceivedWalk(points.map(\.point), fast: Set(body.fast ?? []), span: Self.span(of: body), reaches: reaches)
         guard WorldMapPreferences.saveNewRoutes(in: defaults) else { return }
         let dayKey = FernletDate.date(fromDayKey: body.dayKey) == nil ? todayKey : body.dayKey
         defer { workoutRoutesChanged() }
@@ -53,6 +54,11 @@ extension FernletStore {
         } catch {
             keepWaitingGuidedLine(points, for: logged, dayKey: dayKey)
         }
+    }
+
+    /// Whether `point` is inside an airport's grounds, where a line from the watch sees no farther, as a reading there doesn't.
+    private func isInsideAnAirport(_ point: GeoPoint) -> Bool {
+        worldLocationIfStarted?.flights.airportsShelf.pack()?.airports(containing: point).isEmpty == false
     }
 
     /// When the line's run began and finished, for the passport's stamps; nil when the watch didn't say or the times

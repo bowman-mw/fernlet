@@ -317,6 +317,12 @@ final class WorldAtlasKeeper {
         return made
     }
 
+    /// ``heightField`` for the fog keeper: heights alone, and only while a land file is on the phone and in use, since the fog
+    /// never goes by the overview. Nil in a decoy, whose ``mapLand`` is empty.
+    var fogHeights: WorldHeightField? {
+        mapLand.isEmpty ? nil : heightField
+    }
+
     /// The shore mask in the app, which the passport and a trip's geography read, opened on first use like the
     /// atlas. Nil with none: they draw the atlas's land. Nil too while the atlas is opening, as ``openedAtlas`` is.
     /// Public data that ships in the app, so a decoy draws from it too.

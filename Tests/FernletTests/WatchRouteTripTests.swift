@@ -277,6 +277,26 @@ struct WatchRouteReceivingTests {
         #expect(store.hasWorkoutRoute(planned.id) && store.watchLink.desk?.hasLine(run.sessionID) == true)
     }
 
+    /// The watch's own line, heights and all, sees farther from high ground when it reaches the iPhone (heights build plan,
+    /// pick 9), and not with the heights switch off.
+    @Test func aWatchLineFromHighGroundClearsFarther() throws {
+        // 10 m everywhere from 45 to 50 N and 125 to 120 W; the watch's readings are 50 to 60 m up.
+        let tiles = [22: WorldLandTestFile.Tile(raw: WorldLandTestFile.level(1))]
+        let land = try WorldLandRegion(data: WorldLandTestFile(south: 90, west: -250, tiles: tiles).build())
+        let beside = MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 75))
+        for heights in [true, false] {
+            try WorldHeightsFeature.$testOverride.withValue(heights) {
+                let (store, watch, _) = try linked()
+                store.worldFog.load()
+                store.worldFog.atlas.mapLand = [land]
+                _ = try runOutdoors(watch)
+                watch.handOverLines()
+                #expect(store.worldFog.visibleCells.contains(MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 0))))
+                #expect(store.worldFog.visibleCells.contains(beside) == heights)
+            }
+        }
+    }
+
     /// With "Save new routes" off the line still comes (E): the iPhone uncovers the map along it as a walk on the iPhone
     /// would (owner, 2026-12-21), throws it away, keeps the workout's distance and Where you've been entry, and answers
     /// `saved`.
