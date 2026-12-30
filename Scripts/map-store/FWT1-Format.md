@@ -196,11 +196,13 @@ laid end to end behind a list that says where each one starts.
 
 - Map lines, names, routes, parks and peaks: OpenStreetMap, under the ODbL. The builder's docstring has the osmium
   commands.
-- Heights: Copernicus DEM GLO-30, and USGS 3DEP 1 arc-second inside the United States. Both put a sample on every
-  whole arc-second, so a cell's grid needs no resampling below 50 degrees of latitude.
-
-## Not settled in version 1
-
-- Above 50 degrees of latitude Copernicus spaces its columns wider than an arc-second (1.5, then 2, 3, 5 and 10).
-  The builder refuses such a tile today. The world build has to bring those columns to the arc-second grid, or the
-  format has to let a cell say its column spacing.
+- Heights: USGS 3DEP 1 arc-second where it has the whole square, else Copernicus DEM GLO-30. Both put a sample on every
+  whole arc-second, so below 50 degrees of latitude a cell's grid is the source's own samples.
+- Above 50 degrees Copernicus spaces its columns wider: 1.5 arc-seconds, then 2 from 60 degrees and 3 from 70 (and the
+  rows stay at one). The builder puts the grid's samples on the straight line between the two columns beside them. The
+  format does not say so, and a reader need not know: a square is always on the arc-second grid. Tried on 1 arc-second
+  tiles thinned to those spacings, a full cell is off by 0.4 to 2 m on average, and is stored in 0.7 to 0.85 of the bytes.
+- The squares GLO-30 leaves out (Armenia, Azerbaijan) come from Copernicus GLO-90, whose samples are 3 arc-seconds
+  apart. The world build stores their full cells as small: there is no finer detail to store.
+- Protected areas: a park, reserve, forest or wilderness is kept. Land that is protected only as a landowner's, a
+  utility's or a tribe's holding is not, nor is an area without a name: `not_a_park()` in the builder.
