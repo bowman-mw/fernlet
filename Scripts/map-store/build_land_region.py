@@ -310,12 +310,15 @@ def label(rings):
     return best[1], best[2]
 
 
-def make_park(kind, tags, geometry, corner, smallest_m2, tolerance):
-    """A park's part in this region, or None: too small, or none of it here."""
+def make_park(kind, tags, geometry, corner, smallest_m2, tolerance, left_out=None):
+    """A park's part in this region, or None: too small, none of it here, or a sliver with no whole step inside. `left_out`
+    counts the small ones and the slivers."""
+    left_out = {} if left_out is None else left_out
     polygons = [geometry["coordinates"]] if geometry["type"] == "Polygon" else geometry["coordinates"]
     sizes = [[ring_m2(ring) for ring in polygon] for polygon in polygons]
     area = sum(s[0] - sum(s[1:]) for s in sizes)
     if area < smallest_m2:
+        left_out["parks_small"] = left_out.get("parks_small", 0) + 1
         return None
     whole = []
     for polygon, size in zip(polygons, sizes):
@@ -337,6 +340,7 @@ def make_park(kind, tags, geometry, corner, smallest_m2, tolerance):
     if not mine:
         at = label(here)
         if at is None or not reader.inside(here, *at):
+            left_out["parks_slivers"] = left_out.get("parks_slivers", 0) + 1
             return None
     return reader.Park(kind, mine, max(round(area / 1000), 1), *at, names_of(tags), here)
 
@@ -407,7 +411,7 @@ def build(south, west, metres, what, features, day=0, park_km2=PARK_KM2, toleran
         packed.append((kind, held.ravel().tolist(), what[at].ravel().tolist()) if kind else (0, None, None))
     if not any(kind for kind, _ in tiles):
         return None, {}
-    peaks, parks, counts = [], [], {"peaks_english": 0, "peaks_spanish": 0}
+    peaks, parks, counts = [], [], {"peaks_english": 0, "peaks_spanish": 0, "parks_small": 0, "parks_slivers": 0}
     for _, tags, geometry in features:
         if is_peak(tags, geometry["type"]):
             peak = make_peak(tags, geometry["coordinates"], metres, corner)
@@ -418,7 +422,7 @@ def build(south, west, metres, what, features, day=0, park_km2=PARK_KM2, toleran
             continue
         kind = park_kind(tags, geometry["type"])
         if kind:
-            park = make_park(kind, tags, geometry, corner, park_km2 * 1e6 if kind == OTHER else LEAST_M2, tolerance)
+            park = make_park(kind, tags, geometry, corner, park_km2 * 1e6 if kind == OTHER else LEAST_M2, tolerance, counts)
             if park:
                 parks.append(park)
     peaks.sort(key=lambda p: (-p.height, p.east, p.north, p.names, p.worked_out))
@@ -434,6 +438,8 @@ def build(south, west, metres, what, features, day=0, park_km2=PARK_KM2, toleran
                   peaks=len(peaks), parks=len(parks), national=sum(p.kind == NATIONAL for p in parks),
                   protected=sum(p.kind == PROTECTED for p in parks), other=sum(p.kind == OTHER for p in parks),
                   nameless_parks=sum(not p.names[0] for p in parks), park_points=sum(len(r) for p in parks for r in p.rings),
+                  parks_cut=sum(any(v in (0, reader.UNITS) for r in p.rings for q in r for v in q) for p in parks),
+                  parks_label_elsewhere=sum(not p.label_here for p in parks),
                   decoded=reader.digest(south, west, day, got_tiles, got_peaks, got_parks))
     return data, counts
 

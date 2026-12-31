@@ -467,6 +467,61 @@ def test_sample():
         check(region_digest(fh.read()) == region_digest(sample_region()), "the app tests' sample decodes to what is built here")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Sources by country.
+
+
+def osm_file(path, nodes, ways, relations):
+    """A made-up OpenStreetMap file. `ways` is number: nodes, `relations` number: (name, ways)."""
+    text = ['<osm version="0.6">']
+    text += [f'<node id="{n}" lon="{nodes[n][0]}" lat="{nodes[n][1]}"/>' for n in sorted({n for w in ways.values() for n in w})]
+    text += [f'<way id="{w}">' + "".join(f'<nd ref="{n}"/>' for n in ways[w]) + "</way>" for w in sorted(ways)]
+    text += [f'<relation id="{r}">' + "".join(f'<member type="way" ref="{w}" role="outer"/>' for w in members)
+             + f'<tag k="type" v="boundary"/><tag k="boundary" v="protected_area"/><tag k="name" v="{name}"/></relation>'
+             for r, (name, members) in sorted(relations.items())]
+    with open(path + ".osm", "w") as fh:
+        fh.write("\n".join(text + ["</osm>"]))
+    subprocess.run(["osmium", "cat", path + ".osm", "-O", "-o", path + ".osm.pbf"], check=True, capture_output=True)
+    return path + ".osm.pbf"
+
+
+def test_borders(work):
+    """A park on a border, half of its outline in each country's file, is whole in both its regions after the merge."""
+    if not shutil.which("osmium"):
+        return print("(no osmium: the merge of the country files is not checked)")
+    nodes = {1: (-110.1, 41.0), 2: (-110.1, 41.2), 3: (-109.9, 41.2), 4: (-109.9, 41.0)}
+    parks = {7: ("Dinosaur, half &amp; half", [11, 12]), 8: ("Never whole", [11, 99])}
+    west = osm_file(os.path.join(work, "utah-261227.land"), nodes, {11: [4, 1, 2, 3]}, parks)
+    east = osm_file(os.path.join(work, "colorado-261227.land"), nodes, {12: [3, 4]}, parks)
+    world = os.path.join(work, "world-261227.land.osm.pbf")
+    script = lambda name, *more: subprocess.run([sys.executable, os.path.join(HERE, name), *more], capture_output=True, text=True)
+    merge = lambda *paths: script("merge_land_sources.py", "--out", world, *paths)
+
+    def regions(source):
+        out = os.path.join(work, "split-" + os.path.basename(source).split("-")[0])
+        ran = script("split_land_sources.py", "--source", source, "--out", out)
+        check(ran.returncode == 0, "borders: the file is sorted " + ran.stderr[-300:])
+        folder, found = os.path.join(out, os.path.basename(source).split(".")[0]), {}
+        for name in os.listdir(folder):
+            with gzip.open(os.path.join(folder, name), "rt") as fh:
+                found[name.split(".")[0]] = [json.loads(line) for line in fh]
+        return found
+
+    ran = merge(west, east)
+    check(ran.returncode == 0 and "2 were whole in no file, 1 of them are now; 1 still lack a way" in ran.stdout, "borders: the count " + ran.stdout + ran.stderr[-300:])
+    with open(world + ".json") as fh:
+        told = json.load(fh)
+    check(told["mended"] == {"r7": "Dinosaur, half & half"} and told["left"] == {"r8": {"name": "Never whole", "missing": ["w99"]}}, "borders: the list")
+    check(regions(west) == {} and regions(east) == {}, "borders: neither country alone has the park")
+    found = regions(world)
+    check(sorted(found) == ["n080w220-10", "n080w230-10"], f"borders: the park is in both regions ({sorted(found)})")
+    for name, features in found.items():
+        places = {tuple(p) for f in features for p in np.reshape(f["geometry"]["coordinates"], (-1, 2)).tolist()}
+        check(len(features) == 1 and places == set(nodes.values()), f"borders: the park is whole in {name}")
+    os.rename(west, west.replace("261227", "261228"))
+    check(merge(west.replace("261227", "261228"), east).returncode != 0, "borders: files of two days are refused")
+
+
 def main():
     if sys.argv[1:] == ["--write-sample"]:
         data = sample_region()
@@ -481,6 +536,7 @@ def main():
         test_edges()
         test_refusals()
         test_sample()
+        test_borders(work)
         if data:
             test_random_damage(data)
     finally:
