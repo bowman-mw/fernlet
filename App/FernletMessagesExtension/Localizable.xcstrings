@@ -836,7 +836,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "显示 Fernlet 为“信息”准备的完整有限目录。"
+            "value" : "显示 Fernlet 为“信息”准备的全部目录（数量有限）。"
           }
         }
       }
@@ -980,7 +980,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "消息数据不受支持或无效。"
+            "value" : "信息数据不受支持或无效。"
           }
         }
       }

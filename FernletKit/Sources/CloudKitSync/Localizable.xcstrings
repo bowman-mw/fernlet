@@ -140,7 +140,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 目前没有把你其他设备上的更改发送到这台 iPhone。这台 iPhone 上的内容都很安全，Fernlet 会继续尝试。"
+            "value" : "iCloud 目前没有把你其他设备上的更改发送到这部 iPhone。这部 iPhone 上的内容都很安全，Fernlet 会继续尝试。"
           }
         }
       }
@@ -176,7 +176,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 没有接收这台 iPhone 上的最新更改，因此它们暂时只保存在这台 iPhone 上。这里什么都没丢，Fernlet 会继续尝试。"
+            "value" : "iCloud 没有接收这部 iPhone 上的最新更改，因此它们暂时只保存在这部 iPhone 上。这里什么都没丢，Fernlet 会继续尝试。"
           }
         }
       }
@@ -212,7 +212,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 上的 iCloud 同步未能启动，因此目前没有在同步任何内容。你的记录安全地保存在这台 iPhone 上，Fernlet 会继续尝试。"
+            "value" : "这部 iPhone 上的 iCloud 同步未能启动，因此目前没有在同步任何内容。你的记录安全地保存在这部 iPhone 上，Fernlet 会继续尝试。"
           }
         }
       }
@@ -248,7 +248,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 同步已打开，但这台 iPhone 没有登录 iCloud，因此还没有同步任何内容。你的记录安全地保存在这台 iPhone 上，在“设置”App 中登录 iCloud 后就会开始同步。"
+            "value" : "iCloud 同步已打开，但这部 iPhone 没有登录 iCloud，因此还没有同步任何内容。你的记录安全地保存在这部 iPhone 上，在“设置”App 中登录 iCloud 后就会开始同步。"
           }
         }
       }

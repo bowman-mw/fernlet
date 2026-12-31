@@ -5371,7 +5371,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%2$@”第 %1$lld 天，由 %3$@ 提供并导入。"
+            "value" : "“%2$@”第 %1$lld 天，导入自 %3$@。"
           }
         }
       }
@@ -5407,7 +5407,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%2$@”第 %1$lld 天，从助手导入。"
+            "value" : "“%2$@”第 %1$lld 天，导入自助手。"
           }
         }
       }
@@ -7603,7 +7603,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "爱玩"
+            "value" : "想玩一玩"
           }
         }
       }
@@ -11293,7 +11293,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "来源：AESAN，西班牙在售食品，2022 年标签。Fernlet 取每种食品各标签的中位值。"
+            "value" : "来源：AESAN，西班牙在售食品，2022 年标签。Fernlet 取每种食品各标签的中位数。"
           }
         }
       }
@@ -11545,7 +11545,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在“运动”页打开日历。"
+            "value" : "会开启“运动”页的日历。"
           }
         }
       }
@@ -11653,7 +11653,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "有计划地增，有计划地歇。"
+            "value" : "有计划地增肌，有计划地休息。"
           }
         }
       }
@@ -11905,7 +11905,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "以轻柔运动、有氧和恢复为支点。"
+            "value" : "以轻柔运动、有氧和恢复为主。"
           }
         }
       }
@@ -12769,7 +12769,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "简约"
+            "value" : "轻柔"
           }
         }
       }
@@ -18756,7 +18756,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这里全是零，因此这个食物不会计入你今天的数据。"
+            "value" : "这里全是零，因此这种食物不会计入你今天的数据。"
           }
         }
       }
@@ -20052,7 +20052,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "护理"
+            "value" : "关怀"
           }
         }
       }
@@ -20268,7 +20268,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "饮食"
+            "value" : "餐食"
           }
         }
       }
@@ -21816,7 +21816,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个半块胸肉"
+            "value" : "块单侧胸肉"
           }
         }
       }
@@ -21852,7 +21852,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个半块胸肉"
+            "value" : "块单侧胸肉"
           }
         }
       }
@@ -22032,7 +22032,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个蛋糕"
+            "value" : "块饼"
           }
         }
       }
@@ -22068,7 +22068,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个蛋糕"
+            "value" : "块饼"
           }
         }
       }
@@ -24264,7 +24264,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "玻璃杯"
+            "value" : "杯（玻璃杯）"
           }
         }
       }
@@ -24300,7 +24300,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "玻璃杯"
+            "value" : "杯（玻璃杯）"
           }
         }
       }
@@ -24336,7 +24336,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个半份"
+            "value" : "个对半块"
           }
         }
       }
@@ -24372,7 +24372,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个半份"
+            "value" : "个对半块"
           }
         }
       }
@@ -31824,7 +31824,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个翅"
+            "value" : "个翅膀"
           }
         }
       }
@@ -31860,7 +31860,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个翅"
+            "value" : "个翅膀"
           }
         }
       }
@@ -32004,7 +32004,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一大杯（12 美制液量盎司）"
+            "value" : "玻璃杯（12 美制液量盎司）"
           }
         }
       }
@@ -33264,7 +33264,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "专注"
+            "value" : "有侧重"
           }
         }
       }
@@ -33945,7 +33945,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每周两次全身训练。简单，也很宽容。"
+            "value" : "每周两次全身训练。简单，容错度高。"
           }
         }
       }
@@ -34017,7 +34017,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "三次全身训练，是覆盖全面最高效的方式。"
+            "value" : "三次全身训练，兼顾所有部位最高效的方式。"
           }
         }
       }
@@ -37332,7 +37332,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "今天做极限测试：%1$@，逐步加重到三次单次尝试，从 %2$@ 开始。请找人保护或使用安全臂；动作变形就停下；如果肌肉酸痛、生病或睡眠不足，就跳过。一次没成功，其余的就不做了。"
+            "value" : "今天做极限测试：%1$@，逐步加重到三次单次尝试，从 %2$@ 开始。请找人保护或使用保护杆；动作变形就停下；如果肌肉酸痛、生病或睡眠不足，就跳过。一次没成功，其余的就不做了。"
           }
         }
       }
@@ -37927,7 +37927,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "今天对%@轻一点。"
+            "value" : "今天让%@轻松一点。"
           }
         }
       }
@@ -38143,7 +38143,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "次数回到 %@，现在可以加重了，约 2.5–5%%。"
+            "value" : "回到 %@，现在可以加重了，约 2.5–5%%。"
           }
         }
       }
@@ -40195,7 +40195,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "今天的 %1$@ 练得轻一些：做 %2$@，不按平常的量。往往这样就够了。"
+            "value" : "今天的 %1$@ 练得轻一些：做 %2$@，而不是平常的量。往往这样就够了。"
           }
         }
       }
@@ -42337,7 +42337,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用户"
+            "value" : "自己"
           }
         }
       }
@@ -42373,7 +42373,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已按用户计划完成。"
+            "value" : "已按自己的计划完成。"
           }
         }
       }

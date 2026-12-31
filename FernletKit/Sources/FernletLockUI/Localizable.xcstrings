@@ -2480,7 +2480,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "尚未设置密码，任何拿到你已解锁 iPhone 的人都能打开这里。请在设置中添加密码。"
+            "value" : "尚未设置密码，任何拿到你已解锁的 iPhone 的人都能打开这里。请在设置中添加密码。"
           }
         }
       }
@@ -2779,7 +2779,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "再尝试 %lld 次失败将被暂时锁定"
+            "value" : "还可尝试 %lld 次，之后将暂时锁定"
           }
         }
       }

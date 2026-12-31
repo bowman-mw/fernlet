@@ -510,7 +510,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%@”和另外 %lld 个食谱用到了这个食谱。删除后，它们会把本食谱按今天的营养数据作为固定食材保留，并把本食谱的步骤复制进去。已记录的餐食仍留在你的记录中。Fernlet 无法撤销此操作。"
+            "value" : "“%@”和另外 %lld 个食谱用到了这个食谱。删除后，它们会把本食谱按今天的营养数据作为固定食材保留，并把本食谱的步骤复制进去。已记录的餐食仍保留在你的饮食记录中。Fernlet 无法撤销此操作。"
           }
         }
       }
@@ -664,7 +664,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 杆"
+            "value" : "%@ 杠铃杆"
           }
         }
       }
@@ -1776,7 +1776,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%@”用到了这个食谱。删除后，它会把本食谱按今天的营养数据作为固定食材保留，并把本食谱的步骤复制进去。已记录的餐食仍留在你的记录中。Fernlet 无法撤销此操作。"
+            "value" : "“%@”用到了这个食谱。删除后，它会把本食谱按今天的营养数据作为固定食材保留，并把本食谱的步骤复制进去。已记录的餐食仍保留在你的饮食记录中。Fernlet 无法撤销此操作。"
           }
         }
       }
@@ -1929,7 +1929,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 整份菜"
+            "value" : "整道菜的 %@ 倍"
           }
         }
       }
@@ -5040,7 +5040,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 的小店"
+            "value" : "%@ 的商店"
           }
         }
       }
@@ -10032,7 +10032,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 个重复行"
+            "value" : "%lld 行重复"
           }
         }
       }
@@ -12484,7 +12484,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这部 iPhone 上后台地图在 48 小时内的活动。不含地点。"
+            "value" : "这部 iPhone 上过去 48 小时后台记录地图的活动。不含地点。"
           }
         }
       }
@@ -13040,7 +13040,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "有几个信号提示你的身体可能正在抵抗什么，休息的分量加倍。"
+            "value" : "有几个信号提示你的身体可能正在对抗什么，这时好好休息格外重要。"
           }
         }
       }
@@ -13152,7 +13152,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "分开后，好友的小店会在这里开放一小时。可在单品的 ··· 菜单里举报。"
+            "value" : "分开后，好友的商店会在这里开放一小时。可在单品的 ··· 菜单里举报。"
           }
         }
       }
@@ -13264,7 +13264,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "温柔提示"
+            "value" : "温馨提示"
           }
         }
       }
@@ -13348,7 +13348,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "喝一杯水，是为自己做的一件小小好事。"
+            "value" : "喝一杯水，是为自己做的一件小小的好事。"
           }
         }
       }
@@ -13922,7 +13922,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "好友分享的照片可用照片查看器中的废纸篓按钮从你的手机上删除，整批照片也可以在聚会结束时丢弃。聚会消息从不保存，聚会结束时会对所有人消失；Fernlet 也不会发送含有其简短侮辱词列表中词语的消息。别人发给你的食谱和活动，在它们出现的地方删除即可移除。要阻止某人向你发送任何这类内容，请屏蔽或举报对方。"
+            "value" : "好友分享的照片可用照片查看器中的废纸篓按钮从你的手机上删除，整批照片也可以在聚会结束时丢弃。聚会消息从不保存，聚会结束时会对所有人消失；Fernlet 内置一份简短的辱骂词表，含有其中词语的消息不会发送。别人发给你的食谱和活动，在它们出现的地方删除即可移除。要阻止某人向你发送任何这类内容，请屏蔽或举报对方。"
           }
         }
       }
@@ -14221,7 +14221,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "恢复码是 12 个单词。如果这台 iPhone 的 iCloud 钥匙串丢失（例如换了一台没有该钥匙串的新 iPhone，或 iCloud 的加密数据被重置后），可以用它打开你的加密备份。"
+            "value" : "恢复码是 12 个单词。如果这部 iPhone 的 iCloud 钥匙串丢失（例如换了一部没有该钥匙串的新 iPhone，或 iCloud 的加密数据被重置后），可以用它打开你的加密备份。"
           }
         }
       }
@@ -14619,7 +14619,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "从离你最近的家到你在地图上探索过的最远处的直线距离，在这台 iPhone 上计算。"
+            "value" : "从离你最近的家到你在地图上探索过的最远处的直线距离，在这部 iPhone 上计算。"
           }
         }
       }
@@ -18142,7 +18142,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下次打开“私密”时，把备份中的日记添加到这台 iPhone。"
+            "value" : "下次打开“私密”时，把备份中的日记添加到这部 iPhone。"
           }
         }
       }
@@ -18171,7 +18171,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下次打开“私密”时，把备份中的记录添加到这台 iPhone。"
+            "value" : "下次打开“私密”时，把备份中的记录添加到这部 iPhone。"
           }
         }
       }
@@ -18200,7 +18200,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下次打开“私密”时，把备份中的地点添加到这台 iPhone。"
+            "value" : "下次打开“私密”时，把备份中的地点添加到这部 iPhone。"
           }
         }
       }
@@ -18229,7 +18229,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "把旧备份中的日记添加到这台 iPhone。"
+            "value" : "把旧备份中的日记添加到这部 iPhone。"
           }
         }
       }
@@ -18258,7 +18258,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "把旧备份中的记录添加到这台 iPhone。"
+            "value" : "把旧备份中的记录添加到这部 iPhone。"
           }
         }
       }
@@ -18287,7 +18287,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "把旧备份中的地点添加到这台 iPhone。"
+            "value" : "把旧备份中的地点添加到这部 iPhone。"
           }
         }
       }
@@ -20015,7 +20015,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "以后总用这个"
+            "value" : "以后都用这个"
           }
         }
       }
@@ -21258,7 +21258,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "整理“今天”"
+            "value" : "整理今天"
           }
         }
       }
@@ -21464,7 +21464,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "请索要一份改正后的计划，再粘贴一次。"
+            "value" : "请让助手给一份改正后的计划，再粘贴一次。"
           }
         }
       }
@@ -21576,7 +21576,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "请好友重新出示代码（代码几分钟后过期），并确认你扫的是这一行显示的那个人。"
+            "value" : "请好友重新出示二维码（二维码几分钟后过期），并确认你扫的是这一行显示的那个人。"
           }
         }
       }
@@ -22582,7 +22582,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用这台 iPhone 的数据覆盖 iCloud 中的备份。"
+            "value" : "用这部 iPhone 的数据覆盖 iCloud 中的备份。"
           }
         }
       }
@@ -26046,7 +26046,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "可在“设置”中更换这六个磁贴。"
+            "value" : "可在“设置”中更换这六个快捷按钮。"
           }
         }
       }
@@ -26158,7 +26158,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "更改应对方式需要再次输入胁迫密码。请选一个你没有用作解锁密码的代码。"
+            "value" : "更改应对方式需要再次输入胁迫密码。请选一个你未曾用作解锁密码的密码。"
           }
         }
       }
@@ -28033,7 +28033,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已关闭"
+            "value" : "不开放"
           }
         }
       }
@@ -30614,7 +30614,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "复制训练总结和提示词"
+            "value" : "复制训练摘要和提示词"
           }
         }
       }
@@ -30979,7 +30979,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "刚才无法生成代码。请关闭后重试。"
+            "value" : "刚才无法生成二维码。请关闭后重试。"
           }
         }
       }
@@ -32063,7 +32063,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只在这台 iPhone 上计数。"
+            "value" : "只在这部 iPhone 上计数。"
           }
         }
       }
@@ -32182,7 +32182,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "计入有氧、球类运动和舞蹈，包括来自“健康”的训练。力量训练只计入其中有氧环节的计划分钟数；瑜伽、普拉提等身心类训练不计入。"
+            "value" : "计入有氧、体育运动和舞蹈，包括来自“健康”的训练。力量训练只计入其中有氧环节的计划分钟数；瑜伽、普拉提等身心类训练不计入。"
           }
         }
       }
@@ -37717,7 +37717,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "跟练有氧时，对照温和的目标查看你的心率，数据来自与这部 iPhone 配对的 AirPods Pro 3、Powerbeats Pro 2 或蓝牙心率带。做力量训练时，如果心率一直偏高，Fernlet 会建议你放轻松一些。打开此功能时会向“健康”请求让 Fernlet 读取你的心率。和任何训练一样，读数由“健康”保存；Fernlet 不保存任何读数，只在这部 iPhone 上保留你最吃力的有氧日里最高的稳定心率，以及哪些训练心率偏高。没有读数时，改用说话测试来引导你。区间提醒会在你偏离目标范围一段时间后轻敲一下。"
+            "value" : "跟练有氧时，对照温和的目标查看你的心率，数据来自与这部 iPhone 配对的 AirPods Pro 3、Powerbeats Pro 2 或蓝牙心率带。做力量训练时，如果心率一直偏高，Fernlet 会建议你放轻松一些。打开此功能时会向“健康”请求让 Fernlet 读取你的心率。和任何训练一样，读数由“健康”保存；Fernlet 不保存任何读数，只在这部 iPhone 上保留你最吃力的有氧日里最高的稳定心率，以及哪些训练心率偏高。没有读数时，改用说话测试来引导你。区间提醒会在你偏离目标范围一段时间后轻震提醒一下。"
           }
         }
       }
@@ -37773,7 +37773,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每一段按什么设定"
+            "value" : "每一段的设定方式"
           }
         }
       }
@@ -37900,7 +37900,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每个场地在你第一次去那里训练时标上图钉，这样你到达时，蓝色按钮可以开始你的计划。图钉只留在这部 iPhone 上，从不同步。"
+            "value" : "每个场地在你第一次去那里训练时标上图钉，这样你到达时，蓝色按钮可以开始你的计划。图钉只留在这部 iPhone 上，绝不同步。"
           }
         }
       }
@@ -40214,7 +40214,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "器械与限制"
+            "value" : "器械和限制"
           }
         }
       }
@@ -40242,7 +40242,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "器械与限制 · %@"
+            "value" : "器械和限制 · %@"
           }
         }
       }
@@ -40867,7 +40867,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一切都是估算值，且仅存储在此设备上。"
+            "value" : "一切估算和存储都只在此设备上进行。"
           }
         }
       }
@@ -43482,7 +43482,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet 包含一个记录亲密活动的私密记录功能。你添加的备注会密封保存在这台设备上。它默认是打开的。"
+            "value" : "Fernlet 内置私密的亲密活动记录功能。你添加的备注会密封保存在这台设备上。它默认是打开的。"
           }
         }
       }
@@ -44577,7 +44577,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet 记得你在这台设备上纠正过的食物搜索（%lld）：你在“调整餐食”中替换过的食物，或在食谱列表下方挑选过的食材。下次搜索同样的词时，它会排在最前面。"
+            "value" : "Fernlet 记得你在这台设备上纠正过的食物搜索（%lld）：你在“调整餐食”中替换过的食物，或在食谱里从列表靠后位置挑选的食材。下次搜索同样的词时，它会排在最前面。"
           }
         }
       }
@@ -44725,7 +44725,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet 使用 %lld 次/分，来自你的高强度有氧。"
+            "value" : "Fernlet 采用 %lld 次/分，取自你的高强度有氧训练。"
           }
         }
       }
@@ -47108,7 +47108,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "按日期或感受来忘记"
+            "value" : "按日期或感受忘掉记忆"
           }
         }
       }
@@ -48778,7 +48778,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "成为好友于"
+            "value" : "成为好友时间"
           }
         }
       }
@@ -49444,7 +49444,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 上没有完整列表"
+            "value" : "这部 iPhone 上没有完整列表"
           }
         }
       }
@@ -49472,7 +49472,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 上已有完整列表"
+            "value" : "这部 iPhone 上已有完整列表"
           }
         }
       }
@@ -51653,7 +51653,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "让正在与你连接的人扫描这个码。它能证明这部手机确实持有你的 Fernlet 身份。二维码几分钟后过期。"
+            "value" : "让正在与你连接的人扫描这个二维码。它能证明这部手机确实持有你的 Fernlet 身份。二维码几分钟后过期。"
           }
         }
       }
@@ -52377,7 +52377,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "递减重量加重"
+            "value" : "提高递减重量"
           }
         }
       }
@@ -52934,7 +52934,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "保持结束。"
+            "value" : "保持时间到。"
           }
         }
       }
@@ -55224,7 +55224,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "即使这台 iPhone 的 iCloud 钥匙串丢失，你抄下的 12 个单词仍能打开你的加密备份。你也可以以后在“隐私与数据”中生成。"
+            "value" : "即使这部 iPhone 的 iCloud 钥匙串丢失，你抄下的 12 个单词仍能打开你的加密备份。你也可以以后在“隐私与数据”中生成。"
           }
         }
       }
@@ -57216,7 +57216,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "即使 Fernlet 因多次输错正在倒计时，它也能使用，而且它本身从不算作一次输错。"
+            "value" : "即使 Fernlet 因多次输错正在倒计时，胁迫密码也照样有效，而且它本身从不算作一次输错。"
           }
         }
       }
@@ -57666,7 +57666,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "它保存的状态已放到一边。之前已经保存的内容没有丢失。"
+            "value" : "它保存的状态已搁置。之前已经保存的内容没有丢失。"
           }
         }
       }
@@ -58101,7 +58101,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只有你 · %@"
+            "value" : "仅自己 · %@"
           }
         }
       }
@@ -58129,7 +58129,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只有你，%@"
+            "value" : "仅自己，%@"
           }
         }
       }
@@ -58163,7 +58163,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只有你，%1$@，轮播，%2$lld 张照片"
+            "value" : "仅自己，%1$@，轮播，%2$lld 张照片"
           }
         }
       }
@@ -58245,7 +58245,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只有你，今天拍了 %lld 张照片。今晚出现。"
+            "value" : "仅自己，今天拍了 %lld 张照片。今晚出现。"
           }
         }
       }
@@ -58726,7 +58726,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "仅保留在这台 iPhone 上"
+            "value" : "仅保留在这部 iPhone 上"
           }
         }
       }
@@ -59424,7 +59424,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "首尾相接：香蕉长达 %@。"
+            "value" : "首尾相接：香蕉有 %@ 那么长。"
           }
         }
       }
@@ -61051,7 +61051,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "递减重量减轻"
+            "value" : "降低递减重量"
           }
         }
       }
@@ -61652,7 +61652,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "仅当屏幕上显示首页或“附近的好友”时监听，且只监听几厘米内的手机。不发送名字，也不发送任何会跟着你的信息。"
+            "value" : "仅当屏幕上显示首页或“附近的好友”时监听，且只监听几厘米内的手机。不发送名字，也不发送任何能用来追踪你的信息。"
           }
         }
       }
@@ -64529,7 +64529,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "丢失了 iCloud 钥匙串？你的恢复码可以在这台 iPhone 上打开这些备份。"
+            "value" : "丢失了 iCloud 钥匙串？你的恢复码可以在这部 iPhone 上打开这些备份。"
           }
         }
       }
@@ -65257,7 +65257,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "为伙伴做第一件小穿戴吧。新作品会立刻出现在伙伴身上，并以像素画出现在地图上。"
+            "value" : "给伙伴做第一件小装扮吧。新作品会立刻出现在伙伴身上，并以像素画出现在地图上。"
           }
         }
       }
@@ -65308,7 +65308,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "可做份数"
+            "value" : "成品量"
           }
         }
       }
@@ -66087,7 +66087,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "极限尝试：请找保护者或使用保护杠，动作变形就停下。没做起来？把次数设为 0，其余的将跳过。"
+            "value" : "极限尝试：请找保护者或使用保护杠，动作变形就停下。没做起来？把次数设为 0，其余组会跳过。"
           }
         }
       }
@@ -66206,7 +66206,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "餐食的微量营养素快照会显示在这里。"
+            "value" : "餐食的微量营养素数据会显示在这里。"
           }
         }
       }
@@ -66927,7 +66927,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 未设置“信息”，请以文字分享食谱。"
+            "value" : "这部 iPhone 未设置“信息”，请以文字分享食谱。"
           }
         }
       }
@@ -68341,7 +68341,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "活动"
+            "value" : "运动"
           }
         }
       }
@@ -68804,7 +68804,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "名称经过检查后才能进你的商店。私有单品可以随意取名。"
+            "value" : "名称经过检查后才能进你的商店。私密单品可以随意取名。"
           }
         }
       }
@@ -69063,7 +69063,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "需要与“健康”共享训练记录。请在“设置”›“健康”中打开。"
+            "value" : "需要与“健康”共享训练记录。请在“设置 › 健康”中打开。"
           }
         }
       }
@@ -71895,7 +71895,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "没有快照"
+            "value" : "暂无数据"
           }
         }
       }
@@ -73001,7 +73001,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "点“以后再说”会隐藏它；再经历两个吃力周后，Fernlet 才会再问。"
+            "value" : "点“以后再说”会隐藏它；再经历两个高强度周后，Fernlet 才会再问。"
           }
         }
       }
@@ -73450,7 +73450,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "备注和图片会按“设置”›“分享”中的设置一并发送。"
+            "value" : "备注和图片会按“设置”›“共享”中的设置一并发送。"
           }
         }
       }
@@ -74099,7 +74099,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "还没有内容。后台地图运行后，这里会出现记录行。"
+            "value" : "还没有内容。后台记录地图运行时，这里会出现记录。"
           }
         }
       }
@@ -74127,7 +74127,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "还什么都没有。记忆会随着你的书写慢慢增多。"
+            "value" : "还没有记忆。记忆会随着你的书写慢慢增多。"
           }
         }
       }
@@ -74463,7 +74463,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "首页偶尔会带回一件从前的美好小事（一个食谱、一个平静工具、一顿喜欢的饭），或者去年这个时节你的样子。每天最多两次。"
+            "value" : "首页偶尔会带回一件从前的美好小事（一个食谱、一个平静工具、一顿喜欢的饭），或者去年这个时节你过得怎样。每天最多两次。"
           }
         }
       }
@@ -75099,7 +75099,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "仅在这台 iPhone"
+            "value" : "仅在这部 iPhone"
           }
         }
       }
@@ -75753,7 +75753,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一句小小的关怀，也是实实在在的记录。"
+            "value" : "哪怕只是一条小小的关怀记录，也算数。"
           }
         }
       }
@@ -75973,7 +75973,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只有当那部手机就在你面前，并且正是你当初一起设置的那部时，才点同意。同意后，它密封过的所有内容的密钥将归还给它。"
+            "value" : "只有当那部手机就在你面前，并且正是你当初一起设置的那部时，才可同意。同意后，它密封过的所有内容的密钥将归还给它。"
           }
         }
       }
@@ -76869,7 +76869,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开 Fernlet，准备一份给教练的总结以便分享。"
+            "value" : "打开 Fernlet，准备一份给教练的摘要以便分享。"
           }
         }
       }
@@ -76925,7 +76925,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开 Fernlet，确认复制训练总结和提示词。"
+            "value" : "打开 Fernlet，确认复制训练摘要和提示词。"
           }
         }
       }
@@ -78637,7 +78637,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "羊皮纸"
+            "value" : "羊皮纸色"
           }
         }
       }
@@ -78879,7 +78879,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "组成部分"
+            "value" : "部分"
           }
         }
       }
@@ -80117,7 +80117,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "第 3 阶段门控读数（仅测试视图）"
+            "value" : "第 3 阶段关卡读数（仅测试视图）"
           }
         }
       }
@@ -80607,7 +80607,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "照片从地图开始"
+            "value" : "从地图开始拍照"
           }
         }
       }
@@ -80721,7 +80721,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "请选一个你没有用作解锁密码的代码。Fernlet 不接受两者相同。"
+            "value" : "请选一个你未曾用作解锁密码的密码。两者相同时，Fernlet 不会接受。"
           }
         }
       }
@@ -81945,7 +81945,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "梅子紫"
+            "value" : "梅紫色"
           }
         }
       }
@@ -82351,7 +82351,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "准备训练总结"
+            "value" : "准备训练摘要"
           }
         }
       }
@@ -83329,7 +83329,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“私密”将改为轻点即可打开。你的记录仍在这台 iPhone 上保持加密，不会删除任何内容。%@ 解锁、你的胁迫密码和所有恢复设备都会被移除。"
+            "value" : "“私密”将改为轻点即可打开。你的记录仍在这部 iPhone 上保持加密，不会删除任何内容。%@ 解锁、你的胁迫密码和所有恢复设备都会被移除。"
           }
         }
       }
@@ -83963,7 +83963,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "快速记录快捷方式"
+            "value" : "快速记录快捷按钮"
           }
         }
       }
@@ -84421,7 +84421,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在这台 iPhone 上读取。Fernlet 只保留每个航班的日期、机场和时间，绝不改动你的日历。"
+            "value" : "在这部 iPhone 上读取。Fernlet 只保留每个航班的日期、机场和时间，绝不改动你的日历。"
           }
         }
       }
@@ -84871,7 +84871,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "读取 Apple Watch 的训练和每日活动，也把你的写回去。"
+            "value" : "读取 Apple Watch 的训练和每日活动，也写入你的记录。"
           }
         }
       }
@@ -87376,7 +87376,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "从这台 iPhone 移除"
+            "value" : "从这部 iPhone 移除"
           }
         }
       }
@@ -88307,7 +88307,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "第 %lld 次就差一点。下次有目标可超越了。"
+            "value" : "第 %lld 次就差一点。下次就以超过它为目标。"
           }
         }
       }
@@ -88365,7 +88365,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "第 %lld 次几乎没动。下次有目标可超越了。"
+            "value" : "第 %lld 次几乎没动。下次就以超过它为目标。"
           }
         }
       }
@@ -88394,7 +88394,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "第 %lld 次比上次走得更远。这就是进步。"
+            "value" : "第 %lld 次比上次完成得更多。这就是进步。"
           }
         }
       }
@@ -88452,7 +88452,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "第 %lld 次做到一半。下次有目标可超越了。"
+            "value" : "第 %lld 次做到一半。下次就以超过它为目标。"
           }
         }
       }
@@ -88753,7 +88753,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用这台 iPhone 的亲密记录替换"
+            "value" : "用这部 iPhone 的亲密记录替换"
           }
         }
       }
@@ -88782,7 +88782,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用这台 iPhone 的日记替换"
+            "value" : "用这部 iPhone 的日记替换"
           }
         }
       }
@@ -88811,7 +88811,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用这台 iPhone 的护照替换"
+            "value" : "用这部 iPhone 的护照替换"
           }
         }
       }
@@ -89008,7 +89008,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "替换这台 iPhone 无法打开的备份。"
+            "value" : "替换这部 iPhone 无法打开的备份。"
           }
         }
       }
@@ -91800,7 +91800,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "存储在这部 iPhone 上的路线"
+            "value" : "保存在这部 iPhone 上的路线"
           }
         }
       }
@@ -92506,7 +92506,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "留着以后"
+            "value" : "留到稍后"
           }
         }
       }
@@ -93370,7 +93370,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "导入的食谱不支持缩放，因为食材用量是自由文字。"
+            "value" : "导入的食谱不支持缩放，因为食材用量是自由填写的文字。"
           }
         }
       }
@@ -93622,7 +93622,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "扫描对方的码"
+            "value" : "扫描对方的二维码"
           }
         }
       }
@@ -93981,7 +93981,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "密封的备注永远不会离开这台设备。样本保存在“健康”中，受其保护。"
+            "value" : "密封笔记永远不会离开这台设备。样本保存在“健康”中，受其保护。"
           }
         }
       }
@@ -97251,7 +97251,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 分享"
+            "value" : "来自 %@ 的分享"
           }
         }
       }
@@ -97280,7 +97280,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "附近的人分享"
+            "value" : "来自附近的人"
           }
         }
       }
@@ -97500,7 +97500,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "分享设置"
+            "value" : "共享设置"
           }
         }
       }
@@ -97636,7 +97636,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“短”是约四分钟的拉伸流程，按你要练的肌肉挑选。“关”则跳过。"
+            "value" : "“简短”是约四分钟的拉伸流程，按你要练的肌肉挑选。“关”则跳过。"
           }
         }
       }
@@ -97918,7 +97918,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "出示我的码"
+            "value" : "出示我的二维码"
           }
         }
       }
@@ -99735,7 +99735,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在“急救 › 缓慢呼吸”中，吸气时轻点几下，呼气时一下。"
+            "value" : "在“急救 › 缓慢呼吸”中，吸气时轻震几下，呼气时震一下。"
           }
         }
       }
@@ -99848,7 +99848,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "有些亲密记录无法在这台 iPhone 上打开，因此亲密记录备份已暂停。"
+            "value" : "有些亲密记录无法在这部 iPhone 上打开，因此亲密记录备份已暂停。"
           }
         }
       }
@@ -99906,7 +99906,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "有些日记无法在这台 iPhone 上打开，因此日记备份已暂停。"
+            "value" : "有些日记无法在这部 iPhone 上打开，因此日记备份已暂停。"
           }
         }
       }
@@ -99964,7 +99964,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "护照中有些地点无法在这台 iPhone 上打开，因此护照备份已暂停。"
+            "value" : "护照中有些地点无法在这部 iPhone 上打开，因此护照备份已暂停。"
           }
         }
       }
@@ -100244,7 +100244,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 出了点问题，所以没有做任何更改。请重试。"
+            "value" : "这部 iPhone 出了点问题，所以没有做任何更改。请重试。"
           }
         }
       }
@@ -100788,7 +100788,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "语音提示会播报下一个动作和左右侧、建议重量和上次的记录、间歇的节奏强度和轮次，以及休息或保持动作何时结束，仅在 Fernlet 打开时播报。它跟随响铃/静音开关（戴耳机时也一样），会叠加在你的音乐上播放，不会暂停音乐。开启旁白时，改由旁白播报。"
+            "value" : "语音提示会播报下一个动作和左右侧、建议重量和上次的记录、间歇的配速和轮次，以及休息或保持动作何时结束，仅在 Fernlet 打开时播报。它跟随响铃/静音开关（戴耳机时也一样），会叠加在你的音乐上播放，不会暂停音乐。开启旁白时，改由旁白播报。"
           }
         }
       }
@@ -101935,7 +101935,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 在手表上开始。手表重新连接后会显示在这里。"
+            "value" : "已于 %@ 在手表上开始。手表重新连接后会显示在这里。"
           }
         }
       }
@@ -105210,7 +105210,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "牙刷好了。马拉松开跑。"
+            "value" : "牙齿刷好了。马拉松开跑。"
           }
         }
       }
@@ -105575,7 +105575,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "代码不匹配"
+            "value" : "二维码不匹配"
           }
         }
       }
@@ -105633,7 +105633,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "无法打开该文件。请先将它存储到“文件”App，再试一次。"
+            "value" : "无法打开该文件。请先将它保存到“文件”App，再试一次。"
           }
         }
       }
@@ -105861,7 +105861,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这一承诺不变，也正因如此，第 3 阶段六个门控中有三个无法在这里回答。它们在旁边的第 3 阶段门控读数中回答，并会说明代价。"
+            "value" : "这一承诺不变，也正因如此，第 3 阶段六个关卡中有三个无法在这里回答。它们在旁边的第 3 阶段关卡读数中回答，并会说明代价。"
           }
         }
       }
@@ -106708,7 +106708,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "盒子大约能装 300 个字符。"
+            "value" : "盒子大约能装 300 个字。"
           }
         }
       }
@@ -106876,7 +106876,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "上面的普查只统计标记字节，不写入任何内容。这里还会读取完成锁存标记，可按请求获取并解密三个 iCloud 清单，可运行一次媒体静态数据转换，还可以清除一个锁存标记，以便在下次中心解锁时启动一次带密钥的处理。"
+            "value" : "上面的普查只统计标记字节，不写入任何内容。这里还会读取完成锁存标记，可按请求获取并解密三个 iCloud 清单，可运行一次媒体静态数据转换，还可以清除一个锁存标记，以便在下次解锁“私密”时启动一次带密钥的处理。"
           }
         }
       }
@@ -106932,7 +106932,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "恢复码只能打开备份，永远不能解锁 Fernlet 的密码。Fernlet 只会在这里，即“隐私与数据”中索要它，所以切勿在其他任何地方输入。"
+            "value" : "恢复码只能打开备份，绝不能用来解开 Fernlet 的密码锁。Fernlet 只会在这里（“隐私与数据”中）向你索要它，所以切勿在其他任何地方输入。"
           }
         }
       }
@@ -107297,7 +107297,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 中的亲密记录备份比这台 iPhone 已见过的版本旧，所以没有添加。"
+            "value" : "iCloud 中的亲密记录备份比这部 iPhone 已见过的版本旧，所以没有添加。"
           }
         }
       }
@@ -107383,7 +107383,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 中的日记备份比这台 iPhone 已见过的版本旧，所以没有添加。"
+            "value" : "iCloud 中的日记备份比这部 iPhone 已见过的版本旧，所以没有添加。"
           }
         }
       }
@@ -107869,7 +107869,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 中的护照备份比这台 iPhone 已见过的版本旧，所以没有添加。"
+            "value" : "iCloud 中的护照备份比这部 iPhone 已见过的版本旧，所以没有添加。"
           }
         }
       }
@@ -108096,7 +108096,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这一篇安静小助手读不了。"
+            "value" : "安静小助手读不了这一份。"
           }
         }
       }
@@ -109713,7 +109713,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这些步骤来自添加该动作的计划。Fernlet 未经核实。"
+            "value" : "这些步骤来自添加该动作的计划。Fernlet 没有核实过。"
           }
         }
       }
@@ -109825,7 +109825,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "它们会直接离开 Fernlet，不会保存。已保存的食谱会保留。"
+            "value" : "它们将从 Fernlet 中移除，且不会保存。已保存的食谱会保留。"
           }
         }
       }
@@ -110944,7 +110944,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 现在登录了另一个 iCloud 账户。要把照片备份到此账户吗？"
+            "value" : "这部 iPhone 现在登录了另一个 iCloud 账户。要把照片备份到此账户吗？"
           }
         }
       }
@@ -110973,7 +110973,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 现在登录了另一个 iCloud 账户。Fernlet 已暂停同步，避免你的数据在账户间移动。"
+            "value" : "这部 iPhone 现在登录了另一个 iCloud 账户。Fernlet 已暂停同步，避免你的数据在账户间移动。"
           }
         }
       }
@@ -111876,7 +111876,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这个食谱连同它用到的食谱共有 %1$lld 个步骤。一次分享最多包含 %2$lld 个，所以无法发送给附近的 Fernlet 或通过“信息”发送。可以以文本分享，或在“设置”›“分享”中关闭备注，发送时不带步骤。"
+            "value" : "这个食谱连同它用到的食谱共有 %1$lld 个步骤。一次分享最多包含 %2$lld 个，所以无法发送给附近的 Fernlet 或通过“信息”发送。可以以文本分享，或在“设置”›“共享”中关闭备注，发送时不带步骤。"
           }
         }
       }
@@ -112044,7 +112044,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这个食谱用的是 %@，这台 iPhone 上我无法翻译。请复制它的译文，粘贴到这里。"
+            "value" : "这个食谱用的是 %@，这部 iPhone 上我无法翻译。请复制它的译文，粘贴到这里。"
           }
         }
       }
@@ -112072,7 +112072,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这个食谱用的是 %@，这台 iPhone 上我无法翻译。请在帖子里轻点“查看翻译”，复制翻译后的配文，粘贴到这里。"
+            "value" : "这个食谱用的是 %@，这部 iPhone 上我无法翻译。请在帖子里轻点“查看翻译”，复制翻译后的配文，粘贴到这里。"
           }
         }
       }
@@ -112296,7 +112296,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这会移除 Fernlet 为 %@ 保存的记录，以及它们在“健康”中的 Fernlet 副本。其他 App 的记录仍保留在“健康”中。此操作无法撤销。"
+            "value" : "这会移除 Fernlet 为 %@ 保存的记录，以及 Fernlet 在“健康”中为这些记录保存的副本。其他 App 的记录仍保留在“健康”中。此操作无法撤销。"
           }
         }
       }
@@ -112576,7 +112576,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这会用掉你整个食谱“%@”。"
+            "value" : "这会用到你食谱“%@”的全部分量。"
           }
         }
       }
@@ -112808,7 +112808,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "三天的高强度有氧显示为 %1$lld 次/分，高于原先估计的 %2$lld。从现在起，你的心率区间按新值计算。"
+            "value" : "从三天的高强度有氧训练看，应为 %1$lld 次/分，高于原先估计的 %2$lld。从现在起，你的心率区间按新值计算。"
           }
         }
       }
@@ -112843,7 +112843,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "三天的高强度有氧显示为 %1$lld 次/分。你输入的是 %2$lld。"
+            "value" : "从三天的高强度有氧训练看，应为 %1$lld 次/分。你输入的是 %2$lld。"
           }
         }
       }
@@ -116293,7 +116293,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在杠铃和其他大重量动作前做两到三组较轻的组，逐步加到正式重量。轻量日不做，动作还没有可递增到的重量时也不做。"
+            "value" : "在杠铃和其他大重量动作前做两到三组较轻的组，逐步加到正式重量。轻量日不做，动作还没有可以逐步加到的重量时也不做。"
           }
         }
       }
@@ -120246,7 +120246,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet 的后台地图在过去 48 小时做了什么，最新的排在前面。"
+            "value" : "过去 48 小时里，Fernlet 在后台记录地图时做了什么，最新的排在前面。"
           }
         }
       }
@@ -121082,7 +121082,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开“附近的实时飞机”后，“世界”地图上的飞机数据来自 adsb.lol（一个由志愿者供给数据的社区航班追踪服务），依据 Open Database License (ODbL) 使用。Fernlet 只把它们画出来，不保留任何相关信息。"
+            "value" : "打开“附近的实时航班”后，“世界”地图上的飞机数据来自 adsb.lol（一个由志愿者供给数据的社区航班追踪服务），依据 Open Database License (ODbL) 使用。Fernlet 只把它们画出来，不保留任何相关信息。"
           }
         }
       }
@@ -121331,7 +121331,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开后，Fernlet 会温和地把“健康”中的心率变异性、静息心率、呼吸和睡眠手腕温度与你自己平时的范围作比较（绝不与他人比较），并可能在你的身体似乎比平时紧绷一些时悄悄记下。结果为估算值，仅存储在此设备上。"
+            "value" : "打开后，Fernlet 会温和地把“健康”中的心率变异性、静息心率、呼吸频率和睡眠手腕温度与你自己平时的范围作比较（绝不与他人比较），并可能在你的身体似乎比平时紧绷一些时悄悄记下。结果为估算值，仅存储在此设备上。"
           }
         }
       }
@@ -121382,7 +121382,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开按天气提示恢复的功能后，Fernlet 会向 Apple Weather 查询你附近的当前天气，每天最多十次。Fernlet 会对 Apple 提供的数据做改动：它变成地图上的天气、轻松一天的提示和短距离散步的建议，绝不是天气预报。"
+            "value" : "打开结合天气的恢复提示后，Fernlet 会向 Apple Weather 查询你附近的当前天气，每天最多十次。Fernlet 会对 Apple 提供的数据做改动：它变成地图上的天气、轻松一天的提示和短途散步的建议，绝不是天气预报。"
           }
         }
       }
@@ -125522,7 +125522,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你吃掉的香蕉首尾相接有 %@。我量过了。"
+            "value" : "你吃掉的香蕉首尾相接有 %@ 那么长。我量过了。"
           }
         }
       }
@@ -127014,7 +127014,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "胁迫密码的形式与解锁密码相同：同一种代码。如果你把解锁密码改为其他类型，请重新设置胁迫密码，以便仍能输入它。"
+            "value" : "胁迫密码的形式与解锁密码相同，是同一类型的密码。如果你把解锁密码改为其他类型，请重新设置胁迫密码，以便仍能输入它。"
           }
         }
       }
@@ -127438,7 +127438,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 中的亲密记录备份是旧版 Fernlet 保存的，没有记录是哪台 iPhone 保存的。备份这台 iPhone 会覆盖它。"
+            "value" : "iCloud 中的亲密记录备份是旧版 Fernlet 保存的，没有记录是哪部 iPhone 保存的。备份这部 iPhone 会替换掉它。"
           }
         }
       }
@@ -127525,7 +127525,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的亲密记录备份是另一台 iPhone 保存的。备份这台 iPhone 会覆盖它。"
+            "value" : "你的亲密记录备份是另一部 iPhone 保存的。备份这部 iPhone 会替换掉它。"
           }
         }
       }
@@ -127554,7 +127554,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的亲密记录备份使用的密钥，这台 iPhone 上还没有。它通常会通过 iCloud 钥匙串送达。"
+            "value" : "你的亲密记录备份使用的密钥，这部 iPhone 上还没有。它通常会通过 iCloud 钥匙串送达。"
           }
         }
       }
@@ -127583,7 +127583,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下次打开“私密”时，亲密记录备份会添加到这台 iPhone。之后的新记录会继续备份。"
+            "value" : "下次打开“私密”时，亲密记录备份会添加到这部 iPhone。之后的新记录会继续备份。"
           }
         }
       }
@@ -127698,7 +127698,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 中的日记备份是旧版 Fernlet 保存的，没有记录是哪台 iPhone 保存的。备份这台 iPhone 会覆盖它。"
+            "value" : "iCloud 中的日记备份是旧版 Fernlet 保存的，没有记录是哪部 iPhone 保存的。备份这部 iPhone 会替换掉它。"
           }
         }
       }
@@ -127785,7 +127785,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的日记备份是另一台 iPhone 保存的。备份这台 iPhone 会覆盖它。"
+            "value" : "你的日记备份是另一部 iPhone 保存的。备份这部 iPhone 会替换掉它。"
           }
         }
       }
@@ -127814,7 +127814,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的日记备份使用的密钥，这台 iPhone 上还没有。它通常会通过 iCloud 钥匙串送达。"
+            "value" : "你的日记备份使用的密钥，这部 iPhone 上还没有。它通常会通过 iCloud 钥匙串送达。"
           }
         }
       }
@@ -127843,7 +127843,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下次打开“私密”时，日记备份会添加到这台 iPhone。之后的新日记会继续备份。"
+            "value" : "下次打开“私密”时，日记备份会添加到这部 iPhone。之后的新日记会继续备份。"
           }
         }
       }
@@ -128610,7 +128610,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "备注、吃力感受、热量、心率和完成时间只留在你这里。"
+            "value" : "备注、用力程度、热量、心率和完成时间只留在你这里。"
           }
         }
       }
@@ -128781,7 +128781,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud 中的护照备份是旧版 Fernlet 保存的，没有记录是哪台 iPhone 保存的。备份这台 iPhone 会覆盖它。"
+            "value" : "iCloud 中的护照备份是旧版 Fernlet 保存的，没有记录是哪部 iPhone 保存的。备份这部 iPhone 会替换掉它。"
           }
         }
       }
@@ -128897,7 +128897,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的护照备份是另一台 iPhone 保存的。备份这台 iPhone 会覆盖它。"
+            "value" : "你的护照备份是另一部 iPhone 保存的。备份这部 iPhone 会替换掉它。"
           }
         }
       }
@@ -128926,7 +128926,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的护照备份使用的密钥，这台 iPhone 上还没有。它通常会通过 iCloud 钥匙串送达。"
+            "value" : "你的护照备份使用的密钥，这部 iPhone 上还没有。它通常会通过 iCloud 钥匙串送达。"
           }
         }
       }
@@ -128955,7 +128955,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下次打开“私密”时，护照备份会添加到这台 iPhone。之后的新地点会继续备份。"
+            "value" : "下次打开“私密”时，护照备份会添加到这部 iPhone。之后的新地点会继续备份。"
           }
         }
       }
@@ -129153,7 +129153,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "照片备份已打开，但这台 iPhone 现在登录了另一个 iCloud 账户。要把照片备份到此账户吗？"
+            "value" : "照片备份已打开，但这部 iPhone 现在登录了另一个 iCloud 账户。要把照片备份到此账户吗？"
           }
         }
       }
@@ -131316,7 +131316,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "做梦睡眠 %@ 分钟。全程没有剧情。"
+            "value" : "做梦睡了 %@ 分钟。全程没有剧情。"
           }
         }
       }
@@ -133578,7 +133578,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "黑豆饭碗"
+            "value" : "黑豆盖饭"
           }
         }
       }
@@ -138140,7 +138140,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "它在这里仍然准备好了。如果离开此页面，就需要重新生成。"
+            "value" : "打卡内容还在这里备好着。如果离开此页面，就需要重新生成。"
           }
         }
       }
@@ -140751,7 +140751,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "它没有打开打卡所需的密钥。你的打卡没有传过去。"
+            "value" : "它还没有用来打开打卡的密钥。你的打卡没有传过去。"
           }
         }
       }
@@ -144021,7 +144021,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你已在 %@ 保存过这个计划。再次点链接没有任何改动。"
+            "value" : "你已在 %@ 保存过这个计划。这次轻点链接没有改动任何内容。"
           }
         }
       }
@@ -144057,7 +144057,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你已在 %@ 保存过这个食谱。再次点链接没有任何改动。"
+            "value" : "你已在 %@ 保存过这个食谱。这次轻点链接没有改动任何内容。"
           }
         }
       }
@@ -147017,7 +147017,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "稍后再点一次链接，它仍然有效。"
+            "value" : "稍后再轻点一次链接，它仍然有效。"
           }
         }
       }
@@ -148504,7 +148504,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "更新后，回到那条消息再点一次链接，它仍然有效。"
+            "value" : "更新后，回到那条消息再轻点一次链接，它仍然有效。"
           }
         }
       }
@@ -150503,7 +150503,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "对方在那个画面上点了“否”。没有分享任何内容。"
+            "value" : "对方在那个画面上选了“否”。没有分享任何内容。"
           }
         }
       }
@@ -150683,7 +150683,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "二维码已失效"
+            "value" : "这个二维码过期了"
           }
         }
       }
@@ -155000,7 +155000,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ 需要在对方屏幕上点“是”。教练编号 %2$@。"
+            "value" : "请 %1$@ 在自己的屏幕上选“是”。教练编号 %2$@。"
           }
         }
       }
@@ -156644,7 +156644,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这段文字有 %lld KB，超过了训练计划应有的大小。只粘贴回复中的 JSON 代码块。"
+            "value" : "这段文字有 %lld KB，超过了训练计划应有的大小。请只粘贴回复中的 JSON 代码块。"
           }
         }
       }
@@ -157687,7 +157687,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个国家"
+            "value" : "国家"
           }
         }
       }
@@ -158083,7 +158083,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "有些时刻，不是任何 App 能应对的。你值得得到真正的支持：当地的急救服务或所在地的危机热线，现在就能帮你。"
+            "value" : "有些时刻，不是任何 App 能应对的。你值得得到真正的支持：当地的紧急服务部门或所在地的危机热线，现在就能帮你。"
           }
         }
       }
@@ -158119,7 +158119,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "当地急救服务"
+            "value" : "当地紧急服务部门"
           }
         }
       }
@@ -159973,7 +159973,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "食欲渴求"
+            "value" : "嘴馋"
           }
         }
       }
@@ -160603,7 +160603,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的“只给自己”购物清单，绝不包含家庭清单"
+            "value" : "你的“仅自己”购物清单，绝不包含家庭的清单"
           }
         }
       }
@@ -160639,7 +160639,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "按天分组的每日记录（餐食、训练、睡眠、饮水、卫生、日记、计划餐食）"
+            "value" : "按天分组的每日记录（餐食、训练、睡眠、饮水、个人卫生、日记、计划餐食）"
           }
         }
       }
@@ -161203,7 +161203,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AI 活动日志"
+            "value" : "AI 活动记录"
           }
         }
       }
@@ -162103,7 +162103,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "附近设计者封禁名单"
+            "value" : "附近设计者屏蔽名单"
           }
         }
       }
@@ -163915,7 +163915,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这不是 Fernlet 的代码，或代码已过期。请让另一部手机出示新的代码。"
+            "value" : "这不是 Fernlet 的二维码，或二维码已过期。请让另一部手机出示新的二维码。"
           }
         }
       }
@@ -164167,7 +164167,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这个二维码并非由它声称来自的那部手机签发。"
+            "value" : "这个二维码的签名并非来自它声称的那部手机。"
           }
         }
       }
@@ -164239,7 +164239,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "两次输入的代码不一致。请重试。"
+            "value" : "两次输入的密码不一致。请重试。"
           }
         }
       }
@@ -164563,7 +164563,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "输入胁迫密码后，在屏幕显示任何内容之前，就会销毁密封日记、周期和亲密笔记的密钥。此操作无法撤销，也无法从备份中恢复。随后 Fernlet 会以全新的空白 App 打开，密码就是你刚输入的胁迫密码，因此在你设置新的胁迫密码之前，将没有胁迫密码。Fernlet 还会在后台清除密封记录、你在“健康”中的周期和亲密记录，以及它的云端副本。已经发到好友手机上或存在备份里的副本将无法读取，但在清除操作或它们自身到期触及之前仍然存在。"
+            "value" : "输入胁迫密码后，在屏幕显示任何内容之前，就会销毁密封日记、周期和亲密笔记的密钥。此操作无法撤销，也无法从备份中恢复。随后 Fernlet 会以全新的空白 App 打开，密码就是你刚输入的胁迫密码，因此在你设置新的胁迫密码之前，将没有胁迫密码。Fernlet 还会在后台清除密封记录、你在“健康”中的周期和亲密记录，以及它的云端副本。已经发到好友手机上或存在备份里的副本将无法读取，但在清除操作波及它们或它们自行过期之前，仍然存在。"
           }
         }
       }
@@ -165319,7 +165319,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个航班"
+            "value" : "航班"
           }
         }
       }
@@ -166291,7 +166291,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 以来 Fernlet 一直无法查收爱心，你的爱心仍可发出。"
+            "value" : "自 %@ 以来 Fernlet 一直无法查收爱心，你的爱心仍可发出。"
           }
         }
       }
@@ -166399,7 +166399,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 以来发出的爱心还没到达投递点，Fernlet 会继续尝试。"
+            "value" : "自 %@ 以来发出的爱心还没到达投递点，Fernlet 会继续尝试。"
           }
         }
       }
@@ -166435,7 +166435,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 以来发给你的爱心还没取回。Fernlet 会继续尝试。"
+            "value" : "自 %@ 以来发给你的爱心还没取回。Fernlet 会继续尝试。"
           }
         }
       }
@@ -166543,7 +166543,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 以来发出的爱心还没到达投递点。Fernlet 会继续尝试。"
+            "value" : "自 %@ 以来发出的爱心还没到达投递点。Fernlet 会继续尝试。"
           }
         }
       }
@@ -167022,7 +167022,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "再靠近些，还差 %lld 厘米"
+            "value" : "再靠近些，现在相距 %lld 厘米"
           }
         }
       }
@@ -168968,7 +168968,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@以前帮你平静下来过。想用的时候，它就在这里。"
+            "value" : "%@以前曾帮你平静下来。想用的时候，它就在这里。"
           }
         }
       }
@@ -170189,7 +170189,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "获赠 %lld 金币"
+            "value" : "获赠 %lld 枚金币"
           }
         }
       }
@@ -170636,7 +170636,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已记录 %lld"
+            "value" : "已记录 %lld 餐"
           }
         }
       }
@@ -170719,7 +170719,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已记录 %lld"
+            "value" : "已记录 %lld 次"
           }
         }
       }
@@ -173028,7 +173028,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每个家会探索周围 1 公里的地图，酒店为 500 米；它们都只加密保存在这部 iPhone 上。回到家会自动为你从酒店退房；Fernlet 会记住酒店，下次再来时欢迎你回来。"
+            "value" : "每个家会让周围 1 公里的地图显现出来，酒店为 500 米；它们都只加密保存在这部 iPhone 上。回到家会自动为你从酒店退房；Fernlet 会记住酒店，下次再来时欢迎你回来。"
           }
         }
       }
@@ -173064,7 +173064,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "家和酒店会探索周围的地图。每一处都只加密保存在这部 iPhone 上。"
+            "value" : "家和酒店周围的地图会显现出来。每一处都只加密保存在这部 iPhone 上。"
           }
         }
       }
@@ -173632,7 +173632,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在你的 %@ 上，打开“设置”›“家庭”›“添加另一台设备”。代码 5 分钟内有效。"
+            "value" : "在你的 %@ 上，打开“设置”›“家庭”›“添加另一台设备”。二维码 5 分钟内有效。"
           }
         }
       }
@@ -173704,7 +173704,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "让代码保持在 %@ 的取景范围内。下一步会自动出现。"
+            "value" : "让二维码保持在 %@ 的取景范围内。下一步会自动出现。"
           }
         }
       }
@@ -173776,7 +173776,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "食谱、清单和房子会自动送到。"
+            "value" : "食谱、清单和小屋会自动送到。"
           }
         }
       }
@@ -174208,7 +174208,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "代码会动。里面是家庭的密钥，只为你的 %@ 密封。"
+            "value" : "二维码会动。里面是家庭的密钥，只为你的 %@ 密封。"
           }
         }
       }
@@ -174244,7 +174244,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "把这个代码对着 %@"
+            "value" : "把这个二维码对着 %@"
           }
         }
       }
@@ -174352,7 +174352,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 在家里"
+            "value" : "%@ 在小屋里"
           }
         }
       }
@@ -174568,7 +174568,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "两台设备都需要能读取代码的相机。"
+            "value" : "两台设备都需要能读取二维码的相机。"
           }
         }
       }
@@ -174604,7 +174604,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "此设备无法读取代码"
+            "value" : "此设备无法读取二维码"
           }
         }
       }
@@ -174640,7 +174640,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "它对家庭成员的更改次数已达上限。这里的其他人都可以操作。"
+            "value" : "这台设备对家庭成员的更改次数已达上限。家里的其他人都可以操作。"
           }
         }
       }
@@ -174712,7 +174712,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "相机用来读取代码。请在“设置”App 中为 Fernlet 打开相机权限。"
+            "value" : "相机用来读取二维码。请在“设置”App 中为 Fernlet 打开相机权限。"
           }
         }
       }
@@ -175144,7 +175144,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "代码 5 分钟内有效。"
+            "value" : "二维码 5 分钟内有效。"
           }
         }
       }
@@ -175180,7 +175180,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这个代码过期了"
+            "value" : "这个二维码过期了"
           }
         }
       }
@@ -175216,7 +175216,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "显示新代码"
+            "value" : "显示新二维码"
           }
         }
       }
@@ -175468,7 +175468,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这不是我们在等的代码"
+            "value" : "这不是我们在等的二维码"
           }
         }
       }
@@ -175540,7 +175540,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "视野中有代码。"
+            "value" : "取景范围内有二维码。"
           }
         }
       }
@@ -175828,7 +175828,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "代码"
+            "value" : "二维码"
           }
         }
       }
@@ -175972,7 +175972,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "把这个代码给你的 %@ 看"
+            "value" : "把这个二维码给你的 %@ 看"
           }
         }
       }
@@ -176368,7 +176368,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "份量从 %1$@ 改为 %2$@。"
+            "value" : "分量从 %1$@ 改为 %2$@。"
           }
         }
       }
@@ -176728,7 +176728,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "写一个分量，例如 50 克。"
+            "value" : "请输入分量，例如 50 克。"
           }
         }
       }
@@ -177844,7 +177844,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "太大了无法分享，所以只保存在你的食物里。"
+            "value" : "太大，无法共享，所以只保存在你的食物里。"
           }
         }
       }
@@ -177880,7 +177880,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "现在太大了无法分享。其他人看到的仍是之前的版本。"
+            "value" : "现在太大，无法共享。其他人看到的仍是之前的版本。"
           }
         }
       }
@@ -179907,7 +179907,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "全部"
+            "value" : "大家"
           }
         }
       }
@@ -180195,7 +180195,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "清单上已经有一次，按 %lld 人份。要做两次时再添加。"
+            "value" : "清单上已经按 %lld 人份添加过一次。要做两次时再添加。"
           }
         }
       }
@@ -184867,7 +184867,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "家庭健身房里现在没有辅助引体向上和双杠机了"
+            "value" : "家庭健身房里现在没有辅助引体向上和臂屈伸机了"
           }
         }
       }
@@ -186343,7 +186343,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "家庭健身房里现在没有雪橇了"
+            "value" : "家庭健身房里现在没有负重雪橇了"
           }
         }
       }
@@ -188279,7 +188279,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这个场所使用家庭清单"
+            "value" : "这个场地使用家庭清单"
           }
         }
       }
@@ -188830,7 +188830,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你为这个场所建的清单仍保存在你的设备上，内容不会有任何改变。"
+            "value" : "你为这个场地建的清单仍保存在你的设备上，内容不会有任何改变。"
           }
         }
       }
@@ -189046,7 +189046,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "先点一件物品，再点房间。任何人都能移动它。"
+            "value" : "先轻点一件物品，再轻点房间。任何人都能移动它。"
           }
         }
       }
@@ -189334,7 +189334,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在地图上把某个地方设为家，那里的 %@ 小屋也能打开它。"
+            "value" : "在地图上把某处设为家后，那里的 %@ 小屋也能打开家庭。"
           }
         }
       }
@@ -189406,7 +189406,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "点房间里的某个位置，把它移过去。"
+            "value" : "轻点房间里的某个位置，把它移过去。"
           }
         }
       }
@@ -190965,7 +190965,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "他们只共用常备食材。"
+            "value" : "他们只共用常备品。"
           }
         }
       }
@@ -192441,7 +192441,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "那 %@ 可以用它来添加这台，两台都会保留。在那台设备上依次打开：设置、家庭、添加另一台设备。"
+            "value" : "那 %@ 可以用它来添加这台，两台都会保留。在那台设备上依次打开“设置”›“家庭”›“添加另一台设备”。"
           }
         }
       }
@@ -192693,7 +192693,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "屋子里的 %@"
+            "value" : "小屋里的 %@"
           }
         }
       }
@@ -193269,7 +193269,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只共用常备食材"
+            "value" : "只共用常备品"
           }
         }
       }
@@ -194601,7 +194601,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "如果它错过了上次的代码，请再出示一次。"
+            "value" : "如果它错过了上次的二维码，请再出示一次。"
           }
         }
       }
@@ -194781,7 +194781,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "出示代码"
+            "value" : "出示二维码"
           }
         }
       }
@@ -195213,7 +195213,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只共用常备食材"
+            "value" : "只共用常备品"
           }
         }
       }
@@ -195357,7 +195357,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你仍在 %@ 中。请在你的另一台设备上打开“你的设备”并出示代码，或与任意一位住在这里的人见面。"
+            "value" : "你仍在 %@ 中。请在你的另一台设备上打开“你的设备”并出示二维码，或与任意一位住在这里的人见面。"
           }
         }
       }
@@ -195393,7 +195393,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "扫描代码"
+            "value" : "扫描二维码"
           }
         }
       }
@@ -196077,7 +196077,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 现在只共用常备食材"
+            "value" : "%@ 现在只共用常备品"
           }
         }
       }
@@ -196545,7 +196545,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用代码添加此设备"
+            "value" : "用二维码添加此设备"
           }
         }
       }
@@ -196689,7 +196689,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "见面后，在首页打开聚会按钮"
+            "value" : "见面后，在首页轻点聚会按钮"
           }
         }
       }
@@ -198187,7 +198187,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "产品和食物"
+            "value" : "商品和食物"
           }
         }
       }
@@ -201546,7 +201546,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "不显示名字，但别人可能猜得到是谁带去的"
+            "value" : "不显示名字，但别人可能猜得到是谁带出去的"
           }
         }
       }
@@ -207682,7 +207682,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "会以%1$@记入当天，时间是 %2$@。可随时在“饮食”中修改。"
+            "value" : "会记为当天的%1$@，时间是 %2$@。可随时在“饮食”中修改。"
           }
         }
       }
@@ -209695,7 +209695,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "保留到有人说吃完，或满 2 天。"
+            "value" : "在你回应前一直保留，最长 2 天。"
           }
         }
       }
@@ -210523,7 +210523,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的步行继续进行，并加上 %@。"
+            "value" : "你的步行继续进行，%@ 会一起加入。"
           }
         }
       }
@@ -211345,7 +211345,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "私密备注已保存并发送到“健康”。Fernlet 未能记下这一关联，所以这条记录不会显示“已存储到‘健康’”。"
+            "value" : "私密备注已保存并发送到“健康”。Fernlet 未能记下这一关联，所以这条记录不会显示“已保存到‘健康’”。"
           }
         }
       }
@@ -215767,7 +215767,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet 无法向为“私密”暂存的记录中继续添加，所以这条记录没有保存。你填的内容还在这里。请打开“私密”处理。"
+            "value" : "Fernlet 为“私密”暂存的记录无法再添加新内容，所以这条记录没有保存。你填的内容还在这里。请打开“私密”处理。"
           }
         }
       }
@@ -215839,7 +215839,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 刚才无法加密你的记录，所以什么都没有保存。你填的内容还在这里。请稍后再试。"
+            "value" : "这部 iPhone 刚才无法加密你的记录，所以什么都没有保存。你填的内容还在这里。请稍后再试。"
           }
         }
       }
@@ -215911,7 +215911,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 上 Fernlet 的周期历史记录已满，所以这条记录没有保存。"
+            "value" : "这部 iPhone 上 Fernlet 的周期历史记录已满，所以这条记录没有保存。"
           }
         }
       }
@@ -216127,7 +216127,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这台 iPhone 上无法使用“健康”。"
+            "value" : "这部 iPhone 上无法使用“健康”。"
           }
         }
       }
@@ -216767,7 +216767,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下载已关闭。这台 iPhone 上已有的地图可以保留，也可以删除。"
+            "value" : "下载已关闭。这部 iPhone 上已有的地图可以保留，也可以删除。"
           }
         }
       }
@@ -217019,7 +217019,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet 可以在你需要时下载详细的地图区域，例如河流和步道。"
+            "value" : "Fernlet 可以在你需要时下载详细的地图区域，例如河流和小路。"
           }
         }
       }
@@ -220415,7 +220415,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已按 %@ 更新。"
+            "value" : "已按场地“%@”更新。"
           }
         }
       }
@@ -220631,7 +220631,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 在手表上开始。手表重新连接后会显示在这里。"
+            "value" : "已于 %@ 在手表上开始。手表重新连接后会显示在这里。"
           }
         }
       }
@@ -226426,7 +226426,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "备料笔记、替换、保存方法"
+            "value" : "备料说明、食材替换、保存方法"
           }
         }
       }
@@ -229461,7 +229461,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这个页面太长，这部 iPhone 读不了。请改为自己输入营养成分表。"
+            "value" : "这个页面太长，这部 iPhone 读不了。请改为自己输入营养成分表内容。"
           }
         }
       }
@@ -235734,7 +235734,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "改用这台 iPhone 记录路线"
+            "value" : "改用这部 iPhone 记录路线"
           }
         }
       }
@@ -237012,7 +237012,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "个海，各有专属印章"
+            "value" : "个海，有专属印章"
           }
         }
       }
@@ -237538,7 +237538,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你在 Fernlet 中保存的日记、经期历史和亲密记录将被永久删除。Fernlet 复制到“健康”的内容仍会保留在那里。如果密封备份已打开，请在之后、添加新记录之前，从“隐私与数据”中恢复。"
+            "value" : "你在 Fernlet 中保存的日记、周期历史和亲密记录将被永久删除。Fernlet 复制到“健康”的内容仍会保留在那里。如果已打开密封备份，请在重置后、添加新记录之前，从“隐私与数据”中恢复。"
           }
         }
       }
@@ -239512,7 +239512,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "分享设置"
+            "value" : "共享设置"
           }
         }
       }
@@ -240099,7 +240099,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在后台记录世界地图"
+            "value" : "在后台绘制世界地图"
           }
         }
       }
@@ -244325,7 +244325,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你把今天标记为不舒服，所以今日状态在明天之前都是休息。"
+            "value" : "你把今天标记为不舒服，所以“今日状态”在明天之前都会是休息。"
           }
         }
       }
@@ -246392,7 +246392,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "吸气时轻点几下，呼气时一下"
+            "value" : "吸气时轻震几下，呼气时震一下"
           }
         }
       }
@@ -246996,7 +246996,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一次写日记的时刻"
+            "value" : "写日记的一刻"
           }
         }
       }
@@ -247104,7 +247104,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一次特意的训练"
+            "value" : "一次专门的训练"
           }
         }
       }
@@ -248830,7 +248830,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "运动：乘车中"
+            "value" : "运动数据：乘车中"
           }
         }
       }
@@ -248866,7 +248866,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "运动：骑行"
+            "value" : "运动数据：骑行"
           }
         }
       }
@@ -248902,7 +248902,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "运动：跑步"
+            "value" : "运动数据：跑步"
           }
         }
       }
@@ -248938,7 +248938,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "运动：静止"
+            "value" : "运动数据：静止"
           }
         }
       }
@@ -248974,7 +248974,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "运动：无法判断"
+            "value" : "运动数据：无法判断"
           }
         }
       }
@@ -249010,7 +249010,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "运动：步行"
+            "value" : "运动数据：步行"
           }
         }
       }
@@ -249442,7 +249442,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "没有跟踪步行：“运动”未判定为步行，仅凭读数也无法确定"
+            "value" : "未跟踪步行：运动数据未判定为步行，仅凭读数也无法确定"
           }
         }
       }
@@ -250054,7 +250054,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你一直以来的训练（按记录的名称、组数/次数/重量、时长、用力程度）"
+            "value" : "你历次的训练（名称、记录的组数/次数/重量、时长、用力程度）"
           }
         }
       }
@@ -250785,7 +250785,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "天（最近 3 天内有任意记录）"
+            "value" : "天有任意记录（最近 3 天内）"
           }
         }
       }
@@ -252043,7 +252043,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向东走。"
+            "value" : "一条 %@的环线，终点回到起点，先向东走。"
           }
         }
       }
@@ -252079,7 +252079,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向北走。"
+            "value" : "一条 %@的环线，终点回到起点，先向北走。"
           }
         }
       }
@@ -252115,7 +252115,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向东北走。"
+            "value" : "一条 %@的环线，终点回到起点，先向东北走。"
           }
         }
       }
@@ -252151,7 +252151,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点。"
+            "value" : "一条 %@的环线，终点回到起点。"
           }
         }
       }
@@ -252187,7 +252187,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向西北走。"
+            "value" : "一条 %@的环线，终点回到起点，先向西北走。"
           }
         }
       }
@@ -252223,7 +252223,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向南走。"
+            "value" : "一条 %@的环线，终点回到起点，先向南走。"
           }
         }
       }
@@ -252259,7 +252259,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向东南走。"
+            "value" : "一条 %@的环线，终点回到起点，先向东南走。"
           }
         }
       }
@@ -252295,7 +252295,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向西南走。"
+            "value" : "一条 %@的环线，终点回到起点，先向西南走。"
           }
         }
       }
@@ -252331,7 +252331,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %@ 的环线，终点回到起点，先向西走。"
+            "value" : "一条 %@的环线，终点回到起点，先向西走。"
           }
         }
       }
@@ -252403,7 +252403,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向东走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向东走。"
           }
         }
       }
@@ -252439,7 +252439,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向北走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向北走。"
           }
         }
       }
@@ -252475,7 +252475,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向东北走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向东北走。"
           }
         }
       }
@@ -252511,7 +252511,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@。"
           }
         }
       }
@@ -252547,7 +252547,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向西北走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向西北走。"
           }
         }
       }
@@ -252583,7 +252583,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向南走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向南走。"
           }
         }
       }
@@ -252619,7 +252619,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向东南走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向东南走。"
           }
         }
       }
@@ -252655,7 +252655,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向西南走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向西南走。"
           }
         }
       }
@@ -252691,7 +252691,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一条 %1$@ 的路线，终点距起点 %2$@，先向西走。"
+            "value" : "一条 %1$@的路线，终点距起点 %2$@，先向西走。"
           }
         }
       }
@@ -255493,7 +255493,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "石灰色"
+            "value" : "石头灰"
           }
         }
       }
@@ -258475,7 +258475,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "有点困了。快到晚上了。"
+            "value" : "有点困了。快睡啦。"
           }
         }
       }
@@ -258583,7 +258583,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "地图上下雨了。要不在屋里温馨地过一天？"
+            "value" : "地图上下雨了。今天舒舒服服窝在屋里？"
           }
         }
       }
@@ -258619,7 +258619,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "外面下雪了。今天穿暖袜子？"
+            "value" : "外面下雪了。今天穿双暖和的袜子？"
           }
         }
       }
@@ -263747,7 +263747,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "仅自己可见 · 每天 10 张 · 今晚显现"
+            "value" : "仅自己可见 · 每天 10 张 · 今晚出现"
           }
         }
       }
@@ -267707,7 +267707,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ 和另外 %2$lld 位好友的商店会开一会儿。"
+            "value" : "%1$@ 和另外 %2$lld 位好友的商店开张一会儿。"
           }
         }
       }
@@ -267743,7 +267743,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 的商店会开一会儿。"
+            "value" : "%@ 的商店开张一会儿。"
           }
         }
       }
@@ -269205,7 +269205,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "整理“今天”"
+            "value" : "整理今天"
           }
         }
       }
@@ -269565,7 +269565,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在出发机场填写"
+            "value" : "到出发机场时自动填写"
           }
         }
       }
@@ -269745,7 +269745,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ 的登机牌。从 %2$@ 出发。目的地：暂时未知，降落时填写。%3$@。"
+            "value" : "%1$@ 的登机牌。从 %2$@ 出发。目的地：暂时未知，降落时自动填写。%3$@。"
           }
         }
       }
@@ -269781,7 +269781,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "降落时填写，然后收进 %@ 的护照。"
+            "value" : "降落时自动填写，然后收进 %@ 的护照。"
           }
         }
       }
@@ -270393,7 +270393,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@，中途飞经"
+            "value" : "%@，仅中转经过"
           }
         }
       }

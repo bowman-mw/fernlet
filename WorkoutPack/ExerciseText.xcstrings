@@ -1820,7 +1820,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "握住把手，然后跪或站在踏板上。"
+            "value" : "握住把手，然后跪上或站上踏板。"
           }
         }
       }
@@ -2540,7 +2540,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一侧膝盖或脚踩进弹力带环底部。"
+            "value" : "将一侧膝盖或脚放进弹力带环底部。"
           }
         }
       }
@@ -3932,7 +3932,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "将弹力带牢牢固定在约面部高度。"
+            "value" : "将弹力带牢牢固定在大约面部高度处。"
           }
         }
       }
@@ -8300,7 +8300,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓背，或每次越站越直来甩起杠铃。"
+            "value" : "弓背，或一次比一次站得更直，借力甩起杠铃。"
           }
         }
       }
@@ -8684,7 +8684,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "杠铃在胸口反弹，而不是有控制地下放。"
+            "value" : "让杠铃在胸口弹起，而不是有控制地下放。"
           }
         }
       }
@@ -21116,7 +21116,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "缓慢抬起，不要弹震，绝不做到疼痛。"
+            "value" : "缓慢抬起，不要弹震，绝不要抬到感觉疼痛。"
           }
         }
       }
@@ -25388,7 +25388,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "换轻一些的哑铃，或改做地板卧推缩小幅度。"
+            "value" : "换轻一些的哑铃，或改做地板卧推以缩小幅度。"
           }
         }
       }
@@ -31148,7 +31148,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "重重靠在扶手上，让腿部少出了力。"
+            "value" : "重重靠在扶手上，腿部就省了力。"
           }
         }
       }
@@ -34988,7 +34988,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "早安式体前屈"
+            "value" : "早安式"
           }
         }
       }
@@ -38012,7 +38012,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "起始分得太开，任由重量猛拉双腿"
+            "value" : "起始分得太开，任由重量猛拉双腿。"
           }
         }
       }
@@ -38396,7 +38396,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "顶端时塌腰，而不是收紧臀部"
+            "value" : "顶端时塌腰，而不是收紧臀部。"
           }
         }
       }
@@ -38780,7 +38780,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "累了之后下背部逐渐离开地面"
+            "value" : "累了之后下背部逐渐离开地面。"
           }
         }
       }
@@ -39116,7 +39116,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部或膝盖弯曲，弧形散掉"
+            "value" : "髋部或膝盖弯曲，弧形散掉。"
           }
         }
       }
@@ -39452,7 +39452,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "甩过直线位置，用力反弓下背"
+            "value" : "甩过直线位置，用力反弓下背。"
           }
         }
       }
@@ -39740,7 +39740,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "大重量时使用保护杠或请人保护。"
+            "value" : "大重量时使用保护杆或请人保护。"
           }
         }
       }
@@ -39836,7 +39836,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "训练凳角度太陡，变成了肩推"
+            "value" : "训练凳角度太陡，变成了肩推。"
           }
         }
       }
@@ -40172,7 +40172,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "训练凳太陡，肩膀承担了大部分力量"
+            "value" : "训练凳太陡，肩膀承担了大部分力量。"
           }
         }
       }
@@ -40508,7 +40508,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "塌髋或在腰部弯折"
+            "value" : "塌髋或在腰部弯折。"
           }
         }
       }
@@ -40892,7 +40892,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "塌髋，胸部始终够不到横杆"
+            "value" : "塌髋，胸部始终够不到横杆。"
           }
         }
       }
@@ -41228,7 +41228,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "跳得太高，脚跟重重落地"
+            "value" : "跳得太高，脚跟重重落地。"
           }
         }
       }
@@ -41612,7 +41612,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "膝盖僵直，全脚掌重重落地"
+            "value" : "膝盖僵直，全脚掌重重落地。"
           }
         }
       }
@@ -41948,7 +41948,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓背去够壶铃"
+            "value" : "弓背去够壶铃。"
           }
         }
       }
@@ -42332,7 +42332,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "变成下蹲后用手臂提壶铃，而不是用髋部发力"
+            "value" : "变成下蹲后用手臂提壶铃，而不是用髋部发力。"
           }
         }
       }
@@ -42716,7 +42716,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部抬得太高或下塌"
+            "value" : "髋部抬得太高或下塌。"
           }
         }
       }
@@ -43052,7 +43052,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部弯折，臀部翘起"
+            "value" : "髋部弯折，臀部翘起。"
           }
         }
       }
@@ -43436,7 +43436,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "抬起头和肩，用力把膝盖拉近"
+            "value" : "抬起头和肩，用力把膝盖拉近。"
           }
         }
       }
@@ -43772,7 +43772,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "靠后仰或扭转身体完成推举"
+            "value" : "靠后仰或扭转身体完成推举。"
           }
         }
       }
@@ -44108,7 +44108,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "身体大幅后仰，用全身力量猛拉横杆"
+            "value" : "身体大幅后仰，用全身力量猛拉横杆。"
           }
         }
       }
@@ -44492,7 +44492,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "两脚猛地并拢，弹力带松掉"
+            "value" : "两脚猛地并拢，弹力带松掉。"
           }
         }
       }
@@ -44828,7 +44828,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "落地时膝盖内扣"
+            "value" : "落地时膝盖内扣。"
           }
         }
       }
@@ -45164,7 +45164,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "重量过大时靠甩动身体或耸肩抬起"
+            "value" : "重量过大时靠甩动身体或耸肩抬起。"
           }
         }
       }
@@ -45500,7 +45500,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "抬起髋部离开垫子，猛拉重量"
+            "value" : "抬起髋部离开垫子，猛拉重量。"
           }
         }
       }
@@ -45836,7 +45836,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "快速踢起重量，再任其落下"
+            "value" : "快速踢起重量，再任其落下。"
           }
         }
       }
@@ -46028,7 +46028,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "松开保险手柄，有控制地下放踏板。"
+            "value" : "松开安全把手，有控制地下放踏板。"
           }
         }
       }
@@ -46220,7 +46220,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下放过深，臀部卷起离开座椅"
+            "value" : "下放过深，臀部卷起离开座椅。"
           }
         }
       }
@@ -46604,7 +46604,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "晃动上身把腿踢得更高"
+            "value" : "晃动上身把腿踢得更高。"
           }
         }
       }
@@ -46988,7 +46988,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "塌腰，而没有收紧骨盆"
+            "value" : "塌腰，而没有收紧骨盆。"
           }
         }
       }
@@ -47324,7 +47324,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "做徒手反向弓步，扶住支撑物保持平衡。"
+            "value" : "做徒手反向弓步蹲，扶住支撑物保持平衡。"
           }
         }
       }
@@ -47372,7 +47372,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "步子太小，前脚跟离地"
+            "value" : "步子太小，前脚跟离地。"
           }
         }
       }
@@ -47756,7 +47756,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓背抬头，用力拉腿"
+            "value" : "弓背抬头，用力拉腿。"
           }
         }
       }
@@ -48092,7 +48092,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下放双腿时下背部拱起离地"
+            "value" : "下放双腿时下背部拱起离地。"
           }
         }
       }
@@ -48140,7 +48140,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "仰卧抬腿"
+            "value" : "仰卧举腿"
           }
         }
       }
@@ -48428,7 +48428,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "身体后仰晃动，带动手柄"
+            "value" : "身体后仰晃动，带动手柄。"
           }
         }
       }
@@ -48764,7 +48764,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "减轻重量，或在地上做跪姿后踢腿。"
+            "value" : "减轻重量，或在地上做驴踢。"
           }
         }
       }
@@ -48812,7 +48812,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "塌腰把腿蹬得更高"
+            "value" : "塌腰把腿蹬得更高。"
           }
         }
       }
@@ -49148,7 +49148,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "胸部离开靠垫后仰，猛拉手柄"
+            "value" : "胸部离开靠垫后仰，猛拉手柄。"
           }
         }
       }
@@ -49484,7 +49484,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "重量过大时耸肩抬起"
+            "value" : "重量过大时耸肩抬起。"
           }
         }
       }
@@ -49820,7 +49820,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下背拱起离开靠垫来推重量"
+            "value" : "下背拱起离开靠垫来推重量。"
           }
         }
       }
@@ -50156,7 +50156,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弯曲手肘帮忙提起手柄"
+            "value" : "弯曲手肘帮忙提起手柄。"
           }
         }
       }
@@ -50444,7 +50444,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "减轻重量，或改做弹力带三头下压。"
+            "value" : "减轻重量，或改做弹力带三头肌下压。"
           }
         }
       }
@@ -50492,7 +50492,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "手肘抬离垫子来推更大重量"
+            "value" : "手肘抬离垫子来推更大重量。"
           }
         }
       }
@@ -50828,7 +50828,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "身体后仰，或每步重重跺地"
+            "value" : "身体后仰，或每步重重跺地。"
           }
         }
       }
@@ -51164,7 +51164,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓着背把球从地上捞起来"
+            "value" : "弓着背把球从地上捞起来。"
           }
         }
       }
@@ -51500,7 +51500,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部抬得太高，全身上下弹动"
+            "value" : "髋部抬得太高，全身上下弹动。"
           }
         }
       }
@@ -51884,7 +51884,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用手把头往下拉，想拉得更深"
+            "value" : "用手把头往下拉，想拉得更深。"
           }
         }
       }
@@ -52220,7 +52220,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "身体大幅后仰，靠晃动把手柄拉下来"
+            "value" : "身体大幅后仰，靠晃动把手柄拉下来。"
           }
         }
       }
@@ -52556,7 +52556,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部弯折，身体没有成一条直线下放"
+            "value" : "髋部弯折，身体没有成一条直线下放。"
           }
         }
       }
@@ -52940,7 +52940,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "身体后仰、下背反弓把杠铃推上去"
+            "value" : "身体后仰、下背反弓把杠铃推上去。"
           }
         }
       }
@@ -53324,7 +53324,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "头向前顶或塌腰"
+            "value" : "头向前顶或塌腰。"
           }
         }
       }
@@ -53708,7 +53708,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "任由绳索把肩膀和髋部拉偏"
+            "value" : "任由绳索把肩膀和髋部拉偏。"
           }
         }
       }
@@ -54044,7 +54044,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "两次动作之间让手柄把手臂拉得太靠后"
+            "value" : "两次动作之间让手柄把手臂拉得太靠后。"
           }
         }
       }
@@ -54428,7 +54428,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "强行把前腿小腿横平，可能拉伤膝盖"
+            "value" : "强行把前腿小腿横平，可能拉伤膝盖。"
           }
         }
       }
@@ -54764,7 +54764,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部下沉，变成了普通俯卧撑"
+            "value" : "髋部下沉，变成了普通俯卧撑。"
           }
         }
       }
@@ -55148,7 +55148,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "直接跌坐到箱子上，而不是有控制地下放"
+            "value" : "直接跌坐到箱子上，而不是有控制地下放。"
           }
         }
       }
@@ -55532,7 +55532,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部向地面下塌或抬得很高"
+            "value" : "髋部向地面下塌或抬得很高。"
           }
         }
       }
@@ -55868,7 +55868,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每次拍肩时髋部左右晃动"
+            "value" : "每次拍肩时髋部左右晃动。"
           }
         }
       }
@@ -56204,7 +56204,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "快速落到底部，伸直的手肘受到冲击"
+            "value" : "快速落到底部，伸直的手肘受到冲击。"
           }
         }
       }
@@ -56540,7 +56540,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "靠踢腿或摆腿让下巴过杠"
+            "value" : "靠踢腿或摆腿让下巴过杠。"
           }
         }
       }
@@ -56876,7 +56876,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "塌髋或撅臀，身体不再是一条直线"
+            "value" : "塌髋或撅臀，身体不再是一条直线。"
           }
         }
       }
@@ -57212,7 +57212,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "重量过大时耸肩或甩动身体"
+            "value" : "重量过大时耸肩或甩动身体。"
           }
         }
       }
@@ -57548,7 +57548,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "离踏板太近，膝盖弯得很厉害"
+            "value" : "离踏板太近，膝盖弯得很厉害。"
           }
         }
       }
@@ -57884,7 +57884,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "靠甩腿把臀部抛起来"
+            "value" : "靠甩腿把臀部抛起来。"
           }
         }
       }
@@ -58172,7 +58172,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只用空杠，或用轻哑铃做锤式弯举。"
+            "value" : "只用空杆，或用轻哑铃做锤式弯举。"
           }
         }
       }
@@ -58220,7 +58220,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "重量太大，手腕被杠铃压弯"
+            "value" : "重量太大，手腕被杠铃压弯。"
           }
         }
       }
@@ -58604,7 +58604,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "后脚落在前脚正后方，很难保持平衡"
+            "value" : "后脚落在前脚正后方，很难保持平衡。"
           }
         }
       }
@@ -58988,7 +58988,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "重量过大时耸肩、晃动身体"
+            "value" : "重量过大时耸肩、晃动身体。"
           }
         }
       }
@@ -59372,7 +59372,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "为了放得比髋部允许的更低而弓背"
+            "value" : "为了放得比髋部允许的更低而弓背。"
           }
         }
       }
@@ -59756,7 +59756,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "肩膀跟着髋部转，或借惯性甩动垫子"
+            "value" : "肩膀跟着髋部转，或借惯性甩动垫子。"
           }
         }
       }
@@ -60140,7 +60140,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "先用手臂拉，而不是用腿蹬"
+            "value" : "先用手臂拉，而不是用腿蹬。"
           }
         }
       }
@@ -60476,7 +60476,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只摆动手臂，肩膀和胸部不动"
+            "value" : "只摆动手臂，肩膀和胸部不动。"
           }
         }
       }
@@ -60812,7 +60812,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "快速短促地弹震做次数"
+            "value" : "用快速、短促的弹震来完成次数。"
           }
         }
       }
@@ -61196,7 +61196,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓背去够脚尖"
+            "value" : "弓背去够脚尖。"
           }
         }
       }
@@ -61532,7 +61532,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "胸部离开靠垫后仰，猛拉手柄"
+            "value" : "胸部离开靠垫后仰，猛拉手柄。"
           }
         }
       }
@@ -61868,7 +61868,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "肩膀画圈，而不是垂直上下"
+            "value" : "肩膀画圈，而不是垂直上下。"
           }
         }
       }
@@ -62252,7 +62252,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "屈膝一侧膝盖内扣或脚跟抬起"
+            "value" : "屈膝一侧膝盖内扣或脚跟抬起。"
           }
         }
       }
@@ -62636,7 +62636,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "屈膝一侧膝盖内扣"
+            "value" : "屈膝一侧膝盖内扣。"
           }
         }
       }
@@ -63020,7 +63020,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部下沉，或向前后翻转"
+            "value" : "髋部下沉，或向前后翻转。"
           }
         }
       }
@@ -63404,7 +63404,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "扭转躯干把手柄拉回"
+            "value" : "扭转躯干把手柄拉回。"
           }
         }
       }
@@ -63788,7 +63788,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "侧倾并扭转身体把手柄拉下来"
+            "value" : "侧倾并扭转身体把手柄拉下来。"
           }
         }
       }
@@ -64124,7 +64124,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "踮起时重心滚到脚掌外侧"
+            "value" : "踮起时重心滚到脚掌外侧。"
           }
         }
       }
@@ -64508,7 +64508,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一侧髋部掉得比另一侧低"
+            "value" : "一侧髋部掉得比另一侧低。"
           }
         }
       }
@@ -64844,7 +64844,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部向抬起的腿一侧倾斜"
+            "value" : "髋部向抬起的腿一侧倾斜。"
           }
         }
       }
@@ -65228,7 +65228,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "锁死支撑腿膝盖，还憋着气"
+            "value" : "锁死支撑腿膝盖，还憋着气。"
           }
         }
       }
@@ -65564,7 +65564,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "手肘向两侧外张，上臂来回摆动"
+            "value" : "手肘向两侧外张，上臂来回摆动。"
           }
         }
       }
@@ -65900,7 +65900,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用手臂猛拽，而不是靠腿迈步"
+            "value" : "用手臂猛拽，而不是靠腿迈步。"
           }
         }
       }
@@ -66236,7 +66236,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓背，或身体太直着去推"
+            "value" : "弓背，或身体太直着去推。"
           }
         }
       }
@@ -66620,7 +66620,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "脚跟抬起或膝盖内扣"
+            "value" : "脚跟抬起或膝盖内扣。"
           }
         }
       }
@@ -67004,7 +67004,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "杠铃向外荡，远离身体"
+            "value" : "杠铃向外荡，远离身体。"
           }
         }
       }
@@ -67388,7 +67388,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "下蹲时前脚跟抬起"
+            "value" : "下蹲时前脚跟抬起。"
           }
         }
       }
@@ -67772,7 +67772,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "不热身就全力冲刺"
+            "value" : "不热身就全力冲刺。"
           }
         }
       }
@@ -68108,7 +68108,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "腿部僵直落地，膝盖内扣"
+            "value" : "腿部僵直落地，膝盖内扣。"
           }
         }
       }
@@ -68492,7 +68492,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "用手臂拉或扭腰，而不是从前侧髋部转动"
+            "value" : "用手臂拉或扭腰，而不是从前侧髋部转动。"
           }
         }
       }
@@ -68828,7 +68828,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓身趴在扶手上，把体重压上去"
+            "value" : "弓身趴在扶手上，把体重压上去。"
           }
         }
       }
@@ -69164,7 +69164,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在底部快速弹震，而不是平稳移动"
+            "value" : "在底部快速弹震，而不是平稳移动。"
           }
         }
       }
@@ -69260,7 +69260,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "双脚与髋同宽站立，膝盖放松。"
+            "value" : "双脚与髋同宽站立，膝盖微屈。"
           }
         }
       }
@@ -69548,7 +69548,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "靠弹震去够地面"
+            "value" : "靠弹震去够地面。"
           }
         }
       }
@@ -69932,7 +69932,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "塌腰，膝盖向外偏"
+            "value" : "塌腰，膝盖向外偏。"
           }
         }
       }
@@ -70268,7 +70268,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "座椅太低，膝盖一直弯得很厉害"
+            "value" : "座椅太低，膝盖一直弯得很厉害。"
           }
         }
       }
@@ -70652,7 +70652,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "靠后脚蹬地，而不是让上面的腿发力"
+            "value" : "靠后脚蹬地，而不是让上面的腿发力。"
           }
         }
       }
@@ -71036,7 +71036,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "身体向重量侧倾斜，或向反方向歪来平衡"
+            "value" : "身体向重量侧倾斜，或向反方向歪来平衡。"
           }
         }
       }
@@ -71372,7 +71372,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "杠铃离地时膝盖内扣"
+            "value" : "杠铃离地时膝盖内扣。"
           }
         }
       }
@@ -71708,7 +71708,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "尽力抬到最高，头向后仰"
+            "value" : "尽力抬到最高，头向后仰。"
           }
         }
       }
@@ -72092,7 +72092,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "强行压低膝盖，或对侧肩膀抬得很高"
+            "value" : "强行压低膝盖，或对侧肩膀抬得很高。"
           }
         }
       }
@@ -72380,7 +72380,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "减轻重量，或做胸部支撑哑铃划船。"
+            "value" : "减轻重量，或做胸托哑铃划船。"
           }
         }
       }
@@ -72428,7 +72428,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "弓背，或用髋部猛顶重量"
+            "value" : "弓背，或用髋部猛顶重量。"
           }
         }
       }
@@ -72812,7 +72812,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "髋部向侧面移动，而不是转动上背"
+            "value" : "髋部向侧面移动，而不是转动上背。"
           }
         }
       }
@@ -73196,7 +73196,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "深蹲和推举之间停顿，丢掉了腿部的力量"
+            "value" : "深蹲和推举之间停顿，丢掉了腿部的力量。"
           }
         }
       }
@@ -73532,7 +73532,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "屈膝，或靠身体离墙晃动把脚尖抬起"
+            "value" : "屈膝，或靠身体离墙晃动把脚尖抬起。"
           }
         }
       }
@@ -73868,7 +73868,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "杠铃还没离地，臀部就先抬起来"
+            "value" : "杠铃还没离地，臀部就先抬起来。"
           }
         }
       }
@@ -74252,7 +74252,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "起步太快，步子过大、脚跟重重落地"
+            "value" : "起步太快，步子过大、脚跟重重落地。"
           }
         }
       }
@@ -74588,7 +74588,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一直抓着扶手，改变了走路姿态"
+            "value" : "一直抓着扶手，改变了走路姿态。"
           }
         }
       }
@@ -74924,7 +74924,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "手肘向前移，身体压在重量上往下推"
+            "value" : "手肘向前移，身体压在重量上往下推。"
           }
         }
       }
@@ -75260,7 +75260,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "放脚时下背拱起"
+            "value" : "放脚时下背拱起。"
           }
         }
       }
@@ -75644,7 +75644,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "匆忙做完各步骤，手臂偏离垂直"
+            "value" : "匆忙做完各步骤，手臂偏离垂直。"
           }
         }
       }
@@ -76028,7 +76028,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "滚到了下背或颈部，而不是上背"
+            "value" : "滚到了下背或颈部，而不是上背。"
           }
         }
       }
@@ -76364,7 +76364,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "借惯性甩起来，再重重落下"
+            "value" : "借惯性甩起来，再重重落下。"
           }
         }
       }
@@ -76700,7 +76700,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "不拿重量，或原地做反向弓步。"
+            "value" : "不拿重量，或原地做反向弓步蹲。"
           }
         }
       }
@@ -76748,7 +76748,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "急着往前走，身体左右摇晃"
+            "value" : "急着往前走，身体左右摇晃。"
           }
         }
       }
@@ -77084,7 +77084,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "塌髋，或头向墙面垂下"
+            "value" : "塌髋，或头向墙面垂下。"
           }
         }
       }
@@ -77468,7 +77468,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "膝盖向前超过脚尖"
+            "value" : "膝盖向前超过脚尖。"
           }
         }
       }
@@ -77804,7 +77804,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "甩动哑铃把身体带起来"
+            "value" : "甩动哑铃把身体带起来。"
           }
         }
       }
@@ -78188,7 +78188,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "为了让头更低而弓起上背"
+            "value" : "为了让头更低而弓起上背。"
           }
         }
       }
@@ -78572,7 +78572,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "画圈太急，或把手腕硬拧到极限"
+            "value" : "画圈太急，或把手腕硬拧到极限。"
           }
         }
       }

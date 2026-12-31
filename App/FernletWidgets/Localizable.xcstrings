@@ -697,7 +697,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "递减组完成"
+            "value" : "完成递减组"
           }
         }
       }
@@ -5884,7 +5884,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@的地图"
+            "value" : "地图时间：%@"
           }
         }
       }
@@ -6460,7 +6460,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "养足精神，明天见。"
+            "value" : "为明天养足精神。"
           }
         }
       }
