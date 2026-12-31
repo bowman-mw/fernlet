@@ -26,8 +26,10 @@ struct ChineseLanguageTests {
         #expect(ChineseTextSpacing.spaced("鸡胸肉沙拉", splittingFoods: true) == "鸡胸肉 沙拉")
         #expect(ChineseTextSpacing.spaced("2 eggs and toast", splittingFoods: true) == "2 eggs and toast")
         #expect(InputLanguages.englishOnly.spaced("2个鸡蛋") == "2个鸡蛋")
-        #expect(ChineseTextSpacing.amountFirst("鸡胸肉 200 克") == "200 克 鸡胸肉")
-        #expect(ChineseTextSpacing.amountFirst("200 克 鸡胸肉") == "200 克 鸡胸肉")
+        // A jin is 500 g and a liang 50 g; "一两个" is one or two.
+        #expect(ChineseTextSpacing.spaced("2斤牛腩", splittingFoods: false) == "1000 克 牛腩")
+        #expect(ChineseTextSpacing.spaced("一两肉末", splittingFoods: false) == "50 克 肉末")
+        #expect(ChineseTextSpacing.spaced("一两个鸡蛋", splittingFoods: false) == "1-2 个 鸡蛋")
     }
 
     // MARK: - Units and recipe lines
@@ -46,12 +48,56 @@ struct ChineseLanguageTests {
     @Test func aChineseRecipeLineReadsItsAmountUnitAndFood() throws {
         let cases: [(String, Double, String, String)] = [
             ("2杯面粉", 2, "cup", "面粉"), ("1汤匙橄榄油", 1, "tbsp", "橄榄油"), ("200克鸡胸肉", 200, "g", "鸡胸肉"),
-            ("鸡胸肉200克", 200, "g", "鸡胸肉"), ("三片面包", 3, "slice", "面包"), ("2个鸡蛋", 2, "each", "鸡蛋")
+            ("鸡胸肉200克", 200, "g", "鸡胸肉"), ("三片面包", 3, "slice", "面包"), ("2个鸡蛋", 2, "serving", "鸡蛋"),
+            ("1又1/2杯牛奶", 1.5, "cup", "牛奶"), ("一杯半面粉", 1.5, "cup", "面粉"), ("半斤虾仁", 250, "g", "虾仁"),
+            ("鸡胸肉（去皮）约200克", 200, "g", "鸡胸肉"), ("番茄2个（约300克）", 300, "g", "番茄"), ("生抽：2勺", 2, "tbsp", "生抽"),
+            ("姜 5-6片", 5, "slice", "姜"), ("盐2g", 2, "g", "盐")
         ]
         for (line, quantity, unit, name) in cases {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(line, languages: Self.chinese), "\(line)")
             #expect(parsed.quantity == quantity && parsed.unit == unit && parsed.name == name, "\(line): \(parsed)")
         }
+    }
+
+    // MARK: - Whole recipes
+
+    @Test func aChineseCaptionReadsItsListItsPartsAndItsNumberedSteps() throws {
+        let caption = "红烧肉🔥 用料：五花肉500克、冰糖30克、生抽2勺、盐少许 做法：第一步，五花肉切块焯水。第二步，炒糖色，放入肉块翻炒。#红烧肉"
+        let draft = try #require(PastedRecipeReader.readLineByLine(caption, languages: Self.chinese))
+        #expect(draft.name == "红烧肉" && draft.ingredients.map(\.food) == ["五花肉", "冰糖", "生抽", "盐"])
+        #expect(draft.ingredients.map(\.quantity) == [500, 30, 2, nil] && draft.ingredients.map(\.unit) == ["g", "g", "tbsp", nil])
+        #expect(draft.steps == ["五花肉切块焯水。", "炒糖色，放入肉块翻炒。"])
+    }
+
+    @Test func aChineseCardReadsItsBracketedHeadingsAndServings() throws {
+        let card = "【牛腩煲】\n【材料】（4人份）\n牛腩 2斤\n白萝卜 1根\n【调料】\n生抽 3大勺\n【步骤】\n①牛腩焯水10分钟\n②加水炖1.5小时"
+        let draft = try #require(PastedRecipeReader.readLineByLine(card, languages: Self.chinese))
+        #expect(draft.name == "牛腩煲" && draft.servings == 4)
+        #expect(draft.ingredients.map(\.food) == ["牛腩", "白萝卜", "生抽"] && draft.ingredients.first?.quantity == 1000)
+        #expect(draft.steps == ["牛腩焯水10分钟", "加水炖1.5小时"])
+    }
+
+    @Test func traditionalCharactersReadAndTheLineKeepsThem() throws {
+        let draft = try #require(PastedRecipeReader.readLineByLine("電鍋雞湯\n材料\n雞腿 2隻\n薑 三片\n鹽 少許\n作法\n1. 雞腿洗淨", languages: Self.chinese))
+        #expect(draft.ingredients.map(\.food) == ["鸡腿", "姜", "盐"] && draft.ingredients.first?.original == "雞腿 2隻")
+        #expect(draft.steps == ["雞腿洗淨"])
+    }
+
+    @Test func aListWithNoHeadingEndsAtTheFirstSentenceAndProseIsNoRecipe() throws {
+        let draft = try #require(PastedRecipeReader.readLineByLine("减脂餐\n鸡胸肉200g\n西兰花100g\n鸡胸肉切成小块，腌制15分钟。\n煎熟即可。", languages: Self.chinese))
+        #expect(draft.ingredients.count == 2 && draft.steps == ["鸡胸肉切成小块，腌制15分钟。", "煎熟即可。"])
+        #expect(ChineseRecipeText.draft(of: "今天去了公园，走了3公里，天气很好。") == nil)
+        for line in ["煮10分钟", "烤箱预热180度", "3人份", "6成热", "切成2厘米的段"] {
+            #expect(ForeignRecipeLine.amount(of: line, words: .chinese) == nil, "\(line)")
+        }
+    }
+
+    /// The translate-first path, for a Chinese recipe in an app shown in English: the same lines, sorted.
+    @Test func aChineseRecipeIsSortedForTheTranslator() {
+        #expect(RecipeSourceWords.words(for: "zh-Hans")?.code == "zh" && RecipeSourceWords.words(for: "zh-Hant")?.code == "zh")
+        let lines = ForeignRecipeText.lines(of: "食材：鸡蛋3个、盐适量\n做法：打散", words: .chinese)
+        #expect(lines.map(\.isIngredient) == [false, true, true, false, false])
+        #expect(lines.first?.kind == .heading("Ingredients:") && lines[3].kind == .heading("Method:"))
     }
 
     // MARK: - Meals and food words

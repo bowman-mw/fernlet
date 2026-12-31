@@ -59,18 +59,25 @@ public nonisolated enum ChineseTextSpacing {
                 pieces.append(piece)
             }
         }
-        return joined(pieces, splittingFoods: splittingFoods)
+        return weighed(joined(pieces, splittingFoods: splittingFoods))
     }
 
-    /// A spaced recipe line with its amount in front: "鸡胸肉 200 克" → "200 克 鸡胸肉", as Chinese recipes list them.
-    /// Any other line is returned as it is.
-    public static func amountFirst(_ spaced: String) -> String {
-        let words = spaced.split(separator: " ").map(String.init)
-        guard words.count >= 3, let first = words.first?.first, !first.isNumber,
-              words[words.count - 2].first?.isNumber == true,
-              Vocabulary.shared.units.contains(words[words.count - 1]) else { return spaced }
-        return (words.suffix(2) + words.dropLast(2)).joined(separator: " ")
+    /// "2 斤" → "1000 克" and "3 两" → "150 克": the market weights, which no unit of Fernlet's holds. A range keeps its own.
+    private static func weighed(_ spaced: String) -> String {
+        guard spaced.contains("斤") || spaced.contains("两") else { return spaced }
+        var words = spaced.split(separator: " ").map(String.init)
+        // R2: bounded by the text's words.
+        for index in words.indices.dropFirst() {
+            guard let grams = marketGrams[words[index]], let count = Double(words[index - 1]) else { continue }
+            let weight = (count * grams).rounded()
+            words[index - 1] = String(Int(min(max(weight, 0), 100_000)))
+            words[index] = "克"
+        }
+        return words.joined(separator: " ")
     }
+
+    /// Mainland China's market weights in grams: a jin is 500, a liang 50.
+    private static let marketGrams: [String: Double] = ["斤": 500, "市斤": 500, "两": 50]
 
     // MARK: - Reading
 
@@ -118,21 +125,28 @@ public nonisolated enum ChineseTextSpacing {
         while end < characters.count, end - index < 3, digits[characters[end]] != nil || characters[end] == "十" || characters[end] == "半" {
             end += 1
         }
-        guard end > index, let value = value(of: Array(characters[index..<end])),
-              longest(in: Vocabulary.shared.units, at: end, of: characters, minimum: 1) != nil else { return nil }
-        return Piece(text: value, kind: .number, length: end - index)
+        // R2: the longest number first, down to one character: "一两个" is one or two, "一两肉" one liang.
+        for stop in stride(from: end, to: index, by: -1) {
+            if let value = value(of: Array(characters[index..<stop])),
+               longest(in: Vocabulary.shared.units, at: stop, of: characters, minimum: 1) != nil {
+                return Piece(text: value, kind: .number, length: stop - index)
+            }
+        }
+        return nil
     }
 
     private static let digits: [Character: Int] = [
         "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9
     ]
 
-    /// "三" → "3", "十二" → "12", "二十" → "20", "半" → "0.5". Nil for anything else.
+    /// "三" → "3", "十二" → "12", "二十" → "20", "半" → "0.5", "两三" → "2-3". Nil for anything else.
     static func value(of numeral: [Character]) -> String? {
         if numeral == ["半"] { return "0.5" }
         guard !numeral.contains("半") else { return nil }
         guard let ten = numeral.firstIndex(of: "十") else {
-            return numeral.count == 1 ? digits[numeral[0]].map(String.init) : nil
+            let values = numeral.compactMap { digits[$0] }
+            if values.count == 2, values[1] == values[0] + 1 { return "\(values[0])-\(values[1])" }
+            return values.count == 1 ? String(values[0]) : nil
         }
         let tens = ten == 0 ? 1 : digits[numeral[0]]
         let ones = ten == numeral.count - 1 ? 0 : digits[numeral[numeral.count - 1]]
@@ -202,7 +216,7 @@ public nonisolated enum ChineseTextSpacing {
         static let shared = Vocabulary(pack: .chinese)
 
         init(pack: LanguagePack) {
-            units = Set(pack.unitSpellings.keys).union(pack.countWords)
+            units = Set(pack.unitSpellings.keys).union(pack.countWords).union(RecipeSourceWords.chinese.measures.keys).union(["两", "市斤"])
             connectors = Set(pack.mealJoiners + pack.mealCompanions + pack.quantityConnectors)
             // A longer unit word with no number before it ("汤匙") stays one word too, never "汤" (soup) and a rest.
             foods = Set(pack.foodWords.common.keys).union(LanguagePack.chineseWholeWords)
