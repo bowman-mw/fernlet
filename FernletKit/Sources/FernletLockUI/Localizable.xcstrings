@@ -2225,6 +2225,12 @@
       "comment" : "Spoken aloud after a failed app-lock attempt. First placeholder is what went wrong, second is the warning counting the tries left before lockout. Both are complete sentences — order, join and punctuate them however the two read naturally together.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2237,6 +2243,12 @@
       "comment" : "Spoken aloud when the app lock refuses an entry because a cooldown is running; the screen shows a card instead of an error line. First placeholder is the lockout heading, second is the live countdown. Both are complete phrases — order, join and punctuate them however the two read naturally together.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

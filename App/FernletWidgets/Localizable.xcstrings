@@ -154,6 +154,12 @@
     "%lld × %@" : {
       "comment" : "Live Activity: last time's sets × reps for this lift, e.g. '3 × 8'. Reps are as logged ('8', '8-10').",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld × %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -165,6 +171,12 @@
     "%lld × %@ @ %@" : {
       "comment" : "Live Activity: last time's sets × reps @ weight for this lift, e.g. '3 × 8 @ 100 lb'. The weight arrives formatted with its unit.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld × %2$@ @ %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -175,6 +187,12 @@
     },
     "%lld/%lld" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -186,6 +204,12 @@
     "+15 s" : {
       "comment" : "Workout rest button: adds 15 seconds to the rest timer. 's' abbreviates seconds.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+15 s"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -3825,6 +3849,12 @@
       "comment" : "The companion's spoken status: its state, then its feeling. Example: 'Okay, feeling sleepy'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4214,6 +4244,12 @@
       "comment" : "Under the companion's thought on the medium widget: its name, then its state word. Example: 'Pip · Thriving'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4274,6 +4310,12 @@
       "comment" : "The drive widget's big number: new map tiles the drive uncovered, with a plus sign",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+%lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4304,6 +4346,12 @@
       "comment" : "The drive widget's VoiceOver label: the count, then this drive or last drive",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4591,6 +4639,12 @@
       "comment" : "VoiceOver value of the widget's hearts with a friend's gold hearts: the percentage, then the gold hearts. Example: '58 percent, one gold heart from a friend'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4651,6 +4705,12 @@
       "comment" : "The letter before the carbs bar on the map widget (Spanish: C)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "C"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4681,6 +4741,12 @@
       "comment" : "The letter before the fat bar on the map widget (Spanish: G, grasa)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "F"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4711,6 +4777,12 @@
       "comment" : "The letter before the protein bar on the map widget (Spanish: P)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "P"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -5491,6 +5563,12 @@
       "comment" : "Today's bottles of water over the day's target, beside one water drop on a widget. Example: '2 / 4'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -5714,6 +5792,12 @@
     "−15 s" : {
       "comment" : "Workout rest button: takes 15 seconds off the rest timer. '−' is a minus sign; 's' abbreviates seconds.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "−15 s"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

@@ -4398,126 +4398,6 @@
         }
       }
     },
-    "coachPlan.stamp.changed" : {
-      "comment" : "Note line on a planned workout a pasted plan changed. Arguments: who wrote the plan, then the plan's title.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Changed by %1$@ from \"%2$@\"."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modificado por %1$@ con el plan “%2$@”."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modificado por %1$@ con el plan “%2$@”."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modificado por %1$@ con el plan “%2$@”."
-          }
-        }
-      }
-    },
-    "coachPlan.stamp.changedUnnamed" : {
-      "comment" : "Note line on a planned workout a pasted AI plan changed. Argument: the plan's title.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Changed by an assistant from \"%@\"."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modificado por un asistente con el plan “%@”."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modificado por un asistente con el plan “%@”."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modificado por un asistente con el plan “%@”."
-          }
-        }
-      }
-    },
-    "coachPlan.stamp.imported" : {
-      "comment" : "Note line on a workout that came from a pasted plan. Arguments: the plan's day number, the plan's title, then who wrote it.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Day %1$lld of \"%2$@\", imported from %3$@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld de “%2$@”, importado de %3$@."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld de “%2$@”, importado de %3$@."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld de “%2$@”, importado de %3$@."
-          }
-        }
-      }
-    },
-    "coachPlan.stamp.importedUnnamed" : {
-      "comment" : "Note line on a workout that came from a pasted AI plan. Arguments: the plan's day number, then the plan's title.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Day %1$lld of \"%2$@\", imported from an assistant."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld de “%2$@”, importado de un asistente."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld de “%2$@”, importado de un asistente."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld de “%2$@”, importado de un asistente."
-          }
-        }
-      }
-    },
     "coachPlan.safety.avoidedMovement.carry" : {
       "comment" : "Coach plan review, why an exercise is flagged: the person avoids loaded carries",
       "extractionState" : "extracted_with_value",
@@ -4904,6 +4784,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "carga lo que estás dejando descansar: %@"
+          }
+        }
+      }
+    },
+    "coachPlan.stamp.changed" : {
+      "comment" : "Note line on a planned workout a pasted plan changed. Arguments: who wrote the plan, then the plan's title.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Changed by %1$@ from \"%2$@\"."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificado por %1$@ con el plan “%2$@”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificado por %1$@ con el plan “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificado por %1$@ con el plan “%2$@”."
+          }
+        }
+      }
+    },
+    "coachPlan.stamp.changedUnnamed" : {
+      "comment" : "Note line on a planned workout a pasted AI plan changed. Argument: the plan's title.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Changed by an assistant from \"%@\"."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificado por un asistente con el plan “%@”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificado por un asistente con el plan “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificado por un asistente con el plan “%@”."
+          }
+        }
+      }
+    },
+    "coachPlan.stamp.imported" : {
+      "comment" : "Note line on a workout that came from a pasted plan. Arguments: the plan's day number, the plan's title, then who wrote it.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Day %1$lld of \"%2$@\", imported from %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %1$lld de “%2$@”, importado de %3$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %1$lld de “%2$@”, importado de %3$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %1$lld de “%2$@”, importado de %3$@."
+          }
+        }
+      }
+    },
+    "coachPlan.stamp.importedUnnamed" : {
+      "comment" : "Note line on a workout that came from a pasted AI plan. Arguments: the plan's day number, then the plan's title.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Day %1$lld of \"%2$@\", imported from an assistant."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %1$lld de “%2$@”, importado de un asistente."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %1$lld de “%2$@”, importado de un asistente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día %1$lld de “%2$@”, importado de un asistente."
           }
         }
       }
@@ -6412,6 +6412,12 @@
       "comment" : "The companion's spoken status: its state, then its feeling. Example: 'Okay, feeling sleepy'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -15909,6 +15915,12 @@
       "comment" : "Pool length choice in Workout setup: a 25-metre pool",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "25 m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -15939,6 +15951,12 @@
       "comment" : "Pool length choice in Workout setup: a 50-metre (Olympic) pool",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "50 m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -36154,6 +36172,12 @@
       "comment" : "A session's name in a day with two sessions. Arguments: the time of day (e.g. 'Morning'), then the session's name (e.g. 'Easy cardio').",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

@@ -585,10 +585,62 @@
         }
       }
     },
+    "Winding down" : {
+      "comment" : "Under 'Breathe' on Apple Watch, in the half hour before bedtime.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        }
+      }
+    },
+    "Workout" : {
+      "comment" : "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        }
+      }
+    },
     "widget.water.fraction" : {
       "comment" : "Today's bottles of water over the day's target, beside one water drop on Apple Watch. Example: '9 / 12'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -728,52 +780,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Winding down" : {
-      "comment" : "Under 'Breathe' on Apple Watch, in the half hour before bedtime.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
-          }
-        }
-      }
-    },
-    "Workout" : {
-      "comment" : "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
           }
         }
       }

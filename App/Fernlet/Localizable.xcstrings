@@ -2,7 +2,14 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        }
+      }
     },
     " to " : {
       "comment" : "VoiceOver: between the cities of a flight's route, with spaces",
@@ -94,10 +101,23 @@
       }
     },
     "%@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        }
+      }
     },
     "%@ %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -192,6 +212,12 @@
     },
     "%@ %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -252,6 +278,12 @@
     },
     "%@ - %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ - %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -263,6 +295,12 @@
     "%@ /⁠500 m" : {
       "comment" : "A rowing split: the time per 500 meters, as an erg monitor writes it (1:53.1 /⁠500 m).",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ /⁠500 m"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1551,6 +1589,12 @@
     "%@ · %@" : {
       "comment" : "Guided workout: the lift 'How was the last rep?' is about and its last set, e.g. 'Dumbbell press · 40 lb × 6'. Both arrive translated.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1706,6 +1750,12 @@
     },
     "%@ · %@ · %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1716,6 +1766,12 @@
     },
     "%@ · %@ · P %lldg · C %lldg · F %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · P %3$lldg · C %4$lldg · F %5$lldg"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2055,6 +2111,12 @@
     },
     "%@ · P %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · P %2$lldg"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2083,6 +2145,12 @@
     },
     "%@ · P %lldg · C %lldg · F %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · P %2$lldg · C %3$lldg · F %4$lldg"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2343,6 +2411,12 @@
     "%@ × %lld" : {
       "comment" : "A set: its weight, formatted with its unit, and its reps, e.g. '40 lb × 6'.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ × %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2371,6 +2445,12 @@
     },
     "%@ – %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2381,6 +2461,12 @@
     },
     "%@ — %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ — %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2486,6 +2572,12 @@
     },
     "%@%@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2496,6 +2588,12 @@
     },
     "%@, %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -3850,6 +3948,12 @@
     },
     "%@: %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -4173,6 +4277,12 @@
     },
     "%@h" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@h"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4216,10 +4326,23 @@
       }
     },
     "%lld" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        }
+      }
     },
     "%lld / %lld" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -6422,6 +6545,12 @@
     "%lld m" : {
       "comment" : "A rowing distance in meters (2,000 m).",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6445,6 +6574,12 @@
     "%lld m · %@ · %@ /⁠500 m" : {
       "comment" : "Summary of a single rowing piece: meters, time, split per 500 m.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld m · %2$@ · %3$@ /⁠500 m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -9994,6 +10129,12 @@
     "%lld · %lld m · %@ · %@ /⁠500 m" : {
       "comment" : "One rowing interval piece: its number, meters, time, split per 500 m.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /⁠500 m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10082,6 +10223,12 @@
     "%lld × %@" : {
       "comment" : "Live Activity: last time's sets × reps for this lift, e.g. '3 × 8'. Reps are as logged ('8', '8-10').",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld × %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10093,6 +10240,12 @@
     "%lld × %@ @ %@" : {
       "comment" : "Live Activity: last time's sets × reps @ weight for this lift, e.g. '3 × 8 @ 100 lb'. The weight arrives formatted with its unit.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld × %2$@ @ %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10130,7 +10283,14 @@
       }
     },
     "%lld%%" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld%%"
+          }
+        }
+      }
     },
     "%lld%% wound" : {
       "localizations" : {
@@ -10156,6 +10316,12 @@
     },
     "%lld. %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10166,6 +10332,12 @@
     },
     "%lld/%lld" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10175,16 +10347,43 @@
       }
     },
     "%lld/1000" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld/1000"
+          }
+        }
+      }
     },
     "%lld/240" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld/240"
+          }
+        }
+      }
     },
     "%lld/800" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld/800"
+          }
+        }
+      }
     },
     "%lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lldg"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10207,6 +10406,12 @@
     },
     "%lldh" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lldh"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10229,6 +10434,12 @@
     },
     "%lldh %lldm" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lldh %2$lldm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10301,10 +10512,23 @@
       }
     },
     "+%lld" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld"
+          }
+        }
+      }
     },
     "+%lld C" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld C"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10327,6 +10551,12 @@
     },
     "+%lld F" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld F"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10349,6 +10579,12 @@
     },
     "+%lld P" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld P"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10371,6 +10607,12 @@
     },
     "+%lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lldg"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10394,6 +10636,12 @@
     "+15 s" : {
       "comment" : "Workout rest button: adds 15 seconds to the rest timer. 's' abbreviates seconds.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+15 s"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10403,13 +10651,33 @@
       }
     },
     "- %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "- %@"
+          }
+        }
+      }
     },
     "--" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "--"
+          }
+        }
+      }
     },
     "1 %@ (%@ g)" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 %1$@ (%2$@ g)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -10504,7 +10772,14 @@
       }
     },
     "1 %@ =" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 %@ ="
+          }
+        }
+      }
     },
     "1 is very easy" : {
       "comment" : "Finish screen: what the low end of the 1 to 10 scale means.",
@@ -10597,10 +10872,23 @@
       }
     },
     "2" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2"
+          }
+        }
+      }
     },
     "2 × 12" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 × 12"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10623,6 +10911,12 @@
     },
     "2 × 15" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 × 15"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10644,10 +10938,24 @@
       }
     },
     "20" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "20"
+          }
+        }
+      }
     },
     "2000" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2000"
+          }
+        }
+      }
     },
     "20–30 min" : {
       "localizations" : {
@@ -10672,19 +10980,54 @@
       }
     },
     "250" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "250"
+          }
+        }
+      }
     },
     "2:00" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2:00"
+          }
+        }
+      }
     },
     "3" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3"
+          }
+        }
+      }
     },
     "3.0" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3.0"
+          }
+        }
+      }
     },
     "30" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "30"
+          }
+        }
+      }
     },
     "30 lb" : {
       "localizations" : {
@@ -10753,7 +11096,14 @@
       }
     },
     "45" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "45"
+          }
+        }
+      }
     },
     "48 hours of what background mapping did, on this iPhone. No places." : {
       "localizations" : {
@@ -10889,16 +11239,44 @@
       }
     },
     "7" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7"
+          }
+        }
+      }
     },
     "7.5" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7.5"
+          }
+        }
+      }
     },
     "7:32.4" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7:32.4"
+          }
+        }
+      }
     },
     "8" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8"
+          }
+        }
+      }
     },
     "8 slow" : {
       "localizations" : {
@@ -10923,7 +11301,14 @@
       }
     },
     "8-12" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8-12"
+          }
+        }
+      }
     },
     "9 km/h" : {
       "localizations" : {
@@ -18392,6 +18777,12 @@
     },
     "A–Z" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A–Z"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20275,6 +20666,12 @@
     },
     "C %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C %lldg"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34210,6 +34607,12 @@
     },
     "F %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "F %lldg"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63288,6 +63691,12 @@
     },
     "P %@g · C %@g · F %@g" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "P %1$@g · C %2$@g · F %3$@g"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -63316,6 +63725,12 @@
     },
     "P %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "P %lldg"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63338,6 +63753,12 @@
     },
     "P %lldg · C %lldg · F %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "P %1$lldg · C %2$lldg · F %3$lldg"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -63366,6 +63787,12 @@
     },
     "P %lldg → %lldg · C %lldg → %lldg · F %lldg → %lldg" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "P %1$lldg → %2$lldg · C %3$lldg → %4$lldg · F %5$lldg → %6$lldg"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -107953,6 +108380,12 @@
       "comment" : "Day calendar week list: a day's short name, the short weekday then the day of the month, e.g. 'Mon 26'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -107983,6 +108416,12 @@
       "comment" : "Day calendar: a day's name, the weekday then the day of the month, e.g. 'Wednesday 21'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -108013,6 +108452,12 @@
       "comment" : "Day calendar: the one-letter mark for a free meal, drawn in a small square on a day. The first letter of the translation of 'Free meal'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "F"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -108043,6 +108488,12 @@
       "comment" : "Day calendar: grams of protein, carbs and fat eaten that day, in that order, e.g. '142 · 260 · 71 g'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$@ g"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -108103,6 +108554,12 @@
       "comment" : "Day calendar: hours slept, short, e.g. '7.5 h'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ h"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -110707,6 +111164,12 @@
       "comment" : "Over the meals of one day: 'Wed 9 Dec, 2,010 cal'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -110904,6 +111367,12 @@
       "comment" : "How long a set was held, in seconds",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld s"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -113183,6 +113652,12 @@
       "comment" : "A body area in a check-in, and how careful the person is with it: 'Knee, severe'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -116213,6 +116688,12 @@
       "comment" : "Sets and reps. Arguments: how many sets, then the reps, '8 to 10'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld × %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -118141,6 +118622,12 @@
       "comment" : "The coach's workout on a day that already has one. Arguments: the coach's first name, then 'Upper, 6 exercises'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@’s: %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -121749,6 +122236,12 @@
       "comment" : "Under a coach's name in the list. Arguments: '2 plans', then '1 recipe'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -123017,6 +123510,12 @@
       "comment" : "Under a plan that arrived from a coach. Arguments: 'Starts Mon 21 Dec', then '4 workouts'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -129879,6 +130378,12 @@
       "comment" : "Predictions card: the likely window for the next period, e.g. 'Oct 3 – Oct 7'. Arguments: the first and last day.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -130191,6 +130696,12 @@
       "comment" : "Cycle day detail: a symptom chip with the 1–10 intensity the user gave it, e.g. 'Cramps · 6'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -130743,6 +131254,12 @@
       "comment" : "A recipe step in the data export file, with its tags. Arguments: the step as the person wrote it, then its method, time and heat, 'Bake · 50–60 min · 350°F'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -136884,7 +137401,14 @@
       }
     },
     "g" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "g"
+          }
+        }
+      }
     },
     "grams — no calories here" : {
       "localizations" : {
@@ -137649,6 +138173,12 @@
       "comment" : "Home cycle outlook: the range of days the next period is likely to start, e.g. 'Mar 3–Mar 6'. Both are short dates.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@–%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -138762,6 +139292,12 @@
       "comment" : "Home milestones card summary when coins were gifted. The first placeholder is the kinds-of-care clause ('3 kinds of care kept so far'), the second the coins clause ('40 coins gifted'). Reorder or re-punctuate freely.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -144371,6 +144907,12 @@
       "comment" : "Chip on the page of products and foods: what is shared in the household, by its name, with how many",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -149042,6 +149584,12 @@
       "comment" : "Which dinners?: the day and, for a meal that is not a dinner, which: 'Thursday, breakfast'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -154979,6 +155527,12 @@
       "comment" : "VoiceOver, Decorate: a thing in the room; its name, where it is from left to right, then from the wall to the front. NEW",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155009,6 +155563,12 @@
       "comment" : "VoiceOver, Decorate: a free spot of the room; where it is from left to right, then from the wall to the front. NEW",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -169793,6 +170353,12 @@
       "comment" : "The original a version came from, by name: the person, then the recipe",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@'s %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -176036,6 +176602,12 @@
       "comment" : "Spoken when a journal banner appears: its title, then its sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -177672,6 +178244,12 @@
       "comment" : "One-letter abbreviation of Carbs, shown under the figure at the largest text sizes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "C"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -177732,6 +178310,12 @@
       "comment" : "One-letter abbreviation of Fat, shown under the figure at the largest text sizes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "F"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -177852,6 +178436,12 @@
       "comment" : "One-letter abbreviation of Protein, shown under the figure at the largest text sizes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "P"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -183059,6 +183649,12 @@
       "comment" : "Sprout's passport, page 1, the Feeling field: the companion's state, then its feeling in a word, e.g. 'Thriving · happy' (Spanish: 'Radiante · contento')",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -184294,6 +184890,12 @@
       "comment" : "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state (or 'Asleep' while it sleeps), e.g. 'Sprout, thriving.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -184504,6 +185106,12 @@
       "comment" : "Sprout's passport, page 1, VoiceOver: 'Your shop', how many are listed, then the coin balance ('25 coins')",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -187425,6 +188033,12 @@
       "comment" : "Private, Places: the title of one stop's delete dialog: the stop's name, a middle dot, its time (e.g. 'Burger Barn · 8:52')",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -188202,6 +188816,12 @@
       "comment" : "Private, Places: under 'A bike ride' on the timeline: its distance, a middle dot, its minutes (e.g. '4.2 km · 18 min'; Spanish draft keeps the order: '4,2 km · 18 min')",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -190148,6 +190768,12 @@
       "comment" : "One numbered cooking step in a recipe shared as text, e.g. '2. Whisk the dressing.'. The number comes first; the %@ is the person's own step text, shown verbatim. Keep or change the punctuation after the number to suit this language's numbered lists.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -191000,6 +191626,12 @@
       "comment" : "Recipe tile, spoken: the recipe's name, then what kind it is (\"your recipe\").",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -191030,6 +191662,12 @@
       "comment" : "Recipe tile, spoken: the recipe's name, what kind it is, then which macros lead (\"mostly carbs\").",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -194334,6 +194972,12 @@
       "comment" : "A road trip photo opened from the map, its caption: the trip's name (or 'Road trip'), the day the photo was taken (e.g. 'Nov 10') and the first name of who took it",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -202989,6 +203633,12 @@
       "comment" : "A solo photo's card: the day it was taken, then where (a workout space's name)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -203041,6 +203691,12 @@
       "comment" : "Stamp book, VoiceOver for a keepsake medal: the warm count sentence ('You've written 2 journal moments.'), then its gifts ('1 gift on the shelf').",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -207416,6 +208072,12 @@
       "comment" : "Guided workout, spoken cues and VoiceOver: two spoken sentences joined into one line, e.g. 'Next: Bench press.' then 'Suggested weight 105 pounds, last time 3 by 8 at 100 pounds'. Change only the separator or the order.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -208568,6 +209230,12 @@
       "comment" : "VoiceOver: a Home airport banner; its title, then its second line",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -208598,6 +209266,12 @@
       "comment" : "World Home, the layover counter's time on the hour; hours",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld h"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -209108,6 +209782,12 @@
       "comment" : "World city card: under the city's name, its size class (City) and its country",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -209258,6 +209938,12 @@
       "comment" : "World Home, VoiceOver: a found city's marker zoomed out, a button that opens its card; its name and size class",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -209588,6 +210274,12 @@
       "comment" : "World companion up close, under its name: its state, then its feeling. Example: 'Thriving · feeling happy'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -218652,6 +219344,12 @@
       "comment" : "World Home: what VoiceOver says when the blue button's action changes, 'Quick start: Camera'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -218712,6 +219410,12 @@
       "comment" : "World Home: the blue button's VoiceOver name with its action, 'Quick start, Camera'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -221242,6 +221946,12 @@
       "comment" : "World Home status plate: the letter before the carbs bar (Spanish: C)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "C"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -221272,6 +221982,12 @@
       "comment" : "World Home status plate: the letter before the fat bar (Spanish: G, grasa)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "F"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -221362,6 +222078,12 @@
       "comment" : "World Home status plate: the letter before the protein bar (Spanish: P)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "P"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -221542,6 +222264,12 @@
       "comment" : "Creation Studio, under the kind chips: the kind of item, then its canvas in squares, columns × rows. Example: 'Hat · 18 × 11'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld × %3$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -223573,6 +224301,12 @@
       "comment" : "Your world: the card of a tapped flight arc: the two cities, the flights both ways, the distance",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@ · %3$@ · %4$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -223890,6 +224624,12 @@
       "comment" : "World view: a marker shared by nearby cities, named for the biggest, then how many more",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ +%2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -224057,6 +224797,12 @@
       "comment" : "Your world plate: the airports found, then every flight flown, e.g. 6 airports · 53 flights",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -224117,6 +224863,12 @@
       "comment" : "World view plate: the state or province, then the country, at the view's centre",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -224327,6 +225079,12 @@
       "comment" : "World view: the zoom level then the country, spoken, e.g. Country, United States",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -224357,6 +225115,12 @@
       "comment" : "World view: the zoom level, the state, then the country, spoken, e.g. City, Oregon, United States",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -226254,7 +227018,14 @@
       }
     },
     "z" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "z"
+          }
+        }
+      }
     },
     "~%lld min" : {
       "localizations" : {
@@ -226279,7 +227050,14 @@
       }
     },
     "· %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "· %@"
+          }
+        }
+      }
     },
     "· %lld of %lld" : {
       "comment" : "Sprout's passport: which continent of the seven, in the continent bar\nSprout's passport: which year of the flown years, in the year bar",
@@ -226499,6 +227277,12 @@
       "comment" : "A warning message for a workout plan import. The first argument is the name of the exercise. The second argument is the reason for the warning.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "• %1$@: %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -226508,11 +227292,24 @@
       }
     },
     "…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "…"
+          }
+        }
+      }
     },
     "−15 s" : {
       "comment" : "Workout rest button: takes 15 seconds off the rest timer. '−' is a minus sign; 's' abbreviates seconds.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "−15 s"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
