@@ -28,6 +28,8 @@ Inputs:
                         wr/boundary=national_park,protected_area wr/leisure=nature_reserve -o kept.osm.pbf
                     osmium extract -b W,S,E,N -s smart kept.osm.pbf -o box.osm.pbf      (the square and a margin)
                     osmium export box.osm.pbf --add-unique-id=type_id -f geojsonseq -o FEATURES.geojsonseq
+                    (osmium leaves out areas it cannot put together, large national forests among them, and only says so with
+                    -e; the world build's split_topo_sources.py puts those back, this one-square way does not)
     --routes    the hiking routes of the same box, so a way knows which routes it carries:
                     osmium tags-filter box.osm.pbf r/route=hiking,foot -R -f opl -o ROUTES.opl
 The data is OpenStreetMap's, under the ODbL, and Copernicus's or the USGS's. Needs numpy, and rasterio to read --dem.
