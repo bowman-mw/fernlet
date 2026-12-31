@@ -109,18 +109,18 @@
         "url": "https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas",
         "note": "Read once outside the repository, 2026-12-02; not needed to rebuild the layer."
       },
-      "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved; their ingredient weights are Fernlet's estimates. Owner, 2026-12-30: 12 measured foods from Taiwan's table approved, with its credit.",
+      "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved, one of them (youtiao) later taken from Taiwan's table instead; their ingredient weights are Fernlet's estimates. Owner, 2026-12-30: 13 measured foods from Taiwan's table approved, with its credit.",
       "counts": {
         "spain": 87,
-        "dishes": 192,
-        "measured": 12,
+        "dishes": 191,
+        "measured": 13,
         "written": 291
       },
       "output": {
         "file": "FernletKit/Sources/FoodCatalog/Resources/FoodCatalogRegional.sqlite",
         "rows": 291,
         "bytes": 278528,
-        "sha256": "c92969c244cf64b53bc7ed86cc416b5fbc66b2e54eb4b701cee6f18e422994d4"
+        "sha256": "980237306c27edf25747a4408f562d5fed7e25d44c9c77f756c5ea4aa60f6a44"
       },
       "taiwan": {
         "publisher": "衛生福利部食品藥物管理署 (Taiwan Food and Drug Administration)",

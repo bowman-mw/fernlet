@@ -12,7 +12,7 @@
    "url": "https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas",
    "note": "Read once outside the repository, 2026-12-02; not needed to rebuild the layer."
   },
-  "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved; their ingredient weights are Fernlet's estimates. Owner, 2026-12-30: 12 measured foods from Taiwan's table approved, with its credit.",
+  "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved, one of them (youtiao) later taken from Taiwan's table instead; their ingredient weights are Fernlet's estimates. Owner, 2026-12-30: 13 measured foods from Taiwan's table approved, with its credit.",
   "taiwan": {
    "publisher": "衛生福利部食品藥物管理署 (Taiwan Food and Drug Administration)",
    "dataset": "食品營養成分資料集 (data.gov.tw 8543), file 20_5.json dated 2026-10-05, 2,213 foods",
@@ -11434,72 +11434,6 @@
    ]
   },
   {
-   "id": 1012,
-   "name": "Youtiao (fried dough stick)",
-   "chinese": "油条",
-   "region": "CN",
-   "category": "Breakfast and breads",
-   "ingredients": [
-    {
-     "id": "00000000-0000-5000-8000-000000790018",
-     "name": "Flour, wheat, all-purpose, unenriched, unbleached",
-     "grams": 500.0,
-     "state": "as sold"
-    },
-    {
-     "id": "00000000-0000-5000-8000-000000171411",
-     "name": "Oil, soybean, salad or cooking",
-     "grams": 120.0,
-     "state": "as sold"
-    },
-    {
-     "id": "00000000-0000-5000-8000-000000172803",
-     "name": "Leavening agents, baking powder, double-acting, sodium aluminum sulfate",
-     "grams": 10.0,
-     "state": "as sold"
-    },
-    {
-     "id": "00000000-0000-5000-8000-000000173468",
-     "name": "Salt, table",
-     "grams": 8.0,
-     "state": "as sold"
-    }
-   ],
-   "cookedGrams": 760,
-   "per100g": {
-    "protein": 7.89,
-    "carbs": 49.71,
-    "fat": 17.11,
-    "alcohol": 0.0
-   },
-   "micronutrients": {
-    "fiber": 1.976,
-    "saturatedFat": 2.463,
-    "vitaminE": 1.292,
-    "vitaminK": 29.05,
-    "vitaminB6": 0.05592,
-    "thiamin": 0.1961,
-    "niacin": 1.046,
-    "folate": 15.13,
-    "calcium": 92.09,
-    "iron": 0.9324,
-    "magnesium": 24.12,
-    "phosphorus": 117.0,
-    "potassium": 99.03,
-    "sodium": 549.2,
-    "zinc": 0.7593
-   },
-   "confidence": "medium",
-   "reasoning": "Frying oil taken up is the main unknown.",
-   "portions": [
-    {
-     "amount": 1,
-     "unit": "stick",
-     "grams": 75
-    }
-   ]
-  },
-  {
    "id": 1013,
    "name": "Jianbing guozi (egg crepe with fried dough)",
    "chinese": "煎饼果子",
@@ -20681,6 +20615,54 @@
     "vitaminA": 62.0
    },
    "portions": []
+  },
+  {
+   "id": 13,
+   "name": "Youtiao (fried dough stick)",
+   "chinese": "油条",
+   "category": "Wheat foods",
+   "taiwanCodes": [
+    "R3000101"
+   ],
+   "taiwanNames": [
+    "油條"
+   ],
+   "per100g": {
+    "protein": 10.1,
+    "carbs": 37.3,
+    "fat": 40.2
+   },
+   "micronutrients": {
+    "fiber": 1.6,
+    "sugar": 0.5,
+    "saturatedFat": 7.1,
+    "cholesterol": 0.0,
+    "vitaminC": 0.0,
+    "vitaminE": 1.7,
+    "vitaminB6": 0.2,
+    "vitaminB12": 0.09,
+    "thiamin": 0.09,
+    "riboflavin": 0.05,
+    "niacin": 0.8,
+    "folate": 24.0,
+    "calcium": 9.0,
+    "iron": 0.9,
+    "magnesium": 18.0,
+    "phosphorus": 93.0,
+    "potassium": 96.0,
+    "sodium": 341.0,
+    "zinc": 0.7,
+    "vitaminA": 0.0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "unit": "stick",
+     "grams": 75
+    }
+   ],
+   "portionSource": "Fernlet's estimate",
+   "note": "Replaced Fernlet's own worked-out dish 1012 before release (owner, 2026-12-30); that id is not reused."
   }
  ]
 }

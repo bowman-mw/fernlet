@@ -3,8 +3,8 @@
 
 Owner decisions of 2026-12-02: Spain's everyday foods, each the middle value (median) of its labels in
 AESAN's 2022 database of foods sold in Spain, and regional dishes (mostly Mexico's) worked out from USDA
-foods and an ingredient list in grams. Decision of 2026-12-30: 122 Chinese dishes,
-worked out the same way, and 12 Chinese foods measured by Taiwan's Food and Drug Administration. The definitions, every number and where it came from are
+foods and an ingredient list in grams. Decision of 2026-12-30: 121 Chinese dishes,
+worked out the same way, and 13 Chinese foods measured by Taiwan's Food and Drug Administration. The definitions, every number and where it came from are
 FoodDataSource/RegionalFoods.json, which the owner reviewed row by row; this script only turns it into the
 layers' own schema (generic_layers.write_layer), so it needs no download and no network.
 

@@ -147,8 +147,8 @@ struct RegionalFoodsTests {
     @Test func chinasDishesAreNumberedNamedAndTagged() throws {
         let dishes = try Self.definitions().dishes
         let chinese = dishes.filter { $0.region == "CN" }
-        #expect(chinese.count == 122 && dishes.count - chinese.count == 70)
-        #expect(chinese.map(\.id) == Array(1001...1122))
+        #expect(chinese.count == 121 && dishes.count - chinese.count == 70)
+        #expect(chinese.map(\.id) == (1001...1122).filter { $0 != 1012 }, "1012 was youtiao, now a measured food")
         #expect(dishes.allSatisfy { ($0.region == "CN") == ($0.chinese != nil) && ($0.region == "CN") == ($0.spanish == nil) })
         #expect(Set(chinese.compactMap(\.chinese)).count == chinese.count)
         let catalog = FoodCatalog.bundled()
@@ -162,10 +162,10 @@ struct RegionalFoodsTests {
         }
     }
 
-    /// The 12 foods measured by Taiwan's Food and Drug Administration carry its credit and its figures.
+    /// The 13 foods measured by Taiwan's Food and Drug Administration carry its credit and its figures.
     @Test func taiwansMeasuredFoodsAreCreditedAndAsPublished() throws {
         let measured = try Self.definitions().measured
-        #expect(measured.map(\.id) == Array(1...12) && measured.allSatisfy { !$0.taiwanCodes.isEmpty && !$0.chinese.isEmpty })
+        #expect(measured.map(\.id) == Array(1...13) && measured.allSatisfy { !$0.taiwanCodes.isEmpty && !$0.chinese.isEmpty })
         let catalog = FoodCatalog.bundled()
         let names = try #require(FoodNames(localization: "es"))
         for food in measured {
