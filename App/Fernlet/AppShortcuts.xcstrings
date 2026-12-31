@@ -283,7 +283,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exporter un programme d’entraînement de ${applicationName}"
+            "value" : "Exporter un plan d’entraînement de ${applicationName}"
           }
         }
       }
@@ -365,7 +365,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importer un programme d’entraînement dans ${applicationName}"
+            "value" : "Importer un plan d’entraînement dans ${applicationName}"
           }
         }
       }
@@ -611,7 +611,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvrir un fichier de programme d’entraînement dans ${applicationName}"
+            "value" : "Ouvrir un plan d’entraînement dans ${applicationName}"
           }
         }
       }
@@ -734,7 +734,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Partager un fichier de programme d’entraînement depuis ${applicationName}"
+            "value" : "Partager un plan d’entraînement depuis ${applicationName}"
           }
         }
       }

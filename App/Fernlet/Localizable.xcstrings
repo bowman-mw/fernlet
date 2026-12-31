@@ -2662,7 +2662,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ · %2$@ · fréquence cardiaque %3$lld"
+            "value" : "%1$@ · %2$@ · FC %3$lld"
           }
         }
       }
@@ -21868,7 +21868,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajouter ce programme d’entraînement?"
+            "value" : "Ajouter ce plan d’entraînement?"
           }
         }
       }
@@ -22380,7 +22380,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajouter le programme"
+            "value" : "Ajouter le plan"
           }
         }
       }
@@ -22862,7 +22862,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajout du programme…"
+            "value" : "Ajout du plan…"
           }
         }
       }
@@ -26513,7 +26513,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verrouillage de l’app réinitialisé"
+            "value" : "Verrouillage réinitialisé"
           }
         }
       }
@@ -26615,7 +26615,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La synchronisation avec Santé est désactivée"
+            "value" : "Synchro avec Santé désactivée"
           }
         }
       }
@@ -26649,7 +26649,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La synchronisation avec Santé est activée"
+            "value" : "Synchro avec Santé activée"
           }
         }
       }
@@ -31278,7 +31278,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’accès à l’appareil photo est désactivé"
+            "value" : "Accès à l’appareil photo désactivé"
           }
         }
       }
@@ -38356,7 +38356,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Copie ton résumé d’entraînement dans un assistant IA, puis colle dans Fernlet le programme d’entraînement qu’il rédige. Tu en vois chaque jour avant que rien ne soit ajouté."
+            "value" : "Copie ton résumé d’entraînement dans un assistant IA, puis colle dans Fernlet le plan d’entraînement qu’il rédige. Tu en vois chaque jour avant que rien ne soit ajouté."
           }
         }
       }
@@ -46263,13 +46263,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Série dégressive, %lld rép."
+                  "value" : "Dégressive, %lld rép."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Série dégressive, %lld rép."
+                  "value" : "Dégressive, %lld rép."
                 }
               }
             }
@@ -46342,7 +46342,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série dégressive, jusqu’à l’échec"
+            "value" : "Dégressive, jusqu’à l’échec"
           }
         }
       }
@@ -51727,7 +51727,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exporter un programme d’entraînement"
+            "value" : "Exporter un plan d’entraînement"
           }
         }
       }
@@ -52811,7 +52811,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet ne peut pas annuler cette action."
+            "value" : "Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -53314,7 +53314,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu préparer ce programme pour l’importation."
+            "value" : "Fernlet n’a pas pu préparer ce plan pour l’importation."
           }
         }
       }
@@ -55918,7 +55918,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet enverra seulement le numéro de ce code à barres à Open Food Facts, une base de données alimentaire libre et gratuite, et te montrera ce qu’il trouve avant d’enregistrer quoi que ce soit. Par la suite, il cherchera un code à barres qu’il ne connaît pas dès que tu le numérises. Autoriser ceci active « Recherche nutritionnelle sur le Web », ce qui permet aussi d’envoyer à DuckDuckGo un produit que tu cherches par son nom. Aucun compte, aucun témoin ni aucune donnée de santé ne sont envoyés. Tu peux désactiver ça dans « Réglages » en tout temps, et chaque recherche est notée seulement sur cet appareil, dans le journal d’activité de l’IA."
+            "value" : "Fernlet enverra seulement le numéro de ce code à barres à Open Food Facts, une base de données alimentaire libre et gratuite, et te montrera ce qu’il trouve avant d’enregistrer quoi que ce soit. Par la suite, il cherchera un code à barres qu’il ne connaît pas dès que tu le numérises. Autoriser ceci active « Recherche nutritionnelle Web », ce qui permet aussi d’envoyer à DuckDuckGo un produit que tu cherches par son nom. Aucun compte, aucun témoin ni aucune donnée de santé ne sont envoyés. Tu peux désactiver ça dans « Réglages » en tout temps, et chaque recherche est notée seulement sur cet appareil, dans le journal d’activité de l’IA."
           }
         }
       }
@@ -66233,7 +66233,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jusqu’où la rép. %lld est-elle allée?"
+            "value" : "Rép. %lld est-elle allée?"
           }
         }
       }
@@ -66302,7 +66302,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "À quel point l’entraînement était-il difficile?"
+            "value" : "Entraînement difficile?"
           }
         }
       }
@@ -68886,7 +68886,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importer un programme d’entraînement"
+            "value" : "Importer un plan d’entraînement"
           }
         }
       }
@@ -72343,7 +72343,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Continuer à modifier"
+            "value" : "Continuer"
           }
         }
       }
@@ -75028,7 +75028,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Te permet de copier un résumé d’entraînement et une requête pour un assistant IA, puis de coller son programme d’entraînement dans Fernlet."
+            "value" : "Te permet de copier un résumé d’entraînement et une requête pour un assistant IA, puis de coller son plan d’entraînement dans Fernlet."
           }
         }
       }
@@ -79444,7 +79444,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recherche de codes à barres en ligne est désactivée. Tu peux activer « Recherche nutritionnelle sur le Web » dans « Réglages »."
+            "value" : "La recherche de codes à barres en ligne est désactivée. Tu peux activer « Recherche nutritionnelle Web » dans « Réglages »."
           }
         }
       }
@@ -79478,7 +79478,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recherche de codes à barres en ligne exige que les fonctions d’IA et « Recherche nutritionnelle sur le Web » soient activées dans « Réglages »."
+            "value" : "La recherche de codes à barres en ligne exige que les fonctions d’IA et « Recherche nutritionnelle Web » soient activées dans « Réglages »."
           }
         }
       }
@@ -85967,7 +85967,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Étape de cuisson suivante"
+            "value" : "Étape suivante"
           }
         }
       }
@@ -87314,7 +87314,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun ami pour l’instant"
+            "value" : "Aucun ami"
           }
         }
       }
@@ -88704,7 +88704,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun tampon pour l’instant"
+            "value" : "Aucun tampon"
           }
         }
       }
@@ -88973,7 +88973,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement n’est en cours, alors il n’y a pas de repos à passer."
+            "value" : "Aucun entraînement en cours : pas de repos à passer."
           }
         }
       }
@@ -89007,7 +89007,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement n’est en cours, alors il n’y a pas de série à terminer."
+            "value" : "Aucun entraînement en cours : pas de série à terminer."
           }
         }
       }
@@ -89254,7 +89254,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Non, numériser de nouveau la valeur nutritive"
+            "value" : "Non, numériser de nouveau"
           }
         }
       }
@@ -91954,7 +91954,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recherche nutritionnelle sur le Web"
+            "value" : "Recherche nutritionnelle Web"
           }
         }
       }
@@ -94811,7 +94811,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvre Fernlet pour coller et vérifier un programme d’entraînement."
+            "value" : "Ouvre Fernlet pour coller et vérifier un plan d’entraînement."
           }
         }
       }
@@ -97584,7 +97584,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Colle un programme d’entraînement et Fernlet te le montrera jour par jour, vérifié selon les muscles et mouvements que tu évites et l’équipement que tu as, avant que rien ne soit ajouté."
+            "value" : "Colle un plan d’entraînement et Fernlet te le montrera jour par jour, vérifié selon les muscles et mouvements que tu évites et l’équipement que tu as, avant que rien ne soit ajouté."
           }
         }
       }
@@ -97754,7 +97754,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Coller un programme d’entraînement"
+            "value" : "Coller un plan d’entraînement"
           }
         }
       }
@@ -102338,7 +102338,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Privé » s’ouvre d’un simple toucher."
+            "value" : "« Privé » s’ouvre d’un toucher."
           }
         }
       }
@@ -110217,7 +110217,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réinitialiser le verrouillage de l’app"
+            "value" : "Réinitialiser le verrouillage"
           }
         }
       }
@@ -110251,7 +110251,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réinitialiser le verrouillage de l’app?"
+            "value" : "Réinitialiser le verrouillage?"
           }
         }
       }
@@ -112246,7 +112246,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vérifier le programme d’entraînement"
+            "value" : "Vérifier le plan d’entraînement"
           }
         }
       }
@@ -112280,7 +112280,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vérifie et importe un fichier de programme d’entraînement Fernlet."
+            "value" : "Vérifie et importe un fichier de plan d’entraînement Fernlet."
           }
         }
       }
@@ -113668,7 +113668,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enregistrer l’aliment personnalisé"
+            "value" : "Enregistrer l’aliment"
           }
         }
       }
@@ -113702,7 +113702,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enregistrer l’ingrédient personnalisé"
+            "value" : "Enregistrer l’ingrédient"
           }
         }
       }
@@ -114500,7 +114500,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enregistrement de la recette…"
+            "value" : "Enregistrement…"
           }
         }
       }
@@ -118365,7 +118365,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série terminée. C’est le repos."
+            "value" : "Série terminée. Repos."
           }
         }
       }
@@ -118673,7 +118673,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Configurer le verrouillage de l’app"
+            "value" : "Configurer le verrouillage"
           }
         }
       }
@@ -121442,7 +121442,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passer le retour au calme"
+            "value" : "Sans retour au calme"
           }
         }
       }
@@ -121785,7 +121785,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passer l’échauffement"
+            "value" : "Sans échauffement"
           }
         }
       }
@@ -121826,7 +121826,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passer les séries d’échauffement"
+            "value" : "Sans séries d’échauffement"
           }
         }
       }
@@ -124557,7 +124557,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer une nouvelle sauvegarde"
+            "value" : "Nouvelle sauvegarde"
           }
         }
       }
@@ -124591,7 +124591,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer une nouvelle sauvegarde du cycle?"
+            "value" : "Nouvelle sauvegarde du cycle?"
           }
         }
       }
@@ -124625,7 +124625,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer une nouvelle sauvegarde du journal d’intimité?"
+            "value" : "Nouvelle sauvegarde du journal d’intimité?"
           }
         }
       }
@@ -124659,7 +124659,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer une nouvelle sauvegarde du journal?"
+            "value" : "Nouvelle sauvegarde du journal?"
           }
         }
       }
@@ -124693,7 +124693,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer une nouvelle sauvegarde du passeport?"
+            "value" : "Nouvelle sauvegarde du passeport?"
           }
         }
       }
@@ -124999,7 +124999,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer une nouvelle sauvegarde"
+            "value" : "Nouvelle sauvegarde"
           }
         }
       }
@@ -125033,7 +125033,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer la série suivante"
+            "value" : "Série suivante"
           }
         }
       }
@@ -133046,7 +133046,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recette, ses étapes et toutes ses photos sont retirées de cet appareil. Les repas que tu as déjà notés avec cette recette restent dans ton journal alimentaire. Fernlet ne peut pas annuler cette action."
+            "value" : "La recette, ses étapes et toutes ses photos sont retirées de cet appareil. Les repas que tu as déjà notés avec cette recette restent dans ton journal alimentaire. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -133250,7 +133250,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recette enregistrée, ses notes et toutes ses photos sont retirées de cet appareil. Les repas que tu as déjà notés avec cette recette restent dans ton journal alimentaire. Fernlet ne peut pas annuler cette action."
+            "value" : "La recette enregistrée, ses notes et toutes ses photos sont retirées de cet appareil. Les repas que tu as déjà notés avec cette recette restent dans ton journal alimentaire. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -137898,7 +137898,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ta photo de cette recette sera retirée de ton appareil. Fernlet ne peut pas annuler cette action."
+            "value" : "Ta photo de cette recette sera retirée de ton appareil. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -141886,7 +141886,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Désactiver la synchronisation iCloud?"
+            "value" : "Désactiver la synchro iCloud?"
           }
         }
       }
@@ -144077,7 +144077,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Utilise « Importer un programme d’entraînement » pour vérifier un fichier de plan Fernlet."
+            "value" : "Utilise « Importer un plan d’entraînement » pour vérifier un fichier de plan Fernlet."
           }
         }
       }
@@ -145809,7 +145809,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série d’échauffement %1$lld sur %2$lld"
+            "value" : "Échauffement %1$lld sur %2$lld"
           }
         }
       }
@@ -146961,7 +146961,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recherche nutritionnelle sur le Web"
+            "value" : "Recherche nutritionnelle Web"
           }
         }
       }
@@ -146995,7 +146995,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recherche nutritionnelle sur le Web"
+            "value" : "Recherche nutritionnelle Web"
           }
         }
       }
@@ -149053,7 +149053,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quand tu numérises un code à barres que Fernlet ne connaît pas, il peut le chercher tout de suite dans Open Food Facts, une base de données alimentaire libre et gratuite. Seul le numéro du code à barres est envoyé. Désactiver « Recherche nutritionnelle sur le Web » dans « Réglages » y met fin."
+            "value" : "Quand tu numérises un code à barres que Fernlet ne connaît pas, il peut le chercher tout de suite dans Open Food Facts, une base de données alimentaire libre et gratuite. Seul le numéro du code à barres est envoyé. Désactiver « Recherche nutritionnelle Web » dans « Réglages » y met fin."
           }
         }
       }
@@ -150631,7 +150631,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Programme d’entraînement"
+            "value" : "Plan d’entraînement"
           }
         }
       }
@@ -150665,7 +150665,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fichier de programme d’entraînement"
+            "value" : "Fichier de plan d’entraînement"
           }
         }
       }
@@ -150699,7 +150699,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importation de programme d’entraînement"
+            "value" : "Importation de plan d’entraînement"
           }
         }
       }
@@ -176393,7 +176393,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passer pour aujourd’hui"
+            "value" : "Passer aujourd’hui"
           }
         }
       }
@@ -176435,7 +176435,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Remplacer pour aujourd’hui"
+            "value" : "Remplacer aujourd’hui"
           }
         }
       }
@@ -191644,7 +191644,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas trouvé de programme d’entraînement dans ce que tu as collé. Copie toute la réponse, avec les séries et les rép. de chaque exercice."
+            "value" : "Fernlet n’a pas trouvé de plan d’entraînement dans ce que tu as collé. Copie toute la réponse, avec les séries et les rép. de chaque exercice."
           }
         }
       }
@@ -191728,7 +191728,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ça fait %lld Ko de texte, plus qu’un programme d’entraînement ne devrait en contenir. Colle seulement le bloc JSON de la réponse."
+            "value" : "Ça fait %lld Ko de texte, plus qu’un plan d’entraînement ne devrait en contenir. Colle seulement le bloc JSON de la réponse."
           }
         }
       }
@@ -196995,7 +196995,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet ne peut pas annuler cette action."
+            "value" : "Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -207364,7 +207364,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il y a un an aujourd’hui"
+            "value" : "Il y a un an"
           }
         }
       }
@@ -212688,7 +212688,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La synchronisation iCloud est désactivée sur cet %@"
+            "value" : "Synchro iCloud désactivée sur cet %@"
           }
         }
       }
@@ -215292,7 +215292,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il disparaît pour tout le monde dans le foyer %@, pas seulement pour toi. Les versions créées par d’autres restent. Les recettes qui l’utilisent et les repas déjà notés aussi. Fernlet ne peut pas annuler cette action."
+            "value" : "Il disparaît pour tout le monde dans le foyer %@, pas seulement pour toi. Les versions créées par d’autres restent. Les recettes qui l’utilisent et les repas déjà notés aussi. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -215334,7 +215334,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il disparaît de tes aliments. Les recettes qui l’utilisent gardent ses chiffres, et les repas déjà notés restent. Fernlet ne peut pas annuler cette action."
+            "value" : "Il disparaît de tes aliments. Les recettes qui l’utilisent gardent ses chiffres, et les repas déjà notés restent. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -219671,7 +219671,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun pour l’instant."
+            "value" : "Aucun."
           }
         }
       }
@@ -227181,7 +227181,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mettre à jour le plan d’aujourd’hui"
+            "value" : "Mettre à jour le plan du jour"
           }
         }
       }
@@ -233231,7 +233231,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ici avec toi en ce moment"
+            "value" : "Ici avec toi"
           }
         }
       }
@@ -235205,7 +235205,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comment vous partagez la nourriture"
+            "value" : "Partage de la nourriture"
           }
         }
       }
@@ -237053,7 +237053,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Continuer d’attendre"
+            "value" : "Attendre encore"
           }
         }
       }
@@ -238985,7 +238985,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "En créer un ou en rejoindre un"
+            "value" : "Créer ou rejoindre"
           }
         }
       }
@@ -240106,7 +240106,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La synchronisation iCloud est désactivée sur cet %@"
+            "value" : "Synchro iCloud désactivée sur cet %@"
           }
         }
       }
@@ -245527,7 +245527,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La garder à moi seulement"
+            "value" : "Garder pour moi"
           }
         }
       }
@@ -246971,7 +246971,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elle disparaît pour tout le monde dans le foyer %@, pas seulement pour toi. Les versions créées par d’autres restent. Les repas déjà notés aussi. Fernlet ne peut pas annuler cette action."
+            "value" : "Elle disparaît pour tout le monde dans le foyer %@, pas seulement pour toi. Les versions créées par d’autres restent. Les repas déjà notés aussi. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -247097,7 +247097,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elle disparaît aussi pour tout le monde dans le foyer %@. Fernlet ne peut pas annuler cette action."
+            "value" : "Elle disparaît aussi pour tout le monde dans le foyer %@. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -247139,7 +247139,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Supprimer pour tout le monde"
+            "value" : "Supprimer pour tous"
           }
         }
       }
@@ -255237,7 +255237,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tout près en ce moment"
+            "value" : "Tout près"
           }
         }
       }
@@ -261639,7 +261639,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Afficher les avions en direct"
+            "value" : "Avions en direct"
           }
         }
       }
@@ -263143,7 +263143,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Utiliser les cartes standard"
+            "value" : "Cartes standard"
           }
         }
       }
@@ -263848,7 +263848,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La vérification de ce programme d’entraînement n’est plus accessible."
+            "value" : "La vérification de ce plan d’entraînement n’est plus accessible."
           }
         }
       }
@@ -264142,7 +264142,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton calendrier a changé. Vérifie le programme mis à jour, puis ajoute-le de nouveau."
+            "value" : "Ton calendrier a changé. Vérifie le plan mis à jour, puis ajoute-le de nouveau."
           }
         }
       }
@@ -264184,7 +264184,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu ajouter ce programme d’entraînement."
+            "value" : "Fernlet n’a pas pu ajouter ce plan d’entraînement."
           }
         }
       }
@@ -264226,7 +264226,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le programme est enregistré, mais Fernlet n’a pas pu fermer cette vérification. Essaie de l’ajouter de nouveau."
+            "value" : "Le plan est enregistré, mais Fernlet n’a pas pu fermer cette vérification. Essaie de l’ajouter de nouveau."
           }
         }
       }
@@ -272866,7 +272866,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Qu’est-ce qui s’est passé aujourd’hui?"
+            "value" : "Quoi de neuf aujourd’hui?"
           }
         }
       }
@@ -278185,7 +278185,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recherche nutritionnelle sur le Web est désactivée. Active « Recherche nutritionnelle sur le Web » dans « Réglages » pour chercher sur le Web."
+            "value" : "La recherche nutritionnelle sur le Web est désactivée. Active « Recherche nutritionnelle Web » dans « Réglages » pour chercher sur le Web."
           }
         }
       }
@@ -278227,7 +278227,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recherche nutritionnelle sur le Web est désactivée. Active « Fonctions d’IA » et « Recherche nutritionnelle sur le Web » dans « Réglages » pour chercher sur le Web."
+            "value" : "La recherche nutritionnelle sur le Web est désactivée. Active « Fonctions d’IA » et « Recherche nutritionnelle Web » dans « Réglages » pour chercher sur le Web."
           }
         }
       }
@@ -293657,7 +293657,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réinitialiser le verrouillage de l’app"
+            "value" : "Réinitialiser le verrouillage"
           }
         }
       }
@@ -293867,7 +293867,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Configurer le verrouillage de l’app"
+            "value" : "Configurer le verrouillage"
           }
         }
       }
@@ -294581,7 +294581,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recherche nutritionnelle sur le Web"
+            "value" : "Recherche nutritionnelle Web"
           }
         }
       }
@@ -295807,7 +295807,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Variabilité de la fréquence cardiaque"
+            "value" : "Variabilité cardiaque"
           }
         }
       }
@@ -330720,7 +330720,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« %@ » et toute photo qui y est jointe sont retirés de cet appareil. Fernlet ne peut pas annuler cette action."
+            "value" : "« %@ » et toute photo qui y est jointe sont retirés de cet appareil. Fernlet ne peut pas annuler ça."
           }
         }
       }

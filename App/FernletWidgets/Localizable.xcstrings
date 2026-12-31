@@ -961,13 +961,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Série dégressive, %lld rép."
+                  "value" : "Dégressive, %lld rép."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Série dégressive, %lld rép."
+                  "value" : "Dégressive, %lld rép."
                 }
               }
             }
@@ -1005,7 +1005,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série dégressive, jusqu’à l’échec"
+            "value" : "Dégressive, jusqu’à l’échec"
           }
         }
       }
@@ -2157,7 +2157,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Étape de cuisson suivante"
+            "value" : "Étape suivante"
           }
         }
       }
@@ -2300,7 +2300,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pas encore d’humeur aujourd’hui"
+            "value" : "Aucune humeur aujourd’hui"
           }
         }
       }
@@ -2375,7 +2375,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement n’est en cours, alors il n’y a pas de repos à passer."
+            "value" : "Aucun entraînement en cours : pas de repos à passer."
           }
         }
       }
@@ -2409,7 +2409,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement n’est en cours, alors il n’y a pas de série à terminer."
+            "value" : "Aucun entraînement en cours : pas de série à terminer."
           }
         }
       }
@@ -3310,7 +3310,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série terminée. C’est le repos."
+            "value" : "Série terminée. Repos."
           }
         }
       }
@@ -3557,7 +3557,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer la série suivante"
+            "value" : "Série suivante"
           }
         }
       }
@@ -4148,7 +4148,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’eau d’aujourd’hui, avec un bouton pour ajouter une bouteille."
+            "value" : "L’eau du jour et un bouton pour ajouter une bouteille."
           }
         }
       }
@@ -4663,7 +4663,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton trajet en auto"
+            "value" : "Ton trajet"
           }
         }
       }

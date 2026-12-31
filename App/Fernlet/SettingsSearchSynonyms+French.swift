@@ -75,7 +75,7 @@ extension SettingsSearchSynonyms {
         // AI & data sources
         "AI status": ["ia", "intelligence artificielle", "sur l’appareil", "assistant", "état"],
         "Turn AI off": ["désactiver l’ia", "ia désactivée", "sans ia", "manuel"],
-        "Web nutrition lookup": ["recherche nutritionnelle sur le web", "internet", "en ligne", "web", "recherche",
+        "Web nutrition lookup": ["recherche nutritionnelle web", "internet", "en ligne", "web", "recherche",
                                  "valeur nutritive", "aliments emballés", "chaînes de restaurants", "code à barres"],
         "Packaged foods": ["aliments emballés", "produits préparés", "liste d’aliments", "télécharger", "retirer",
                            "stockage", "espace", "code à barres"],
@@ -148,7 +148,7 @@ extension SettingsSearchSynonyms {
         // App lock
         "App lock": ["verrouillage de l’app", "verrouillage", "verrouiller", "code", "mot de passe", "nip", "sécurité",
                      "déverrouiller", "protéger"],
-        "Set up app lock": ["configurer le verrouillage de l’app", "configurer", "créer un code", "nouveau code",
+        "Set up app lock": ["configurer le verrouillage", "configurer", "créer un code", "nouveau code",
                             "activer le verrouillage"],
         "Passcode type": ["4 chiffres", "6 chiffres", "nip", "mot de passe", "alphanumérique", "type de code"],
         "Change passcode": ["changer le code", "modifier le code", "changer le nip", "changer le mot de passe",
@@ -156,8 +156,7 @@ extension SettingsSearchSynonyms {
         "Lock now": ["verrouiller maintenant", "verrouiller", "verrouiller l’app", "barrer"],
         "Turn off passcode": ["désactiver le code", "retirer le code", "enlever le code", "sans code"],
         "Face ID / Touch ID": ["biométrie", "empreinte digitale", "empreinte", "reconnaissance faciale", "visage"],
-        "Reset app lock": ["réinitialiser le verrouillage de l’app", "réinitialiser le verrouillage", "code oublié",
-                           "mot de passe oublié", "retirer le verrouillage"],
+        "Reset app lock": ["réinitialiser le verrouillage", "code oublié", "mot de passe oublié", "retirer le verrouillage"],
         // Friends & sharing
         "Nearby friends": ["amis à proximité", "à proximité", "amis", "proche", "partager"],
         "Nearby check": ["vérification de proximité", "vérifier la proximité", "à proximité", "anneaux", "radio",

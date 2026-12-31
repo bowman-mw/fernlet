@@ -1440,13 +1440,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Série dégressive, %lld rép."
+                  "value" : "Dégressive, %lld rép."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Série dégressive, %lld rép."
+                  "value" : "Dégressive, %lld rép."
                 }
               }
             }
@@ -1484,7 +1484,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série dégressive, jusqu’à l’échec"
+            "value" : "Dégressive, jusqu’à l’échec"
           }
         }
       }
@@ -2458,7 +2458,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jusqu’où la rép. %lld est-elle allée?"
+            "value" : "Rép. %lld est-elle allée?"
           }
         }
       }
@@ -2493,7 +2493,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "À quel point l’entraînement était-il difficile?"
+            "value" : "Entraînement difficile?"
           }
         }
       }
@@ -4327,7 +4327,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passer le retour au calme"
+            "value" : "Sans retour au calme"
           }
         }
       }
@@ -4498,7 +4498,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passer l’échauffement"
+            "value" : "Sans échauffement"
           }
         }
       }
@@ -4539,7 +4539,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passer les séries d’échauffement"
+            "value" : "Sans séries d’échauffement"
           }
         }
       }
@@ -4711,7 +4711,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer la série suivante"
+            "value" : "Série suivante"
           }
         }
       }
@@ -5495,7 +5495,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série d’échauffement %1$lld sur %2$lld"
+            "value" : "Échauffement %1$lld sur %2$lld"
           }
         }
       }
@@ -5954,7 +5954,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton entraînement est en sécurité sur cette montre."
+            "value" : "Entraînement gardé sur cette montre."
           }
         }
       }

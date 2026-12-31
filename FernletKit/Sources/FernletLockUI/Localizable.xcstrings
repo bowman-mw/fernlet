@@ -164,7 +164,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réinitialiser le verrouillage de l’app"
+            "value" : "Réinitialiser le verrouillage"
           }
         }
       }
@@ -1382,7 +1382,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Configurer le verrouillage de l’app"
+            "value" : "Configurer le verrouillage"
           }
         }
       }
@@ -1760,7 +1760,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réinitialiser le verrouillage de l’app?"
+            "value" : "Réinitialiser le verrouillage?"
           }
         }
       }
@@ -1886,7 +1886,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verrouillage de l’app réinitialisé"
+            "value" : "Verrouillage réinitialisé"
           }
         }
       }
@@ -2684,7 +2684,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Configurer le verrouillage de l’app"
+            "value" : "Configurer le verrouillage"
           }
         }
       }
@@ -2726,7 +2726,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le verrouillage de l’app est configuré. %@ n’a pas pu être activé : tu peux l’activer dans « Réglages → Verrouillage de l’app »."
+            "value" : "Verrouillage configuré. %@ n’a pas pu être activé : tu peux l’activer dans « Réglages → Verrouillage de l’app »."
           }
         }
       }
@@ -2768,7 +2768,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le verrouillage de l’app est configuré."
+            "value" : "Verrouillage configuré."
           }
         }
       }

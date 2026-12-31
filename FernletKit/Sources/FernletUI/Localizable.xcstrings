@@ -613,7 +613,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Continuer à modifier"
+            "value" : "Continuer"
           }
         }
       }
