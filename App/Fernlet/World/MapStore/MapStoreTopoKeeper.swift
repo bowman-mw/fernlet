@@ -65,8 +65,12 @@ final class MapStoreTopoKeeper {
         task?.cancel()
     }
 
-    /// Whether squares may be asked for now.
-    private var mayAsk: Bool { isOn && choice() == .download && hasWatchApp() && !isDecoy() }
+    /// How often a download was stopped: the answer changed, or the maps were deleted. Ground being cut for the watch from what
+    /// was here before that is thrown away.
+    private(set) var stops = 0
+
+    /// Whether squares may be asked for now, and ground cut from them sent to the watch.
+    var mayAsk: Bool { isOn && choice() == .download && hasWatchApp() && !isDecoy() }
 
     /// Whether the download under way may go on.
     private var mayGoOn: Bool { !Task.isCancelled && mayAsk }
@@ -97,10 +101,14 @@ final class MapStoreTopoKeeper {
         return isDecoy() ? nil : opened
     }
 
+    /// Whether `square` was asked for and is neither here nor known not to be on offer.
+    func mayStillCome(_ square: MapStoreSquare) -> Bool { wanted.contains(square) }
+
     // MARK: What the World's keeper tells it
 
     /// Stops the download and forgets what was waiting. The shelf's late writes are ``MapStoreKeeper``'s to refuse.
     func stop() {
+        stops += 1
         task?.cancel()
         task = nil
         wanted = []
