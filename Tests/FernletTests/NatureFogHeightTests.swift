@@ -219,14 +219,16 @@ struct NatureFogHeightTests {
 
     // MARK: The switch
 
-    /// Off, as in every shipping build, Home is handed nothing and the heights file is never opened, whatever the phone
+    /// Off, Home is handed nothing and the heights file is never opened, whatever the phone
     /// holds; on, the files on the phone; in a decoy the overview alone.
     @Test func theSwitchDecidesWhetherHomeReadsHeights() throws {
         let atlas = WorldAtlasKeeper(vault: .ephemeral(), openAtlas: { nil })
         let opened = Counter()
         atlas.openHeights = { opened.add(); return nil }
         atlas.mapLand = [try Self.sample()]
-        #expect(NatureFogHeights.live(atlas) == nil && opened.count == 0)
+        WorldHeightsFeature.$testOverride.withValue(false) {
+            #expect(NatureFogHeights.live(atlas) == nil && opened.count == 0)
+        }
         try WorldHeightsFeature.$testOverride.withValue(true) {
             let live = try #require(NatureFogHeights.live(atlas))
             #expect(live.regions.count == 1 && live == NatureFogHeights.live(atlas) && opened.count == 1)
