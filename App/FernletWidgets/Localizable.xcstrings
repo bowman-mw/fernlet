@@ -192,7 +192,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@"
           }
         }
@@ -209,7 +209,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@ @ %3$@"
           }
         }
@@ -225,7 +225,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld/%2$lld"
           }
         }
@@ -242,7 +242,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "+15 s"
           }
         }
@@ -4733,7 +4733,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -5224,7 +5224,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         }
@@ -5296,7 +5296,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "+%lld"
           }
         }
@@ -5332,7 +5332,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -5667,7 +5667,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -5739,7 +5739,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "C"
           }
         }
@@ -5775,7 +5775,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "F"
           }
         }
@@ -5811,7 +5811,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "P"
           }
         }
@@ -6747,7 +6747,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
           }
         }
@@ -6970,7 +6970,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "−15 s"
           }
         }
