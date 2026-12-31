@@ -2671,7 +2671,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         },
@@ -2689,7 +2689,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         },

@@ -799,7 +799,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
           }
         },

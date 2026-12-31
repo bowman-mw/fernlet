@@ -138,7 +138,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         },
@@ -256,7 +256,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@."
           }
         },
@@ -334,7 +334,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ - %2$@"
           }
         },
@@ -1441,21 +1441,9 @@
       "comment" : "Silly stat: distance walked and laps of the Earth",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%1$@ zu Fuß. Das sind %2$@ Runde um die Erde."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%1$@ zu Fuß. Das sind %2$@ Runden um die Erde."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ zu Fuß. Das ist %2$@-mal um die Erde."
           }
         },
         "en" : {
@@ -1963,7 +1951,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -2148,7 +2136,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@ · %3$@"
           }
         },
@@ -2164,8 +2152,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@ · P %3$lldg · C %4$lldg · F %5$lldg"
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · E %3$lld g · K %4$lld g · F %5$lld g"
           }
         },
         "en" : {
@@ -2563,8 +2551,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · P %2$lldg"
+            "state" : "needs_review",
+            "value" : "%1$@ · E %2$lld g"
           }
         },
         "en" : {
@@ -2597,8 +2585,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · P %2$lldg · C %3$lldg · F %4$lldg"
+            "state" : "needs_review",
+            "value" : "%1$@ · E %2$lld g · K %3$lld g · F %4$lld g"
           }
         },
         "en" : {
@@ -2929,7 +2917,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ × %2$lld"
           }
         },
@@ -2963,7 +2951,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ – %2$@"
           }
         },
@@ -2979,7 +2967,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ — %2$@"
           }
         },
@@ -3108,7 +3096,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@%2$@"
           }
         },
@@ -3124,7 +3112,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -4742,7 +4730,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@: %2$@"
           }
         },
@@ -5167,7 +5155,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
           }
         },
@@ -7928,7 +7916,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld m · %2$@ · %3$@ /⁠500 m"
           }
         },
@@ -12303,7 +12291,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /⁠500 m"
           }
         },
@@ -12403,7 +12391,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@"
           }
         },
@@ -12420,7 +12408,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@ @ %3$@"
           }
         },
@@ -12508,7 +12496,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld. %2$@"
           }
         },
@@ -12524,7 +12512,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld/%2$lld"
           }
         },
@@ -12626,8 +12614,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lldh %2$lldm"
+            "state" : "needs_review",
+            "value" : "%1$lld h %2$lld min"
           }
         },
         "en" : {
@@ -12722,7 +12710,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lld C"
+            "value" : "+%lld K"
           }
         },
         "es" : {
@@ -12778,7 +12766,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lld P"
+            "value" : "+%lld E"
           }
         },
         "es" : {
@@ -12834,7 +12822,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "+15 s"
           }
         },
@@ -12870,7 +12858,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "1 %1$@ (%2$@ g)"
           }
         },
@@ -25465,7 +25453,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "C %lldg"
+            "value" : "K %lld g"
           }
         },
         "es" : {
@@ -42986,7 +42974,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "F %lldg"
+            "value" : "F %lld g"
           }
         },
         "es" : {
@@ -62285,21 +62273,9 @@
       "comment" : "Companion line about pizza",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "Pizza bisher: %@ Pizza. Ich habe dir ein Tortendiagramm gemacht. Es ist auch eine Pizza."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "Pizza bisher: %@ Pizzen. Ich habe dir ein Tortendiagramm gemacht. Es ist auch eine Pizza."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pizza bisher, in ganzen Pizzen: %@. Ich habe dir ein Tortendiagramm gemacht. Es ist auch eine Pizza."
           }
         },
         "es" : {
@@ -79635,8 +79611,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P %1$@g · C %2$@g · F %3$@g"
+            "state" : "needs_review",
+            "value" : "E %1$@ g · K %2$@ g · F %3$@ g"
           }
         },
         "en" : {
@@ -79670,7 +79646,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P %lldg"
+            "value" : "E %lld g"
           }
         },
         "es" : {
@@ -79697,8 +79673,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P %1$lldg · C %2$lldg · F %3$lldg"
+            "state" : "needs_review",
+            "value" : "E %1$lld g · K %2$lld g · F %3$lld g"
           }
         },
         "en" : {
@@ -79731,8 +79707,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P %1$lldg → %2$lldg · C %3$lldg → %4$lldg · F %5$lldg → %6$lldg"
+            "state" : "needs_review",
+            "value" : "E %1$lld g → %2$lld g · K %3$lld g → %4$lld g · F %5$lld g → %6$lld g"
           }
         },
         "en" : {
@@ -121555,21 +121531,9 @@
       "comment" : "Companion line about how long the user has had the app",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So lange sind wir schon befreundet: %@ Bauchhärlingsleben. Bauchhärlinge sind winzig und leben etwa drei Tage."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So lange sind wir schon befreundet: %@ Bauchhärlingsleben. Bauchhärlinge sind winzig und leben etwa drei Tage."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "So lange sind wir schon befreundet: %@ Bauchhärlingsleben. Bauchhärlinge sind winzig und leben etwa drei Tage."
           }
         },
         "es" : {
@@ -127445,21 +127409,9 @@
       "comment" : "Companion line about dream sleep",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So viel hast du geträumt: %@ Spielfilm. Die Kritiken stehen noch aus."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So viel hast du geträumt: %@ Spielfilme. Die Kritiken stehen noch aus."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "So viel hast du geträumt: %@-mal Spielfilmlänge. Die Kritiken stehen noch aus."
           }
         },
         "es" : {
@@ -127573,21 +127525,9 @@
       "comment" : "Companion line about eggs",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So viele Eier hast du gegessen: %@ Hennenjahr. Die Hennen gründen eine Gewerkschaft."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So viele Eier hast du gegessen: %@ Hennenjahre. Die Hennen gründen eine Gewerkschaft."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du hast %@-mal so viele Eier gegessen, wie eine Henne im Jahr legt. Die Hennen gründen eine Gewerkschaft."
           }
         },
         "es" : {
@@ -127811,21 +127751,9 @@
       "comment" : "Companion line about sleep",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So viel hast du geschlafen: %@ Koalatag. Die Koalas sind einverstanden."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "So viel hast du geschlafen: %@ Koalatage. Die Koalas sind einverstanden."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du hast %@-mal so viel geschlafen wie ein Koala am Tag. Die Koalas sind einverstanden."
           }
         },
         "es" : {
@@ -132643,21 +132571,9 @@
       "comment" : "Silly stats comparison unit: the world's tallest building",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Burj Khalifa"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Burj Khalifas"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal der Burj Khalifa"
           }
         },
         "es" : {
@@ -132684,21 +132600,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Eiffelturm"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Eiffeltürme"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal der Eiffelturm"
           }
         },
         "es" : {
@@ -132725,21 +132629,9 @@
       "comment" : "Silly stats comparison unit: the play, about 30,557 words",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Hamlet"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Hamlets"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal „Hamlet“"
           }
         },
         "es" : {
@@ -132766,21 +132658,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Mount Everest"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Mount Everests"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal der Mount Everest"
           }
         },
         "es" : {
@@ -132807,21 +132687,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Freiheitsstatue"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Freiheitsstatuen"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal die Freiheitsstatue"
           }
         },
         "es" : {
@@ -132848,21 +132716,9 @@
       "comment" : "Silly stat headline: bananas eaten",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Banane"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Bananen"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal eine Banane"
           }
         },
         "es" : {
@@ -132889,21 +132745,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Badewanne"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Badewannen"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal eine Badewanne"
           }
         },
         "es" : {
@@ -132930,21 +132774,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Blauwal"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Blauwale"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Blauwal"
           }
         },
         "es" : {
@@ -132971,21 +132803,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Eimer"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Eimer"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Eimer"
           }
         },
         "es" : {
@@ -133059,21 +132879,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Ausgabe von Shakespeares gesammelten Werken"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Ausgaben von Shakespeares gesammelten Werken"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal Shakespeares gesammelte Werke"
           }
         },
         "es" : {
@@ -133100,21 +132908,9 @@
       "comment" : "Silly stat headline: cups of coffee or tea",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Tasse"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Tassen"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal eine Tasse"
           }
         },
         "es" : {
@@ -133141,21 +132937,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Dackel"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Dackel"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Dackel"
           }
         },
         "es" : {
@@ -133182,21 +132966,9 @@
       "comment" : "Silly stat headline: eggs eaten",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Ei"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Eier"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Ei"
           }
         },
         "es" : {
@@ -133223,21 +132995,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Elefant"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Elefanten"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Elefant"
           }
         },
         "es" : {
@@ -133264,21 +133024,9 @@
       "comment" : "Silly stat headline: REM sleep in two-hour films\nSilly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Spielfilm"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Spielfilme"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Spielfilm"
           }
         },
         "es" : {
@@ -133305,21 +133053,9 @@
       "comment" : "Silly stats comparison unit: a six-hour flight",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Flug von New York nach L. A."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Flüge von New York nach L. A."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal der Flug New York – L. A."
           }
         },
         "es" : {
@@ -133346,21 +133082,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Giraffe"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Giraffen"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal eine Giraffe"
           }
         },
         "es" : {
@@ -133387,21 +133111,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Golden Retriever"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Golden Retriever"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Golden Retriever"
           }
         },
         "es" : {
@@ -133428,21 +133140,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Konzertflügel"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Konzertflügel"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Konzertflügel"
           }
         },
         "es" : {
@@ -133469,21 +133169,9 @@
       "comment" : "Silly stat: eggs in years of one hen's laying",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Hennenjahr Arbeit."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Hennenjahre Arbeit."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Hennenjahr Arbeit."
           }
         },
         "es" : {
@@ -133510,21 +133198,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Whirlpool"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Whirlpools"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Whirlpool"
           }
         },
         "es" : {
@@ -133551,21 +133227,9 @@
       "comment" : "Silly stat: total hours slept",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Stunde geschlafen. Ein Koala schläft etwa 20 am Tag."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Stunden geschlafen. Ein Koala schläft etwa 20 am Tag."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Std. geschlafen. Ein Koala schläft etwa 20 am Tag."
           }
         },
         "es" : {
@@ -133592,21 +133256,9 @@
       "comment" : "Silly stat headline: total sleep in 20-hour koala days",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Koalatag"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Koalatage"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Koalatag"
           }
         },
         "es" : {
@@ -133633,21 +133285,9 @@
       "comment" : "Silly stat headline: gastrotrich lifetimes",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Leben"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Leben"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Leben"
           }
         },
         "es" : {
@@ -133674,21 +133314,9 @@
       "comment" : "Silly stat: REM sleep minutes",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Minute Traumschlaf. Eine Handlung gab es nie."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Minuten Traumschlaf. Eine Handlung gab es nie."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Min. Traumschlaf. Eine Handlung gab es nie."
           }
         },
         "es" : {
@@ -133715,21 +133343,9 @@
       "comment" : "Silly stat headline: whole pizzas eaten",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Pizza"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Pizzen"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal eine Pizza"
           }
         },
         "es" : {
@@ -133756,21 +133372,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Schulbus"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Schulbusse"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Schulbus"
           }
         },
         "es" : {
@@ -133797,21 +133401,9 @@
       "comment" : "Silly stats comparison unit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Sitcom-Folge"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Sitcom-Folgen"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal eine Sitcom-Folge"
           }
         },
         "es" : {
@@ -133838,21 +133430,9 @@
       "comment" : "Silly stat: pizza slices, beside a pie chart drawn as a pizza",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Stück. Das Diagramm ist auch eine Pizza."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Stücke. Das Diagramm ist auch eine Pizza."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal ein Stück Pizza. Das Diagramm ist auch eine Pizza."
           }
         },
         "es" : {
@@ -133879,21 +133459,9 @@
       "comment" : "Silly stats comparison unit: the height of the International Space Station's orbit",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Flug zur Raumstation"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "%@ Flüge zur Raumstation"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@-mal der Flug zur Raumstation"
           }
         },
         "es" : {
@@ -136494,7 +136062,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         },
@@ -136530,7 +136098,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         },
@@ -136566,7 +136134,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "F"
           }
         },
@@ -136602,7 +136170,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@ · %3$@ g"
           }
         },
@@ -136674,7 +136242,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%@ h"
           }
         },
@@ -139812,7 +139380,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -140051,7 +139619,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%lld s"
           }
         },
@@ -142804,7 +142372,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -146434,7 +146002,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@"
           }
         },
@@ -148746,8 +148314,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@’s: %2$@"
+            "state" : "needs_review",
+            "value" : "Von %1$@: %2$@"
           }
         },
         "en" : {
@@ -153086,7 +152654,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -154618,7 +154186,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -162860,7 +162428,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ – %2$@"
           }
         },
@@ -163238,7 +162806,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$lld"
           }
         },
@@ -163904,7 +163472,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ (%2$@)"
           }
         },
@@ -172203,7 +171771,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@–%2$@"
           }
         },
@@ -173538,7 +173106,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@."
           }
         },
@@ -180257,7 +179825,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$lld"
           }
         },
@@ -185882,7 +185450,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -193031,7 +192599,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@, %3$@"
           }
         },
@@ -193067,7 +192635,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -210827,8 +210395,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@'s %2$@"
+            "state" : "needs_review",
+            "value" : "%2$@ von %1$@"
           }
         },
         "en" : {
@@ -218348,7 +217916,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@. %2$@"
           }
         },
@@ -220326,8 +219894,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "C"
+            "state" : "needs_review",
+            "value" : "K"
           }
         },
         "en" : {
@@ -220398,7 +219966,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "F"
           }
         },
@@ -220542,8 +220110,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P"
+            "state" : "needs_review",
+            "value" : "E"
           }
         },
         "en" : {
@@ -226755,7 +226323,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -228218,7 +227786,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@."
           }
         },
@@ -228470,7 +228038,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@, %3$@"
           }
         },
@@ -231979,7 +231547,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -232900,7 +232468,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -235230,7 +234798,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld. %2$@"
           }
         },
@@ -236256,7 +235824,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -236292,7 +235860,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@, %3$@"
           }
         },
@@ -240262,7 +239830,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@ · %3$@"
           }
         },
@@ -250657,7 +250225,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -250721,7 +250289,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@."
           }
         },
@@ -255990,7 +255558,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         },
@@ -257376,7 +256944,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@. %2$@"
           }
         },
@@ -257412,7 +256980,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%lld h"
           }
         },
@@ -258024,7 +257592,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -258204,7 +257772,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -258594,7 +258162,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -269458,7 +269026,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@: %2$@"
           }
         },
@@ -269530,7 +269098,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -272540,8 +272108,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "C"
+            "state" : "needs_review",
+            "value" : "K"
           }
         },
         "en" : {
@@ -272576,7 +272144,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "F"
           }
         },
@@ -272684,8 +272252,8 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P"
+            "state" : "needs_review",
+            "value" : "E"
           }
         },
         "en" : {
@@ -272900,7 +272468,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$lld × %3$lld"
           }
         },
@@ -275345,7 +274913,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ – %2$@ · %3$@ · %4$@"
           }
         },
@@ -275728,7 +275296,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ +%2$lld"
           }
         },
@@ -275931,7 +275499,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -276003,7 +275571,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         },
@@ -276255,7 +275823,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         },
@@ -276291,7 +275859,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@, %3$@"
           }
         },
@@ -278885,7 +278453,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "• %1$@: %2$@"
           }
         },
@@ -278912,7 +278480,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "−15 s"
           }
         },
