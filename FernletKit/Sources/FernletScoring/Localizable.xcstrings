@@ -5,6 +5,12 @@
       "comment" : "Settings, AI section: today's on-device AI budget is used up; it resets at midnight",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der stille Helfer ruht sich für heute aus. Bis morgen nutzt Fernlet die lokale Fürsorge."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "Settings, AI section: the on-device AI ('the quiet helper') is switched off",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der stille Helfer ist gerade aus, deshalb nutzt Fernlet einfachere Wege auf dem Gerät."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "The companion speaking, when a journal entry is saved but the on-device AI ('the helper') is unavailable",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Tagebuch ist gesichert. Ich suche nach Mustern, wenn der Helfer wieder wach ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "The companion speaking, after the on-device AI could not analyze a logged meal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ich habe das mit einer lokalen Schätzung gesichert. Wir können es uns später noch einmal ansehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -125,6 +149,12 @@
       "comment" : "Food log banner: some meals were saved with a local estimate and can be looked at again",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein paar gesicherte Notizen kannst du dir noch einmal ansehen, wenn du so weit bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +185,12 @@
       "comment" : "The companion speaking, when it suggested a workout without the on-device AI",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ich habe für heute etwas Einfaches direkt auf dem Gerät zusammengestellt. Lass es sanft und nützlich bleiben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -185,6 +221,12 @@
       "comment" : "How a starter fitness goal is measured",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 regelmäßige Wochen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -215,6 +257,12 @@
       "comment" : "Timeframe of a starter fitness goal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 Wochen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +293,12 @@
       "comment" : "Timeframe of a starter fitness goal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 Woche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -275,6 +329,12 @@
       "comment" : "A starter fitness goal Fernlet wrote. Argument: the person's interests in their own words, e.g. 'running, mobility'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einen wiederholbaren Rhythmus aufbauen: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -305,6 +365,12 @@
       "comment" : "A starter fitness goal Fernlet wrote, for someone who named no interests",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einen wiederholbaren Rhythmus für allgemeine Kraft aufbauen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -335,6 +401,12 @@
       "comment" : "How a starter fitness goal is measured: rate of perceived exertion mostly between 6 and 8 out of 10",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE meist 6-8"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -365,6 +437,12 @@
       "comment" : "A starter fitness goal Fernlet wrote. Argument: the person's interests in their own words, e.g. 'running, mobility'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In einer Woche 3 Einheiten schaffen: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -395,6 +473,12 @@
       "comment" : "How a starter fitness goal is measured, shown after its timeframe ('1 week - sessions completed')",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "geschaffte Einheiten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -425,6 +509,12 @@
       "comment" : "A starter fitness goal Fernlet wrote, for someone who named no interests",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In einer Woche 3 allgemeine Krafteinheiten schaffen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -455,6 +545,12 @@
       "comment" : "A starter fitness goal Fernlet wrote",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die meisten Einheiten mit einer Anstrengung machen, die du durchhalten kannst"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -485,6 +581,12 @@
       "comment" : "Timeframe of a starter fitness goal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 Monate"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -515,6 +617,12 @@
       "comment" : "A milestone of a starter fitness goal: adjust the plan in week 8",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anpassen in Woche 8"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -545,6 +653,12 @@
       "comment" : "A milestone of a starter fitness goal: look at how it is going in week 4",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Check-in in Woche 4"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -575,6 +689,12 @@
       "comment" : "Weekly structure of a starter fitness goal Fernlet wrote",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drei flexible Einheiten mit einem leichteren Tag zwischen den anstrengenderen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -605,6 +725,12 @@
       "comment" : "Weekly structure of a starter fitness goal Fernlet wrote. Argument: the person's own constraints, e.g. 'shoulder issues, hotel gyms only'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drei flexible Einheiten, abgestimmt auf: %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -635,6 +761,12 @@
       "comment" : "Note on the suggested workout 'Balanced Strength Circuit'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Genug Bewegung, um dich geerdet zu fühlen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -665,6 +797,12 @@
       "comment" : "Note on a workout suggested without AI. Argument: the person's fitness goal, e.g. 'complete 3 running sessions in a week'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Darauf ausgerichtet: %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -695,6 +833,12 @@
       "comment" : "Note on a workout suggested without AI. Arguments: the person's fitness goal, then what they said about today in their own words.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Darauf ausgerichtet: %1$@. Mit dabei: %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -725,6 +869,12 @@
       "comment" : "Note on the suggested workout 'Curious Challenge'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein überschaubares Experiment für einen Tag mit viel Energie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -755,6 +905,12 @@
       "comment" : "Note on the suggested workout 'Hard Strength Day'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nur, wenn die Energie wirklich da ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -785,6 +941,12 @@
       "comment" : "Note on the suggested workout 'Low Friction Walk'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gleichmäßige Bewegung ohne Optimierungsdruck."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -815,6 +977,12 @@
       "comment" : "Note on the suggested workout 'Mood Reset'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fang locker an und lass es zählen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -845,6 +1013,12 @@
       "comment" : "Note on the suggested workout 'Move And Strength'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine praktische gemischte Einheit."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -875,6 +1049,12 @@
       "comment" : "Note on the suggested workout 'Recovery Flow'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auch Erholung zählt als Fürsorge."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -905,6 +1085,12 @@
       "comment" : "Note on the suggested workout 'Soft Rebuild'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Häng die Latte heute niedrig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -935,6 +1121,12 @@
       "comment" : "Note on the suggested workout 'Steady Care Walk'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine einfache Alternative vom Gerät für einen ausgewogenen Tag."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -965,6 +1157,12 @@
       "comment" : "Note on the suggested workout 'Steady Mind Circuit'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorhersehbare Bewegung, wenig zu entscheiden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -995,6 +1193,12 @@
       "comment" : "Note on the suggested workout 'Strength Base'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine wiederholbare Kraftvorlage."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1025,6 +1229,12 @@
       "comment" : "The one reason line under the workout Fernlet suggests on a travel day (a flight's date, or the day after an overnight flight)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute viel gesessen: ein leichter Spaziergang und ein paar Dehnübungen für Beine, Hüfte und Rücken."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1055,6 +1265,12 @@
       "comment" : "The reason line under the travel-day workout when an ankle, knee or hip injury rules out its walk: stretches done sitting or lying down instead",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute viel gesessen: ein paar Dehnübungen im Sitzen, passend zu deinen Einschränkungen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1085,6 +1301,12 @@
       "comment" : "Note on the suggested workout 'Try Something Small'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sammle Erfahrungen, nicht Perfektion."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

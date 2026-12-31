@@ -5,6 +5,12 @@
       "comment" : "Shown when today's on-device AI budget is spent. Deliberately gentle and first-person: this clears at midnight and the import retries itself, so it is a reassurance rather than a failure.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der stille Helfer ruht sich für heute aus. Ich versuche es morgen noch einmal mit diesem Rezept."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but iOS reports it as off. iOS 27 has no switch for it, so the line names no setting. 'Paste the recipe's text' means copying the recipe from the page and pasting it into Fernlet's recipe text field.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence ist auf diesem iPhone aus, deshalb kann diese Seite nicht gelesen werden. Du kannst stattdessen den Text des Rezepts einsetzen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "Shown when a recipe page loaded but its body decoded to empty or whitespace-only text.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Seite hat kein lesbares HTML geliefert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "Shown when the network fetch of a recipe page failed, returned a non-2xx status, or was not HTML.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Rezeptseite konnte nicht geladen werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -125,6 +149,12 @@
       "comment" : "Shown when on-device extraction returned something, but without a name or any ingredients.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beim ausgelesenen Rezept fehlten der Name oder die Zutaten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +185,12 @@
       "comment" : "Shown when a pasted recipe link is not https, has no host, or resolves to a private address.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Zwischenablage enthält keine gültige URL."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -185,6 +221,12 @@
       "comment" : "Shown when a recipe page needs on-device AI to read and Apple Intelligence does not support the language Fernlet is running in.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence kann Rezepte in dieser Sprache noch nicht lesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -215,6 +257,12 @@
       "comment" : "Shown when a recipe page needs on-device AI to read and Apple Intelligence is on but its model is still downloading.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence wird auf diesem iPhone noch vorbereitet. Versuch es in einer Weile noch einmal mit diesem Link."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +293,12 @@
       "comment" : "Shown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezepte lassen sich auf diesem Gerät nicht direkt auslesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -275,6 +329,12 @@
       "comment" : "Shown when a page carried no structured recipe and on-device extraction was disabled or found nothing.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aus dieser Seite konnte kein Rezept ausgelesen werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -305,6 +365,12 @@
       "comment" : "Shown when a recipe page's text does not fit the on-device model even after it was cut to the part around its ingredients. 'Paste the recipe's text' means copying the recipe from the page and pasting it into Fernlet's recipe text field.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Seite ist zu lang, um sie auf diesem iPhone zu lesen. Setz stattdessen den Text des Rezepts ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -335,6 +401,12 @@
       "comment" : "Shown when on-device AI took too long to read a recipe page and Fernlet stopped waiting for it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das hat zu lange gedauert. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

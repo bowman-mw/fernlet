@@ -5,6 +5,12 @@
       "comment" : "Group Activities error when a new activity could not be set up",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Aktivität konnte nicht erstellt werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "Group Activities error when asking to join an activity whose time is up",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Aktivität ist abgelaufen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "Group Activities error shown to the host when allowing one more person would go over the member limit",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Aktivität ist voll."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "Group Activities error shown to the host when letting a person join failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Beitritt konnte nicht erlaubt werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -124,6 +148,24 @@
     "activities.error.hostLimit" : {
       "comment" : "Group Activities error when starting one more activity than a phone may host. %lld is the limit.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du kannst höchstens %lld Aktivität ausrichten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du kannst höchstens %lld Aktivitäten ausrichten."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -202,6 +244,12 @@
       "comment" : "Group Activities error when this phone's secure identity is not available to start or join an activity",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Identität nicht verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -232,6 +280,12 @@
       "comment" : "Group Activities error when the host's answer to a join request could not be verified, so the join did not happen",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Einladung konnte nicht überprüft werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -262,6 +316,12 @@
       "comment" : "Group Activities error when asking to join one more activity than a phone may be in",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du bist schon bei der Höchstzahl an Aktivitäten dabei."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -292,6 +352,12 @@
       "comment" : "Group Activities error when the member list could not be updated after someone joined, left or was removed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Aktivität konnte nicht aktualisiert werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -322,6 +388,12 @@
       "comment" : "Heart status line when a heart to this friend is already on its way. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Etwas Wärme ist schon unterwegs zu %@. Einen Moment."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -352,6 +424,12 @@
       "comment" : "Heart status line when the friend's phone disconnected before the heart was sent",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Verbindung ist abgebrochen. Es wurde kein Herz gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -382,6 +460,12 @@
       "comment" : "Heart status line when a heart was sent to this friend minutes ago. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du hast %@ gerade etwas Wärme geschickt. Herzen brauchen danach ein paar Minuten Ruhe."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -412,6 +496,12 @@
       "comment" : "Heart status line when sending the heart failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Herz konnte gerade nicht gesendet werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -442,6 +532,12 @@
       "comment" : "Heart status line when the nearby phone could not be confirmed as this friend, so nothing was sent. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ konnte nicht überprüft werden. Es wurde kein Herz gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -472,6 +568,12 @@
       "comment" : "Heart status line when the nearby phone could not be confirmed as the friend, so nothing was sent",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Person konnte nicht überprüft werden. Es wurde kein Herz gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -502,6 +604,12 @@
       "comment" : "Heart status line when the friend's phone did not answer. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hat nicht geantwortet. Versuch es gleich noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -532,6 +640,12 @@
       "comment" : "Heart status line when nearby hearts are turned off. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schalte Herzen in der Nähe ein, um %@ etwas Wärme zu schicken."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -562,6 +676,12 @@
       "comment" : "Heart status line when the connection to the friend's phone failed before the heart was sent",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es wurde kein Herz gesendet. Die Verbindung ist abgebrochen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -592,6 +712,12 @@
       "comment" : "Heart status line when the friend is not nearby and saving the heart for later delivery also failed. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist nicht in der Nähe, und das Herz konnte gerade nicht aufgehoben werden. Versuch es gleich noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -622,6 +748,12 @@
       "comment" : "Heart status line when the friend is not nearby and hearts are only sent in person. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist gerade nicht in der Nähe. Herzen werden vorerst persönlich übergeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -652,6 +784,12 @@
       "comment" : "Alert on the in-person camera when a photo just taken could not be saved securely on this phone. No film was used and nothing was shared.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Foto konnte nicht behalten werden. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -681,6 +819,24 @@
     "proximity.camera.photoLimitReached" : {
       "comment" : "Alert on the in-person camera when this phone has shared as many photos as one session allows. %lld is that number.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du hast in diesem Treffen schon die Höchstzahl von %lld Foto geteilt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du hast in diesem Treffen schon die Höchstzahl von %lld Fotos geteilt."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -759,6 +915,12 @@
       "comment" : "Under a person in the in-person session's list: one of your friends trusts them. %@ is that friend's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aus dem Freundeskreis von %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -789,6 +951,12 @@
       "comment" : "Recipe share status when this phone is still connecting to a different nearby phone",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbindung zu einem anderen Fernlet läuft noch. Beim Teilen von Rezepten sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -819,6 +987,12 @@
       "comment" : "Recipe share status when a secure connection to the nearby phone could not be made. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit %@ konnte keine sichere Verbindung hergestellt werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -849,6 +1023,12 @@
       "comment" : "Recipe share status when sending the recipe failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Rezept konnte nicht gesendet werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -879,6 +1059,12 @@
       "comment" : "Recipe share status when the chosen nearby phone did not answer. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine Antwort von %@. Dieses Fernlet teilt vielleicht gerade mit jemand anderem."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -909,6 +1095,12 @@
       "comment" : "Recipe share status when this phone is already linked to another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbunden mit %@. Beim Teilen von Rezepten sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -939,6 +1131,12 @@
       "comment" : "Recipe share status when this phone is still sharing with another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teilen mit %@ läuft noch. Beim Teilen von Rezepten sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -969,6 +1167,12 @@
       "comment" : "Recipe share status when the chosen nearby phone is gone",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Fernlet in der Nähe ist nicht mehr verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -999,6 +1203,12 @@
       "comment" : "Workout share status when this phone is still connecting to a different nearby phone",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbindung zu einem anderen Fernlet läuft noch. Beim Teilen sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1029,6 +1239,12 @@
       "comment" : "Workout share status when sending the workout failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Training konnte nicht gesendet werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1059,6 +1275,12 @@
       "comment" : "Workout share status when this phone is already linked to another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbunden mit %@. Beim Teilen sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1089,6 +1311,12 @@
       "comment" : "Workout share status when this phone is still sharing with another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teilen mit %@ läuft noch. Beim Teilen sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

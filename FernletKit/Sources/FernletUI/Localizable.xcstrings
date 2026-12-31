@@ -5,6 +5,12 @@
       "comment" : "Button at the top left of a page inside a panel. Returns to the page before it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zurück"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "VoiceOver name of the Back button at the top left of a page inside a panel. The argument is the name of the page it returns to, e.g. 'Back to Settings'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zurück zu „%@“"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "Button. Leaves the current sheet or dialog without saving anything.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abbrechen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "Accessibility name of the ✕ at the top right of a full-screen flow (a workout, cooking mode, the camera). Leaves the flow.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schließen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -125,6 +149,12 @@
       "comment" : "Button. Two shared places: the keyboard accessory that dismisses the keyboard, and the trailing commit button of a sheet header.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fertig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +185,12 @@
       "comment" : "Default label of the green commit bar at the bottom of an entry sheet, for sheets that do not name their own commit verb.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sichern"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -185,6 +221,12 @@
       "comment" : "Line on the opaque cover drawn over a private screen while the display is being recorded or mirrored. Names the cause so the user knows why the screen went blank and that it is temporary.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ausgeblendet, solange dein Bildschirm aufgenommen wird"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -215,6 +257,12 @@
       "comment" : "Line on the opaque cover drawn over a private screen while the app is not frontmost (app switcher / Control Center snapshots).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +293,12 @@
       "comment" : "Second line of the post-screenshot banner: the image is now an ordinary photo outside the app's protections.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein Bildschirmfoto ist nicht mehr durch Fernlet geschützt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -275,6 +329,12 @@
       "comment" : "First line of the calm banner shown once per session after a screenshot on a protected screen. Must never imply the screenshot was blocked, degraded or logged — it was none of those.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das sind deine privaten Daten. Am sichersten sind sie auf deinem Gerät."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -304,6 +364,24 @@
     "ui.coins.balance" : {
       "comment" : "VoiceOver label for the coin balance pill. The number is the user's current coin count.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Münze"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Münzen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -382,6 +460,12 @@
       "comment" : "Destructive button on the unsaved-changes alert. Closes the sheet and throws the draft away.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verwerfen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -412,6 +496,12 @@
       "comment" : "Cancel-role button on the unsaved-changes alert. Returns to the sheet with the draft intact.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Weiter bearbeiten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -442,6 +532,12 @@
       "comment" : "Body of the unsaved-changes alert. Names what is lost without implying anything already saved is at risk.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Was du hier eingetippt hast, wird nicht gesichert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -472,6 +568,12 @@
       "comment" : "Title of the alert shown when the user cancels an entry sheet that has unsaved edits.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Änderungen verwerfen?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -502,6 +604,12 @@
       "comment" : "VoiceOver label for a loading indicator shown by itself while something opens (for example a picture).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird geladen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -532,6 +640,12 @@
       "comment" : "VoiceOver label for the area around an open menu. Activating it closes the menu without choosing anything.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Menü schließen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -562,6 +676,12 @@
       "comment" : "Button on the note that appears after something is logged (a meal, a walk). Removes what was just logged.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Widerrufen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

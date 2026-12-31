@@ -4,6 +4,12 @@
     "Demonstration" : {
       "comment" : "Exercise how-to sheet: short Voice Control name of the demonstration picture",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorführung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -33,6 +39,12 @@
     "Demonstration of %@" : {
       "comment" : "VoiceOver label for the exercise demonstration animation or picture in the how-to sheet. %@ is the exercise name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorführung: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56,6 +68,12 @@
     "Pause" : {
       "comment" : "Exercise how-to sheet: the action that pauses the looping demonstration; also its Voice Control name while it plays",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anhalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -85,6 +103,12 @@
     "Paused" : {
       "comment" : "Exercise how-to sheet: VoiceOver value of the demonstration while its loop is paused",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Angehalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -114,6 +138,12 @@
     "Play" : {
       "comment" : "Exercise how-to sheet: the action that plays a paused demonstration again; also its Voice Control name while paused",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abspielen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -143,6 +173,12 @@
     "Playing" : {
       "comment" : "Exercise how-to sheet: VoiceOver value of the demonstration while its loop plays",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Läuft"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

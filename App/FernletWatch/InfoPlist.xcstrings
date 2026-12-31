@@ -4,6 +4,12 @@
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet zeigt während eines geführten Trainings deine Herzfrequenz auf der Uhr."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33,6 +39,12 @@
     "NSHealthUpdateUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Apple Watch braucht das, damit Fernlet ein Training an deinem Handgelenk ausführen kann. Dein iPhone sichert das beendete Training."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62,6 +74,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet zeigt, wo du auf deiner Karte bist, und misst Strecke und Anstieg, wenn du auf dieser Uhr draußen einen Lauf, einen Spaziergang oder eine Radtour startest. Sobald dein iPhone alles hat, bleibt nichts auf der Uhr."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

@@ -5,6 +5,12 @@
       "comment" : "Shown by iOS in the Touch ID prompt, and its passcode fallback, when biometrics unlock Fernlet's app lock.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet entsperren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "App lock: a password was shorter than 8 or longer than 64 characters.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Passwort muss 8 bis 64 Zeichen haben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "App lock: a 4-digit PIN was entered with the wrong number of digits, or with something other than digits.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die PIN muss genau 4 Ziffern haben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "App lock: a 6-digit PIN was entered with the wrong number of digits, or with something other than digits.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die PIN muss genau 6 Ziffern haben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -125,6 +149,12 @@
       "comment" : "Duress code refused: the 'lock it away on your recovery device' response needs a recovery device (another phone) set up first.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Richte ein Wiederherstellungsgerät ein, bevor du diese Reaktion wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +185,12 @@
       "comment" : "Duress code refused: the recovery device was set up before the current app lock, so it holds an older key.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Wiederherstellungsgerät hat den Schlüssel aus der Zeit vor dieser App-Sperre. Richte es neu ein, bevor du das wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -185,6 +221,12 @@
       "comment" : "Duress code refused: it is the same as the real passcode (or the passcode is being changed to the duress code).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Zwangscode muss sich von deinem Code unterscheiden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -215,6 +257,12 @@
       "comment" : "Shown when an app-lock setting is changed during a duress session. Deliberately generic: it must never mention a duress code, because whoever holds the phone may read it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gib deinen Code noch einmal ein, um das zu ändern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +293,12 @@
       "comment" : "Changing the passcode type refused: the configured duress code could not be typed on the new kind of lock.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Zwangscode lässt sich bei dieser Art von Sperre nicht eintippen. Entferne oder ändere zuerst deinen Zwangscode."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -275,6 +329,12 @@
       "comment" : "Removing the recovery device refused: the armed duress response depends on it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ändere zuerst die Reaktion auf deinen Zwangscode, bevor du dein Wiederherstellungsgerät entfernst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -305,6 +365,12 @@
       "comment" : "Setting up a recovery device: the other phone's scanned code carried keys of the wrong shape.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Code dieses Wiederherstellungsgeräts war nicht gültig. Scanne ihn noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -335,6 +401,12 @@
       "comment" : "Recovering this phone: the key the recovery device sent back does not open this phone's sealed data, so it was refused.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Schlüssel passt nicht zu den versiegelten Daten dieses iPhone und wurde deshalb nicht installiert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -365,6 +437,12 @@
       "comment" : "Recovering this phone refused: no recovery device was set up, or its material is gone.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für dieses iPhone ist kein Wiederherstellungsgerät eingerichtet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

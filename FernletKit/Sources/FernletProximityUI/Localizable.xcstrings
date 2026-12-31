@@ -5,6 +5,12 @@
       "comment" : "Shown after saving shared friend photos when every image failed to decode, so no asset was created. Reports the real outcome rather than a false success.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keins der ausgewählten Bilder konnte gesichert werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "Button that closes the end-of-session sheet and saves the keep-as-friend choices.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fertig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "Body under the keep-as-friends heading. Must keep saying that the choice is private to this user and that the other person is never told either way.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Freunde bleiben auf deiner Liste, für gute Stimmung und künftige Treffen. Das ist nur für dich. Niemand wird benachrichtigt, egal wie du dich entscheidest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "Chip beside one person met during the session, in its unselected state. Tapping it keeps them as a friend.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Behalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -125,6 +149,12 @@
       "comment" : "The keep-as-friend chip in its selected state. Present participle: it describes what will happen, not a completed action.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird behalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +185,12 @@
       "comment" : "Under a person's name in the keep-as-friends sheet, when the two of you met by holding your phones together. Lowercase, a quiet second line (Spanish: os conocisteis juntando teléfonos).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "beim Aneinanderhalten der iPhones kennengelernt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -185,6 +221,12 @@
       "comment" : "Heading of the list of people met during the session, each with a keep-or-not choice.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Als Freunde behalten?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -215,6 +257,12 @@
       "comment" : "Warm title of the sheet shown when an in-person session ends without photos, asking whether to keep the people met as friends.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schönes Treffen!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +293,12 @@
       "comment" : "Toggle on the photo review sheet, off each time. When on, the photos the person keeps are also copied to the system Photos library after they are kept in Fernlet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Behaltene Fotos auch in „Fotos“ sichern"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -275,6 +329,12 @@
       "comment" : "Inline message on the photo review sheet when the person's keep/delete answer could not be applied. The photos are still waiting, untouched.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deine Auswahl konnte nicht gesichert werden. Es ist nichts verloren. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -304,6 +364,12 @@
     "proximity.review.deleteAll" : {
       "comment" : "Destructive button of the photo review sheet. The count is deliberate: it turns a mis-tap into a visible amount of loss.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alle %lld löschen"
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -382,6 +448,12 @@
       "comment" : "Body of the confirmation before deleting the pictures under review: only this phone's copies go.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sie werden von diesem iPhone entfernt. Freunde behalten ihre eigenen Kopien."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -412,6 +484,12 @@
       "comment" : "Title of the confirmation before deleting the one picture under review.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses geteilte Bild löschen?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -441,6 +519,24 @@
     "proximity.review.deleteConfirm.title" : {
       "comment" : "Title of the confirmation before deleting every picture under review. %lld is how many.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld geteiltes Bild löschen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld geteilte Bilder löschen?"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -519,6 +615,12 @@
       "comment" : "Destructive button of the photo review sheet when there is exactly one picture.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Löschen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -549,6 +651,12 @@
       "comment" : "Status line on the photo review while Fernlet finishes leaving the in-person session that just ended; the buttons are disabled meanwhile. Takes at most a few seconds.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Treffen wird beendet …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -579,6 +687,12 @@
       "comment" : "Explainer under the photo review sheet's title. Two promises, both load-bearing: nothing is saved (not to Fernlet, not to the camera roll) until the person chooses, and unkept photos are deleted from this phone.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Von diesem Treffen wird nichts gesichert, bis du auswählst. Fotos, die du nicht behältst, werden von diesem iPhone gelöscht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -609,6 +723,12 @@
       "comment" : "Affirmative button of the photo review sheet: keeps the ticked pictures inside Fernlet. Copying them to the Photos library is a separate toggle, applied only after the keep.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auswahl behalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -639,6 +759,12 @@
       "comment" : "Line on the photo review sheet shown when the Keep button is disabled because the saved photo album cannot be read right now. Delete all still works.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Behalten ist gerade nicht möglich, weil deine gesicherten Fotos nicht gelesen werden können. Du kannst diese hier löschen oder später auswählen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -669,6 +795,12 @@
       "comment" : "Text button at the top of the review shown when an in-person photo session ends. Hides the review without keeping or deleting anything; the photos keep waiting, unsaved, and the review comes back the next time Fernlet opens.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jetzt nicht"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -699,6 +831,12 @@
       "comment" : "Context-menu item and VoiceOver action on a photo another person shared in the session review grid. Opens the report sheet for the person who took it; reporting blocks them on this phone and removes the photo. The ellipsis says a sheet follows.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melden …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -729,6 +867,12 @@
       "comment" : "Status line on the photo review sheet while kept photos are copied to the system Photos library; the buttons are disabled meanwhile.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird in „Fotos“ gesichert …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -759,6 +903,12 @@
       "comment" : "Label on the opaque cover over the photo review while the app is not frontmost, so the app switcher never shows photos that have not been chosen yet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fotos ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -789,6 +939,12 @@
       "comment" : "VoiceOver hint on one photo in the session review grid: double-tapping ticks or unticks it for keeping. Its selected state is announced separately.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doppeltippen, um das Foto zu behalten oder nicht zu behalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -819,6 +975,12 @@
       "comment" : "VoiceOver label of one photo in the session review grid. The argument is the name of the person who took it, or a plain phrase such as 'Someone you met' when their name is not known.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Foto von %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -849,6 +1011,12 @@
       "comment" : "Title of the sheet shown after a shared photo session, where the user picks which pictures taken of them to keep.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bilder durchsehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -878,6 +1046,24 @@
     "proximity.review.unreadable" : {
       "comment" : "Notice on the photo review sheet after an answer, when some photos the person chose to keep could not be opened and were removed instead. The count is how many.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "1 Foto konnte nicht geöffnet werden und wurde entfernt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Fotos konnten nicht geöffnet werden und wurden entfernt."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -956,6 +1142,12 @@
       "comment" : "Body of the photo-save failure alert when several pictures were being saved and every one failed to decode.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keins der ausgewählten Bilder konnte gesichert werden. Vielleicht sind sie beschädigt. Versuch es mit anderen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -986,6 +1178,12 @@
       "comment" : "Body of the photo-save failure alert when exactly one picture was being saved and it failed to decode.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Bild konnte nicht gesichert werden. Vielleicht ist es beschädigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1016,6 +1214,12 @@
       "comment" : "Body of the photo-save failure alert when the cause is unknown, and also when a picture's bytes could not be read back from the encrypted cache at all.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sichern in deiner Fotomediathek war nicht möglich. Bitte versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1046,6 +1250,12 @@
       "comment" : "Cancel-role button dismissing the photo-save failure alert.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1076,6 +1286,12 @@
       "comment" : "Button on the photo-save failure alert that opens the app's own page in the system Settings, where the Photos permission can be granted.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einstellungen öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1106,6 +1322,12 @@
       "comment" : "Body of the photo-save failure alert when the user denied add-only Photos access. This is the only failure that offers the Open Settings button.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet braucht Zugriff auf deine Fotomediathek, um Fotos zu sichern. Öffne die Einstellungen, um den Zugriff zu erlauben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

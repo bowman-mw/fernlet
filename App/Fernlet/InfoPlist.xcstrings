@@ -5,6 +5,12 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -15,6 +21,12 @@
     },
     "Fernlet Recipe" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Rezept"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +49,12 @@
     },
     "Fernlet Workout Plan" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Trainingsplan"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +78,12 @@
     "NSCalendarsFullAccessUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet sucht in deinem Kalender nach Flügen, damit sich ihre Bögen und Tickets von selbst ausfüllen. Es liest nur Datum, Flughäfen und Zeiten von Flugereignissen, auf diesem iPhone, und ändert deinen Kalender nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +113,12 @@
     "NSCameraUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt deine Kamera, um Barcodes und Nährwertangaben zu scannen, Mahlzeiten zu fotografieren, Fortschrittsfotos zu machen und bei Treffen mit Freunden Fotos aufzunehmen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -118,6 +148,12 @@
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt Face ID, um deine privaten Gesundheitsdaten zu entsperren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +183,12 @@
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet liest ausgewählte Health-Daten nur, wenn du es einschaltest, darunter Trainings, Körpermaße, Schlaf, Erholung, die Herzfrequenz bei geführten Trainings und (optional) Zyklusdaten. So bekommst du auf dem Gerät ein vollständiges Bild deines Wohlbefindens."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -176,6 +218,12 @@
     "NSHealthUpdateUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet schreibt die Trainings und Gesundheitswerte, die du ausdrücklich einträgst, in Health, auch Distanz, Anstieg und Anstrengung eines Trainings. So erscheinen sie in Fitness und auf all deinen Geräten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -205,6 +253,12 @@
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet verbindet sich direkt mit Freunden in der Nähe und den Menschen, mit denen du zusammenwohnst, um Rezepte und Trainings, Gerichte auf dem Tisch und Reste zu teilen. Bei einem Treffen oder einem Roadtrip, den du startest, kommen Fotos, kurzlebige Nachrichten, Herzen und die gemeinsam gefahrene Straße dazu. Ein Treffen kann im Hintergrund weiterlaufen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -234,6 +288,12 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ist die Karte im Hintergrund eingeschaltet, deckt Fernlet sie anhand der Orte auf, die du besuchst, und der Straßen, auf denen du fährst. Sie bleibt auf diesem iPhone, bis auf den Teil der Karte, den deine Apple Watch zeigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +323,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Begleiter lebt auf einer Karte deiner Umgebung. Die Karte deckt sich unterwegs auf, und Fernlet kann einen Spaziergang, einen Lauf oder eine Radtour im Freien messen. Deine Karte und deine Routen bleiben auf diesem iPhone, bis auf den Teil der Karte, den deine Apple Watch zeigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -292,6 +358,12 @@
     "NSMotionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt Bewegungsdaten, um zu erkennen, ob du zu Fuß, im Auto oder auf dem Rad unterwegs bist. So werden deine Wege und Fahrten richtig auf der Karte gezeichnet und Radtouren eingetragen. Das bleibt auf diesem iPhone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +393,12 @@
     "NSNearbyInteractionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt Ultrabreitband, um beim Verbinden den Abstand zu Freunden in der Nähe zu messen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -350,6 +428,12 @@
     "NSPhotoLibraryAddUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet sichert die geteilten Bilder, die du nach einem Treffen mit Freunden auswählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +463,12 @@
     "WorldWalk" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der genaue Standort zeichnet die Linie dieses Spaziergangs oder Laufs. Die Linie bleibt auf diesem iPhone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

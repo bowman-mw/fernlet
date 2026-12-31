@@ -5,6 +5,12 @@
       "comment" : "Button on the share card that closes it once the share is saved or has failed.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fertig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "Status on the share card, and the error given to the share sheet, when the share held nothing Fernlet can read a recipe from.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte hier keinen Rezeptlink, keinen Text und kein Foto finden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -61,40 +73,16 @@
         }
       }
     },
-    "share.status.saved" : {
-      "comment" : "Status on the share card when the share was saved but Fernlet could not be opened from the share sheet.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Saved. Open Fernlet to check the recipe."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Abre Fernlet para revisar la receta."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Abre Fernlet para revisar la receta."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Abre Fernlet para revisar la receta."
-          }
-        }
-      }
-    },
     "share.status.saveFailed" : {
       "comment" : "Status on the share card, and the error given to the share sheet, when the share could not be saved.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte das Geteilte nicht sichern. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -121,10 +109,52 @@
         }
       }
     },
+    "share.status.saved" : {
+      "comment" : "Status on the share card when the share was saved but Fernlet could not be opened from the share sheet.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gesichert. Öffne Fernlet, um das Rezept zu prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved. Open Fernlet to check the recipe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        }
+      }
+    },
     "share.status.saving" : {
       "comment" : "Status on the share card while what was shared is being saved for Fernlet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird in Fernlet gesichert …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

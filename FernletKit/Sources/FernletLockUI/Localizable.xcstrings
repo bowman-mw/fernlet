@@ -5,6 +5,12 @@
       "comment" : "Button. Leaves app-lock setup, the no-recovery disclosure, or the reset confirmation without changing anything.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abbrechen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "Button advancing to the next step of app-lock setup.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fortfahren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "Button acknowledging an app-lock alert. It only dismisses — whatever the alert describes has already happened and cannot be declined.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "Destructive button. Deletes the passcode AND permanently destroys the sealed journal, cycle and intimacy notes — it never recovers them. Do not translate as 'reset password', 'restore' or anything that suggests the notes come back.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "App-Sperre zurücksetzen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -125,6 +149,12 @@
       "comment" : "Button submitting the typed password on the app-lock unlock screen.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entsperren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +185,12 @@
       "comment" : "Header above the Face ID / Touch ID opt-in",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biometrisch entsperren (optional)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -185,6 +221,12 @@
       "comment" : "Generic name for the device's biometric unlock, used only when it is neither Face ID, Touch ID nor Optic ID. It is substituted into sentences like 'Enable %@' and '%@ didn't recognize you.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biometrie"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -215,6 +257,12 @@
       "comment" : "Header above the PIN/password lock-type picker",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Art der Sperre wählen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +293,12 @@
       "comment" : "Header when re-entering a numeric app lock",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN bestätigen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -275,6 +329,12 @@
       "comment" : "Header when re-entering an alphanumeric app lock",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passwort bestätigen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -305,6 +365,12 @@
       "comment" : "Live countdown on the lockout card. First number is hours, second is minutes; 'h' and 'm' are abbreviations that should be localized to the usual short units.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erneut versuchen in %1$lld Std. %2$lld Min."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -335,6 +401,12 @@
       "comment" : "Live countdown on the lockout card. First number is minutes, second is seconds; 'm' and 's' are abbreviations that should be localized to the usual short units.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erneut versuchen in %1$lld Min. %2$lld Sek."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -365,6 +437,12 @@
       "comment" : "Live countdown on the lockout card, under a minute. 's' is an abbreviation for seconds and should be localized to the usual short unit.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erneut versuchen in %lld Sek."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -395,6 +473,12 @@
       "comment" : "Header when creating a numeric app lock",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN erstellen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -425,6 +509,12 @@
       "comment" : "Header when creating an alphanumeric app lock",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passwort erstellen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -455,6 +545,12 @@
       "comment" : "Generic fallback name for the lock, used inside 'Enter your %@ to continue.' when the configured kind is not known yet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "deinen Code"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -485,6 +581,12 @@
       "comment" : "Name of the alphanumeric lock type, used inside 'Enter your %@ to continue.' — lower-case mid-sentence in English.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dein Passwort"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -515,6 +617,12 @@
       "comment" : "Name of the four-digit lock type, used inside 'Enter your %@ to continue.' — inflect it for that sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "deine 4-stellige PIN"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -545,6 +653,12 @@
       "comment" : "Name of the six-digit lock type, used inside 'Enter your %@ to continue.' — inflect it for that sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "deine 6-stellige PIN"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -575,6 +689,12 @@
       "comment" : "Button that acknowledges the no-recovery disclosure and creates the lock. The first half is the user asserting they read the warnings, so keep it in the first person.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ich verstehe – Sperre einrichten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -605,6 +725,12 @@
       "comment" : "Second loss mode, strictly larger than the first: remembering the passcode does not help on erased or replacement hardware. 'Secure Enclave' is Apple hardware terminology — use whatever Apple's own localization uses.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dasselbe gilt, wenn dieses iPhone gelöscht wird, seine Secure Enclave zurückgesetzt wird oder es auf Ersatzhardware wiederhergestellt wird. Der Schlüssel liegt in der Secure Enclave dieses Geräts und verlässt sie nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -635,6 +761,12 @@
       "comment" : "First loss mode in the no-recovery disclosure. 'Can't be opened again' is literal: no support path exists. Only what Fernlet copied to Apple Health (if anything) survives there, and the encrypted Sealed backup in iCloud, which the user has to have turned on. The journal and intimacy backups restore only into an empty store, so the sentence tells the user to restore before adding new entries.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wenn du deinen Code vergisst, lassen sich dein Tagebuch, dein Zyklusverlauf und deine Intimitätseinträge in Fernlet nicht wieder öffnen. Was Fernlet in Health kopiert hat, bleibt dort. Wenn „Versiegeltes Backup“ unter „Datenschutz & Daten“ eingeschaltet ist, behält es eine verschlüsselte Kopie, die du nach dem Zurücksetzen wiederherstellen kannst, bevor du neue Einträge hinzufügst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -665,6 +797,12 @@
       "comment" : "Title of the sheet that discloses the consequences of setting an app-lock passcode.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bevor du einen Code festlegst"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -695,6 +833,12 @@
       "comment" : "Closing line of the no-recovery disclosure, asking the user to opt out if unsure.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lege nur dann einen Code fest, wenn du sicher bist, dass du ihn dir merken kannst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -725,6 +869,12 @@
       "comment" : "The only mitigation offered, plus its exception. 'Sealed backup' and 'Privacy & Data' are names of a setting and a settings screen in this app — translate them the same way they are translated there. The last sentence is an absolute: Worry Box notes have no backup at all.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schalte „Versiegeltes Backup“ für Tagebuch, Zyklus und Intim-Tagebuch unter „Datenschutz & Daten“ ein, um eine verschlüsselte Kopie zu behalten, die erhalten bleibt. Notizen aus der Sorgenbox werden nie gesichert und gehen immer verloren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -755,6 +905,12 @@
       "comment" : "Headline of the no-recovery disclosure. Literally true: no support channel, no backup code, no way back. Do not soften it into 'recovery may be difficult'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es gibt keinen Weg zur Wiederherstellung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -785,6 +941,12 @@
       "comment" : "Shown on the lost-key card when a biometric copy of the key survives. This is the ONE path that recovers the notes, so the 'try that first' has to read as urgent: the reset button underneath destroys it. The placeholder is an Apple product name and is not translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ kann deine Notizen auf diesem Gerät noch öffnen und den Schlüssel reparieren. Versuch das zuerst. Das Zurücksetzen zerstört diese letzte Kopie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -815,6 +977,12 @@
       "comment" : "Body of the lost-key card. Three things must survive: the user typed the right passcode, the notes are already unreadable, and resetting recovers nothing — it only makes the app usable again.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Code war richtig. Der Schlüssel in der Secure Enclave dieses Geräts ist weg, und nur er kann deine versiegelten Notizen aus Tagebuch, Zyklus und Intimität öffnen. Das Zurücksetzen der App-Sperre bringt diese Notizen nicht zurück; es hebt die Sperre auf, damit du Fernlet wieder nutzen kannst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -845,6 +1013,12 @@
       "comment" : "Heading shown when the correct passcode was entered but this device's Secure Enclave key is gone. 'On this device' is the precise part: the data is not corrupt, it is unopenable here.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Versiegelte Daten lassen sich auf diesem Gerät nicht öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -875,6 +1049,12 @@
       "comment" : "Button offering biometric unlock on the lost-key card. The placeholder is an Apple product name (Face ID / Touch ID / Optic ID) and is not translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit %@ entsperren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -905,6 +1085,12 @@
       "comment" : "Placeholder inside the secure text field where the app-lock password is typed a second time.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passwort bestätigen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -935,6 +1121,12 @@
       "comment" : "Placeholder inside the secure text field where the app-lock password is typed, both when creating it and when unlocking.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passwort"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -965,6 +1157,12 @@
       "comment" : "Heading and button on the overlay shown when a private screen is opened before any app-lock passcode exists. Both use this one string.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "App-Sperre einrichten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -995,6 +1193,12 @@
       "comment" : "One-time disclosure for users who set their passcode under an older build and have just acquired a larger loss mode. 'Even with the right passcode' is the phrase that must not soften: remembering the passcode does not save the entries on replaced hardware. 'Secure Enclave' is Apple hardware terminology; 'Sealed backup' and 'Privacy & Data' name a setting and a screen in this app, so match how they are translated there.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet hat den Schlüssel für dein versiegeltes Tagebuch, deinen Zyklusverlauf und deine Intimitätseinträge in die Secure Enclave dieses iPhone verschoben. Von dort kann er nicht vom Gerät kopiert werden. Diese Einträge sind jetzt verloren, wenn dieses iPhone gelöscht wird, seine Secure Enclave zurückgesetzt wird oder es auf Ersatzhardware wiederhergestellt wird, selbst mit dem richtigen Code. Schalte „Versiegeltes Backup“ unter „Datenschutz & Daten“ ein, um eine verschlüsselte Kopie zu behalten, die erhalten bleibt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1025,6 +1229,12 @@
       "comment" : "Title of the one-time alert telling an existing user that their sealed notes are now bound to this specific iPhone. 'Tied to this iPhone' is the whole point — the passcode alone is no longer enough elsewhere.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Code ist jetzt an dieses iPhone gebunden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1055,6 +1265,12 @@
       "comment" : "Heading on both app-lock lockout cards: the timed cooldown and the final state where only a reset can continue.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zu viele Fehlversuche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1085,6 +1301,12 @@
       "comment" : "Shown when the device has no Face ID or Touch ID",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auf diesem Gerät ist keine biometrische Authentifizierung verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1115,6 +1337,12 @@
       "comment" : "Spoken name of the backspace key on the PIN pad; it draws as a left-pointing delete glyph with no text. Use the word your platform's own keypad uses for removing the last typed digit.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Löschen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1145,6 +1373,12 @@
       "comment" : "Spoken by VoiceOver for the row of PIN dots. First number is how many digits have been typed, second is how many the PIN has. This is the only feedback a masked PIN field gives, so keep both numbers.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld von %2$lld Ziffern eingegeben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1175,6 +1409,12 @@
       "comment" : "Sub-heading on the app-lock setup screen, on the gate's set-up prompt, and on the 'You're set' screen. Names all four kinds of writing the one passcode seals; listing fewer would tell the user the lock covers less than it does.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schützt dein Tagebuch, deinen Zyklus, deine Intimitätsnotizen und deine Sorgenbox."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1205,6 +1445,12 @@
       "comment" : "Message in the reset confirmation dialog. 'Permanently deleted' is literal: there is no recovery on this iPhone. Only what Fernlet copied to Apple Health (if anything) stays there, and an encrypted Sealed backup in iCloud (if the user turned it on) can be restored from Privacy & Data after the reset. The journal and intimacy backups restore only into an empty store, so the sentence tells the user to restore before adding new entries.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Tagebuch, dein Zyklusverlauf und deine Intimitätseinträge in Fernlet werden endgültig gelöscht. Was Fernlet in Health kopiert hat, bleibt dort. Wenn „Versiegeltes Backup“ eingeschaltet ist, stell es danach unter „Datenschutz & Daten“ wieder her, bevor du neue Einträge hinzufügst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1235,6 +1481,12 @@
       "comment" : "Title of the confirmation dialog for resetting the app lock. Keep it a question — it is the last chance to back out.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "App-Sperre zurücksetzen?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1265,6 +1517,12 @@
       "comment" : "Last line of the reset app lock confirmation: the reset also deletes the 30-day timeline of places kept in Private (its Where you've been page), for good; no backup restores it. Owner-approved wording, 2026-10-25. Keep it identical to Settings' Reset app lock confirmation.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dadurch werden auch die Orte gelöscht, an denen du warst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1295,6 +1553,12 @@
       "comment" : "Message of the alert shown when the reset destroyed the passcode and the notes but could not recreate the empty sealed store. Both halves are true and neither may be dropped: the data really is gone, and the app needs relaunching. 'Fernlet' is the app's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deine App-Sperre und ihre Notizen wurden zerstört, aber der versiegelte Speicher konnte nicht neu angelegt werden. Bitte starte Fernlet neu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1325,6 +1589,12 @@
       "comment" : "Title of the alert shown after the app lock was reset but the sealed store could not be recreated. Statement of fact, not a question.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "App-Sperre zurückgesetzt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1355,6 +1625,12 @@
       "comment" : "Body of the final lockout card. The reset is the only way forward AND it deletes the entries saved in Fernlet for good. Both halves have to survive translation.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du musst die App-Sperre zurücksetzen, um fortzufahren. Dein Tagebuch, dein Zyklusverlauf und deine Intimitätseinträge in Fernlet werden gelöscht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1385,6 +1661,12 @@
       "comment" : "Label of the switch that turns on biometric unlock. The placeholder is an Apple product name (Face ID / Touch ID / Optic ID) and is not translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ einschalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1415,6 +1697,12 @@
       "comment" : "Explains the optional biometric unlock during setup. The placeholder is an Apple product name (Face ID / Touch ID / Optic ID) and is not translated. The second sentence is a real limit, not reassurance — keep it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit %@ entsperrst du schnell, ohne deinen Code einzugeben. Um die Einstellungen der Sperre zu ändern, brauchst du deinen Code weiterhin."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1445,6 +1733,12 @@
       "comment" : "Instruction on the step that asks for the new passcode a second time.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur Bestätigung noch einmal eingeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1475,6 +1769,12 @@
       "comment" : "Heading shown once the app lock has been created, while the sheet dismisses itself.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alles bereit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1505,6 +1805,12 @@
       "comment" : "Instruction on the password-creation step. Both bounds are enforced by the app.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wähle ein Passwort (8–64 Zeichen)."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1535,6 +1841,12 @@
       "comment" : "Instruction on the PIN-creation step. The number is 4 or 6, whichever lock type the user chose.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gib deine %lld-stellige PIN ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1565,6 +1877,12 @@
       "comment" : "Shown on the passcode setup screen when this iPhone holds entries sealed under a key that no longer exists. The Private tab ('Private' is the tab's name) shows them and asks before removing anything. Nothing was set up and nothing was deleted.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einige Einträge auf diesem iPhone lassen sich nicht öffnen. Öffne den Tab „Privat“, um sie durchzusehen, und lege dann einen Code fest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1595,6 +1913,12 @@
       "comment" : "Shown on the passcode setup screen when the entries already on this iPhone could not be checked from where the setup was opened. 'Private' is the tab's name. Nothing was set up and nothing was deleted.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffne einmal den Tab „Privat“ und lege dann einen Code fest. Dort prüft Fernlet die Einträge, die schon auf diesem iPhone sind."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1625,6 +1949,12 @@
       "comment" : "Inline error when the confirmation passcode differs from the first entry. Nothing was saved; the user simply retypes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Codes stimmen nicht überein. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1655,6 +1985,12 @@
       "comment" : "Shown on the passcode setup screen when checking the entries already on this iPhone failed for a reason that can pass. Nothing was set up and nothing was deleted.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet kann die Einträge auf diesem iPhone gerade nicht prüfen. Der Code wurde deshalb nicht festgelegt. Versuch es gleich noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1685,6 +2021,12 @@
       "comment" : "Subtitle under the 'Password' card. '8+' is an enforced minimum length, not a suggestion.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8+ Zeichen, höchste Sicherheit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1715,6 +2057,12 @@
       "comment" : "Title of the lock-type card for an alphanumeric passcode. Standalone card title, not a text-field label.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passwort"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1745,6 +2093,12 @@
       "comment" : "Subtitle under the '4-digit PIN' card. Keep the warning half — this option really is the weakest of the three.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schnell, weniger sicher"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1775,6 +2129,12 @@
       "comment" : "Title of the lock-type card for a four-digit numeric passcode.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4-stellige PIN"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1805,6 +2165,12 @@
       "comment" : "Subtitle under the '6-digit PIN' card, which is the recommended option.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gut ausgewogen: schnell und sicher"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1835,6 +2201,12 @@
       "comment" : "Title of the lock-type card for a six-digit numeric passcode.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6-stellige PIN"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1865,6 +2237,12 @@
       "comment" : "Small badge on the recommended lock-type card. Uppercase in English; use whatever a badge normally looks like in the target language.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "EMPFOHLEN"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1895,6 +2273,12 @@
       "comment" : "Title of the sheet that creates the app-lock passcode.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "App-Sperre einrichten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1925,6 +2309,12 @@
       "comment" : "Toast when the lock was created but the biometric opt-in failed. Both halves matter: the lock IS on, the biometric unlock is NOT. 'Settings → App lock' is a path through the app's own settings; translate both names the same way they are translated on those screens.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die App-Sperre ist eingerichtet. %@ konnte nicht eingeschaltet werden. Du kannst das unter „Einstellungen“ → „App-Sperre“ nachholen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1955,6 +2345,12 @@
       "comment" : "Toast confirming the app lock was created.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die App-Sperre ist eingerichtet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1985,6 +2381,12 @@
       "comment" : "Line under the heading on the Private tab's no-passcode unlock screen, naming what the tab holds.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hier sind deine Einträge zu Tagebuch, Zyklus und Sorgen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2015,6 +2417,12 @@
       "comment" : "Line under the heading on the Private tab's no-passcode unlock screen when cycle tracking is hidden, naming what the tab holds. Must not mention cycle or intimacy.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hier sind deine Einträge zu Tagebuch und Sorgen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2045,6 +2453,12 @@
       "comment" : "Small print on the Private tab's no-passcode unlock screen. It must stay literally true: the Unlock button needs no passcode, so it does not stop someone holding the unlocked phone. Never translate it into anything that sounds like the page is locked or protected.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noch kein Code, deshalb kann das jeder öffnen, der dein entsperrtes iPhone in der Hand hat. Du kannst in den Einstellungen einen hinzufügen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2075,6 +2489,12 @@
       "comment" : "Heading of the screen shown over the Private tab when no app passcode is set. 'Private' is the tab's name; translate it the way the tab is translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2105,6 +2525,12 @@
       "comment" : "Shown under the Unlock button on the Private tab when opening failed for a reason that can pass (the iPhone's keychain did not answer). Must never mention resetting or losing entries.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet kann das gerade nicht öffnen. Versuch es gleich noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2135,6 +2561,12 @@
       "comment" : "The only button on the Private tab's no-passcode unlock screen. One tap opens the tab; no passcode is asked for.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entsperren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2165,6 +2597,12 @@
       "comment" : "VoiceOver hint for the Unlock button on the Private tab's no-passcode unlock screen.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet deine privaten Einträge. Ein Code ist nicht nötig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2195,6 +2633,12 @@
       "comment" : "Card on the Private tab (no app passcode) when the key for private entries was lost, for example after this iPhone was erased and restored from a backup. The entries are already unreadable and resetting does not recover them; say both plainly. The encrypted Sealed backup in iCloud, if the user turned it on, can be restored from Privacy & Data after the reset. The journal and intimacy backups restore only into an empty store, so the sentence tells the user to restore before adding new entries.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Schlüssel dieses iPhone für deine privaten Einträge ist weg, deshalb lassen sie sich hier nicht öffnen. Das Zurücksetzen leert „Privat“, damit du es wieder nutzen kannst. Es bringt diese Einträge nicht zurück. Wenn aber „Versiegeltes Backup“ eingeschaltet ist, kannst du es danach unter „Datenschutz & Daten“ wiederherstellen, bevor du neue Einträge hinzufügst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2260,6 +2704,24 @@
     "lock.unlock.attemptsRemaining" : {
       "comment" : "Warning above the passcode pad counting the tries left before the app lock stops accepting entries for a while. Plural on the number",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Noch %lld Versuch bis zur Sperrung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Noch %lld Versuche bis zur Sperrung"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -2338,6 +2800,12 @@
       "comment" : "Spoken while the app lock verifies a submitted passcode; the screen shows only a spinner. Present tense — the check is still running.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Code wird geprüft"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2368,6 +2836,12 @@
       "comment" : "Inline error when the biometric sensor locked itself during the unlock prompt because too many tries failed. 'Paused' is deliberate: softer than 'locked', and the sensor returns once the iPhone's own passcode is entered. 'Your passcode' is the Fernlet passcode typed on this screen. The placeholder is an Apple product name and is not translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ pausiert nach zu vielen Versuchen. Nutze deinen Code."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2398,6 +2872,12 @@
       "comment" : "Inline error when the biometric check ran and failed to match. The placeholder is an Apple product name and is not translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hat dich nicht erkannt. Versuch es mit deinem Code."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2428,6 +2908,12 @@
       "comment" : "Inline error after a CORRECT passcode when this device's key is gone. The re-entry is a deliberate double check before the app offers the destructive reset — do not phrase it as a wrong passcode.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Code war richtig, aber versiegelte Daten lassen sich auf diesem Gerät nicht mehr öffnen. Gib ihn zur Bestätigung noch einmal ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2458,6 +2944,12 @@
       "comment" : "Inline error after a CORRECT passcode when this device's key is gone but biometrics can still repair it. Do not phrase it as a wrong passcode. The placeholder is an Apple product name and is not translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Code war richtig, aber der Schlüssel dieses Geräts für versiegelte Daten ist weg. Versuch es mit %@. Damit lassen sie sich noch öffnen, und der Schlüssel wird repariert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2488,6 +2980,12 @@
       "comment" : "Short inline error under the passcode field: no further attempts are accepted, only a reset continues.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zurücksetzen erforderlich."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2518,6 +3016,12 @@
       "comment" : "Inline error when a biometric unlock is refused because too many passcode attempts failed and only a reset continues.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zu viele Versuche. Zurücksetzen ist erforderlich."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2548,6 +3052,12 @@
       "comment" : "Prompt on the unlock screen. The placeholder is the lock-type name in mid-sentence form ('4-digit PIN', '6-digit PIN', 'password', 'passcode') — the four lock.credential.* strings, which should be cased and inflected to fit this sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gib %@ ein, um fortzufahren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2578,6 +3088,12 @@
       "comment" : "Title on the app-lock unlock screen. 'Fernlet' is the app's name and is not translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Sperre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2608,6 +3124,12 @@
       "comment" : "Shown on the card only when a Sealed backup (a setting in Privacy & Data) will bring the user's history back after the unopenable entries are removed.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein versiegeltes Backup wird wiederhergestellt, nachdem du fortgefahren bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2638,6 +3160,12 @@
       "comment" : "Body of the card naming entries no key on this iPhone can open. It is literally true: the key was device-bound and is gone, so neither Fernlet nor anyone else can open them.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auf diesem iPhone sind Einträge, die auf einem anderen iPhone verschlüsselt wurden oder bevor dieses iPhone gelöscht wurde. Der Schlüssel, der sie geöffnet hat, verlässt nie das iPhone, auf dem er erstellt wurde. Deshalb kann sie jetzt niemand mehr öffnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2668,6 +3196,12 @@
       "comment" : "One row of counts on the card naming entries that can't be opened. The number is how many cycle entries.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zykluseinträge: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2698,6 +3232,12 @@
       "comment" : "One row of counts on the card naming entries that can't be opened. The number is how many intimacy entries.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intimitätseinträge: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2728,6 +3268,12 @@
       "comment" : "One row of counts on the card naming entries that can't be opened. The number is how many journal entries.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tagebucheinträge: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2758,6 +3304,12 @@
       "comment" : "One row of counts on the card naming entries that can't be opened. The number is how many entries of kinds the user has hidden in Settings. Must not name what kind they are.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Andere private Einträge: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2788,6 +3340,12 @@
       "comment" : "One row of counts on the card naming entries that can't be opened. The number is how many Worry Box entries. 'Worry Box' is a feature name in this app.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einträge in der Sorgenbox: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2818,6 +3376,12 @@
       "comment" : "Body of the Cycle page card naming earlier cycle notes that cannot be opened. They could not be moved into the cycle history because they will not open; nothing about them is readable.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet hat deine früheren Zyklusnotizen in deinen Zyklusverlauf verschoben. Diese hier lassen sich auf diesem iPhone nicht öffnen und sind deshalb zurückgeblieben. Niemand kann sie jetzt mehr öffnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2848,6 +3412,12 @@
       "comment" : "The count row on the Cycle page card naming earlier cycle notes that can't be opened. The number is how many notes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Frühere Zyklusnotizen: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2878,6 +3448,12 @@
       "comment" : "Destructive button on the Cycle page card. Permanently deletes exactly the earlier cycle notes listed (they can never be opened anyway).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entfernen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2908,6 +3484,12 @@
       "comment" : "Heading of a card on the Cycle page (inside the Private tab) naming cycle notes saved by an earlier version of the app that can no longer be opened on this iPhone.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einige frühere Zyklusnotizen lassen sich hier nicht öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2938,6 +3520,12 @@
       "comment" : "One row on the card naming entries that can't be opened: what Fernlet was holding until Private opened. They are one sealed file, so there is no count. Must not name what kind they are.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einträge, die gesichert wurden, während „Privat“ geschlossen war"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2968,6 +3556,12 @@
       "comment" : "Button on the card that leaves the Private tab closed and deletes nothing.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jetzt nicht"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2998,6 +3592,12 @@
       "comment" : "Destructive button on the card. Permanently deletes exactly the entries listed (they can never be opened anyway), then opens the Private tab.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entfernen und „Privat“ öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -3028,6 +3628,12 @@
       "comment" : "Heading of the card shown on the Private tab when this iPhone holds entries sealed under a key that no longer exists anywhere.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einige Einträge lassen sich hier nicht öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",

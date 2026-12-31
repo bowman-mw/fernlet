@@ -5,6 +5,12 @@
       "comment" : "Button expanding the compact composer, shown before the catalog has loaded and so before the kind of item is known. The two kind-specific forms are messages.action.browseRecipes and messages.action.browseWorkouts.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deine Sammlung ansehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -35,6 +41,12 @@
       "comment" : "Button expanding the compact composer to the full recipe list. A whole sentence rather than 'Browse your %@' on purpose: the noun cannot be spliced into a possessive in every language.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deine Rezepte ansehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +77,12 @@
       "comment" : "Button expanding the compact composer to the full workout list. Sibling of messages.action.browseRecipes — see that comment for why the noun is not interpolated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deine Trainings ansehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -95,6 +113,12 @@
       "comment" : "Button on a RECEIVED item. It opens the Fernlet app to look the item over before saving — it does not save anything by itself, and must not be translated as 'Save' or 'Import'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In Fernlet durchsehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +179,12 @@
       "comment" : "Button inserting the selected recipe or workout into the Messages conversation's draft (it does not send it). Drawn beside a share icon, top right of the panel, so keep it to one short word.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -215,6 +245,12 @@
       "comment" : "The app's name beside its pixel fern mark at the top of the Messages panel, above the title. 'Fernlet' is the product name and must NOT be translated. Translate only if the product ships under a different name in this language.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +281,12 @@
       "comment" : "Trailing caption on the sent recipe card, telling the recipient a written note travels with it. Keep it short — Messages truncates this corner hard.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit Notizen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -275,6 +317,12 @@
       "comment" : "Small line in the lower-right corner of every sent recipe or workout card. Every recipient reads it, including one whose device cannot open the card (no Fernlet, an older Fernlet, an iPad or a Mac), so it says where the card opens, neutrally, without instructions. 'Fernlet' is the product name and must NOT be translated; 'iPhone' is Apple's product name. Keep it short — Messages truncates this corner hard.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet sich in Fernlet auf dem iPhone"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -305,6 +353,12 @@
       "comment" : "Trailing caption on a sent workout card when the sender set no display name of their own. Keep it short — Messages truncates this corner hard.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Plan"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -335,6 +389,12 @@
       "comment" : "Trailing caption on a sent recipe card carrying no note. Keep it short — Messages truncates this corner hard.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Rezept"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -365,6 +425,12 @@
       "comment" : "VoiceOver value spoken for the currently chosen catalog card. Spoken after the card's name, as a state — not a button label.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ausgewählt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -395,6 +461,12 @@
       "comment" : "The card's accessibility/notification summary — what Messages reads aloud and shows in a notification preview. %@ is the item's own title.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -425,6 +497,12 @@
       "comment" : "Tag DRAWN INTO the card artwork the recipient sees in the conversation, in a small framed label top left beside the pixel fern. It has room for about 30 characters; a longer translation is cut off. 'Fernlet' is the product name and must not be translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Rezept"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -455,6 +533,12 @@
       "comment" : "Workout counterpart of messages.card.tag.recipe: drawn into the card artwork in a small framed label beside the pixel fern, room for about 30 characters, and the same untranslated product name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Training"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -545,6 +629,12 @@
       "comment" : "Shown when the recipe reached the hand-off inbox but the Fernlet app would not open. Distinct from messages.error.prepareRecipe: here the item IS waiting, and opening the app by hand will find it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte dieses Rezept nicht zur Durchsicht öffnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -575,6 +665,12 @@
       "comment" : "Workout counterpart of messages.error.openRecipe — the plan IS waiting in the hand-off inbox.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte diesen Trainingsplan nicht zur Durchsicht öffnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -605,6 +701,12 @@
       "comment" : "Shown when the review button is pressed but neither a recipe nor a workout is held — the kind is unknown, hence the generic 'item'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte dieses Element nicht zur Durchsicht vorbereiten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -635,6 +737,12 @@
       "comment" : "Shown when the received recipe could not be written to the hand-off inbox the app reads. Nothing was saved.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte dieses Rezept nicht zur Durchsicht vorbereiten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -665,6 +773,12 @@
       "comment" : "Workout counterpart of messages.error.prepareRecipe. Nothing was saved.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte diesen Trainingsplan nicht zur Durchsicht vorbereiten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -695,6 +809,12 @@
       "comment" : "VoiceOver hint on the browse button. 'Bounded' is meaningful: the extension can only ever see a capped catalog the app prepared, never the whole library.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zeigt den ganzen, in der Größe begrenzten Fernlet-Katalog für „Nachrichten“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -725,6 +845,12 @@
       "comment" : "VoiceOver hint on the share button. It adds the item to the conversation's draft; it does not send the message.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fügt das ausgewählte Fernlet-Element dieser Unterhaltung in „Nachrichten“ hinzu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -755,6 +881,12 @@
       "comment" : "VoiceOver hint on the review button. 'Before saving' is the point — nothing is saved until the person confirms inside the Fernlet app.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet Fernlet, um dieses Element vor dem Sichern durchzusehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -785,6 +917,12 @@
       "comment" : "Reassurance under messages.invalid.status. The extension never writes anything on the failure path, and this says so.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es wurde nichts gesichert oder importiert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -815,6 +953,12 @@
       "comment" : "Status line under messages.invalid.title, naming the two causes: a format this build does not understand, or damaged bytes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Daten der Nachricht werden nicht unterstützt oder sind ungültig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -845,6 +989,12 @@
       "comment" : "Heading shown for a received card whose payload failed to decode — a corrupted, truncated, or foreign message. Deliberately not alarming: it is almost always a version mismatch.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Fernlet-Element kann nicht geöffnet werden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -875,6 +1025,12 @@
       "comment" : "First segment of the two-way picker choosing what kind of Fernlet item to share. Plural noun, as a category name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezepte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -905,6 +1061,12 @@
       "comment" : "Second segment of the two-way picker choosing what kind of Fernlet item to share. Plural noun, as a category name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trainings"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -935,6 +1097,12 @@
       "comment" : "Phase-0 device-probe failure: the probe URL was not a probe URL, or its base64 did not decode. Developer-facing — the probe has no shipping call site.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte die Prüfung der Nachrichten-Übertragung nicht lesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -965,6 +1133,12 @@
       "comment" : "Phase-0 device-probe failure: the probe payload could not be packed into a data: URL. Developer-facing — the probe has no shipping call site.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte die Prüfung der Nachrichten-Übertragung nicht vorbereiten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -995,6 +1169,12 @@
       "comment" : "Phase-0 device-probe failure: the probe payload exceeded the 2 KiB cap. Developer-facing — the probe has no shipping call site.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Prüfung der Nachrichten-Übertragung ist zu groß."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1025,6 +1205,12 @@
       "comment" : "Shown instead of a start day when the sender proposed none, so the recipient picks one in the app.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wähle ein Datum in Fernlet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1055,6 +1241,12 @@
       "comment" : "Status line under the title of a received recipe that carries no note.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Rezept"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1085,6 +1277,12 @@
       "comment" : "Status line under the title of a received recipe that carries the sender's note.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Rezept · mit Notiz"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1115,6 +1313,12 @@
       "comment" : "Says which day a received workout plan is proposed to start on. %@ is a calendar day key (ISO yyyy-MM-dd), not a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geplant für %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1145,6 +1349,12 @@
       "comment" : "Status line under the title of a received workout plan whose sender set no display name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Trainingsplan"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1175,6 +1385,12 @@
       "comment" : "Status line under the title of a received workout plan. %@ is the sender's chosen display name, which they typed and which is shown verbatim.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Trainingsplan · %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1204,6 +1420,24 @@
     "messages.recipe.ingredientCount" : {
       "comment" : "Ingredient count in a recipe card's subtitle, e.g. '9 ingredients'. Needs a plural variation per language; English also needs the one-ingredient form.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Zutat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Zutaten"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1282,6 +1516,12 @@
       "comment" : "Preview line quoting the sender's recipe note. %@ is the note itself, truncated to 120 characters by the caller.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notiz: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1312,6 +1552,12 @@
       "comment" : "Two-line preview for a recipe made in parts — a salad and its homemade dressing, say. The first %@ is the part names the sender chose, joined by ' · ' and shown verbatim; 'Parts' is the word Fernlet's recipe editor uses for them. The second %@, on its own line, is the recipe's note or its servings/ingredients/steps summary — keep the line break. Deliberately a list, not a count, so no plural form is needed.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teile: %1$@\n%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1342,6 +1588,12 @@
       "comment" : "Preview line for a selected recipe the sender chose NOT to attach a note to. %@ is the servings/ingredients/steps summary.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Ohne Rezeptnotiz"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1371,6 +1623,24 @@
     "messages.recipe.servingCount" : {
       "comment" : "Serving count in a recipe card's subtitle, e.g. '4 servings'. Needs a plural variation per language; English also needs the one-serving form.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Portion"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Portionen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1448,6 +1718,24 @@
     "messages.recipe.stepCount" : {
       "comment" : "Step count in a recipe card's subtitle, e.g. '6 steps'. Needs a plural variation per language; English also needs the one-step form.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Schritt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Schritte"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1526,6 +1814,12 @@
       "comment" : "Recipe card subtitle when the sender's own note travels with the recipe. %@ is the servings/ingredients/steps summary.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Mit Notiz"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1556,6 +1850,12 @@
       "comment" : "Placeholder in the search field while the recipe segment is selected.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezepte durchsuchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1586,6 +1886,12 @@
       "comment" : "Placeholder in the search field while the workout segment is selected. 'Workout plans' is the multi-session plan, not a single session.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trainingspläne durchsuchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1616,6 +1922,12 @@
       "comment" : "Shown when the App Group container exists but the catalog file is missing or corrupt. Opening the app rewrites it, which is why the second sentence is the remedy.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte deinen Katalog für „Nachrichten“ nicht lesen. Öffne Fernlet und versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1646,6 +1958,12 @@
       "comment" : "Shown when the share button is pressed with no recipe card selected.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wähle ein Rezept zum Teilen aus."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1676,6 +1994,12 @@
       "comment" : "Shown when the share button is pressed with no workout card selected.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wähle einen Trainingsplan zum Teilen aus."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1706,6 +2030,12 @@
       "comment" : "Shown when the catalog read fine but holds nothing yet. The app publishes the catalog; the extension never builds one.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffne Fernlet, um Elemente für „Nachrichten“ vorzubereiten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1736,6 +2066,12 @@
       "comment" : "Shown when the card could not be prepared for a reason other than its size, or Messages itself refused it. Nothing was added to the conversation.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte dieses Element nicht einfügen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1766,6 +2102,12 @@
       "comment" : "Shown when the system declined to open the Fernlet app, so the person must open it themselves. The item is already waiting in the hand-off inbox.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffne Fernlet, um dieses Element durchzusehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1796,6 +2138,12 @@
       "comment" : "Shown while the Fernlet app is being brought to the front. Keep the trailing ellipsis if this language uses one.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet wird zur Durchsicht geöffnet …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1826,6 +2174,12 @@
       "comment" : "Shown when the recipe was too long for a Messages card and went into the conversation's draft as a file instead. It has NOT been sent — the person still presses Messages' own send button. 'Fernlet recipe file' is the kind of file the friend opens in Fernlet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zu lang für eine Karte, deshalb als Fernlet-Rezeptdatei angehängt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1856,6 +2210,12 @@
       "comment" : "Confirms the recipe card is now in the conversation's draft. It has NOT been sent — the person still presses Messages' own send button.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezept eingefügt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1916,6 +2276,12 @@
       "comment" : "Shown when the App Group container cannot be resolved at all, so the extension has nowhere to read the catalog from. A device/configuration fault, not something the person did.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlets gemeinsamer Speicher ist nicht verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1946,6 +2312,12 @@
       "comment" : "Shown when the planned workout was too long for a Messages card and went into the conversation's draft as a file instead. Not sent yet — see messages.status.recipeAttachedAsFile.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zu lang für eine Karte, deshalb als Fernlet-Trainingsdatei angehängt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1976,6 +2348,12 @@
       "comment" : "Confirms the workout card is now in the conversation's draft. Not sent yet — see messages.status.recipeInserted.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trainingsplan eingefügt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2036,6 +2414,12 @@
       "comment" : "Composer heading shown when NO catalog could be read, so the app name is spelled out to explain which app is asking. 'Fernlet' is the product name and must not be translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Rezept teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2066,6 +2450,12 @@
       "comment" : "Workout counterpart of messages.title.shareFernletRecipe, shown when no catalog could be read.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Training teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2096,6 +2486,12 @@
       "comment" : "Composer heading while the recipe segment is selected and the catalog has loaded.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezept teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2126,6 +2522,12 @@
       "comment" : "Composer heading while the workout segment is selected and the catalog has loaded.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Training teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2155,6 +2557,24 @@
     "messages.workout.exerciseCount" : {
       "comment" : "Number of exercises in a shared workout, e.g. '5 exercises', on the sent card, in the list and on a received card. Needs a plural variation per language; English also needs the one-exercise form.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Übung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Übungen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -2232,6 +2652,24 @@
     "messages.workout.sessionCount" : {
       "comment" : "Number of sessions in a shared workout plan, e.g. '3 workouts'. Needs a plural variation per language; English also needs the one-workout form.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Training"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Trainings"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -2310,6 +2748,12 @@
       "comment" : "Composer subtitle, preview line and sent card subcaption for a planned workout whose own written notes travel with it, so the sender and the recipient know. %@ is the date and workout count, e.g. '2026-10-18 · 1 workout'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Mit Notizen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2340,6 +2784,12 @@
       "comment" : "Sent card subcaption and received card line for a finished workout whose sender included the weights they lifted. %@ is the exercise count, e.g. '5 exercises'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Mit Gewichten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2370,6 +2820,12 @@
       "comment" : "Heading over the list of workouts the person finished in the last two weeks. Plural: it describes workouts.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2400,6 +2856,12 @@
       "comment" : "Shown when a finished workout is picked in the list. 'Move' is Fernlet's Move tab, with the name it has in this language.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird ohne Gewichte und Notizen gesendet. Um deine Gewichte mitzuschicken, teile es unter „Bewegen“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2430,6 +2892,12 @@
       "comment" : "Shown when a finished workout is picked in the list and some of its lines are left out, because they are in the person's own words. 'Move' is Fernlet's Move tab, with the name it has in this language.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird ohne Gewichte, Notizen und die Zeilen gesendet, die Fernlet nicht erkennt. Um auszuwählen, was mitgeht, teile es unter „Bewegen“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2460,6 +2928,12 @@
       "comment" : "Heading over the list of workouts the person has planned. Plural: it describes workouts.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2490,6 +2964,12 @@
       "comment" : "Shown when a planned workout with no notes is picked in the list: any weight written in it is not sent.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird ohne Gewichte gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
