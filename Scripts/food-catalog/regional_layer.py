@@ -85,6 +85,8 @@ def dish_row(food, catalog):
 
 def measured_row(food):
     per = food["per100g"]
+    if food["micronutrients"].get("fiber", 0) > per["carbs"]:    # fibre is carbohydrate; the app hides such a row
+        sys.exit(f"{food['name']}: more fibre than carbohydrate")
     return {"id": TAIWAN_PREFIX + "%012d" % food["id"], "name": food["name"],
             "brand": "Taiwan FDA " + ", ".join(food["taiwanCodes"]), "category": "China - " + food["category"],
             "source": "taiwanFDA", "dataType": layers.LAYER_DATA_TYPE,

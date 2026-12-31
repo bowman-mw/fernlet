@@ -120,7 +120,7 @@
         "file": "FernletKit/Sources/FoodCatalog/Resources/FoodCatalogRegional.sqlite",
         "rows": 291,
         "bytes": 278528,
-        "sha256": "980237306c27edf25747a4408f562d5fed7e25d44c9c77f756c5ea4aa60f6a44"
+        "sha256": "2c38f52c592b85601520db04c979e2415b6c84320c4a36288e163d502125b4a3"
       },
       "taiwan": {
         "publisher": "衛生福利部食品藥物管理署 (Taiwan Food and Drug Administration)",
@@ -134,7 +134,7 @@
           "url": "https://data.fda.gov.tw/data/opendata/export/20/json",
           "note": "Read once outside the repository, 2026-12-30; not needed to rebuild the layer."
         },
-        "changes": "Macros are rounded to whole grams in the layer; vitamin A is retinol + beta-carotene / 12 + alpha-carotene / 24; vitamin E is alpha-tocopherol; a food with two codes is the mean of both."
+        "changes": "Macros are rounded to whole grams in the layer; vitamin A is retinol + beta-carotene / 12 + alpha-carotene / 24; vitamin E is alpha-tocopherol; a food with two codes is the mean of both. A food whose measured fibre is more than its carbohydrate by difference takes the fibre as its carbohydrate (fried wheat gluten)."
       }
     }
   }

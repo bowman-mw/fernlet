@@ -190,6 +190,7 @@ struct RegionalFoodsTests {
             #expect(abs(Double(row.macros.carbs) - food.per100g.carbs) <= 0.5 + 1e-9, "\(food.name)")
             #expect(abs(Double(row.macros.fat) - food.per100g.fat) <= 0.5 + 1e-9, "\(food.name)")
             #expect(names.name(for: food.name) != food.name, "\(food.name) has no Spanish name")
+            #expect(!BundledRowCorrection.isMissingCarbohydrate(row), "\(food.name) would be hidden from a typed search")
         }
     }
 

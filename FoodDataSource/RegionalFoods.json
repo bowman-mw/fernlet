@@ -25,7 +25,7 @@
     "url": "https://data.fda.gov.tw/data/opendata/export/20/json",
     "note": "Read once outside the repository, 2026-12-30; not needed to rebuild the layer."
    },
-   "changes": "Macros are rounded to whole grams in the layer; vitamin A is retinol + beta-carotene / 12 + alpha-carotene / 24; vitamin E is alpha-tocopherol; a food with two codes is the mean of both."
+   "changes": "Macros are rounded to whole grams in the layer; vitamin A is retinol + beta-carotene / 12 + alpha-carotene / 24; vitamin E is alpha-tocopherol; a food with two codes is the mean of both. A food whose measured fibre is more than its carbohydrate by difference takes the fibre as its carbohydrate (fried wheat gluten)."
   }
  },
  "spain": [
@@ -20312,7 +20312,7 @@
    ],
    "per100g": {
     "protein": 42.5,
-    "carbs": 0.0,
+    "carbs": 1.9,
     "fat": 53.0
    },
    "micronutrients": {
@@ -20336,7 +20336,7 @@
     "vitaminA": 3.0
    },
    "portions": [],
-   "note": "the oil-puffed kind"
+   "note": "the oil-puffed kind; the table's carbohydrate is what is left after water, protein, fat and ash, which add up to 101.0 g here, so it says 0 beside 1.9 g of measured fibre: the fibre is taken as the carbohydrate"
   },
   {
    "id": 6,
