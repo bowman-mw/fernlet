@@ -133,6 +133,16 @@ struct RecipeImportSeventhRoundTests {
         for line in ["300 g borlotti beans, dried", "100 g dried crayfish", "1 cup dried strawberries"] {
             #expect(perGram(line).map { $0 > 1.5 } ?? true, "\(line) binds \(Self.bound(line, in: catalog).food?.name ?? "nothing")")
         }
+        // A dish worked out for a region is ready to eat: no line says it is dried or raw, unless it names the dish whole.
+        for line in ["100 g dried bok choy", "100 g dried clams", "200 g dried chicken feet", "100 g dried bean sprouts", "100 g dried water spinach",
+                     "500 g raw crayfish", "400 g raw hake", "1 lb raw lamb skewers"] {
+            #expect(Self.bound(line, in: catalog).food?.source != .fernletEstimate, "\(line) binds \(Self.bound(line, in: catalog).food?.name ?? "nothing")")
+        }
+        for line in ["100 g dried duck blood", "100 g raw hawthorn"] {
+            #expect(Self.bound(line, in: catalog).food?.source != .taiwanFDA, "\(line) binds \(Self.bound(line, in: catalog).food?.name ?? "nothing")")
+        }
+        Self.expect([("200 g hot dry noodles, Wuhan", "Hot dry noodles"), ("200 g mapo tofu", "Mapo tofu"), ("200 g dry-fried rice noodles", "chow fun"), ("100 g dried hawthorn", "Hawthorn, dried"),
+                     ("200 g raw duck blood", "Duck blood")], in: catalog)
         #expect(Self.bound("3 cups pitted tart cherries", in: catalog).food?.name.contains("dried") != true)
         #expect(Self.bound("300 g yuca, peeled", in: catalog).food?.category != "Canned Vegetables")
         Self.expect([("1 (8 oz) can sliced water chestnuts, drained", "canned"), ("1/4 lb thinly sliced roast beef", "deli"), ("1 whole duck (about 5 lb)", "meat and skin"),
