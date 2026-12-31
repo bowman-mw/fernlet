@@ -819,7 +819,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dropsatz, bis zum Muskelversagen"
+            "value" : "Dropsatz, bis nichts mehr geht"
           }
         },
         "es" : {
@@ -1421,7 +1421,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Spezialität des Hauses"
+            "value" : "Hausspezialität"
           }
         },
         "es" : {
@@ -1904,7 +1904,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heute noch keine Stimmung"
+            "value" : "Heute noch ohne Stimmung"
           }
         },
         "es" : {
@@ -2433,7 +2433,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pause übersprungen. Dein nächster Satz ist dran."
+            "value" : "Pause übersprungen. Weiter geht’s."
           }
         },
         "es" : {
@@ -2837,7 +2837,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pause überspringen"
+            "value" : "Pause beenden"
           }
         },
         "es" : {
@@ -3360,7 +3360,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieser Schritt hat keinen Timer, der neu starten könnte."
+            "value" : "Dieser Schritt hat keinen Timer."
           }
         },
         "es" : {
@@ -6304,7 +6304,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ich mache ein stilles Nickerchen."
+            "value" : "Ich halte ein Nickerchen."
           }
         },
         "en" : {
@@ -6556,7 +6556,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ich mache es mir für die Nacht gemütlich."
+            "value" : "Ich kuschle mich für die Nacht ein."
           }
         },
         "en" : {

@@ -868,7 +868,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noch einmal beginnen"
+            "value" : "Neu beginnen"
           }
         },
         "es" : {
@@ -1208,7 +1208,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dropsatz, bis zum Muskelversagen"
+            "value" : "Dropsatz, bis nichts mehr geht"
           }
         },
         "es" : {
@@ -2675,7 +2675,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Achte auf eine Sache, die du schmecken kannst"
+            "value" : "Achte auf etwas, das du schmeckst"
           }
         },
         "es" : {
@@ -3323,7 +3323,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Auf der Apple Watch gesichert"
+            "value" : "Auf Apple Watch gesichert"
           }
         },
         "es" : {
@@ -3537,7 +3537,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cardio überspringen"
+            "value" : "Ohne Cardio"
           }
         },
         "en" : {
@@ -3571,7 +3571,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cool-down überspringen"
+            "value" : "Ohne Cool-down"
           }
         },
         "es" : {
@@ -3599,7 +3599,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dropsatz überspringen"
+            "value" : "Drop auslassen"
           }
         },
         "es" : {
@@ -3655,7 +3655,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pause überspringen"
+            "value" : "Pause beenden"
           }
         },
         "es" : {
@@ -3712,7 +3712,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aufwärmen überspringen"
+            "value" : "Ohne Aufwärmen"
           }
         },
         "es" : {
@@ -3741,7 +3741,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aufwärmsätze überspringen"
+            "value" : "Ohne Aufwärmsätze"
           }
         },
         "en" : {

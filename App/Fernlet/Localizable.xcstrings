@@ -24179,7 +24179,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noch einmal beginnen"
+            "value" : "Neu beginnen"
           }
         },
         "es" : {
@@ -38320,7 +38320,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dropsatz, bis zum Muskelversagen"
+            "value" : "Dropsatz, bis nichts mehr geht"
           }
         },
         "es" : {
@@ -54662,7 +54662,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Spezialität des Hauses"
+            "value" : "Hausspezialität"
           }
         },
         "es" : {
@@ -75867,7 +75867,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Achte auf eine Sache, die du schmecken kannst"
+            "value" : "Achte auf etwas, das du schmeckst"
           }
         },
         "es" : {
@@ -91875,7 +91875,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Pausen richten sich nach deinem Ziel „Psychische Gesundheit“ und der Übung. Hier kannst du jede anpassen. Änderungen gelten ab dem nächsten Start dieses Trainings."
+            "value" : "Die Pausen richten sich nach deinem Ziel „Mentale Gesundheit“ und der Übung. Hier kannst du jede anpassen. Änderungen gelten ab dem nächsten Start dieses Trainings."
           }
         },
         "es" : {
@@ -92155,7 +92155,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pause übersprungen. Dein nächster Satz ist dran."
+            "value" : "Pause übersprungen. Weiter geht’s."
           }
         },
         "es" : {
@@ -100536,7 +100536,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cardio überspringen"
+            "value" : "Ohne Cardio"
           }
         },
         "en" : {
@@ -100570,7 +100570,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cool-down überspringen"
+            "value" : "Ohne Cool-down"
           }
         },
         "es" : {
@@ -100599,7 +100599,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dropsatz überspringen"
+            "value" : "Drop auslassen"
           }
         },
         "es" : {
@@ -100740,7 +100740,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pause überspringen"
+            "value" : "Pause beenden"
           }
         },
         "es" : {
@@ -100853,7 +100853,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aufwärmen überspringen"
+            "value" : "Ohne Aufwärmen"
           }
         },
         "es" : {
@@ -100882,7 +100882,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aufwärmsätze überspringen"
+            "value" : "Ohne Aufwärmsätze"
           }
         },
         "en" : {
@@ -102485,7 +102485,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Geschwindigkeit"
+            "value" : "Tempo"
           }
         },
         "es" : {
@@ -114316,7 +114316,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieser Schritt hat keinen Timer, der neu starten könnte."
+            "value" : "Dieser Schritt hat keinen Timer."
           }
         },
         "es" : {
@@ -119743,7 +119743,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eingegebenen Namen verwenden"
+            "value" : "Getippten Namen nutzen"
           }
         },
         "en" : {
@@ -150439,7 +150439,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ausgeschaltet lassen"
+            "value" : "Aus lassen"
           }
         },
         "en" : {
@@ -154943,7 +154943,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noch einmal suchen"
+            "value" : "Erneut suchen"
           }
         },
         "en" : {
@@ -157666,7 +157666,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noch einmal scannen"
+            "value" : "Erneut scannen"
           }
         },
         "en" : {
@@ -170192,7 +170192,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noch einmal suchen"
+            "value" : "Erneut suchen"
           }
         },
         "en" : {
@@ -185608,7 +185608,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abendessen auswählen"
+            "value" : "Abendessen wählen"
           }
         },
         "en" : {
@@ -204033,7 +204033,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aussehen bearbeiten"
+            "value" : "Look bearbeiten"
           }
         },
         "en" : {
@@ -218367,7 +218367,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Diese Nährwertangaben konnten nicht gelesen werden."
+            "value" : "Etikett nicht lesbar."
           }
         },
         "en" : {
@@ -219016,7 +219016,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Geschwindigkeit"
+            "value" : "Tempo"
           }
         },
         "en" : {
@@ -258667,7 +258667,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das ist mein Zuhause"
+            "value" : "Mein Zuhause"
           }
         },
         "en" : {
