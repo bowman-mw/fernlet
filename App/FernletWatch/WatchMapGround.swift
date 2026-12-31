@@ -15,35 +15,59 @@ enum WatchMapLook {
 
 /// The map itself, filling the screen: Apple's streets or plain ground, the worn paths and the forest, the person's line,
 /// and Sprout in the middle. All of it is placed by one ``WatchMapCamera``.
+///
+/// With a cut of the topographic map for the ground here (step 10c) that is drawn instead: the streets, the worn paths and
+/// the forest step aside (pick 1), and its names stand over the line.
 struct WatchMapGround: View {
     let zoom: WatchMapZoom
     /// The run whose line is drawn; nil on the first screen.
     var run: GuidedWorkoutRunState?
     let isConnected: Bool
     let credit: WatchMapCredit
+    let topo: WatchTopoBook
+    let controls: WatchMapControls
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.isLuminanceReduced) private var isWristDown
+    @Environment(\.displayScale) private var scale
+    @Environment(\.locale) private var locale
+    /// How much larger the person's text size makes the names.
+    @ScaledMetric(relativeTo: .caption2) private var grow = 1.0
 
     var body: some View {
         GeometryReader { room in
             if let here = keeper.position, room.size.width > 0 {
                 let camera = WatchMapCamera(centre: here, zoom: zoom, width: room.size.width, height: room.size.height)
                 ZStack {
-                    if isConnected { WatchStreetsView(camera: camera, credit: credit) } else { WatchMapLook.plain }
-                    WatchForestView(area: keeper.mapArea, camera: camera, zoom: zoom)
-                        .mask { WatchCreditClearance(credit: credit, isOn: isConnected) }
+                    if topo.isShown {
+                        WatchTopoGroundView(book: topo, camera: camera, zoom: zoom)
+                    } else {
+                        if isConnected { WatchStreetsView(camera: camera, credit: credit) } else { WatchMapLook.plain }
+                        WatchForestView(area: keeper.mapArea, camera: camera, zoom: zoom)
+                            .mask { WatchCreditClearance(credit: credit, isOn: isConnected) }
+                    }
                     if let run { WatchLineView(run: run, camera: camera) }
+                    if topo.isShown { WatchTopoLetteringView(book: topo, camera: camera) }
                     // The wrist is down: the map stays, dark enough for the always-on screen.
                     if isWristDown { Color.black.opacity(0.55) }
                     WatchSproutView(look: keeper.mapArea?.look)
                     WatchSproutPointer()
                 }
+                .task(id: need(at: here, camera)) { await topo.follow(need(at: here, camera), of: keeper.topo.cut) }
             } else {
                 WatchMapLook.plain.overlay { if isWristDown { Color.black.opacity(0.55) } }
             }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+
+    /// What the topographic map is to show with the person at `here`.
+    private func need(at here: GeoPoint, _ camera: WatchMapCamera) -> WatchTopoNeed {
+        WatchTopoNeed(cut: keeper.topo.cut?.mark, here: here, camera: camera,
+                      look: WatchTopoScene.Look(zoom: zoom, imperial: keeper.carrier.usesImperial, locale: locale),
+                      room: WatchTopoRoom(width: camera.width, height: camera.height, top: controls.top, topPlate: controls.topPlate,
+                                          bottomPlate: controls.bottomPlate, left: controls.left, right: controls.right),
+                      grow: grow, scale: scale)
     }
 }
 

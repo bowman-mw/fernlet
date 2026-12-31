@@ -21,10 +21,13 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
     @State private var lossSaid = 0
     /// This page, to the keeper.
     @State private var page = UUID()
-    /// How tall the plate along the bottom is.
+    /// How tall the plates under the clock and along the bottom are.
+    @State private var topPlate = 0.0
     @State private var plate = 0.0
-    /// Whether OpenStreetMap's credit stood its time on this map.
-    @State private var creditSeen = false
+    /// The credits that stood their time on this map: the forest's, and the topographic map's.
+    @State private var creditsSeen: Set<String> = []
+    /// The topographic map's pictures (step 10c); nothing in it without a cut from the iPhone.
+    @State private var topo = WatchTopoBook()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -32,8 +35,9 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
             let safe = room.safeAreaInsets
             ZStack {
                 let across = room.size.width + safe.leading + safe.trailing
-                WatchMapGround(zoom: zoom, run: run, isConnected: connection.isConnected, credit: credit(across: across))
-                WatchMapTopCredit(isShown: showsCredit, top: safe.top)
+                WatchMapGround(zoom: zoom, run: run, isConnected: connection.isConnected, credit: credit(across: across), topo: topo,
+                               controls: WatchMapControls(top: safe.top, topPlate: topPlate, bottomPlate: plate, right: run == nil ? 0 : 2))
+                WatchMapTopCredit(isShown: showsCredit, words: creditWords, top: safe.top)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: showsCredit)
                 WatchMapSpoken(isWorkout: run != nil)
                 controls(across: across)
@@ -46,20 +50,25 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
         // A quick swipe away and back can end without a change to tell above, after `onDisappear` said the map had gone.
         .onAppear { keeper.showMap(readsLocation, on: page) }
         .onDisappear { keeper.showMap(false, on: page) }
-        .task(id: isInFront && !connection.isConnected) { await sayNoStreets() }
-        .task(id: showsCredit) { await countCredit() }
+        .task(id: isInFront && !connection.isConnected && !topo.isShown) { await sayNoStreets() }
+        .task(id: showsCredit ? creditWords : nil) { await countCredit() }
     }
 
-    /// Whether "© OpenStreetMap" stands under the name now: the forest and its water are drawn once both are known.
+    /// Whose map is drawn: OpenStreetMap's, and on the topographic map who measured the heights.
+    private var creditWords: String { topo.credit ?? WatchMapRules.credit }
+
+    /// Whether the credit stands under the name now: the forest and its water are drawn once both are known.
     private var showsCredit: Bool {
-        WatchMapRules.showsCredit(drawsPiece: keeper.mapArea != nil && keeper.position != nil, isInSight: readsLocation, wasSeen: creditSeen)
+        WatchMapRules.showsCredit(drawsPiece: (keeper.mapArea != nil && keeper.position != nil) || topo.isShown, isInSight: readsLocation,
+                                  wasSeen: creditsSeen.contains(creditWords))
     }
 
     /// Takes the credit away once it has stood its time in one go.
     private func countCredit() async {
         guard showsCredit else { return }
+        let words = creditWords
         do { try await Task.sleep(for: .seconds(WatchMapRules.creditSeconds)) } catch { return }
-        creditSeen = true
+        creditsSeen.insert(words)
     }
 
     private var readsLocation: Bool {
@@ -73,7 +82,8 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
 
     private func controls(across: Double) -> some View {
         VStack(spacing: 0) {
-            top.frame(maxWidth: .infinity)
+            VStack(spacing: 0) { top }.frame(maxWidth: .infinity)
+                .onGeometryChange(for: Double.self) { $0.size.height } action: { topPlate = $0 }
             Spacer(minLength: 0)
             WatchMapFoot(zoom: zoom, across: across, saysNoStreets: saysNoStreets)
             VStack(spacing: 0) { bottom }.onGeometryChange(for: Double.self) { $0.size.height } action: { plate = $0 }
@@ -84,9 +94,10 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
         .ignoresSafeArea(.container, edges: [.bottom, .horizontal])
     }
 
-    /// "No street map here. Your line still works." for four seconds, once each time the streets go (pick H).
+    /// "No street map here. Your line still works." for four seconds, once each time the streets go (pick H). Not over the
+    /// topographic map, which needs no connection.
     private func sayNoStreets() async {
-        guard isInFront, WatchMapRules.saysNoStreets(isConnected: connection.isConnected, isWorkout: run != nil,
+        guard isInFront, !topo.isShown, WatchMapRules.saysNoStreets(isConnected: connection.isConnected, isWorkout: run != nil,
                                                      losses: connection.losses, said: lossSaid) else {
             saysNoStreets = false
             return
@@ -143,11 +154,26 @@ enum WatchMapPlaces {
     static let edge = 6.0
 }
 
-/// The dark top of the map, and "© OpenStreetMap" under the name while it stands there (owner's pick B, 2026-12-28): over
-/// the plates and clear of Apple's "Legal", which is always near the bottom. It stops growing at the standard text size,
-/// as the scale bar does a little later: the plate under it does not move.
+/// What of the page's controls stands over the map, for the names on the topographic one to keep clear of.
+struct WatchMapControls: Hashable {
+    /// How much of the top the name and the clock take, in points.
+    let top: Double
+    /// How tall the plates under the clock and along the bottom are; 0 for none.
+    let topPlate: Double
+    let bottomPlate: Double
+    /// The round buttons on the left edge, + and −, and on the right one.
+    var left = 2
+    let right: Int
+}
+
+/// The dark top of the map, and the credit under the name while it stands there (owner's pick B, 2026-12-28; the
+/// topographic map's names the source of its heights too, pick 13, 2026-12-29): over the plates and clear of Apple's
+/// "Legal", which is always near the bottom. It stops growing at the standard text size, as the scale bar does a little
+/// later: the plate under it does not move.
 struct WatchMapTopCredit: View {
     let isShown: Bool
+    /// "© OpenStreetMap", or "© OpenStreetMap · USGS".
+    let words: String
     /// How much of the top the name and the clock take, in points.
     let top: Double
 
@@ -156,13 +182,14 @@ struct WatchMapTopCredit: View {
             WatchMapShade(isDeep: false).opacity(isShown ? 0 : 1)
             WatchMapShade(isDeep: true).opacity(isShown ? 1 : 0)
             if isShown {
-                Text(verbatim: WatchMapRules.credit)
+                Text(verbatim: words)
                     .font(.custom("DMSans-14ptMedium", size: 9.5, relativeTo: .caption2))
                     .dynamicTypeSize(...DynamicTypeSize.large)
                     .foregroundStyle(WatchLook.ink)
                     .lineLimit(1)
-                    .fixedSize()
-                    .padding(.leading, 14)
+                    // Two sources of heights are too long for the smallest watch.
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, 14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .offset(y: top - 13)
                     .ignoresSafeArea()

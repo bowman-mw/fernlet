@@ -35,6 +35,10 @@ struct WatchBoundaryTests {
         "CoreLocation": root + "/WatchLocation.swift",
         // Apple's streets under the map's forest (step 10b), and whether there is a connection to load them with.
         "MapKit": root + "/WatchMapStreets.swift", "Network": root + "/WatchConnection.swift",
+        // Points and rectangles for the topographic map's rules (step 10c), which draw nothing themselves.
+        "CoreGraphics": nil,
+        // The letters of the topographic map's names (step 10c), drawn into a picture off the main thread.
+        "CoreText": root + "/WatchTopoPainter.swift",
         // Redrawing the faces and cards, and what their buttons and controls run (step 11).
         "WidgetKit": root + "/WatchPieceReloads.swift", "AppIntents": root + "/WatchPieceIntents.swift",
     ]
@@ -46,7 +50,9 @@ struct WatchBoundaryTests {
         "WorldMapStore": [root + "/GuidedOutdoorMeasure.swift", root + "/WatchRouteLine.swift", root + "/WatchMapPiece.swift",
                           root + "/WatchMapHolder.swift", root + "/WatchMapRules.swift", root + "/WatchWayBack.swift",
                           // The topographic ground (step 10c), for its places alone.
-                          root + "/WatchTopoCut.swift", root + "/WatchTopoCut+Bytes.swift", root + "/WatchTopoKeeper.swift"],
+                          root + "/WatchTopoCut.swift", root + "/WatchTopoCut+Bytes.swift", root + "/WatchTopoKeeper.swift",
+                          root + "/WatchTopoPlane.swift", root + "/WatchTopoContours.swift", root + "/WatchTopoRules.swift",
+                          root + "/WatchTopoScene.swift"],
     ]
 
     /// The iPhone app's own drawing the watch compiles (step 10b): the pixel forest of the World map, and Sprout. What each
@@ -130,8 +136,11 @@ struct WatchBoundaryTests {
                           "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchNextWorkout.swift",
                           "WatchPieces.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
                           "WatchShared.swift", "WatchSproutLook.swift", "WatchTempoCounter.swift",
-                          // The topographic ground: its form, its bytes, and what the watch holds of it (step 10c).
-                          "WatchTopoCut+Bytes.swift", "WatchTopoCut.swift", "WatchTopoKeeper.swift", "WatchWayBack.swift"])
+                          // The topographic ground: its form, its bytes, what the watch holds of it, and how a picture of it is
+                          // made (step 10c).
+                          "WatchTopoContours.swift", "WatchTopoCut+Bytes.swift", "WatchTopoCut.swift", "WatchTopoKeeper.swift",
+                          "WatchTopoPainter.swift", "WatchTopoPlane.swift", "WatchTopoRules.swift", "WatchTopoScene.swift",
+                          "WatchTopoWords.swift", "WatchWayBack.swift"])
         // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
         // asked for take their time
         // from the caller.
@@ -141,7 +150,10 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
                      "App/FernletWatch/WatchMapRules.swift", "App/FernletWatch/WatchWayBack.swift",
                      "App/FernletWatch/WatchTopoCut.swift", "App/FernletWatch/WatchTopoCut+Bytes.swift",
-                     "App/FernletWatch/WatchTopoKeeper.swift",
+                     "App/FernletWatch/WatchTopoKeeper.swift", "App/FernletWatch/WatchTopoContours.swift",
+                     "App/FernletWatch/WatchTopoPainter.swift", "App/FernletWatch/WatchTopoPlane.swift",
+                     "App/FernletWatch/WatchTopoRules.swift", "App/FernletWatch/WatchTopoScene.swift",
+                     "App/FernletWatch/WatchTopoWords.swift",
                      "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift",
                      "App/FernletWatch/WatchKeptLog.swift", "App/FernletWatch/WatchNextWorkout.swift",
                      "App/FernletWatch/WatchShared.swift", "App/FernletWatch/WatchSproutLook.swift",
