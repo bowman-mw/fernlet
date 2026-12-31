@@ -261,9 +261,9 @@ struct ExerciseHowToTests {
              "the picker's result rows and their Voice Control name"),
             ("App/Fernlet/MoveView.swift", "exercise.fromCatalog ? exercise.displayName : WorkoutPlanLine.displayed(exercise.name)", 1,
              "the plan rows (a descriptor line drawn through the planner's own display helper)"),
-            ("App/Fernlet/MoveView.swift", "Text(verbatim: entry.exercise.displayName)", 3,
-             "the Log sheet's added and planned rows, and the World build's planned-exercise page title (b3-workout-plan)"),
-            ("App/Fernlet/MoveView.swift", "Remove \\(entry.exercise.displayName)", 2, "their remove labels"),
+            ("App/Fernlet/MoveView.swift", "Text(verbatim: entry.exercise.displayName)", 2,
+             "the Log sheet's planned rows, and the World build's planned-exercise page title (b3-workout-plan)"),
+            ("App/Fernlet/MoveView.swift", "Remove \\(entry.exercise.displayName)", 1, "the planned row's remove label"),
             ("App/Fernlet/MoveView.swift", "ExerciseHowToCatalog.displayName(for: entry.name)", 2,
              "the Recent chips without the World look, and their Voice Control name"),
             ("App/Fernlet/World/Move/WorkoutSheetChips.swift", "ExerciseHowToCatalog.displayName(for: entry.name)", 1,
@@ -397,7 +397,9 @@ struct ExerciseHowToTests {
     /// Docs/Localization-es-MX.md): nobody writes it by hand, `Scripts/fill-es-mx-catalogs.py` copies
     /// every `es-MX` entry into it and `LocalizationBoundaryTests.latinAmericanSpanishIsMexicosEntryForEntry`
     /// holds the two equal, so it shows nothing `es-MX` does not already show.
-    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419"]
+    /// Simplified Chinese (`zh-Hans`) joined on 2026-12-30 with its whole translation in every app-target catalog
+    /// (the owner's go to merge, the same day): a phone set to Simplified Chinese draws Chinese.
+    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419", "zh-Hans"]
 
     /// The domain catalog carries Spanish, French and German drafts of every exercise string. Only a
     /// language the APP is switched on in can show: a package's resource bundle resolves to the

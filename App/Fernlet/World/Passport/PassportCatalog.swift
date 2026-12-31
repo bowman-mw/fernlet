@@ -133,6 +133,7 @@ nonisolated enum PassportDates {
         switch language {
         case .english: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
         case .spanish: ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
+        case .chinese: chineseMonths
         }
     }
 
@@ -143,13 +144,18 @@ nonisolated enum PassportDates {
                         "October", "November", "December"]
         case .spanish: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
                         "octubre", "noviembre", "diciembre"]
+        case .chinese: chineseMonths
         }
     }
+
+    /// Chinese months are numbers, the same in the date box and aloud: "3月".
+    private static let chineseMonths = (1...12).map { "\($0)月" }
 
     /// The date box's words: "14 AUG 2026".
     static func short(_ date: Date, calendar: Calendar = .current, language: FernletLanguage = .app) -> String {
         let parts = calendar.dateComponents([.day, .month, .year], from: date)
         let months = shortMonths(language), month = min(max((parts.month ?? 1) - 1, 0), months.count - 1)
+        if language == .chinese { return "\(parts.year ?? 0)年\(months[month])\(parts.day ?? 1)日" }
         return "\(parts.day ?? 1) \(months[month]) \(parts.year ?? 0)"
     }
 
@@ -158,15 +164,24 @@ nonisolated enum PassportDates {
         let parts = calendar.dateComponents([.day, .month, .year], from: date)
         let months = longMonths(language), month = min(max((parts.month ?? 1) - 1, 0), months.count - 1)
         let day = parts.day ?? 1, year = parts.year ?? 0
-        return language == .spanish ? "\(day) de \(months[month]) de \(year)" : "\(day) \(months[month]) \(year)"
+        switch language {
+        case .english: return "\(day) \(months[month]) \(year)"
+        case .spanish: return "\(day) de \(months[month]) de \(year)"
+        case .chinese: return "\(year)年\(months[month])\(day)日"
+        }
     }
 }
 
 /// Names that come as data (a country's from the stamp file, a sea's from the atlas), in the app's language.
 nonisolated enum PassportNames {
-    /// `stamp`'s country name in the app's language (the stamp file carries English and Spanish).
+    /// `stamp`'s country name in the app's language: the stamp file's English or Spanish, and for a language the
+    /// file does not carry, the system's own name for the country.
     static func country(_ stamp: CountryStamp, language: FernletLanguage = .app) -> String {
-        language == .spanish ? stamp.spanishName : stamp.englishName
+        switch language {
+        case .english: stamp.englishName
+        case .spanish: stamp.spanishName
+        case .chinese: Locale(identifier: "zh-Hans").localizedString(forRegionCode: stamp.code) ?? stamp.englishName
+        }
     }
 
     /// `sea`'s name in the app's language (the atlas's Spanish where it has one, else English).

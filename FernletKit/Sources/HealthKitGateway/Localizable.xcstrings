@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "edad"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "年龄"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "altura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "身高"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "sexo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "性别"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "peso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "体重"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo borrar los valores de Salud que guardó en caché, así que no desactivó la integración con Salud. Inténtalo de nuevo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法清除缓存的 HealthKit 数值，因此未停用 HealthKit。请重试。"
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备上无法使用健康数据。"
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "Esos valores de estatura y peso no parecen correctos, así que Fernlet no los guardó en Salud."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这些身高和体重数值似乎不对，所以 Fernlet 没有将它们存到“健康”。"
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo crear el tipo de HealthKit para %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法为 %@ 创建 HealthKit 类型。"
           }
         }
       }
@@ -268,6 +316,12 @@
             "state" : "translated",
             "value" : "Fernlet tiene desactivado compartir con Salud, así que no guardó nada ahí. Puedes activarlo en Configuración › Salud."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 中与“健康”的共享已关闭，因此没有向“健康”保存任何内容。你可以在“设置 › 健康”中打开。"
+          }
         }
       }
     },
@@ -297,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se actualizó el acceso a Salud (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已更新“健康”访问权限：%@。"
           }
         }
       }
@@ -328,6 +388,12 @@
             "state" : "translated",
             "value" : "Salud no tenía datos del perfil corporal. Se usarán los valores que ingresaste a mano."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“健康”中没有可用的身体资料。将使用手动设置。"
+          }
         }
       }
     },
@@ -357,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo actualizar el perfil desde Salud. Se usarán los valores que ingresaste a mano. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法更新健康资料。将使用手动设置。%@"
           }
         }
       }
@@ -388,6 +460,12 @@
             "state" : "translated",
             "value" : "Se importó el perfil corporal desde Salud."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已从“健康”导入身体资料。"
+          }
         }
       }
     },
@@ -417,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet actualizó ^[%1$lld dato](inflect: true) desde Salud. Para %2$@ se mantienen los valores que ingresaste a mano."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已从“健康”更新 %1$lld 项。以下项目仍使用手动设置：%2$@。"
           }
         }
       }
@@ -448,6 +532,12 @@
             "state" : "translated",
             "value" : "Se actualizó el perfil corporal desde Salud."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已从“健康”更新身体资料。"
+          }
         }
       }
     },
@@ -477,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: la actualización no estuvo disponible. Lo que registras a mano en la app sigue disponible. %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法更新%1$@。仍可在 App 中手动输入。%2$@"
           }
         }
       }
@@ -508,6 +604,12 @@
             "state" : "translated",
             "value" : "Se actualizaron los datos de %@ desde Salud."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已从“健康”更新%@数据。"
+          }
         }
       }
     },
@@ -537,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备上无法使用健康数据。"
           }
         }
       }
@@ -568,6 +676,12 @@
             "state" : "translated",
             "value" : "El registro íntimo está disponible a partir de los 16 años. Fernlet verifica tu rango de edad con Apple: consulta Configuración › Intimidad."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "亲密记录仅限 16 岁及以上使用。Fernlet 会向 Apple 查询你的年龄段，请参阅“设置 › 亲密”。"
+          }
         }
       }
     },
@@ -597,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo actualizar la altura o el peso en Salud. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法更新“健康”中的身高或体重。%@"
           }
         }
       }
@@ -628,6 +748,12 @@
             "state" : "translated",
             "value" : "Para revocar este acceso (%@), abre Configuración > Privacidad y seguridad > Salud > Fernlet. iOS no permite que las apps revoquen los permisos de Salud directamente."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要撤销%@的访问权限，请打开“设置 > 隐私与安全性 > 健康 > Fernlet”。iOS 不允许 App 直接撤销“健康”权限。"
+          }
         }
       }
     },
@@ -657,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "contexto de actividad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "活动情况"
           }
         }
       }
@@ -688,6 +820,12 @@
             "state" : "translated",
             "value" : "Lee los pasos, la energía activa y los minutos de ejercicio, como contexto de tu actividad diaria."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "读取步数、活动能量和锻炼分钟数，了解每日活动情况。"
+          }
         }
       }
     },
@@ -717,6 +855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contexto de actividad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "活动情况"
           }
         }
       }
@@ -748,6 +892,12 @@
             "state" : "translated",
             "value" : "contexto del cuerpo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "身体状况"
+          }
         }
       }
     },
@@ -777,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee el sueño, la frecuencia cardiaca en reposo, la variabilidad de la frecuencia cardiaca, la frecuencia respiratoria y la temperatura de la muñeca mientras duermes, para que tu compañero tenga en cuenta tu recuperación."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "读取睡眠、静息心率、心率变异性、呼吸频率和睡眠时手腕温度，让伙伴了解你的恢复情况。"
           }
         }
       }
@@ -808,6 +964,12 @@
             "state" : "translated",
             "value" : "Contexto del cuerpo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "身体状况"
+          }
         }
       }
     },
@@ -837,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "perfil corporal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "身体资料"
           }
         }
       }
@@ -868,6 +1036,12 @@
             "state" : "translated",
             "value" : "Lee tu edad, sexo biológico, altura y peso de Salud. Fernlet puede guardar en Salud los cambios de altura y peso cuando el acceso a Salud lo permite."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从“健康”读取年龄、生理性别、身高和体重。在“健康”权限允许时，Fernlet 可将身高和体重的变化写回。"
+          }
         }
       }
     },
@@ -897,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perfil corporal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "身体资料"
           }
         }
       }
@@ -928,6 +1108,12 @@
             "state" : "translated",
             "value" : "seguimiento del ciclo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "经期跟踪"
+          }
         }
       }
     },
@@ -957,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee y escribe observaciones del ciclo, como el flujo menstrual, la temperatura corporal basal, el moco cervical, el sangrado intermenstrual y los resultados de las pruebas de ovulación."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "读取和写入周期观察记录，如经量、基础体温、宫颈黏液、经间期出血和排卵测试结果。"
           }
         }
       }
@@ -988,6 +1180,12 @@
             "state" : "translated",
             "value" : "Seguimiento del ciclo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "经期跟踪"
+          }
         }
       }
     },
@@ -1017,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "registro íntimo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "亲密记录"
           }
         }
       }
@@ -1048,6 +1252,12 @@
             "state" : "translated",
             "value" : "Lee y escribe la actividad sexual solo cuando se activa expresamente."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅在明确开启后读取和写入性行为记录。"
+          }
         }
       }
     },
@@ -1077,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro íntimo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "亲密记录"
           }
         }
       }
@@ -1108,6 +1324,12 @@
             "state" : "translated",
             "value" : "mindfulness"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正念"
+          }
         }
       }
     },
@@ -1137,6 +1359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guarda en Salud las sesiones de mindfulness que completas en Fernlet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将在 Fernlet 中完成的正念练习写入“健康”。"
           }
         }
       }
@@ -1168,6 +1396,12 @@
             "state" : "translated",
             "value" : "Mindfulness"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正念"
+          }
         }
       }
     },
@@ -1197,6 +1431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "registro de entrenamientos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练记录"
           }
         }
       }
@@ -1228,6 +1468,12 @@
             "state" : "translated",
             "value" : "Lee y guarda entrenamientos en Salud para que Fernlet y Fitness estén sincronizados."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在“健康”中读取和写入训练，让 Fernlet 与“健身”保持同步。"
+          }
         }
       }
     },
@@ -1257,6 +1503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro de entrenamientos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练记录"
           }
         }
       }
