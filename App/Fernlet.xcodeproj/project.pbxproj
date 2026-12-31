@@ -273,6 +273,8 @@
 				"Fonts/DMSans-Bold.ttf",
 				"Fonts/DMSans-Medium.ttf",
 				"Fonts/Fraunces-SemiBold.ttf",
+				"Fonts/PlusJakartaSans-Bold.ttf",
+				"Fonts/PlusJakartaSans-Medium.ttf",
 				GuidedRunAuthority.swift,
 				"GuidedWorkoutRunState+Easing.swift",
 				"GuidedWorkoutRunState+Supersets.swift",
@@ -348,6 +350,8 @@
 				Artwork/WidgetPixelArt.swift,
 				"Fonts/DMSans-Bold.ttf",
 				"Fonts/DMSans-Medium.ttf",
+				"Fonts/PlusJakartaSans-Bold.ttf",
+				"Fonts/PlusJakartaSans-Medium.ttf",
 				WidgetPixelCompanion.swift,
 			);
 			target = A7C400000000000000000043 /* FernletWatchWidgets */;
@@ -843,6 +847,7 @@
 				"es-419",
 				"es-MX",
 				fr,
+				vi,
 			);
 			mainGroup = 6869C2D92FB8D39D0098A0F3;
 			minimizedProjectReferenceProxies = 1;

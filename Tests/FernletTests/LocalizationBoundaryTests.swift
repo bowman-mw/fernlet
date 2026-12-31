@@ -7683,6 +7683,21 @@ struct LocalizationBoundaryTests {
             reason: "PostScript name of the bundled DM Sans Medium face — see the Fraunces entry."
         ),
         UIKitTargetToken(
+            path: "App/FernletMessagesExtension/FernletMessagesCard.swift",
+            literal: "PlusJakartaSans-Regular",
+            reason: "PostScript name of the bundled Plus Jakarta Sans Regular face, the Vietnamese body face — see the Fraunces entry."
+        ),
+        UIKitTargetToken(
+            path: "App/FernletMessagesExtension/FernletMessagesCard.swift",
+            literal: "PlusJakartaSans-Medium",
+            reason: "PostScript name of the bundled Plus Jakarta Sans Medium face — see the Fraunces entry."
+        ),
+        UIKitTargetToken(
+            path: "App/FernletMessagesExtension/FernletMessagesCard.swift",
+            literal: "vi",
+            reason: "The language code prefix matched against the bundle's localization to pick the body face. A token, never display text."
+        ),
+        UIKitTargetToken(
             path: "App/FernletMessagesExtension/FernletMessagesCardCopy.swift",
             literal: "FernletMessagesExtension.appex",
             reason: """

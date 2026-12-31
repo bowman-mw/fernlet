@@ -2,6 +2,7 @@ import Testing
 import UIKit
 import SwiftUI
 @testable import Fernlet
+import FernletDomainModel
 import FernletUI
 
 /// Verifies every bundled design-system font is registered (`FernletFonts.register()`) and resolvable
@@ -24,6 +25,9 @@ struct FernletFontRegistrationTests {
         "DMSans-Regular.ttf":          ("DMSans-OFL", "The DM Sans Project Authors"),
         "DMSans-Medium.ttf":           ("DMSans-OFL", "The DM Sans Project Authors"),
         "DMSans-Bold.ttf":             ("DMSans-OFL", "The DM Sans Project Authors"),
+        "PlusJakartaSans-Regular.ttf":    ("PlusJakartaSans-OFL", "The Plus Jakarta Sans Project Authors"),
+        "PlusJakartaSans-Medium.ttf":     ("PlusJakartaSans-OFL", "The Plus Jakarta Sans Project Authors"),
+        "PlusJakartaSans-Bold.ttf":       ("PlusJakartaSans-OFL", "The Plus Jakarta Sans Project Authors"),
     ]
 
     /// OFL 1.1 condition 2 lets the fonts ship inside the app only if each copy carries the copyright
@@ -75,6 +79,24 @@ struct FernletFontRegistrationTests {
         #expect(plist.contains("<string>DMSans-Bold.ttf</string>"), "the widget extension does not register DM Sans Bold")
         #expect(FileManager.default.fileExists(atPath: RepoRoot.url("App/FernletWidgets/Fonts/DMSans-Bold.ttf").path),
                 "the widget extension lost its copy of DM Sans Bold")
+    }
+
+    /// DM Sans lacks most Vietnamese letters: Vietnamese alone names the stand-in face.
+    @Test func onlyVietnameseSwapsTheBodyFace() {
+        for language in FernletLanguage.allCases {
+            let name = FernletFontName.face("DMSans-14pt", vietnamese: "PlusJakartaSans-Regular", in: language)
+            #expect(name == (language == .vietnamese ? "PlusJakartaSans-Regular" : "DMSans-14pt"))
+        }
+    }
+
+    /// The widget extension carries all three weights of the Vietnamese body face, beside its license.
+    @Test func theWidgetExtensionRegistersItsOwnVietnameseFaces() throws {
+        let plist = try RepoRoot.source("App/FernletWidgets/Info.plist")
+        for file in ["PlusJakartaSans-Regular.ttf", "PlusJakartaSans-Medium.ttf", "PlusJakartaSans-Bold.ttf"] {
+            #expect(plist.contains("<string>\(file)</string>"), "the widget extension does not register \(file)")
+            #expect(FileManager.default.fileExists(atPath: RepoRoot.url("App/FernletWidgets/Fonts/" + file).path),
+                    "the widget extension lost its copy of \(file)")
+        }
     }
 
     @Test func everyTypeRoleProducesAFont() {

@@ -5,7 +5,7 @@
 //  Settings → Privacy & data → Acknowledgments (the owner's pick, 2026-10-25): the notices the
 //  licenses of Fernlet's software, fonts and data ask it to carry. CryptoSwift's license requires an
 //  acknowledgment in the product and asks every binary distribution to keep its notice, so the screen
-//  draws the required sentence and the whole license; the four font families get their copyright
+//  draws the required sentence and the whole license; the five font families get their copyright
 //  lines and their OFL texts; the food data gets where it comes from.
 //
 //  The notices are read from the files the app bundle carries — `Acknowledgments/CryptoSwift-
@@ -51,12 +51,13 @@ nonisolated enum AcknowledgmentNotices {
     static let bip39LicenseResource = "BIP39-LICENSE"
 
     /// The families FernletUI bundles (``FernletFonts``), in the order the screen lists them. The screen's copy
-    /// says "four"; `AcknowledgmentsTests` holds this table to the OFL files that bundle carries.
+    /// says "five"; `AcknowledgmentsTests` holds this table to the OFL files that bundle carries.
     static let fontFamilies: [FontFamily] = [
         FontFamily(name: "Fraunces", licenseResource: "Fraunces-OFL"),
         FontFamily(name: "DM Serif Display", licenseResource: "DMSerifDisplay-OFL"),
         FontFamily(name: "Instrument Serif", licenseResource: "InstrumentSerif-OFL"),
         FontFamily(name: "DM Sans", licenseResource: "DMSans-OFL"),
+        FontFamily(name: "Plus Jakarta Sans", licenseResource: "PlusJakartaSans-OFL"),
     ]
 
     /// The opening words of the sentence CryptoSwift's license tells every redistribution to keep.
@@ -231,7 +232,7 @@ struct AcknowledgmentsView: View {
     /// section, a row per family.
     private var fontsSection: some View {
         FernletFramedSection(header: Text("Fonts")) {
-            paragraph(Text("Fernlet's lettering uses four font families under the SIL Open Font License 1.1. Each license travels inside the app beside its font."))
+            paragraph(Text("Fernlet's lettering uses five font families under the SIL Open Font License 1.1. Each license travels inside the app beside its font."))
             ForEach(fontNotices) { font in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: font.family.name)
