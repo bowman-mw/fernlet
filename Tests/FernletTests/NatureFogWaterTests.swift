@@ -44,7 +44,8 @@ struct NatureFogWaterTests {
 
     /// A region 30 to 35 N, 85 to 80 W with one river along `course` and `lakes` (middle, square metres in thousands).
     private static func region(_ course: [GeoPoint], width: Int, lakes: [(GeoPoint, Int)] = []) throws -> WorldMapRegion {
-        let steps = { (point: GeoPoint) in (Int(((point.latitude - 30) * 1e4).rounded()), Int(((point.longitude + 85) * 1e4).rounded())) }
+        // Longitude first, as the file has them.
+        let steps = { (point: GeoPoint) in (Int(((point.longitude + 85) * 1e4).rounded()), Int(((point.latitude - 30) * 1e4).rounded())) }
         var body = varint(1) + varint(50) + varint(width) + varint(course.count), last = (0, 0)
         for point in course.map(steps) { body += signed(point.0 - last.0) + signed(point.1 - last.1); last = point }
         body += varint(lakes.count)
@@ -61,7 +62,7 @@ struct NatureFogWaterTests {
 
     /// The hexes within `metres` of `point` that draw as water.
     private static func wet(round point: GeoPoint, within metres: Double, shore: any WorldShoreReading, rivers: WorldDrawnRivers?) -> Set<HexCell> {
-        Set(MercatorHexGrid.cells(around: point, within: metres)
+        Set(MercatorHexGrid.disc(around: point, radius: metres)
             .filter { NatureFogWater.isWater(MercatorHexGrid.centreGeo(of: $0), shore: shore, rivers: rivers) })
     }
 
