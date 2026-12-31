@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import FernletDomainModel
+@testable import AIProviders
 @testable import FoodCatalog
 @testable import Fernlet
 
@@ -85,6 +86,18 @@ struct RegionalFoodsTests {
             + Self.definitions().measured.map(\.name)
         for name in names {
             #expect(base.exactMatch(normalizedName: FoodItemSearch.normalized(name)) == nil, "\(name)")
+        }
+    }
+
+    /// A recipe import takes a regional food only where nothing else fits, a rule it reads from the category's
+    /// first word: every row of the layer must start with a place on that list.
+    @Test func everyRegionalCategoryIsOnTheRecipeImportersList() throws {
+        let ids = try BundledFoodLayersTests.ids(inResource: BundledFoodLayers.regionalResourceName)
+        let rows = FoodCatalog.bundled().items(ids: ids.compactMap(UUID.init(uuidString:)))
+        #expect(rows.count == ids.count)
+        for row in rows {
+            let category = FoodItemSearch.normalized(row.category)
+            #expect(RecipeFoodWords.regionalCategories.contains(where: category.hasPrefix), "\(row.name): \(row.category)")
         }
     }
 
