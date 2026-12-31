@@ -222,6 +222,8 @@
 				GuidedWorkoutRunState.swift,
 				GuidedWorkoutRunStateStore.swift,
 				LiveActivityRunReflecting.swift,
+				WalkActivityAttributes.swift,
+				WalkCardRules.swift,
 				WorkoutActivityAttributes.swift,
 				WorkoutActivityLoadText.swift,
 				WorkoutActivityZoneText.swift,
