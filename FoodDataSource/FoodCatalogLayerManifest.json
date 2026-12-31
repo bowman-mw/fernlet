@@ -109,17 +109,17 @@
         "url": "https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas",
         "note": "Read once outside the repository, 2026-12-02; not needed to rebuild the layer."
       },
-      "decision": "Owner, 2026-12-02: both lists approved row by row.",
+      "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the Vietnamese dishes (ids from 2001), lists A and B of the proposal.",
       "counts": {
         "spain": 87,
-        "dishes": 70,
-        "written": 157
+        "dishes": 179,
+        "written": 266
       },
       "output": {
         "file": "FernletKit/Sources/FoodCatalog/Resources/FoodCatalogRegional.sqlite",
-        "rows": 157,
-        "bytes": 163840,
-        "sha256": "94b315824ed4a966f7eb4f1f4f9d88823516e75e8f1e3c83c034ddcf398392a0"
+        "rows": 266,
+        "bytes": 270336,
+        "sha256": "f526df2477d4640e7a7ca17a22bf44166ca5721ca0337af2c5fa875b2bafa618"
       }
     }
   }

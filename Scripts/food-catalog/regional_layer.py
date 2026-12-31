@@ -3,14 +3,16 @@
 
 Owner decisions of 2026-12-02: Spain's everyday foods, each the middle value (median) of its labels in
 AESAN's 2022 database of foods sold in Spain, and regional dishes (mostly Mexico's) worked out from USDA
-foods and an ingredient list in grams. The definitions, every number and where it came from are
+foods and an ingredient list in grams, and of 2026-12-30: Vietnamese dishes worked out the same way (no
+Vietnamese food table allows reuse). The definitions, every number and where it came from are
 FoodDataSource/RegionalFoods.json, which the owner reviewed row by row; this script only turns it into the
 layers' own schema (generic_layers.write_layer), so it needs no download and no network.
 
 Rules:
   * names are English first with the food's own name in them ("Serrano ham (jamón serrano)"), because the
     catalog's identity is English; the Spanish name a person sees is FoodNames-es.json's;
-  * ids are `00000000-0000-5000-8003-<id>` for AESAN's foods and `…-8004-<id>` for the dishes, never reused;
+  * ids are `00000000-0000-5000-8003-<id>` for AESAN's foods and `…-8004-<id>` for the dishes, never reused; Vietnam's
+    dishes are numbered from 2001, which is how the app knows them (RegionalFoods.vietnameseDishIDPrefix);
   * per 100 g (100 ml for drinks and carton soups, as their labels state), macros rounded half-up to whole
     grams like the other layers; AESAN gives saturates, sugars and salt (sodium = salt / 2.5) and no vitamins;
   * a drink's alcohol is `RegionalFoods.alcoholGrams` in the app (the runtime schema has no column for it);
@@ -32,6 +34,8 @@ DEFINITIONS = os.path.join(layers.REPO, "FoodDataSource/RegionalFoods.json")
 OUT = os.path.join(layers.RESOURCES, "FoodCatalogRegional.sqlite")
 AESAN_PREFIX, DISH_PREFIX = "00000000-0000-5000-8003-", "00000000-0000-5000-8004-"
 MAX_FOODS = 1_000
+REGIONS = {"MX": ("Mexico - ", "mexico"), "ES": ("Spain - ", "spain"), "VN": ("Vietnam - ", "vietnam")}
+VIETNAM_IDS = range(2_001, 3_000)
 MACRO_TOLERANCE = 1.0    # grams per 100 g, a dish against its own ingredients
 
 
@@ -56,6 +60,9 @@ def aesan_row(food):
 
 
 def dish_row(food, catalog):
+    if food["region"] not in REGIONS or (food["region"] == "VN") != (food["id"] in VIETNAM_IDS):
+        sys.exit(f"{food['name']}: id {food['id']} does not go with region {food['region']}")
+    category, tag = REGIONS[food["region"]]
     totals = {"protein": 0.0, "carbs": 0.0, "fat": 0.0}
     for item in food["ingredients"]:
         found = catalog.get(item["id"])
@@ -69,11 +76,11 @@ def dish_row(food, catalog):
             sys.exit(f"{food['name']}: {key} {food['per100g'][key]} in the file, {computed:.2f} from its ingredients")
     per = food["per100g"]
     return {"id": DISH_PREFIX + "%012d" % food["id"], "name": food["name"], "brand": "Fernlet's estimate",
-            "category": ("Mexico - " if food["region"] == "MX" else "Spain - ") + food["category"],
+            "category": category + food["category"],
             "source": "fernletEstimate", "dataType": layers.LAYER_DATA_TYPE,
             "protein": half_up(per["protein"]), "carbs": half_up(per["carbs"]), "fat": half_up(per["fat"]),
             "micros": {k: layers.number(repr(v)) for k, v in food["micronutrients"].items()},
-            "tags": ["regional", "mexico" if food["region"] == "MX" else "spain"], "portions": portions(food)}
+            "tags": ["regional", tag], "portions": portions(food)}
 
 
 def catalog_rows():

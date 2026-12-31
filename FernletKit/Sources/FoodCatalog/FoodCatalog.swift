@@ -103,7 +103,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// - Parameter homeRegion: The device's region, injected by tests.
     public init(source: BundledFoodSource, homeRegion: String? = Locale.current.region?.identifier) {
         self.source = source
-        self.homeRegion = homeRegion.flatMap { RegionalFoods.source(leadingInRegion: $0) == nil ? nil : $0 }
+        self.homeRegion = homeRegion.flatMap { RegionalFoods.hasLeadingFoods(inRegion: $0) ? $0 : nil }
     }
 
     /// Convenience for production: opens the bundled `FoodCatalog.sqlite` together with the rows that
@@ -379,7 +379,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         ranking: FoodSearchRanking = .standard
     ) -> [FoodItem] {
         let typed = context == .userTyped
-        // In Spain, Spain's own foods lead the US rows for the same words (owner, 2026-12-02).
+        // In Spain and in Vietnam, the region's own foods lead the US rows for the same words (owner, 2026-12-02, 2026-12-30).
         guard typed, let region = homeRegion, limit > 0 else {
             let rows = languageResults(
                 for: query, limit: limit, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking)
