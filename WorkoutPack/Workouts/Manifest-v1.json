@@ -1360,8 +1360,8 @@
     },
     {
       "path": "Text-v1/de.json",
-      "bytes": 150350,
-      "sha256": "2ee9cb4e8a47a264c3aa20283c19db815cda477af85794c8d9c3276d10062f34"
+      "bytes": 150757,
+      "sha256": "2cbeb1e74303fb4b789cb2e59425e73233095bdbff57bec4eae9195f6dd9ff40"
     },
     {
       "path": "Text-v1/en.json",
