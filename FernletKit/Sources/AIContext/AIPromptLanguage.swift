@@ -127,6 +127,9 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .spanish:
             ["Use neutral Latin American Spanish.",
              "Address the person informally, with tú, never usted."]
+        case .chinese:
+            ["Use Simplified Chinese as written in mainland China, in short, plain, warm sentences.",
+             "Address the person with 你, never 您."]
         }
     }
 
@@ -136,6 +139,8 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         switch language {
         case .english: false
         case .spanish: true
+        // 你 and a Chinese adjective carry no gender.
+        case .chinese: false
         }
     }
 }

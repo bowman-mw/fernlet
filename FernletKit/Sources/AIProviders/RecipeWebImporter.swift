@@ -1446,7 +1446,7 @@ public enum RecipeWebImporter {
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
-        let unmarked = RecipeLineNoise.withoutMacroNotes(RecipeLineFoods.withoutMarks(RecipeLineAmounts.withLostFigures(RecipeLineText.line(foldingVulgarFractions(text)))))
+        let unmarked = RecipeLineNoise.withoutMacroNotes(RecipeLineFoods.withoutMarks(RecipeLineAmounts.withLostFigures(RecipeLineText.line(foldingVulgarFractions(ChineseTextSpacing.amountFirst(languages.spaced(text)))))))
             .trimmingCharacters(in: CharacterSet(charactersIn: "*,;|").union(.whitespacesAndNewlines))
         let plain = RecipeLineText.replacing(#"(?<=\p{L}{4})[.!]+$"#, in: unmarked, with: "", caseless: false)
         let counted = RecipeLineAmounts.leadingMultiple(RecipeLineAmounts.withoutHedge(plain))
