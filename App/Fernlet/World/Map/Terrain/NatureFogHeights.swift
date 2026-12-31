@@ -93,7 +93,7 @@ nonisolated final class NatureFogHeightReader: Sendable {
                 read.shade.map(WorldHeightLook.fogShadeStep) ?? 0)
     }
 
-    /// Whether `point`, the centre of `cell`, lies in any downloaded park.
+    /// Whether `point`, the centre of `cell`, lies in a downloaded park that clears towns (``WorldLandRegion/Park/clearsTowns``).
     func isPark(_ cell: HexCell, at point: GeoPoint) -> Bool {
         guard !heights.regions.isEmpty, point.isValid else { return false }
         let block = Block(rows: Int((Double(cell.r) / Double(Self.blockRows)).rounded(.down)),
@@ -101,7 +101,7 @@ nonisolated final class NatureFogHeightReader: Sendable {
         let first = block.rows * Self.blockRows
         let rows = parks.withLock { parks in
             if let known = parks.blocks[block] { return known }
-            let index = parks.index ?? WorldParkIndex(regions: heights.regions)
+            let index = parks.index ?? WorldParkIndex(regions: heights.regions, isWanted: \.clearsTowns)
             parks.index = index
             let west = Double(block.step) * Self.blockWidth
             let found = index.rows(latitudes: (0..<Self.blockRows).map { MercatorHexGrid.centreGeo(of: HexCell(q: cell.q, r: first + $0)).latitude },
