@@ -223,7 +223,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ %2$@, Eiweiß %3$@ Gramm, Kohlenhydrate %4$@ Gramm, Fett %5$@ Gramm"
+            "value" : "%1$@ %2$@, Eiweiß %3$@ Gramm, Kohlen­hydrate %4$@ Gramm, Fett %5$@ Gramm"
           }
         },
         "en" : {
@@ -3302,7 +3302,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@, %2$lld Gramm Eiweiß, %3$lld Gramm Kohlenhydrate, %4$lld Gramm Fett"
+            "value" : "%1$@, %2$lld Gramm Eiweiß, %3$lld Gramm Kohlen­hydrate, %4$lld Gramm Fett"
           }
         },
         "en" : {
@@ -4542,7 +4542,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@, Eiweiß %2$@ Gramm, Kohlenhydrate %3$@ Gramm, Fett %4$@ Gramm"
+            "value" : "%1$@, Eiweiß %2$@ Gramm, Kohlen­hydrate %3$@ Gramm, Fett %4$@ Gramm"
           }
         },
         "en" : {
@@ -5090,7 +5090,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@h"
+            "value" : "%@ h"
           }
         },
         "es" : {
@@ -12559,7 +12559,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldg"
+            "value" : "%lld g"
           }
         },
         "es" : {
@@ -12587,7 +12587,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldh"
+            "value" : "%lld h"
           }
         },
         "es" : {
@@ -12794,7 +12794,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lldg"
+            "value" : "+%lld g"
           }
         },
         "es" : {
@@ -15097,7 +15097,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ein Wiederherstellungscode besteht aus 12 Wörtern, die deine verschlüsselten Backups öffnen, wenn der iCloud-Schlüsselbund dieses iPhones jemals verloren geht, zum Beispiel auf einem neuen iPhone ohne ihn oder nachdem die verschlüsselten Daten von iCloud zurückgesetzt wurden."
+            "value" : "Ein Wiederherstellungs­code besteht aus 12 Wörtern, die deine verschlüsselten Backups öffnen, wenn der iCloud-Schlüsselbund dieses iPhones jemals verloren geht, zum Beispiel auf einem neuen iPhone ohne ihn oder nachdem die verschlüsselten Daten von iCloud zurückgesetzt wurden."
           }
         },
         "es" : {
@@ -15125,7 +15125,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ein Wiederherstellungsgerät ist registriert."
+            "value" : "Ein Wiederherstellungs­gerät ist registriert."
           }
         },
         "es" : {
@@ -15841,7 +15841,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "KI-Aktivitätsprotokoll"
+            "value" : "KI-Aktivitäts­protokoll"
           }
         },
         "es" : {
@@ -16424,7 +16424,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hinzufügen"
+            "value" : "Hinzu­fügen"
           }
         },
         "es" : {
@@ -18176,7 +18176,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zum Abendessen hinzufügen"
+            "value" : "Zum Abend­essen hinzufügen"
           }
         },
         "es" : {
@@ -18204,7 +18204,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zum Mittagessen hinzufügen"
+            "value" : "Zum Mittag­essen hinzufügen"
           }
         },
         "es" : {
@@ -21919,7 +21919,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erscheinungsbild"
+            "value" : "Erscheinungs­bild"
           }
         },
         "es" : {
@@ -22688,7 +22688,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet fragt, wenn du zum ersten Mal ein Training einträgst oder eine Gesundheitsfunktion öffnest."
+            "value" : "Fernlet fragt, wenn du zum ersten Mal ein Training einträgst oder eine Gesundheits­funktion öffnest."
           }
         },
         "es" : {
@@ -24054,7 +24054,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungsgerät sein"
+            "value" : "Wiederherstellungs­gerät sein"
           }
         },
         "es" : {
@@ -25200,7 +25200,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hol dein Wiederherstellungsgerät"
+            "value" : "Hol dein Wiederherstellungs­gerät"
           }
         },
         "es" : {
@@ -25397,7 +25397,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Von Hand"
+            "value" : "Manuell"
           }
         },
         "es" : {
@@ -25762,7 +25762,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kalorienzahlen bleiben überall sonst ausgeblendet. Diese hier bestimmt nur, wie sich Eiweiß, Fett und Kohlenhydrate aufteilen."
+            "value" : "Kalorienzahlen bleiben überall sonst ausgeblendet. Diese hier bestimmt nur, wie sich Eiweiß, Fett und Kohlen­hydrate aufteilen."
           }
         },
         "es" : {
@@ -26269,7 +26269,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kohlenhydrate"
+            "value" : "Kohlen­hydrate"
           }
         },
         "es" : {
@@ -26297,7 +26297,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kohlenhydrate füllen die Kalorien, die Eiweiß und Fett übrig lassen. Leere ein Feld, damit Fernlet es wieder nach deinem Ziel und Profil festlegt."
+            "value" : "Kohlen­hydrate füllen die Kalorien, die Eiweiß und Fett übrig lassen. Leere ein Feld, damit Fernlet es wieder nach deinem Ziel und Profil festlegt."
           }
         },
         "es" : {
@@ -26325,7 +26325,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kohlenhydrate füllen den Platz, den Eiweiß und Fett lassen. Leere ein Feld, damit Fernlet es wieder nach deinem Ziel und Profil festlegt."
+            "value" : "Kohlen­hydrate füllen den Platz, den Eiweiß und Fett lassen. Leere ein Feld, damit Fernlet es wieder nach deinem Ziel und Profil festlegt."
           }
         },
         "es" : {
@@ -27446,7 +27446,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prüf vor dem Sichern die Portionsgröße und die Nährwerte. Fernlet nimmt dieses Produkt erst nach deiner Bestätigung in deinen lokalen Lebensmittelkatalog auf."
+            "value" : "Prüf vor dem Sichern die Portionsgröße und die Nährwerte. Fernlet nimmt dieses Produkt erst nach deiner Bestätigung in deinen lokalen Lebensmittel­katalog auf."
           }
         },
         "es" : {
@@ -30251,7 +30251,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verbindungsinspektor"
+            "value" : "Verbindungs­inspektor"
           }
         },
         "es" : {
@@ -30279,7 +30279,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Der Verbindungsinspektor erfasst Diagnosedaten zum Koppeln in der Nähe, um Probleme lokal zu beheben."
+            "value" : "Der Verbindungs­inspektor erfasst Diagnosedaten zum Koppeln in der Nähe, um Probleme lokal zu beheben."
           }
         },
         "es" : {
@@ -30335,7 +30335,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verbindungsprotokoll"
+            "value" : "Verbindungs­protokoll"
           }
         },
         "es" : {
@@ -36776,7 +36776,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entwicklerwerkzeuge"
+            "value" : "Entwickler­werkzeuge"
           }
         },
         "es" : {
@@ -43533,7 +43533,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet kann bei Open Food Facts nachsehen, einer freien, offenen Lebensmitteldatenbank. Nur die Nummer dieses Barcodes wird gesendet, nichts über dich."
+            "value" : "Fernlet kann bei Open Food Facts nachsehen, einer freien, offenen Lebensmittel­datenbank. Nur die Nummer dieses Barcodes wird gesendet, nichts über dich."
           }
         },
         "es" : {
@@ -45367,7 +45367,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet braucht deinen Code oder Face ID, bevor es einen Wiederherstellungscode prüft."
+            "value" : "Fernlet braucht deinen Code oder Face ID, bevor es einen Wiederherstellungs­code prüft."
           }
         },
         "es" : {
@@ -45395,7 +45395,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet braucht deinen Code oder Face ID, bevor es einen Wiederherstellungscode zeigt."
+            "value" : "Fernlet braucht deinen Code oder Face ID, bevor es einen Wiederherstellungs­code zeigt."
           }
         },
         "es" : {
@@ -45538,7 +45538,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet vergleicht still deine aktuelle Herzfrequenzvariabilität und Ruheherzfrequenz mit deinem eigenen üblichen Bereich aus den letzten Wochen, nie mit den Werten anderer. Tage, an denen du dich viel bewegt hast, dich krank gemeldet hast oder Anzeichen dafür da waren, dass du etwas ausbrütest, werden berücksichtigt. So wirkt ein hartes Training nicht wie eine harte Woche."
+            "value" : "Fernlet vergleicht still deine aktuelle Herzfrequenz­variabilität und Ruheherzfrequenz mit deinem eigenen üblichen Bereich aus den letzten Wochen, nie mit den Werten anderer. Tage, an denen du dich viel bewegt hast, dich krank gemeldet hast oder Anzeichen dafür da waren, dass du etwas ausbrütest, werden berücksichtigt. So wirkt ein hartes Training nicht wie eine harte Woche."
           }
         },
         "es" : {
@@ -46264,7 +46264,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet sendet nur die Nummer dieses Barcodes an Open Food Facts, eine freie, offene Lebensmitteldatenbank, und zeigt dir, was es findet, bevor etwas gesichert wird. Ab dann schlägt es einen unbekannten Barcode nach, sobald du ihn scannst. Wenn du das erlaubst, wird „Nährwertsuche im Web“ eingeschaltet. Damit kann auch ein Produkt, nach dessen Namen du suchst, an DuckDuckGo gehen. Es werden kein Account, keine Cookies und keine Gesundheitsdaten gesendet. Du kannst es jederzeit in den Einstellungen ausschalten, und jede Suche wird nur auf diesem Gerät vermerkt, im KI-Aktivitätsprotokoll."
+            "value" : "Fernlet sendet nur die Nummer dieses Barcodes an Open Food Facts, eine freie, offene Lebensmittel­datenbank, und zeigt dir, was es findet, bevor etwas gesichert wird. Ab dann schlägt es einen unbekannten Barcode nach, sobald du ihn scannst. Wenn du das erlaubst, wird „Nährwertsuche im Web“ eingeschaltet. Damit kann auch ein Produkt, nach dessen Namen du suchst, an DuckDuckGo gehen. Es werden kein Account, keine Cookies und keine Gesundheitsdaten gesendet. Du kannst es jederzeit in den Einstellungen ausschalten, und jede Suche wird nur auf diesem Gerät vermerkt, im KI-Aktivitäts­protokoll."
           }
         },
         "es" : {
@@ -47974,7 +47974,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lebensmittelabgleich"
+            "value" : "Lebensmittel­abgleich"
           }
         },
         "es" : {
@@ -54244,7 +54244,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Halte beide iPhones zusammen. Eines davon ist das iPhone, das du schützt; das andere wird sein Wiederherstellungsgerät und hat dann den einzigen Schlüssel, der es wieder öffnen kann."
+            "value" : "Halte beide iPhones zusammen. Eines davon ist das iPhone, das du schützt; das andere wird sein Wiederherstellungs­gerät und hat dann den einzigen Schlüssel, der es wieder öffnen kann."
           }
         },
         "es" : {
@@ -56918,7 +56918,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importieren"
+            "value" : "Import"
           }
         },
         "es" : {
@@ -58852,7 +58852,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Es hat mehr Kalorien, als Eiweiß, Kohlenhydrate und Fett zusammen ergeben. Alkohol würde den Unterschied erklären."
+            "value" : "Es hat mehr Kalorien, als Eiweiß, Kohlen­hydrate und Fett zusammen ergeben. Alkohol würde den Unterschied erklären."
           }
         },
         "es" : {
@@ -63417,7 +63417,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lokale Hinweise aus deinen Einträgen, auf diesem Gerät berechnet."
+            "value" : "Lokal aus deinen Einträgen berechnet."
           }
         },
         "es" : {
@@ -64147,7 +64147,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trag eine Mahlzeit zweimal zum Abendessen ein, dann landet sie hier und ist mit einem Tippen eingetragen."
+            "value" : "Trag eine Mahlzeit zweimal zum Abend­essen ein, dann landet sie hier und ist mit einem Tippen eingetragen."
           }
         },
         "es" : {
@@ -64175,7 +64175,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trag eine Mahlzeit zweimal zum Mittagessen ein, dann landet sie hier und ist mit einem Tippen eingetragen."
+            "value" : "Trag eine Mahlzeit zweimal zum Mittag­essen ein, dann landet sie hier und ist mit einem Tippen eingetragen."
           }
         },
         "es" : {
@@ -64254,7 +64254,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noch einmal eintragen"
+            "value" : "Erneut eintragen"
           }
         },
         "es" : {
@@ -64474,7 +64474,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Noch einmal eintragen"
+            "value" : "Erneut eintragen"
           }
         },
         "es" : {
@@ -65385,7 +65385,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trägt ein Abendessen ein"
+            "value" : "Trägt ein Abend­essen ein"
           }
         },
         "es" : {
@@ -65413,7 +65413,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trägt ein Mittagessen ein"
+            "value" : "Trägt ein Mittag­essen ein"
           }
         },
         "es" : {
@@ -65997,7 +65997,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud-Schlüsselbund verloren? Dein Wiederherstellungscode kann diese Backups auf diesem iPhone öffnen."
+            "value" : "iCloud-Schlüsselbund verloren? Dein Wiederherstellungs­code kann diese Backups auf diesem iPhone öffnen."
           }
         },
         "es" : {
@@ -66081,7 +66081,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Optionen mit weniger Kohlenhydraten, ohne strenges Zählen."
+            "value" : "Optionen mit weniger Kohlen­hydraten, ohne strenges Zählen."
           }
         },
         "es" : {
@@ -66551,7 +66551,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungscode erstellen"
+            "value" : "Wiederherstellungs­code erstellen"
           }
         },
         "es" : {
@@ -66579,7 +66579,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einen Wiederherstellungscode erstellen?"
+            "value" : "Einen Wiederherstellungs­code erstellen?"
           }
         },
         "es" : {
@@ -67448,7 +67448,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Im Lebensmittelkatalog gefunden."
+            "value" : "Im Lebensmittel­katalog gefunden."
           }
         },
         "es" : {
@@ -67882,7 +67882,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mahlzeiten"
+            "value" : "Mahl­zeiten"
           }
         },
         "es" : {
@@ -72039,7 +72039,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Keine Verbindungssitzungen aufgezeichnet."
+            "value" : "Keine Verbindungs­sitzungen aufgezeichnet."
           }
         },
         "es" : {
@@ -73217,7 +73217,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Für diesen iCloud-Account wurde kein Wiederherstellungscode erstellt."
+            "value" : "Für diesen iCloud-Account wurde kein Wiederherstellungs­code erstellt."
           }
         },
         "es" : {
@@ -77550,7 +77550,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nur Kraftübungen füllen den Kraftteil einer Einheit, und eine Beweglichkeitsdehnung kann zum Cool-down gehören. Übungen für Schnellkraft, Balance und Cardio sind zum Eintragen da."
+            "value" : "Nur Kraftübungen füllen den Kraftteil einer Einheit, und eine Beweglichkeits­dehnung kann zum Cool-down gehören. Übungen für Schnellkraft, Balance und Cardio sind zum Eintragen da."
           }
         },
         "es" : {
@@ -84520,7 +84520,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Datenschutzerklärung"
+            "value" : "Datenschutz­erklärung"
           }
         },
         "es" : {
@@ -84889,7 +84889,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "„Privat“ öffnet sich dann mit einem Tippen. Deine Einträge bleiben auf diesem iPhone verschlüsselt, und nichts wird gelöscht. Das Entsperren mit %@, dein Zwangscode und jedes Wiederherstellungsgerät werden entfernt."
+            "value" : "„Privat“ öffnet sich dann mit einem Tippen. Deine Einträge bleiben auf diesem iPhone verschlüsselt, und nichts wird gelöscht. Das Entsperren mit %@, dein Zwangscode und jedes Wiederherstellungs­gerät werden entfernt."
           }
         },
         "es" : {
@@ -86459,7 +86459,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Liest und schreibt Zyklusbeobachtungen wie Blutung und Temperatur."
+            "value" : "Liest und schreibt Zyklus­beobachtungen wie Blutung und Temperatur."
           }
         },
         "es" : {
@@ -87539,7 +87539,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungscode"
+            "value" : "Wiederherstellungs­code"
           }
         },
         "es" : {
@@ -87567,7 +87567,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wörter für Wiederherstellungscodes"
+            "value" : "Wörter für Wiederherstellungs­codes"
           }
         },
         "es" : {
@@ -87595,7 +87595,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungscodes bestehen aus Wörtern der englischen BIP39-Wortliste von Marek Palatinus, Pavol Rusnak, Aaron Voisine und Sean Bowe, unverändert verwendet unter der MIT-Lizenz. Fernlet verwendet nur die Wörter, nicht den Rest von BIP39."
+            "value" : "Wiederherstellungs­codes bestehen aus Wörtern der englischen BIP39-Wortliste von Marek Palatinus, Pavol Rusnak, Aaron Voisine und Sean Bowe, unverändert verwendet unter der MIT-Lizenz. Fernlet verwendet nur die Wörter, nicht den Rest von BIP39."
           }
         },
         "es" : {
@@ -87623,7 +87623,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungscodes sind gerade nicht verfügbar."
+            "value" : "Wiederherstellungs­codes sind gerade nicht verfügbar."
           }
         },
         "es" : {
@@ -87651,7 +87651,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungsgerät"
+            "value" : "Wiederherstellungs­gerät"
           }
         },
         "es" : {
@@ -89267,7 +89267,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungsgerät entfernen"
+            "value" : "Wiederherstellungs­gerät entfernen"
           }
         },
         "es" : {
@@ -89295,7 +89295,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungsgerät entfernen?"
+            "value" : "Wiederherstellungs­gerät entfernen?"
           }
         },
         "es" : {
@@ -93607,7 +93607,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quietscheentchen"
+            "value" : "Badeente"
           }
         },
         "es" : {
@@ -96142,7 +96142,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rezepte und Produkte suchen"
+            "value" : "Rezept oder Produkt"
           }
         },
         "es" : {
@@ -96198,7 +96198,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einstellungen durchsuchen"
+            "value" : "Suchen"
           }
         },
         "es" : {
@@ -98205,7 +98205,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungsgerät einrichten"
+            "value" : "Wiederherstellungs­gerät einrichten"
           }
         },
         "es" : {
@@ -99994,7 +99994,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zeigt die Taste für den Verbindungsinspektor und unter „Album“ › „Freunde in der Nähe“ die Option „Erzwingen“, die Abstandsvorgaben umgeht."
+            "value" : "Zeigt die Taste für den Verbindungs­inspektor und unter „Album“ › „Freunde in der Nähe“ die Option „Erzwingen“, die Abstandsvorgaben umgeht."
           }
         },
         "es" : {
@@ -101585,7 +101585,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einige enthaltene Lebensmittel stammen aus dem Canadian Nutrient File 2026 von Health Canada, und zwar die kanadischen, die keine Kopien von USDA-Daten sind. Fernlet rundet Eiweiß, Kohlenhydrate und Fett auf ganze Gramm und lässt die übrigen Werte wie veröffentlicht."
+            "value" : "Einige enthaltene Lebensmittel stammen aus dem Canadian Nutrient File 2026 von Health Canada, und zwar die kanadischen, die keine Kopien von USDA-Daten sind. Fernlet rundet Eiweiß, Kohlen­hydrate und Fett auf ganze Gramm und lässt die übrigen Werte wie veröffentlicht."
           }
         },
         "es" : {
@@ -101926,7 +101926,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kreist etwas in deinem Kopf?"
+            "value" : "Was beschäftigt dich?"
           }
         },
         "es" : {
@@ -102433,7 +102433,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Alltagslebensmittel aus Spanien stammen aus der Datenbank 2022 der in Spanien verkauften Lebensmittel, veröffentlicht von AESAN, der spanischen Behörde für Lebensmittelsicherheit. Fernlet hat die Daten verändert: Jedes Lebensmittel ist der mittlere Wert der Angaben auf den Produktetiketten, gerundet auf ganze Gramm Eiweiß, Kohlenhydrate und Fett."
+            "value" : "Die Alltags­lebensmittel aus Spanien stammen aus der Datenbank 2022 der in Spanien verkauften Lebensmittel, veröffentlicht von AESAN, der spanischen Behörde für Lebensmittel­sicherheit. Fernlet hat die Daten verändert: Jedes Lebensmittel ist der mittlere Wert der Angaben auf den Produktetiketten, gerundet auf ganze Gramm Eiweiß, Kohlen­hydrate und Fett."
           }
         },
         "es" : {
@@ -103609,7 +103609,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beginne auf deinem anderen iPhone: Öffne Einstellungen → App-Sperre → Wiederherstellungsgerät, wähle „Das ist das Wiederherstellungsgerät“ und scanne den Code, der dort erscheint."
+            "value" : "Beginne auf deinem anderen iPhone: Öffne Einstellungen → App-Sperre → Wiederherstellungs­gerät, wähle „Das ist das Wiederherstellungs­gerät“ und scanne den Code, der dort erscheint."
           }
         },
         "es" : {
@@ -107201,7 +107201,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Textfarben passen sich von selbst an, damit jede Beschriftung lesbar bleibt. Eiweiß, Kohlenhydrate und Fett behalten überall ihre Farben, und Herzen bleiben rot."
+            "value" : "Textfarben passen sich von selbst an, damit jede Beschriftung lesbar bleibt. Eiweiß, Kohlen­hydrate und Fett behalten überall ihre Farben, und Herzen bleiben rot."
           }
         },
         "es" : {
@@ -107655,7 +107655,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jenes iPhone kann dieses dann nicht mehr wiederherstellen. Deine Daten bleiben unverändert – aber wenn du die Wiederherstellungssperre erneut aktivierst, musst du zuerst ein Gerät registrieren."
+            "value" : "Jenes iPhone kann dieses dann nicht mehr wiederherstellen. Deine Daten bleiben unverändert – aber wenn du die Wiederherstellungs­sperre erneut aktivierst, musst du zuerst ein Gerät registrieren."
           }
         },
         "es" : {
@@ -108019,13 +108019,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Das ist %lld Wort. Ein Wiederherstellungscode hat 12."
+                  "value" : "Das ist %lld Wort. Ein Wiederherstellungs­code hat 12."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Das sind %lld Wörter. Ein Wiederherstellungscode hat 12."
+                  "value" : "Das sind %lld Wörter. Ein Wiederherstellungs­code hat 12."
                 }
               }
             }
@@ -108766,7 +108766,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Der Wiederherstellungscode öffnet nur Backups. Er ersetzt nie den Fernlet-Code zum Entsperren. Fernlet fragt nur hier danach, unter „Datenschutz & Daten“. Gib ihn also nirgendwo sonst ein."
+            "value" : "Der Wiederherstellungs­code öffnet nur Backups. Er ersetzt nie den Fernlet-Code zum Entsperren. Fernlet fragt nur hier danach, unter „Datenschutz & Daten“. Gib ihn also nirgendwo sonst ein."
           }
         },
         "es" : {
@@ -110210,7 +110210,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das Wiederherstellungsgerät braucht keine eigene App-Sperre, und nichts darüber wird irgendwo anders als auf diesen beiden iPhones gespeichert."
+            "value" : "Das Wiederherstellungs­gerät braucht keine eigene App-Sperre, und nichts darüber wird irgendwo anders als auf diesen beiden iPhones gespeichert."
           }
         },
         "es" : {
@@ -110238,7 +110238,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Wiederherstellungssperre braucht ein zweites eigenes iPhone, das persönlich registriert wird. Es hat die einzige Kopie des Schlüssels, der dieses iPhone wieder öffnen kann – Fernlet legt diesen Schlüssel nie in die Cloud, und ein Gerät lässt sich nicht aus der Ferne registrieren."
+            "value" : "Die Wiederherstellungs­sperre braucht ein zweites eigenes iPhone, das persönlich registriert wird. Es hat die einzige Kopie des Schlüssels, der dieses iPhone wieder öffnen kann – Fernlet legt diesen Schlüssel nie in die Cloud, und ein Gerät lässt sich nicht aus der Ferne registrieren."
           }
         },
         "es" : {
@@ -111217,7 +111217,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Diese Werte ergeben sich aus deinem Ziel, deinem Profil, deiner Aktivität und deiner Ernährungsweise. Tippe eine Zahl ein, um einen eigenen festzulegen. Kohlenhydrate füllen die Kalorien, die Eiweiß und Fett übrig lassen."
+            "value" : "Diese Werte ergeben sich aus deinem Ziel, deinem Profil, deiner Aktivität und deiner Ernährungsweise. Tippe eine Zahl ein, um einen eigenen festzulegen. Kohlen­hydrate füllen die Kalorien, die Eiweiß und Fett übrig lassen."
           }
         },
         "es" : {
@@ -111245,7 +111245,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Diese Werte ergeben sich aus deinem Ziel, deinem Profil, deiner Aktivität und deiner Ernährungsweise. Tippe eine Zahl ein, um einen eigenen festzulegen. Kohlenhydrate füllen den Platz, den Eiweiß und Fett lassen."
+            "value" : "Diese Werte ergeben sich aus deinem Ziel, deinem Profil, deiner Aktivität und deiner Ernährungsweise. Tippe eine Zahl ein, um einen eigenen festzulegen. Kohlen­hydrate füllen den Platz, den Eiweiß und Fett lassen."
           }
         },
         "es" : {
@@ -113040,7 +113040,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das ist das Wiederherstellungsgerät"
+            "value" : "Das ist das Wiederherstellungs­gerät"
           }
         },
         "es" : {
@@ -113097,7 +113097,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das ist nicht dein aktueller Wiederherstellungscode. Wenn du einen neuen Code erstellt hast, verwende den."
+            "value" : "Das ist nicht dein aktueller Wiederherstellungs­code. Wenn du einen neuen Code erstellt hast, verwende den."
           }
         },
         "es" : {
@@ -113724,7 +113724,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das setzt den Schlüssel wieder ein, den dein Wiederherstellungsgerät bekommen hat. Wenn du seitdem eine neue App-Sperre eingerichtet hast, geht alles verloren, was du damit geschrieben hast – alles davor wird wiederhergestellt."
+            "value" : "Das setzt den Schlüssel wieder ein, den dein Wiederherstellungs­gerät bekommen hat. Wenn du seitdem eine neue App-Sperre eingerichtet hast, geht alles verloren, was du damit geschrieben hast – alles davor wird wiederhergestellt."
           }
         },
         "es" : {
@@ -117779,7 +117779,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schalte zuerst ein verschlüsseltes Backup ein. Ein Wiederherstellungscode öffnet verschlüsselte Backups, und noch gibt es keins, das er öffnen könnte."
+            "value" : "Schalte zuerst ein verschlüsseltes Backup ein. Ein Wiederherstellungs­code öffnet verschlüsselte Backups, und noch gibt es keins, das er öffnen könnte."
           }
         },
         "es" : {
@@ -118033,7 +118033,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beim Ausschalten werden die Aktivitäts-, Zyklus- und anderen Health-Daten entfernt, die Fernlet auf diesem Gerät zwischengespeichert hat. Deine Daten bleiben in Health. Ausschalten?"
+            "value" : "Beim Ausschalten werden die Aktivitäts-, Zyklus- und anderen Health-Daten entfernt, die Fernlet auf diesem Gerät zwischen­gespeichert hat. Deine Daten bleiben in Health. Ausschalten?"
           }
         },
         "es" : {
@@ -118380,7 +118380,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gib die 12 Wörter deines Wiederherstellungscodes der Reihe nach ein. Die ersten vier Buchstaben jedes Worts reichen."
+            "value" : "Gib die 12 Wörter deines Wiederherstellungs­codes der Reihe nach ein. Die ersten vier Buchstaben jedes Worts reichen."
           }
         },
         "es" : {
@@ -119197,7 +119197,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Speichereinstellungen werden aktualisiert …"
+            "value" : "Speicher­einstellungen werden aktualisiert …"
           }
         },
         "es" : {
@@ -119339,7 +119339,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungscode verwenden"
+            "value" : "Wiederherstellungs­code verwenden"
           }
         },
         "es" : {
@@ -120633,7 +120633,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kleiderschrank"
+            "value" : "Schrank"
           }
         },
         "es" : {
@@ -121772,7 +121772,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wochensummen"
+            "value" : "Wochen­summen"
           }
         },
         "es" : {
@@ -123046,7 +123046,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wenn „Live-Flugzeuge in der Nähe“ eingeschaltet ist, stammen die Flugzeuge auf der Weltkarte von adsb.lol, einem von Freiwilligen gespeisten Gemeinschaftsprojekt zur Flugverfolgung, unter der Open Database License (ODbL). Fernlet zeichnet sie und speichert nichts über sie."
+            "value" : "Wenn „Live-Flugzeuge in der Nähe“ eingeschaltet ist, stammen die Flugzeuge auf der Weltkarte von adsb.lol, einem von Freiwilligen gespeisten Gemeinschafts­projekt zur Flugverfolgung, unter der Open Database License (ODbL). Fernlet zeichnet sie und speichert nichts über sie."
           }
         },
         "es" : {
@@ -123295,7 +123295,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wenn das eingeschaltet ist, vergleicht Fernlet behutsam deine Herzfrequenzvariabilität, Ruheherzfrequenz, Atemfrequenz und Handgelenktemperatur im Schlaf aus Health mit deinem eigenen üblichen Bereich, nie mit dem anderer. Fernlet merkt dann vielleicht leise an, wenn dein Körper etwas angespannter wirkt als sonst. Wird nur auf diesem Gerät geschätzt und gespeichert."
+            "value" : "Wenn das eingeschaltet ist, vergleicht Fernlet behutsam deine Herzfrequenz­variabilität, Ruheherzfrequenz, Atemfrequenz und Handgelenk­temperatur im Schlaf aus Health mit deinem eigenen üblichen Bereich, nie mit dem anderer. Fernlet merkt dann vielleicht leise an, wenn dein Körper etwas angespannter wirkt als sonst. Wird nur auf diesem Gerät geschätzt und gespeichert."
           }
         },
         "es" : {
@@ -123431,7 +123431,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wenn du einen Barcode scannst, den Fernlet nicht kennt, kann es ihn sofort bei Open Food Facts nachschlagen, einer freien, offenen Lebensmitteldatenbank. Nur die Nummer des Barcodes wird gesendet. Wenn du „Nährwertsuche im Web“ in den Einstellungen ausschaltest, hört das auf."
+            "value" : "Wenn du einen Barcode scannst, den Fernlet nicht kennt, kann es ihn sofort bei Open Food Facts nachschlagen, einer freien, offenen Lebensmittel­datenbank. Nur die Nummer des Barcodes wird gesendet. Wenn du „Nährwertsuche im Web“ in den Einstellungen ausschaltest, hört das auf."
           }
         },
         "es" : {
@@ -124252,7 +124252,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wort %lld gehört nicht zu den Wörtern für Wiederherstellungscodes. Prüf die Schreibweise."
+            "value" : "Wort %lld gehört nicht zu den Wörtern für Wiederherstellungs­codes. Prüf die Schreibweise."
           }
         },
         "es" : {
@@ -131400,7 +131400,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Eiweiß und Fett liegen allein schon über deinem Kalorienziel. Deshalb bleiben die Kohlenhydrate bei einem sanften Minimum, und die Summe liegt etwas über deinen Kalorien."
+            "value" : "Dein Eiweiß und Fett liegen allein schon über deinem Kalorienziel. Deshalb bleiben die Kohlen­hydrate bei einem sanften Minimum, und die Summe liegt etwas über deinen Kalorien."
           }
         },
         "es" : {
@@ -131428,7 +131428,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Eiweiß und Fett lassen weniger Platz als das Minimum an Kohlenhydraten. Deshalb liegt die Summe etwas über deinen Kalorien."
+            "value" : "Dein Eiweiß und Fett lassen weniger Platz als das Minimum an Kohlen­hydraten. Deshalb liegt die Summe etwas über deinen Kalorien."
           }
         },
         "es" : {
@@ -131484,7 +131484,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein echter Code – der, der deine Daten öffnet. Fernlet entsperrt damit den Schlüssel, den es gleich für dein Wiederherstellungsgerät versiegelt, und der Schlüssel verlässt dieses iPhone nie unversiegelt."
+            "value" : "Dein echter Code – der, der deine Daten öffnet. Fernlet entsperrt damit den Schlüssel, den es gleich für dein Wiederherstellungs­gerät versiegelt, und der Schlüssel verlässt dieses iPhone nie unversiegelt."
           }
         },
         "es" : {
@@ -131598,7 +131598,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Wiederherstellungscode ist eingerichtet. Bewahre das Papier an einem sicheren Ort auf. Wenn du es verlierst, erstelle hier einen neuen Code: Der alte funktioniert dann nicht mehr."
+            "value" : "Dein Wiederherstellungs­code ist eingerichtet. Bewahre das Papier an einem sicheren Ort auf. Wenn du es verlierst, erstelle hier einen neuen Code: Der alte funktioniert dann nicht mehr."
           }
         },
         "es" : {
@@ -131696,7 +131696,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deine versiegelten Tagebuch-, Zyklus- und Intimitätsnotizen sind noch auf diesem iPhone. Dein Wiederherstellungsgerät hat den Schlüssel dazu. Du scannst Codes zwischen den beiden iPhones, bestätigst dort die Anfrage und wählst dann hier einen neuen Code."
+            "value" : "Deine versiegelten Tagebuch-, Zyklus- und Intimitätsnotizen sind noch auf diesem iPhone. Dein Wiederherstellungs­gerät hat den Schlüssel dazu. Du scannst Codes zwischen den beiden iPhones, bestätigst dort die Anfrage und wählst dann hier einen neuen Code."
           }
         },
         "es" : {
@@ -132033,7 +132033,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Übliches zum Abendessen"
+            "value" : "Dein Übliches zum Abend­essen"
           }
         },
         "es" : {
@@ -132061,7 +132061,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Übliches zum Mittagessen"
+            "value" : "Dein Übliches zum Mittag­essen"
           }
         },
         "es" : {
@@ -134896,7 +134896,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nachrichten an Freunde in der Nähe sind ausgeschaltet, weil für diesen Apple Account Kommunikationslimits festgelegt sind. Wer den Account verwaltet, kann das in der Bildschirmzeit ändern."
+            "value" : "Nachrichten an Freunde in der Nähe sind ausgeschaltet, weil für diesen Apple Account Kommunikations­limits festgelegt sind. Wer den Account verwaltet, kann das in der Bildschirmzeit ändern."
           }
         },
         "en" : {
@@ -135148,7 +135148,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das Eintragen von Intimität ist ausgeschaltet, weil für diesen Apple Account Kommunikationslimits festgelegt sind. Wer den Account verwaltet, kann das in der Bildschirmzeit ändern."
+            "value" : "Das Eintragen von Intimität ist ausgeschaltet, weil für diesen Apple Account Kommunikations­limits festgelegt sind. Wer den Account verwaltet, kann das in der Bildschirmzeit ändern."
           }
         },
         "en" : {
@@ -136027,7 +136027,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eiweiß · Kohlenhydrate · Fett"
+            "value" : "Eiweiß · Kohlen­hydrate · Fett"
           }
         },
         "en" : {
@@ -136207,7 +136207,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ Gramm Eiweiß, %2$@ Gramm Kohlenhydrate, %3$@ Gramm Fett"
+            "value" : "%1$@ Gramm Eiweiß, %2$@ Gramm Kohlen­hydrate, %3$@ Gramm Fett"
           }
         },
         "en" : {
@@ -139345,7 +139345,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Von jeder Mahlzeit gehen Name, Kalorien, Eiweiß, Kohlenhydrate und Fett mit. Fotos der Mahlzeiten und wo du gegessen hast, bleiben außen vor."
+            "value" : "Von jeder Mahlzeit gehen Name, Kalorien, Eiweiß, Kohlen­hydrate und Fett mit. Fotos der Mahlzeiten und wo du gegessen hast, bleiben außen vor."
           }
         },
         "en" : {
@@ -162771,7 +162771,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stimmungsschwankungen"
+            "value" : "Stimmungs­schwankungen"
           }
         },
         "en" : {
@@ -163929,7 +163929,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "KI-Aktivitätsprotokoll"
+            "value" : "KI-Aktivitäts­protokoll"
           }
         },
         "en" : {
@@ -164109,7 +164109,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "deine zwischengespeicherten Health-Werte"
+            "value" : "deine zwischen­gespeicherten Health-Werte"
           }
         },
         "en" : {
@@ -165261,7 +165261,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "deine Speichereinstellungen"
+            "value" : "deine Speicher­einstellungen"
           }
         },
         "en" : {
@@ -166413,7 +166413,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Wiederherstellungsgerät hat Fernlet gebeten, diese Daten aufzugeben, statt sie zurückzugeben. Es wurde nichts wiederhergestellt. Du kannst unter Einstellungen → App-Sperre neu beginnen."
+            "value" : "Dein Wiederherstellungs­gerät hat Fernlet gebeten, diese Daten aufzugeben, statt sie zurückzugeben. Es wurde nichts wiederhergestellt. Du kannst unter Einstellungen → App-Sperre neu beginnen."
           }
         },
         "en" : {
@@ -166593,7 +166593,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mit diesem Code wurde kein Wiederherstellungsgerät eingerichtet. Prüfe ihn und versuch es noch einmal."
+            "value" : "Mit diesem Code wurde kein Wiederherstellungs­gerät eingerichtet. Prüfe ihn und versuch es noch einmal."
           }
         },
         "en" : {
@@ -166629,7 +166629,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet konnte nicht auf die Identitätsschlüssel dieses iPhone zugreifen. Schließe das hier und versuch es noch einmal."
+            "value" : "Fernlet konnte nicht auf die Identitäts­schlüssel dieses iPhone zugreifen. Schließe das hier und versuch es noch einmal."
           }
         },
         "en" : {
@@ -166737,7 +166737,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Für dieses iPhone ist kein Wiederherstellungsgerät eingerichtet."
+            "value" : "Für dieses iPhone ist kein Wiederherstellungs­gerät eingerichtet."
           }
         },
         "en" : {
@@ -166809,7 +166809,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jenes iPhone ist nicht das Wiederherstellungsgerät, mit dem dieses eingerichtet wurde."
+            "value" : "Jenes iPhone ist nicht das Wiederherstellungs­gerät, mit dem dieses eingerichtet wurde."
           }
         },
         "en" : {
@@ -166845,7 +166845,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieses iPhone kann diese Anfrage nicht öffnen – es ist nicht das Wiederherstellungsgerät dafür."
+            "value" : "Dieses iPhone kann diese Anfrage nicht öffnen – es ist nicht das Wiederherstellungs­gerät dafür."
           }
         },
         "en" : {
@@ -166881,7 +166881,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das ist der eigene Code dieses iPhone. Ein Wiederherstellungsgerät muss ein anderes iPhone sein."
+            "value" : "Das ist der eigene Code dieses iPhone. Ein Wiederherstellungs­gerät muss ein anderes iPhone sein."
           }
         },
         "en" : {
@@ -167133,7 +167133,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wiederherstellungssperre aktivieren?"
+            "value" : "Wiederherstellungs­sperre aktivieren?"
           }
         },
         "en" : {
@@ -167169,7 +167169,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wenn du deinen Zwangscode eingibst, werden Code, Face ID und Schlüssel dieses iPhone vernichtet, deine versiegelten Notizen aber behalten. Niemand, der dieses iPhone in der Hand hat, kann sie öffnen – auch du nicht. Sie lassen sich nur persönlich wieder öffnen, mit dem Wiederherstellungsgerät, das du unten registriert hast. Wenn dieses Gerät verloren geht, gelöscht wird oder Fernlet neu installiert, sind deine versiegelten Notizen endgültig weg."
+            "value" : "Wenn du deinen Zwangscode eingibst, werden Code, Face ID und Schlüssel dieses iPhone vernichtet, deine versiegelten Notizen aber behalten. Niemand, der dieses iPhone in der Hand hat, kann sie öffnen – auch du nicht. Sie lassen sich nur persönlich wieder öffnen, mit dem Wiederherstellungs­gerät, das du unten registriert hast. Wenn dieses Gerät verloren geht, gelöscht wird oder Fernlet neu installiert, sind deine versiegelten Notizen endgültig weg."
           }
         },
         "en" : {
@@ -167205,7 +167205,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieses iPhone verliert den Zugang. Nur dein Wiederherstellungsgerät kann es wieder öffnen."
+            "value" : "Dieses iPhone verliert den Zugang. Nur dein Wiederherstellungs­gerät kann es wieder öffnen."
           }
         },
         "en" : {
@@ -167241,7 +167241,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Auf deinem Wiederherstellungsgerät wegschließen"
+            "value" : "Auf deinem Wiederherstellungs­gerät wegschließen"
           }
         },
         "en" : {
@@ -167421,7 +167421,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Richte unten ein Wiederherstellungsgerät ein, bevor du das auswählst."
+            "value" : "Richte unten ein Wiederherstellungs­gerät ein, bevor du das auswählst."
           }
         },
         "en" : {
@@ -167457,7 +167457,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Wiederherstellungsgerät hat noch den Schlüssel von vor dieser App-Sperre. Richte es neu ein, bevor du das auswählst."
+            "value" : "Dein Wiederherstellungs­gerät hat noch den Schlüssel von vor dieser App-Sperre. Richte es neu ein, bevor du das auswählst."
           }
         },
         "en" : {
@@ -168621,7 +168621,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aus dem Lebensmittelkatalog ausgewählt."
+            "value" : "Aus dem Lebensmittel­katalog ausgewählt."
           }
         },
         "en" : {
@@ -179142,7 +179142,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kohlenhydrate wurden von %1$@ auf %2$@ geändert."
+            "value" : "Kohlen­hydrate wurden von %1$@ auf %2$@ geändert."
           }
         },
         "en" : {
@@ -184744,7 +184744,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nichts auf der Liste. Wähl Abendessen aus, dann landet hier, was dafür nötig ist."
+            "value" : "Nichts auf der Liste. Wähl Abend­essen aus, dann landet hier, was dafür nötig ist."
           }
         },
         "en" : {
@@ -185176,7 +185176,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abendessen wählen"
+            "value" : "Abend­essen wählen"
           }
         },
         "en" : {
@@ -185286,13 +185286,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld Abendessen hinzufügen"
+                  "value" : "%lld Abend­essen hinzufügen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld Abendessen hinzufügen"
+                  "value" : "%lld Abend­essen hinzufügen"
                 }
               }
             }
@@ -186001,7 +186001,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Welche Abendessen?"
+            "value" : "Welche Abend­essen?"
           }
         },
         "en" : {
@@ -189123,7 +189123,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Rumpfrotationsmaschine ist nicht mehr im Heimstudio"
+            "value" : "Die Rumpfrotations­maschine ist nicht mehr im Heimstudio"
           }
         },
         "en" : {
@@ -196427,7 +196427,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "WG: Milch und Öl für alle, Abendessen getrennt"
+            "value" : "WG: Milch und Öl für alle, Abend­essen getrennt"
           }
         },
         "en" : {
@@ -200374,7 +200374,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Haushalte sind ausgeschaltet, weil für diesen Apple Account Kommunikationslimits gelten. Wer ihn verwaltet, kann das in „Bildschirmzeit“ ändern. Nichts wird gelöscht."
+            "value" : "Haushalte sind ausgeschaltet, weil für diesen Apple Account Kommunikations­limits gelten. Wer ihn verwaltet, kann das in „Bildschirmzeit“ ändern. Nichts wird gelöscht."
           }
         },
         "en" : {
@@ -207858,13 +207858,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%1$lld Abendessen ist nicht mitgezählt, weil das Rezept nicht auf diesem %2$@ ist."
+                  "value" : "%1$lld Abend­essen ist nicht mitgezählt, weil das Rezept nicht auf diesem %2$@ ist."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%1$lld Abendessen sind nicht mitgezählt, weil das Rezept nicht auf diesem %2$@ ist."
+                  "value" : "%1$lld Abend­essen sind nicht mitgezählt, weil das Rezept nicht auf diesem %2$@ ist."
                 }
               }
             }
@@ -214965,7 +214965,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einstellungen"
+            "value" : "Optionen"
           }
         },
         "en" : {
@@ -219859,7 +219859,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kohlenhydrate"
+            "value" : "Kohlen­hydrate"
           }
         },
         "en" : {
@@ -221505,7 +221505,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein erster Tagebuchmoment landet hier."
+            "value" : "Dein erster Tagebuch­moment landet hier."
           }
         },
         "en" : {
@@ -221854,13 +221854,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Du hast %lld Tagebuchmoment geschrieben."
+                  "value" : "Du hast %lld Tagebuch­moment geschrieben."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Du hast %lld Tagebuchmomente geschrieben."
+                  "value" : "Du hast %lld Tagebuch­momente geschrieben."
                 }
               }
             }
@@ -221947,7 +221947,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Du hast deinen ersten Tagebuchmoment geschrieben."
+            "value" : "Du hast deinen ersten Tagebuch­moment geschrieben."
           }
         },
         "en" : {
@@ -221983,7 +221983,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deine Tagebuchmomente sammeln sich hier."
+            "value" : "Deine Tagebuch­momente sammeln sich hier."
           }
         },
         "en" : {
@@ -227895,7 +227895,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kreativstudio"
+            "value" : "Atelier"
           }
         },
         "en" : {
@@ -234655,7 +234655,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pro Portion: %1$lld g Eiweiß, %2$lld g Kohlenhydrate, %3$lld g Fett"
+            "value" : "Pro Portion: %1$lld g Eiweiß, %2$lld g Kohlen­hydrate, %3$lld g Fett"
           }
         },
         "en" : {
@@ -234691,7 +234691,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pro Portion: %1$lld kcal, %2$lld g Eiweiß, %3$lld g Kohlenhydrate, %4$lld g Fett"
+            "value" : "Pro Portion: %1$lld kcal, %2$lld g Eiweiß, %3$lld g Kohlen­hydrate, %4$lld g Fett"
           }
         },
         "en" : {
@@ -235897,7 +235897,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "vor allem Kohlenhydrate"
+            "value" : "vor allem Kohlen­hydrate"
           }
         },
         "en" : {
@@ -235933,7 +235933,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "vor allem Kohlenhydrate und Fett"
+            "value" : "vor allem Kohlen­hydrate und Fett"
           }
         },
         "en" : {
@@ -236041,7 +236041,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "vor allem Eiweiß und Kohlenhydrate"
+            "value" : "vor allem Eiweiß und Kohlen­hydrate"
           }
         },
         "en" : {
@@ -236077,7 +236077,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "vor allem Eiweiß, Kohlenhydrate und Fett"
+            "value" : "vor allem Eiweiß, Kohlen­hydrate und Fett"
           }
         },
         "en" : {
@@ -236149,7 +236149,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Überprüfung, um deinen Wiederherstellungscode zu erstellen oder zu prüfen."
+            "value" : "Überprüfung, um deinen Wiederherstellungs­code zu erstellen oder zu prüfen."
           }
         },
         "en" : {
@@ -237049,7 +237049,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zartbitterschokolade"
+            "value" : "Zartbitter­schokolade"
           }
         },
         "en" : {
@@ -241684,7 +241684,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "KI-Aktivitätsprotokoll"
+            "value" : "KI-Aktivitäts­protokoll"
           }
         },
         "en" : {
@@ -242044,7 +242044,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erscheinungsbild"
+            "value" : "Erscheinungs­bild"
           }
         },
         "en" : {
@@ -242080,7 +242080,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erscheinungsbild › Hintergründe"
+            "value" : "Erscheinungs­bild › Hintergründe"
           }
         },
         "en" : {
@@ -242116,7 +242116,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erscheinungsbild › Gefühle des Begleiters"
+            "value" : "Erscheinungs­bild › Gefühle des Begleiters"
           }
         },
         "en" : {
@@ -242152,7 +242152,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erscheinungsbild › Widgets auf „Start“"
+            "value" : "Erscheinungs­bild › Widgets auf „Start“"
           }
         },
         "en" : {
@@ -242224,7 +242224,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verbindungsprotokoll"
+            "value" : "Verbindungs­protokoll"
           }
         },
         "en" : {
@@ -242260,7 +242260,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verbindungsprotokoll › Verlauf"
+            "value" : "Verbindungs­protokoll › Verlauf"
           }
         },
         "en" : {
@@ -243118,7 +243118,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Datenschutzerklärung"
+            "value" : "Datenschutz­erklärung"
           }
         },
         "en" : {
@@ -243681,7 +243681,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "KI-Aktivitätsprotokoll"
+            "value" : "KI-Aktivitäts­protokoll"
           }
         },
         "en" : {
@@ -244365,7 +244365,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verbindungsinspektor"
+            "value" : "Verbindungs­inspektor"
           }
         },
         "en" : {
@@ -244833,7 +244833,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ernährungsvorlieben"
+            "value" : "Ernährungs­vorlieben"
           }
         },
         "en" : {
@@ -246237,7 +246237,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Datenschutzerklärung"
+            "value" : "Datenschutz­erklärung"
           }
         },
         "en" : {
@@ -247937,7 +247937,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schulterprobleme, nur Hotel-Fitnessräume"
+            "value" : "Schulter, nur Hotelgym"
           }
         },
         "es" : {
@@ -248111,7 +248111,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Du hast heute markiert, dass es dir nicht gut geht. Die Bereitschaft ruht deshalb bis morgen."
+            "value" : "Du hast heute markiert, dass es dir nicht gut geht. Die Bereit­schaft ruht deshalb bis morgen."
           }
         },
         "en" : {
@@ -248327,7 +248327,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Herzfrequenzvariabilität"
+            "value" : "Herzfrequenz­variabilität"
           }
         },
         "en" : {
@@ -248759,7 +248759,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trainingsintensität"
+            "value" : "Trainings­intensität"
           }
         },
         "en" : {
@@ -249155,7 +249155,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Energietrend"
+            "value" : "Energie­trend"
           }
         },
         "en" : {
@@ -249191,7 +249191,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bereitschaft"
+            "value" : "Bereit­schaft"
           }
         },
         "en" : {
@@ -249299,7 +249299,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stimmungstrend"
+            "value" : "Stimmungs­trend"
           }
         },
         "en" : {
@@ -250398,7 +250398,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tagebuchmomente"
+            "value" : "Tagebuch­momente"
           }
         },
         "en" : {
@@ -250434,7 +250434,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tagebuchmoment"
+            "value" : "Tagebuch­moment"
           }
         },
         "en" : {
@@ -250794,7 +250794,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ein Tagebuchmoment"
+            "value" : "ein Tagebuch­moment"
           }
         },
         "en" : {
@@ -253528,7 +253528,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ernährungsübersichten pro Tag (Summen für Kalorien, Makro- und Mikronährstoffe, Namen der Mahlzeiten)"
+            "value" : "Ernährungs­übersichten pro Tag (Summen für Kalorien, Makro- und Mikronährstoffe, Namen der Mahlzeiten)"
           }
         },
         "en" : {
@@ -272037,7 +272037,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eiweiß %1$lld von %2$lld Gramm, Kohlenhydrate %3$lld von %4$lld, Fett %5$lld von %6$lld."
+            "value" : "Eiweiß %1$lld von %2$lld Gramm, Kohlen­hydrate %3$lld von %4$lld, Fett %5$lld von %6$lld."
           }
         },
         "en" : {

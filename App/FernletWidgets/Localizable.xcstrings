@@ -2581,7 +2581,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quietscheentchen"
+            "value" : "Badeente"
           }
         },
         "es" : {
@@ -5836,7 +5836,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eiweiß %1$lld von %2$lld Gramm, Kohlenhydrate %3$lld von %4$lld, Fett %5$lld von %6$lld."
+            "value" : "Eiweiß %1$lld von %2$lld Gramm, Kohlen­hydrate %3$lld von %4$lld, Fett %5$lld von %6$lld."
           }
         },
         "en" : {

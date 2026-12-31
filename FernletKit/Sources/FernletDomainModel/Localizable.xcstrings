@@ -4531,7 +4531,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "„%@“ hat weder Übungen noch eine Beschreibung des Konditionstrainings."
+            "value" : "„%@“ hat weder Übungen noch eine Beschreibung des Konditions­trainings."
           }
         },
         "en" : {
@@ -4567,7 +4567,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "„Einheit an Tag %lld“ hat weder Übungen noch eine Beschreibung des Konditionstrainings."
+            "value" : "„Einheit an Tag %lld“ hat weder Übungen noch eine Beschreibung des Konditions­trainings."
           }
         },
         "en" : {
@@ -4675,7 +4675,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieses Konditionstraining hat %1$lld Zeichen. Fernlet nimmt höchstens %2$lld an."
+            "value" : "Dieses Konditions­training hat %1$lld Zeichen. Fernlet nimmt höchstens %2$lld an."
           }
         },
         "en" : {
@@ -16578,7 +16578,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abendessen"
+            "value" : "Abend­essen"
           }
         },
         "en" : {
@@ -16614,7 +16614,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mittagessen"
+            "value" : "Mittag­essen"
           }
         },
         "en" : {
@@ -17946,7 +17946,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kohlenhydrate"
+            "value" : "Kohlen­hydrate"
           }
         },
         "en" : {
@@ -18786,7 +18786,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Kalorien passen nicht zu Eiweiß, Kohlenhydraten und Fett."
+            "value" : "Die Kalorien passen nicht zu Eiweiß, Kohlen­hydraten und Fett."
           }
         },
         "en" : {
@@ -18822,7 +18822,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ballaststoffe und Zucker ergeben zusammen mehr als die gesamten Kohlenhydrate."
+            "value" : "Ballaststoffe und Zucker ergeben zusammen mehr als die gesamten Kohlen­hydrate."
           }
         },
         "en" : {
@@ -33939,7 +33939,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zwei Ganzkörpereinheiten pro Woche. Einfach und nachsichtig."
+            "value" : "Zwei Ganzkörper­einheiten pro Woche. Einfach und nachsichtig."
           }
         },
         "en" : {
@@ -34011,7 +34011,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drei Ganzkörpereinheiten, der effizienteste Weg, alles abzudecken."
+            "value" : "Drei Ganzkörper­einheiten, der effizienteste Weg, alles abzudecken."
           }
         },
         "en" : {
@@ -35550,7 +35550,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eine Mischung aus Kraft- und Muskelaufbautraining."
+            "value" : "Eine Mischung aus Kraft- und Muskelaufbau­training."
           }
         },
         "en" : {
@@ -41533,7 +41533,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Konditionsintervalle - %lld min"
+            "value" : "Konditions­intervalle - %lld min"
           }
         },
         "en" : {

@@ -129,7 +129,7 @@ extension SettingsSearchSynonyms {
         "Delete everything": ["alles löschen", "löschen", "zurücksetzen", "alle daten löschen", "neu anfangen"],
         "AI activity log": ["ki-aktivitätsprotokoll", "ki-aktivität", "ki-protokoll", "ki-anfragen", "ki-verlauf",
                             "prüfung", "was hat mein gerät verlassen", "gesendet"],
-        "Privacy Policy": ["datenschutzerklärung", "datenschutz", "bedingungen", "rechtliches"],
+        "Privacy Policy": ["datenschutzerklärung", "datenschutz", "datenschutzerklärung", "bedingungen", "rechtliches"],
         "Acknowledgments": ["danksagungen", "lizenzen", "lizenz", "open source", "quellen", "schriften", "rechtliches"],
         "Safety & reporting": ["sicherheit & melden", "sicherheit", "melden", "meldung", "blockieren", "missbrauch",
                                "krise", "hilfe", "blockiert", "krisentelefon", "suizid", "erste hilfe"],

@@ -152,7 +152,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Richte ein Wiederherstellungsgerät ein, bevor du diese Reaktion wählst."
+            "value" : "Richte ein Wiederherstellungs­gerät ein, bevor du diese Reaktion wählst."
           }
         },
         "en" : {
@@ -188,7 +188,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Wiederherstellungsgerät hat den Schlüssel aus der Zeit vor dieser App-Sperre. Richte es neu ein, bevor du das wählst."
+            "value" : "Dein Wiederherstellungs­gerät hat den Schlüssel aus der Zeit vor dieser App-Sperre. Richte es neu ein, bevor du das wählst."
           }
         },
         "en" : {
@@ -332,7 +332,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ändere zuerst die Reaktion auf deinen Zwangscode, bevor du dein Wiederherstellungsgerät entfernst."
+            "value" : "Ändere zuerst die Reaktion auf deinen Zwangscode, bevor du dein Wiederherstellungs­gerät entfernst."
           }
         },
         "en" : {
@@ -368,7 +368,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Der Code dieses Wiederherstellungsgeräts war nicht gültig. Scanne ihn noch einmal."
+            "value" : "Der Code dieses Wiederherstellungs­geräts war nicht gültig. Scanne ihn noch einmal."
           }
         },
         "en" : {
@@ -440,7 +440,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Für dieses iPhone ist kein Wiederherstellungsgerät eingerichtet."
+            "value" : "Für dieses iPhone ist kein Wiederherstellungs­gerät eingerichtet."
           }
         },
         "en" : {

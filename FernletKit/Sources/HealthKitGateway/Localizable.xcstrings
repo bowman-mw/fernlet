@@ -152,7 +152,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet konnte die zwischengespeicherten HealthKit-Werte nicht löschen und hat HealthKit deshalb nicht deaktiviert. Bitte versuch es noch einmal."
+            "value" : "Fernlet konnte die zwischen­gespeicherten HealthKit-Werte nicht löschen und hat HealthKit deshalb nicht deaktiviert. Bitte versuch es noch einmal."
           }
         },
         "en" : {
@@ -920,7 +920,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schlaf, Ruheherzfrequenz, Herzfrequenzvariabilität, Atemfrequenz und Handgelenktemperatur im Schlaf lesen, damit der Begleiter deine Erholung berücksichtigt."
+            "value" : "Schlaf, Ruheherzfrequenz, Herzfrequenz­variabilität, Atemfrequenz und Handgelenk­temperatur im Schlaf lesen, damit der Begleiter deine Erholung berücksichtigt."
           }
         },
         "en" : {
@@ -1136,7 +1136,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zyklusbeobachtungen lesen und schreiben, zum Beispiel Menstruationsblutung, Basaltemperatur, Zervixschleim, Zwischenblutungen und Ergebnisse von Ovulationstests."
+            "value" : "Zyklus­beobachtungen lesen und schreiben, zum Beispiel Menstruations­blutung, Basaltemperatur, Zervixschleim, Zwischenblutungen und Ergebnisse von Ovulationstests."
           }
         },
         "en" : {
@@ -1352,7 +1352,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In Fernlet abgeschlossene Achtsamkeitseinheiten in Health schreiben."
+            "value" : "In Fernlet abgeschlossene Achtsamkeits­einheiten in Health schreiben."
           }
         },
         "en" : {
