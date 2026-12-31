@@ -34,6 +34,12 @@
             "state" : "needs_review",
             "value" : "Người ở gần"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "附近的某人"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Người bạn đã gặp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你见过的某人"
           }
         }
       }

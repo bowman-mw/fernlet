@@ -34,6 +34,12 @@
             "state" : "needs_review",
             "value" : "Mở khóa Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解锁 Fernlet"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mật khẩu phải dài 8-64 ký tự"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码须为 8-64 个字符"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "needs_review",
             "value" : "PIN phải gồm đúng 4 chữ số"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 码必须正好是 4 位数字"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "PIN phải gồm đúng 6 chữ số"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 码必须正好是 6 位数字"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "needs_review",
             "value" : "Hãy thiết lập thiết bị khôi phục trước khi chọn phản ứng này."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择此响应前，请先设置恢复设备。"
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thiết bị khôi phục đang giữ khóa từ trước khóa ứng dụng này. Hãy thiết lập lại thiết bị đó trước khi chọn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的恢复设备持有的是当前应用锁之前的密钥。请重新设置恢复设备，再选择此项。"
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "needs_review",
             "value" : "Mã cưỡng ép phải khác mật mã của bạn."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "胁迫密码必须与你的密码不同。"
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nhập lại mật mã để thay đổi mục này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请再次输入密码以更改此项。"
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "needs_review",
             "value" : "Không thể nhập mã cưỡng ép trên loại khóa đó. Hãy gỡ hoặc đổi mã cưỡng ép trước."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这种锁无法输入你的胁迫密码。请先移除或更改胁迫密码。"
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hãy đổi phản ứng cưỡng ép trước khi gỡ thiết bị khôi phục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "移除恢复设备前，请先更改胁迫响应。"
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "needs_review",
             "value" : "Mã của thiết bị khôi phục đó không hợp lệ. Hãy quét lại."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该恢复设备的二维码无效。请重新扫描。"
+          }
         }
       }
     },
@@ -430,6 +496,12 @@
             "state" : "needs_review",
             "value" : "Khóa đó không khớp với dữ liệu niêm phong trên điện thoại này nên không được cài."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该密钥与本机的密封数据不匹配，因此未安装。"
+          }
         }
       }
     },
@@ -465,6 +537,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Điện thoại này chưa thiết lập thiết bị khôi phục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本机没有设置恢复设备。"
           }
         }
       }

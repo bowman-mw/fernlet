@@ -2165,7 +2165,8 @@ public nonisolated enum MealItemSplitter {
     }
 
     public static func items(from description: String, languages: InputLanguages = .current) -> [String] {
-        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Chinese is typed without spaces: "鸡肉和米饭" is read as "鸡肉 和 米饭" (`ChineseTextSpacing`).
+        let trimmed = languages.spaced(description.trimmingCharacters(in: .whitespacesAndNewlines))
         guard trimmed.isEmpty == false else { return [] }
         let packs = languages.packs
         let normalized = splittingPackConnectors(protectingDishNames(in: trimmed, packs: packs), packs: packs)
@@ -2188,7 +2189,8 @@ public nonisolated enum MealItemSplitter {
                 $0.replacingOccurrences(of: protectedSpace, with: " ")
                     .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
             }
-            .filter { $0.count >= shortest }
+            // A Chinese food is often two characters ("米饭"), where an English one of two letters is noise.
+            .filter { $0.count >= shortest || ChineseTextSpacing.holdsHan($0) }
         return pieces.isEmpty ? [unmarked(trimmed)] : pieces
     }
 

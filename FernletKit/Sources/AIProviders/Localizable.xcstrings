@@ -34,6 +34,12 @@
             "state" : "needs_review",
             "value" : "Trợ lý thầm lặng hôm nay nghỉ rồi. Mai mình sẽ thử lại công thức này."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安静小助手今天休息了。我明天会再试这个食谱。"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence đang tắt trên iPhone này, nên không đọc được trang này. Bạn có thể dán văn bản công thức vào thay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这部 iPhone 的 Apple 智能已关闭，无法读取此网页。你可以改为粘贴食谱文字。"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "needs_review",
             "value" : "Trang không trả về HTML đọc được."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "网页没有返回可读取的 HTML。"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Không tải được trang công thức đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法获取该食谱网页。"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "needs_review",
             "value" : "Công thức trích ra thiếu tên hoặc nguyên liệu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "提取出的食谱缺少名称或食材。"
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bộ nhớ tạm không chứa URL hợp lệ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "剪贴板中没有有效的网址。"
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "needs_review",
             "value" : "Apple Intelligence chưa đọc được công thức bằng ngôn ngữ này."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple 智能暂时还读不了这种语言的食谱。"
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence vẫn đang chuẩn bị trên iPhone này. Hãy thử lại liên kết này sau một lúc nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这部 iPhone 上的 Apple 智能还在准备中。请过一会儿再试这个链接。"
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "needs_review",
             "value" : "Thiết bị này không hỗ trợ trích xuất công thức ngay trên máy."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备不支持在设备端提取食谱。"
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Không trích xuất được công thức nào từ trang đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法从该页面提取食谱。"
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "needs_review",
             "value" : "Trang này quá dài để đọc trên iPhone này. Thay vào đó, hãy dán phần chữ của công thức."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这个页面太长，这部 iPhone 读不了。请改为粘贴食谱文字。"
+          }
         }
       }
     },
@@ -429,6 +495,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mất quá nhiều thời gian. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "花的时间太长了。请重试。"
           }
         }
       }

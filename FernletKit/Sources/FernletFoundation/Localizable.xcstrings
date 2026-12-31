@@ -34,6 +34,12 @@
             "state" : "needs_review",
             "value" : "Xác thực sinh trắc học không thành công."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "生物识别验证失败。"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Không dùng được xác thực sinh trắc học."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法使用生物识别验证。"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "needs_review",
             "value" : "Fernlet không truy cập được phần cứng bảo mật của thiết bị này. Hãy đảm bảo iPhone đã mở khóa rồi thử lại."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法访问本设备的安全硬件。请确认 iPhone 已解锁，然后重试。"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Không còn mở được dữ liệu niêm phong trên thiết bị này. Đặt lại khóa ứng dụng để tiếp tục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本设备已无法打开密封数据。请重置应用锁以继续。"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "needs_review",
             "value" : "Khóa đã lưu trên điện thoại này thuộc định dạng cũ mà Fernlet không còn mở. Đặt lại khóa ứng dụng để tiếp tục."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本机保存的密钥是旧格式，Fernlet 已无法打开。请重置应用锁以继续。"
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thử quá nhiều lần. Thử lại sau %lld giờ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多。请 %lld 小时后重试。"
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "needs_review",
             "value" : "Thử quá nhiều lần. Thử lại sau %lld phút."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多。请 %lld 分钟后重试。"
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thử quá nhiều lần. Thử lại sau %lld giây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多。请 %lld 秒后重试。"
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "needs_review",
             "value" : "Fernlet chưa mở được mục này ngay bây giờ. Hãy thử lại sau giây lát."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 现在无法打开此内容。请稍后重试。"
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mục Riêng tư chưa được thiết lập trên iPhone này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 iPhone 尚未设置“私密”。"
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "needs_review",
             "value" : "Lỗi nội bộ: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "内部错误：%@"
+          }
         }
       }
     },
@@ -429,6 +495,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mật mã không đúng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码错误。"
           }
         }
       }
@@ -466,6 +538,12 @@
             "state" : "needs_review",
             "value" : "Thao tác %1$@ trên chuỗi khóa thất bại: %2$@ (%3$d)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "钥匙串 %1$@ 操作失败：%2$@（%3$d）。"
+          }
         }
       }
     },
@@ -501,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thao tác %1$@ trên chuỗi khóa thất bại với trạng thái %2$d."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "钥匙串 %1$@ 操作失败，状态码 %2$d。"
           }
         }
       }
@@ -538,6 +622,12 @@
             "state" : "needs_review",
             "value" : "Không dùng được chuỗi khóa. Đặt mật mã cho thiết bị rồi thử lại."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "钥匙串不可用。请设置设备密码，然后重试。"
+          }
         }
       }
     },
@@ -573,6 +663,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Khóa ứng dụng đang khóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "应用锁已锁定。"
           }
         }
       }
@@ -610,6 +706,12 @@
             "state" : "needs_review",
             "value" : "Chưa thiết lập khóa ứng dụng."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚未设置应用锁。"
+          }
         }
       }
     },
@@ -645,6 +747,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet không xác nhận được đó là bạn, nên chưa đặt mật mã."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法确认是你本人，因此未设置密码。"
           }
         }
       }
@@ -682,6 +790,12 @@
             "state" : "needs_review",
             "value" : "Fernlet cần kiểm tra các mục riêng tư trên iPhone này trước khi đặt mật mã."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置密码前，Fernlet 需要先检查本 iPhone 上的私密条目。"
+          }
         }
       }
     },
@@ -717,6 +831,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tắt mật mã sẽ gỡ thiết bị khôi phục, mà thiết bị đó giữ chiếc khóa duy nhất của các mục có từ trước khóa ứng dụng này. Để tiếp tục, hãy gỡ thiết bị khôi phục trước."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关闭密码会移除你的恢复设备，而应用锁启用之前的条目，只有它持有密钥。如要继续，请先移除恢复设备。"
           }
         }
       }
@@ -754,6 +874,12 @@
             "state" : "needs_review",
             "value" : "Thử sai quá nhiều lần. Vui lòng đặt lại khóa ứng dụng."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "失败次数过多。请重置应用锁。"
+          }
         }
       }
     },
@@ -789,6 +915,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Xác nhận đó là bạn trước khi đặt mật mã."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置密码前，请确认是你本人。"
           }
         }
       }

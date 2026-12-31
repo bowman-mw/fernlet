@@ -138,7 +138,7 @@ def test_sorting():
     tiers[(89 - 10) * 10 + 5, 1999] = 1
     split.SHARED.update(tiers=tiers, routes={str(n): r for n, r in enumerate(squares.ROUTES)}, ways={w: [str(m) for m in marks] for w, marks in squares.WAY_ROUTES.items()})
     lines = b"".join(b"\x1e" + json.dumps({"id": i, "properties": p, "geometry": g}).encode() + b"\n" for i, p, g in squares.made_up_features())
-    out, read, kept = split.sort_block(lines)
+    out, read, kept, _ = split.sort_block(lines)
     check(set(out) == {"n10e020", "n10e019"} or set(out) == {"n10e020"}, f"only squares with a tier: {sorted(out)}")
     check(read == len(squares.made_up_features()) and kept < read, "what no cell keeps is left out")
     held = [json.loads(line) for line in out["n10e020"].splitlines()]
@@ -331,6 +331,62 @@ def test_border():
         check(not again.waiting and not again.joined, "when no more files are to come, an area still in parts is let go")
 
 
+def osm_file(path, lines, relations):
+    """An OpenStreetMap file of made-up ways, each a list of places, and relations: (tags, the ways it is made of)."""
+    nodes, text = {}, []
+    for number, line in enumerate(lines, 1):
+        refs = "".join(f'<nd ref="{nodes.setdefault(p, len(nodes) + 1)}"/>' for p in line)
+        text.append(f'<way id="{number}">{refs}</way>')
+    for number, (tags, members) in enumerate(relations, 1):
+        text.append(f'<relation id="{number}">' + "".join(f'<member type="way" ref="{w}" role="outer"/>' for w in members)
+                    + "".join(f'<tag k="{k}" v="{v}"/>' for k, v in {"type": "multipolygon", **tags}.items()) + "</relation>")
+    places = "".join(f'<node id="{i}" lat="{y:.5f}" lon="{x:.5f}"/>' for (x, y), i in nodes.items())
+    with open(path, "w") as fh:
+        fh.write(f'<osm version="0.6">{places}{"".join(text)}</osm>')
+
+
+def test_refused():
+    """The areas that osmium leaves out without a word: a forest of parcels that touch in over 100 places, a reserve whose
+    edge does not close, one whose edge crosses itself, and the same for a lake."""
+    def box(x, y, side=0.002):
+        x, y, u, v = (round(n, 5) for n in (x, y, x + side, y + side))
+        return [(x, y), (u, y), (u, v), (x, v), (x, y)]
+    stairs = lambda count, x, y: [box(x + n * 0.002, y + n * 0.002) for n in range(count)]      # each touches the next at a corner
+    few, many = stairs(40, 20.01, 10.41), stairs(110, 20.11, 10.31)
+    open_edge = [[(20.41, 10.45), (20.45, 10.45), (20.45, 10.48)], [(20.45, 10.48), (20.41, 10.48)]]
+    crossed = [[(20.51, 10.41), (20.55, 10.45), (20.55, 10.41), (20.51, 10.45), (20.51, 10.41)]]
+    lake = [*stairs(110, 20.61, 10.31)[:109], box(20.60, 10.30, 0.25), box(20.75, 10.33, 0.05)]
+    lines, relations = [], []
+    for tags, some in (({**RESERVE, "name": "Few"}, few), ({**RESERVE, "name": "Many"}, many), ({**RESERVE, "name": "Open"}, open_edge),
+                       ({**RESERVE, "name": "Crossed"}, crossed), ({"natural": "water"}, lake), ({"natural": "water"}, open_edge),
+                       ({**AREA, "name": "Blackwater", "protect_class": "12"}, open_edge)):
+        relations.append((tags, range(len(lines) + 1, len(lines) + len(some) + 1)))
+        lines += some
+    with tempfile.TemporaryDirectory() as work:
+        at = lambda *p: os.path.join(work, *p)      # noqa: E731
+        osm_file(at("in.osm"), lines, relations)
+        subprocess.run(["osmium", "sort", at("in.osm"), "-o", at("in.osm.pbf")], check=True)
+        tiers = np.zeros((1800, 3600), np.uint8)
+        tiers[(89 - 10) * 10:(90 - 10) * 10, 2000:2010] = 1
+        np.save(at("tiers.npy"), tiers)
+        ran = subprocess.run([sys.executable, "-I", os.path.join(HERE, "split_topo_sources.py"), "--source", at("in.osm.pbf"), "--name", "here",
+                              "--tiers", at("tiers.npy"), "--out", work], capture_output=True, text=True)
+        check(ran.returncode == 0, f"the sorting ends well: {ran.stderr[-300:]}")
+        held = split.read_square([at("here", "n10e020.gz")])
+    named = {h[1]: h for h in held if h[0] == topo.PARK}
+    stretches = lambda shapes: sum(len(s) - 1 for s in shapes)
+    check("Few" in named and stretches(named["Few"][-1]) == 160, "osmium makes the one with few parcels")
+    check("Many" in named and stretches(named["Many"][-1]) == 440, "a forest that touches itself in over 100 places has its whole edge")
+    check("Open" in named and stretches(named["Open"][-1]) == 3, "an edge that does not close is drawn as far as it goes")
+    check("Crossed" in named and stretches(named["Crossed"][-1]) == 4, "an edge that crosses itself is drawn")
+    water = [h for h in held if h[0] == topo.WATER]
+    check(len(water) == 1 and len(water[0][-1]) >= 1 and max(map(len, water[0][-1])) == 111, "a lake has its islands, and one that does not close is left out")
+    check("nothing to draw of r6" in ran.stdout and "4 that osmium refused" in ran.stdout, f"the log counts them: {ran.stdout}")
+    check(len(held) == 5, "land that is not a park stays out")
+    rings, chains = split.rings_of([[1, 2, 3, 1], [1, 3, 4, 1], [5, 6]])
+    check([sorted(set(r)) for r in rings] == [[1, 2, 3, 4]] and chains == [[5, 6]], "the seam between two parts goes")
+
+
 def test_crashes():
     """The driver starts its children without PROJ in memory, and does not take a crashed one for a finished one."""
     code = f"import sys; sys.path.insert(0, {HERE!r}); import build_topo_world as w; print('rasterio' in sys.modules)"
@@ -350,7 +406,7 @@ def test_crashes():
 
 
 def main():
-    for test in (test_parks, test_heights, test_sorting, test_border, test_blocks, test_run, test_crashes):
+    for test in (test_parks, test_heights, test_sorting, test_border, test_refused, test_blocks, test_run, test_crashes):
         test()
     print(f"{PASSES[0]} checks passed, {len(FAILURES)} failed")
     sys.exit(1 if FAILURES else 0)

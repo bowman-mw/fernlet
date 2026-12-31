@@ -15,6 +15,10 @@ ways with a point inside. --border B writes those relations with the ways that a
 lacks and where it lies to B/<name>.json. Once the neighbours are sorted as well,
     split_topo_sources.py --join "r123 r456" --source B/norway.osm.pbf B/sweden.osm.pbf --name joined-1 --tiers T --out WORK/split
 puts the ways of several such files together and sorts what they make up, as if it were one more file.
+
+`osmium export` leaves out, without failing, an area relation whose lines touch each other in over 100 places (national forests
+of many parcels), cross each other or do not close. refused_areas() finds those that are whole in the file and puts them
+together from their ways: a park's edge as far as it is mapped, woods and water from the rings that close.
 """
 import argparse, gzip, json, multiprocessing, os, shutil, site, subprocess, sys, tempfile
 from collections import defaultdict
@@ -66,8 +70,8 @@ def big_enough(rings):
 
 
 def sort_block(block):
-    """One block of lines, as the bytes to add to each square, and how many features were read and kept."""
-    out, read, kept = defaultdict(list), 0, 0
+    """One block of lines, as the bytes to add to each square, how many features were read and kept, and the relations among them."""
+    out, read, kept, relations = defaultdict(list), 0, 0, []
     for line in block.split(b"\n"):
         line = line.lstrip(b"\x1e")
         if not line:
@@ -75,6 +79,8 @@ def sort_block(block):
         read += 1
         f = json.loads(line)
         ident = str(f["id"])
+        if ident[:1] == "a" and int(ident[1:]) % 2:         # osmium's number for the area of relation n is 2n + 1
+            relations.append("r%d" % (int(ident[1:]) // 2))
         made = topo.prepare(ident, f["properties"], f["geometry"], SHARED["ways"])
         if made is None:
             continue
@@ -89,7 +95,7 @@ def sort_block(block):
             text = json.dumps([ident, kind, name, height, routes, shapes], ensure_ascii=False, separators=(",", ":")).encode()
             for south, west in squares:
                 out[topo.square_name(south, west)].append(text)
-    return {name: b"\n".join(lines) + b"\n" for name, lines in out.items()}, read, kept
+    return {name: b"\n".join(lines) + b"\n" for name, lines in out.items()}, read, kept, relations
 
 
 def blocks(stream):
@@ -143,24 +149,37 @@ def osmium(*args):
     return ran.stdout.decode()
 
 
-def cut_areas(source, base, at):
-    """Writes the area relations of which the file lacks ways: base.osm.pbf, then base.json with, for each, the ways it
-    lacks and the box of those it has, in steps."""
+def field(line, mark):
+    return next((f[1:] for f in line.split(" ") if f[:1] == mark), "")
+
+
+def area_relations(source, at):
+    """The area relations of a file, {"r1": (tags, its member ways)}, and the ways of them that are there, {"w1": its nodes}."""
     osmium("tags-filter", source, *AREA_RELATIONS, "-f", "pbf,add_metadata=false", "-O", "-o", at("areas.osm.pbf"), "--no-progress")
-    field = lambda line, mark: next((f[1:] for f in line.split(" ") if f[:1] == mark), "")
-    members, ways = {}, {}
+    relations, ways = {}, {}
     for line in osmium("cat", at("areas.osm.pbf"), "-t", "relation", "-f", "opl", "--no-progress").splitlines():
-        if {"type=multipolygon", "type=boundary"} & set(field(line, "T").split(",")):
-            members[line.split(" ", 1)[0]] = [m.split("@")[0] for m in field(line, "M").split(",") if m[:1] == "w"]
+        tags = dict(map(topo.unescape, pair.split("=", 1)) for pair in field(line, "T").split(",") if "=" in pair)
+        if tags.get("type") in ("multipolygon", "boundary"):
+            relations[line.split(" ", 1)[0]] = tags, [m.split("@")[0] for m in field(line, "M").split(",") if m[:1] == "w"]
     for line in osmium("cat", at("areas.osm.pbf"), "-t", "way", "-f", "opl", "--no-progress").splitlines():
         ways[line.split(" ", 1)[0]] = field(line, "N").split(",")
-    cut = {r: m for r, m in members.items() if any(w in ways for w in m) and any(w not in ways for w in m)}
+    return relations, ways
+
+
+def node_places(path):
+    """Every node of a file as OpenStreetMap's own text for its longitude and latitude."""
+    return {line.split(" ", 1)[0]: (field(line, "x"), field(line, "y"))
+            for line in osmium("cat", path, "-t", "node", "-f", "opl", "--no-progress").splitlines()}
+
+
+def cut_areas(relations, ways, base, at):
+    """Writes the area relations of which the file lacks ways: base.osm.pbf, then base.json with, for each, the ways it
+    lacks and the box of those it has, in steps."""
+    cut = {r: m for r, (_, m) in relations.items() if any(w in ways for w in m) and any(w not in ways for w in m)}
     out = {}
     if cut:
         osmium("getid", "-r", at("areas.osm.pbf"), *cut, "-f", "pbf,add_metadata=false", "-O", "-o", base + ".osm.pbf")
-        places = {}
-        for line in osmium("cat", base + ".osm.pbf", "-t", "node", "-f", "opl", "--no-progress").splitlines():
-            places[line.split(" ", 1)[0]] = (round(float(field(line, "x")) * topo.DEGREE), round(float(field(line, "y")) * topo.DEGREE))
+        places = {n: (round(float(x) * topo.DEGREE), round(float(y) * topo.DEGREE)) for n, (x, y) in node_places(base + ".osm.pbf").items()}
         for r, m in cut.items():
             xs, ys = zip(*(places[n] for w in m if w in ways for n in ways[w]))
             out[r] = {"missing": sorted({w for w in m if w not in ways}), "box": [min(xs), min(ys), max(xs), max(ys)]}
@@ -168,6 +187,84 @@ def cut_areas(source, base, at):
         json.dump(out, fh)
     os.replace(base + ".json.partial", base + ".json")
     return len(out)
+
+
+def rings_of(lines):
+    """Lines of nodes put together: the rings they close, each cut where it touches itself, and the open lines left over. A
+    stretch that is there twice is the seam between two parts and goes, as osmium has it."""
+    beside = {}                 # dicts and not sets, so one file gives the same rings every time
+    for line in lines:
+        for a, b in zip(line, line[1:]):
+            if a == b:
+                continue
+            if b in beside.setdefault(a, {}):
+                del beside[a][b], beside[b][a]
+            else:
+                beside[a][b] = beside.setdefault(b, {})[a] = None
+    rings, chains = [], []
+    for start in [n for n, near in beside.items() if len(near) % 2] + list(beside):     # open ends first: what is left then closes
+        path, place = [start], {start: 0}
+        while beside[path[-1]]:
+            last, node = path[-1], next(iter(beside[path[-1]]))
+            del beside[last][node], beside[node][last]
+            if node in place:
+                first = place[node]
+                rings.append(path[first:] + [node])
+                for gone in path[first + 1:]:
+                    del place[gone]
+                del path[first + 1:]
+            else:
+                place[node] = len(path)
+                path.append(node)
+        if len(path) > 1:
+            chains.append(path)
+    return rings, chains
+
+
+def inside(point, ring):
+    x, y = point
+    return sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(ring, ring[1:])) % 2 == 1
+
+
+def polygons_of(rings):
+    """Rings of places as polygons, each an outline and its holes: a ring in an odd number of others is a hole of the smallest."""
+    boxes = [(min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r)) for r in rings]
+    size, around = [abs(topo.ring_area2(r)) for r in rings], []
+    for i, ring in enumerate(rings):
+        at = (ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[1][1]) / 2      # no corner: those are where rings touch
+        around.append([j for j, b in enumerate(boxes) if size[j] > size[i] and b[0] <= at[0] <= b[2] and b[1] <= at[1] <= b[3] and inside(at, rings[j])])
+    out = {i: [rings[i]] for i, outer in enumerate(around) if len(outer) % 2 == 0}
+    for i, outer in enumerate(around):
+        if len(outer) % 2:
+            within = min((j for j in outer if j in out), key=lambda j: size[j], default=None)
+            if within is not None:
+                out[within].append(rings[i])
+    return list(out.values())
+
+
+def refused_areas(relations, ways, made, at):
+    """The area relations that are whole in the file and that osmium did not make, as lines like its own, and the numbers of
+    those of which nothing can be drawn. A park needs no closed ring, for only its edge is drawn; woods and water do."""
+    lost = {}
+    for r, (tags, members) in relations.items():
+        if r not in made and members and all(w in ways for w in members):
+            ident = "a%d" % (int(r[1:]) * 2 + 1)
+            kind = topo.classify(tags, "MultiPolygon", ident)
+            if kind:
+                lost[r] = ident, kind, tags, list(dict.fromkeys(members))
+    if not lost:
+        return [], []
+    osmium("getid", "-r", at("areas.osm.pbf"), *lost, "-f", "pbf,add_metadata=false", "-O", "-o", at("refused.osm.pbf"))
+    places = {n: (float(x), float(y)) for n, (x, y) in node_places(at("refused.osm.pbf")).items() if x and y}
+    lines, nothing = [], []
+    for r, (ident, kind, tags, members) in lost.items():
+        rings, chains = ([[places[n] for n in line] for line in some] for some in rings_of([[n for n in ways[w] if n in places] for w in members]))
+        shapes = polygons_of(rings) if kind in topo.reader.AREAS else [[line] for line in rings + chains]
+        if shapes:
+            lines.append(json.dumps({"id": ident, "properties": tags, "geometry": {"type": "MultiPolygon", "coordinates": shapes}}).encode() + b"\n")
+        else:
+            nothing.append(r)
+    return lines, nothing
 
 
 def join(sources, idents, at):
@@ -195,8 +292,9 @@ def main():
     with tempfile.TemporaryDirectory(dir=a.out) as scratch:
         at = lambda name: os.path.join(scratch, name)
         source = join(a.source, a.join.split(), at) if a.join else a.source[0]
+        relations, ways = area_relations(source, at)
         if a.border:
-            cut = cut_areas(source, os.path.join(a.border, a.name), at)
+            cut = cut_areas(relations, ways, os.path.join(a.border, a.name), at)
         subprocess.run(["osmium", "tags-filter", source, "r/route=hiking,foot", "-R", "-f", "opl", "-o", at("routes.opl"), "--no-progress"], check=True)
         SHARED["routes"], SHARED["ways"] = topo.read_routes(at("routes.opl"), by_relation=True)
         with open(at("export.json"), "w") as fh:
@@ -204,10 +302,17 @@ def main():
         with open(at("export.err"), "wb") as err:
             export = subprocess.Popen(["osmium", "export", source, "-c", at("export.json"), "-f", "geojsonseq", "--add-unique-id=type_id",
                                        "--no-progress", "-i", f"sparse_file_array,{at('nodes')}"], stdout=subprocess.PIPE, stderr=err)
-            held, size, read, kept = defaultdict(list), 0, 0, 0
+            held, size, read, kept, made = defaultdict(list), 0, 0, 0, set()
             with multiprocessing.get_context("fork").Pool(WORKERS) as pool, ThreadPoolExecutor(4) as packers:
-                for out, r, k in pool.imap(sort_block, blocks(export.stdout), 1):
-                    read += r; kept += k
+                def sorted_blocks():
+                    yield from pool.imap(sort_block, blocks(export.stdout), 1)
+                    if not export.wait():                   # every area osmium made is known now
+                        lines, nothing[:] = refused_areas(relations, ways, made, at)
+                        refused.extend(lines)
+                        yield from pool.imap(sort_block, lines, 1)
+                nothing, refused = [], []
+                for out, r, k, areas in sorted_blocks():
+                    read += r; kept += k; made.update(areas)
                     for name, data in out.items():
                         held[name].append(data); size += len(data)
                     if size > FLUSH:
@@ -217,7 +322,9 @@ def main():
             with open(at("export.err")) as fh:
                 sys.exit(f"osmium export failed: {fh.read()[-2000:]}")
     os.rename(partial, final)
-    print(f"{a.name}: {read} features, {kept} kept, {len(SHARED['routes'])} routes, {len(os.listdir(final))} squares, {cut} areas cut by its border")
+    print(f"{a.name}: {read} features, {kept} kept, {len(SHARED['routes'])} routes, {len(os.listdir(final))} squares, {cut} areas cut by its border, "
+          f"{len(refused)} that osmium refused put together from their ways"
+          + (f", nothing to draw of {' '.join(nothing)}" if nothing else ""))
 
 
 if __name__ == "__main__":

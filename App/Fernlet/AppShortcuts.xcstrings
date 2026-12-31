@@ -33,6 +33,12 @@
             "state" : "needs_review",
             "value" : "Thêm nước vào ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中添加饮水"
+          }
         }
       }
     },
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đổi bước nấu trong ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中更改烹饪步骤"
           }
         }
       }
@@ -103,6 +115,12 @@
             "state" : "needs_review",
             "value" : "Đổi buổi tập của tôi trong ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中更改我的训练"
+          }
         }
       }
     },
@@ -137,6 +155,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Điều khiển nấu ăn trong ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中控制烹饪"
           }
         }
       }
@@ -173,6 +197,12 @@
             "state" : "needs_review",
             "value" : "Điều khiển buổi tập trong ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中控制训练"
+          }
         }
       }
     },
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Xuất công thức từ ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 导出食谱"
           }
         }
       }
@@ -243,6 +279,12 @@
             "state" : "needs_review",
             "value" : "Xuất kế hoạch tập từ ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 导出训练计划"
+          }
         }
       }
     },
@@ -277,6 +319,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nhập công thức vào ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将食谱导入 ${applicationName}"
           }
         }
       }
@@ -313,6 +361,12 @@
             "state" : "needs_review",
             "value" : "Nhập kế hoạch tập vào ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将训练计划导入 ${applicationName}"
+          }
         }
       }
     },
@@ -347,6 +401,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ghi một bình nước trong ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录一瓶水"
           }
         }
       }
@@ -383,6 +443,12 @@
             "state" : "needs_review",
             "value" : "Ghi bữa ăn trong ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录一餐"
+          }
         }
       }
     },
@@ -417,6 +483,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ghi món ăn trong ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录饮食"
           }
         }
       }
@@ -453,6 +525,12 @@
             "state" : "needs_review",
             "value" : "Ghi nước trong ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录饮水"
+          }
         }
       }
     },
@@ -487,6 +565,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mở tệp công thức trong ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中打开食谱文件"
           }
         }
       }
@@ -523,6 +607,12 @@
             "state" : "needs_review",
             "value" : "Mở tệp kế hoạch tập trong ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中打开训练计划文件"
+          }
         }
       }
     },
@@ -557,6 +647,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mở nhật ký ${applicationName} của tôi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开我的 ${applicationName} 日记"
           }
         }
       }
@@ -593,6 +689,12 @@
             "state" : "needs_review",
             "value" : "Chia sẻ tệp công thức từ ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 分享食谱文件"
+          }
         }
       }
     },
@@ -628,6 +730,12 @@
             "state" : "needs_review",
             "value" : "Chia sẻ tệp kế hoạch tập từ ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 分享训练计划文件"
+          }
         }
       }
     },
@@ -662,6 +770,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Viết nhật ký ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "写我的 ${applicationName} 日记"
           }
         }
       }

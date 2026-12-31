@@ -133,6 +133,7 @@ nonisolated enum PassportDates {
         switch language {
         case .english: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
         case .spanish: ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
+        case .chinese: chineseMonths
         case .vietnamese: ["THG 1", "THG 2", "THG 3", "THG 4", "THG 5", "THG 6", "THG 7", "THG 8", "THG 9", "THG 10",
                            "THG 11", "THG 12"]
         }
@@ -145,15 +146,20 @@ nonisolated enum PassportDates {
                         "October", "November", "December"]
         case .spanish: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
                         "octubre", "noviembre", "diciembre"]
+        case .chinese: chineseMonths
         case .vietnamese: ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8",
                            "tháng 9", "tháng 10", "tháng 11", "tháng 12"]
         }
     }
 
+    /// Chinese months are numbers, the same in the date box and aloud: "3月".
+    private static let chineseMonths = (1...12).map { "\($0)月" }
+
     /// The date box's words: "14 AUG 2026".
     static func short(_ date: Date, calendar: Calendar = .current, language: FernletLanguage = .app) -> String {
         let parts = calendar.dateComponents([.day, .month, .year], from: date)
         let months = shortMonths(language), month = min(max((parts.month ?? 1) - 1, 0), months.count - 1)
+        if language == .chinese { return "\(parts.year ?? 0)年\(months[month])\(parts.day ?? 1)日" }
         return "\(parts.day ?? 1) \(months[month]) \(parts.year ?? 0)"
     }
 
@@ -165,6 +171,7 @@ nonisolated enum PassportDates {
         switch language {
         case .english: return "\(day) \(months[month]) \(year)"
         case .spanish: return "\(day) de \(months[month]) de \(year)"
+        case .chinese: return "\(year)年\(months[month])\(day)日"
         case .vietnamese: return "\(day) \(months[month]) năm \(year)"
         }
     }
@@ -178,6 +185,7 @@ nonisolated enum PassportNames {
         switch language {
         case .english: stamp.englishName
         case .spanish: stamp.spanishName
+        case .chinese: Locale(identifier: "zh-Hans").localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         case .vietnamese: Locale(identifier: language.rawValue).localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         }
     }

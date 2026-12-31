@@ -34,6 +34,12 @@
             "state" : "needs_review",
             "value" : "Trợ lý thầm lặng đang nghỉ hôm nay. Fernlet sẽ chăm sóc ngay trên máy đến ngày mai."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安静小助手今天休息了。明天之前，Fernlet 会使用本地关怀。"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trợ lý thầm lặng đang tắt, nên Fernlet sẽ dùng phương án dự phòng trên máy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安静小助手目前已关闭，Fernlet 会使用本地备用方案。"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "needs_review",
             "value" : "Nhật ký của bạn đã được lưu. Mình sẽ tìm quy luật khi trợ lý thức lại."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "日记已保存。等小助手醒来，我再找找规律。"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mình đã lưu với ước tính trên máy. Sau này mình xem lại nhé."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我先用本地估算保存了这条记录。以后可以再看看。"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "needs_review",
             "value" : "Có vài ghi chú đã lưu, bạn có thể xem lại khi sẵn sàng."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有几条保存过的记录，等你方便时可以再看看。"
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mình đã soạn một gợi ý đơn giản trên máy cho hôm nay. Cứ nhẹ nhàng và thiết thực."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我给今天做了一个简单的本地方案。轻松、实用就好。"
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "needs_review",
             "value" : "10 tuần đều đặn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连续坚持 10 周"
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "4 tuần"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 周"
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "needs_review",
             "value" : "1 tuần"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 周"
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tạo nhịp %@ đều đặn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "建立可坚持的节奏：%@"
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "needs_review",
             "value" : "Tạo nhịp tập sức mạnh tổng quát đều đặn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "建立可坚持的综合力量节奏"
+          }
         }
       }
     },
@@ -429,6 +495,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "RPE chủ yếu 6-8"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE 多数在 6-8"
           }
         }
       }
@@ -466,6 +538,12 @@
             "state" : "needs_review",
             "value" : "Hoàn thành 3 buổi %@ trong một tuần"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一周完成 3 次训练：%@"
+          }
         }
       }
     },
@@ -501,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "buổi đã hoàn thành"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成的训练次数"
           }
         }
       }
@@ -538,6 +622,12 @@
             "state" : "needs_review",
             "value" : "Hoàn thành 3 buổi tập sức mạnh tổng quát trong một tuần"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一周完成 3 次综合力量训练"
+          }
         }
       }
     },
@@ -573,6 +663,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Giữ hầu hết các buổi ở mức gắng sức bền được"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "多数训练保持在能长期坚持的强度"
           }
         }
       }
@@ -610,6 +706,12 @@
             "state" : "needs_review",
             "value" : "3 tháng"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 个月"
+          }
         }
       }
     },
@@ -645,6 +747,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "điều chỉnh ở tuần 8"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 8 周调整"
           }
         }
       }
@@ -682,6 +790,12 @@
             "state" : "needs_review",
             "value" : "hỏi thăm ở tuần 4"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 4 周回顾"
+          }
         }
       }
     },
@@ -717,6 +831,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ba buổi linh hoạt, xen một ngày nhẹ hơn giữa các ngày gắng sức."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "三次灵活安排的训练，两次高强度之间留一天轻松些。"
           }
         }
       }
@@ -754,6 +874,12 @@
             "state" : "needs_review",
             "value" : "Ba buổi linh hoạt, điều chỉnh theo: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "三次灵活安排的训练，考虑到：%@。"
+          }
         }
       }
     },
@@ -789,6 +915,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vận động vừa đủ để thấy vững vàng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "适量活动，让自己找回踏实感。"
           }
         }
       }
@@ -826,6 +958,12 @@
             "state" : "needs_review",
             "value" : "Xây dựng quanh mục tiêu: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "围绕“%@”安排。"
+          }
         }
       }
     },
@@ -861,6 +999,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Xây dựng quanh mục tiêu %1$@ với: %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "围绕“%1$@”安排，并考虑：%2$@。"
           }
         }
       }
@@ -898,6 +1042,12 @@
             "state" : "needs_review",
             "value" : "Một thử nghiệm có chừng mực cho ngày dồi dào năng lượng."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "给精力充沛的一天准备的小尝试。"
+          }
         }
       }
     },
@@ -933,6 +1083,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Chỉ dùng khi bạn thật sự còn sức."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "只在确实有精力时再做。"
           }
         }
       }
@@ -970,6 +1126,12 @@
             "state" : "needs_review",
             "value" : "Vận động đều, không áp lực tối ưu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "稳稳地动一动，不求突破。"
+          }
         }
       }
     },
@@ -1005,6 +1167,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bắt đầu nhẹ nhàng, vậy cũng đáng tính rồi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻松开始，做了就算数。"
           }
         }
       }
@@ -1042,6 +1210,12 @@
             "state" : "needs_review",
             "value" : "Một buổi kết hợp thiết thực."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次实用的混合训练。"
+          }
         }
       }
     },
@@ -1077,6 +1251,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hồi phục cũng là chăm sóc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复也是在照顾自己。"
           }
         }
       }
@@ -1114,6 +1294,12 @@
             "state" : "needs_review",
             "value" : "Hôm nay đừng cố quá sức."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天别给自己定太高。"
+          }
         }
       }
     },
@@ -1149,6 +1335,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Phương án dự phòng đơn giản cho một ngày cân bằng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "给状态均衡的一天准备的简单本地备用方案。"
           }
         }
       }
@@ -1186,6 +1378,12 @@
             "state" : "needs_review",
             "value" : "Vận động quen thuộc, ít phải quyết định."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "节奏可预期，不用多做选择。"
+          }
         }
       }
     },
@@ -1221,6 +1419,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mẫu tập sức mạnh dễ lặp lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "可以反复使用的力量训练模板。"
           }
         }
       }
@@ -1258,6 +1462,12 @@
             "state" : "needs_review",
             "value" : "Hôm nay ngồi nhiều: đi bộ nhẹ và giãn cơ chân, hông và lưng."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天坐得久：轻松散个步，再拉伸一下腿、髋和背。"
+          }
         }
       }
     },
@@ -1294,6 +1504,12 @@
             "state" : "needs_review",
             "value" : "Hôm nay ngồi nhiều: vài động tác giãn cơ khi ngồi, tránh các giới hạn của bạn."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天坐得久：做些坐姿拉伸，避开你的受限部位。"
+          }
         }
       }
     },
@@ -1329,6 +1545,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thu thập thông tin, không cần hoàn hảo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重在了解自己，不求完美。"
           }
         }
       }

@@ -34,6 +34,12 @@
             "state" : "needs_review",
             "value" : "Xong"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet không tìm thấy liên kết công thức, văn bản hay ảnh nào trong nội dung chia sẻ này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 在分享的内容里没有找到食谱链接、文字或照片。"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "needs_review",
             "value" : "Fernlet không lưu được nội dung chia sẻ này. Hãy thử lại."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法保存这次分享的内容。请重试。"
+          }
         }
       }
     },
@@ -142,6 +160,12 @@
             "state" : "needs_review",
             "value" : "Đã lưu. Mở Fernlet để kiểm tra công thức."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已保存。打开 Fernlet 核对食谱。"
+          }
         }
       }
     },
@@ -177,6 +201,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đang lưu vào Fernlet…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在保存到 Fernlet…"
           }
         }
       }

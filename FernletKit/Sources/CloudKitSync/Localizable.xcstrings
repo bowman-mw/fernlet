@@ -34,6 +34,12 @@
             "state" : "needs_review",
             "value" : "Xác nhận xóa bằng cách gõ XÓA hoặc xác thực sinh trắc học lần nữa."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请输入“删除”或再次使用生物识别验证，以确认删除。"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đăng nhập iCloud để kiểm tra hoặc xóa dữ liệu đám mây của Fernlet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "登录 iCloud 后才能查看或删除 Fernlet 的云端数据。"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "needs_review",
             "value" : "Fernlet không thể hoàn tất thao tác iCloud: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法完成 iCloud 操作：%@"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hiện iCloud không gửi các thay đổi từ thiết bị khác của bạn đến iPhone này. Mọi thứ trên iPhone này vẫn an toàn và Fernlet sẽ tiếp tục thử."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 目前没有把你其他设备上的更改发送到这部 iPhone。这部 iPhone 上的内容都很安全，Fernlet 会继续尝试。"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "needs_review",
             "value" : "iCloud không nhận các thay đổi mới nhất từ iPhone này, nên hiện chúng chỉ có trên iPhone này. Không mất gì ở đây, và Fernlet sẽ tiếp tục thử."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 没有接收这部 iPhone 上的最新更改，因此它们暂时只保存在这部 iPhone 上。这里什么都没丢，Fernlet 会继续尝试。"
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Không thể khởi động đồng bộ iCloud trên iPhone này, nên hiện không có gì được đồng bộ. Các mục ghi của bạn vẫn an toàn trên iPhone này và Fernlet sẽ tiếp tục thử."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这部 iPhone 上的 iCloud 同步未能启动，因此目前没有在同步任何内容。你的记录安全地保存在这部 iPhone 上，Fernlet 会继续尝试。"
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "needs_review",
             "value" : "Đồng bộ iCloud đang bật, nhưng iPhone này chưa đăng nhập iCloud nên chưa có gì được đồng bộ. Các mục ghi của bạn vẫn an toàn trên iPhone này và sẽ bắt đầu đồng bộ khi bạn đăng nhập iCloud trong ứng dụng Cài đặt."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 同步已打开，但这部 iPhone 没有登录 iCloud，因此还没有同步任何内容。你的记录安全地保存在这部 iPhone 上，在“设置”App 中登录 iCloud 后就会开始同步。"
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet không mở được dữ liệu trên máy của bạn. Dữ liệu của bạn không bị xóa. Hãy mở khóa thiết bị nếu máy vừa khởi động lại, giải phóng dung lượng nếu cần, rồi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法打开你的本地记录。你的数据没有被删除。如果设备刚刚重启，请先解锁；必要时清理出一些储存空间，然后重试。"
           }
         }
       }

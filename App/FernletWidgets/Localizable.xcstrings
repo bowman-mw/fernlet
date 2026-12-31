@@ -27,6 +27,12 @@
             "state" : "needs_review",
             "value" : "%@ mỗi bên"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每只 %@"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
             "state" : "needs_review",
             "value" : "%@ đã xong. Mở Fernlet để ghi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 已经做好了。打开 Fernlet 记录它。"
+          }
         }
       }
     },
@@ -84,6 +96,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Còn %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还剩 %@"
           }
         }
       }
@@ -120,6 +138,12 @@
             "state" : "needs_review",
             "value" : "%1$lld bpm · nhắm %2$lld–%3$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld 次/分 · 目标 %2$lld–%3$lld"
+          }
         }
       }
     },
@@ -154,6 +178,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld bpm · nhắm %2$lld–%3$lld · %4$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld 次/分 · 目标 %2$lld–%3$lld · %4$@"
           }
         }
       }
@@ -195,6 +225,12 @@
             "state" : "needs_review",
             "value" : "%1$lld × %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$@"
+          }
         }
       }
     },
@@ -208,6 +244,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$@ @ %3$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld × %2$@ @ %3$@"
@@ -228,6 +270,12 @@
             "state" : "needs_review",
             "value" : "%1$lld/%2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
         }
       }
     },
@@ -244,6 +292,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "+15 s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+15 秒"
           }
         }
       }
@@ -274,6 +328,12 @@
             "state" : "needs_review",
             "value" : "Hình bản đồ quanh bạn, với những nơi bạn đã đánh dấu và lối đi đã lưu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一张你周围的地图图片，带有你标记的地点和保存的小路。"
+          }
         }
       }
     },
@@ -301,6 +361,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Một con dấu trong sổ dấu, và con dấu bạn nhận hôm nay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "印章册里的一枚印章，以及你今天获得的那枚。"
           }
         }
       }
@@ -337,6 +403,12 @@
             "state" : "needs_review",
             "value" : "Thêm 15 giây nghỉ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息加 15 秒"
+          }
         }
       }
     },
@@ -371,6 +443,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đã thêm 15 giây vào giờ nghỉ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息时间已加 15 秒。"
           }
         }
       }
@@ -407,6 +485,12 @@
             "state" : "needs_review",
             "value" : "Thêm 15 giây vào giờ nghỉ hiện tại, tối đa tổng cộng 10 phút."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "给当前休息加 15 秒，总时长最多 10 分钟。"
+          }
         }
       }
     },
@@ -434,6 +518,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thêm một bình nước vào nhật ký Fernlet hôm nay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "向今天的 Fernlet 日记添加一瓶水。"
           }
         }
       }
@@ -470,6 +560,12 @@
             "state" : "needs_review",
             "value" : "Nhắm: nói được vài từ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目标：一次说几个词"
+          }
         }
       }
     },
@@ -505,6 +601,12 @@
             "state" : "needs_review",
             "value" : "Nhắm: nói được câu ngắn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目标：能说短句"
+          }
         }
       }
     },
@@ -533,6 +635,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thợ đếm hạt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "数豆达人"
           }
         }
       }
@@ -585,6 +693,12 @@
             "state" : "needs_review",
             "value" : "Nấu ăn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "烹饪"
+          }
         }
       }
     },
@@ -613,6 +727,12 @@
             "state" : "needs_review",
             "value" : "Chưa cập nhật được phần nấu ăn. Vui lòng thử lại sau giây lát."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "刚才没能更新烹饪进度。请稍后再试。"
+          }
         }
       }
     },
@@ -640,6 +760,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lúc này chưa cập nhật được buổi tập. Hãy thử lại sau giây lát."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "刚才无法更新训练，请稍后再试。"
           }
         }
       }
@@ -670,6 +796,12 @@
             "state" : "needs_review",
             "value" : "Yêu tinh vụn bánh"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "饼干渣小妖"
+          }
         }
       }
     },
@@ -699,6 +831,12 @@
             "state" : "needs_review",
             "value" : "Xong drop"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成递减组"
+          }
         }
       }
     },
@@ -726,6 +864,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Xong hiệp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成本组"
           }
         }
       }
@@ -810,6 +954,12 @@
             "state" : "needs_review",
             "value" : "Drop set, %lld lần"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "递减组，%lld 次"
+          }
         }
       }
     },
@@ -838,6 +988,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Drop set, đến khi kiệt sức"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "递减组，做到力竭"
           }
         }
       }
@@ -874,6 +1030,12 @@
             "state" : "needs_review",
             "value" : "Nhịp nhẹ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻松配速"
+          }
         }
       }
     },
@@ -909,6 +1071,12 @@
             "state" : "needs_review",
             "value" : "Nhẹ · vòng %1$lld/%2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻松 · 第 %1$lld/%2$lld 轮"
+          }
         }
       }
     },
@@ -938,6 +1106,12 @@
             "state" : "needs_review",
             "value" : "Hát nữa đi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安可"
+          }
         }
       }
     },
@@ -965,6 +1139,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Kết thúc sớm giờ nghỉ hiện tại và sang hiệp tiếp theo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "提前结束当前休息，进入下一组。"
           }
         }
       }
@@ -994,6 +1174,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Giấc mơ khuynh diệp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "桉树美梦"
           }
         }
       }
@@ -1029,6 +1215,12 @@
             "state" : "needs_review",
             "value" : "Bài tập %1$lld/%2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "动作 %1$lld/%2$lld"
+          }
         }
       }
     },
@@ -1058,6 +1250,12 @@
             "state" : "needs_review",
             "value" : "Tận phương xa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "远走他方"
+          }
         }
       }
     },
@@ -1082,6 +1280,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet"
@@ -1137,6 +1341,12 @@
             "state" : "needs_review",
             "value" : "Kết thúc"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "结束"
+          }
         }
       }
     },
@@ -1164,6 +1374,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Kết thúc buổi tập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成训练"
           }
         }
       }
@@ -1194,6 +1410,12 @@
             "state" : "needs_review",
             "value" : "Trùm chỉ nha khoa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "牙线大王"
+          }
         }
       }
     },
@@ -1221,6 +1443,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Từ sổ dấu của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "来自你的印章册"
           }
         }
       }
@@ -1250,6 +1478,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hạt đậu ngoan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "好豆豆"
           }
         }
       }
@@ -1286,6 +1520,12 @@
             "state" : "needs_review",
             "value" : "Nhịp gắng sức"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高强度配速"
+          }
         }
       }
     },
@@ -1320,6 +1560,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Gắng sức · vòng %1$lld/%2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高强度 · 第 %1$lld/%2$lld 轮"
           }
         }
       }
@@ -1356,6 +1602,12 @@
             "state" : "needs_review",
             "value" : "Nhịp tim %1$lld, mục tiêu %2$lld đến %3$lld, %4$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "心率 %1$lld，目标 %2$lld 到 %3$lld，%4$@"
+          }
         }
       }
     },
@@ -1384,6 +1636,12 @@
             "state" : "needs_review",
             "value" : "Giữ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保持"
+          }
         }
       }
     },
@@ -1411,6 +1669,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Giữ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保持 %@"
           }
         }
       }
@@ -1441,6 +1705,12 @@
             "state" : "needs_review",
             "value" : "Món tủ của nhà"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "招牌菜"
+          }
         }
       }
     },
@@ -1468,6 +1738,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đang tập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "进行中"
           }
         }
       }
@@ -1504,6 +1780,12 @@
             "state" : "needs_review",
             "value" : "Lần trước: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上次：%@"
+          }
         }
       }
     },
@@ -1532,6 +1814,12 @@
             "state" : "needs_review",
             "value" : "Bên trái · giữ %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "左侧 · 保持 %@"
+          }
         }
       }
     },
@@ -1559,6 +1847,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ghi một bình nước"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录一瓶水"
           }
         }
       }
@@ -1595,6 +1889,12 @@
             "state" : "needs_review",
             "value" : "Nghỉ dài hơn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "延长休息"
+          }
         }
       }
     },
@@ -1622,6 +1922,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đánh dấu hiệp hiện tại là xong và bắt đầu hẹn giờ nghỉ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将当前这一组标记为完成，并开始休息计时。"
           }
         }
       }
@@ -1658,6 +1964,12 @@
             "state" : "needs_review",
             "value" : "Trừ 15"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "减 15"
+          }
         }
       }
     },
@@ -1693,6 +2005,12 @@
             "state" : "needs_review",
             "value" : "Trừ 15 giây"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "减 15 秒"
+          }
         }
       }
     },
@@ -1720,6 +2038,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Chuyển sang bước tiếp theo của công thức bạn đang nấu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "前往你正在做的食谱的下一步。"
           }
         }
       }
@@ -1749,6 +2073,12 @@
             "state" : "needs_review",
             "value" : "Mới hôm nay"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日新增"
+          }
         }
       }
     },
@@ -1776,6 +2106,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tiếp theo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下一个"
           }
         }
       }
@@ -1805,6 +2141,12 @@
             "state" : "needs_review",
             "value" : "Bước nấu tiếp theo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下一个烹饪步骤"
+          }
         }
       }
     },
@@ -1832,6 +2174,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tiếp theo · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "接下来 · %@"
           }
         }
       }
@@ -1867,6 +2215,12 @@
             "state" : "needs_review",
             "value" : "Tiếp theo · %1$@ · Hiệp %2$lld/%3$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "接下来 · %1$@ · 第 %2$lld/%3$lld 组"
+          }
         }
       }
     },
@@ -1896,6 +2250,12 @@
             "state" : "needs_review",
             "value" : "Tiếp: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下一个：%@"
+          }
         }
       }
     },
@@ -1923,6 +2283,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Chưa có tâm trạng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天还没记心情"
           }
         }
       }
@@ -1959,6 +2325,12 @@
             "state" : "needs_review",
             "value" : "Không có buổi tập nào đang chạy nên không có giờ nghỉ để đổi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有正在进行的训练，所以没有可调整的休息。"
+          }
         }
       }
     },
@@ -1987,6 +2359,12 @@
             "state" : "needs_review",
             "value" : "Không có buổi tập nào đang chạy nên không có giờ nghỉ để bỏ."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有正在进行的训练，所以没有可跳过的休息。"
+          }
         }
       }
     },
@@ -2014,6 +2392,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Không có buổi tập nào đang chạy nên không có hiệp để kết thúc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有正在进行的训练，所以没有可完成的组。"
           }
         }
       }
@@ -2044,6 +2428,12 @@
             "state" : "needs_review",
             "value" : "Không có buổi tập nào đang chạy nên không có gì để tiếp tục."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有正在进行的训练，所以没有可继续的。"
+          }
         }
       }
     },
@@ -2071,6 +2461,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hiện không có gì đang nấu, nên không có bước nào để chuyển."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "现在没有在做的菜，所以没有下一步可去。"
           }
         }
       }
@@ -2100,6 +2496,12 @@
             "state" : "needs_review",
             "value" : "Hiện không có gì đang nấu, nên không có hẹn giờ để chạy lại."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "现在没有在做的菜，所以没有可重新开始的计时器。"
+          }
         }
       }
     },
@@ -2128,6 +2530,12 @@
             "state" : "needs_review",
             "value" : "Mở Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开 Fernlet"
+          }
         }
       }
     },
@@ -2155,6 +2563,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mở Fernlet để làm tiếp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开 Fernlet 继续"
           }
         }
       }
@@ -2185,6 +2599,12 @@
             "state" : "needs_review",
             "value" : "Đêm khai màn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "首映之夜"
+          }
         }
       }
     },
@@ -2214,6 +2634,12 @@
             "state" : "needs_review",
             "value" : "Thọ hơn giun bụng lông"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "比腹毛虫活得久"
+          }
         }
       }
     },
@@ -2241,6 +2667,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tạm dừng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已暂停"
           }
         }
       }
@@ -2270,6 +2702,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Thợ khiêng đàn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搬钢琴的人"
           }
         }
       }
@@ -2306,6 +2744,12 @@
             "state" : "needs_review",
             "value" : "Cộng 15"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "加 15"
+          }
         }
       }
     },
@@ -2341,6 +2785,12 @@
             "state" : "needs_review",
             "value" : "Cộng 15 giây"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "加 15 秒"
+          }
         }
       }
     },
@@ -2368,6 +2818,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lặp lại bước nấu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重复烹饪步骤"
           }
         }
       }
@@ -2397,6 +2853,12 @@
             "state" : "needs_review",
             "value" : "Nghỉ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息"
+          }
         }
       }
     },
@@ -2424,6 +2886,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đã bỏ nghỉ. Bạn đã xong buổi tập."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已跳过休息，你的训练完成了。"
           }
         }
       }
@@ -2453,6 +2921,12 @@
             "state" : "needs_review",
             "value" : "Đã bỏ nghỉ. Đến hiệp tiếp theo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已跳过休息，开始下一组吧。"
+          }
         }
       }
     },
@@ -2480,6 +2954,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Chạy lại hẹn giờ của bước nấu hiện tại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新开始当前烹饪步骤的计时器。"
           }
         }
       }
@@ -2509,6 +2989,12 @@
             "state" : "needs_review",
             "value" : "Tiếp tục"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "继续"
+          }
         }
       }
     },
@@ -2536,6 +3022,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bên phải · giữ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "右侧 · 保持 %@"
           }
         }
       }
@@ -2572,6 +3064,12 @@
             "state" : "needs_review",
             "value" : "Vòng %1$lld/%2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld 轮，共 %2$lld 轮"
+          }
         }
       }
     },
@@ -2600,6 +3098,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vịt cao su"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "橡皮鸭"
           }
         }
       }
@@ -2635,6 +3139,12 @@
             "state" : "needs_review",
             "value" : "Hiệp %1$lld/%2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld 组，共 %2$lld 组"
+          }
         }
       }
     },
@@ -2669,6 +3179,12 @@
             "state" : "needs_review",
             "value" : "Hiệp %1$lld/%2$lld · %3$@ lần"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld/%2$lld 组 · %3$@ 次"
+          }
         }
       }
     },
@@ -2702,6 +3218,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hiệp %1$lld/%2$lld · giữ %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld/%2$lld 组 · 保持 %3$@"
           }
         }
       }
@@ -2738,6 +3260,12 @@
             "state" : "needs_review",
             "value" : "Hiệp %1$lld/%2$lld · nghỉ còn %3$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld/%2$lld 组 · 休息还剩 %3$@"
+          }
         }
       }
     },
@@ -2766,6 +3294,12 @@
             "state" : "needs_review",
             "value" : "Xong hiệp. Đang nghỉ."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本组完成。现在休息。"
+          }
         }
       }
     },
@@ -2793,6 +3327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Xong hiệp. Đến bài tiếp theo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本组完成。轮到下一个动作了。"
           }
         }
       }
@@ -2829,6 +3369,12 @@
             "state" : "needs_review",
             "value" : "Nghỉ ngắn hơn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "缩短休息"
+          }
         }
       }
     },
@@ -2856,6 +3402,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bỏ nghỉ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "跳过休息"
           }
         }
       }
@@ -2886,6 +3438,12 @@
             "state" : "needs_review",
             "value" : "Lát cắt đời thường"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "人生一角"
+          }
         }
       }
     },
@@ -2915,6 +3473,12 @@
             "state" : "needs_review",
             "value" : "Bước chân nhỏ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一小步"
+          }
         }
       }
     },
@@ -2942,6 +3506,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Con dấu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "印章"
           }
         }
       }
@@ -2971,6 +3541,12 @@
             "state" : "needs_review",
             "value" : "Bắt đầu hiệp sau"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开始下一组"
+          }
         }
       }
     },
@@ -2999,6 +3575,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vạch xuất phát"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "起跑线"
           }
         }
       }
@@ -3035,6 +3617,12 @@
             "state" : "needs_review",
             "value" : "Nhịp đều"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "匀速配速"
+          }
         }
       }
     },
@@ -3068,6 +3656,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bước %1$lld trên %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld 步，共 %2$lld 步"
           }
         }
       }
@@ -3104,6 +3698,12 @@
             "state" : "needs_review",
             "value" : "Bước %1$lld/%2$lld: %3$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld 步，共 %2$lld 步：%3$@"
+          }
         }
       }
     },
@@ -3139,6 +3739,12 @@
             "state" : "needs_review",
             "value" : "Mức tạ gợi ý %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "建议重量 %@"
+          }
         }
       }
     },
@@ -3167,6 +3773,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ốp la mặt trời"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "太阳蛋"
           }
         }
       }
@@ -3203,6 +3815,12 @@
             "state" : "needs_review",
             "value" : "Bớt 15 giây nghỉ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息减 15 秒"
+          }
         }
       }
     },
@@ -3230,6 +3848,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Cứ theo nhịp của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "按自己的节奏来"
           }
         }
       }
@@ -3266,6 +3890,12 @@
             "state" : "needs_review",
             "value" : "Bớt 15 giây khỏi giờ nghỉ hiện tại, luôn chừa lại ít nhất 5 giây."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将当前休息减少 15 秒，始终至少保留 5 秒。"
+          }
         }
       }
     },
@@ -3293,6 +3923,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đó là hiệp cuối. Bạn đã xong buổi tập."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这是最后一组，你的训练完成了。"
           }
         }
       }
@@ -3323,6 +3959,12 @@
             "state" : "needs_review",
             "value" : "Đó là bước cuối. Mở Fernlet để ghi %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "刚才是最后一步。打开 Fernlet 记录 %@。"
+          }
         }
       }
     },
@@ -3352,6 +3994,12 @@
             "state" : "needs_review",
             "value" : "Ô bản đồ mới bạn mở khi lái xe, hoặc Sprout khi bạn không lái."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "驾车时探索到的新地块；不开车时显示 Sprout。"
+          }
         }
       }
     },
@@ -3379,6 +4027,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bước này không có hẹn giờ để chạy lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这一步没有可重新开始的计时器。"
           }
         }
       }
@@ -3409,6 +4063,12 @@
             "state" : "needs_review",
             "value" : "Đã chạy lại hẹn giờ: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计时器已重新开始：%@。"
+          }
         }
       }
     },
@@ -3438,6 +4098,12 @@
             "state" : "needs_review",
             "value" : "Bước hay không bước"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "走还是不走"
+          }
         }
       }
     },
@@ -3465,6 +4131,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nước uống hôm nay, kèm nút thêm một bình."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天的饮水，带添加一瓶的按钮。"
           }
         }
       }
@@ -3501,6 +4173,12 @@
             "state" : "needs_review",
             "value" : "Đã bớt 15 giây khỏi giờ nghỉ."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息时间已减 15 秒。"
+          }
         }
       }
     },
@@ -3530,6 +4208,12 @@
             "state" : "needs_review",
             "value" : "Vua chuối"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "头号香蕉"
+          }
         }
       }
     },
@@ -3558,6 +4242,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lên mãi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "步步高升"
           }
         }
       }
@@ -3594,6 +4284,12 @@
             "state" : "needs_review",
             "value" : "Khởi động %1$lld/%2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "热身 %1$lld/%2$lld"
+          }
         }
       }
     },
@@ -3629,6 +4325,12 @@
             "state" : "needs_review",
             "value" : "Khởi động %1$lld/%2$lld · %3$@ lần"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "热身 %1$lld/%2$lld · %3$@ 次"
+          }
         }
       }
     },
@@ -3656,6 +4358,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nước"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "饮水"
           }
         }
       }
@@ -3692,6 +4400,12 @@
             "state" : "needs_review",
             "value" : "Mức tạ %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重量 %@"
+          }
         }
       }
     },
@@ -3721,6 +4435,12 @@
             "state" : "needs_review",
             "value" : "Bánh xe và sóng"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "车轮与浪花"
+          }
         }
       }
     },
@@ -3748,6 +4468,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Buổi tập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练"
           }
         }
       }
@@ -3784,6 +4510,12 @@
             "state" : "needs_review",
             "value" : "Hiện bạn không trong giờ nghỉ nên không có giờ nghỉ để đổi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你现在没在休息，没有可调整的休息时间。"
+          }
         }
       }
     },
@@ -3811,6 +4543,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hiện bạn không trong giờ nghỉ nên không có gì để bỏ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你现在没在休息，没有可跳过的。"
           }
         }
       }
@@ -3840,6 +4578,12 @@
             "state" : "needs_review",
             "value" : "Bạn đang nghỉ nên chưa có hiệp để kết thúc."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你正在休息，还没有可完成的组。"
+          }
         }
       }
     },
@@ -3867,6 +4611,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bạn đồng hành, đúng như bạn mặc cho nó, và ngày hôm nay của nó ra sao."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你打扮好的伙伴，以及它今天过得怎样。"
           }
         }
       }
@@ -3897,6 +4647,12 @@
             "state" : "needs_review",
             "value" : "Chuyến lái xe"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的驾车"
+          }
         }
       }
     },
@@ -3924,6 +4680,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Con dấu đầu tiên đang chờ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一枚印章在等着你"
           }
         }
       }
@@ -3953,6 +4715,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bản đồ của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的地图"
           }
         }
       }
@@ -3989,6 +4757,12 @@
             "state" : "needs_review",
             "value" : "Giờ nghỉ đã đến giới hạn 10 phút."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息时间已到 10 分钟上限。"
+          }
         }
       }
     },
@@ -4023,6 +4797,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Giờ nghỉ sắp hết nên không bớt được nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息马上结束了，没有可减的时间。"
           }
         }
       }
@@ -4059,6 +4839,12 @@
             "state" : "needs_review",
             "value" : "Buổi tập của bạn đã xong nên không còn giờ nghỉ để đổi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练已经结束，所以没有可调整的休息时间。"
+          }
         }
       }
     },
@@ -4093,6 +4879,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Buổi tập của bạn đã xong nên không còn giờ nghỉ để bỏ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练已经结束，所以没有可跳过的休息。"
           }
         }
       }
@@ -4129,6 +4921,12 @@
             "state" : "needs_review",
             "value" : "Buổi tập của bạn đã xong nên không còn hiệp để kết thúc."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练已经结束，所以没有可完成的组。"
+          }
         }
       }
     },
@@ -4157,6 +4955,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Buổi tập của bạn đã xong nên không có gì để tiếp tục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练已经结束，所以没有可继续的。"
           }
         }
       }
@@ -4187,6 +4991,12 @@
             "state" : "needs_review",
             "value" : "Buổi tập của bạn đang chạy tiếp."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练继续进行。"
+          }
         }
       }
     },
@@ -4215,6 +5025,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Buổi tập đang không tạm dừng nên không có gì để tiếp tục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练没有暂停，无需继续。"
           }
         }
       }
@@ -4251,6 +5067,12 @@
             "state" : "needs_review",
             "value" : "hơi cao"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "稍高"
+          }
         }
       }
     },
@@ -4285,6 +5107,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "hơi thấp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "稍低"
           }
         }
       }
@@ -4322,6 +5150,12 @@
             "state" : "needs_review",
             "value" : "Đang ngủ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "睡着了"
+          }
         }
       }
     },
@@ -4357,6 +5191,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "ngủ say"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "睡得正香"
           }
         }
       }
@@ -4394,6 +5234,12 @@
             "state" : "needs_review",
             "value" : "đang vui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "心情开心"
+          }
         }
       }
     },
@@ -4429,6 +5275,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "thấy đói"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "感觉饿了"
           }
         }
       }
@@ -4466,6 +5318,12 @@
             "state" : "needs_review",
             "value" : "đang buồn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "心情难过"
+          }
         }
       }
     },
@@ -4501,6 +5359,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "thấy buồn ngủ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "感觉困了"
           }
         }
       }
@@ -4538,6 +5402,12 @@
             "state" : "needs_review",
             "value" : "thấy khát"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "感觉渴了"
+          }
         }
       }
     },
@@ -4573,6 +5443,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "thấy mệt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "感觉累了"
           }
         }
       }
@@ -4610,6 +5486,12 @@
             "state" : "needs_review",
             "value" : "Vui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开心"
+          }
         }
       }
     },
@@ -4645,6 +5527,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đói"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "饿了"
           }
         }
       }
@@ -4682,6 +5570,12 @@
             "state" : "needs_review",
             "value" : "Buồn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "难过"
+          }
         }
       }
     },
@@ -4718,6 +5612,12 @@
             "state" : "needs_review",
             "value" : "Buồn ngủ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "困了"
+          }
         }
       }
     },
@@ -4732,6 +5632,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@, %2$@"
@@ -4772,6 +5678,12 @@
             "state" : "needs_review",
             "value" : "Khát"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "渴了"
+          }
         }
       }
     },
@@ -4807,6 +5719,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mệt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "累了"
           }
         }
       }
@@ -4844,6 +5762,12 @@
             "state" : "needs_review",
             "value" : "Ổn"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还好"
+          }
         }
       }
     },
@@ -4879,6 +5803,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đang nghỉ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息中"
           }
         }
       }
@@ -4916,6 +5846,12 @@
             "state" : "needs_review",
             "value" : "Ốm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "生病"
+          }
         }
       }
     },
@@ -4951,6 +5887,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tươi tắn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "很好"
           }
         }
       }
@@ -4988,6 +5930,12 @@
             "state" : "needs_review",
             "value" : "Mệt"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "累了"
+          }
         }
       }
     },
@@ -5022,6 +5970,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "trong vùng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在范围内"
           }
         }
       }
@@ -5058,6 +6012,12 @@
             "state" : "needs_review",
             "value" : "lần trước %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上次 %@"
+          }
         }
       }
     },
@@ -5092,6 +6052,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "lần trước %1$lld nhân %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上次 %1$lld 组，每组 %2$@ 次"
           }
         }
       }
@@ -5128,6 +6094,12 @@
             "state" : "needs_review",
             "value" : "lần trước %1$lld nhân %2$@ với %3$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上次 %1$lld 组，每组 %2$@ 次，重量 %3$@"
+          }
         }
       }
     },
@@ -5163,6 +6135,12 @@
             "state" : "needs_review",
             "value" : "khoảng %1$@ đến %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "范围 %1$@ 到 %2$@"
+          }
         }
       }
     },
@@ -5190,6 +6168,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "để gặp bạn đồng hành"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "认识你的伙伴"
           }
         }
       }
@@ -5223,6 +6207,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@ · %2$@"
@@ -5263,6 +6253,12 @@
             "state" : "needs_review",
             "value" : "chuyến trước"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上次驾车"
+          }
         }
       }
     },
@@ -5299,6 +6295,12 @@
             "state" : "needs_review",
             "value" : "+%lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld"
+          }
         }
       }
     },
@@ -5331,6 +6333,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@, %2$@"
@@ -5418,6 +6426,12 @@
             "state" : "needs_review",
             "value" : "%lld ô mới"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 个新地块"
+          }
         }
       }
     },
@@ -5453,6 +6467,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "chuyến này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本次驾车"
           }
         }
       }
@@ -5490,6 +6510,12 @@
             "state" : "needs_review",
             "value" : "ô mới"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "个新地块"
+          }
         }
       }
     },
@@ -5525,6 +6551,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "ô mới"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "个新地块"
           }
         }
       }
@@ -5562,6 +6594,12 @@
             "state" : "needs_review",
             "value" : "Chăm sóc"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关怀"
+          }
         }
       }
     },
@@ -5597,6 +6635,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "một tim vàng từ bạn bè"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一颗来自好友的金色爱心"
           }
         }
       }
@@ -5634,6 +6678,12 @@
             "state" : "needs_review",
             "value" : "%lld phần trăm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "百分之 %lld"
+          }
         }
       }
     },
@@ -5666,6 +6716,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@, %2$@"
@@ -5706,6 +6762,12 @@
             "state" : "needs_review",
             "value" : "hai tim vàng từ bạn bè"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两颗来自好友的金色爱心"
+          }
         }
       }
     },
@@ -5741,6 +6803,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "C"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "碳"
           }
         }
       }
@@ -5778,6 +6846,12 @@
             "state" : "needs_review",
             "value" : "B"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "脂"
+          }
         }
       }
     },
@@ -5813,6 +6887,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "蛋"
           }
         }
       }
@@ -5850,6 +6930,12 @@
             "state" : "needs_review",
             "value" : "Đạm %1$lld trên %2$lld gam, carb %3$lld trên %4$lld, chất béo %5$lld trên %6$lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "蛋白质 %1$lld 克，目标 %2$lld 克；碳水 %3$lld，目标 %4$lld；脂肪 %5$lld，目标 %6$lld。"
+          }
         }
       }
     },
@@ -5886,6 +6972,12 @@
             "state" : "needs_review",
             "value" : "Bản đồ từ %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "地图时间：%@"
+          }
         }
       }
     },
@@ -5918,6 +7010,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld/%2$lld"
@@ -5958,6 +7056,12 @@
             "state" : "needs_review",
             "value" : "%1$lld/%2$lld con dấu"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已有印章 %1$lld/%2$lld"
+          }
         }
       }
     },
@@ -5993,6 +7097,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nhận lúc %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 获得"
           }
         }
       }
@@ -6030,6 +7140,12 @@
             "state" : "needs_review",
             "value" : "Nhận %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "获得于 %@"
+          }
         }
       }
     },
@@ -6065,6 +7181,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "nhận %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "获得于 %@"
           }
         }
       }
@@ -6102,6 +7224,12 @@
             "state" : "needs_review",
             "value" : "nhận hôm nay lúc %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天 %@ 获得"
+          }
         }
       }
     },
@@ -6137,6 +7265,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đang ngủ ngon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "睡得正香。"
           }
         }
       }
@@ -6174,6 +7308,12 @@
             "state" : "needs_review",
             "value" : "Một ngày mới tinh."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "崭新的一天。"
+          }
         }
       }
     },
@@ -6209,6 +7349,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đang loanh quanh chút thôi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "随便忙活忙活。"
           }
         }
       }
@@ -6246,6 +7392,12 @@
             "state" : "needs_review",
             "value" : "Giờ thư thả dần."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "准备歇下啦。"
+          }
         }
       }
     },
@@ -6281,6 +7433,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Sáng nay cứ thong thả."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "早上慢慢来。"
           }
         }
       }
@@ -6318,6 +7476,12 @@
             "state" : "needs_review",
             "value" : "Đang chợp mắt yên lành."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安安静静打个盹。"
+          }
         }
       }
     },
@@ -6353,6 +7517,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Rúc vào ngủ qua đêm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "钻进被窝过夜啦。"
           }
         }
       }
@@ -6390,6 +7560,12 @@
             "state" : "needs_review",
             "value" : "Cuộn tròn thêm chút nữa."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再蜷一会儿。"
+          }
         }
       }
     },
@@ -6425,6 +7601,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Đắp chăn nằm yên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "盖好毯子躺着呢。"
           }
         }
       }
@@ -6462,6 +7644,12 @@
             "state" : "needs_review",
             "value" : "Nghỉ lấy sức cho ngày mai."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "为明天养足精神。"
+          }
         }
       }
     },
@@ -6497,6 +7685,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hôm nay nhẹ nhàng thôi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天轻轻地过。"
           }
         }
       }
@@ -6534,6 +7728,12 @@
             "state" : "needs_review",
             "value" : "Chiều nay nắng tìm đến mình."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下午，阳光找到我啦。"
+          }
         }
       }
     },
@@ -6569,6 +7769,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Rúc vào cho ấm, chuẩn bị ngủ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "窝得暖暖的，准备过夜。"
           }
         }
       }
@@ -6606,6 +7812,12 @@
             "state" : "needs_review",
             "value" : "Hôm nay thức dậy thấy nhẹ tênh."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天醒来一身轻快。"
+          }
         }
       }
     },
@@ -6641,6 +7853,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Một ngày chầm chậm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "慢悠悠的一天。"
           }
         }
       }
@@ -6678,6 +7896,12 @@
             "state" : "needs_review",
             "value" : "Sẵn sàng nghỉ một giấc dài."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "可以好好睡一觉了。"
+          }
         }
       }
     },
@@ -6714,6 +7938,12 @@
             "state" : "needs_review",
             "value" : "Vẫn còn hơi buồn ngủ. Không sao cả."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还有点困。没关系的。"
+          }
         }
       }
     },
@@ -6746,6 +7976,12 @@
           }
         },
         "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
@@ -6832,6 +8068,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "trên %lld bình"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "共 %lld 瓶"
           }
         }
       }
@@ -6956,6 +8198,12 @@
             "state" : "needs_review",
             "value" : "%1$lld/%2$lld bình"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld 瓶"
+          }
         }
       }
     },
@@ -6972,6 +8220,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "−15 s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "−15 秒"
           }
         }
       }

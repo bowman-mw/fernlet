@@ -44,8 +44,10 @@ struct AIPromptLanguageTests {
     }
 
     @Test func promptNamesAreFrozenEnglish() {
-        #expect(FernletLanguage.allCases.map(\.rawValue) == ["en", "es", "vi"])
-        #expect(FernletLanguage.allCases.map(\.promptName) == ["English", "Spanish", "Vietnamese"])
+        #expect(FernletLanguage(identifier: "zh-Hans") == .chinese)
+        #expect(FernletLanguage(identifier: "zh-Hans-CN") == .chinese)
+        #expect(FernletLanguage.allCases.map(\.rawValue) == ["en", "es", "zh", "vi"])
+        #expect(FernletLanguage.allCases.map(\.promptName) == ["English", "Spanish", "Simplified Chinese", "Vietnamese"])
     }
 
     // MARK: - The gate

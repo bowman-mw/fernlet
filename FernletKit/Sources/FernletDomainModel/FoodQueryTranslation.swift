@@ -48,7 +48,8 @@ public nonisolated enum FoodQueryTranslation {
         // R2: bounded by the active packs. The first pack that knows a word reads the text.
         for pack in languages.packs {
             let words = pack.foodWords.words(inRegion: languages.foodRegion(of: pack))
-            let typed = LanguagePack.folded(text).split(separator: " ").map(String.init)
+            // Chinese is typed without spaces: its words are cut apart first (`ChineseTextSpacing`).
+            let typed = LanguagePack.folded(languages.spaced(text, splittingFoods: true)).split(separator: " ").map(String.init)
             // The same words with their marks kept, for the readings that depend on them.
             let spelled = text.precomposedStringWithCanonicalMapping.lowercased()
                 .split(whereSeparator: \.isWhitespace).map(String.init)
