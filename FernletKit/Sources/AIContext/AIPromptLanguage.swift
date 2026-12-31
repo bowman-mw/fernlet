@@ -127,6 +127,10 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .spanish:
             ["Use neutral Latin American Spanish.",
              "Address the person informally, with tú, never usted."]
+        case .german:
+            ["Use the German of Germany, in short, plain, warm sentences.",
+             "Address the person informally, with du in lower case, never Sie.",
+             "Never name the person with a gendered noun, a gender star or a colon."]
         }
     }
 
@@ -136,6 +140,8 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         switch language {
         case .english: false
         case .spanish: true
+        // A German predicate adjective never changes ("du bist bereit"), and the style notes keep nouns out.
+        case .german: false
         }
     }
 }
