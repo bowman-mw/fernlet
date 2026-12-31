@@ -197,7 +197,10 @@ nonisolated enum PassportBookDates {
         let parts = calendar.dateComponents([.day, .month], from: date)
         let months = PassportDates.longMonths(language), month = min(max((parts.month ?? 1) - 1, 0), 11)
         let day = parts.day ?? 1
-        return language == .spanish ? "\(day) de \(months[month])" : "\(day) \(months[month])"
+        switch language {
+        case .english, .vietnamese: return "\(day) \(months[month])"
+        case .spanish: return "\(day) de \(months[month])"
+        }
     }
 
     /// "14 AUG" (the contents list's short day, no year).

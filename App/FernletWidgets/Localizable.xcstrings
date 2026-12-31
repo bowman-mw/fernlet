@@ -936,7 +936,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hát thêm bài nữa"
+            "value" : "Hát nữa đi"
           }
         }
       }
@@ -1922,7 +1922,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay chưa có tâm trạng"
+            "value" : "Chưa có tâm trạng"
           }
         }
       }
@@ -5775,8 +5775,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "F"
+            "state" : "needs_review",
+            "value" : "B"
           }
         }
       }
@@ -5811,8 +5811,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P"
+            "state" : "needs_review",
+            "value" : "Đ"
           }
         }
       }

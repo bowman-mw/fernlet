@@ -125,7 +125,7 @@ extension AtlasOcean {
 }
 
 /// A stamp's date as the passport prints it (World-Passport-Spec §6 and §10): "14 AUG 2026" / "14 AGO 2026" in its
-/// date box, and "2 September 2026" / "2 de septiembre de 2026" for VoiceOver. The month names are the spec's own
+/// date box, and "2 September 2026" / "2 de septiembre de 2026" / "2 tháng 9 năm 2026" for VoiceOver. The month names are the spec's own
 /// per-language tables (data like the atlas's names, so "SEP" never becomes ICU's "SEPT."), by `FernletLanguage`.
 nonisolated enum PassportDates {
     /// The months in capitals, January first.
@@ -133,6 +133,8 @@ nonisolated enum PassportDates {
         switch language {
         case .english: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
         case .spanish: ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
+        case .vietnamese: ["THG 1", "THG 2", "THG 3", "THG 4", "THG 5", "THG 6", "THG 7", "THG 8", "THG 9", "THG 10",
+                           "THG 11", "THG 12"]
         }
     }
 
@@ -143,6 +145,8 @@ nonisolated enum PassportDates {
                         "October", "November", "December"]
         case .spanish: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
                         "octubre", "noviembre", "diciembre"]
+        case .vietnamese: ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8",
+                           "tháng 9", "tháng 10", "tháng 11", "tháng 12"]
         }
     }
 
@@ -158,15 +162,24 @@ nonisolated enum PassportDates {
         let parts = calendar.dateComponents([.day, .month, .year], from: date)
         let months = longMonths(language), month = min(max((parts.month ?? 1) - 1, 0), months.count - 1)
         let day = parts.day ?? 1, year = parts.year ?? 0
-        return language == .spanish ? "\(day) de \(months[month]) de \(year)" : "\(day) \(months[month]) \(year)"
+        switch language {
+        case .english: return "\(day) \(months[month]) \(year)"
+        case .spanish: return "\(day) de \(months[month]) de \(year)"
+        case .vietnamese: return "\(day) \(months[month]) năm \(year)"
+        }
     }
 }
 
 /// Names that come as data (a country's from the stamp file, a sea's from the atlas), in the app's language.
 nonisolated enum PassportNames {
-    /// `stamp`'s country name in the app's language (the stamp file carries English and Spanish).
+    /// `stamp`'s country name in the app's language: the stamp file's English or Spanish, and for a language the
+    /// file does not carry, the system's own name for the country.
     static func country(_ stamp: CountryStamp, language: FernletLanguage = .app) -> String {
-        language == .spanish ? stamp.spanishName : stamp.englishName
+        switch language {
+        case .english: stamp.englishName
+        case .spanish: stamp.spanishName
+        case .vietnamese: Locale(identifier: language.rawValue).localizedString(forRegionCode: stamp.code) ?? stamp.englishName
+        }
     }
 
     /// `sea`'s name in the app's language (the atlas's Spanish where it has one, else English).

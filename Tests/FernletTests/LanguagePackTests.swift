@@ -23,7 +23,8 @@ struct LanguagePackTests {
             #expect(!pack.unitSpellings.isEmpty, "\(pack.language): no unit words")
             #expect(!pack.mealJoiners.isEmpty, "\(pack.language): no word for \"and\"")
             #expect(!pack.mealCompanions.isEmpty, "\(pack.language): no word for \"with\"")
-            #expect(!pack.pluralRules.isEmpty, "\(pack.language): no plural rule")
+            // A Vietnamese noun has one form, so that pack has no plural rule to give.
+            #expect(!pack.pluralRules.isEmpty || pack.language == .vietnamese, "\(pack.language): no plural rule")
         }
     }
 

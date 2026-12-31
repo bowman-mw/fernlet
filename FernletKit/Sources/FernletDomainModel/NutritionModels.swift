@@ -2181,13 +2181,14 @@ public nonisolated enum MealItemSplitter {
                 with: " and ",
                 options: [.regularExpression, .caseInsensitive]
             )
+        let shortest = packs.map(\.shortestMealItem).min() ?? 3
         let pieces = normalized
             .components(separatedBy: " and ")
             .map {
                 $0.replacingOccurrences(of: protectedSpace, with: " ")
                     .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
             }
-            .filter { $0.count >= 3 }
+            .filter { $0.count >= shortest }
         return pieces.isEmpty ? [unmarked(trimmed)] : pieces
     }
 
@@ -2221,9 +2222,9 @@ public nonisolated enum MealItemSplitter {
         var split = text
         // R2: bounded by the active packs.
         for pack in packs {
-            let joiners = pack.mealJoiners.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
-            let companions = pack.mealCompanions.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
-            let modifiers = pack.companionModifiers.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+            let joiners = pack.asTyped(pack.mealJoiners).map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+            let companions = pack.asTyped(pack.mealCompanions).map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+            let modifiers = pack.asTyped(pack.companionModifiers).map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
             if !joiners.isEmpty {
                 split = split.replacingOccurrences(
                     of: #"\s+(?:"# + joiners + #")\s+"#, with: " and ", options: [.regularExpression, .caseInsensitive]

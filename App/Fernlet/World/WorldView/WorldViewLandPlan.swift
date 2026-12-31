@@ -311,6 +311,8 @@ nonisolated extension WorldViewNames {
         switch language {
         case .spanish: name.spanish ?? name.local
         case .english: name.english ?? name.local
+        // The file carries no Vietnamese name: the place's own is the one its signs show.
+        case .vietnamese: name.local
         }
     }
 }

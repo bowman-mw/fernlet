@@ -2152,8 +2152,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@ · P %3$lldg · C %4$lldg · F %5$lldg"
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · Đ %3$lldg · C %4$lldg · B %5$lldg"
           }
         }
       }
@@ -2527,8 +2527,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · P %2$lldg"
+            "state" : "needs_review",
+            "value" : "%1$@ · Đ %2$lldg"
           }
         }
       }
@@ -2561,8 +2561,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · P %2$lldg · C %3$lldg · F %4$lldg"
+            "state" : "needs_review",
+            "value" : "%1$@ · Đ %2$lldg · C %3$lldg · B %4$lldg"
           }
         }
       }
@@ -5012,7 +5012,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@h"
+            "value" : "%@ giờ"
           }
         }
       }
@@ -11711,7 +11711,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldh"
+            "value" : "%lld giờ"
           }
         }
       }
@@ -11744,8 +11744,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lldh %2$lldm"
+            "state" : "needs_review",
+            "value" : "%1$lld giờ %2$lld phút"
           }
         }
       }
@@ -11862,7 +11862,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lld F"
+            "value" : "+%lld B"
           }
         }
       }
@@ -11890,7 +11890,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lld P"
+            "value" : "+%lld Đ"
           }
         }
       }
@@ -14825,7 +14825,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đôi lời về ảnh này (không bắt buộc)"
+            "value" : "Đôi lời về ảnh này (tùy chọn)"
           }
         }
       }
@@ -21145,7 +21145,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bắc Băng"
+            "value" : "Bắc Băng Dương"
           }
         }
       }
@@ -21829,7 +21829,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đại Tây"
+            "value" : "Đại Tây Dương"
           }
         }
       }
@@ -22789,7 +22789,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gần như không nhúc nhích"
+            "value" : "Gần như đứng yên"
           }
         }
       }
@@ -39153,7 +39153,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hát thêm bài nữa"
+            "value" : "Hát nữa đi"
           }
         }
       }
@@ -41798,7 +41798,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "F %lldg"
+            "value" : "B %lldg"
           }
         }
       }
@@ -45267,30 +45267,30 @@
         }
       }
     },
-    "Fernlet's lettering uses four font families under the SIL Open Font License 1.1. Each license travels inside the app beside its font." : {
+    "Fernlet's lettering uses five font families under the SIL Open Font License 1.1. Each license travels inside the app beside its font." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las letras de Fernlet usan cuatro familias tipográficas con la licencia SIL Open Font License 1.1. Cada licencia viaja dentro de la app junto a su tipografía."
+            "value" : "Las letras de Fernlet usan cinco familias tipográficas con la licencia SIL Open Font License 1.1. Cada licencia viaja dentro de la app junto a su tipografía."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las letras de Fernlet usan cuatro familias tipográficas con la licencia SIL Open Font License 1.1. Cada licencia viaja dentro de la app junto a su tipografía."
+            "value" : "Las letras de Fernlet usan cinco familias tipográficas con la licencia SIL Open Font License 1.1. Cada licencia viaja dentro de la app junto a su tipografía."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las letras de Fernlet usan cuatro familias tipográficas con la licencia SIL Open Font License 1.1. Cada licencia viaja dentro de la app junto a su tipografía."
+            "value" : "Las letras de Fernlet usan cinco familias tipográficas con la licencia SIL Open Font License 1.1. Cada licencia viaja dentro de la app junto a su tipografía."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chữ trong Fernlet dùng bốn họ phông theo SIL Open Font License 1.1. Mỗi giấy phép đi kèm phông chữ tương ứng bên trong ứng dụng."
+            "value" : "Chữ trong Fernlet dùng năm họ phông theo SIL Open Font License 1.1. Mỗi giấy phép đi kèm phông chữ tương ứng bên trong ứng dụng."
           }
         }
       }
@@ -53184,7 +53184,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Số giờ (không bắt buộc)"
+            "value" : "Số giờ (tùy chọn)"
           }
         }
       }
@@ -56399,7 +56399,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ấn Độ"
+            "value" : "Ấn Độ Dương"
           }
         }
       }
@@ -59956,7 +59956,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lần trước: %1$@, lần %2$lld gần như không nhúc nhích"
+            "value" : "Lần trước: %1$@, lần %2$lld gần như đứng yên"
           }
         }
       }
@@ -65337,7 +65337,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Làm được (không bắt buộc)"
+            "value" : "Làm được (tùy chọn)"
           }
         }
       }
@@ -67780,7 +67780,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Xem thêm"
+            "value" : "Thêm"
           }
         }
       }
@@ -70350,7 +70350,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không có phiên đang hoạt động"
+            "value" : "Không có phiên nào"
           }
         }
       }
@@ -70463,7 +70463,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Danh mục không có kết quả khớp."
+            "value" : "Không có kết quả khớp."
           }
         }
       }
@@ -73338,7 +73338,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi chú (không bắt buộc)"
+            "value" : "Ghi chú (tùy chọn)"
           }
         }
       }
@@ -78069,8 +78069,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P %1$@g · C %2$@g · F %3$@g"
+            "state" : "needs_review",
+            "value" : "Đ %1$@g · C %2$@g · B %3$@g"
           }
         }
       }
@@ -78098,7 +78098,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P %lldg"
+            "value" : "Đ %lldg"
           }
         }
       }
@@ -78131,8 +78131,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P %1$lldg · C %2$lldg · F %3$lldg"
+            "state" : "needs_review",
+            "value" : "Đ %1$lldg · C %2$lldg · B %3$lldg"
           }
         }
       }
@@ -78165,8 +78165,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P %1$lldg → %2$lldg · C %3$lldg → %4$lldg · F %5$lldg → %6$lldg"
+            "state" : "needs_review",
+            "value" : "Đ %1$lldg → %2$lldg · C %3$lldg → %4$lldg · B %5$lldg → %6$lldg"
           }
         }
       }
@@ -78247,7 +78247,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thái Bình"
+            "value" : "Thái Bình Dương"
           }
         }
       }
@@ -88336,7 +88336,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lần %lld gần như không nhúc nhích"
+            "value" : "Lần %lld gần như đứng yên"
           }
         }
       }
@@ -88365,7 +88365,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lần %lld gần như không nhúc nhích. Lần sau có đích để vượt."
+            "value" : "Lần %lld gần như đứng yên. Lần sau có đích để vượt."
           }
         }
       }
@@ -100470,7 +100470,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Phương Nam"
+            "value" : "Nam Đại Dương"
           }
         }
       }
@@ -102389,7 +102389,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Các bước (không bắt buộc)"
+            "value" : "Các bước (tùy chọn)"
           }
         }
       }
@@ -133876,8 +133876,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "F"
+            "state" : "needs_review",
+            "value" : "T"
           }
         }
       }
@@ -145828,8 +145828,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@’s: %2$@"
+            "state" : "needs_review",
+            "value" : "Của %1$@: %2$@"
           }
         }
       }
@@ -188794,7 +188794,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng danh sách này"
+            "value" : "Dùng"
           }
         }
       }
@@ -207141,8 +207141,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@'s %2$@"
+            "state" : "needs_review",
+            "value" : "%2$@ của %1$@"
           }
         }
       }
@@ -216550,8 +216550,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "F"
+            "state" : "needs_review",
+            "value" : "B"
           }
         }
       }
@@ -216694,8 +216694,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P"
+            "state" : "needs_review",
+            "value" : "Đ"
           }
         }
       }
@@ -224634,7 +224634,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhìn tụi mình kìa!"
+            "value" : "Nhìn chúng mình kìa!"
           }
         }
       }
@@ -226038,7 +226038,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Từng ngày một. Ngày này là của tụi mình."
+            "value" : "Từng ngày một. Ngày này là của chúng mình."
           }
         }
       }
@@ -226326,7 +226326,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay tụi mình có vận động!"
+            "value" : "Hôm nay chúng mình có vận động!"
           }
         }
       }
@@ -258511,7 +258511,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mình ở đây với bạn, dù tụi mình ở đâu."
+            "value" : "Mình ở đây với bạn, dù chúng mình ở đâu."
           }
         }
       }
@@ -258691,7 +258691,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sân bay! Tụi mình đi đâu à?"
+            "value" : "Sân bay! Chúng mình đi đâu à?"
           }
         }
       }
@@ -258727,7 +258727,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhiều máy bay quá. Cái nào của tụi mình?"
+            "value" : "Nhiều máy bay quá. Cái nào của chúng mình?"
           }
         }
       }
@@ -258835,7 +258835,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mọi châu lục. Mình tự hào về tụi mình quá."
+            "value" : "Mọi châu lục. Mình tự hào về chúng mình quá."
           }
         }
       }
@@ -259411,7 +259411,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm một châu lục. Nhìn tụi mình kìa."
+            "value" : "Thêm một châu lục. Nhìn chúng mình kìa."
           }
         }
       }
@@ -259987,7 +259987,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tụi mình bay rồi! Lá mình xù cả lên."
+            "value" : "Chúng mình bay rồi! Lá mình xù cả lên."
           }
         }
       }
@@ -262698,7 +262698,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng vị trí chính xác"
+            "value" : "Vị trí chính xác"
           }
         }
       }
@@ -268124,8 +268124,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "F"
+            "state" : "needs_review",
+            "value" : "B"
           }
         }
       }
@@ -268232,8 +268232,8 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "P"
+            "state" : "needs_review",
+            "value" : "Đ"
           }
         }
       }
@@ -269025,7 +269025,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đặt tên, như “Nhà tụi mình”"
+            "value" : "Đặt tên, như “Nhà chúng mình”"
           }
         }
       }

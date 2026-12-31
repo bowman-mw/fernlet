@@ -127,6 +127,9 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .spanish:
             ["Use neutral Latin American Spanish.",
              "Address the person informally, with tú, never usted."]
+        case .vietnamese:
+            ["Use standard Vietnamese in short, plain, warm sentences.",
+             "Address the person as bạn, never anh, chị, em, quý vị or quý khách."]
         }
     }
 
@@ -136,6 +139,8 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         switch language {
         case .english: false
         case .spanish: true
+        // "bạn" carries no gender, and no Vietnamese word agrees with one.
+        case .vietnamese: false
         }
     }
 }

@@ -397,7 +397,9 @@ struct ExerciseHowToTests {
     /// Docs/Localization-es-MX.md): nobody writes it by hand, `Scripts/fill-es-mx-catalogs.py` copies
     /// every `es-MX` entry into it and `LocalizationBoundaryTests.latinAmericanSpanishIsMexicosEntryForEntry`
     /// holds the two equal, so it shows nothing `es-MX` does not already show.
-    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419"]
+    /// Vietnamese (`vi`) joined on 2026-12-31 on the held branch that carries its whole translation: every app-target
+    /// catalog has it, so the branch draws Vietnamese, and `main` does not until the owner says Vietnamese ships.
+    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419", "vi"]
 
     /// The domain catalog carries Spanish, French and German drafts of every exercise string. Only a
     /// language the APP is switched on in can show: a package's resource bundle resolves to the

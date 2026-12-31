@@ -15,7 +15,8 @@
     "es",
     "es-419",
     "es-MX",
-    "fr"
+    "fr",
+    "vi"
   ],
   "names": [
     "Bench press",
@@ -1387,6 +1388,11 @@
       "path": "Text-v1/fr.json",
       "bytes": 151385,
       "sha256": "ac6fbfe488af09f53d464ec79c59efb2534e5e4676c9c00263c4adbe46929cdc"
+    },
+    {
+      "path": "Text-v1/vi.json",
+      "bytes": 145003,
+      "sha256": "19cea66fcf57f6f4c61443db2325a609aef1dd23c952500cba8b71c37543fdf5"
     }
   ],
   "stills": [
