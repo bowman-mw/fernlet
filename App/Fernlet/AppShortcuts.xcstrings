@@ -637,7 +637,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In mein ${applicationName} Tagebuch schreiben"
+            "value" : "In ${applicationName} ins Tagebuch schreiben"
           }
         },
         "en" : {

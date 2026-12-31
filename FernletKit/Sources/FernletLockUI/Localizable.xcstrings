@@ -764,7 +764,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wenn du deinen Code vergisst, lassen sich dein Tagebuch, dein Zyklusverlauf und deine Intimitätseinträge in Fernlet nicht wieder öffnen. Was Fernlet in Health kopiert hat, bleibt dort. Wenn „Versiegeltes Backup“ unter „Datenschutz & Daten“ eingeschaltet ist, behält es eine verschlüsselte Kopie, die du nach dem Zurücksetzen wiederherstellen kannst, bevor du neue Einträge hinzufügst."
+            "value" : "Wenn du deinen Code vergisst, lassen sich dein Tagebuch, dein Zyklusverlauf und deine Intimitätseinträge in Fernlet nicht mehr öffnen. Was Fernlet in Health kopiert hat, bleibt dort. Wenn „Versiegeltes Backup“ unter „Datenschutz & Daten“ eingeschaltet ist, behält es eine verschlüsselte Kopie, die du nach dem Zurücksetzen wiederherstellen kannst, bevor du neue Einträge hinzufügst."
           }
         },
         "en" : {
@@ -872,7 +872,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schalte „Versiegeltes Backup“ für Tagebuch, Zyklus und Intim-Tagebuch unter „Datenschutz & Daten“ ein, um eine verschlüsselte Kopie zu behalten, die erhalten bleibt. Notizen aus der Sorgenbox werden nie gesichert und gehen immer verloren."
+            "value" : "Schalte „Versiegeltes Backup“ für Tagebuch, Zyklus und Intim-Tagebuch unter „Datenschutz & Daten“ ein, um eine verschlüsselte Kopie zu haben, die erhalten bleibt. Notizen aus der Sorgenbox werden nie gesichert und gehen immer verloren."
           }
         },
         "en" : {
@@ -1196,7 +1196,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet hat den Schlüssel für dein versiegeltes Tagebuch, deinen Zyklusverlauf und deine Intimitätseinträge in die Secure Enclave dieses iPhone verschoben. Von dort kann er nicht vom Gerät kopiert werden. Diese Einträge sind jetzt verloren, wenn dieses iPhone gelöscht wird, seine Secure Enclave zurückgesetzt wird oder es auf Ersatzhardware wiederhergestellt wird, selbst mit dem richtigen Code. Schalte „Versiegeltes Backup“ unter „Datenschutz & Daten“ ein, um eine verschlüsselte Kopie zu behalten, die erhalten bleibt."
+            "value" : "Fernlet hat den Schlüssel für dein versiegeltes Tagebuch, deinen Zyklusverlauf und deine Intimitätseinträge in die Secure Enclave dieses iPhone verschoben. Von dort kann er nicht vom Gerät kopiert werden. Diese Einträge gehen jetzt verloren, wenn dieses iPhone gelöscht wird, seine Secure Enclave zurückgesetzt wird oder es auf Ersatzhardware wiederhergestellt wird, selbst mit dem richtigen Code. Schalte „Versiegeltes Backup“ unter „Datenschutz & Daten“ ein, um eine verschlüsselte Kopie zu haben, die erhalten bleibt."
           }
         },
         "en" : {

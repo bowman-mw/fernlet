@@ -311,7 +311,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "15 Sekunden länger Pause"
+            "value" : "Pause 15 Sekunden länger"
           }
         },
         "en" : {
@@ -1757,7 +1757,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Als Nächstes"
+            "value" : "Demnächst"
           }
         },
         "es" : {
@@ -3177,7 +3177,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "15 Sekunden kürzer Pause"
+            "value" : "Pause 15 Sekunden kürzer"
           }
         },
         "en" : {

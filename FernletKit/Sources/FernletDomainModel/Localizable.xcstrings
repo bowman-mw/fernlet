@@ -17442,7 +17442,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ganzer Körper"
+            "value" : "Ganzkörper"
           }
         },
         "en" : {
@@ -18378,7 +18378,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gesättigtes Fett"
+            "value" : "Gesättigte Fettsäuren"
           }
         },
         "en" : {
@@ -18522,7 +18522,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Transfett"
+            "value" : "Transfette"
           }
         },
         "en" : {
@@ -43993,7 +43993,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gesäßmuskeln"
+            "value" : "Gesäß"
           }
         },
         "en" : {

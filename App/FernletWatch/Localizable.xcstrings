@@ -668,7 +668,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ganz egal, was: eine Ecke der Decke, das Licht auf deiner Hand."
+            "value" : "Ganz egal, was: eine Ecke der Zimmerdecke, das Licht auf deiner Hand."
           }
         },
         "es" : {
@@ -954,7 +954,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Auf dem iPhone fortgesetzt"
+            "value" : "Weiter auf dem iPhone"
           }
         },
         "es" : {
@@ -2418,7 +2418,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Als Nächstes"
+            "value" : "Demnächst"
           }
         },
         "es" : {
@@ -2939,7 +2939,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Angehalten"
+            "value" : "Pausiert"
           }
         },
         "en" : {
@@ -4040,7 +4040,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach gern länger Pause oder nimm weniger Gewicht."
+            "value" : "Mach länger Pause oder nimm weniger Gewicht, wenn du magst."
           }
         },
         "es" : {

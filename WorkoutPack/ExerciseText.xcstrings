@@ -848,7 +848,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Auf die Hände zusammensacken, sodass der Rücken rund wird."
+            "value" : "Auf den Händen zusammensacken, sodass der Rücken rund wird."
           }
         },
         "en" : {
@@ -890,7 +890,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wechselndes Knieanziehen"
+            "value" : "Knieanziehen im Wechsel"
           }
         },
         "en" : {
@@ -1562,7 +1562,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Greif die Griffe und knie oder stell dich dann auf die Plattform."
+            "value" : "Fass die Griffe und knie dich oder stell dich dann auf die Plattform."
           }
         },
         "en" : {
@@ -1940,7 +1940,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Setz dich zwischen die Beine, die Knie zeigen in Richtung Zehen."
+            "value" : "Senk das Gesäß zwischen die Beine ab, die Knie zeigen in Richtung Zehen."
           }
         },
         "en" : {
@@ -2024,7 +2024,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach Goblet Squats mit einem Gewicht vor der Brust oder geh nur bis auf eine Bank."
+            "value" : "Mach Goblet Squats mit einem Gewicht vor der Brust oder Kniebeugen bis auf eine Bank."
           }
         },
         "en" : {
@@ -2318,7 +2318,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk dich langsam in die gestreckten Arme ab und bleib ruhig in der Schlaufe."
+            "value" : "Senk dich langsam ab, bis die Arme gestreckt sind, und bleib ruhig in der Schlaufe."
           }
         },
         "en" : {
@@ -2612,7 +2612,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, gegen den Zug des Bands."
+            "value" : "Senk die Hände langsam ab, gegen den Zug des Bands."
           }
         },
         "en" : {
@@ -4124,7 +4124,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Knie oder sitz davor, die Arme nach oben gestreckt."
+            "value" : "Knie dich oder setz dich davor, die Arme nach oben gestreckt."
           }
         },
         "en" : {
@@ -6224,7 +6224,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Setz dich zwischen die Beine, die Brust bleibt aufrecht."
+            "value" : "Senk das Gesäß zwischen die Beine ab, die Brust bleibt aufrecht."
           }
         },
         "en" : {
@@ -6854,7 +6854,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, bis die Arme gestreckt sind."
+            "value" : "Senk die Stange langsam ab, bis die Arme gestreckt sind."
           }
         },
         "en" : {
@@ -7148,7 +7148,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk kontrolliert ab, ohne dich zwischen den Wiederholungen aufzurichten."
+            "value" : "Senk die Stange kontrolliert ab, ohne dich zwischen den Wdh. aufzurichten."
           }
         },
         "en" : {
@@ -7232,7 +7232,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Den Rücken rund machen oder sich mit jeder Wiederholung weiter aufrichten, um die Stange hochzuwuchten."
+            "value" : "Den Rücken rund machen oder sich mit jeder Wdh. weiter aufrichten, um die Stange hochzuwuchten."
           }
         },
         "en" : {
@@ -8114,7 +8114,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, bis die Arme gestreckt sind."
+            "value" : "Senk die Gewichte langsam ab, bis die Arme gestreckt sind."
           }
         },
         "en" : {
@@ -8870,7 +8870,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell die Füße hüftbreit, die Hände locker hinter dem Kopf."
+            "value" : "Stell dich hüftbreit hin, die Hände locker hinter dem Kopf."
           }
         },
         "en" : {
@@ -9542,7 +9542,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell die Füße etwas breiter als hüftbreit."
+            "value" : "Stell die Füße etwas breiter als hüftbreit auf."
           }
         },
         "en" : {
@@ -10214,7 +10214,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell die Füße etwas breiter als hüftbreit."
+            "value" : "Stell die Füße etwas breiter als hüftbreit auf."
           }
         },
         "en" : {
@@ -12188,7 +12188,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, bis die Arme gestreckt sind."
+            "value" : "Senk die Stange langsam ab, bis die Arme gestreckt sind."
           }
         },
         "en" : {
@@ -12230,7 +12230,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nimm weniger Gewicht oder trainier einen Arm nach dem anderen."
+            "value" : "Nimm weniger Gewicht oder trainiere einen Arm nach dem anderen."
           }
         },
         "en" : {
@@ -12692,7 +12692,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Häng eine Fußmanschette unten an den Kabelzug und stell dich vor die Maschine."
+            "value" : "Leg dir eine Fußmanschette an, häng sie unten an den Kabelzug und stell dich vor die Maschine."
           }
         },
         "en" : {
@@ -12860,7 +12860,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach deine Wiederholungen fertig, dann Seite wechseln."
+            "value" : "Mach deine Wdh. fertig, dann Seite wechseln."
           }
         },
         "en" : {
@@ -13112,7 +13112,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beweg die Ellbogen nicht und führ die Stange im Bogen zu den Oberschenkeln."
+            "value" : "Halte den Winkel der Ellbogen gleich und führ die Stange im Bogen zu den Oberschenkeln."
           }
         },
         "en" : {
@@ -13448,7 +13448,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stopp etwa auf Schulterhöhe und senk dann langsam ab."
+            "value" : "Stopp etwa auf Schulterhöhe und senk den Arm dann langsam ab."
           }
         },
         "en" : {
@@ -13490,7 +13490,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach deine Wiederholungen fertig, dann Seite wechseln."
+            "value" : "Mach deine Wdh. fertig, dann Seite wechseln."
           }
         },
         "en" : {
@@ -13868,7 +13868,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nimm weniger Gewicht oder mach stattdessen Trizepsdrücken am Kabel."
+            "value" : "Nimm weniger Gewicht oder mach stattdessen Trizepsdrücken am Kabelzug."
           }
         },
         "en" : {
@@ -14624,7 +14624,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Greif den Griff mit beiden Händen über der Schulter, die dem Gerät näher ist."
+            "value" : "Fass den Griff mit beiden Händen über der Schulter, die dem Gerät näher ist."
           }
         },
         "en" : {
@@ -15128,7 +15128,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schnelle Wiederholungen ohne Pause oben durchfedern."
+            "value" : "Schnelle Wdh. ohne Pause oben durchfedern."
           }
         },
         "en" : {
@@ -16304,7 +16304,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drück die Schulterblätter zusammen und senk dann langsam ab, bis die Arme gestreckt sind."
+            "value" : "Drück die Schulterblätter zusammen und senk die Gewichte dann langsam ab, bis die Arme gestreckt sind."
           }
         },
         "en" : {
@@ -17018,7 +17018,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Halbe Wiederholungen machen, bei denen die Arme unten nie ganz gestreckt sind."
+            "value" : "Halbe Wdh. machen, bei denen die Arme unten nie ganz gestreckt sind."
           }
         },
         "en" : {
@@ -17228,7 +17228,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk es langsam ab und wechsle nach deinen Wiederholungen die Seite."
+            "value" : "Senk es langsam ab und wechsle nach deinen Wdh. die Seite."
           }
         },
         "en" : {
@@ -19496,7 +19496,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Roll dich weniger weit hoch und mach zwischen den Wiederholungen Pause."
+            "value" : "Roll dich weniger weit hoch und mach zwischen den Wdh. Pause."
           }
         },
         "en" : {
@@ -20168,7 +20168,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heb eine Kettlebell oder zieh die Stange von erhöhten Blöcken."
+            "value" : "Mach Kreuzheben mit einer Kettlebell oder zieh die Stange von erhöhten Blöcken."
           }
         },
         "en" : {
@@ -20798,7 +20798,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drück dich ohne Beinschwung zurück in die gestreckten Arme."
+            "value" : "Drück dich ohne Beinschwung wieder hoch, bis die Arme gestreckt sind."
           }
         },
         "en" : {
@@ -21092,7 +21092,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stopp, bevor du ins Hohlkreuz gehst, und senk dann langsam ab."
+            "value" : "Stopp, bevor du ins Hohlkreuz gehst, und senk das Bein dann langsam ab."
           }
         },
         "en" : {
@@ -21134,7 +21134,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach deine Wiederholungen fertig, dann Seite wechseln."
+            "value" : "Mach deine Wdh. fertig, dann Seite wechseln."
           }
         },
         "en" : {
@@ -22058,7 +22058,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, bis die Ellbogen etwas unter der Bank sind."
+            "value" : "Senk die Hanteln langsam ab, bis die Ellbogen etwas unter der Bank sind."
           }
         },
         "en" : {
@@ -22352,7 +22352,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk ab, bis die Oberarme sanft auf dem Boden liegen."
+            "value" : "Senk die Hanteln ab, bis die Oberarme sanft auf dem Boden liegen."
           }
         },
         "en" : {
@@ -22982,7 +22982,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell die Füße etwa schulterbreit."
+            "value" : "Stell die Füße etwa schulterbreit auf."
           }
         },
         "en" : {
@@ -23318,7 +23318,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drück dich über die Fersen und heb die Hüfte an."
+            "value" : "Drück die Fersen in den Boden und heb die Hüfte an."
           }
         },
         "en" : {
@@ -23360,7 +23360,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Spann oben das Gesäß an und senk dann langsam ab."
+            "value" : "Spann oben das Gesäß an und senk die Hüfte dann langsam ab."
           }
         },
         "en" : {
@@ -23612,7 +23612,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drück dich über die Fersen und heb die Hüfte an."
+            "value" : "Drück die Fersen in den Boden und heb die Hüfte an."
           }
         },
         "en" : {
@@ -23696,7 +23696,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lass das Kinn angezogen und senk kontrolliert ab."
+            "value" : "Lass das Kinn angezogen und senk die Hüfte kontrolliert ab."
           }
         },
         "en" : {
@@ -23990,7 +23990,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, ohne den Oberarm zu bewegen, dann Seite wechseln."
+            "value" : "Senk die Hantel langsam ab, ohne den Oberarm zu bewegen, dann Seite wechseln."
           }
         },
         "en" : {
@@ -24536,7 +24536,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beug den Arm gleichmäßig und halte kurz vor dem oberen Punkt."
+            "value" : "Beug den Arm gleichmäßig und halte oben kurz."
           }
         },
         "en" : {
@@ -24578,7 +24578,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab und stopp kurz bevor der Ellbogen durchgestreckt ist."
+            "value" : "Senk die Hantel langsam ab und stopp, kurz bevor der Ellbogen durchgestreckt ist."
           }
         },
         "en" : {
@@ -24620,7 +24620,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach deine Wiederholungen fertig, dann Arm wechseln."
+            "value" : "Mach deine Wdh. fertig, dann Arm wechseln."
           }
         },
         "en" : {
@@ -24704,7 +24704,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schnell nach unten fallen und den gestreckten Ellbogen ruckartig belasten."
+            "value" : "Die Hantel schnell nach unten fallen lassen und den gestreckten Ellbogen ruckartig belasten."
           }
         },
         "en" : {
@@ -25880,7 +25880,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, bis die Gewichte wieder an den Schultern sind."
+            "value" : "Senk die Gewichte langsam ab, bis sie wieder an den Schultern sind."
           }
         },
         "en" : {
@@ -26174,7 +26174,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drück dich so hoch wie möglich und senk dann langsam ab."
+            "value" : "Drück dich so hoch wie möglich und senk dich dann langsam ab."
           }
         },
         "en" : {
@@ -26216,7 +26216,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach deine Wiederholungen, dann Seite wechseln."
+            "value" : "Mach deine Wdh. fertig, dann Seite wechseln."
           }
         },
         "en" : {
@@ -27014,7 +27014,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steig vorsichtig auf und halte dich zum Gleichgewicht an den festen Griffen."
+            "value" : "Steig vorsichtig auf und halte dich dabei an den festen Griffen fest."
           }
         },
         "en" : {
@@ -27308,7 +27308,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell ein Seil auf Höhe der oberen Brust oder etwas höher ein."
+            "value" : "Häng ein Seil auf Höhe der oberen Brust oder etwas höher ein."
           }
         },
         "en" : {
@@ -28400,7 +28400,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bewege die Beine abwechselnd auf und ab, klein und schnell."
+            "value" : "Beweg die Beine abwechselnd auf und ab, klein und schnell."
           }
         },
         "en" : {
@@ -29114,7 +29114,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bleib aufrecht und setz dich gerade zwischen die Fersen."
+            "value" : "Bleib aufrecht und senk das Gesäß gerade zwischen die Fersen ab."
           }
         },
         "en" : {
@@ -29408,7 +29408,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drück dich über die Fersen und heb die Hüfte an."
+            "value" : "Drück die Fersen in den Boden und heb die Hüfte an."
           }
         },
         "en" : {
@@ -29450,7 +29450,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Spann oben das Gesäß an und senk dann langsam ab."
+            "value" : "Spann oben das Gesäß an und senk die Hüfte dann langsam ab."
           }
         },
         "en" : {
@@ -29492,7 +29492,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heb die Hüfte nur halb an und mach zwischen den Wiederholungen kurz Pause."
+            "value" : "Heb die Hüfte nur halb an und mach zwischen den Wdh. kurz Pause."
           }
         },
         "en" : {
@@ -29618,7 +29618,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Häng eine Fußschlaufe in Hüfthöhe an den Kabelzug und stell dich auf eine niedrige Stufe."
+            "value" : "Häng einen Fuß in eine Schlaufe am Kabelzug auf Hüfthöhe und stell dich auf eine niedrige Stufe."
           }
         },
         "en" : {
@@ -29660,7 +29660,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell dich vor die Maschine, halt die Griffe und den Rücken neutral."
+            "value" : "Stell dich vor die Maschine, fass die Griffe und halte den Rücken neutral."
           }
         },
         "en" : {
@@ -29702,7 +29702,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lass den Zug dein Knie auf Hüfthöhe heben, Knöchel vorn."
+            "value" : "Lass den Kabelzug dein Knie auf Hüfthöhe heben, Knöchel vorn."
           }
         },
         "en" : {
@@ -29786,7 +29786,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beweg nur das Bein; mach deine Wiederholungen fertig, dann Seite wechseln."
+            "value" : "Beweg nur das Bein; mach deine Wdh. fertig, dann Seite wechseln."
           }
         },
         "en" : {
@@ -29996,7 +29996,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell die Füße etwas breiter als hüftbreit."
+            "value" : "Stell die Füße etwas breiter als hüftbreit auf."
           }
         },
         "en" : {
@@ -30038,7 +30038,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Setz dich zwischen die Knie, die Brust bleibt aufrecht."
+            "value" : "Senk das Gesäß zwischen die Knie ab, die Brust bleibt aufrecht."
           }
         },
         "en" : {
@@ -30164,7 +30164,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nimm weniger Gewicht oder geh nur bis auf eine Bank oder einen Stuhl."
+            "value" : "Nimm weniger Gewicht oder mach die Kniebeuge bis auf eine Bank oder einen Stuhl."
           }
         },
         "en" : {
@@ -31088,7 +31088,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, bis die Arme gestreckt sind."
+            "value" : "Senk die Hanteln langsam ab, bis die Arme gestreckt sind."
           }
         },
         "en" : {
@@ -31802,7 +31802,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hängendes Knieheben"
+            "value" : "Knieheben im Hang"
           }
         },
         "en" : {
@@ -31970,7 +31970,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, ohne in die nächste Wiederholung zu schwingen."
+            "value" : "Senk die Beine langsam ab, ohne in die nächste Wdh. zu schwingen."
           }
         },
         "en" : {
@@ -32096,7 +32096,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hängendes Beinheben"
+            "value" : "Beinheben im Hang"
           }
         },
         "en" : {
@@ -33398,7 +33398,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drück dich über die Fersen und heb die Hüfte an."
+            "value" : "Drück die Fersen in den Boden und heb die Hüfte an."
           }
         },
         "en" : {
@@ -33482,7 +33482,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zieh das Kinn leicht an und senk kontrolliert ab."
+            "value" : "Zieh das Kinn leicht an und senk die Hüfte kontrolliert ab."
           }
         },
         "en" : {
@@ -34994,7 +34994,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Senk langsam ab, Ellbogen leicht nach innen."
+            "value" : "Senk die Hanteln langsam ab, Ellbogen leicht nach innen."
           }
         },
         "en" : {
@@ -35204,7 +35204,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stütz die Hände auf eine stabile Bank, einen Tisch oder eine Wand."
+            "value" : "Stütz die Hände auf eine stabile Bank, einen Tisch oder an eine Wand."
           }
         },
         "en" : {
