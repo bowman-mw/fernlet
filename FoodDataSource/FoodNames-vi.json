@@ -1040,6 +1040,9 @@
   "Antipasto with ham, fish, cheese, vegetables": [
    "Đĩa khai vị antipasto với giăm bông, cá, phô mai, rau"
   ],
+  "Ants climbing a tree (glass noodles with ground pork; mayi shang shu)": [
+   "Kiến leo cây (miến xào thịt lợn băm)"
+  ],
   "Apple & Cheese Tray": [
    "Khay táo và phô mai"
   ],
@@ -3062,6 +3065,12 @@
   "Baobab powder": [
    "Bột quả bao báp"
   ],
+  "Baozi, pork (steamed bun with pork filling; zhurou baozi)": [
+   "Bánh bao nhân thịt lợn"
+  ],
+  "Baozi, vegetable (greens, mushroom and tofu; sucai bao)": [
+   "Bánh bao chay (rau, nấm và đậu phụ)"
+  ],
   "Barbacoa, beef (slow-cooked shredded beef; barbacoa de res)": [
    "Thịt barbacoa, thịt bò (thịt bò xé nấu chậm; barbacoa de res)"
   ],
@@ -3253,6 +3262,9 @@
   ],
   "Bean sprouts, raw": [
    "Giá đỗ, tươi"
+  ],
+  "Bean sprouts, stir-fried with vinegar (chao douya)": [
+   "Giá đỗ xào giấm"
   ],
   "Beans and brown rice": [
    "Đậu và cơm gạo lứt"
@@ -3815,6 +3827,9 @@
   "Beef and noodles, no sauce": [
    "Thịt bò và mì, không xốt"
   ],
+  "Beef and potato stew, Chinese style (tudou dun niurou)": [
+   "Thịt bò hầm khoai tây kiểu Trung Hoa"
+  ],
   "Beef and potatoes with cheese sauce": [
    "Thịt bò và khoai tây xốt phô mai"
   ],
@@ -3869,8 +3884,14 @@
   "Beef as ingredient in recipes": [
    "Thịt bò làm nguyên liệu trong công thức"
   ],
+  "Beef brisket with tomato (fanqie niunan)": [
+   "Nạm bò hầm cà chua"
+  ],
   "Beef burgundy": [
    "Thịt bò hầm vang Burgundy"
+  ],
+  "Beef chow fun (dry-fried rice noodles; ganchao niuhe)": [
+   "Phở xào khô thịt bò kiểu Quảng Đông"
   ],
   "Beef chow mein or chop suey with noodles": [
    "Mì xào thịt bò chow mein hoặc chop suey"
@@ -7496,6 +7517,9 @@
   "Beef, tenderloin steak, raw": [
    "Thịt bò, bít tết thăn nội, sống"
   ],
+  "Beef-filled flatbread (niurou xianbing)": [
+   "Bánh nướng chảo nhân thịt bò"
+  ],
   "Beer": [
    "Bia"
   ],
@@ -8522,6 +8546,9 @@
   "Big Mac (McDonalds)": [
    "Bánh Big Mac (McDonalds)"
   ],
+  "Big plate chicken, Xinjiang (dapanji)": [
+   "Gà đĩa lớn Tân Cương"
+  ],
   "Birria broth (consomé, with a little beef; consomé de birria)": [
    "Nước dùng birria (consomé, với một ít thịt bò; consomé de birria)"
   ],
@@ -8780,6 +8807,9 @@
   "Bockwurst, pork, veal, raw": [
    "Xúc xích bockwurst, thịt lợn, thịt bê, sống"
   ],
+  "Bok choy, stir-fried (qingchao xiaobaicai)": [
+   "Cải thìa xào"
+  ],
   "Bologna": [
    "Xúc xích bologna"
   ],
@@ -8857,6 +8887,24 @@
   ],
   "Brains": [
    "Óc"
+  ],
+  "Braised beef noodle soup (hongshao niurou mian)": [
+   "Mì bò kho nước tương"
+  ],
+  "Braised chicken with potato and mushroom (huangmen ji)": [
+   "Gà om khoai tây và nấm"
+  ],
+  "Braised eggplant (hongshao qiezi)": [
+   "Cà tím om nước tương"
+  ],
+  "Braised pig's feet (hongshao zhuti)": [
+   "Chân giò om nước tương"
+  ],
+  "Braised pork over rice (lurou fan)": [
+   "Cơm thịt kho kiểu Đài Loan"
+  ],
+  "Braised prawns (youmen daxia)": [
+   "Tôm om dầu"
   ],
   "Brandy": [
    "Rượu brandy"
@@ -9716,6 +9764,9 @@
   "Broccoli slaw salad": [
    "Salad bông cải xanh bào sợi"
   ],
+  "Broccoli with garlic (suanrong xilanhua)": [
+   "Súp lơ xanh xào tỏi"
+  ],
   "Broccoli, Chinese, cooked": [
    "Súp lơ xanh, kiểu Trung Quốc, đã nấu chín"
   ],
@@ -9862,6 +9913,9 @@
   ],
   "Bubbaloo Gum": [
    "Kẹo cao su Bubbaloo"
+  ],
+  "Bubble tea with milk and tapioca pearls (zhenzhu naicha)": [
+   "Trà sữa trân châu"
   ],
   "Buckwheat": [
    "Kiều mạch"
@@ -11315,6 +11369,9 @@
   "Candied fruit": [
    "Trái cây ngào đường"
   ],
+  "Candied sweet potato (basi digua)": [
+   "Khoai lang bọc đường kéo sợi"
+  ],
   "Candies, 5TH AVENUE Candy Bar": [
    "Kẹo, thanh kẹo 5TH AVENUE"
   ],
@@ -12143,6 +12200,9 @@
   "Celery juice": [
    "Nước ép cần tây"
   ],
+  "Celery with dried tofu (qincai chao xianggan)": [
+   "Cần tây xào đậu phụ khô"
+  ],
   "Celery, boiled, drained": [
    "Cần tây, luộc, đã ráo nước"
   ],
@@ -12172,6 +12232,9 @@
   ],
   "Cemita, beef milanesa (sesame roll, avocado, string cheese, chipotle; cemita de milanesa)": [
    "Bánh mì kẹp cemita, bò tẩm bột rán milanesa (bánh mì tròn vừng, bơ quả, phô mai sợi, chipotle; cemita de milanesa)"
+  ],
+  "Century egg, duck (pidan; songhua dan)": [
+   "Trứng bắc thảo (trứng vịt)"
   ],
   "Cereal or Granola bar, NFS": [
    "Thanh ngũ cốc hoặc granola, không ghi rõ"
@@ -14822,6 +14885,9 @@
   "Chicken feet": [
    "Chân gà"
   ],
+  "Chicken feet in black bean sauce (chizhi fengzhua)": [
+   "Chân gà hấp tàu xì"
+  ],
   "Chicken fillet biscuit, from fast food": [
    "Bánh biscuit kẹp phi lê gà, từ quán ăn nhanh"
   ],
@@ -15316,6 +15382,9 @@
   ],
   "Chicken spread": [
    "Thịt gà phết"
+  ],
+  "Chicken stewed with mushrooms (xiaoji dun mogu)": [
+   "Gà hầm nấm"
   ],
   "Chicken tenders or strips, NFS": [
    "Thăn gà hoặc gà cắt thanh, không ghi rõ"
@@ -16418,6 +16487,9 @@
   "Chitterlings": [
    "Lòng non lợn"
   ],
+  "Chive pocket (chive and egg turnover; jiucai hezi)": [
+   "Bánh hẹ nhân trứng"
+  ],
   "Chives, freeze-dried": [
    "Hẹ tây, sấy đông khô"
   ],
@@ -16565,6 +16637,9 @@
   "Chokecherries, raw, pitted (Shoshone Bannock)": [
    "Quả anh đào dại chokecherry, tươi, bỏ hạt (Shoshone Bannock)"
   ],
+  "Chongqing chili chicken (laziji)": [
+   "Gà chiên ớt Trùng Khánh"
+  ],
   "Chop suey, with meat, canned": [
    "Món chop suey, với thịt, đóng hộp"
   ],
@@ -16696,6 +16771,9 @@
   ],
   "Classic mixed vegetables, frozen, cooked, no added fat": [
    "Rau củ trộn cổ điển, đông lạnh, đã nấu chín, không thêm chất béo"
+  ],
+  "Claypot rice with cured sausage (lawei baozaifan)": [
+   "Cơm niêu lạp xưởng"
   ],
   "Clementine, raw": [
    "Quả quýt clementine, tươi"
@@ -17156,8 +17234,20 @@
   "Coffee, pre-sweetened with sugar": [
    "Cà phê, đã pha sẵn đường"
   ],
+  "Cola chicken wings (kele jichi)": [
+   "Cánh gà kho cola"
+  ],
   "Cold Brew Premium Coffee Drink With Cream": [
    "Đồ uống cà phê ủ lạnh cao cấp có kem"
+  ],
+  "Cold starch jelly with chili oil (liangfen)": [
+   "Thạch tinh bột trộn dầu ớt"
+  ],
+  "Cold tofu with preserved egg (pidan doufu)": [
+   "Đậu phụ lạnh với trứng bắc thảo"
+  ],
+  "Cold tofu with scallion (xiaocong ban doufu)": [
+   "Đậu phụ lạnh với hành lá"
   ],
   "Coleslaw": [
    "Salad bắp cải trộn"
@@ -17218,6 +17308,9 @@
   ],
   "Congee": [
    "Cháo"
+  ],
+  "Congee, preserved egg and pork (pidan shourou zhou)": [
+   "Cháo trứng bắc thảo thịt nạc"
   ],
   "Congee, with egg": [
    "Cháo, có trứng"
@@ -19229,6 +19322,9 @@
   "Croissants, cheese": [
    "Bánh sừng bò, phô mai"
   ],
+  "Crossing-the-bridge rice noodles (guoqiao mixian)": [
+   "Bún qua cầu Vân Nam"
+  ],
   "Croutons": [
    "Bánh mì nướng giòn hạt lựu"
   ],
@@ -19388,6 +19484,12 @@
   "Cucumber, with peel, raw": [
    "Dưa chuột, còn vỏ, tươi"
   ],
+  "Cumin lamb (ziran yangrou)": [
+   "Thịt cừu xào thì là Ai Cập"
+  ],
+  "Cured pork belly (larou)": [
+   "Thịt ba chỉ muối hun khói kiểu Trung Hoa"
+  ],
   "Cured pork belly (panceta curada)": [
    "Ba chỉ lợn muối khô (panceta curada)"
   ],
@@ -19414,6 +19516,9 @@
   ],
   "Custard": [
    "Sữa trứng custard"
+  ],
+  "Custard bun (naihuangbao)": [
+   "Bánh bao nhân kem trứng sữa"
   ],
   "Custard-apple, (bullock's-heart), raw": [
    "Quả na, (bình bát), tươi"
@@ -19594,6 +19699,9 @@
   ],
   "Dal": [
    "Món đậu dal"
+  ],
+  "Dan dan noodles (dandan mian)": [
+   "Mì Đam Đam"
   ],
   "Dandelion greens, cooked": [
    "Rau bồ công anh, đã nấu chín"
@@ -19919,6 +20027,9 @@
   "Desserts, rennin, vanilla, dry mix": [
    "Món tráng miệng, men dịch vị rennin, vani, hỗn hợp bột khô"
   ],
+  "Di san xian (fried potato, eggplant and pepper)": [
+   "Khoai tây, cà tím và ớt xanh xào (địa tam tiên)"
+  ],
   "Dill weed, fresh": [
    "Thì là, tươi"
   ],
@@ -20029,6 +20140,9 @@
   ],
   "Double hamburger, on white bun, 2 small patties": [
    "Bánh hamburger hai lớp thịt, với bánh mì tròn trắng, 2 miếng thịt nhỏ"
+  ],
+  "Double-skin milk (shuangpi nai)": [
+   "Sữa hai lớp váng"
   ],
   "Doughnut (donut), cake-type, chocolate, sugared or glazed": [
    "Bánh rán vòng (donut), loại bánh bông lan, sô cô la, rắc đường hoặc phủ đường bóng"
@@ -20201,6 +20315,9 @@
   "Drumstick pods, raw": [
    "Quả chùm ngây, tươi"
   ],
+  "Duck blood, raw (yaxue)": [
+   "Tiết vịt sống"
+  ],
   "Duck egg, cooked": [
    "Trứng vịt, đã nấu chín"
   ],
@@ -20338,6 +20455,9 @@
   ],
   "Egg foo yung, NFS": [
    "Trứng rán foo yung, không ghi rõ"
+  ],
+  "Egg fried rice (dan chaofan)": [
+   "Cơm rang trứng"
   ],
   "Egg omelet or scrambled egg, NS as to fat": [
    "Trứng tráng hoặc trứng bác, không ghi rõ chất béo"
@@ -20750,6 +20870,9 @@
   "Egg substitute, powder": [
    "Sản phẩm thay thế trứng, dạng bột"
   ],
+  "Egg tart (danta)": [
+   "Bánh tart trứng"
+  ],
   "Egg white omelet, scrambled, or fried, NS as to fat": [
    "Lòng trắng trứng tráng, bác, hoặc rán, không ghi rõ chất béo"
   ],
@@ -20996,6 +21119,9 @@
   "Egg, yolk, raw, frozen, sugared, pasteurized": [
    "Trứng, lòng đỏ, sống, đông lạnh, có đường, đã thanh trùng"
   ],
+  "Egg-filled flatbread (jidan guanbing)": [
+   "Bánh nướng chảo nhân trứng"
+  ],
   "Eggnog": [
    "Rượu trứng sữa eggnog"
   ],
@@ -21044,6 +21170,9 @@
   "Eggplant, raw": [
    "Cà tím, tươi"
   ],
+  "Eggs with garlic chives (jiucai chao jidan)": [
+   "Trứng xào hẹ"
+  ],
   "Eggs, Grade A, Large, egg white": [
    "Trứng, loại A, cỡ lớn, lòng trắng trứng"
   ],
@@ -21055,6 +21184,9 @@
   ],
   "Eggs, scrambled, frozen mixture": [
    "Trứng, bác, hỗn hợp đông lạnh"
+  ],
+  "Eight-treasure porridge (babao zhou)": [
+   "Cháo bát bảo"
   ],
   "Einkorn, grain, dry, raw": [
    "Lúa mì einkorn, hạt, khô, sống"
@@ -21898,6 +22030,9 @@
   ],
   "Fish with cream or white sauce, not tuna or lobster": [
    "Cá với xốt kem hoặc xốt trắng, không phải cá ngừ hay tôm hùm"
+  ],
+  "Fish with pickled mustard greens (suancai yu)": [
+   "Cá nấu dưa cải chua"
   ],
   "Fish with tomato-based sauce": [
    "Cá sốt cà chua"
@@ -23573,20 +23708,32 @@
   "Fried mushrooms": [
    "Nấm rán"
   ],
+  "Fried noodles with egg (jidan chaomian)": [
+   "Mì xào trứng"
+  ],
   "Fried okra": [
    "Đậu bắp rán"
   ],
   "Fried onion rings": [
    "Hành tây khoanh rán"
   ],
+  "Fried rice vermicelli (chao mifen)": [
+   "Bún gạo xào"
+  ],
   "Fried seafood sandwich": [
    "Bánh mì kẹp hải sản rán"
+  ],
+  "Fried sticky rice cake with brown sugar (hongtang ciba)": [
+   "Bánh nếp rán chấm đường nâu"
   ],
   "Fried stuffed potatoes, Puerto Rican style": [
    "Khoai tây nhồi rán, kiểu Puerto Rico"
   ],
   "Fried summer squash, yellow or green": [
    "Bí mùa hè rán, vàng hoặc xanh"
+  ],
+  "Fried wheat gluten, unseasoned (you mianjin)": [
+   "Mì căn rán, chưa nêm"
   ],
   "Frijoles charros (pinto beans with bacon, chorizo and tomato)": [
    "Frijoles charros (đậu pinto nấu thịt xông khói, xúc xích chorizo và cà chua)"
@@ -25931,6 +26078,9 @@
   "Guavas, strawberry, raw": [
    "Ổi, dâu tây, tươi"
   ],
+  "Guilin rice noodles (Guilin mifen)": [
+   "Bún gạo Quế Lâm"
+  ],
   "Guinea hen, meat and skin, raw": [
    "Gà sao, thịt và da, sống"
   ],
@@ -25954,6 +26104,9 @@
   ],
   "Gums, seed gums (includes locust bean, guar)": [
    "Chất gôm, gôm hạt (gồm gôm đậu locust, guar)"
+  ],
+  "Guotie (pan-fried pork dumplings)": [
+   "Há cảo áp chảo nhân thịt lợn"
   ],
   "Gyro sandwich": [
    "Bánh mì kẹp gyro"
@@ -25996,6 +26149,9 @@
   ],
   "HUNGRY MAN, Salisbury Steak With Gravy, frozen, unprepared": [
    "HUNGRY MAN, bít tết Salisbury với nước xốt thịt, đông lạnh, chưa chế biến"
+  ],
+  "Hairtail, raw (daiyu)": [
+   "Cá hố sống"
   ],
   "Hake fillets, frozen, raw (merluza; merluza congelada)": [
    "Phi lê cá tuyết hake, đông lạnh, sống (merluza; merluza congelada)"
@@ -26234,6 +26390,12 @@
   "Hamburger, on white bun, 1 small patty": [
    "Bánh hamburger, với bánh mì tròn trắng, 1 miếng thịt nhỏ"
   ],
+  "Hand-torn cabbage, stir-fried (shousi baocai)": [
+   "Bắp cải xé tay xào"
+  ],
+  "Har gow (steamed shrimp dumplings)": [
+   "Há cảo tôm"
+  ],
   "Hard cider": [
    "Rượu táo cider"
   ],
@@ -26251,6 +26413,9 @@
   ],
   "Haw, scarlet, meat and skin, raw": [
    "Quả táo gai, đỏ tươi, thịt và da, tươi"
+  ],
+  "Hawthorn, dried (shanzha gan)": [
+   "Sơn tra sấy khô"
   ],
   "Hayacas, Puerto Rican style": [
    "Bánh gói hayacas, kiểu Puerto Rico"
@@ -26290,6 +26455,9 @@
   ],
   "Hollandaise sauce": [
    "Xốt hollandaise"
+  ],
+  "Home-style tofu (jiachang doufu)": [
+   "Đậu phụ xào kiểu gia đình"
   ],
   "Hominy, canned, white": [
    "Ngô hominy, đóng hộp, trắng"
@@ -26347,6 +26515,12 @@
   ],
   "Hot Thai sauce": [
    "Xốt cay Thái"
+  ],
+  "Hot and sour glass noodles (suanla fen)": [
+   "Miến chua cay"
+  ],
+  "Hot and sour shredded potato (suanla tudousi)": [
+   "Khoai tây sợi xào chua cay"
   ],
   "Hot chocolate / cocoa, NFS": [
    "Sô cô la nóng / ca cao, không ghi rõ"
@@ -26497,6 +26671,12 @@
   ],
   "Hot dog, vegetarian": [
    "Bánh mì kẹp xúc xích hot dog, chay"
+  ],
+  "Hot dry noodles, Wuhan (reganmian)": [
+   "Mì khô nóng Vũ Hán"
+  ],
+  "Hot oil noodles, Shaanxi (youpo mian)": [
+   "Mì dầu nóng Thiểm Tây"
   ],
   "Hot pepper sauce": [
    "Tương ớt cay"
@@ -27470,6 +27650,15 @@
   "Jew's ear, (pepeao), raw": [
    "Mộc nhĩ, (mộc nhĩ pepeao), tươi"
   ],
+  "Jianbing guozi (egg crepe with fried dough)": [
+   "Bánh crepe trứng cuộn quẩy"
+  ],
+  "Jiaozi, chive and egg (boiled dumplings; jiucai jidan shuijiao)": [
+   "Sủi cảo nhân hẹ và trứng"
+  ],
+  "Jiaozi, pork and cabbage (boiled dumplings; zhurou baicai shuijiao)": [
+   "Sủi cảo nhân thịt lợn và bắp cải"
+  ],
   "Jicama, raw": [
    "Củ đậu, tươi"
   ],
@@ -27692,6 +27881,9 @@
   "Keikitos (muffins), Latino bakery item": [
    "Bánh Keikitos (muffin), bánh kiểu Mỹ Latinh"
   ],
+  "Kelp salad (liangban haidai si)": [
+   "Nộm rong biển sợi"
+  ],
   "Ketchup": [
    "Tương cà"
   ],
@@ -27883,6 +28075,12 @@
   ],
   "Lamb shish kabob with vegetables, excluding potatoes": [
    "Thịt cừu xiên nướng với rau củ, không có khoai tây"
+  ],
+  "Lamb skewers (yangrou chuan)": [
+   "Thịt cừu xiên nướng"
+  ],
+  "Lamb soup with torn flatbread (yangrou paomo)": [
+   "Súp thịt cừu với bánh mì dẹt xé"
   ],
   "Lamb, Australian, ground,  85% lean / 15% fat, raw": [
    "Thịt cừu, Úc, xay, 85% nạc / 15% mỡ, sống"
@@ -28880,6 +29078,9 @@
   "Lambsquarters, steamed (Northern Plains Indians)": [
    "Rau muối, hấp (người bản địa vùng Đồng bằng phía Bắc)"
   ],
+  "Lanzhou beef noodle soup (Lanzhou niurou mian)": [
+   "Mì bò Lan Châu"
+  ],
   "Lara Chocolate Coconut Cashew & Almond Butter": [
    "Thanh Lara sô cô la, dừa, hạt điều và bơ hạnh nhân"
   ],
@@ -29132,6 +29333,9 @@
   "Lentils, sprouted, raw": [
    "Đậu lăng, đã nảy mầm, sống"
   ],
+  "Lettuce in oyster sauce (haoyou shengcai)": [
+   "Xà lách xốt dầu hào"
+  ],
   "Lettuce, Boston, raw": [
    "Xà lách, Boston, tươi"
   ],
@@ -29350,6 +29554,9 @@
   ],
   "Limes, raw": [
    "Chanh xanh, tươi"
+  ],
+  "Lion's head meatballs (shizitou)": [
+   "Thịt viên đầu sư tử"
   ],
   "Liqueur": [
    "Rượu mùi"
@@ -29746,6 +29953,12 @@
   ],
   "Manicotti, vegetable- and cheese-filled, with tomato sauce, meatless": [
    "Mì ống manicotti, nhân rau củ và phô mai, với xốt cà chua, không thịt"
+  ],
+  "Mantou (plain steamed bun)": [
+   "Bánh bao chay không nhân"
+  ],
+  "Mapo tofu": [
+   "Đậu phụ Ma Bà"
   ],
   "Marabou Chocolate Tablet Dark": [
    "Thanh sô cô la đen Marabou"
@@ -30488,6 +30701,9 @@
   "Milk substitutes, fluid, with lauric acid oil": [
    "Sản phẩm thay thế sữa, dạng lỏng, có dầu axit lauric"
   ],
+  "Milk tea, sweet, without pearls (naicha)": [
+   "Trà sữa ngọt, không trân châu"
+  ],
   "Milk, NFS": [
    "Sữa, không ghi rõ"
   ],
@@ -30824,6 +31040,9 @@
   "Millet flour": [
    "Bột kê"
   ],
+  "Millet porridge (xiaomi zhou)": [
+   "Cháo kê"
+  ],
   "Millet, cooked": [
    "Kê, đã nấu chín"
   ],
@@ -31028,6 +31247,9 @@
   "Moo Shu pork, without Chinese pancake": [
    "Thịt lợn Moo Shu, không có bánh tráng kiểu Trung Hoa"
   ],
+  "Mooncake, red bean (dousha yuebing)": [
+   "Bánh trung thu nhân đậu đỏ"
+  ],
   "Moose": [
    "Nai sừng tấm"
   ],
@@ -31084,6 +31306,9 @@
   ],
   "Mousse": [
    "Bánh mousse"
+  ],
+  "Mouthwatering chicken (cold chicken in chili oil; koushui ji)": [
+   "Gà nguội dầu ớt Tứ Xuyên"
   ],
   "Mozzarella cheese, tomato, and basil, with oil and vinegar dressing": [
    "Phô mai mozzarella, cà chua, và húng quế, với xốt dầu giấm"
@@ -31300,6 +31525,12 @@
   ],
   "Multiple meat sandwich wrap": [
    "Bánh cuộn nhiều loại thịt"
+  ],
+  "Mung bean cake (ludou gao)": [
+   "Bánh đậu xanh kiểu Trung Hoa"
+  ],
+  "Mung bean soup, sweet (ludou tang)": [
+   "Chè đậu xanh"
   ],
   "Mung beans, cooked": [
    "Đậu xanh, đã nấu chín"
@@ -33887,6 +34118,9 @@
   "Pea salad with cheese": [
    "Salad đậu Hà Lan với phô mai"
   ],
+  "Pea shoots, raw (wandou miao)": [
+   "Ngọn đậu Hà Lan sống"
+  ],
   "Peach nectar": [
    "Nước đào ép đặc"
   ],
@@ -34432,6 +34666,9 @@
   ],
   "Pectin, unsweetened, dry mix": [
    "Pectin, không đường, hỗn hợp bột khô"
+  ],
+  "Peking duck in pancakes (Beijing kaoya juanbing)": [
+   "Vịt quay Bắc Kinh cuốn bánh tráng mỏng"
   ],
   "Pepeao, dried": [
    "Mộc nhĩ pepeao, sấy khô"
@@ -35678,6 +35915,9 @@
   "Pizza, with pepperoni, from school lunch, medium crust": [
    "Pizza, với pepperoni, từ bữa trưa ở trường, đế dày vừa"
   ],
+  "Plain noodle soup (yangchun mian)": [
+   "Mì nước không nhân"
+  ],
   "Plain sweetened yogurt, Spain (yogur natural azucarado)": [
    "Sữa chua ngọt nguyên vị, Tây Ban Nha (yogur natural azucarado)"
   ],
@@ -36089,6 +36329,9 @@
   "Pork bacon, smoked or cured, reduced sodium, cooked": [
    "Thịt lợn xông khói, hun khói hoặc ướp muối, giảm natri, đã nấu chín"
   ],
+  "Pork belly with preserved mustard greens (meicai kourou)": [
+   "Thịt ba chỉ hấp cải mai khô"
+  ],
   "Pork chow mein or chop suey with noodles": [
    "Chow mein hoặc chop suey thịt lợn với mì"
   ],
@@ -36097,6 +36340,9 @@
   ],
   "Pork egg foo yung": [
    "Trứng chiên egg foo yung thịt lợn"
+  ],
+  "Pork floss (rousong)": [
+   "Ruốc thịt lợn"
   ],
   "Pork hash": [
    "Thịt lợn băm xào"
@@ -38942,6 +39188,9 @@
   "Radish": [
    "Củ cải ri"
   ],
+  "Radish cake, pan-fried (luobo gao)": [
+   "Bánh củ cải áp chảo"
+  ],
   "Radish seeds, sprouted, raw": [
    "Hạt củ cải, đã nảy mầm, sống"
   ],
@@ -39128,8 +39377,20 @@
   "Raw vegetable, NFS": [
    "Rau củ sống, không ghi rõ"
   ],
+  "Red bean bun (doushabao)": [
+   "Bánh bao nhân đậu đỏ"
+  ],
+  "Red bean soup, sweet (hongdou sha)": [
+   "Chè đậu đỏ"
+  ],
   "Red pepper, cooked, as ingredient": [
    "Ớt đỏ, đã nấu chín, dùng làm nguyên liệu"
+  ],
+  "Red-braised fish (hongshao yu)": [
+   "Cá om nước tương"
+  ],
+  "Red-braised pork belly (hongshao rou)": [
+   "Thịt ba chỉ kho tàu kiểu Trung Hoa"
   ],
   "Reddi Wip Fat Free Whipped Topping": [
    "Kem phủ đánh bông không béo Reddi Wip"
@@ -39424,6 +39685,9 @@
   ],
   "Rice mix, white and wild, flavored, unprepared": [
    "Hỗn hợp gạo đóng gói, gạo trắng và gạo hoang, có hương vị, chưa chế biến"
+  ],
+  "Rice noodle roll with egg and pork (changfen)": [
+   "Bánh cuốn Quảng Đông nhân trứng và thịt lợn"
   ],
   "Rice noodles, cooked": [
    "Bún gạo, đã nấu chín"
@@ -40235,6 +40499,9 @@
   "Rosemary, fresh": [
    "Hương thảo, tươi"
   ],
+  "Roujiamo (braised pork in flatbread)": [
+   "Bánh mì dẹt kẹp thịt lợn kho"
+  ],
   "Rowal, raw": [
    "Quả rowal, tươi"
   ],
@@ -40441,6 +40708,9 @@
   ],
   "SUBWAY, turkey breast sub on white bread with lettuce and tomato": [
    "SUBWAY, bánh mì dài ức gà tây bằng bánh mì trắng với xà lách và cà chua"
+  ],
+  "Sachima (sweet fried noodle square)": [
+   "Bánh sợi chiên ngào đường (sachima)"
   ],
   "Safflower oil": [
    "Dầu hoa rum"
@@ -40777,6 +41047,9 @@
   ],
   "Salted Dark Chocolate Chilled Coffee Drink, Salted Dark Chocolate": [
    "Đồ uống cà phê lạnh sô cô la đen muối, sô cô la đen muối"
+  ],
+  "Salted duck egg, cooked (xian yadan)": [
+   "Trứng vịt muối, đã nấu chín"
   ],
   "Sambar, vegetable stew": [
    "Món sambar, rau củ hầm"
@@ -41312,6 +41585,12 @@
   "Sausage, turkey, reduced fat, brown and serve, cooked": [
    "Xúc xích, gà tây, giảm béo, loại làm nóng và áp vàng, đã nấu chín"
   ],
+  "Scallion oil noodles (congyou banmian)": [
+   "Mì trộn mỡ hành"
+  ],
+  "Scallion pancake (cong you bing)": [
+   "Bánh hành áp chảo"
+  ],
   "Scallops, baked or broiled": [
    "Sò điệp, bỏ lò hoặc nướng lò"
   ],
@@ -41705,6 +41984,9 @@
   "Serrano ham (jamón serrano)": [
    "Giăm bông Serrano (jamón serrano)"
   ],
+  "Sesame ball with red bean (matuan)": [
+   "Bánh rán vừng nhân đậu đỏ"
+  ],
   "Sesame butter, creamy": [
    "Bơ mè, loại mịn"
   ],
@@ -41753,6 +42035,12 @@
   "Shallots, raw": [
    "Hành tím, tươi"
   ],
+  "Shaobing (sesame flatbread)": [
+   "Bánh nướng vừng"
+  ],
+  "Shaomai, sticky rice (nuomi shaomai)": [
+   "Xíu mại xôi nếp"
+  ],
   "Shellfish and noodles with tomato-based sauce": [
    "Hải sản có vỏ và mì sốt cà chua"
   ],
@@ -41770,6 +42058,9 @@
   ],
   "Shellfish, NFS": [
    "Hải sản có vỏ, không ghi rõ"
+  ],
+  "Shengjianbao (pan-fried pork buns)": [
+   "Bánh bao áp chảo nhân thịt lợn"
   ],
   "Shepherd's pie": [
    "Bánh shepherd's pie (thịt băm phủ khoai tây)"
@@ -41851,6 +42142,9 @@
   ],
   "Shortening, vegetable, household, composite": [
    "Chất béo làm bánh (shortening), rau, gia dụng, loại hỗn hợp"
+  ],
+  "Shredded pork with green pepper (qingjiao rousi)": [
+   "Thịt lợn thái sợi xào ớt xanh"
   ],
   "Shrimp and noodles with cheese sauce": [
    "Tôm và mì với xốt phô mai"
@@ -41975,6 +42269,9 @@
   "Singapore Sling": [
    "Cocktail Singapore Sling"
   ],
+  "Siu mai, pork and shrimp": [
+   "Xíu mại nhân thịt lợn và tôm"
+  ],
   "Sloe gin fizz": [
    "Cocktail Sloe gin fizz"
   ],
@@ -41992,6 +42289,9 @@
   ],
   "Slush frozen drink, no sugar added": [
    "Đồ uống đá bào, không thêm đường"
+  ],
+  "Smashed cucumber salad (pai huanggua)": [
+   "Nộm dưa chuột đập"
   ],
   "Smelt, dried (Alaska Native)": [
    "Cá ốt me, sấy khô (người bản địa Alaska)"
@@ -43796,6 +44096,9 @@
   "Soy sauce, reduced sodium, made from hydrolyzed vegetable protein": [
    "Xì dầu, giảm natri, làm từ đạm thực vật thủy phân"
   ],
+  "Soy-braised beef shank, sliced (jiang niurou)": [
+   "Bắp bò kho nước tương thái lát"
+  ],
   "Soybean curd": [
    "Đậu phụ"
   ],
@@ -44045,6 +44348,9 @@
   "Spanish young cheese, mixed milk (queso tierno)": [
    "Phô mai tươi non Tây Ban Nha, sữa trộn (queso tierno)"
   ],
+  "Sparerib and corn soup (yumi paigu tang)": [
+   "Canh sườn non nấu ngô"
+  ],
   "Sparkling Green Coffee Energy Beverage": [
    "Đồ uống tăng lực cà phê xanh có ga"
   ],
@@ -44191,6 +44497,12 @@
   ],
   "Spices, turmeric, ground": [
    "Gia vị, bột nghệ, xay"
+  ],
+  "Spicy crayfish (mala xiaolongxia)": [
+   "Tôm hùm đất cay tê"
+  ],
+  "Spicy stir-fried clams (lachao huajia)": [
+   "Nghêu xào cay"
   ],
   "Spinach and artichoke dip": [
    "Sốt chấm rau bina và atisô"
@@ -44606,6 +44918,15 @@
   "Steak, NS as to type of meat, NS as to fat eaten": [
    "Bít tết, không ghi rõ loại thịt, không ghi rõ phần mỡ đã ăn"
   ],
+  "Steamed egg custard, savory (jidan geng)": [
+   "Trứng hấp mặn"
+  ],
+  "Steamed pork with rice flour (fenzheng rou)": [
+   "Thịt lợn hấp bột gạo"
+  ],
+  "Steamed sea bass with soy and scallion (qingzheng luyu)": [
+   "Cá vược hấp xì dầu và hành lá"
+  ],
   "Steelhead trout, boiled, canned (Alaska Native)": [
    "Cá hồi vân biển, luộc, đóng hộp (người bản địa Alaska)"
   ],
@@ -44723,6 +45044,9 @@
   "Stewed, seasoned, ground beef with potatoes, Mexican style": [
    "Món hầm, đã nêm gia vị, thịt bò xay với khoai tây, kiểu Mexico"
   ],
+  "Sticky rice roll with fried dough (cifantuan)": [
+   "Cơm nắm nếp cuộn quẩy"
+  ],
   "Stimorol Fusion Gum Peppermint": [
    "Kẹo cao su Stimorol Fusion vị bạc hà cay"
   ],
@@ -44752,6 +45076,9 @@
   ],
   "Stir fry with tofu": [
    "Món xào với đậu phụ"
+  ],
+  "Stir-fried rice cakes (chao niangao)": [
+   "Bánh gạo xào"
   ],
   "Strawberries, canned": [
    "Dâu tây, đóng hộp"
@@ -45107,6 +45434,9 @@
   "Sweet and sour chicken or turkey, without vegetables": [
    "Thịt gà hoặc gà tây sốt chua ngọt, không có rau"
   ],
+  "Sweet and sour fish (tangcu yu)": [
+   "Cá xốt chua ngọt"
+  ],
   "Sweet and sour pork": [
    "Thịt lợn chua ngọt"
   ],
@@ -45118,6 +45448,9 @@
   ],
   "Sweet and sour shrimp": [
    "Tôm sốt chua ngọt"
+  ],
+  "Sweet and sour spareribs (tangcu paigu)": [
+   "Sườn xốt chua ngọt"
   ],
   "Sweet potato chips": [
    "Khoai lang lát chiên giòn"
@@ -45647,6 +45980,9 @@
   "Tangerines, (mandarin oranges), raw": [
    "Quýt, (quýt mandarin), tươi"
   ],
+  "Tangyuan, black sesame (heizhima tangyuan)": [
+   "Bánh trôi nhân vừng đen"
+  ],
   "Tapioca, pearl, dry": [
    "Bột báng, dạng viên trân châu, khô"
   ],
@@ -45736,6 +46072,9 @@
   ],
   "Tea and Plant-based beverage, tea and soy protein beverage, vanilla chai, not fortified, refrigerated": [
    "Đồ uống trà và thực vật, đồ uống trà và đạm đậu nành, chai vani, không bổ sung vi chất, bảo quản lạnh"
+  ],
+  "Tea egg (chaye dan)": [
+   "Trứng luộc nước trà"
   ],
   "Tea, bubble": [
    "Trà, trân châu"
@@ -46142,6 +46481,15 @@
   "Tofu and vegetables including carrots, broccoli, and/or dark-green leafy; no potatoes, with soy-based sauce": [
    "Đậu phụ và rau có cà rốt, súp lơ xanh, và/hoặc rau lá xanh đậm; không khoai tây, với xốt xì dầu"
   ],
+  "Tofu pudding, savory (doufunao)": [
+   "Tào phớ mặn"
+  ],
+  "Tofu pudding, sweet (douhua)": [
+   "Tào phớ ngọt"
+  ],
+  "Tofu skin sheet (doufu pi)": [
+   "Váng đậu tấm"
+  ],
   "Tofu yogurt": [
    "Sữa chua đậu phụ"
   ],
@@ -46201,6 +46549,15 @@
   ],
   "Tomato and cucumber salad made with tomato, cucumber, oil, and vinegar": [
    "Salad cà chua dưa chuột làm từ cà chua, dưa chuột, dầu, và giấm"
+  ],
+  "Tomato and egg noodle soup (fanqie jidan mian)": [
+   "Mì nước cà chua trứng"
+  ],
+  "Tomato and egg soup (fanqie dan tang)": [
+   "Canh cà chua trứng"
+  ],
+  "Tomato and egg stir-fry (fanqie chaodan)": [
+   "Trứng xào cà chua"
   ],
   "Tomato and vegetable juice, 100%": [
    "Nước ép cà chua và rau củ, 100%"
@@ -47891,6 +48248,9 @@
   "Turtle, green, raw": [
    "Thịt rùa, xanh, sống"
   ],
+  "Twice-cooked pork (huiguo rou)": [
+   "Thịt lợn hai lần chín Tứ Xuyên"
+  ],
   "Tzatziki dip": [
    "Sốt chấm tzatziki"
   ],
@@ -48851,6 +49211,9 @@
   "Walnut oil": [
    "Dầu óc chó"
   ],
+  "Walnut shortbread (taosu)": [
+   "Bánh quy giòn óc chó"
+  ],
   "Walnuts, excluding honey roasted": [
    "Quả óc chó, không gồm loại rang mật ong"
   ],
@@ -48895,6 +49258,9 @@
   ],
   "Water convolvulus,raw": [
    "Rau muống, sống"
+  ],
+  "Water spinach with garlic, stir-fried (chao kongxincai)": [
+   "Rau muống xào tỏi"
   ],
   "Water, NFS": [
    "Nước, không ghi rõ"
@@ -49199,6 +49565,9 @@
   "White chocolate candy": [
    "Kẹo sô-cô-la trắng"
   ],
+  "White fungus and lotus seed soup (yiner lianzi geng)": [
+   "Chè mộc nhĩ trắng hạt sen"
+  ],
   "White pizza, cheese, thick crust": [
    "Pizza trắng, phô mai, đế dày"
   ],
@@ -49367,6 +49736,9 @@
   "Wocas, tuber, cooked, Oregon, yellow pond lily (Klamath)": [
    "Wocas, củ, đã nấu chín, Oregon, súng vàng (bộ tộc Klamath)"
   ],
+  "Wonton soup, pork (xianrou huntun)": [
+   "Canh hoành thánh nhân thịt lợn"
+  ],
   "Wonton wrappers (includes egg roll wrappers)": [
    "Vỏ hoành thánh (gồm cả vỏ cuốn chả giò)"
   ],
@@ -49379,8 +49751,14 @@
   "Wonton, dumpling or pot sticker, steamed": [
    "Hoành thánh, bánh bao nhân hoặc há cảo áp chảo, hấp"
   ],
+  "Wood ear salad (liangban muer)": [
+   "Nộm mộc nhĩ"
+  ],
   "Worcestershire sauce": [
    "Sốt Worcestershire"
+  ],
+  "Xiaolongbao (soup dumplings)": [
+   "Bánh bao súp"
   ],
   "Yachtwurst, with pistachio nuts, cooked": [
    "Xúc xích Yachtwurst, có hạt dẻ cười, đã nấu chín"
@@ -49402,6 +49780,9 @@
   ],
   "Yambean (jicama), raw": [
    "Củ đậu (jicama), tươi"
+  ],
+  "Yangzhou fried rice (with egg, shrimp and ham; Yangzhou chaofan)": [
+   "Cơm rang Dương Châu (trứng, tôm và giăm bông)"
   ],
   "Yardlong bean, cooked, boiled, drained, with salt": [
    "Đậu đũa, đã nấu chín, luộc, đã ráo nước, có muối"
@@ -49937,8 +50318,29 @@
   "Yoplait Very Berry Crisp Mix-Ins": [
    "Hộp trộn topping Yoplait Very Berry Crisp"
   ],
+  "Youtiao (fried dough stick)": [
+   "Quẩy"
+  ],
   "Yuca fries": [
    "Sắn chiên"
+  ],
+  "Yuxiang eggplant": [
+   "Cà tím xốt ngư hương"
+  ],
+  "Yuxiang shredded pork": [
+   "Thịt lợn thái sợi xốt ngư hương"
+  ],
+  "Zha cai, pickled mustard stem (zhacai)": [
+   "Củ cải muối cay Tứ Xuyên"
+  ],
+  "Zhajiangmian (noodles with fried bean sauce)": [
+   "Mì trộn tương đen"
+  ],
+  "Zongzi, pork (sticky rice in leaves; rou zong)": [
+   "Bánh ú nhân thịt lợn"
+  ],
+  "Zongzi, sweet date (mizao zong)": [
+   "Bánh ú ngọt nhân táo tàu"
   ],
   "Zucchini, battered and fried": [
    "Bí ngòi, tẩm bột nhão và rán"

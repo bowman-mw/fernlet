@@ -13120,6 +13120,12 @@
             "value" : "FDA de Taiwán"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "FDA Đài Loan"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -13322,6 +13328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuente: Administración de Alimentos y Medicamentos de Taiwán, datos de composición de alimentos, 2026 (Open Government Data License)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nguồn: Cục Quản lý Thực phẩm và Dược phẩm Đài Loan, dữ liệu thành phần thực phẩm, 2026 (Open Government Data License)."
           }
         },
         "zh-Hans" : {

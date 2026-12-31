@@ -289845,6 +289845,12 @@
             "value" : "Algunos alimentos chinos vienen de los datos de composición de alimentos que publica la Administración de Alimentos y Medicamentos de Taiwán. Fernlet modificó los datos: las proteínas, los carbohidratos y las grasas están redondeados a gramos enteros, la vitamina A se calcula a partir del retinol y el caroteno, y el pez sable es el promedio de dos muestras."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một số thực phẩm Trung Hoa đến từ dữ liệu thành phần thực phẩm do Cục Quản lý Thực phẩm và Dược phẩm Đài Loan công bố. Fernlet đã thay đổi dữ liệu: đạm, carb và chất béo được làm tròn đến gam, vitamin A được tính từ retinol và caroten, còn cá hố là trung bình của hai mẫu."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -291367,6 +291373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Macros de la FDA de Taiwán"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Macro từ FDA Đài Loan"
           }
         },
         "zh-Hans" : {
