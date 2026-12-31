@@ -23,7 +23,7 @@ Inputs:
                filter is KEEP_LAND in fetch_map_sources.py; split_land_sources.py makes the extracts.
 
 What is kept:
-    peaks   `natural=peak` or `natural=volcano` with a name, highest first, at most 3,000. The height is OpenStreetMap's
+    peaks   `natural=peak` or `natural=volcano` with a name, highest first, at most 60,000. The height is OpenStreetMap's
             `ele`. Where that is missing, not a plain number, or more than ELE_OFF metres from the ground there (most
             often feet), the highest of the nine height cells round the peak ranks it instead and is marked worked out.
     parks   national parks (`boundary=national_park` or protect_class 2), protected areas and nature reserves

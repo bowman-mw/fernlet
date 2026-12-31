@@ -273,10 +273,10 @@ def build(features, west=WEST, **more):
 
 def test_caps():
     rng = random.Random(2)
-    many = [peak(f"n{i}", WEST + rng.uniform(0, 4.99), SOUTH + rng.uniform(0, 4.99), name=f"P{i}", ele=str(rng.randint(100, 690))) for i in range(3_200)]
+    many = [peak(f"n{i}", WEST + rng.uniform(0, 4.99), SOUTH + rng.uniform(0, 4.99), name=f"P{i}", ele=str(rng.randint(100, 690))) for i in range(reader.MOST_PEAKS + 200)]
     (region, _, peaks, _), counts = build(many)
     eles = sorted((int(f["properties"]["ele"]) for f in many), reverse=True)
-    check(len(peaks) == reader.MOST_PEAKS and counts["peaks_found"] == 3_200 and [p.height for p in peaks] == eles[:reader.MOST_PEAKS], "the 3,000 highest peaks are kept")
+    check(len(peaks) == reader.MOST_PEAKS and counts["peaks_found"] == reader.MOST_PEAKS + 200 and [p.height for p in peaks] == eles[:reader.MOST_PEAKS], "the 60,000 highest peaks are kept")
     ring = [(0, 0), (9, 0), (9, 9), (0, 9)]
     parks = [reader.Park(3, True, 100 - i, 5, 5, ("", "", ""), [ring]) for i in range(10)]
     check(builder.cap_parks(parks, 4, 1000) == parks[:4] and builder.cap_parks(parks, 100, 13) == parks[:3] and builder.cap_parks(parks) == parks, "the largest parks are kept, up to either limit")
@@ -381,7 +381,7 @@ def test_refusals():
     for label, raw in bad_parks.items():
         refused(lambda raw=raw: reader.Region(whole(parks=raw)).parks(), f"parks refuse {label}")
     refused(lambda: reader.Region(whole(parks=GOOD_PARK + v(5, 10) + GOOD_PARK[2:], park_count=2)).parks(), "parks refuse an area under 0")
-    big = v(5, 9, 5, 5, 1, 65, 0, 0, 1) + v(0x81, 0xB5, 0x18) + bytes(2 * (reader.MOST_POINTS + 1))
+    big = v(5, 9, 5, 5, 1, 65, 0, 0, 1) + v(0xC1, 0x84, 0x3D) + bytes(2 * (reader.MOST_POINTS + 1))
     refused(lambda: reader.Region(whole(parks=big)).parks(), "parks refuse too many points")
 
     stored = builder.xz(GOOD_PEAK)
