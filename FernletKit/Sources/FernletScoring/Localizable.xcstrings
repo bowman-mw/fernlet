@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "El ayudante silencioso descansa por hoy. Hasta mañana, Fernlet usará sus alternativas locales."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安静小助手今天休息了。明天之前，Fernlet 会使用本地关怀。"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El ayudante silencioso está desactivado por ahora, así que Fernlet usará alternativas locales."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安静小助手目前已关闭，Fernlet 会使用本地备用方案。"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Tu diario está guardado. Buscaré patrones cuando el ayudante vuelva a despertar."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "日记已保存。等小助手醒来，我再找找规律。"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo guardé con una estimación local. Podemos volver a revisarlo más tarde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我先用本地估算保存了这条记录。以后可以再看看。"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "Puedes volver a revisar algunas notas guardadas cuando estés ^[listo](inflect: true)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有几条保存过的记录，等你方便时可以再看看。"
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparé una opción local sencilla para hoy. Tómala con calma y que te sirva."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我给今天做了一个简单的本地方案。轻松、实用就好。"
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "10 semanas constantes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连续坚持 10 周"
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 semanas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 周"
           }
         }
       }
@@ -268,6 +316,12 @@
             "state" : "translated",
             "value" : "1 semana"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 周"
+          }
         }
       }
     },
@@ -297,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear un ritmo de %@ que puedas mantener"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "建立可坚持的节奏：%@"
           }
         }
       }
@@ -328,6 +388,12 @@
             "state" : "translated",
             "value" : "Crear un ritmo de fuerza general que puedas mantener"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "建立可坚持的综合力量节奏"
+          }
         }
       }
     },
@@ -357,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RPE casi siempre entre 6 y 8"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE 多数在 6-8"
           }
         }
       }
@@ -388,6 +460,12 @@
             "state" : "translated",
             "value" : "Completar 3 sesiones de %@ en una semana"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一周完成 3 次训练：%@"
+          }
         }
       }
     },
@@ -417,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sesiones completadas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成的训练次数"
           }
         }
       }
@@ -448,6 +532,12 @@
             "state" : "translated",
             "value" : "Completar 3 sesiones de fuerza general en una semana"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一周完成 3 次综合力量训练"
+          }
         }
       }
     },
@@ -477,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener la mayoría de las sesiones a un esfuerzo sostenible"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "多数训练保持在能长期坚持的强度"
           }
         }
       }
@@ -508,6 +604,12 @@
             "state" : "translated",
             "value" : "3 meses"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 个月"
+          }
         }
       }
     },
@@ -537,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ajuste en la semana 8"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 8 周调整"
           }
         }
       }
@@ -568,6 +676,12 @@
             "state" : "translated",
             "value" : "revisión en la semana 4"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 4 周回顾"
+          }
         }
       }
     },
@@ -597,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tres sesiones flexibles, con un día más suave entre los esfuerzos más intensos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "三次灵活安排的训练，两次高强度之间留一天轻松些。"
           }
         }
       }
@@ -628,6 +748,12 @@
             "state" : "translated",
             "value" : "Tres sesiones flexibles adaptadas a: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "三次灵活安排的训练，考虑到：%@。"
+          }
         }
       }
     },
@@ -657,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo justo de movimiento para sentirte ^[centrado](inflect: true)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "适量活动，让自己找回踏实感。"
           }
         }
       }
@@ -688,6 +820,12 @@
             "state" : "translated",
             "value" : "Pensado en torno a tu objetivo: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "围绕“%@”安排。"
+          }
         }
       }
     },
@@ -717,6 +855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pensado en torno a tu objetivo (%1$@), teniendo en cuenta: %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "围绕“%1$@”安排，并考虑：%2$@。"
           }
         }
       }
@@ -748,6 +892,12 @@
             "state" : "translated",
             "value" : "Un experimento acotado para un día con mucha energía."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "给精力充沛的一天准备的小尝试。"
+          }
         }
       }
     },
@@ -777,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Úsalo solo si de verdad tienes energía."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "只在确实有精力时再做。"
           }
         }
       }
@@ -808,6 +964,12 @@
             "state" : "translated",
             "value" : "Movimiento constante, sin presión por optimizar."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "稳稳地动一动，不求突破。"
+          }
         }
       }
     },
@@ -837,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza suave; todo cuenta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻松开始，做了就算数。"
           }
         }
       }
@@ -868,6 +1036,12 @@
             "state" : "translated",
             "value" : "Una sesión mixta y práctica."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次实用的混合训练。"
+          }
         }
       }
     },
@@ -897,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperarte también es cuidarte."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复也是在照顾自己。"
           }
         }
       }
@@ -928,6 +1108,12 @@
             "state" : "translated",
             "value" : "Hoy, mantén la intensidad baja."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天别给自己定太高。"
+          }
         }
       }
     },
@@ -957,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una alternativa local sencilla para un día equilibrado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "给状态均衡的一天准备的简单本地备用方案。"
           }
         }
       }
@@ -988,6 +1180,12 @@
             "state" : "translated",
             "value" : "Movimiento predecible, pocas decisiones."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "节奏可预期，不用多做选择。"
+          }
         }
       }
     },
@@ -1017,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una plantilla de fuerza fácil de repetir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "可以反复使用的力量训练模板。"
           }
         }
       }
@@ -1048,6 +1252,12 @@
             "state" : "translated",
             "value" : "Hoy hay muchas horas de asiento: una caminata tranquila y unos estiramientos para piernas, caderas y espalda."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天坐得久：轻松散个步，再拉伸一下腿、髋和背。"
+          }
         }
       }
     },
@@ -1078,6 +1288,12 @@
             "state" : "translated",
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天坐得久：做些坐姿拉伸，避开你的受限部位。"
+          }
         }
       }
     },
@@ -1107,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca información, no perfección."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重在了解自己，不求完美。"
           }
         }
       }

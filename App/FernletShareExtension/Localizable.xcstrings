@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no encontró ningún enlace, texto ni foto de receta en lo que compartiste."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 在分享的内容里没有找到食谱链接、文字或照片。"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Guardado. Abre Fernlet para revisar la receta."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已保存。打开 Fernlet 核对食谱。"
+          }
         }
       }
     },
@@ -118,6 +136,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo guardar lo que compartiste. Inténtalo de nuevo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法保存这次分享的内容。请重试。"
+          }
         }
       }
     },
@@ -147,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardando en Fernlet…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在保存到 Fernlet…"
           }
         }
       }

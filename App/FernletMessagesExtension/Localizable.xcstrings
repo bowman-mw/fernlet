@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "Explorar tu biblioteca"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "浏览你的内容库"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explorar tus recetas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "浏览你的食谱"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Explorar tus entrenamientos"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "浏览你的训练"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisar en Fernlet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 Fernlet 中查看"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "Compartir"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分享"
+          }
         }
       }
     },
@@ -238,6 +268,12 @@
             "state" : "translated",
             "value" : "Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
         }
       }
     },
@@ -267,6 +303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incluye notas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "含备注"
           }
         }
       }
@@ -298,6 +340,12 @@
             "state" : "translated",
             "value" : "Se abre en Fernlet para iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 iPhone 上用 Fernlet 打开"
+          }
         }
       }
     },
@@ -327,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de Fernlet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 计划"
           }
         }
       }
@@ -358,6 +412,12 @@
             "state" : "translated",
             "value" : "Receta de Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 食谱"
+          }
         }
       }
     },
@@ -387,6 +447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seleccionado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已选中"
           }
         }
       }
@@ -418,6 +484,12 @@
             "state" : "translated",
             "value" : "Fernlet: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet：%@"
+          }
         }
       }
     },
@@ -448,6 +520,12 @@
             "state" : "translated",
             "value" : "Receta de Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 食谱"
+          }
         }
       }
     },
@@ -477,6 +555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento de Fernlet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 训练"
           }
         }
       }
@@ -568,6 +652,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo abrir esta receta para revisarla."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法打开此食谱进行查看。"
+          }
         }
       }
     },
@@ -597,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo abrir este plan de entrenamiento para revisarlo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法打开此训练计划进行查看。"
           }
         }
       }
@@ -628,6 +724,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo preparar este elemento para revisarlo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法准备此项目以供查看。"
+          }
         }
       }
     },
@@ -657,6 +759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo preparar esta receta para revisarla."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法准备此食谱以供查看。"
           }
         }
       }
@@ -688,6 +796,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo preparar este plan de entrenamiento para revisarlo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法准备此训练计划以供查看。"
+          }
         }
       }
     },
@@ -717,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra todo el catálogo limitado de Fernlet para Mensajes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示 Fernlet 为“信息”准备的全部目录（数量有限）。"
           }
         }
       }
@@ -748,6 +868,12 @@
             "state" : "translated",
             "value" : "Agrega el elemento de Fernlet seleccionado a esta conversación de Mensajes."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将所选的 Fernlet 项目添加到此“信息”对话。"
+          }
         }
       }
     },
@@ -777,6 +903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Fernlet para revisar este elemento antes de guardarlo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开 Fernlet，先查看此项目再保存。"
           }
         }
       }
@@ -808,6 +940,12 @@
             "state" : "translated",
             "value" : "No se guardó ni se importó nada."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有保存或导入任何内容。"
+          }
         }
       }
     },
@@ -837,6 +975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos del mensaje no son compatibles o no son válidos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "信息数据不受支持或无效。"
           }
         }
       }
@@ -868,6 +1012,12 @@
             "state" : "translated",
             "value" : "Este elemento de Fernlet no se puede abrir"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法打开此 Fernlet 项目"
+          }
         }
       }
     },
@@ -897,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recetas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "食谱"
           }
         }
       }
@@ -928,6 +1084,12 @@
             "state" : "translated",
             "value" : "Entrenamientos"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练"
+          }
         }
       }
     },
@@ -957,6 +1119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo leer la prueba de transporte de Mensajes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法读取“信息”传输检查。"
           }
         }
       }
@@ -988,6 +1156,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo preparar la prueba de transporte de Mensajes."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法准备“信息”传输检查。"
+          }
         }
       }
     },
@@ -1017,6 +1191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La prueba de transporte de Mensajes es demasiado grande."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“信息”传输检查内容过大。"
           }
         }
       }
@@ -1048,6 +1228,12 @@
             "state" : "translated",
             "value" : "Elige una fecha en Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 Fernlet 中选择日期"
+          }
         }
       }
     },
@@ -1077,6 +1263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receta de Fernlet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 食谱"
           }
         }
       }
@@ -1108,6 +1300,12 @@
             "state" : "translated",
             "value" : "Receta de Fernlet · incluye nota"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 食谱 · 含备注"
+          }
         }
       }
     },
@@ -1137,6 +1335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programado para el %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安排于 %@"
           }
         }
       }
@@ -1168,6 +1372,12 @@
             "state" : "translated",
             "value" : "Plan de entrenamiento de Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 训练计划"
+          }
         }
       }
     },
@@ -1197,6 +1407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de entrenamiento de Fernlet · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 训练计划 · %@"
           }
         }
       }
@@ -1275,6 +1491,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 种食材"
+          }
         }
       }
     },
@@ -1304,6 +1526,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "备注：%@"
           }
         }
       }
@@ -1335,6 +1563,12 @@
             "state" : "translated",
             "value" : "Partes: %1$@\n%2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "部分：%1$@\n%2$@"
+          }
         }
       }
     },
@@ -1364,6 +1598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Sin nota de la receta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · 不含食谱备注"
           }
         }
       }
@@ -1442,6 +1682,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 份"
+          }
         }
       }
     },
@@ -1519,6 +1765,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 个步骤"
+          }
         }
       }
     },
@@ -1548,6 +1800,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Incluye nota"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · 含备注"
           }
         }
       }
@@ -1579,6 +1837,12 @@
             "state" : "translated",
             "value" : "Buscar recetas"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜索食谱"
+          }
         }
       }
     },
@@ -1608,6 +1872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar planes de entrenamiento"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜索训练计划"
           }
         }
       }
@@ -1639,6 +1909,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo leer tu catálogo de Mensajes. Abre Fernlet e inténtalo de nuevo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法读取你的“信息”目录。请打开 Fernlet 后重试。"
+          }
         }
       }
     },
@@ -1668,6 +1944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una receta para compartir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请选择要分享的食谱。"
           }
         }
       }
@@ -1699,6 +1981,12 @@
             "state" : "translated",
             "value" : "Elige un plan de entrenamiento para compartir."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请选择要分享的训练计划。"
+          }
         }
       }
     },
@@ -1728,6 +2016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Fernlet para preparar elementos para Mensajes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开 Fernlet，为“信息”准备项目。"
           }
         }
       }
@@ -1759,6 +2053,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo insertar este elemento."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法插入此项目。"
+          }
         }
       }
     },
@@ -1788,6 +2088,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Fernlet para revisar este elemento."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请打开 Fernlet 查看此项目。"
           }
         }
       }
@@ -1819,6 +2125,12 @@
             "state" : "translated",
             "value" : "Abriendo Fernlet para revisar…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在打开 Fernlet 查看…"
+          }
         }
       }
     },
@@ -1849,6 +2161,12 @@
             "state" : "translated",
             "value" : "Es demasiado larga para una tarjeta, así que va adjunta como archivo de receta de Fernlet."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "内容太长，放不进卡片，已作为 Fernlet 食谱文件附上。"
+          }
         }
       }
     },
@@ -1878,6 +2196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receta insertada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已插入食谱。"
           }
         }
       }
@@ -1939,6 +2263,12 @@
             "state" : "translated",
             "value" : "El almacenamiento compartido de Fernlet no está disponible."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 的共享存储空间不可用。"
+          }
         }
       }
     },
@@ -1969,6 +2299,12 @@
             "state" : "translated",
             "value" : "Es demasiado largo para una tarjeta, así que va adjunto como archivo de entrenamiento de Fernlet."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "内容太长，放不进卡片，已作为 Fernlet 训练文件附上。"
+          }
         }
       }
     },
@@ -1998,6 +2334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de entrenamiento insertado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已插入训练计划。"
           }
         }
       }
@@ -2059,6 +2401,12 @@
             "state" : "translated",
             "value" : "Compartir una receta de Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分享 Fernlet 食谱"
+          }
         }
       }
     },
@@ -2088,6 +2436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartir un entrenamiento de Fernlet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分享 Fernlet 训练"
           }
         }
       }
@@ -2119,6 +2473,12 @@
             "state" : "translated",
             "value" : "Compartir una receta"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分享食谱"
+          }
         }
       }
     },
@@ -2148,6 +2508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartir un entrenamiento"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分享训练"
           }
         }
       }
@@ -2226,6 +2592,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 个动作"
+          }
         }
       }
     },
@@ -2303,6 +2675,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 次训练"
+          }
         }
       }
     },
@@ -2332,6 +2710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Incluye notas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · 含备注"
           }
         }
       }
@@ -2363,6 +2747,12 @@
             "state" : "translated",
             "value" : "%@ · Con pesos"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · 含重量"
+          }
         }
       }
     },
@@ -2392,6 +2782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成"
           }
         }
       }
@@ -2423,6 +2819,12 @@
             "state" : "translated",
             "value" : "Se envía sin pesos ni notas. Para incluir tus pesos, compártelo desde Moverse."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送时不含重量和备注。若要包含重量，请从“运动”分享。"
+          }
         }
       }
     },
@@ -2452,6 +2854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se envía sin pesos, sin notas y sin las líneas que Fernlet no reconoce. Para elegir qué se envía, compártelo desde Moverse."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送时不含重量、备注，以及 Fernlet 无法识别的行。若要选择发送内容，请从“运动”分享。"
           }
         }
       }
@@ -2483,6 +2891,12 @@
             "state" : "translated",
             "value" : "Programados"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已计划"
+          }
         }
       }
     },
@@ -2512,6 +2926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se envía sin pesos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送时不含重量。"
           }
         }
       }

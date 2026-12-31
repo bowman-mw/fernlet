@@ -33,6 +33,10 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
     case english = "en"
     /// Spanish — one base `es`, neutral and leaning Latin American (Docs/Localization-es-Glossary.md).
     case spanish = "es"
+    /// Chinese: the app ships Simplified Chinese (`zh-Hans`) as written in mainland China. The code is the bare
+    /// language, as a locale reports it for "zh-Hans" and "zh-Hans-CN"; no Traditional copy exists, and a bundle
+    /// without one never resolves to it.
+    case chinese = "zh"
 
     /// The language's English name, as prompt vocabulary ("Write your reply in Spanish."). Frozen
     /// English: the on-device model reads it inside English instructions, and no screen draws it.
@@ -40,6 +44,7 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
         switch self {
         case .english: "English"
         case .spanish: "Spanish"
+        case .chinese: "Simplified Chinese"
         }
     }
 

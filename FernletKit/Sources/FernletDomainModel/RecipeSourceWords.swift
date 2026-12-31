@@ -83,10 +83,40 @@ public nonisolated struct RecipeSourceWords: Sendable {
     }
 
     /// Every table, in the order languages were added (owner pick 8, 2026-12-02).
-    public static let all: [RecipeSourceWords] = [.italian, .french, .german, .portuguese, .spanish]
+    public static let all: [RecipeSourceWords] = [.italian, .french, .german, .portuguese, .spanish, .chinese]
 }
 
 extension RecipeSourceWords {
+    /// Chinese, in Simplified characters: the reader (`ChineseRecipeText`) turns Traditional ones into them first, and
+    /// puts the spaces in. "斤" and "两" are grams by then (`ChineseTextSpacing`). Here `partOpeners` are whole headings
+    /// of a part of the list ("调料"), and "一杯" is a baker's cup.
+    public static let chinese = RecipeSourceWords(
+        code: "zh",
+        measures: [
+            "克": .word("g"), "公克": .word("g"), "毫克": .word("mg"), "千克": .word("kg"), "公斤": .word("kg"),
+            "毫升": .word("ml"), "升": .word("l"), "公升": .word("l"), "磅": .word("lb"), "盎司": .word("oz"), "安士": .word("oz"),
+            "杯": .word("cup"), "量杯": .word("cup"), "碗": .about(milliliters: 250), "小碗": .about(milliliters: 200), "大碗": .about(milliliters: 400),
+            "汤匙": .word("tbsp"), "大勺": .word("tbsp"), "大匙": .word("tbsp"), "汤勺": .word("tbsp"), "勺": .word("tbsp"), "匙": .word("tbsp"),
+            "茶匙": .word("tsp"), "小勺": .word("tsp"), "小匙": .word("tsp"), "茶勺": .word("tsp"),
+            "瓣": .word("clove"), "片": .word("slice"), "块": .word("piece"), "小块": .word("piece"), "大块": .word("piece"),
+            "撮": .word("pinch"), "小撮": .word("pinch"), "把": .word("handful"), "小把": .word("handful"), "大把": .word("handful"),
+            "滴": .word("splash"), "份": .word("serving")
+        ],
+        toTaste: ["按个人口味", "依个人口味", "根据口味", "按口味", "适量", "少许", "少量", "若干", "酌量", "随意"],
+        toTasteOpeners: [],
+        expansions: [:],
+        rangeWords: [],
+        ingredientHeadings: [
+            "食材", "材料", "用料", "主料", "原料", "原材料", "食材清单", "所需食材", "所需材料", "准备食材", "准备材料", "食材准备", "主要食材", "需要准备"
+        ],
+        stepHeadings: [
+            "做法", "步骤", "制作步骤", "制作方法", "烹饪步骤", "烹饪方法", "做法步骤", "具体做法", "具体步骤", "操作步骤", "制作过程", "制作流程", "制作", "方法", "作法"
+        ],
+        servingOpeners: ["份量", "分量", "适合", "可供", "供", "约"],
+        servingNouns: ["人份", "人食用", "人", "份"],
+        partOpeners: ["辅料", "配料", "调料", "调味料", "调味", "腌料", "腌制", "酱汁", "酱料", "料汁", "蘸料", "配菜", "馅料", "面团", "装饰", "汤底"],
+        capitalStartsASentence: false)
+
     static let italian = RecipeSourceWords(
         code: "it",
         measures: [
