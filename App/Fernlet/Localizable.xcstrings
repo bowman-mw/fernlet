@@ -370,7 +370,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ /⁠500 m"
+            "value" : "%@ /⁠500 米"
           }
         }
       }
@@ -2153,7 +2153,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ · %2$@ · P %3$lldg · C %4$lldg · F %5$lldg"
+            "value" : "%1$@ · %2$@ · 蛋 %3$lld 克 · 碳 %4$lld 克 · 脂 %5$lld 克"
           }
         }
       }
@@ -2528,7 +2528,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ · P %2$lldg"
+            "value" : "%1$@ · 蛋 %2$lld 克"
           }
         }
       }
@@ -2562,7 +2562,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ · P %2$lldg · C %3$lldg · F %4$lldg"
+            "value" : "%1$@ · 蛋 %2$lld 克 · 碳 %3$lld 克 · 脂 %4$lld 克"
           }
         }
       }
@@ -5012,7 +5012,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@h"
+            "value" : "%@ 小时"
           }
         }
       }
@@ -7484,7 +7484,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld m"
+            "value" : "%lld 米"
           }
         }
       }
@@ -7519,7 +7519,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld m · %2$@ · %3$@ /⁠500 m"
+            "value" : "%1$lld 米 · %2$@ · %3$@ /⁠500 米"
           }
         }
       }
@@ -11422,7 +11422,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /⁠500 m"
+            "value" : "%1$lld · %2$lld 米 · %3$@ · %4$@ /⁠500 米"
           }
         }
       }
@@ -11683,7 +11683,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldg"
+            "value" : "%lld 克"
           }
         }
       }
@@ -11711,7 +11711,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldh"
+            "value" : "%lld 小时"
           }
         }
       }
@@ -11745,7 +11745,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lldh %2$lldm"
+            "value" : "%1$lld 小时 %2$lld 分"
           }
         }
       }
@@ -11834,7 +11834,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lld C"
+            "value" : "碳水 +%lld"
           }
         }
       }
@@ -11862,7 +11862,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lld F"
+            "value" : "脂肪 +%lld"
           }
         }
       }
@@ -11890,7 +11890,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lld P"
+            "value" : "蛋白 +%lld"
           }
         }
       }
@@ -11918,7 +11918,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%lldg"
+            "value" : "+%lld 克"
           }
         }
       }
@@ -11935,7 +11935,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+15 s"
+            "value" : "+15 秒"
           }
         }
       }
@@ -11971,7 +11971,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 %1$@ (%2$@ g)"
+            "value" : "1 %1$@ (%2$@ 克)"
           }
         }
       }
@@ -22204,7 +22204,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "返回急救"
+            "value" : "返回情绪急救"
           }
         }
       }
@@ -24413,7 +24413,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "C %lldg"
+            "value" : "碳 %lld 克"
           }
         }
       }
@@ -41798,7 +41798,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "F %lldg"
+            "value" : "脂 %lld 克"
           }
         }
       }
@@ -45985,7 +45985,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "急救"
+            "value" : "情绪急救"
           }
         }
       }
@@ -46013,7 +46013,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "急救里有慢呼吸、着陆练习和烦恼盒，只在你觉得合适时再用。"
+            "value" : "情绪急救里有慢呼吸、着陆练习和烦恼盒，只在你觉得合适时再用。"
           }
         }
       }
@@ -73338,7 +73338,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "备注（可选）"
+            "value" : "备注（选填）"
           }
         }
       }
@@ -78070,7 +78070,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P %1$@g · C %2$@g · F %3$@g"
+            "value" : "蛋 %1$@ 克 · 碳 %2$@ 克 · 脂 %3$@ 克"
           }
         }
       }
@@ -78098,7 +78098,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P %lldg"
+            "value" : "蛋 %lld 克"
           }
         }
       }
@@ -78132,7 +78132,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P %1$lldg · C %2$lldg · F %3$lldg"
+            "value" : "蛋 %1$lld 克 · 碳 %2$lld 克 · 脂 %3$lld 克"
           }
         }
       }
@@ -78166,7 +78166,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P %1$lldg → %2$lldg · C %3$lldg → %4$lldg · F %5$lldg → %6$lldg"
+            "value" : "蛋 %1$lld 克 → %2$lld 克 · 碳 %3$lld 克 → %4$lld 克 · 脂 %5$lld 克 → %6$lld 克"
           }
         }
       }
@@ -83270,7 +83270,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "无论这里怎么设置，私密页面和急救都保持安静。"
+            "value" : "无论这里怎么设置，私密页面和情绪急救都保持安静。"
           }
         }
       }
@@ -99735,7 +99735,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在“急救 › 缓慢呼吸”中，吸气时轻震几下，呼气时震一下。"
+            "value" : "在“情绪急救 › 缓慢呼吸”中，吸气时轻震几下，呼气时震一下。"
           }
         }
       }
@@ -133877,7 +133877,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "F"
+            "value" : "自"
           }
         }
       }
@@ -133913,7 +133913,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ · %2$@ · %3$@ g"
+            "value" : "%1$@ · %2$@ · %3$@ 克"
           }
         }
       }
@@ -133985,7 +133985,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ h"
+            "value" : "%@ 小时"
           }
         }
       }
@@ -137326,7 +137326,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld s"
+            "value" : "%lld 秒"
           }
         }
       }
@@ -145829,7 +145829,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@’s: %2$@"
+            "value" : "%1$@ 的：%2$@"
           }
         }
       }
@@ -168011,7 +168011,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "g"
+            "value" : "克"
           }
         }
       }
@@ -171774,7 +171774,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你把今天标记为明亮。知道这些就够了。"
+            "value" : "你把今天标记为明朗。知道这些就够了。"
           }
         }
       }
@@ -207142,7 +207142,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@'s %2$@"
+            "value" : "%1$@ 的%2$@"
           }
         }
       }
@@ -216479,7 +216479,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "C"
+            "value" : "碳"
           }
         }
       }
@@ -216551,7 +216551,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "F"
+            "value" : "脂"
           }
         }
       }
@@ -216695,7 +216695,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P"
+            "value" : "蛋"
           }
         }
       }
@@ -245549,7 +245549,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "进阶"
+            "value" : "训练进展"
           }
         }
       }
@@ -253159,7 +253159,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld h"
+            "value" : "%lld 小时"
           }
         }
       }
@@ -268089,7 +268089,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "C"
+            "value" : "碳"
           }
         }
       }
@@ -268125,7 +268125,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "F"
+            "value" : "脂"
           }
         }
       }
@@ -268233,7 +268233,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P"
+            "value" : "蛋"
           }
         }
       }
@@ -274371,7 +274371,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−15 s"
+            "value" : "−15 秒"
           }
         }
       }

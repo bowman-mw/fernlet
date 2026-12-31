@@ -243,7 +243,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+15 s"
+            "value" : "+15 秒"
           }
         }
       }
@@ -5740,7 +5740,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "C"
+            "value" : "碳"
           }
         }
       }
@@ -5776,7 +5776,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "F"
+            "value" : "脂"
           }
         }
       }
@@ -5812,7 +5812,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "P"
+            "value" : "蛋"
           }
         }
       }
@@ -6971,7 +6971,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−15 s"
+            "value" : "−15 秒"
           }
         }
       }

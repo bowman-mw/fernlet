@@ -14641,7 +14641,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "急救"
+            "value" : "情绪急救"
           }
         }
       }
@@ -19080,7 +19080,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "25 m"
+            "value" : "25 米"
           }
         }
       }
@@ -19116,7 +19116,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "50 m"
+            "value" : "50 米"
           }
         }
       }

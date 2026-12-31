@@ -500,7 +500,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+15 s"
+            "value" : "+15 秒"
           }
         }
       }
@@ -4818,7 +4818,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−15 s"
+            "value" : "−15 秒"
           }
         }
       }
