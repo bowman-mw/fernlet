@@ -101,6 +101,13 @@ public nonisolated struct WorldLandRegion: Sendable {
         /// region's edge, and then running along it.
         public let rings: [[Place]]
 
+        /// The largest protected area, in thousands of square metres (100 km²), that still clears a town's fog on Home.
+        public static let largestProtectedClearingTowns = 100_000
+
+        /// Whether Home's fog draws no town inside it: any park but a protected area so large that whole towns lie in it, as
+        /// Saint Paul does in the Mississippi's (the owner, 2026-12-30). A national park always does.
+        public var clearsTowns: Bool { kind != .protected || area <= Self.largestProtectedClearingTowns }
+
         /// Whether `place` is inside the park: a line from it crosses the rings an odd number of times. Bounded: the
         /// park's points.
         public func contains(_ place: Place) -> Bool {
