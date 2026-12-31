@@ -80,6 +80,9 @@ public nonisolated enum ChineseTextSpacing {
             return Piece(text: String(character), kind: .plain, length: 1)
         }
         let words = Vocabulary.shared
+        if followsNumber(last), let unit = longest(in: words.units, at: index, of: characters, minimum: 2) {
+            return Piece(text: unit, kind: .unit, length: unit.count)
+        }
         if let food = longest(in: words.foods, at: index, of: characters, minimum: 2) {
             return Piece(text: food, kind: .food, length: food.count)
         }
@@ -87,8 +90,8 @@ public nonisolated enum ChineseTextSpacing {
         if followsNumber(last), let unit = longest(in: words.units, at: index, of: characters, minimum: 1) {
             return Piece(text: unit, kind: .unit, length: unit.count)
         }
-        if let last, last.kind == .food || last.kind == .word,
-           let connector = longest(in: words.connectors, at: index, of: characters, minimum: 1),
+        if let last, last.kind != .connector,
+           let connector = longest(in: words.connectors, at: index, of: characters, minimum: minimumConnector(after: last)),
            index + connector.count < characters.count {
             return Piece(text: connector, kind: .connector, length: connector.count)
         }
@@ -137,6 +140,12 @@ public nonisolated enum ChineseTextSpacing {
         return String(tens * 10 + ones)
     }
 
+    /// The shortest connector read after `last`: any after a food, and only one of two characters ("还有") after
+    /// punctuation, a number or a unit, where a single "和" or "加" more likely starts a word.
+    private static func minimumConnector(after last: Piece) -> Int {
+        last.kind == .food || last.kind == .word ? 1 : 2
+    }
+
     private static func followsNumber(_ last: Piece?) -> Bool {
         guard let last else { return false }
         if last.kind == .number { return true }
@@ -159,6 +168,7 @@ public nonisolated enum ChineseTextSpacing {
     }
 
     private static func needsSpace(between first: Piece, and second: Piece, splittingFoods: Bool) -> Bool {
+        if first.kind == .connector || second.kind == .connector { return true }
         if first.kind == .plain {
             return first.text.last.map { $0.isLetter || $0.isNumber } ?? false
         }
@@ -194,7 +204,9 @@ public nonisolated enum ChineseTextSpacing {
         init(pack: LanguagePack) {
             units = Set(pack.unitSpellings.keys).union(pack.countWords)
             connectors = Set(pack.mealJoiners + pack.mealCompanions + pack.quantityConnectors)
-            foods = Set(pack.foodWords.common.keys).union(LanguagePack.chineseWholeWords).subtracting(units).subtracting(connectors)
+            // A longer unit word with no number before it ("汤匙") stays one word too, never "汤" (soup) and a rest.
+            foods = Set(pack.foodWords.common.keys).union(LanguagePack.chineseWholeWords)
+                .subtracting(units.filter { $0.count == 1 }).subtracting(connectors)
         }
     }
 }

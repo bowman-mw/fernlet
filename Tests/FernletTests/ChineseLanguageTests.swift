@@ -62,13 +62,14 @@ struct ChineseLanguageTests {
         #expect(items("牛排配土豆，还有沙拉") == ["牛排", "土豆", "沙拉"])
         #expect(items("和牛汉堡") == ["和牛汉堡"])
         #expect(items("米饭") == ["米饭"])
+        #expect(items("一碗米饭，两个鸡蛋和一杯豆浆") == ["1 碗 米饭", "2 个 鸡蛋", "1 杯 豆浆"])
         #expect(MealItemSplitter.items(from: "鸡肉和米饭", languages: .englishOnly) == ["鸡肉和米饭"])
     }
 
     @Test func chineseFoodReadsAsTheCatalogsWords() {
         let cases = [
             ("苹果", "apple"), ("2个鸡蛋", "2 egg"), ("炒饭", "rice fried"), ("全麦面包", "bread whole wheat"),
-            ("鸡胸肉", "chicken breast"), ("牛油果", "avocado"), ("一杯牛奶", "1 cup milk"), ("鸡胸肉沙拉", "chicken breast salad"),
+            ("鸡胸肉", "chicken breast"), ("牛油果", "avocado"), ("一杯牛奶", "1 cup milk"), ("一碗米饭", "1 bowl rice white cooked"), ("三瓣大蒜", "3 garlic"), ("鸡胸肉沙拉", "chicken breast salad"),
             ("煮土豆", "boiled potato"), ("浓缩咖啡", "coffee espresso")
         ]
         for (typed, english) in cases {
