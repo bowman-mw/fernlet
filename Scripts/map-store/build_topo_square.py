@@ -18,8 +18,10 @@ packed; a difference stops it. A square whose cells all have no tier is not writ
 Inputs:
     --tiers     the world's tiers from Scripts/topo-pack/tune_world_tiers.py: 1800 x 3600 bytes (0 none, 1 small, 2 full),
                 row 0 at 90 N, column 0 at 180 W.
-    --dem       a folder of 1 arc-second GeoTIFFs covering the square: Copernicus GLO-30 (--source glo30), or USGS 3DEP
-                inside the United States (--source usgs).
+    --dem       a folder of GeoTIFFs covering the square: Copernicus GLO-30 (--source glo30), USGS 3DEP inside the United
+                States (--source usgs), or Copernicus GLO-90 for the few squares GLO-30 lacks (--source glo90, small cells
+                only). Samples wider apart than an arc-second (GLO-30 above 50 degrees, GLO-90) are brought to the
+                arc-second grid by straight lines between neighbours; see tile_into().
     --features  OpenStreetMap as line-delimited GeoJSON, every way whole past the square's edge:
                     osmium tags-filter IN.osm.pbf w/highway w/waterway=stream,river,canal wr/natural=wood,water \
                         wr/landuse=forest,reservoir wr/waterway=riverbank n/natural=peak r/route=hiking,foot \
@@ -37,7 +39,8 @@ What is kept, per 0.1-degree cell with a tier (FWT1-Format.md has the bytes):
               town streets, with a trail's, track's or footway's name and the hiking routes each carries. Sidewalks and
               crossings count as town streets. A small cell drops town streets, except one that carries a route.
     water     streams, rivers and canals as lines; lakes, reservoirs and wide rivers as areas.
-    parks     the edges of national parks and of other protected areas and nature reserves, with the park's name.
+    parks     the edges of national parks and of other protected areas and nature reserves, with the park's name. Protected
+              land that is only a landowner's, a utility's or a tribe's holding is left out: not_a_park() has the rule.
     woods     as areas.
     peaks     with name and height (the height OpenStreetMap gives; none is made up).
 Lines are simplified to 4 m, areas and park edges to 12 m, areas under 5,000 m2 are dropped, and everything is cut at the
@@ -68,6 +71,17 @@ HIGHWAYS = {**dict.fromkeys(("path", "bridleway", "steps", "via_ferrata"), TRAIL
             **dict.fromkeys(("tertiary", "tertiary_link", "unclassified"), MINOR),
             **dict.fromkeys(("residential", "service", "living_street", "pedestrian", "road", "busway"), TOWN)}
 NAMED = {TRAIL, TRACK, FOOTWAY, NATIONAL, PARK, PEAK}
+# What a park's edge is decided by, beside `name`: split_topo_sources.py keeps these tags and those classify() reads.
+PARK_TAGS = ("boundary", "leisure", "protect_class", "protection_title", "operator", "owner", "operator:short", "owner:short",
+             "ownership", "access", "landuse")
+NOT_NATURE = {str(n) for n in range(11, 30)}    # protect_class: water, soil, hazard, heritage, tribal, military ... areas
+HOLDING = {"land", "lands", "trust", "tribal", "property", "properties", "holding", "holdings"}
+OWNER_FILLER = {"indian", "tribe", "tribes", "nation"}
+FILLER = {"the", "of", "and"}
+# Names that are only an agency's land or its office's district: "BLM", "State Trust", "BLM - Gunnison Field Office".
+OFFICE = re.compile(r"(?:.*\bfield office|blm|bureau of land management|(?:state|federal|public|school)(?: (?:trust|lands?))+)\s*", re.I)
+PLACE = re.compile(r"par[ckq]|r[eé]serv|riserva|refuge|sanctuar|garden|arboret|wood|forest|preserve|wild|natur", re.I)
+LEFT_OUT = {"a19397337": "Cadman"}          # by hand: a gravel company's name on state land, with tags like any reserve's
 NETWORKS = {"lwn": 1, "rwn": 2, "nwn": 3, "iwn": 4}
 COLOURS = {"red": 1, "blue": 2, "green": 3, "yellow": 4, "orange": 5, "black": 6, "white": 7, "brown": 8, "purple": 9}
 
@@ -298,15 +312,58 @@ def tidy_ring(ring):
 # OpenStreetMap.
 
 
-def classify(props, shape):
+def names_its_owner(props):
+    """Whether a protected area's name is only its owner's: "Tacoma Water", "DNR Trust Land", "Muckleshoot tribal land"."""
+    name = [w for w in re.findall(r"\w+", str(props.get("name") or "")) if w.casefold() not in FILLER]
+    mine = [w.casefold() for w in name if w.casefold() not in HOLDING]
+    drop = FILLER | (HOLDING | OWNER_FILLER if len(mine) < len(name) else set())
+    for key in ("operator", "owner", "operator:short", "owner:short"):
+        for owner in str(props.get(key) or "").split(";"):
+            words = [w for w in re.findall(r"\w+", owner.casefold()) if w not in drop]
+            if not mine or not words:
+                continue
+            initials = "".join(w[0] for w in words)
+            short = [w for w in name if w.casefold() not in HOLDING]
+            if mine == words or (len(short) == 1 and len(short[0]) > 2 and short[0].isupper() and short[0].casefold() in initials):
+                return True
+    return False
+
+
+def not_a_park(props, ident=""):
+    """Why a protected area is no park (the owner's pick of 2026-12-29: protected land that is not a park is left out), or
+    None for a park. OpenStreetMap has no one tag for it, so in this order:
+        a boundary=national_park always stays;
+        "class"    protect_class 11 to 29 (water, wildlife quiet zones, heritage, tribal, military), unless a reserve or park too;
+        "utility"  a drinking-water catchment, or a utility's land without a protection title, unless people may enter;
+        "owner"    its name is only an agency's land or office district (OFFICE), or only its owner's, with no protection title and no word such as park, reserve or forest;
+        "nameless" no name, no title, no nature class (1 to 4) and neither a reserve nor a park.
+    It leans to keeping: a landowner whose land is tagged and named like a reserve stays, but for LEFT_OUT."""
+    if ident in LEFT_OUT:
+        return "by hand"
+    if props.get("boundary") == "national_park":
+        return None
+    reserve, title = props.get("leisure") in ("nature_reserve", "park"), props.get("protection_title")
+    if not reserve and str(props.get("protect_class")) in NOT_NATURE:
+        return "class"
+    if props.get("access") not in ("yes", "permissive") and (
+            props.get("landuse") == "reservoir_watershed" or (not title and "utility" in str(props.get("ownership")))):
+        return "utility"
+    if OFFICE.fullmatch(str(props.get("name") or "")) or not title and not PLACE.search(str(props.get("name") or "")) and names_its_owner(props):
+        return "owner"
+    if not (props.get("name") or title or reserve) and str(props.get("protect_class"))[:1] not in ("1", "2", "3", "4"):
+        return "nameless"
+    return None
+
+
+def classify(props, shape, ident=""):
     """A feature's kind, or None when it is not kept."""
     if shape == "Point":
         return PEAK if props.get("natural") == "peak" else None
     if shape in ("Polygon", "MultiPolygon"):
-        if props.get("boundary") == "national_park" or str(props.get("protect_class")) == "2":
-            return NATIONAL
-        if props.get("boundary") == "protected_area" or props.get("leisure") == "nature_reserve":
-            return PARK
+        national = props.get("boundary") == "national_park" or str(props.get("protect_class")) == "2"
+        if national or props.get("boundary") == "protected_area" or props.get("leisure") == "nature_reserve":
+            if not not_a_park(props, ident):
+                return NATIONAL if national else PARK       # else it may still be woods or water
         if props.get("natural") == "wood" or props.get("landuse") == "forest":
             return WOODS
         if props.get("natural") == "water" or props.get("waterway") == "riverbank" or props.get("landuse") == "reservoir":
@@ -332,9 +389,10 @@ def unescape(value):
     return re.sub(r"%([0-9a-fA-F]+)%", lambda m: chr(int(m[1], 16)), value)
 
 
-def read_routes(path):
+def read_routes(path, by_relation=False):
     """Hiking routes from osmium's OPL: [name, ref, network, colour] each, and {way id: [route numbers]}. A route made of
-    other routes (a long trail in stages) marks the ways of its stages too, to three levels."""
+    other routes (a long trail in stages) marks the ways of its stages too, to three levels. With `by_relation` a route's
+    number is its relation's in OpenStreetMap (as text) instead of its place in the file, and the routes are a dict."""
     routes, ways, own, stages = [], {}, {}, {}
     if not path:
         return routes, ways
@@ -364,6 +422,9 @@ def read_routes(path):
                         marks.append(number)
             level = [r for relation in level for r in stages.get(relation, []) if r in own and r not in seen]
             seen.update(level)
+    if by_relation:
+        idents = list(own)
+        return dict(zip(idents, routes)), {way: [idents[m] for m in marks] for way, marks in ways.items()}
     return routes, ways
 
 
@@ -379,6 +440,29 @@ def read_features(path):
 
 # ---------------------------------------------------------------------------------------------------------
 # The square.
+
+
+def in_steps(coordinates):
+    """Longitudes and latitudes as whole steps, a point twice in a row kept once."""
+    return no_repeats([(round(c[0] * DEGREE), round(c[1] * DEGREE)) for c in coordinates])
+
+
+def prepare(ident, props, geometry, way_routes):
+    """A feature as the square holds it, still whole: (kind, name, a peak's height, the routes it carries, shapes), or None
+    when it is not kept. The shapes are in steps: a peak's point; the lines of a way, a stream or a park's edge; or
+    an area's polygons, each its outline and then its holes."""
+    shape, coordinates = geometry["type"], geometry["coordinates"]
+    kind = classify(props, shape, ident)
+    if kind is None:
+        return None
+    name = clip_text(props.get("name") or "") if kind in NAMED else ""
+    if kind == PEAK:
+        return kind, name, peak_height(props.get("ele")), [], [in_steps([coordinates])[0]]
+    if shape == "LineString":
+        marks = way_routes.get(ident[1:], []) if kind in reader.WAYS and ident[:1] == "w" else []
+        return kind, name, None, marks, [in_steps(coordinates)]
+    polygons = [[in_steps(ring) for ring in polygon] for polygon in ([coordinates] if shape == "Polygon" else coordinates)]
+    return kind, name, None, [], [ring for rings in polygons for ring in rings] if kind in (NATIONAL, PARK) else polygons
 
 
 class Builder:
@@ -403,11 +487,14 @@ class Builder:
                     x, y = self.x0 + c * UNITS, self.y0 + r * UNITS
                     yield k, x, y, x + UNITS, y + UNITS
 
-    def steps(self, coordinates):
-        return no_repeats([(round(c[0] * DEGREE), round(c[1] * DEGREE)) for c in coordinates])
+    steps = staticmethod(in_steps)
 
     def add_line(self, kind, name, marks, coordinates, tolerance=LINE_M):
-        points = simplify(self.steps(coordinates), tolerance, self.k_east)
+        self.put_line(kind, name, marks, self.steps(coordinates), tolerance)
+
+    def put_line(self, kind, name, marks, points, tolerance=LINE_M):
+        """As add_line, with the points already in steps."""
+        points = simplify(points, tolerance, self.k_east)
         if len(points) < 2:
             return
         for k, x0, y0, x1, y1 in self.cells(points):
@@ -421,10 +508,14 @@ class Builder:
 
     def add_area(self, kind, name, rings):
         """One polygon: its outline, then its holes."""
+        self.put_area(kind, name, [self.steps(ring) for ring in rings])
+
+    def put_area(self, kind, name, rings):
+        """As add_area, with the rings already in steps."""
         metres2 = 1.1132 * self.k_east * 1.1054 / 2
         kept = []
         for index, ring in enumerate(rings):
-            ring = tidy_ring(self.steps(ring))
+            ring = tidy_ring(ring)
             if ring is None or abs(ring_area2(ring)) * metres2 < LEAST_M2:
                 if index == 0:
                     return
@@ -451,29 +542,31 @@ class Builder:
                 self.features[k].setdefault(str(kind), []).append([name, cut])
 
     def add_peak(self, name, height, coordinates):
-        x, y = round(coordinates[0] * DEGREE), round(coordinates[1] * DEGREE)
+        self.put_peak(name, height, (round(coordinates[0] * DEGREE), round(coordinates[1] * DEGREE)))
+
+    def put_peak(self, name, height, point):
+        x, y = point
         c, r = (x - self.x0) // UNITS, (y - self.y0) // UNITS
         if 0 <= c <= 9 and 0 <= r <= 9 and self.tiers[(9 - r) * 10 + c]:
             k = (9 - r) * 10 + c
             self.features[k].setdefault(str(PEAK), []).append([name, height, x - self.x0 - c * UNITS, y - self.y0 - r * UNITS])
 
     def add(self, ident, props, geometry, way_routes):
-        shape, coordinates = geometry["type"], geometry["coordinates"]
-        kind = classify(props, shape)
-        if kind is None:
-            return
-        name = clip_text(props.get("name") or "") if kind in NAMED else ""
+        """One OpenStreetMap feature, as osmium exports it."""
+        kept = prepare(ident, props, geometry, way_routes)
+        if kept:
+            self.put(*kept)
+
+    def put(self, kind, name, height, marks, shapes):
+        """One feature as prepare() gives it."""
         if kind == PEAK:
-            self.add_peak(name, peak_height(props.get("ele")), coordinates)
-        elif shape == "LineString":
-            self.add_line(kind, name, way_routes.get(ident[1:], []) if kind in reader.WAYS and ident[:1] == "w" else [], coordinates)
-        elif shape in ("Polygon", "MultiPolygon"):
-            for polygon in [coordinates] if shape == "Polygon" else coordinates:
-                if kind in (NATIONAL, PARK):
-                    for ring in polygon:
-                        self.add_line(kind, name, [], ring, AREA_M)
-                else:
-                    self.add_area(kind, name, polygon)
+            self.put_peak(name, height, shapes[0])
+        elif kind in reader.AREAS:
+            for rings in shapes:
+                self.put_area(kind, name, rings)
+        else:
+            for points in shapes:
+                self.put_line(kind, name, marks, points, AREA_M if kind in (NATIONAL, PARK) else LINE_M)
 
     def finish(self, heights, source, osm_day, routes):
         """The square's bytes and what was packed: {"routes": [...], "cells": {k: cell}}, the reader's own shapes.
@@ -512,28 +605,65 @@ def cell_heights(dem, tiers):
     return out
 
 
+STEPS = (1, 1.5, 2, 3, 5, 10)    # arc-seconds between a source's samples: Copernicus widens its columns towards the poles
+
+
+def sample_places(first, step, count):
+    """Where 3600 arc-second samples fall in a row of `count` samples `step` arc-seconds apart, the first of ours `first`
+    arc-seconds after its first: (the sample before, the sample after, the share of the one after, whether it is there)."""
+    if step == 1:
+        before = np.arange(ARC) + round(first)
+        return np.clip(before, 0, count - 1), np.clip(before, 0, count - 1), np.zeros(ARC, np.float32), (before >= 0) & (before < count)
+    at = (np.arange(ARC) + round(first * 2) / 2) / step
+    before = np.floor(at + 1e-9).astype(int)
+    share = np.clip(at - before, 0, 1)
+    share[share < 1e-9] = 0
+    # Past a tile's last sample the next one is in the next tile; the last is held for those few arc-seconds.
+    return np.clip(before, 0, count - 1), np.clip(before + 1, 0, count - 1), share.astype(np.float32), (at > -1e-9) & (before < count)
+
+
+def tile_into(out, src, south, west, cells=None):
+    """Puts one open GeoTIFF's heights into the square's 3600 x 3600 grid `out`, only for `cells` when given, reading only
+    the blocks those lie in. A sample's place is its pixel's centre; every source puts one on each whole degree, so where
+    samples are an arc-second apart they are copied as they are. Where they are wider, a height between two samples lies on
+    the straight line between them: Copernicus's columns above 50 degrees, and both ways in GLO-90."""
+    t = src.transform
+    steps = []
+    for wide in (abs(t.e) * ARC, abs(t.a) * ARC):
+        step = min(STEPS, key=lambda s: abs(s - wide))
+        if abs(step - wide) > 1e-6:
+            raise ValueError(f"{src.name}: samples {wide:.4f} arc-seconds apart, a spacing this script does not know")
+        steps.append(step)
+    r0, r1, r_share, r_there = sample_places((t.f + t.e / 2 - (south + 1)) * ARC, steps[0], src.height)
+    c0, c1, c_share, c_there = sample_places((west - (t.c + t.a / 2)) * ARC, steps[1], src.width)
+    for k in range(100) if cells is None else cells:
+        rows, cols = slice(k // 10 * 360, k // 10 * 360 + 360), slice(k % 10 * 360, k % 10 * 360 + 360)
+        rs, cs = r_there[rows], c_there[cols]
+        if not rs.any() or not cs.any():
+            continue
+        top, left = r0[rows][rs].min(), c0[cols][cs].min()
+        band = src.read(1, window=((top, r1[rows][rs].max() + 1), (left, c1[cols][cs].max() + 1))).astype(np.float32)
+        if src.nodata is not None:
+            band[band == src.nodata] = np.nan
+        band[band < LOWEST] = np.nan
+        across = c_share[cols][cs]
+        west_of, east_of = band[:, c0[cols][cs] - left], band[:, c1[cols][cs] - left]
+        band = np.where(across == 0, west_of, west_of + (east_of - west_of) * across)
+        down = r_share[rows][rs][:, None]
+        north_of, south_of = band[r0[rows][rs] - top], band[r1[rows][rs] - top]
+        piece = np.where(down == 0, north_of, north_of + (south_of - north_of) * down)
+        into = out[rows, cols]
+        there = np.ix_(rs, cs)
+        into[there] = np.where(np.isnan(piece), into[there], piece)
+
+
 def load_dem(folder, south, west):
-    """The square's 3600 x 3600 heights from 1 arc-second GeoTIFFs: row 0 on its north edge, column 0 on its west edge."""
+    """The square's 3600 x 3600 heights from GeoTIFFs: row 0 on its north edge, column 0 on its west edge."""
     import rasterio
     out = np.full((ARC, ARC), np.nan, np.float32)
     for path in sorted(glob.glob(os.path.join(folder, "*.tif"))):
         with rasterio.open(path) as src:
-            t = src.transform
-            band = src.read(1).astype(np.float32)
-            if src.nodata is not None:
-                band[band == src.nodata] = np.nan
-            band[band < LOWEST] = np.nan
-            if abs(abs(t.a) * ARC - 1) > 1e-6 or abs(abs(t.e) * ARC - 1) > 1e-6:
-                raise ValueError(f"{path}: not 1 arc-second heights")
-            # A sample's place is its pixel's centre. Both sources put one on every whole arc-second.
-            row0 = round((t.f + t.e / 2 - (south + 1)) * ARC)       # the tile's row on the square's north edge
-            col0 = round((west - (t.c + t.a / 2)) * ARC)
-            ra, rb = max(row0, 0), min(row0 + ARC, band.shape[0])
-            ca, cb = max(col0, 0), min(col0 + ARC, band.shape[1])
-            if ra < rb and ca < cb:
-                piece = band[ra:rb, ca:cb]
-                into = out[ra - row0:rb - row0, ca - col0:cb - col0]
-                into[~np.isnan(piece)] = piece[~np.isnan(piece)]
+            tile_into(out, src, south, west)
     return out
 
 
@@ -541,43 +671,65 @@ def square_name(south, west):
     return f"{'n' if south >= 0 else 's'}{abs(south):02d}{'e' if west >= 0 else 'w'}{abs(west):03d}"
 
 
+def square_tiers(world, south, west):
+    """A square's 100 tiers out of the world's."""
+    return world[(89 - south) * 10:(90 - south) * 10, (west + 180) * 10:(west + 181) * 10].ravel().tolist()
+
+
+def day_number(day):
+    return int((np.datetime64(day) - np.datetime64("2020-01-01")).astype(int)) if day else 0
+
+
+def write_square(builder, heights, source, day, routes, out, **more):
+    """Packs a gathered square, opens it with the reference reader, compares every cell, and writes it with its report,
+    which it returns. `more` goes into the report. A difference raises RuntimeError and nothing is written."""
+    data, packed = builder.finish(heights, SOURCES[source], day_number(day), routes)
+    square, tiers = reader.Square(data), builder.tiers
+    if square.routes() != packed["routes"]:
+        raise RuntimeError("the routes do not read back as packed")
+    report = {"south": builder.south, "west": builder.west, "source": source, "bytes": len(data), **more,
+              "small": tiers.count(1), "full": tiers.count(2), "routes": len(packed["routes"]), "cells": {}}
+    digests = {}
+    for k, cell in packed["cells"].items():
+        back = square.cell(k)
+        if back != cell:
+            raise RuntimeError(f"cell {k} does not read back as packed")
+        stored, digests[k] = square.stored(k), reader.digest(back)
+        report["cells"][str(k)] = {"tier": cell["tier"], "heights": stored[0], "lines": stored[1], "sha256": digests[k]}
+    report["heights_bytes"] = sum(c["heights"] for c in report["cells"].values())
+    report["lines_bytes"] = sum(c["lines"] for c in report["cells"].values())
+    report["decoded"] = reader.square_digest(square, digests.values())
+    os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, square_name(builder.south, builder.west) + ".fwt")
+    with open(path[:-4] + ".report.json", "w") as fh:
+        json.dump(report, fh, indent=1)
+    with open(path + ".partial", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".partial", path)
+    return report
+
+
 def build_square(a):
     world = np.load(a.tiers)
     if world.shape != (1800, 3600):
         sys.exit("--tiers is not the world's 1800 x 3600 tiers")
-    tiers = world[(89 - a.south) * 10:(90 - a.south) * 10, (a.west + 180) * 10:(a.west + 181) * 10].ravel().tolist()
+    tiers = square_tiers(world, a.south, a.west)
     if not any(tiers):
         sys.exit("no cell of this square has a tier; nothing is written")
     started = time.time()
     dem = load_dem(a.dem, a.south, a.west)
-    missing = float(np.isnan(dem).mean())
     routes, way_routes = read_routes(a.routes)
     builder = Builder(a.south, a.west, tiers)
     for ident, props, geometry in read_features(a.features):
         builder.add(ident, props, geometry, way_routes)
-    day = (np.datetime64(a.osm_day) - np.datetime64("2020-01-01")).astype(int) if a.osm_day else 0
-    data, packed = builder.finish(cell_heights(dem, tiers), SOURCES[a.source], int(day), routes)
-    square = reader.Square(data)
-    if square.routes() != packed["routes"]:
-        sys.exit("the routes do not read back as packed")
-    report = {"south": a.south, "west": a.west, "source": a.source, "bytes": len(data), "heights_missing": round(missing, 5),
-              "small": tiers.count(1), "full": tiers.count(2), "routes": len(packed["routes"]), "cells": {}}
-    for k, cell in packed["cells"].items():
-        back = square.cell(k)
-        if back != cell:
-            sys.exit(f"cell {k} does not read back as packed")
-        heights, lines = square.stored(k)
-        report["cells"][str(k)] = {"tier": cell["tier"], "heights": heights, "lines": lines, "sha256": reader.digest(back)}
-    report["heights_bytes"] = sum(c["heights"] for c in report["cells"].values())
-    report["lines_bytes"] = sum(c["lines"] for c in report["cells"].values())
-    os.makedirs(a.out, exist_ok=True)
-    path = os.path.join(a.out, square_name(a.south, a.west) + ".fwt")
-    with open(path, "wb") as fh:
-        fh.write(data)
-    with open(path[:-4] + ".report.json", "w") as fh:
-        json.dump(report, fh, indent=1)
-    print(f"{path}: {len(data):,} bytes ({report['heights_bytes']:,} heights, {report['lines_bytes']:,} map lines), "
-          f"{report['small']} small and {report['full']} full cells, every cell read back, {time.time() - started:.0f} s")
+    try:
+        report = write_square(builder, cell_heights(dem, tiers), a.source, a.osm_day, routes, a.out,
+                              heights_missing=round(float(np.isnan(dem).mean()), 5))
+    except RuntimeError as why:
+        sys.exit(str(why))
+    print(f"{os.path.join(a.out, square_name(a.south, a.west))}.fwt: {report['bytes']:,} bytes ({report['heights_bytes']:,} heights, "
+          f"{report['lines_bytes']:,} map lines), {report['small']} small and {report['full']} full cells, every cell read back, "
+          f"{time.time() - started:.0f} s")
 
 
 # ---------------------------------------------------------------------------------------------------------

@@ -52,3 +52,17 @@ cut in the Alps and the Pyrenees, where only high cells without a town become sm
 1 x 1 degree square (`FWT1`) with a tier per 0.1-degree cell, read from `world-tiers.npy`, and groups of squares that
 share stored files (`FWG1`). The format is `Scripts/map-store/FWT1-Format.md`, the reference reader
 `read_topo_square.py`, the self-test `topo_selftest.py`.
+
+## The world build
+
+`Scripts/map-store/build_topo_world.py` builds every square of `world-tiers.npy` and lays them into the groups of
+`world-groups.json`. `plan` prints what it would download; `build` does it, can be stopped at any time and carries on
+where it was. Both readers open every square and every group. Its parts:
+
+- `split_topo_sources.py` sorts one Geofabrik file into squares, so each file is read once and deleted. A park, wood or
+  lake across a border is whole in neither country's file; it is put together from both once both are sorted.
+- Heights are read straight out of the hosts' files, only the blocks a square's cells lie in.
+- `topo_world_selftest.py` checks the park rule, the resampling, the sorting, the borders, and a run that is stopped and
+  started again.
+
+Ask the owner before `build` without `--only` or `--squares`: it downloads hundreds of gigabytes.
