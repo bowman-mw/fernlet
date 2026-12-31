@@ -397,13 +397,15 @@ struct ExerciseHowToTests {
     /// Docs/Localization-es-MX.md): nobody writes it by hand, `Scripts/fill-es-mx-catalogs.py` copies
     /// every `es-MX` entry into it and `LocalizationBoundaryTests.latinAmericanSpanishIsMexicosEntryForEntry`
     /// holds the two equal, so it shows nothing `es-MX` does not already show.
-    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419"]
+    /// German (`de`) joined on 2026-12-30 on the held branch that carries its whole translation: every app-target
+    /// catalog has it, so the branch draws German, and `main` does not until the owner says German ships.
+    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419", "de"]
 
     /// The domain catalog carries Spanish, French and German drafts of every exercise string. Only a
     /// language the APP is switched on in can show: a package's resource bundle resolves to the
-    /// language the MAIN bundle resolved to, so with no `fr` or `de` entry in any app-target catalog
-    /// (no `fr.lproj` / `de.lproj` in the app or an extension) and no
-    /// `CFBundleAllowMixedLocalizations`, a device set to French or German still draws English.
+    /// language the MAIN bundle resolved to, so with no `fr` entry in any app-target catalog
+    /// (no `fr.lproj` in the app or an extension) and no
+    /// `CFBundleAllowMixedLocalizations`, a device set to French still draws English.
     /// Either change turns that language's unreviewed drafts on beside English everywhere else; add
     /// a language to ``switchedOnLanguages`` only together with its reviewed translation.
     @Test func onlyTheSwitchedOnLanguagesReachTheAppBundle() throws {
