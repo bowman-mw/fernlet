@@ -206,7 +206,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Peu importe comment s’est passée ta journée, un petit mot de soin compte quand même."
+            "value" : "Peu importe comment s’est passée ta journée, une petite note de soin compte quand même."
           }
         }
       }
@@ -458,7 +458,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De l’eau, du repos, un moment de douceur : chacun vaut bien une touche."
+            "value" : "De l’eau, du repos, un moment de douceur : chacun vaut la peine d’être noté."
           }
         }
       }
@@ -1172,7 +1172,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le temps est lourd dehors aujourd’hui. Traite-toi avec un peu plus de douceur : un petit geste réconfortant compte quand même."
+            "value" : "Le temps est gris dehors aujourd’hui. Traite-toi avec un peu plus de douceur : un petit geste réconfortant compte quand même."
           }
         }
       }

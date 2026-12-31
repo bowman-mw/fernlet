@@ -3356,7 +3356,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un compte par jour"
+            "value" : "Un décompte par jour"
           }
         }
       }
@@ -4981,7 +4981,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : aucune répétition indiquée."
+            "value" : "%@ : aucune rép. indiquée."
           }
         }
       }
@@ -5779,7 +5779,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ce texte de répétitions compte %1$lld caractères. Fernlet en accepte %2$lld au maximum."
+            "value" : "Le texte des rép. compte %1$lld caractères. Fernlet en accepte %2$lld au maximum."
           }
         }
       }
@@ -6199,7 +6199,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "tu évites les mouvements de transport de charge"
+            "value" : "tu évites les mouvements de transport"
           }
         }
       }
@@ -6325,7 +6325,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "tu évites les mouvements de locomotion"
+            "value" : "tu évites les mouvements de déplacement"
           }
         }
       }
@@ -6577,7 +6577,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "il fait travailler %@, que tu évites"
+            "value" : "il fait travailler des muscles que tu évites : %@"
           }
         }
       }
@@ -8803,7 +8803,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A faim"
+            "value" : "Affamé"
           }
         }
       }
@@ -9037,7 +9037,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A soif"
+            "value" : "Assoiffé"
           }
         }
       }
@@ -10927,7 +10927,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ce nom est trop long. Garde-le sous 80 caractères."
+            "value" : "Ce nom est trop long. Limite-le à moins de 80 caractères."
           }
         }
       }
@@ -11515,7 +11515,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine"
+            "value" : "Appareil"
           }
         }
       }
@@ -11725,7 +11725,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machines"
+            "value" : "Appareils"
           }
         }
       }
@@ -15175,7 +15175,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine à curl biceps"
+            "value" : "Appareil de curl biceps"
           }
         }
       }
@@ -15217,7 +15217,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine à poulies"
+            "value" : "Appareil à poulies"
           }
         }
       }
@@ -15517,7 +15517,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine à kickback fessier"
+            "value" : "Appareil de kickback fessier"
           }
         }
       }
@@ -15607,7 +15607,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine à rowing haut"
+            "value" : "Appareil de rowing haut"
           }
         }
       }
@@ -15781,7 +15781,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine à élévations latérales"
+            "value" : "Appareil d’élévations latérales"
           }
         }
       }
@@ -15949,7 +15949,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Barre basse pour tirages"
+            "value" : "Barre basse pour rowing"
           }
         }
       }
@@ -16207,7 +16207,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine de rotation du buste"
+            "value" : "Appareil de rotation du tronc"
           }
         }
       }
@@ -16333,7 +16333,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine de tirage assis"
+            "value" : "Appareil de rowing assis"
           }
         }
       }
@@ -16375,7 +16375,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine de développé des épaules"
+            "value" : "Appareil de développé des épaules"
           }
         }
       }
@@ -16423,7 +16423,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine à haussements d’épaules"
+            "value" : "Appareil de haussements d’épaules"
           }
         }
       }
@@ -16687,7 +16687,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trap bar"
+            "value" : "Barre hexagonale"
           }
         }
       }
@@ -16777,7 +16777,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Machine à extension triceps"
+            "value" : "Appareil d’extension des triceps"
           }
         }
       }
@@ -16861,7 +16861,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Disques de poids"
+            "value" : "Disques"
           }
         }
       }
@@ -24012,7 +24012,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cette recette vient d’un format que ce Fernlet ne connaît pas encore."
+            "value" : "Cette recette vient d’un format que cette version de Fernlet ne connaît pas encore."
           }
         }
       }
@@ -29094,7 +29094,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "chapelure"
+            "value" : "en chapelure"
           }
         }
       }
@@ -29682,7 +29682,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "après fonte"
+            "value" : "à l’état fondu"
           }
         }
       }
@@ -38208,7 +38208,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "assez, sans plus"
+            "value" : "suffisant, sans plus"
           }
         }
       }
@@ -38922,7 +38922,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Split Arnold"
+            "value" : "Répartition Arnold"
           }
         }
       }
@@ -40017,7 +40017,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enchaînement récupération"
+            "value" : "Enchaînement de récupération"
           }
         }
       }
@@ -40521,7 +40521,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tout début"
+            "value" : "Au tout début"
           }
         }
       }
@@ -40914,7 +40914,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Marche facile à lancer"
+            "value" : "Marche toute simple"
           }
         }
       }
@@ -41040,7 +41040,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enchaînement récupération"
+            "value" : "Enchaînement de récupération"
           }
         }
       }
@@ -41124,7 +41124,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Marche de soin tranquille"
+            "value" : "Marche tranquille"
           }
         }
       }
@@ -41418,7 +41418,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Essayer un petit quelque chose"
+            "value" : "Un petit essai"
           }
         }
       }
@@ -42762,7 +42762,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Installation à la maison"
+            "value" : "Gym à la maison"
           }
         }
       }
@@ -43056,7 +43056,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bloc plus lourd, semaine %1$@ sur %2$@ : %3$@ de %4$@ aux exercices principaux. Moins de répétitions avec plus de charge, puis retour au volume."
+            "value" : "Bloc plus lourd, semaine %1$@ sur %2$@ : %3$@ de %4$@ aux exercices principaux. Moins de rép. avec plus de charge, puis retour au volume."
           }
         }
       }
@@ -43560,7 +43560,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Test de maximum aujourd’hui : %1$@ monte jusqu’à trois tentatives d’une seule répétition, en commençant à %2$@. Fais-toi assister ou utilise des barres de sécurité, arrête si ta technique se dégrade, et passe ton tour si tu es ^[courbaturé](inflect: true), ^[malade](inflect: true) ou en manque de sommeil. Si tu rates une tentative, les autres sont sautées."
+            "value" : "Test de maximum aujourd’hui : %1$@ monte jusqu’à trois tentatives d’une seule répétition, en commençant à %2$@. Utilise un pareur ou des barres de sécurité, arrête si ta technique se dégrade, et passe ton tour si tu es ^[courbaturé](inflect: true), ^[malade](inflect: true) ou en manque de sommeil. Si tu rates une tentative, les autres sont sautées."
           }
         }
       }
@@ -43602,7 +43602,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Petit test de force aujourd’hui : une série (%1$@) à %2$@, pour autant de bonnes répétitions que possible, en t’arrêtant quand il t’en reste 1 ou 2. Modifie les répétitions quand tu as fini. Les exercices accessoires ont une série de moins."
+            "value" : "Petit test de force aujourd’hui : une série (%1$@) à %2$@, pour autant de bonnes rép. que possible, en t’arrêtant quand il t’en reste 1 ou 2. Modifie les rép. quand tu as fini. Les exercices accessoires ont une série de moins."
           }
         }
       }
@@ -43644,7 +43644,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Test de force aujourd’hui : %1$@ monte en quelques séries plus légères, puis une série test à %2$@, pour autant de bonnes répétitions que possible, en t’arrêtant quand il t’en reste 1 ou 2. Les exercices accessoires ont une série de moins."
+            "value" : "Test de force aujourd’hui : %1$@ monte en quelques séries plus légères, puis une série test à %2$@, pour autant de bonnes rép. que possible, en t’arrêtant quand il t’en reste 1 ou 2. Les exercices accessoires ont une série de moins."
           }
         }
       }
@@ -44605,7 +44605,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Échelle de répétitions : %1$lld aujourd’hui, dans la plage de %2$lld à %3$lld. Une de plus chaque fois; à %4$lld, ajoute de la charge."
+            "value" : "Échelle de rép. : %1$lld aujourd’hui, dans la plage de %2$lld à %3$lld. Une de plus chaque fois; à %4$lld, ajoute de la charge."
           }
         }
       }
@@ -44647,7 +44647,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mêmes répétitions que la dernière fois. Augmente un peu la charge quand la dernière série te semble solide."
+            "value" : "Mêmes rép. que la dernière fois. Augmente un peu la charge quand la dernière série te semble solide."
           }
         }
       }
@@ -44941,7 +44941,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : un peu plus d’aide aujourd’hui (%2$@) pour retrouver tes répétitions."
+            "value" : "%1$@ : un peu plus d’aide aujourd’hui (%2$@) pour retrouver tes rép."
           }
         }
       }
@@ -45025,7 +45025,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : %2$@, c’est l’aide minimale ici, alors on ajoute des répétitions : %3$lld aujourd’hui."
+            "value" : "%1$@ : %2$@, c’est l’aide minimale ici, alors on ajoute des rép. : %3$lld aujourd’hui."
           }
         }
       }
@@ -45319,7 +45319,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Si tu veux une étape plus difficile pour %1$@, %2$@ travaille les mêmes muscles : c’est le premier échange proposé quand tu modifies le plan. Sinon, plus de répétitions, puis une série de plus, et ça continue d’avancer."
+            "value" : "Si tu veux une étape plus difficile pour %1$@, %2$@ travaille les mêmes muscles : c’est le premier remplacement proposé quand tu modifies le plan. Sinon, plus de rép., puis une série de plus, et ça continue d’avancer."
           }
         }
       }
@@ -45655,7 +45655,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : même charge, une répétition de plus. On fait avec l’équipement que tu as."
+            "value" : "%@ : même charge, une rép. de plus. On fait avec l’équipement que tu as."
           }
         }
       }
@@ -45739,7 +45739,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : un peu plus léger aujourd’hui pour retrouver tes répétitions."
+            "value" : "%@ : un peu plus léger aujourd’hui pour retrouver tes rép."
           }
         }
       }
@@ -45781,7 +45781,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : un peu plus léger aujourd’hui (%2$@) pour retrouver tes répétitions."
+            "value" : "%1$@ : un peu plus léger aujourd’hui (%2$@) pour retrouver tes rép."
           }
         }
       }
@@ -46201,7 +46201,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : la plage est maintenant centrée sur les charges que tu choisis."
+            "value" : "%@ : la fourchette est maintenant centrée sur les charges que tu choisis."
           }
         }
       }
@@ -46243,7 +46243,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : passer de %3$@ à %2$@ serait un gros saut, alors on ajoute d’abord des répétitions : %4$lld aujourd’hui."
+            "value" : "%1$@ : passer de %3$@ à %2$@ serait un gros saut, alors on ajoute d’abord des rép. : %4$lld aujourd’hui."
           }
         }
       }
@@ -46285,7 +46285,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : %2$@, alors on ajoute plutôt des répétitions : %3$lld aujourd’hui."
+            "value" : "%1$@ : %2$@, alors on ajoute plutôt des rép. : %3$lld aujourd’hui."
           }
         }
       }
@@ -46327,7 +46327,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : %2$@, alors on ajoute d’abord des répétitions : %3$lld aujourd’hui."
+            "value" : "%1$@ : %2$@, alors on ajoute d’abord des rép. : %3$lld aujourd’hui."
           }
         }
       }
@@ -46453,7 +46453,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : les répétitions et les séries ne vont pas plus loin ici, et il n’y a pas de version plus difficile à proposer dans ce lieu. Ça reste stable à partir de maintenant, et c’est très bien ainsi."
+            "value" : "%@ : les rép. et les séries ne vont pas plus loin ici, et il n’y a pas de version plus difficile à proposer dans ce lieu. Ça reste stable à partir de maintenant, et c’est très bien ainsi."
           }
         }
       }
@@ -46495,7 +46495,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : les répétitions et les séries ne vont pas plus loin ici. La prochaine étape : %2$@. C’est le premier échange proposé quand tu modifies le plan."
+            "value" : "%1$@ : les rép. et les séries ne vont pas plus loin ici. La prochaine étape : %2$@. C’est le premier remplacement proposé quand tu modifies le plan."
           }
         }
       }
@@ -47209,7 +47209,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pour les prochaines séances, on charge un peu plus pour %1$@, avec moins de répétitions : %2$@ à environ %3$@. Un jour de plus par semaine avec %4$@, ça fonctionne aussi, si ça te dit."
+            "value" : "Pour les prochaines séances, on charge un peu plus pour %1$@, avec moins de rép. : %2$@ à environ %3$@. Un jour de plus par semaine avec %4$@, ça fonctionne aussi, si ça te dit."
           }
         }
       }
@@ -47251,7 +47251,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : c’est stable, et c’est une bonne place où être. Continue comme ça, ou change la formule quand tu veux."
+            "value" : "%@ : c’est stable, et c’est très bien ainsi. Continue comme ça, ou change la formule quand tu veux."
           }
         }
       }
@@ -47335,7 +47335,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : c’est stable, et stable, c’est correct. Continue comme ça, essaie une autre plage de répétitions pendant un temps, ou mets un autre exercice à l’avant-plan, selon ce qui te convient."
+            "value" : "%@ : c’est stable, et stable, c’est correct. Continue comme ça, essaie une autre plage de rép. pendant un temps, ou mets un autre exercice à l’avant-plan, selon ce qui te convient."
           }
         }
       }
@@ -48151,7 +48151,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sauté : %@. Les seules options ici sont celles que tu as masquées."
+            "value" : "Passé : %@. Les seules options ici sont celles que tu as masquées."
           }
         }
       }
@@ -48193,7 +48193,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sauté : %@. Aucune option sécuritaire ici."
+            "value" : "Passé : %@. Aucune option sécuritaire ici."
           }
         }
       }
@@ -48235,7 +48235,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Séance facile sur machine à la place des exercices techniques aujourd’hui, pour composer avec tes limites."
+            "value" : "Séance facile sur un appareil cardio à la place des exercices techniques aujourd’hui, pour composer avec tes limites."
           }
         }
       }
@@ -48403,7 +48403,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "(changement %lld s)"
+            "value" : "(transition %lld s)"
           }
         }
       }
@@ -49393,7 +49393,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Partagé par un ami"
+            "value" : "D’un ami"
           }
         }
       }

@@ -2726,7 +2726,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le verrouillage de l’app est configuré. %@ n’a pas pu être activé : tu peux l’activer dans Réglages → Verrouillage de l’app."
+            "value" : "Le verrouillage de l’app est configuré. %@ n’a pas pu être activé : tu peux l’activer dans « Réglages → Verrouillage de l’app »."
           }
         }
       }
@@ -3979,7 +3979,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet a déplacé tes anciennes notes de cycle dans ton historique du cycle. Celles-ci ne peuvent pas être ouvertes sur cet iPhone, alors elles sont restées derrière. Personne ne peut les ouvrir maintenant."
+            "value" : "Fernlet a déplacé tes anciennes notes de cycle dans ton historique du cycle. Celles-ci ne peuvent pas être ouvertes sur cet iPhone, alors elles n’ont pas été déplacées. Personne ne peut les ouvrir maintenant."
           }
         }
       }

@@ -1730,7 +1730,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Terminer l’entraînement"
+            "value" : "Terminer"
           }
         }
       }
@@ -2527,7 +2527,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comment était la dernière rép.?"
+            "value" : "Et la dernière rép.?"
           }
         }
       }
@@ -3423,7 +3423,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hors de ton tracé"
+            "value" : "Hors tracé"
           }
         }
       }
@@ -4857,7 +4857,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Changement %@"
+            "value" : "Transition %@"
           }
         }
       }
@@ -5640,7 +5640,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu es ici, direction %1$@. %2$@ jusqu’ici."
+            "value" : "Tu es ici, direction %1$@. Distance parcourue : %2$@."
           }
         }
       }
@@ -5710,7 +5710,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu es ici. %@ jusqu’ici."
+            "value" : "Tu es ici. Distance parcourue : %1$@."
           }
         }
       }
@@ -6065,7 +6065,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "un peu haut"
+            "value" : "un peu au-dessus"
           }
         }
       }
@@ -6106,7 +6106,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "un peu bas"
+            "value" : "un peu en dessous"
           }
         }
       }

@@ -92,7 +92,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiens-toi droit, mains derrière toi si besoin."
+            "value" : "Redresse le dos, mains derrière toi au besoin."
           }
         }
       }
@@ -332,7 +332,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Forcer les genoux vers le sol, ce qui peut les solliciter."
+            "value" : "Forcer les genoux vers le sol, ce qui peut les blesser."
           }
         }
       }
@@ -476,7 +476,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos et rentre légèrement le bassin."
+            "value" : "Contracte les abdos et rentre légèrement le bassin."
           }
         }
       }
@@ -2204,7 +2204,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos, pieds largeur d’épaules, pointes légèrement ouvertes."
+            "value" : "Contracte les abdos, pieds largeur d’épaules, orteils un peu vers l’extérieur."
           }
         }
       }
@@ -2252,7 +2252,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descends entre tes jambes, genoux dans l’axe des pieds."
+            "value" : "Descends les hanches entre les pieds, genoux dans l’axe des orteils."
           }
         }
       }
@@ -4556,7 +4556,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends un élastique plus léger, ou entraîne la charnière de hanche sans élastique."
+            "value" : "Prends un élastique plus léger, ou pratique la charnière de hanche sans élastique."
           }
         }
       }
@@ -4748,7 +4748,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mets-toi à genoux ou assieds-toi face à lui, bras levés."
+            "value" : "Mets-toi à genoux ou assieds-toi face à l’ancrage, bras levés."
           }
         }
       }
@@ -5468,7 +5468,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos et pousse droit au-dessus de la tête."
+            "value" : "Contracte les abdos et pousse droit au-dessus de la tête."
           }
         }
       }
@@ -5660,7 +5660,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Développé militaire à l’élastique"
+            "value" : "Développé au-dessus de la tête à l’élastique"
           }
         }
       }
@@ -5900,7 +5900,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends un élastique plus léger, ou fais l’extension triceps à l’élastique vers le bas."
+            "value" : "Prends un élastique plus léger, ou fais plutôt l’extension triceps à l’élastique."
           }
         }
       }
@@ -7148,7 +7148,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descends entre tes jambes, poitrine haute."
+            "value" : "Descends les hanches entre les pieds, poitrine haute."
           }
         }
       }
@@ -8108,7 +8108,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Saisis la barre juste à l’extérieur des genoux et gaine les abdos."
+            "value" : "Saisis la barre juste à l’extérieur des genoux et contracte les abdos."
           }
         }
       }
@@ -8204,7 +8204,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Redescends avec contrôle sans te redresser entre les répétitions."
+            "value" : "Redescends avec contrôle sans te redresser entre les rép."
           }
         }
       }
@@ -8300,7 +8300,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Arrondir le dos ou se redresser un peu plus à chaque répétition pour hisser la barre."
+            "value" : "Arrondir le dos ou se redresser un peu plus à chaque rép. pour hisser la barre."
           }
         }
       }
@@ -8396,7 +8396,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place les barres de sécurité ou demande à quelqu’un de te parer."
+            "value" : "Place les barres de sécurité ou demande à quelqu’un de t’assister."
           }
         }
       }
@@ -8972,7 +8972,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respire régulièrement tout du long, puis change de côté."
+            "value" : "Respire régulièrement du début à la fin, puis change de côté."
           }
         }
       }
@@ -10268,7 +10268,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recule les hanches et bascule le buste vers l’avant."
+            "value" : "Recule les hanches et penche la poitrine vers l’avant."
           }
         }
       }
@@ -11324,7 +11324,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place-toi près d’une box stable de hauteur modérée."
+            "value" : "Place-toi près d’une boîte stable de hauteur modérée."
           }
         }
       }
@@ -11420,7 +11420,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Saute et atterris en douceur, les deux pieds sur la box."
+            "value" : "Saute et atterris en douceur, les deux pieds sur la boîte."
           }
         }
       }
@@ -11516,7 +11516,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Utilise une box plus basse, ou fais des squats sautés au sol."
+            "value" : "Utilise une boîte plus basse, ou fais des squats sautés au sol."
           }
         }
       }
@@ -11612,7 +11612,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Saut sur box"
+            "value" : "Saut sur boîte"
           }
         }
       }
@@ -11660,7 +11660,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place-toi juste devant une box ou un banc stable."
+            "value" : "Place-toi juste devant une boîte ou un banc stable."
           }
         }
       }
@@ -11756,7 +11756,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descends vers l’arrière jusqu’à effleurer la box, poitrine haute."
+            "value" : "Descends vers l’arrière jusqu’à effleurer la boîte, poitrine haute."
           }
         }
       }
@@ -11852,7 +11852,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une box plus haute, ou tiens-toi à un mur ou une rampe."
+            "value" : "Prends une boîte plus haute, ou tiens-toi à un mur ou une rampe."
           }
         }
       }
@@ -11900,7 +11900,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se laisser tomber sur la box et se balancer en arrière pour se relever."
+            "value" : "Se laisser tomber sur la boîte et se balancer en arrière pour se relever."
           }
         }
       }
@@ -11948,7 +11948,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Squat sur box"
+            "value" : "Squat sur boîte"
           }
         }
       }
@@ -12236,7 +12236,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Saute moins loin, ou entraîne des réceptions douces avec un petit saut."
+            "value" : "Saute moins loin, ou pratique des atterrissages en douceur avec un petit saut."
           }
         }
       }
@@ -14204,7 +14204,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Avance d’un pas en fente, buste légèrement penché."
+            "value" : "Avance d’un pas en fente, tronc légèrement penché."
           }
         }
       }
@@ -14252,7 +14252,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde les coudes légèrement fléchis tout du long."
+            "value" : "Garde les coudes légèrement fléchis du début à la fin."
           }
         }
       }
@@ -14732,7 +14732,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de côté."
+            "value" : "Termine tes rép., puis change de côté."
           }
         }
       }
@@ -15452,7 +15452,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de côté."
+            "value" : "Termine tes rép., puis change de côté."
           }
         }
       }
@@ -15740,7 +15740,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place-toi en fente et gaine les abdos."
+            "value" : "Place-toi en fente et contracte les abdos."
           }
         }
       }
@@ -15884,7 +15884,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une charge plus légère, ou fais plutôt l’extension triceps à la poulie haute."
+            "value" : "Prends une charge plus légère, ou fais plutôt l’extension triceps à la poulie."
           }
         }
       }
@@ -16508,7 +16508,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde le buste immobile pendant que les bras repartent vers l’avant."
+            "value" : "Garde le tronc immobile pendant que les bras repartent vers l’avant."
           }
         }
       }
@@ -16556,7 +16556,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une charge plus légère, ou passe un élastique autour des pieds et rame."
+            "value" : "Prends une charge plus légère, ou passe un élastique autour des pieds pour faire du rowing."
           }
         }
       }
@@ -16604,7 +16604,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Basculer le buste d’avant en arrière pour déplacer la charge."
+            "value" : "Basculer le tronc d’avant en arrière pour déplacer la charge."
           }
         }
       }
@@ -16652,7 +16652,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tirage horizontal à la poulie"
+            "value" : "Rowing assis à la poulie"
           }
         }
       }
@@ -16700,7 +16700,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Règle la poulie en position haute et place-toi de profil par rapport à l’appareil."
+            "value" : "Règle la poulie en haut et place-toi de profil à la machine."
           }
         }
       }
@@ -16748,7 +16748,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Saisis la poignée à deux mains au-dessus de l’épaule côté appareil."
+            "value" : "Saisis la poignée à deux mains au-dessus de l’épaule côté machine."
           }
         }
       }
@@ -16844,7 +16844,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tourne le buste et laisse pivoter le pied côté appareil."
+            "value" : "Tourne le tronc et laisse pivoter le pied côté machine."
           }
         }
       }
@@ -16988,7 +16988,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tirer seulement avec les bras pendant que le buste reste immobile."
+            "value" : "Tirer seulement avec les bras pendant que le tronc reste immobile."
           }
         }
       }
@@ -17324,7 +17324,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rebondir avec des répétitions rapides sans pause en haut."
+            "value" : "Rebondir avec des rép. rapides sans pause en haut."
           }
         }
       }
@@ -19292,7 +19292,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos et garde les jambes immobiles."
+            "value" : "Contracte les abdos et garde les jambes immobiles."
           }
         }
       }
@@ -19484,7 +19484,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Faire des demi-répétitions sans jamais revenir bras tendus en bas."
+            "value" : "Faire des demi-rép. sans jamais revenir bras tendus en bas."
           }
         }
       }
@@ -19724,7 +19724,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Redescends-le lentement, puis change de côté après tes répétitions."
+            "value" : "Redescends-le lentement, puis change de côté après tes rép."
           }
         }
       }
@@ -19868,7 +19868,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Coquillage"
+            "value" : "Coquille"
           }
         }
       }
@@ -20108,7 +20108,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réceptionne-la sur l’avant des épaules, coudes hauts."
+            "value" : "Attrape-la sur l’avant des épaules, coudes hauts."
           }
         }
       }
@@ -20156,7 +20156,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais des épaulés avec un haltère ou une kettlebell, ou pars au-dessus des genoux."
+            "value" : "Fais des épaulés avec un haltère ou un kettlebell, ou pars au-dessus des genoux."
           }
         }
       }
@@ -20300,7 +20300,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place les barres de sécurité ou demande à quelqu’un de te parer."
+            "value" : "Place les barres de sécurité ou demande à quelqu’un de t’assister."
           }
         }
       }
@@ -20588,7 +20588,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prendre une prise si serrée que les poignets se cassent sous la barre."
+            "value" : "Prendre une prise si serrée que les poignets plient vers l’arrière sous la barre."
           }
         }
       }
@@ -22316,7 +22316,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Monte moins haut, et fais une pause entre les répétitions."
+            "value" : "Monte moins haut, et fais une pause entre les rép."
           }
         }
       }
@@ -23084,7 +23084,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais un soulevé de terre avec une kettlebell, ou tire la barre depuis des cales."
+            "value" : "Fais un soulevé de terre avec un kettlebell, ou tire la barre à partir de blocs."
           }
         }
       }
@@ -23324,7 +23324,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos pour garder le corps bien aligné."
+            "value" : "Contracte les abdos pour garder le corps bien aligné."
           }
         }
       }
@@ -23852,7 +23852,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Utilise une machine à dips assistée, ou fais des pompes prise serrée."
+            "value" : "Utilise un appareil de dips assistés, ou fais des pompes prise serrée."
           }
         }
       }
@@ -24188,7 +24188,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de côté."
+            "value" : "Termine tes rép., puis change de côté."
           }
         }
       }
@@ -24380,7 +24380,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place-toi dans une porte, avant-bras sur le chambranle à hauteur d’épaules."
+            "value" : "Place-toi dans un cadre de porte, avant-bras sur le cadre à hauteur d’épaules."
           }
         }
       }
@@ -24620,7 +24620,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Travaille un bras à la fois, ou place les mains plus bas sur le chambranle."
+            "value" : "Travaille un bras à la fois, ou place les mains plus bas sur le cadre."
           }
         }
       }
@@ -25916,7 +25916,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde les coudes légèrement fléchis tout du long."
+            "value" : "Garde les coudes légèrement fléchis du début à la fin."
           }
         }
       }
@@ -28172,7 +28172,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de bras."
+            "value" : "Termine tes rép., puis change de bras."
           }
         }
       }
@@ -29324,7 +29324,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends un haltère plus léger, ou rame à plat ventre sur un banc incliné."
+            "value" : "Prends un haltère plus léger, ou fais ton rowing à plat ventre sur un banc incliné."
           }
         }
       }
@@ -29372,7 +29372,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvrir le buste en rotation pour lancer la charge vers le haut."
+            "value" : "Ouvrir le tronc en rotation pour lancer la charge vers le haut."
           }
         }
       }
@@ -29564,7 +29564,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos et pousse droit vers le haut."
+            "value" : "Contracte les abdos et pousse droit vers le haut."
           }
         }
       }
@@ -29996,7 +29996,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de côté."
+            "value" : "Termine tes rép., puis change de côté."
           }
         }
       }
@@ -31196,7 +31196,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vélo elliptique"
+            "value" : "Elliptique"
           }
         }
       }
@@ -31772,7 +31772,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sens le travail dans la prise, les épaules et la sangle abdominale."
+            "value" : "Sens le travail dans la prise, les épaules et le tronc."
           }
         }
       }
@@ -32588,7 +32588,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respire régulièrement tout du long, sans bloquer ta respiration."
+            "value" : "Respire régulièrement du début à la fin, sans bloquer ta respiration."
           }
         }
       }
@@ -32828,7 +32828,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos et garde les genoux souples."
+            "value" : "Contracte les abdos et garde les genoux souples."
           }
         }
       }
@@ -33308,7 +33308,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde le buste droit et descends à la verticale entre les talons."
+            "value" : "Garde le tronc droit et descends à la verticale entre les talons."
           }
         }
       }
@@ -33740,7 +33740,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Monte le bassin à mi-hauteur seulement, avec une courte pause entre les répétitions."
+            "value" : "Monte le bassin à mi-hauteur seulement, avec une courte pause entre les rép."
           }
         }
       }
@@ -34076,7 +34076,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ne bouge que la jambe; termine tes répétitions, puis change de côté."
+            "value" : "Ne bouge que la jambe; termine tes rép., puis change de côté."
           }
         }
       }
@@ -34652,7 +34652,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commence léger, la barre sur le haut du dos."
+            "value" : "Commence avec une charge légère, la barre sur le haut du dos."
           }
         }
       }
@@ -34700,7 +34700,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fléchis légèrement les genoux et gaine les abdos."
+            "value" : "Fléchis légèrement les genoux et contracte les abdos."
           }
         }
       }
@@ -34748,7 +34748,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recule les hanches et bascule le buste vers l’avant, dos plat."
+            "value" : "Recule les hanches et penche la poitrine vers l’avant, dos plat."
           }
         }
       }
@@ -36140,7 +36140,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos pour que ton corps reste immobile."
+            "value" : "Contracte les abdos pour que ton corps reste immobile."
           }
         }
       }
@@ -36476,7 +36476,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos pour éviter que ton corps se balance."
+            "value" : "Contracte les abdos pour éviter que ton corps se balance."
           }
         }
       }
@@ -36572,7 +36572,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Redescends lentement sans te balancer vers la répétition suivante."
+            "value" : "Redescends lentement sans te balancer vers la rép. suivante."
           }
         }
       }
@@ -36620,7 +36620,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Monte les genoux pliés, ou fais des relevés de jambes sur le dos, au sol."
+            "value" : "Monte les genoux pliés, ou fais des relevés de jambes au sol."
           }
         }
       }
@@ -36908,7 +36908,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Change de côté en gardant les épaules décollées tout du long."
+            "value" : "Change de côté en gardant les épaules décollées du début à la fin."
           }
         }
       }
@@ -37628,7 +37628,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une charge plus légère, ou fais le coquillage au sol."
+            "value" : "Prends une charge plus légère, ou fais la coquille au sol."
           }
         }
       }
@@ -38156,7 +38156,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais rouler sur tes hanches une barre avec mousse, pieds à plat."
+            "value" : "Fais rouler une barre coussinée sur tes hanches, pieds à plat."
           }
         }
       }
@@ -38684,7 +38684,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respire par petites respirations régulières sans relâcher le gainage."
+            "value" : "Respire par petites respirations régulières sans relâcher les abdos."
           }
         }
       }
@@ -39260,7 +39260,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cale les talons sous les boudins et croise les bras."
+            "value" : "Bloque les talons sous les rouleaux et croise les bras."
           }
         }
       }
@@ -39308,7 +39308,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descends le buste, dos plat, jusqu’à sentir un étirement."
+            "value" : "Descends la poitrine, dos plat, jusqu’à sentir un étirement."
           }
         }
       }
@@ -39740,7 +39740,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Utilise les barres de sécurité ou un pareur pour les séries lourdes."
+            "value" : "Utilise les barres de sécurité ou fais-toi assister pour les séries lourdes."
           }
         }
       }
@@ -41180,7 +41180,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraîne le rythme du saut sans la corde."
+            "value" : "Pratique le rythme du saut sans la corde."
           }
         }
       }
@@ -41708,7 +41708,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Debout, la kettlebell entre les pieds."
+            "value" : "Debout, le kettlebell entre les pieds."
           }
         }
       }
@@ -41900,7 +41900,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une kettlebell plus légère, ou surélève-la sur une marche stable."
+            "value" : "Prends un kettlebell plus léger, ou surélève-le sur une marche stable."
           }
         }
       }
@@ -41948,7 +41948,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Arrondir le dos pour attraper la kettlebell."
+            "value" : "Arrondir le dos pour attraper le kettlebell."
           }
         }
       }
@@ -42044,7 +42044,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Debout, la kettlebell un peu devant tes pieds."
+            "value" : "Debout, le kettlebell un peu devant tes pieds."
           }
         }
       }
@@ -42092,7 +42092,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Penche-toi depuis les hanches et lance la kettlebell en arrière entre tes jambes."
+            "value" : "Penche-toi depuis les hanches et lance le kettlebell en arrière entre tes jambes."
           }
         }
       }
@@ -42284,7 +42284,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Travaille la charnière avec le soulevé de terre kettlebell, puis swingue une kettlebell plus légère."
+            "value" : "Pratique la charnière avec le soulevé de terre kettlebell, puis fais le swing avec un kettlebell plus léger."
           }
         }
       }
@@ -42332,7 +42332,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "S’accroupir et soulever la kettlebell avec les bras au lieu des hanches."
+            "value" : "S’accroupir et soulever le kettlebell avec les bras au lieu des hanches."
           }
         }
       }
@@ -42620,7 +42620,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respire lentement et régulièrement tout du long."
+            "value" : "Respire lentement et régulièrement du début à la fin."
           }
         }
       }
@@ -43628,7 +43628,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine-toi et pousse vers le haut et l’avant jusqu’à tendre le bras."
+            "value" : "Contracte le tronc et pousse vers le haut et l’avant jusqu’à tendre le bras."
           }
         }
       }
@@ -43772,7 +43772,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se pencher en arrière ou tourner le buste pour finir la poussée."
+            "value" : "Se pencher en arrière ou tourner le tronc pour finir la poussée."
           }
         }
       }
@@ -43868,7 +43868,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Règle les boudins pour bien bloquer tes cuisses."
+            "value" : "Règle le coussin pour bien bloquer tes cuisses."
           }
         }
       }
@@ -44060,7 +44060,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une charge plus légère, ou essaie le tirage à l’élastique."
+            "value" : "Prends une charge plus légère, ou essaie le tirage vertical à l’élastique."
           }
         }
       }
@@ -44636,7 +44636,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pousse sur le côté et réceptionne-toi sur l’autre pied."
+            "value" : "Pousse sur le côté et atterris sur l’autre pied."
           }
         }
       }
@@ -44732,7 +44732,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde le genou de réception dans l’axe des orteils."
+            "value" : "Garde le genou de la jambe d’appui dans l’axe des orteils."
           }
         }
       }
@@ -45308,7 +45308,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place le boudin sur le bas des mollets, au-dessus des talons."
+            "value" : "Place le rouleau sur le bas des mollets, au-dessus des talons."
           }
         }
       }
@@ -45644,7 +45644,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place le boudin sur le bas des tibias, juste au-dessus des chevilles."
+            "value" : "Place le rouleau sur le bas des tibias, juste au-dessus des chevilles."
           }
         }
       }
@@ -46268,7 +46268,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Presse à cuisses"
+            "value" : "Presse à jambes"
           }
         }
       }
@@ -46508,7 +46508,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respire régulièrement, garde le buste droit, puis change de jambe."
+            "value" : "Respire régulièrement, garde le tronc droit, puis change de jambe."
           }
         }
       }
@@ -46604,7 +46604,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Balancer le buste pour lancer la jambe plus haut."
+            "value" : "Balancer le haut du corps pour lancer la jambe plus haut."
           }
         }
       }
@@ -46796,7 +46796,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Avance doucement en gardant le buste droit."
+            "value" : "Avance doucement en gardant le tronc droit."
           }
         }
       }
@@ -47804,7 +47804,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Étirement des ischio-jambiers allongé"
+            "value" : "Étirement des ischio-jambiers sur le dos"
           }
         }
       }
@@ -48428,7 +48428,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Basculer le buste en arrière pour lancer les poignées."
+            "value" : "Basculer le corps en arrière pour lancer les poignées."
           }
         }
       }
@@ -48716,7 +48716,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de côté."
+            "value" : "Termine tes rép., puis change de côté."
           }
         }
       }
@@ -49676,7 +49676,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine les abdos et pousse les poignées droit vers le haut."
+            "value" : "Contracte les abdos et pousse les poignées droit vers le haut."
           }
         }
       }
@@ -49772,7 +49772,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une charge plus légère, ou essaie le développé militaire à l’élastique."
+            "value" : "Prends une charge plus légère, ou essaie le développé au-dessus de la tête à l’élastique."
           }
         }
       }
@@ -51212,7 +51212,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lancer de médecine-ball"
+            "value" : "Lancer au sol du ballon médicinal"
           }
         }
       }
@@ -52028,7 +52028,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Assieds-toi, cuisses bien calées sous les boudins, bras tendus vers le haut."
+            "value" : "Assieds-toi, cuisses bien bloquées sous le coussin, bras tendus vers le haut."
           }
         }
       }
@@ -52748,7 +52748,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Serre les fessiers et gaine les abdos avant chaque répétition."
+            "value" : "Serre les fessiers et contracte les abdos avant chaque rép."
           }
         }
       }
@@ -52988,7 +52988,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Développé militaire"
+            "value" : "Développé au-dessus de la tête"
           }
         }
       }
@@ -54044,7 +54044,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Laisser les poignées tirer les bras trop loin en arrière entre les répétitions."
+            "value" : "Laisser les poignées tirer les bras trop loin en arrière entre les rép."
           }
         }
       }
@@ -54860,7 +54860,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiens-toi sur une jambe juste devant une box."
+            "value" : "Tiens-toi sur une jambe juste devant une boîte."
           }
         }
       }
@@ -54956,7 +54956,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descends lentement vers l’arrière sur une jambe jusqu’à toucher la box."
+            "value" : "Descends lentement vers l’arrière sur une jambe jusqu’à toucher la boîte."
           }
         }
       }
@@ -55100,7 +55100,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une box plus haute, ou fais des squats sur box sur les deux jambes."
+            "value" : "Prends une boîte plus haute, ou fais des squats sur boîte sur les deux jambes."
           }
         }
       }
@@ -55148,7 +55148,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se laisser tomber sur la box au lieu de descendre avec contrôle."
+            "value" : "Se laisser tomber sur la boîte au lieu de descendre avec contrôle."
           }
         }
       }
@@ -55196,7 +55196,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pistol squat sur box"
+            "value" : "Pistol squat sur boîte"
           }
         }
       }
@@ -56684,7 +56684,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Forme une ligne droite de la tête aux talons, abdos gainés."
+            "value" : "Forme une ligne droite de la tête aux talons, abdos contractés."
           }
         }
       }
@@ -57260,7 +57260,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oiseau"
+            "value" : "Écarté arrière"
           }
         }
       }
@@ -57596,7 +57596,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vélo semi-allongé"
+            "value" : "Vélo horizontal"
           }
         }
       }
@@ -58748,7 +58748,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Assieds-toi face au dossier, poitrine appuyée contre lui."
+            "value" : "Assieds-toi face au coussin, poitrine appuyée dessus."
           }
         }
       }
@@ -59036,7 +59036,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oiseau à la machine"
+            "value" : "Écarté arrière à la machine"
           }
         }
       }
@@ -59804,7 +59804,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rotation du buste à la machine"
+            "value" : "Rotation du tronc à la machine"
           }
         }
       }
@@ -59996,7 +59996,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Reviens dans l’ordre inverse, bras puis buste puis jambes."
+            "value" : "Reviens dans l’ordre inverse : bras, puis tronc, puis jambes."
           }
         }
       }
@@ -60428,7 +60428,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde les talons au sol et redresse davantage le buste."
+            "value" : "Garde les talons au sol et redresse-toi davantage."
           }
         }
       }
@@ -60812,7 +60812,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rebondir avec des répétitions courtes et rapides."
+            "value" : "Rebondir avec des rép. courtes et rapides."
           }
         }
       }
@@ -61388,7 +61388,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Assieds-toi, buste contre le coussin, et tire les coudes vers l’arrière."
+            "value" : "Assieds-toi, poitrine contre le coussin, et tire les coudes vers l’arrière."
           }
         }
       }
@@ -62348,7 +62348,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Debout, pieds écartés, pointes vers l’avant."
+            "value" : "Debout, pieds écartés, orteils vers l’avant."
           }
         }
       }
@@ -62924,7 +62924,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respire régulièrement tout du long, puis change de côté."
+            "value" : "Respire régulièrement du début à la fin, puis change de côté."
           }
         }
       }
@@ -63308,7 +63308,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de côté."
+            "value" : "Termine tes rép., puis change de côté."
           }
         }
       }
@@ -63356,7 +63356,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends une charge plus légère, ou fais le tirage horizontal à deux mains."
+            "value" : "Prends une charge plus légère, ou fais le rowing assis à la poulie à deux mains."
           }
         }
       }
@@ -63404,7 +63404,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tourner le buste pour tirer la poignée vers l’arrière."
+            "value" : "Tourner le tronc pour tirer la poignée vers l’arrière."
           }
         }
       }
@@ -63452,7 +63452,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tirage horizontal unilatéral à la poulie"
+            "value" : "Rowing à la poulie à un bras"
           }
         }
       }
@@ -63692,7 +63692,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de côté."
+            "value" : "Termine tes rép., puis change de côté."
           }
         }
       }
@@ -63836,7 +63836,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tirage vertical unilatéral"
+            "value" : "Tirage vertical à un bras"
           }
         }
       }
@@ -64028,7 +64028,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de pied."
+            "value" : "Termine tes rép., puis change de pied."
           }
         }
       }
@@ -64412,7 +64412,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine toutes tes répétitions, puis change de jambe."
+            "value" : "Termine toutes tes rép., puis change de jambe."
           }
         }
       }
@@ -64460,7 +64460,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais le pont sur deux jambes, ou pose légèrement le pied libre au sol."
+            "value" : "Fais le pont fessier sur deux jambes, ou pose légèrement le pied libre au sol."
           }
         }
       }
@@ -64700,7 +64700,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pousse dans le talon au sol pour monter les hanches à l’horizontale."
+            "value" : "Pousse sur le talon au sol pour monter le bassin, bien à l’horizontale."
           }
         }
       }
@@ -66236,7 +66236,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Arrondir le dos ou rester trop droit pour pousser."
+            "value" : "Arrondir le dos ou trop se redresser pour pousser."
           }
         }
       }
@@ -66668,7 +66668,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Squat à la barre guidée"
+            "value" : "Squat à la machine Smith"
           }
         }
       }
@@ -66908,7 +66908,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réceptionne-la au-dessus de la tête, bras verrouillés, en squat."
+            "value" : "Attrape-la au-dessus de la tête, bras bien tendus, en squat."
           }
         }
       }
@@ -66956,7 +66956,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais un arraché à un bras avec un haltère, ou entraîne-toi avec un manche à balai."
+            "value" : "Fais un arraché à un bras avec un haltère, ou pratique avec un manche à balai."
           }
         }
       }
@@ -67100,7 +67100,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place-toi en grand pas, un pied devant, l’autre derrière."
+            "value" : "Fais un grand pas : un pied devant, l’autre derrière."
           }
         }
       }
@@ -67292,7 +67292,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine tes répétitions, puis change de jambe."
+            "value" : "Termine tes rép., puis change de jambe."
           }
         }
       }
@@ -67484,7 +67484,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Échauffe-toi d’abord avec un footing facile et quelques courtes accélérations."
+            "value" : "Échauffe-toi d’abord avec un jogging léger et quelques courtes accélérations."
           }
         }
       }
@@ -68252,7 +68252,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais une grande foulée : pied opposé devant, talon arrière levé."
+            "value" : "Fais un grand pas : pied opposé devant, talon arrière levé."
           }
         }
       }
@@ -68780,7 +68780,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Choisis une cadence plus lente, ou utilise plutôt le vélo elliptique."
+            "value" : "Choisis une cadence plus lente, ou utilise plutôt l’elliptique."
           }
         }
       }
@@ -70220,7 +70220,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Baisse la résistance, ou utilise un vélo semi-allongé pour soutenir ton dos."
+            "value" : "Baisse la résistance, ou utilise un vélo horizontal pour soutenir ton dos."
           }
         }
       }
@@ -70316,7 +70316,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vélo d’appartement"
+            "value" : "Vélo stationnaire"
           }
         }
       }
@@ -70364,7 +70364,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place-toi face à un banc ou une box stable, à hauteur de genou environ."
+            "value" : "Place-toi face à un banc ou une boîte stable, à hauteur de genou environ."
           }
         }
       }
@@ -70556,7 +70556,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais toutes tes répétitions d’un côté, puis change."
+            "value" : "Fais toutes tes rép. d’un côté, puis change."
           }
         }
       }
@@ -71132,7 +71132,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prends un écart large, pointes de pieds vers l’extérieur, tibias près de la barre."
+            "value" : "Prends un écart large, orteils vers l’extérieur, tibias près de la barre."
           }
         }
       }
@@ -71324,7 +71324,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réduis l’écart, ou tire depuis des cales avec moins de poids."
+            "value" : "Réduis l’écart, ou tire à partir de blocs avec moins de poids."
           }
         }
       }
@@ -73724,7 +73724,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine ton tronc et pousse le sol pour te relever."
+            "value" : "Contracte le tronc et repousse le sol pour te relever."
           }
         }
       }
@@ -73964,7 +73964,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Accroche le clip de sécurité et échauffe-toi en marchant."
+            "value" : "Attache la clé de sécurité et échauffe-toi en marchant."
           }
         }
       }
@@ -74012,7 +74012,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Augmente progressivement la vitesse jusqu’à un footing facile."
+            "value" : "Augmente progressivement la vitesse jusqu’à un rythme de course facile."
           }
         }
       }
@@ -74156,7 +74156,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ralentis jusqu’à marcher avant de descendre du tapis."
+            "value" : "Ralentis jusqu’à marcher avant de descendre du tapis roulant."
           }
         }
       }
@@ -74204,7 +74204,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alterne une minute de footing facile avec une ou deux de marche."
+            "value" : "Alterne une minute de jogging léger avec une ou deux de marche."
           }
         }
       }
@@ -74300,7 +74300,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Course sur tapis"
+            "value" : "Course sur tapis roulant"
           }
         }
       }
@@ -74348,7 +74348,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Accroche le clip de sécurité à tes vêtements et démarre lentement."
+            "value" : "Attache la clé de sécurité et démarre lentement."
           }
         }
       }
@@ -74588,7 +74588,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se tenir aux barres, ce qui modifie la façon de marcher."
+            "value" : "Se tenir aux rampes, ce qui modifie la façon de marcher."
           }
         }
       }
@@ -74636,7 +74636,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Marche sur tapis"
+            "value" : "Marche sur tapis roulant"
           }
         }
       }
@@ -75308,7 +75308,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Toe tap jambes en table"
+            "value" : "Toucher d’orteils genoux pliés"
           }
         }
       }
@@ -75356,7 +75356,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Allonge-toi en tenant la kettlebell bras tendu au-dessus de l’épaule."
+            "value" : "Allonge-toi en tenant le kettlebell bras tendu au-dessus de l’épaule."
           }
         }
       }
@@ -75404,7 +75404,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde les yeux sur la kettlebell tout du long."
+            "value" : "Garde les yeux sur le kettlebell du début à la fin."
           }
         }
       }
@@ -75548,7 +75548,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Refais chaque étape à l’envers, lentement, pour te rallonger."
+            "value" : "Refais chaque étape à l’envers, lentement, pour te recoucher."
           }
         }
       }
@@ -75596,7 +75596,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraîne les étapes sans charge, ou avec une chaussure en équilibre sur ton poing."
+            "value" : "Pratique les étapes sans charge, ou avec un soulier en équilibre sur ton poing."
           }
         }
       }
@@ -76172,7 +76172,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gaine le ventre et plaque le bas du dos au sol."
+            "value" : "Contracte les abdos et plaque le bas du dos au sol."
           }
         }
       }
@@ -76220,7 +76220,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Monte les jambes et le buste en même temps, mains vers les tibias."
+            "value" : "Monte les jambes et le haut du corps en même temps, mains vers les tibias."
           }
         }
       }
@@ -76748,7 +76748,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Avancer trop vite, si bien que tu vacilles d’un côté à l’autre."
+            "value" : "Avancer trop vite, au point de vaciller d’un côté à l’autre."
           }
         }
       }
@@ -77660,7 +77660,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Monte les jambes et le buste ensemble, en amenant le poids vers les tibias."
+            "value" : "Monte les jambes et la poitrine ensemble, en amenant l’haltère vers les tibias."
           }
         }
       }
@@ -77900,7 +77900,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Debout, pieds bien écartés, pointes vers l’avant."
+            "value" : "Debout, pieds bien écartés, orteils vers l’avant."
           }
         }
       }
@@ -77996,7 +77996,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pose les mains au sol, sur une brique ou sur tes jambes."
+            "value" : "Pose les mains au sol, sur un bloc ou sur tes jambes."
           }
         }
       }

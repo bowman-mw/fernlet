@@ -181,9 +181,10 @@ extension SettingsSearchSynonyms {
         "Clothing shops with friends": ["vêtements", "boutique", "boutiques", "créations", "partager des vêtements",
                                         "garde-robe", "amis"],
         // Period-sensitive
-        "Period tracking": ["journal des règles", "règles", "cycle", "menstruations", "visibilité", "masquer les règles"],
+        "Period tracking": ["suivi des règles", "règles", "cycle", "menstruations", "journal des règles", "visibilité",
+                            "masquer les règles"],
         "Intimacy tracking": ["journal d’intimité", "intimité", "intime", "visibilité", "masquer l’intimité", "sensible"],
-        "Advanced period tracking": ["journal des règles avancé", "avancé", "symptômes", "glaire cervicale", "ovulation",
+        "Advanced period tracking": ["suivi avancé des règles", "avancé", "symptômes", "glaire cervicale", "ovulation",
                                      "test d’ovulation", "température basale", "saignements légers", "fertilité"]
     ]
 }

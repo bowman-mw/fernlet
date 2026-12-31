@@ -3755,7 +3755,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poids suggéré : %@"
+            "value" : "Charge suggérée : %@"
           }
         }
       }
@@ -4416,7 +4416,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poids : %@"
+            "value" : "Charge : %@"
           }
         }
       }
@@ -5083,7 +5083,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "un peu haut"
+            "value" : "un peu au-dessus"
           }
         }
       }
@@ -5124,7 +5124,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "un peu bas"
+            "value" : "un peu en dessous"
           }
         }
       }
@@ -5544,7 +5544,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A faim"
+            "value" : "Affamé"
           }
         }
       }
@@ -5694,7 +5694,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A soif"
+            "value" : "Assoiffé"
           }
         }
       }
@@ -6067,9 +6067,21 @@
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "la dernière fois, %1$lld fois %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld série de %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld séries de %2$@"
+                }
+              }
+            }
           }
         }
       }
@@ -6108,9 +6120,21 @@
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "la dernière fois, %1$lld fois %2$@ à %3$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld série de %2$@ à %3$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld séries de %2$@ à %3$@"
+                }
+              }
+            }
           }
         }
       }
@@ -7832,7 +7856,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je me fais un nid douillet pour la nuit."
+            "value" : "Je me fais un nid pour la nuit."
           }
         }
       }
@@ -7874,7 +7898,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je me suis réveillé le cœur léger aujourd’hui."
+            "value" : "Réveillé le cœur léger aujourd’hui."
           }
         }
       }

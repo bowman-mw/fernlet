@@ -645,13 +645,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%1$@ et %2$lld autre utilisent cette recette. Elles la gardent comme ingrédient fixe, avec la valeur nutritive d’aujourd’hui, et les étapes de cette recette y sont copiées. Les repas déjà notés restent dans ton journal. Fernlet ne peut pas annuler ça."
+                  "value" : "%1$@ et %2$lld autre utilisent cette recette. Elles la gardent comme ingrédient fixe, avec la valeur nutritive d’aujourd’hui, et les étapes de cette recette y sont copiées. Les repas déjà notés restent dans ton journal alimentaire. Fernlet ne peut pas annuler ça."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%1$@ et %2$lld autres utilisent cette recette. Elles la gardent comme ingrédient fixe, avec la valeur nutritive d’aujourd’hui, et les étapes de cette recette y sont copiées. Les repas déjà notés restent dans ton journal. Fernlet ne peut pas annuler ça."
+                  "value" : "%1$@ et %2$lld autres utilisent cette recette. Elles la gardent comme ingrédient fixe, avec la valeur nutritive d’aujourd’hui, et les étapes de cette recette y sont copiées. Les repas déjà notés restent dans ton journal alimentaire. Fernlet ne peut pas annuler ça."
                 }
               }
             }
@@ -2166,7 +2166,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ utilise cette recette. Elle la garde comme ingrédient fixe, avec la valeur nutritive d’aujourd’hui, et les étapes de cette recette y sont copiées. Les repas déjà notés restent dans ton journal. Fernlet ne peut pas annuler ça."
+            "value" : "%@ utilise cette recette. Elle la garde comme ingrédient fixe, avec la valeur nutritive d’aujourd’hui, et les étapes de cette recette y sont copiées. Les repas déjà notés restent dans ton journal alimentaire. Fernlet ne peut pas annuler ça."
           }
         }
       }
@@ -5034,7 +5034,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@, obtenu"
+            "value" : "%@, tampon obtenu"
           }
         }
       }
@@ -5172,7 +5172,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@, pas encore obtenu"
+            "value" : "%@, tampon pas encore obtenu"
           }
         }
       }
@@ -11666,13 +11666,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%1$lld aliment emballé pour la recherche et la lecture des codes à barres. Espace utilisé : %2$@."
+                  "value" : "%1$lld aliment emballé pour la recherche et la numérisation des codes à barres. Espace utilisé : %2$@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%1$lld aliments emballés pour la recherche et la lecture des codes à barres. Espace utilisé : %2$@."
+                  "value" : "%1$lld aliments emballés pour la recherche et la numérisation des codes à barres. Espace utilisé : %2$@."
                 }
               }
             }
@@ -12580,13 +12580,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld recette dans ces images"
+                  "value" : "%lld recette dans ces photos"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld recettes dans ces images"
+                  "value" : "%lld recettes dans ces photos"
                 }
               }
             }
@@ -17174,7 +17174,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une offre en douceur"
+            "value" : "Une suggestion toute douce"
           }
         }
       }
@@ -17345,7 +17345,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une rencontre est en cours. Ceci attend qu’elle se termine."
+            "value" : "Une rencontre est en cours. Ça attend qu’elle se termine."
           }
         }
       }
@@ -17379,7 +17379,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une rencontre est encore maintenue sur ce téléphone sans personne de relié. Ceci attend qu’elle se termine."
+            "value" : "Une rencontre est encore maintenue sur ce téléphone sans personne de relié. Ça attend qu’elle se termine."
           }
         }
       }
@@ -18909,7 +18909,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A à Z"
+            "value" : "De A à Z"
           }
         }
       }
@@ -21327,7 +21327,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajouter mètres et temps au 500 m"
+            "value" : "Ajouter mètres et temps aux 500 m"
           }
         }
       }
@@ -22971,7 +22971,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajoute des bouteilles d’eau au journal Fernlet d’aujourd’hui."
+            "value" : "Ajoute des bouteilles d’eau à ta journée dans Fernlet."
           }
         }
       }
@@ -23556,7 +23556,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Journal des règles avancé"
+            "value" : "Suivi avancé des règles"
           }
         }
       }
@@ -27410,7 +27410,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demandé une seule fois. Le poids reste avec la recette, comme ce qu’elle donne."
+            "value" : "Demandé une seule fois. Le poids reste avec la recette, comme rendement."
           }
         }
       }
@@ -31550,7 +31550,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ne peut pas être lu ici"
+            "value" : "Impossible à lire ici"
           }
         }
       }
@@ -32571,7 +32571,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Modifier mètres et temps au 500 m"
+            "value" : "Modifier mètres et temps aux 500 m"
           }
         }
       }
@@ -32776,7 +32776,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Change ces six tuiles dans Réglages."
+            "value" : "Change ces six tuiles dans « Réglages »."
           }
         }
       }
@@ -32810,7 +32810,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Change ce qui est inclus dans Réglages › Partage."
+            "value" : "Pour changer ce qui est inclus, va dans Réglages › Réglages de partage."
           }
         }
       }
@@ -35153,7 +35153,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fermée"
+            "value" : "Fermé"
           }
         }
       }
@@ -35331,7 +35331,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enregistrements dans le nuage"
+            "value" : "Enregistrements iCloud"
           }
         }
       }
@@ -38186,7 +38186,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Copier le résumé et la consigne"
+            "value" : "Copier le résumé et la requête"
           }
         }
       }
@@ -38356,7 +38356,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Copie ton résumé d’entraînement dans un assistant IA, puis colle dans Fernlet le programme d’entraînement qu’il rédige. Tu en vois chaque jour avant que quoi que ce soit soit ajouté."
+            "value" : "Copie ton résumé d’entraînement dans un assistant IA, puis colle dans Fernlet le programme d’entraînement qu’il rédige. Tu en vois chaque jour avant que rien ne soit ajouté."
           }
         }
       }
@@ -40561,7 +40561,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Crée un code pour le verrouillage de l’app de Fernlet."
+            "value" : "Crée un code pour le verrouillage de l’app Fernlet."
           }
         }
       }
@@ -41104,7 +41104,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tout ce qui touche au cycle est masqué et Fernlet ne lit pas tes données de cycle. Tes entrées sont conservées : réactive ceci quand tu veux pour les revoir. Les entrées dans Santé y restent dans les deux cas."
+            "value" : "Tout ce qui touche au cycle est masqué et Fernlet ne lit pas tes données de cycle. Tes entrées sont conservées : réactive le suivi quand tu veux pour les revoir. Les entrées dans Santé y restent dans les deux cas."
           }
         }
       }
@@ -45895,7 +45895,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Glisse pour réordonner. Les cartes masquées restent à un toucher, dans Réglages."
+            "value" : "Glisse pour réordonner. Les cartes masquées restent à un toucher, dans « Réglages »."
           }
         }
       }
@@ -46102,7 +46102,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rép. dégressives"
+            "value" : "Rép. de la dégressive"
           }
         }
       }
@@ -48033,7 +48033,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Modifie ou retire les notes que Fernlet garde de tes journaux, ainsi que les tendances locales qu’il en déduit."
+            "value" : "Modifie ou retire les notes que Fernlet garde de ton journal, ainsi que les tendances locales qu’il en déduit."
           }
         }
       }
@@ -48068,7 +48068,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Modifie ou retire les notes que Fernlet garde de tes journaux."
+            "value" : "Modifie ou retire les notes que Fernlet garde de ton journal."
           }
         }
       }
@@ -48946,7 +48946,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Terminer le trajet"
+            "value" : "Terminer un trajet"
           }
         }
       }
@@ -50483,7 +50483,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chaque pays, continent et océan que tu atteins reçoit un tampon. Ça ne fait que s’additionner, et ça reste sur cet iPhone."
+            "value" : "Chaque pays, continent et océan que tu atteins reçoit un tampon. Le compte ne fait que monter, et tout reste sur cet iPhone."
           }
         }
       }
@@ -50825,7 +50825,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tout reste sur ton appareil, sauf si tu actives le partage."
+            "value" : "Tout reste sur ton appareil, sauf ce que tu actives."
           }
         }
       }
@@ -51557,7 +51557,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exporte une copie lisible de tes propres données Fernlet en fichier JSON."
+            "value" : "Exporte une copie lisible de tes propres données Fernlet dans un fichier JSON."
           }
         }
       }
@@ -51591,7 +51591,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exporte une copie lisible de tes propres données Fernlet en fichier JSON. Elle exclut tes données scellées de règles, d’intimité et de souvenirs sensibles, ainsi que tes photos."
+            "value" : "Exporte une copie lisible de tes propres données Fernlet dans un fichier JSON. Elle exclut tes données scellées de règles, d’intimité et de souvenirs sensibles, ainsi que tes photos."
           }
         }
       }
@@ -51829,7 +51829,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plus ^[tendu](inflect: true) ces jours-ci"
+            "value" : "Très ^[tendu](inflect: true) ces temps-ci"
           }
         }
       }
@@ -52310,7 +52310,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ça ne va pas? Coche « Je ne me sens pas bien aujourd’hui » sur la carte Aujourd’hui, dans « Accueil ». Le score s’adoucit pour cette journée seulement : les entraînements cessent de compter contre toi, le repos, l’eau et les soins personnels comptent un peu plus, ta cible d’eau monte légèrement et ton compagnon se repose. Tout revient à la normale demain, sans que tu aies rien à faire."
+            "value" : "Ça ne va pas? Coche « Je ne me sens pas bien aujourd’hui » sur la carte Aujourd’hui, dans « Accueil ». Le score s’adoucit pour cette journée seulement : les entraînements cessent de compter contre toi, le repos, l’eau et les soins personnels comptent un peu plus, ta cible d’eau monte légèrement et ton compagnon se repose. Ça s’efface tout seul demain."
           }
         }
       }
@@ -53416,7 +53416,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu accéder à ses propres notes pour l’instant. Déverrouille l’iPhone et rouvre l’app pour envoyer des cœurs."
+            "value" : "Fernlet n’a pas pu accéder à ses propres notes pour l’instant. Déverrouille, puis rouvre l’app pour envoyer des cœurs."
           }
         }
       }
@@ -53519,7 +53519,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu enregistrer ce changement sur cet iPhone, alors il pourrait revenir en arrière à la prochaine ouverture de Fernlet."
+            "value" : "Fernlet n’a pas pu enregistrer ce changement sur cet iPhone, alors le réglage pourrait revenir à son état précédent à la prochaine ouverture de Fernlet."
           }
         }
       }
@@ -55305,7 +55305,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet se souvient des recherches d’aliments que tu as corrigées sur cet appareil (%lld) : un aliment que tu as remplacé dans « Ajuster le repas », ou un ingrédient que tu as choisi plus bas dans la liste d’une recette. Il sort en premier la prochaine fois que tu cherches les mêmes mots."
+            "value" : "Fernlet se souvient des recherches d’aliments que tu as corrigées sur cet appareil (%lld) : un aliment que tu as remplacé dans « Ajuster le repas », ou un ingrédient que tu as choisi plus bas dans la liste d’une recette. Il apparaît en premier la prochaine fois que tu cherches les mêmes mots."
           }
         }
       }
@@ -55472,7 +55472,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet cesse de le planifier et il quitte ta liste d’exercices. Les entraînements déjà notés avec lui restent dans ton historique."
+            "value" : "Fernlet cesse de le planifier et il quitte ta liste d’exercices. Les entraînements déjà notés avec cet exercice restent dans ton historique."
           }
         }
       }
@@ -55541,7 +55541,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet la voulait allumée et elle n’a pas démarré. Vois « Erreurs radio » plus bas."
+            "value" : "Fernlet la voulait allumée et elle n’a pas démarré. Regarde « Erreurs radio » plus bas."
           }
         }
       }
@@ -55816,7 +55816,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet masquera tout ce qui touche au cycle et cessera de lire tes données de cycle. Tes entrées sont conservées : réactive ceci quand tu veux pour les revoir.\n\nTon score du jour pourrait changer : Fernlet cessera de l’adoucir autour de ton cycle. Tout ce que tu as enregistré dans Santé reste dans Santé."
+            "value" : "Fernlet masquera tout ce qui touche au cycle et cessera de lire tes données de cycle. Tes entrées sont conservées : réactive le suivi quand tu veux pour les revoir.\n\nTon score du jour pourrait changer : Fernlet cessera de l’adoucir autour de ton cycle. Tout ce que tu as enregistré dans Santé reste dans Santé."
           }
         }
       }
@@ -55850,7 +55850,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet masquera le journal d’intimité et cessera de le lire. Tes notes sont conservées : réactive ceci quand tu veux pour les revoir.\n\nTout ce que tu as enregistré dans Santé reste dans Santé."
+            "value" : "Fernlet masquera le journal d’intimité et cessera de le lire. Tes notes sont conservées : réactive-le quand tu veux pour les revoir.\n\nTout ce que tu as enregistré dans Santé reste dans Santé."
           }
         }
       }
@@ -56192,7 +56192,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le lettrage de Fernlet utilise quatre familles de polices sous la licence SIL Open Font License 1.1. Chaque licence voyage dans l’app à côté de sa police."
+            "value" : "Le lettrage de Fernlet utilise quatre familles de polices sous la licence SIL Open Font License 1.1. Chaque licence est incluse dans l’app, à côté de sa police."
           }
         }
       }
@@ -56294,7 +56294,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Moins de rép. dégressives"
+            "value" : "Moins de rép. dans la dégressive"
           }
         }
       }
@@ -56750,7 +56750,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recherche de la recette dans l’image %1$lld sur %2$lld"
+            "value" : "Recherche de la recette dans la photo %1$lld sur %2$lld"
           }
         }
       }
@@ -58204,7 +58204,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pour cette semaine seulement : les mêmes poids que la dernière fois et environ la moitié des séries. Rien n’augmente, et la semaine prochaine reprend là où tu en étais."
+            "value" : "Pour cette semaine seulement : les mêmes charges que la dernière fois et environ la moitié des séries. Rien n’augmente, et la semaine prochaine reprend là où tu en étais."
           }
         }
       }
@@ -60418,7 +60418,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tes amis et tes aides voient seulement les données que tu partages expressément."
+            "value" : "Tes amis et les personnes qui t’aident voient seulement les données que tu partages expressément."
           }
         }
       }
@@ -61351,7 +61351,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiré de ton entraînement"
+            "value" : "D’après ton entraînement"
           }
         }
       }
@@ -61972,7 +61972,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Refais la configuration. Ton code reste, et « Privé » s’ouvre encore avec lui. Rien n’est effacé."
+            "value" : "Refais la configuration. Ton code reste, et « Privé » s’ouvre toujours avec ce code. Rien n’est effacé."
           }
         }
       }
@@ -63567,7 +63567,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’haptique est désactivée pour tout Fernlet. L’haptique d’entraînement ne jouera donc pas. Les sons et les indications vocales gardent leurs propres interrupteurs."
+            "value" : "L’haptique est désactivée pour tout Fernlet, donc l’haptique d’entraînement ne se fera pas sentir. Les sons et les indications vocales gardent leurs propres interrupteurs."
           }
         }
       }
@@ -63601,7 +63601,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’haptique est désactivée pour tout Fernlet. Les vibrations de la respiration ne joueront donc pas non plus."
+            "value" : "L’haptique est désactivée pour tout Fernlet, donc les vibrations de la respiration ne se feront pas sentir non plus."
           }
         }
       }
@@ -63635,7 +63635,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’haptique est désactivée pour tout Fernlet. La vibration de la minuterie de cuisine ne jouera donc pas. Son signal sonore garde son propre interrupteur."
+            "value" : "L’haptique est désactivée pour tout Fernlet, donc la vibration de la minuterie de cuisine ne se fera pas sentir. Son signal sonore garde son propre interrupteur."
           }
         }
       }
@@ -64073,7 +64073,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demande à la personne avec qui tu te connectes de lire ce code. Il prouve que ce téléphone détient bien ton identité Fernlet. Le code expire après quelques minutes."
+            "value" : "Demande à la personne avec qui tu te connectes de numériser ce code. Il prouve que ce téléphone détient bien ton identité Fernlet. Le code expire après quelques minutes."
           }
         }
       }
@@ -64175,7 +64175,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ça fait un moment pour ceux-ci"
+            "value" : "Ça fait un moment que tu n’en as pas mangé"
           }
         }
       }
@@ -64413,7 +64413,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Santé est désactivée"
+            "value" : "Accès à Santé désactivé"
           }
         }
       }
@@ -65226,7 +65226,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Masqués des suggestions"
+            "value" : "Masqués dans les suggestions"
           }
         }
       }
@@ -65543,7 +65543,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiens la position maintenant."
+            "value" : "Maintiens la position maintenant."
           }
         }
       }
@@ -65652,7 +65652,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garde un cœur jusqu’à ta prochaine présence à proximité."
+            "value" : "Garde un cœur jusqu’à la prochaine fois que vous serez à proximité."
           }
         }
       }
@@ -67415,13 +67415,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "J’ai trouvé %1$lld recette nommée dans ces images : %2$@. Un seul plat, ou des recettes distinctes?"
+                  "value" : "J’ai trouvé %1$lld recette nommée dans ces photos : %2$@. Un seul plat, ou des recettes distinctes?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "J’ai trouvé %1$lld recettes nommées dans ces images : %2$@. Un seul plat, ou des recettes distinctes?"
+                  "value" : "J’ai trouvé %1$lld recettes nommées dans ces photos : %2$@. Un seul plat, ou des recettes distinctes?"
                 }
               }
             }
@@ -68400,7 +68400,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Si le trousseau iCloud de cet iPhone est un jour perdu, 12 mots que tu écris sur papier peuvent quand même ouvrir tes sauvegardes chiffrées. Tu peux en créer un plus tard dans « Confidentialité et données »."
+            "value" : "Si le trousseau iCloud de cet iPhone est un jour perdu, 12 mots que tu écris sur papier peuvent quand même ouvrir tes sauvegardes chiffrées. Tu pourras créer un code plus tard dans « Confidentialité et données »."
           }
         }
       }
@@ -68468,7 +68468,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Si des entraînements se chevauchent"
+            "value" : "Si des entraînements entrent en conflit"
           }
         }
       }
@@ -68682,7 +68682,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Si ton poids sortait de la fourchette, pourquoi?"
+            "value" : "Si ta charge sortait de la fourchette, pourquoi?"
           }
         }
       }
@@ -70299,7 +70299,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tout ce qui touche à l’intimité est masqué et Fernlet ne le lit pas. Tes notes sont conservées : réactive ceci quand tu veux. Les entrées dans Santé y restent dans les deux cas."
+            "value" : "Tout ce qui touche à l’intimité est masqué et Fernlet ne le lit pas. Tes notes sont conservées : réactive le journal quand tu veux. Les entrées dans Santé y restent dans les deux cas."
           }
         }
       }
@@ -73453,7 +73453,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Détails de l’étiquette"
+            "value" : "Détails du tableau"
           }
         }
       }
@@ -74583,7 +74583,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Si le champ reste vide, Fernlet l’estime d’après ton âge avec 208 − 0,7 × âge (Tanaka) : environ %lld bpm pour toi. Si tu connais la tienne, grâce à un test en laboratoire ou à un effort intense que tu as mesuré, entre-la et tes zones l’utiliseront."
+            "value" : "Si le champ reste vide, Fernlet l’estime d’après ton âge avec 208 − 0.7 × âge (Tanaka) : environ %lld bpm pour toi. Si tu connais la tienne, grâce à un test en laboratoire ou à un effort intense que tu as mesuré, entre-la et tes zones l’utiliseront."
           }
         }
       }
@@ -74617,7 +74617,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Resté ouvert plus tôt"
+            "value" : "Vérification laissée ouverte plus tôt"
           }
         }
       }
@@ -75028,7 +75028,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Te permet de copier un résumé d’entraînement et une consigne pour un assistant IA, puis de coller son programme d’entraînement dans Fernlet."
+            "value" : "Te permet de copier un résumé d’entraînement et une requête pour un assistant IA, puis de coller son programme d’entraînement dans Fernlet."
           }
         }
       }
@@ -75934,7 +75934,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mettre dans ma boutique"
+            "value" : "Mettre en boutique"
           }
         }
       }
@@ -76172,7 +76172,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Écoute seulement quand « Accueil » ou « Amis à proximité » est à l’écran, et seulement pour un téléphone à quelques centimètres. N’envoie aucun nom ni rien qui te suit."
+            "value" : "Écoute seulement quand « Accueil » ou « Amis à proximité » est à l’écran, et seulement pour un téléphone à quelques centimètres. N’envoie aucun nom ni rien qui te suive."
           }
         }
       }
@@ -76581,7 +76581,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les tendances locales que Fernlet déduit de tes journaux, de tes repas, de ton sommeil et de tes entraînements."
+            "value" : "Les tendances locales que Fernlet déduit de ton journal, de tes repas, de ton sommeil et de tes entraînements."
           }
         }
       }
@@ -77331,7 +77331,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Note un repas deux fois après un entraînement et il arrive ici, à une touche près."
+            "value" : "Note un repas deux fois après un entraînement et il arrive ici, prêt à être noté d’une touche."
           }
         }
       }
@@ -77365,7 +77365,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Note un repas deux fois en collation et il arrive ici, à une touche près."
+            "value" : "Note un repas deux fois en collation et il arrive ici, prêt à être noté d’une touche."
           }
         }
       }
@@ -77399,7 +77399,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Note un repas deux fois au déjeuner et il arrive ici, à une touche près."
+            "value" : "Note un repas deux fois au déjeuner et il arrive ici, prêt à être noté d’une touche."
           }
         }
       }
@@ -77433,7 +77433,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Note un repas deux fois au souper et il arrive ici, à une touche près."
+            "value" : "Note un repas deux fois au souper et il arrive ici, prêt à être noté d’une touche."
           }
         }
       }
@@ -77467,7 +77467,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Note un repas deux fois au dîner et il arrive ici, à une touche près."
+            "value" : "Note un repas deux fois au dîner et il arrive ici, prêt à être noté d’une touche."
           }
         }
       }
@@ -77501,7 +77501,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Note un repas deux fois avant un entraînement et il arrive ici, à une touche près."
+            "value" : "Note un repas deux fois avant un entraînement et il arrive ici, prêt à être noté d’une touche."
           }
         }
       }
@@ -79352,7 +79352,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chercher les codes à barres sans avoir à toucher?"
+            "value" : "Chercher les codes à barres sans toucher de bouton?"
           }
         }
       }
@@ -80489,7 +80489,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Placer la partie %lld plus tôt"
+            "value" : "Avancer la partie %lld"
           }
         }
       }
@@ -80523,7 +80523,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Placer la partie %lld plus tard"
+            "value" : "Reculer la partie %lld"
           }
         }
       }
@@ -82431,7 +82431,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Faisabilité du maillage"
+            "value" : "Faisabilité du réseau maillé"
           }
         }
       }
@@ -83724,7 +83724,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plus de rép. dégressives"
+            "value" : "Plus de rép. dans la dégressive"
           }
         }
       }
@@ -84031,7 +84031,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plus de symptômes, glaire cervicale, tests d’ovulation et température : active « Journal des règles avancé » dans « Réglages »."
+            "value" : "Plus de symptômes, glaire cervicale, tests d’ovulation et température : active « Suivi avancé des règles » dans « Réglages »."
           }
         }
       }
@@ -84201,7 +84201,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Approche-toi pour que l’étiquette remplisse le cadre."
+            "value" : "Approche-toi pour que le tableau remplisse le cadre."
           }
         }
       }
@@ -86903,7 +86903,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucune authentification biométrique offerte sur cet appareil."
+            "value" : "Aucune authentification biométrique disponible sur cet appareil."
           }
         }
       }
@@ -87416,7 +87416,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucune haptique nulle part dans Fernlet."
+            "value" : "Aucune haptique dans tout Fernlet."
           }
         }
       }
@@ -87815,7 +87815,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun cadeau d’étape pour l’instant. Le premier arrive avec ta toute première entrée. Rien ne presse."
+            "value" : "Aucun cadeau de jalon pour l’instant. Le premier arrive avec ta toute première entrée. Rien ne presse."
           }
         }
       }
@@ -88499,7 +88499,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun remplacement enregistré. Remplace un exercice dans « Modifier » d’un plan, puis touche « Toujours utiliser à la place »."
+            "value" : "Aucun remplacement enregistré. Remplace un exercice en modifiant un plan, puis touche « Toujours utiliser à la place »."
           }
         }
       }
@@ -89791,7 +89791,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Non lié"
+            "value" : "Aucun lien"
           }
         }
       }
@@ -90406,7 +90406,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Note (facultatif)"
+            "value" : "Note (facultative)"
           }
         }
       }
@@ -90542,7 +90542,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les notes et l’image suivent selon ce qui est choisi dans Réglages › Réglages de partage."
+            "value" : "Les notes et la photo suivent selon ce qui est choisi dans Réglages › Réglages de partage."
           }
         }
       }
@@ -90853,7 +90853,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rien n’est masqué. Dans « Modifier » d’un plan, touche « Ne pas suggérer » sur un exercice pour le garder hors de tes plans."
+            "value" : "Rien n’est masqué. Quand tu modifies un plan, touche « Ne pas suggérer » sur un exercice pour le garder hors de tes plans."
           }
         }
       }
@@ -92229,7 +92229,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Désactivé, le test consiste en quelques séries plus légères et une série difficile : c’est plus doux pour toi, et habituellement un meilleur guide pour tes poids d’entraînement."
+            "value" : "Désactivé, le test consiste en quelques séries plus légères et une série difficile : c’est plus doux pour toi, et habituellement un meilleur guide pour tes charges d’entraînement."
           }
         }
       }
@@ -92853,7 +92853,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une fois que tu as noté des repas la plupart des jours pendant deux semaines, les notes d’entraînement peuvent parler de protéines. Avant une longue séance, l’entraînement peut te demander si tu as mangé. La nourriture ne change jamais tes poids."
+            "value" : "Une fois que tu as noté des repas la plupart des jours pendant deux semaines, les notes d’entraînement peuvent parler de protéines. Avant une longue séance, l’entraînement peut te demander si tu as mangé. Ce que tu manges ne change jamais tes charges."
           }
         }
       }
@@ -93434,7 +93434,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une touche suffit pour noter comment va la journée. Pas besoin d’écrire."
+            "value" : "Un seul toucher note comment va ta journée. Pas besoin d’écrire."
           }
         }
       }
@@ -93798,7 +93798,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Open Food Facts ne connaît pas encore ce code à barres. Tu peux quand même nommer le produit et numériser l’étiquette ci-dessous."
+            "value" : "Open Food Facts ne connaît pas encore ce code à barres. Tu peux quand même nommer le produit et numériser le tableau ci-dessous."
           }
         }
       }
@@ -93866,7 +93866,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Open Food Facts connaît ce produit, mais n’a pas encore sa valeur nutritive. Numérise l’étiquette ci-dessous pour l’ajouter."
+            "value" : "Open Food Facts connaît ce produit, mais n’a pas encore sa valeur nutritive. Numérise le tableau ci-dessous pour l’ajouter."
           }
         }
       }
@@ -96630,7 +96630,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Douleur, problème de forme, arrêt avant la fin…"
+            "value" : "Douleur, problème de technique, arrêt avant la fin…"
           }
         }
       }
@@ -97584,7 +97584,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Colle un programme d’entraînement et Fernlet te le montrera jour par jour, vérifié selon les muscles et mouvements que tu évites et l’équipement que tu as, avant que quoi que ce soit soit ajouté."
+            "value" : "Colle un programme d’entraînement et Fernlet te le montrera jour par jour, vérifié selon les muscles et mouvements que tu évites et l’équipement que tu as, avant que rien ne soit ajouté."
           }
         }
       }
@@ -98315,7 +98315,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Journal des règles"
+            "value" : "Suivi des règles"
           }
         }
       }
@@ -98537,7 +98537,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lecture du contrôle de phase 3"
+            "value" : "Relevé des contrôles de la phase 3"
           }
         }
       }
@@ -99598,7 +99598,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Choisis-en un pour avoir sa marche à suivre et une charge suggérée, ou laisse-le tel qu’écrit."
+            "value" : "Choisis-en un pour avoir sa marche à suivre et une charge suggérée, ou laisse-le comme tu l’as écrit."
           }
         }
       }
@@ -99859,7 +99859,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Image %lld"
+            "value" : "Photo %lld"
           }
         }
       }
@@ -102098,7 +102098,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Synchronisation par base de données privée de tes entrées quotidiennes entre tes appareils Fernlet."
+            "value" : "Synchronise tes entrées quotidiennes entre tes appareils Fernlet, dans ta base de données privée."
           }
         }
       }
@@ -102132,7 +102132,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Notes d’intimité privées, scellées sur cet appareil. Désactiver ceci masque la fonction et empêche Fernlet de la lire. Tes notes sont conservées, pas supprimées."
+            "value" : "Notes d’intimité privées, scellées sur cet appareil. Le désactiver masque la fonction et empêche Fernlet de la lire. Tes notes sont conservées, pas supprimées."
           }
         }
       }
@@ -102772,7 +102772,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les photos de progression peuvent rester derrière le verrouillage de l’app de Fernlet, pour que personne qui tient ton téléphone déverrouillé ne puisse les faire défiler. Tu peux continuer d’ajouter des photos dans les deux cas, et configurer le verrou quand tu veux dans « Réglages »."
+            "value" : "Les photos de progression peuvent rester derrière le verrouillage de l’app Fernlet, pour que personne qui tient ton téléphone déverrouillé ne puisse les faire défiler. Tu peux continuer d’ajouter des photos dans les deux cas, et configurer le verrou quand tu veux dans « Réglages »."
           }
         }
       }
@@ -103203,7 +103203,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Raccourcis des entrées rapides"
+            "value" : "Entrées rapides"
           }
         }
       }
@@ -103619,7 +103619,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réimporter de la source"
+            "value" : "Réimporter depuis la source"
           }
         }
       }
@@ -104019,7 +104019,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lecture de l’étiquette…"
+            "value" : "Lecture du tableau…"
           }
         }
       }
@@ -104127,7 +104127,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lecture de l’image %1$lld sur %2$lld"
+            "value" : "Lecture de la photo %1$lld sur %2$lld"
           }
         }
       }
@@ -104297,7 +104297,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lit les entraînements de l’Apple Watch et l’activité quotidienne, et y écrit les tiens."
+            "value" : "Lit les entraînements de l’Apple Watch et l’activité quotidienne, et écrit les tiens dans Santé."
           }
         }
       }
@@ -110709,7 +110709,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Repos entre (m:ss)"
+            "value" : "Repos entre segments (m:ss)"
           }
         }
       }
@@ -113464,7 +113464,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gras saturés"
+            "value" : "Lipides saturés"
           }
         }
       }
@@ -114685,13 +114685,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Ajusté à partir de %lld portion pour cet affichage seulement. Ta recette enregistrée ne change pas, et l’entrée compte les portions de la recette elle-même."
+                  "value" : "Adaptée à partir de %lld portion pour cet affichage seulement. Ta recette enregistrée ne change pas, et quand tu notes, ce sont les portions de la recette d’origine qui comptent."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Ajusté à partir de %lld portions pour cet affichage seulement. Ta recette enregistrée ne change pas, et l’entrée compte les portions de la recette elle-même."
+                  "value" : "Adaptée à partir de %lld portions pour cet affichage seulement. Ta recette enregistrée ne change pas, et quand tu notes, ce sont les portions de la recette d’origine qui comptent."
                 }
               }
             }
@@ -114934,7 +114934,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Numériser l’étiquette"
+            "value" : "Numériser le tableau"
           }
         }
       }
@@ -115138,7 +115138,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lire son code"
+            "value" : "Numériser son code"
           }
         }
       }
@@ -115433,7 +115433,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La sauvegarde scellée des données de règles n’est pas disponible tant que le journal des règles est désactivé. Ta sauvegarde existante est conservée."
+            "value" : "La sauvegarde scellée des données de règles n’est pas disponible tant que le suivi des règles est désactivé. Ta sauvegarde existante est conservée."
           }
         }
       }
@@ -115671,7 +115671,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recherche et la lecture de codes utilisent toujours les aliments intégrés à Fernlet."
+            "value" : "La recherche et la numérisation utilisent toujours les aliments intégrés à Fernlet."
           }
         }
       }
@@ -116034,7 +116034,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cherche ou tape « oublier [mot-clé] »"
+            "value" : "Cherche, ou tape « forget [mot-clé] » (en anglais)"
           }
         }
       }
@@ -118065,7 +118065,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poids de la série %lld"
+            "value" : "Charge de la série %lld"
           }
         }
       }
@@ -118106,7 +118106,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poids de la série %1$lld, %2$@"
+            "value" : "Charge de la série %1$lld, %2$@"
           }
         }
       }
@@ -118914,7 +118914,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Séries × rép. × poids dans tes exercices notés. Une ligne sans poids n’ajoute rien."
+            "value" : "Séries × rép. × charge dans tes exercices notés. Une ligne sans charge n’ajoute rien."
           }
         }
       }
@@ -120144,7 +120144,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Court », c’est environ quatre minutes d’étirements enchaînés, choisis selon les muscles que tu entraînes. « Désactivé » les saute."
+            "value" : "« Court », c’est environ quatre minutes d’étirements enchaînés, choisis selon les muscles que tu entraînes. « Aucun » les saute."
           }
         }
       }
@@ -122663,7 +122663,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De petits coups quand tu inspires et un seul quand tu expires, dans Premiers soins › Respiration lente."
+            "value" : "Des vibrations douces quand tu inspires et une seule quand tu expires, dans Premiers soins › Respiration lente."
           }
         }
       }
@@ -122765,7 +122765,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Certains cœurs que Fernlet a laissés dans le dépôt iCloud n’ont pas encore pu être retirés. Il continuera d’essayer tant que tu es en ligne."
+            "value" : "Certains cœurs que Fernlet a laissés au point de dépôt iCloud n’ont pas encore pu être retirés. Il continuera d’essayer tant que tu es en ligne."
           }
         }
       }
@@ -123932,7 +123932,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les indications vocales annoncent le prochain exercice et le côté, son poids suggéré et celui de la dernière fois, le rythme et le tour d’un intervalle, et la fin d’un repos ou d’un maintien, seulement quand Fernlet est ouvert. Elles suivent le bouton Sonnerie/Silence, même avec des écouteurs, et jouent par-dessus ta musique sans la mettre en pause. Quand VoiceOver est activé, c’est VoiceOver qui les dit."
+            "value" : "Les indications vocales annoncent le prochain exercice et le côté, la charge suggérée et celle de la dernière fois, le rythme et le tour d’un intervalle, et la fin d’un repos ou d’un maintien, seulement quand Fernlet est ouvert. Elles suivent le bouton Sonnerie/Silence, même avec des écouteurs, et jouent par-dessus ta musique sans la mettre en pause. Quand VoiceOver est activé, c’est VoiceOver qui les dit."
           }
         }
       }
@@ -124522,7 +124522,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer le trajet"
+            "value" : "Commencer un trajet"
           }
         }
       }
@@ -127107,7 +127107,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poids suggéré : %@"
+            "value" : "Charge suggérée : %@"
           }
         }
       }
@@ -127906,7 +127906,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Changement…"
+            "value" : "Changement de clé…"
           }
         }
       }
@@ -129129,7 +129129,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Touche pour prendre la photo"
+            "value" : "Touche pour photographier"
           }
         }
       }
@@ -129641,7 +129641,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Merci. Fernlet gardera cet exercice stable. Si la douleur continue, essaie un autre exercice ou consulte un professionnel."
+            "value" : "Merci. Fernlet gardera cet exercice tel quel. Si la douleur continue, essaie un autre exercice ou consulte un professionnel."
           }
         }
       }
@@ -130344,7 +130344,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ça fait %@, et tu n’as jamais vu la vue."
+            "value" : "Ça fait %@, et tu n’as pas profité de la vue une seule fois."
           }
         }
       }
@@ -130995,7 +130995,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les aéroports, leurs codes, leurs positions et leurs pistes viennent d’OurAirports, qui est dans le domaine public. Leurs noms espagnols et les villes qu’ils desservent viennent de Wikidata, sous CC0, et leurs fuseaux horaires de la base de données tz, qui est dans le domaine public. Tout cela voyage dans l’app : Fernlet ne télécharge jamais de données sur les aéroports."
+            "value" : "Les aéroports, leurs codes, leurs positions et leurs pistes viennent d’OurAirports, qui est dans le domaine public. Leurs noms espagnols et les villes qu’ils desservent viennent de Wikidata, sous CC0, et leurs fuseaux horaires de la base de données tz, qui est dans le domaine public. Tout cela est inclus dans l’app : Fernlet ne télécharge jamais de données sur les aéroports."
           }
         }
       }
@@ -131405,7 +131405,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La connexion avec %@ a coupé pendant l’envoi, alors cette personne ne l’a peut-être pas. Tu peux réessayer."
+            "value" : "La connexion avec %@ a été coupée pendant l’envoi, alors cette personne ne l’a peut-être pas. Tu peux réessayer."
           }
         }
       }
@@ -131531,7 +131531,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les pays, les États et les provinces, les mers, les villes, les chemins de fer et les lignes de traversier, les grandes routes intégrées à l’app, ainsi que les terres et les lacs moins détaillés qui servent de point de départ aux règles du passeport, viennent de Natural Earth, qui est dans le domaine public et ne demande aucune mention. Tout cela voyage dans l’app."
+            "value" : "Les pays, les États et les provinces, les mers, les villes, les chemins de fer et les lignes de traversier, les grandes routes intégrées à l’app, ainsi que les terres et les lacs moins détaillés qui servent de point de départ aux règles du passeport, viennent de Natural Earth, qui est dans le domaine public et ne demande aucune mention. Tout cela est inclus dans l’app."
           }
         }
       }
@@ -133046,7 +133046,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recette, ses étapes et toute photo d’elle sont retirées de cet appareil. Les repas que tu as déjà notés à partir d’elle restent dans ton journal alimentaire. Fernlet ne peut pas annuler cette action."
+            "value" : "La recette, ses étapes et toutes ses photos sont retirées de cet appareil. Les repas que tu as déjà notés avec cette recette restent dans ton journal alimentaire. Fernlet ne peut pas annuler cette action."
           }
         }
       }
@@ -133216,7 +133216,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les mêmes interrupteurs que dans Bouger › Configurer l’entraînement."
+            "value" : "Les mêmes interrupteurs que dans « Bouger › Configurer l’entraînement »."
           }
         }
       }
@@ -133250,7 +133250,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La recette enregistrée, ses notes et toute photo d’elle sont retirées de cet appareil. Les repas que tu as déjà notés à partir d’elle restent dans ton journal alimentaire. Fernlet ne peut pas annuler cette action."
+            "value" : "La recette enregistrée, ses notes et toutes ses photos sont retirées de cet appareil. Les repas que tu as déjà notés avec cette recette restent dans ton journal alimentaire. Fernlet ne peut pas annuler cette action."
           }
         }
       }
@@ -134251,7 +134251,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ces valeurs viennent de ton objectif et de ton profil. Entre un chiffre pour fixer le tien."
+            "value" : "Ces valeurs viennent de ton objectif et de ton profil. Entre un nombre pour fixer ta propre valeur."
           }
         }
       }
@@ -134285,7 +134285,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ces valeurs viennent de ton objectif, de ton profil, de ton activité et de ton mode d’alimentation. Entre un chiffre pour fixer le tien : les glucides occupent les calories que laissent tes protéines et tes lipides."
+            "value" : "Ces valeurs viennent de ton objectif, de ton profil, de ton activité et de ton mode d’alimentation. Entre un nombre pour fixer ta propre valeur : les glucides occupent les calories que laissent tes protéines et tes lipides."
           }
         }
       }
@@ -134319,7 +134319,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ces valeurs viennent de ton objectif, de ton profil, de ton activité et de ton mode d’alimentation. Entre un chiffre pour fixer le tien : les glucides occupent la place que laissent tes protéines et tes lipides."
+            "value" : "Ces valeurs viennent de ton objectif, de ton profil, de ton activité et de ton mode d’alimentation. Entre un nombre pour fixer ta propre valeur : les glucides occupent la place que laissent tes protéines et tes lipides."
           }
         }
       }
@@ -134547,7 +134547,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ces images n’avaient pas de texte de recette. Choisis-en une, ou aucune."
+            "value" : "Ces photos n’avaient pas de texte de recette. Choisis-en une, ou aucune."
           }
         }
       }
@@ -134650,13 +134650,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Ces images contiennent %1$lld autre recette. Fernlet en liste %2$@ à la fois. Pour en ajouter une autre, partage ses images séparément."
+                  "value" : "Ces photos contiennent %1$lld autre recette. Fernlet en liste %2$@ à la fois. Pour l’ajouter, partage ses photos séparément."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Ces images contiennent %1$lld autres recettes. Fernlet en liste %2$@ à la fois. Pour en ajouter une autre, partage ses images séparément."
+                  "value" : "Ces photos contiennent %1$lld autres recettes. Fernlet en liste %2$@ à la fois. Pour ajouter les autres, partage leurs photos séparément."
                 }
               }
             }
@@ -135578,13 +135578,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Cela supprime le lieu et la %lld pièce d’équipement que tu avais choisie pour lui. Tes entraînements notés ne sont pas touchés."
+                  "value" : "Cela supprime le lieu et son équipement (%lld élément). Tes entraînements notés ne sont pas touchés."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Cela supprime le lieu et les %lld pièces d’équipement que tu avais choisies pour lui. Tes entraînements notés ne sont pas touchés."
+                  "value" : "Cela supprime le lieu et son équipement (%lld éléments). Tes entraînements notés ne sont pas touchés."
                 }
               }
             }
@@ -136897,13 +136897,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Cette page contient %1$lld autre recette. Fernlet en liste %2$@ à la fois. Pour en ajouter une autre, copie-la et colle-la dans « Importer une recette »."
+                  "value" : "Cette page contient %1$lld autre recette. Fernlet en liste %2$@ à la fois. Pour l’ajouter, copie-la et colle-la dans « Importer une recette »."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Cette page contient %1$lld autres recettes. Fernlet en liste %2$@ à la fois. Pour en ajouter une autre, copie-la et colle-la dans « Importer une recette »."
+                  "value" : "Cette page contient %1$lld autres recettes. Fernlet en liste %2$@ à la fois. Pour ajouter les autres, copie chacune et colle-la dans « Importer une recette »."
                 }
               }
             }
@@ -138099,13 +138099,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Ce texte contient %1$lld autre recette. Fernlet en liste %2$@ à la fois. Pour en ajouter une autre, colle-la séparément."
+                  "value" : "Ce texte contient %1$lld autre recette. Fernlet en liste %2$@ à la fois. Pour l’ajouter, colle-la séparément."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Ce texte contient %1$lld autres recettes. Fernlet en liste %2$@ à la fois. Pour en ajouter une autre, colle-la séparément."
+                  "value" : "Ce texte contient %1$lld autres recettes. Fernlet en liste %2$@ à la fois. Pour ajouter les autres, colle-les séparément."
                 }
               }
             }
@@ -138313,7 +138313,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ça supprimera des données d’iCloud, ce qui peut aussi les retirer des autres appareils Fernlet connectés au même identifiant Apple. Tes sauvegardes chiffrées (scellées) dans iCloud sont supprimées aussi : si tu perds cet appareil, ces données ne pourront pas être récupérées. Cet appareil garde une copie locale de tout le reste."
+            "value" : "Ça supprimera des données d’iCloud, ce qui peut aussi les retirer des autres appareils Fernlet connectés au même compte Apple. Tes sauvegardes chiffrées (scellées) dans iCloud sont supprimées aussi : si tu perds cet appareil, ces données ne pourront pas être récupérées. Cet appareil garde une copie locale de tout le reste."
           }
         }
       }
@@ -138625,7 +138625,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trois chansons par douche. Par hypothèse, évidemment."
+            "value" : "Trois chansons par douche. Une supposition, évidemment."
           }
         }
       }
@@ -139559,7 +139559,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pour t’assurer que ta copie est bonne, tape ces mots à partir d’elle."
+            "value" : "Pour t’assurer que ta copie est bonne, retape ces mots en la lisant."
           }
         }
       }
@@ -139901,7 +139901,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton état du jour suggère : %@."
+            "value" : "Ton état de forme du jour suggère : %@."
           }
         }
       }
@@ -141102,7 +141102,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gras trans"
+            "value" : "Lipides trans"
           }
         }
       }
@@ -141544,7 +141544,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Active-le dans Réglages › Partage pour copier un résumé ou coller un plan."
+            "value" : "Active-le dans Réglages › Réglages de partage pour copier un résumé ou coller un plan."
           }
         }
       }
@@ -141988,7 +141988,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Désactiver le journal des règles?"
+            "value" : "Désactiver le suivi des règles?"
           }
         }
       }
@@ -142466,7 +142466,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Désactiver « Journal des règles » masque tout ce qui touche au cycle et empêche Fernlet de lire tes données de cycle. Tes entrées sont conservées, pas supprimées."
+            "value" : "Désactiver « Suivi des règles » masque tout ce qui touche au cycle et empêche Fernlet de lire tes données de cycle. Tes entrées sont conservées, pas supprimées."
           }
         }
       }
@@ -142603,7 +142603,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Active l’échange manuel de plans. Tu peux le désactiver dans Réglages › Partage."
+            "value" : "Ceci active l’échange manuel de plans. Tu peux le désactiver dans Réglages › Réglages de partage."
           }
         }
       }
@@ -142818,7 +142818,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Écris « forget » et un mot dans la recherche, ou choisis des dates ou des émotions, pour trouver des souvenirs à oublier."
+            "value" : "Écris le mot anglais « forget » suivi d’un mot dans la recherche, ou choisis des dates ou des émotions, pour trouver des souvenirs à oublier."
           }
         }
       }
@@ -144575,7 +144575,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Utiliser le nom écrit"
+            "value" : "Utiliser le nom tapé"
           }
         }
       }
@@ -146449,7 +146449,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De l’eau, du repos, un moment de douceur : chacun vaut une touche."
+            "value" : "De l’eau, du repos, un moment de douceur : chacun mérite d’être noté."
           }
         }
       }
@@ -147140,7 +147140,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poids : %@"
+            "value" : "Charge : %@"
           }
         }
       }
@@ -147318,7 +147318,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les charges que tu as écrites dans les exercices restent avec toi. Fernlet calcule les leurs."
+            "value" : "Les charges que tu as écrites dans les exercices restent avec toi. Fernlet calcule celles de la personne qui reçoit le plan."
           }
         }
       }
@@ -147352,7 +147352,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bienvenue, n’importe quand"
+            "value" : "Bon retour, quand tu veux"
           }
         }
       }
@@ -148664,7 +148664,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quand un ami n’est pas à proximité, le cœur est scellé de bout en bout et laissé dans un dépôt iCloud partagé, sous une étiquette changeante que seul l’appareil de cet ami peut reconnaître. Il est livré la prochaine fois que cet ami ouvre Fernlet. C’est distinct de la synchronisation iCloud : seuls les cœurs y vont, jamais tes propres données, et cela fonctionne que tu synchronises Fernlet ou non. Désactiver ce réglage supprime les cœurs qui y attendent encore. Ils ne seront donc pas livrés plus tard."
+            "value" : "Quand un ami n’est pas à proximité, le cœur est scellé de bout en bout et laissé à un point de dépôt iCloud partagé, sous une étiquette changeante que seul l’appareil de cet ami peut reconnaître. Il est livré la prochaine fois que cet ami ouvre Fernlet. C’est distinct de la synchronisation iCloud : seuls les cœurs y vont, jamais tes propres données, et ça fonctionne que tu synchronises Fernlet ou non. Désactiver ce réglage supprime les cœurs qui y attendent encore. Ils ne seront donc pas livrés plus tard."
           }
         }
       }
@@ -148824,7 +148824,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une fois activé, les tendances douces des phases du cycle peuvent adoucir ton score du jour et faire apparaître une pastille de cycle et un aperçu dans « Accueil ». Désactivé par défaut; l’effet commence seulement après quelques cycles notés."
+            "value" : "Quand c’est activé, de légères tendances liées aux phases du cycle peuvent adoucir ton score du jour et faire apparaître une pastille de cycle et un aperçu dans « Accueil ». Désactivé par défaut; l’effet commence seulement après quelques cycles notés."
           }
         }
       }
@@ -148859,7 +148859,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une fois activé, les tendances douces des phases du cycle peuvent adoucir ton score du jour."
+            "value" : "Quand c’est activé, de légères tendances liées aux phases du cycle peuvent adoucir ton score du jour."
           }
         }
       }
@@ -148984,7 +148984,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "À la première utilisation, Fernlet te demandera la permission avant d’envoyer à DuckDuckGo la recherche de produit que tu as tapée. Une fois la permission donnée, un code à barres lu que Fernlet ne connaît pas peut aussi être cherché sur Open Food Facts : seul le numéro du code à barres est envoyé. Désactive ce réglage ici n’importe quand pour retirer la permission."
+            "value" : "À la première utilisation, Fernlet te demandera la permission avant d’envoyer à DuckDuckGo la recherche de produit que tu as tapée. Une fois la permission donnée, un code à barres numérisé que Fernlet ne connaît pas peut aussi être cherché sur Open Food Facts : seul le numéro du code à barres est envoyé. Désactive ce réglage ici n’importe quand pour retirer la permission."
           }
         }
       }
@@ -149019,7 +149019,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quand tu atteins un nouveau pays, un continent, un océan ou une mer, son tampon arrive ici avec la date, dans l’ordre de tes visites. Ton propre pays est habituellement le premier."
+            "value" : "Quand tu atteins un nouveau pays, continent ou océan, ou une nouvelle mer, son tampon arrive ici avec la date, dans l’ordre de tes visites. Ton propre pays est habituellement le premier."
           }
         }
       }
@@ -149258,7 +149258,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quel exercice est « %@ »?"
+            "value" : "« %@ », c’est quel exercice?"
           }
         }
       }
@@ -149946,7 +149946,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sans macros, cet aliment se note à 0 g et ne comptera donc pas dans ta journée. Numérise l’étiquette pour les ajouter, ou mémorise-le maintenant et remplis-les plus tard."
+            "value" : "Sans macros, cet aliment se note à 0 g et ne comptera donc pas dans ta journée. Numérise le tableau pour les ajouter, ou mémorise-le maintenant et remplis-les plus tard."
           }
         }
       }
@@ -152101,7 +152101,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu peux le désactiver de nouveau dans Réglages › Partage."
+            "value" : "Tu peux le désactiver de nouveau dans Réglages › Réglages de partage."
           }
         }
       }
@@ -153353,7 +153353,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu es dans une rencontre avec %@. Elle se trouve sur le bouton de rencontre de « Accueil »."
+            "value" : "Tu es dans une rencontre avec %@. Elle se trouve sur le bouton de rencontre, dans « Accueil »."
           }
         }
       }
@@ -153387,7 +153387,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu es dans une rencontre. Elle se trouve sur le bouton de rencontre de « Accueil »."
+            "value" : "Tu es dans une rencontre. Elle se trouve sur le bouton de rencontre, dans « Accueil »."
           }
         }
       }
@@ -154616,7 +154616,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton corps semble un peu plus tendu que d’habitude. Ça peut venir de bien des choses ordinaires. Sois encore plus doux avec toi-même aujourd’hui."
+            "value" : "Ton corps semble un peu plus tendu que d’habitude. Ça peut venir de bien des choses ordinaires. Prends encore plus soin de toi aujourd’hui."
           }
         }
       }
@@ -154650,7 +154650,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton corps semble plus calme que d’habitude en ce moment. Beau."
+            "value" : "Ton corps semble plus calme que d’habitude en ce moment. Tant mieux."
           }
         }
       }
@@ -154684,7 +154684,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton corps semble à peu près comme d’habitude. Rien à y lire."
+            "value" : "Ton corps semble à peu près comme d’habitude. Rien à interpréter."
           }
         }
       }
@@ -155358,7 +155358,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ta sauvegarde du cycle se mettra à jour quand tu auras réactivé le journal des règles et ouvert la page « Cycle » dans « Privé »."
+            "value" : "Ta sauvegarde du cycle se mettra à jour quand tu auras réactivé le suivi des règles et ouvert la page « Cycle » dans « Privé »."
           }
         }
       }
@@ -159605,7 +159605,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton code de vérification, sous forme de code QR à faire lire par la personne avec qui tu te connectes"
+            "value" : "Ton code de vérification, sous forme de code QR à faire numériser par la personne avec qui tu te connectes"
           }
         }
       }
@@ -162317,7 +162317,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "un peu haut"
+            "value" : "un peu au-dessus"
           }
         }
       }
@@ -162358,7 +162358,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "un peu bas"
+            "value" : "un peu en dessous"
           }
         }
       }
@@ -166401,7 +166401,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mettre dans ta boutique"
+            "value" : "Mettre en boutique"
           }
         }
       }
@@ -166527,7 +166527,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Retirer de ta boutique"
+            "value" : "Retirer de la boutique"
           }
         }
       }
@@ -179311,7 +179311,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fait pour quelqu’un d’autre, alors les séries et les rép. pourraient être de trop. Vas-y plus légèrement au début."
+            "value" : "Fait pour quelqu’un d’autre, alors les séries et les rép. pourraient être de trop. Commence avec des charges plus légères."
           }
         }
       }
@@ -179353,7 +179353,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pas fait pour toi, alors les séries et les rép. pourraient être de trop. Vas-y plus légèrement au début."
+            "value" : "Pas fait pour toi, alors les séries et les rép. pourraient être de trop. Commence avec des charges plus légères."
           }
         }
       }
@@ -179563,7 +179563,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demande-le à %@ par appel ou en personne. Pas dans la conversation d’où vient le lien."
+            "value" : "Demande-le à %@ lors d’un appel ou en personne. Pas dans la conversation d’où vient le lien."
           }
         }
       }
@@ -182309,7 +182309,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un plan envoyé par %@ attend"
+            "value" : "Un plan envoyé par %@ t’attend"
           }
         }
       }
@@ -182351,7 +182351,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un plan attend"
+            "value" : "Un plan t’attend"
           }
         }
       }
@@ -187636,7 +187636,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tout ce que tu as déjà reçu grâce à %@ fonctionne encore."
+            "value" : "Tout ce que tu as déjà, envoyé par %@, fonctionne encore."
           }
         }
       }
@@ -195801,7 +195801,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le mouvement a tendance à reprendre pendant ta %@."
+            "value" : "Tu as tendance à bouger plus pendant ta %@."
           }
         }
       }
@@ -195843,7 +195843,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le mouvement a tendance à ralentir pendant ta %@."
+            "value" : "Tu as tendance à bouger moins pendant ta %@."
           }
         }
       }
@@ -196221,7 +196221,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les données sur les règles et le cycle, et les données d’activité intime"
+            "value" : "Les données sur les règles et le cycle, et les données d’intimité"
           }
         }
       }
@@ -199959,7 +199959,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lent"
+            "value" : "Ralenti"
           }
         }
       }
@@ -206122,7 +206122,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tes prochaines règles sont probables vers %@, selon une première estimation. De quoi planifier en douceur, sans pression."
+            "value" : "Tes prochaines règles devraient commencer vers %@, selon une première estimation. De quoi planifier en douceur, sans pression."
           }
         }
       }
@@ -206164,7 +206164,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tes prochaines règles sont probables vers %@. De quoi planifier en douceur, sans pression."
+            "value" : "Tes prochaines règles devraient commencer vers %@. De quoi planifier en douceur, sans pression."
           }
         }
       }
@@ -206206,7 +206206,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tes prochaines règles sont probables vers %@, et ça se précise encore. De quoi planifier en douceur, sans pression."
+            "value" : "Tes prochaines règles devraient commencer vers %@, mais ça se précise encore. De quoi planifier en douceur, sans pression."
           }
         }
       }
@@ -210680,7 +210680,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le brouillard, les tracés de marche, de course et de vélo, « Tes lieux visités », tes domiciles et tes hôtels, les épingles et toutes les cartes téléchargées sur cet iPhone disparaissent. Tes entraînements restent dans « Bouger »."
+            "value" : "Le brouillard, les tracés de marche, de course et de vélo, « Tes lieux visités », tes maisons et tes hôtels, les épingles et toutes les cartes téléchargées sur cet iPhone disparaissent. Tes entraînements restent dans « Bouger »."
           }
         }
       }
@@ -210932,7 +210932,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajouter un domicile"
+            "value" : "Ajouter une maison"
           }
         }
       }
@@ -210974,7 +210974,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajouter un deuxième domicile"
+            "value" : "Ajouter une deuxième maison"
           }
         }
       }
@@ -211100,7 +211100,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chaque domicile dévoile la carte dans un rayon de 1 km, et ton hôtel, dans un rayon de 500 m; chacun reste chiffré sur cet iPhone seulement. Ton retour à la maison met fin au séjour à l’hôtel; Fernlet se souvient des hôtels pour t’y accueillir de nouveau."
+            "value" : "Chaque maison dévoile la carte dans un rayon de 1 km, et ton hôtel, dans un rayon de 500 m; chaque lieu reste chiffré sur cet iPhone seulement. Ton retour à la maison met fin au séjour à l’hôtel; Fernlet se souvient des hôtels pour t’y accueillir de nouveau."
           }
         }
       }
@@ -211142,7 +211142,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les domiciles et les hôtels dévoilent la carte autour d’eux. Chacun reste chiffré sur cet iPhone seulement."
+            "value" : "Les maisons et les hôtels dévoilent la carte autour d’eux. Chaque lieu reste chiffré sur cet iPhone seulement."
           }
         }
       }
@@ -211268,7 +211268,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Retirer ce domicile"
+            "value" : "Retirer cette maison"
           }
         }
       }
@@ -211352,7 +211352,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Domiciles et hôtels"
+            "value" : "Maisons et hôtels"
           }
         }
       }
@@ -212100,7 +212100,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rejoindre %1$@ sur cet %2$@?"
+            "value" : "Rejoindre le foyer %1$@ sur cet %2$@?"
           }
         }
       }
@@ -212268,7 +212268,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il est sur ton compte iCloud. Il rejoint %@ en ton nom et ne prend la place de personne."
+            "value" : "Il est sur ton compte iCloud. Il rejoint le foyer %@ en ton nom et ne prend la place de personne."
           }
         }
       }
@@ -213486,7 +213486,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un appareil ne peut être que dans un seul foyer. Quitte d’abord %@ sur cet appareil."
+            "value" : "Un appareil ne peut être que dans un seul foyer. Quitte d’abord le foyer %@ sur cet appareil."
           }
         }
       }
@@ -215502,7 +215502,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu as la nouvelle version. %@ a encore celle d’avant."
+            "value" : "Tu as la nouvelle version. Le foyer %@ a encore celle d’avant."
           }
         }
       }
@@ -216636,7 +216636,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les autres le voient jusqu’à ce que %@ ne soit plus en pause."
+            "value" : "Les autres le voient jusqu’à ce que le foyer %@ ne soit plus en pause."
           }
         }
       }
@@ -219185,7 +219185,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajouter à « À tout le monde »"
+            "value" : "Ajouter à la liste « À tout le monde »"
           }
         }
       }
@@ -219311,7 +219311,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajouter à « Toi seulement »"
+            "value" : "Ajouter à la liste « Toi seulement »"
           }
         }
       }
@@ -219755,7 +219755,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aliments de base, %1$@ · %2$lld"
+            "value" : "Essentiels du foyer %1$@ · %2$lld"
           }
         }
       }
@@ -219797,7 +219797,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "aliment de base"
+            "value" : "essentiel"
           }
         }
       }
@@ -219881,7 +219881,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quels sont les aliments de base?"
+            "value" : "Quels sont les essentiels?"
           }
         }
       }
@@ -221338,7 +221338,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les aliments de base · %lld"
+            "value" : "Les essentiels · %lld"
           }
         }
       }
@@ -222446,7 +222446,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ses aliments de base vont sur la liste de tout le monde. Le reste va sur la tienne."
+            "value" : "Ses essentiels vont sur la liste de tout le monde. Le reste va sur la tienne."
           }
         }
       }
@@ -225711,7 +225711,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’appareil de tirage haut n’est plus dans le gym à la maison"
+            "value" : "L’appareil de rowing haut n’est plus dans le gym à la maison"
           }
         }
       }
@@ -226677,7 +226677,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’appareil de tirage assis n’est plus dans le gym à la maison"
+            "value" : "L’appareil de rowing assis n’est plus dans le gym à la maison"
           }
         }
       }
@@ -227672,7 +227672,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu as quitté %@."
+            "value" : "Tu as quitté le foyer %@."
           }
         }
       }
@@ -230442,7 +230442,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fais d’un lieu ton domicile sur la carte : %@ y aura sa maison, et elle ouvrira aussi le foyer."
+            "value" : "Choisis une maison sur la carte : %@ y aura la sienne, et elle ouvrira aussi le foyer."
           }
         }
       }
@@ -230526,7 +230526,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Touche un endroit dans la pièce pour le déplacer."
+            "value" : "Touche un endroit dans la pièce pour y déplacer l’objet."
           }
         }
       }
@@ -231677,7 +231677,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quel domicile est celui du foyer %@?"
+            "value" : "Quelle maison est celle du foyer %@?"
           }
         }
       }
@@ -232349,7 +232349,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le foyer partage les aliments de base."
+            "value" : "Le foyer partage les essentiels."
           }
         }
       }
@@ -232685,7 +232685,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rejoindre %@?"
+            "value" : "Rejoindre le foyer %@?"
           }
         }
       }
@@ -232853,7 +232853,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chaque personne dit oui sur son propre appareil. %@ commence au premier oui. Tu peux redemander chaque fois que vous êtes ensemble."
+            "value" : "Chaque personne dit oui sur son propre appareil. Le foyer %@ commence au premier oui. Tu peux redemander chaque fois que vous êtes ensemble."
           }
         }
       }
@@ -233357,7 +233357,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ t’a demandé de rejoindre %2$@. On ne peut être que dans un foyer à la fois, alors quitte d’abord %3$@."
+            "value" : "%1$@ t’a demandé de rejoindre le foyer %2$@. On ne peut être que dans un foyer à la fois, alors quitte d’abord le foyer %3$@."
           }
         }
       }
@@ -233987,7 +233987,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ : ses autres appareils quittent %2$@, même ceux qui sont perdus."
+            "value" : "%1$@ : ses autres appareils quittent le foyer %2$@, même ceux qui sont perdus."
           }
         }
       }
@@ -235037,7 +235037,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "On partage les aliments de base"
+            "value" : "On partage les essentiels"
           }
         }
       }
@@ -237305,7 +237305,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "On partage les aliments de base"
+            "value" : "On partage les essentiels"
           }
         }
       }
@@ -238187,7 +238187,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quitter %@?"
+            "value" : "Quitter le foyer %@?"
           }
         }
       }
@@ -238313,7 +238313,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ partage maintenant les aliments de base"
+            "value" : "Le foyer %@ partage maintenant les essentiels"
           }
         }
       }
@@ -239195,7 +239195,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ est encore sur ton %2$@. Reconnecte-toi ici pour continuer, ou oublie-le sur cet %3$@ et retire l’%4$@ sur ton %5$@."
+            "value" : "Le foyer %1$@ est encore sur ton %2$@. Reconnecte-toi ici pour continuer, ou oublie-le sur cet %3$@ et retire l’%4$@ sur ton %5$@."
           }
         }
       }
@@ -239728,7 +239728,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ est en pause"
+            "value" : "Le foyer %@ est en pause"
           }
         }
       }
@@ -240429,7 +240429,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu as quitté %1$@ sur ton %2$@"
+            "value" : "Tu as quitté le foyer %1$@ sur ton %2$@"
           }
         }
       }
@@ -240513,7 +240513,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ est sur ton %2$@"
+            "value" : "Le foyer %1$@ est sur ton %2$@"
           }
         }
       }
@@ -241311,7 +241311,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvre d’abord %1$@ sur ton %2$@ et vérifie que tout y est."
+            "value" : "Ouvre d’abord le foyer %1$@ sur ton %2$@ et vérifie que tout y est."
           }
         }
       }
@@ -241395,7 +241395,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ reste sur ton %2$@. Cet %3$@ l’oublie, et rien de ce qui est à toi ne quitte le foyer."
+            "value" : "Le foyer %1$@ reste sur ton %2$@. Cet %3$@ l’oublie, et rien de ce qui est à toi ne quitte le foyer."
           }
         }
       }
@@ -245275,7 +245275,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pleine grandeur"
+            "value" : "À maturité"
           }
         }
       }
@@ -245569,7 +245569,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« %1$@ » ajoutée à tes recettes et partagée avec %2$@."
+            "value" : "Recette « %1$@ » ajoutée et partagée avec le foyer %2$@."
           }
         }
       }
@@ -247013,7 +247013,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elle disparaît de ton livre. Les recettes sont désactivées sur cet %1$@, alors elle reste dans %2$@."
+            "value" : "Elle disparaît de ton livre. Les recettes sont désactivées sur cet %1$@, alors elle reste dans le foyer %2$@."
           }
         }
       }
@@ -247433,7 +247433,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elle est encore dans %@. Qu’est-ce qu’on en fait?"
+            "value" : "Elle est encore dans le foyer %@. Qu’est-ce qu’on en fait?"
           }
         }
       }
@@ -247672,7 +247672,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elles sont encore dans %@."
+            "value" : "Elles sont encore dans le foyer %@."
           }
         }
       }
@@ -247798,7 +247798,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Celles-ci sont encore dans %@. Ta réponse vaut pour celles que tu coches."
+            "value" : "Celles-ci sont encore dans le foyer %@. Ta réponse vaut pour celles que tu coches."
           }
         }
       }
@@ -248134,7 +248134,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mets Fernlet à jour, et il sera envoyé à %@."
+            "value" : "Mets Fernlet à jour, et il sera envoyé au foyer %@."
           }
         }
       }
@@ -248260,7 +248260,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton livre a la nouvelle version. %@ a encore celle d’avant."
+            "value" : "Ton livre a la nouvelle version. Le foyer %@ a encore celle d’avant."
           }
         }
       }
@@ -249200,7 +249200,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu as rejoint %@. Rien n’a encore été partagé."
+            "value" : "Tu as rejoint le foyer %@. Rien n’a encore été partagé."
           }
         }
       }
@@ -249422,7 +249422,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dans %1$@ · %2$lld"
+            "value" : "Dans le foyer %1$@ · %2$lld"
           }
         }
       }
@@ -249884,7 +249884,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les autres la voient jusqu’à ce que %@ ne soit plus en pause."
+            "value" : "Les autres la voient jusqu’à ce que le foyer %@ ne soit plus en pause."
           }
         }
       }
@@ -250262,7 +250262,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sera partagée quand %@ ne sera plus en pause."
+            "value" : "Sera partagée quand le foyer %@ ne sera plus en pause."
           }
         }
       }
@@ -254523,7 +254523,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il ne s’affichera plus sur tes appareils, et Fernlet bloquera %1$@, dans %2$@ aussi. Le signalement reste sur ton appareil."
+            "value" : "Il cesse de s’afficher sur tes appareils, et le blocage s’applique à %1$@, y compris dans le foyer %2$@. Le signalement reste sur ton appareil."
           }
         }
       }
@@ -255615,7 +255615,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les amis de ta rencontre. « Synchroniser en personne » est désactivé, alors %@ ne peut pas la voir."
+            "value" : "Les amis de ta rencontre. « Synchroniser en personne » est désactivé, alors le foyer %@ ne peut pas la voir."
           }
         }
       }
@@ -255992,7 +255992,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’iPhone télécharge encore le modèle d’Apple Intelligence. Cela peut prendre un moment et demande habituellement le Wi‑Fi, une alimentation et un peu d’espace libre. Cette ligne passera à « Prêt » d’elle-même."
+            "value" : "L’iPhone télécharge encore le modèle d’Apple Intelligence. Ça peut prendre un moment et demande habituellement le Wi‑Fi, un branchement au courant et un peu d’espace libre. Cette ligne passera à « Prêt » d’elle-même."
           }
         }
       }
@@ -258710,7 +258710,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gras saturés"
+            "value" : "Lipides saturés"
           }
         }
       }
@@ -260235,7 +260235,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Impossible de lire cette étiquette."
+            "value" : "Impossible de lire ce tableau."
           }
         }
       }
@@ -260315,9 +260315,21 @@
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "la dernière fois, %1$lld fois %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld série de %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld séries de %2$@"
+                }
+              }
+            }
           }
         }
       }
@@ -260356,9 +260368,21 @@
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "la dernière fois, %1$lld fois %2$@ à %3$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld série de %2$@ à %3$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "la dernière fois, %1$lld séries de %2$@ à %3$@"
+                }
+              }
+            }
           }
         }
       }
@@ -261741,7 +261765,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le journal des règles vient d’être masqué dans « Réglages », alors cette entrée n’a pas été enregistrée. Ton entrée est toujours ici."
+            "value" : "Le suivi des règles vient d’être masqué dans « Réglages », alors cette entrée n’a pas été enregistrée. Ton entrée est toujours ici."
           }
         }
       }
@@ -266338,7 +266362,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rien n’avait besoin de changer."
+            "value" : "Rien à changer."
           }
         }
       }
@@ -268413,7 +268437,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sauté"
+            "value" : "Passé"
           }
         }
       }
@@ -270440,7 +270464,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "endormi"
+            "value" : "somnolent"
           }
         }
       }
@@ -270939,13 +270963,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Boutiques d’amis, ouvertes, encore %lld minute"
+                  "value" : "Boutiques d’amis, ouvertes, reste %lld minute"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Boutiques d’amis, ouvertes, encore %lld minutes"
+                  "value" : "Boutiques d’amis, ouvertes, reste %lld minutes"
                 }
               }
             }
@@ -271037,7 +271061,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvertes · encore %lld min"
+            "value" : "Ouvertes · reste %lld min"
           }
         }
       }
@@ -271429,7 +271453,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld sur %2$lld en vente"
+            "value" : "%1$lld sur %2$lld en boutique"
           }
         }
       }
@@ -271471,7 +271495,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rien en vente"
+            "value" : "Rien en boutique"
           }
         }
       }
@@ -271807,7 +271831,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Touche pour le flatter."
+            "value" : "Touche pour le caresser."
           }
         }
       }
@@ -273850,7 +273874,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bâillement. C’est noté."
+            "value" : "Ouaaah. C’est noté."
           }
         }
       }
@@ -274270,7 +274294,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouf. Une bonne."
+            "value" : "Ouf. Belle séance."
           }
         }
       }
@@ -275811,13 +275835,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Il quitte « Les lieux où tu retournes » avec sa %lld visite, et ses arrêts quittent les 30 derniers jours. Ce que tu y as noté reste."
+                  "value" : "Il quitte « Les lieux où tu retournes » (%lld visite), et ses arrêts quittent les 30 derniers jours. Ce que tu y as noté reste."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Il quitte « Les lieux où tu retournes » avec ses %lld visites, et ses arrêts quittent les 30 derniers jours. Ce que tu y as noté reste."
+                  "value" : "Il quitte « Les lieux où tu retournes » (%lld visites), et ses arrêts quittent les 30 derniers jours. Ce que tu y as noté reste."
                 }
               }
             }
@@ -275946,7 +275970,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seul cet arrêt disparaît. Ta maison reste : change-la ou retire-la dans Réglages › Carte de l’accueil."
+            "value" : "Seul cet arrêt disparaît. Ta maison reste : change-la ou retire-la dans « Réglages › Carte de l’accueil »."
           }
         }
       }
@@ -275988,7 +276012,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seul cet arrêt disparaît. Ton hôtel reste : change-le ou retire-le dans Réglages › Carte de l’accueil."
+            "value" : "Seul cet arrêt disparaît. Ton hôtel reste : change-le ou retire-le dans « Réglages › Carte de l’accueil »."
           }
         }
       }
@@ -278245,7 +278269,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Masqué"
+            "value" : "Masquées"
           }
         }
       }
@@ -278519,7 +278543,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« %@ » ajoutée à tes recettes."
+            "value" : "Recette « %@ » ajoutée."
           }
         }
       }
@@ -279527,7 +279551,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu as déjà une recette de ce nom."
+            "value" : "Tu as déjà une recette qui porte ce nom."
           }
         }
       }
@@ -279569,7 +279593,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu as déjà une recette enregistrée de ce nom."
+            "value" : "Tu as déjà une recette enregistrée qui porte ce nom."
           }
         }
       }
@@ -281579,7 +281603,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pas en mode démo : les données d’exemple restent sur cet iPhone. Quitte la démo dans « Réglages » pour configurer Fernlet pour de vrai."
+            "value" : "Pas offert en mode démo : les données d’exemple restent sur cet iPhone. Quitte la démo dans « Réglages » pour configurer Fernlet pour de vrai."
           }
         }
       }
@@ -284141,7 +284165,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Développé couché 3x8\nTirage assis 3x10\nDéveloppé au-dessus de la tête 3x8"
+            "value" : "Développé couché 3x8\nRowing assis 3x10\nDéveloppé au-dessus de la tête 3x8"
           }
         }
       }
@@ -284541,7 +284565,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se synchroniser"
+            "value" : "Synchroniser"
           }
         }
       }
@@ -284625,7 +284649,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se synchroniser maintenant"
+            "value" : "Synchroniser maintenant"
           }
         }
       }
@@ -292835,7 +292859,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vérification à proximité"
+            "value" : "Vérification de proximité"
           }
         }
       }
@@ -293507,7 +293531,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Retenir les lieux où je mange"
+            "value" : "Retenir les restaurants où je mange"
           }
         }
       }
@@ -297964,7 +297988,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "petits coups à l’inspiration, un seul à l’expiration"
+            "value" : "vibrations douces à l’inspiration, une seule à l’expiration"
           }
         }
       }
@@ -299914,7 +299938,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La connexion n’a pas abouti. Essaie de rapprocher les téléphones encore une fois."
+            "value" : "Ça n’a pas connecté. Essaie de rapprocher les téléphones de nouveau."
           }
         }
       }
@@ -300074,7 +300098,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "tempo, note sur la forme"
+            "value" : "tempo, note sur la technique"
           }
         }
       }
@@ -300396,7 +300420,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Début de la vérification : mode Conduite ou « Commencer le trajet »"
+            "value" : "Début de la vérification : mode de concentration Conduite ou « Commencer un trajet »"
           }
         }
       }
@@ -301866,7 +301890,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Résumés nutritionnels par jour (totaux de calories, de macronutriments et de micronutriments, noms des repas)"
+            "value" : "Résumés nutritionnels par jour (totaux de calories, de macros et de micronutriments, noms des repas)"
           }
         }
       }
@@ -302160,7 +302184,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tes cibles quotidiennes de calories et de macronutriments"
+            "value" : "Tes cibles quotidiennes de calories et de macros"
           }
         }
       }
@@ -302244,7 +302268,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tes entraînements au fil du temps (noms, séries, rép. et poids tels que notés, durée, effort)"
+            "value" : "Tes entraînements au fil du temps (noms, séries, rép. et charges telles que notées, durée, effort)"
           }
         }
       }
@@ -304203,7 +304227,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poids"
+            "value" : "Charge"
           }
         }
       }
@@ -306873,7 +306897,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lieux emblématiques : %1$lld sur %2$lld"
+            "value" : "Sites : %1$lld sur %2$lld"
           }
         }
       }
@@ -311553,7 +311577,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quelle maison celle-ci remplace-t-elle?"
+            "value" : "Quelle maison remplacer?"
           }
         }
       }
@@ -312435,7 +312459,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ma feuille est dans les bagages. On s’envole!"
+            "value" : "Ma feuille est prête. On s’envole!"
           }
         }
       }
@@ -313149,7 +313173,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@! On vient de loin."
+            "value" : "%@! On en a fait, du chemin."
           }
         }
       }
@@ -314157,7 +314181,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "C’est le plus grand endroit que j’ai vu."
+            "value" : "C’est le plus grand endroit que j’aie vu."
           }
         }
       }
@@ -315753,7 +315777,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le brouillard se lève là où tu marches, à partir d’aujourd’hui. Désactive-le dans Réglages."
+            "value" : "Le brouillard se lève là où tu marches, à partir d’aujourd’hui. Désactive-le dans « Réglages »."
           }
         }
       }
@@ -317702,7 +317726,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commencer un entraînement ici"
+            "value" : "S’entraîner ici"
           }
         }
       }
@@ -318277,7 +318301,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "À toi seulement · 10 par jour · elles apparaissent ce soir"
+            "value" : "À toi seulement · 10 par jour · visibles ce soir"
           }
         }
       }
@@ -319327,7 +319351,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Commence une rencontre ou joins-toi à une, en personne"
+            "value" : "Commence ou rejoins une rencontre, en personne"
           }
         }
       }
@@ -320259,13 +320283,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "D’après ton %lld repas ici"
+                  "value" : "D’après %lld repas noté ici"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "D’après tes %lld repas ici"
+                  "value" : "D’après %lld repas notés ici"
                 }
               }
             }
@@ -320653,13 +320677,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Rien de prévu pour l’instant. Fernlet peut préparer quelque chose avec le %lld élément de ce lieu."
+                  "value" : "Rien de prévu pour l’instant. Fernlet peut préparer quelque chose avec l’équipement de ce lieu (%lld élément)."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Rien de prévu pour l’instant. Fernlet peut préparer quelque chose avec les %lld éléments de ce lieu."
+                  "value" : "Rien de prévu pour l’instant. Fernlet peut préparer quelque chose avec l’équipement de ce lieu (%lld éléments)."
                 }
               }
             }
@@ -320734,7 +320758,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rien d’enregistré ici pour l’instant. Ça apparaîtra quand tu auras fait quelques entraînements, courses, randonnées ou repas ici."
+            "value" : "Rien d’enregistré ici pour l’instant. Ça apparaîtra après quelques entraînements, courses, randonnées ou repas ici."
           }
         }
       }
@@ -321422,7 +321446,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une marche, un café ou un repas où tes amis à proximité peuvent se joindre à toi"
+            "value" : "Une marche, un café ou un repas ouvert aux amis à proximité"
           }
         }
       }
@@ -330874,7 +330898,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Présence » est désactivé dans « Amis à proximité »."
+            "value" : "« Présence » est désactivée dans « Amis à proximité »."
           }
         }
       }
