@@ -221,7 +221,8 @@ extension FernletStore {
         let markers = worldPlaceMarkers(near: nil).markers
         let clearing = NatureFogClearing(lifted: worldFog.visibleCells, uncovered: worldUncoveredCells(markers: markers),
                                          veils: veils.veils(for: self), driven: worldFog.drivenCells)
-        return WatchMapGround(clearing: clearing, terrain: .home(worldFog.atlas.openedAtlas, shore: worldFog.atlas.drawnShore))
+        return WatchMapGround(clearing: clearing, terrain: .home(worldFog.atlas.openedAtlas, shore: worldFog.atlas.drawnShore,
+                                                                      rivers: worldFog.atlas.drawnRivers))
     }
 
     /// The map history, or the saved lines its worn paths come from, was deleted here: the piece on the watch goes too, as
