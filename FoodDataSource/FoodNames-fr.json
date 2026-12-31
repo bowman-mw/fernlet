@@ -2733,7 +2733,7 @@
    "Aliments pour bébés, légumes et fruits, en pot, haricots verts et pomme"
   ],
   "Babyfood, vegetables and fruit, zucchini and apple": [
-   "Aliments pour bébés, légumes et fruits, courgette et pomme"
+   "Aliments pour bébés, légumes et fruits, zucchini et pomme"
   ],
   "Babyfood, vegetables, beets, strained": [
    "Aliments pour bébés, légumes, betteraves, en purée fine"
@@ -9579,7 +9579,7 @@
    "Pain, blé entier, préparé selon une recette, grillé"
   ],
   "Bread, zucchini": [
-   "Pain, aux courgettes"
+   "Pain, aux zucchinis"
   ],
   "Breadfruit, cooked": [
    "Fruit à pain, cuit"
@@ -11061,7 +11061,7 @@
    "Gâteau ou petit gâteau, blanc, sans glaçage"
   ],
   "Cake or cupcake, zucchini": [
-   "Gâteau ou petit gâteau, aux courgettes"
+   "Gâteau ou petit gâteau, aux zucchinis"
   ],
   "Cake, Boston cream pie": [
    "Gâteau, tarte à la crème de Boston"
@@ -12933,7 +12933,7 @@
    "Céréales, prêt à manger, Special K : Satisfaction, Kellogg’s"
   ],
   "Cereal, ready to eat, Special K: with Red Berries, Kellogg's": [
-   "Céréales, prêt à manger, Special K : aux fruits rouges, Kellogg’s"
+   "Céréales, prêt à manger, Special K : aux petits fruits, Kellogg’s"
   ],
   "Cereal, ready to eat, Spelt Flakes, Nature's Path": [
    "Céréales, prêt à manger, Flocons d’épeautre, Nature’s Path"
@@ -19020,7 +19020,7 @@
    "Crème de blé, ordinaire ou rapide, faite avec de l’eau, sans gras ajouté"
   ],
   "Cream of zucchini soup (crema de calabacín)": [
-   "Crème de courgettes (crema de calabacín)"
+   "Crème de zucchinis (crema de calabacín)"
   ],
   "Cream puff shell, prepared from recipe": [
    "Coque de chou à la crème, préparée selon une recette"
@@ -27603,7 +27603,7 @@
    "KFC, poulet frit, ORIGINAL RECIPE, aile, viande seulement, peau et panure enlevées"
   ],
   "KFC, Popcorn Chicken": [
-   "KFC, poulet pop-corn"
+   "KFC, poulet maïs soufflé"
   ],
   "KFC, biscuit": [
    "KFC, biscuit sec"
@@ -31209,7 +31209,7 @@
    "Muffin, blé entier"
   ],
   "Muffin, zucchini": [
-   "Muffin, aux courgettes"
+   "Muffin, aux zucchinis"
   ],
   "Muffins, English, mixed-grain (includes granola)": [
    "Muffins, anglais, multigrains (comprend le granola)"
@@ -44418,7 +44418,7 @@
    "Courge, d’été, à cou tors et à cou droit, crue"
   ],
   "Squash, summer, green, zucchini, includes skin, raw": [
-   "Courge, d’été, verte, aux courgettes, avec la peau, crue"
+   "Courge, d’été, verte, aux zucchinis, avec la peau, crue"
   ],
   "Squash, summer, scallop, cooked, boiled, drained, with salt": [
    "Courge, d’été, pétoncle, cuite, bouillie, égouttée, avec sel"
@@ -44436,25 +44436,25 @@
    "Courge, d’été, jaune, avec la peau, crue"
   ],
   "Squash, summer, zucchini, includes skin, cooked, boiled, drained, with salt": [
-   "Courge, d’été, aux courgettes, avec la peau, cuite, bouillie, égouttée, avec sel"
+   "Courge, d’été, aux zucchinis, avec la peau, cuite, bouillie, égouttée, avec sel"
   ],
   "Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt": [
-   "Courge, d’été, aux courgettes, avec la peau, cuite, bouillie, égouttée, sans sel"
+   "Courge, d’été, aux zucchinis, avec la peau, cuite, bouillie, égouttée, sans sel"
   ],
   "Squash, summer, zucchini, includes skin, frozen, cooked, boiled, drained, with salt": [
-   "Courge, d’été, aux courgettes, avec la peau, surgelée, cuite, bouillie, égouttée, avec sel"
+   "Courge, d’été, aux zucchinis, avec la peau, surgelée, cuite, bouillie, égouttée, avec sel"
   ],
   "Squash, summer, zucchini, includes skin, frozen, cooked, boiled, drained, without salt": [
-   "Courge, d’été, aux courgettes, avec la peau, surgelée, cuite, bouillie, égouttée, sans sel"
+   "Courge, d’été, aux zucchinis, avec la peau, surgelée, cuite, bouillie, égouttée, sans sel"
   ],
   "Squash, summer, zucchini, includes skin, frozen, unprepared": [
-   "Courge, d’été, aux courgettes, avec la peau, surgelée, non préparée"
+   "Courge, d’été, aux zucchinis, avec la peau, surgelée, non préparée"
   ],
   "Squash, summer, zucchini, includes skin, raw": [
-   "Courge, d’été, aux courgettes, avec la peau, crue"
+   "Courge, d’été, aux zucchinis, avec la peau, crue"
   ],
   "Squash, summer, zucchini, italian style, canned": [
-   "Courge, d’été, aux courgettes, à l’italienne, en conserve"
+   "Courge, d’été, aux zucchinis, à l’italienne, en conserve"
   ],
   "Squash, winter, acorn, baked": [
    "Courge, d’hiver, variété poivrée, cuite au four"
@@ -44547,7 +44547,7 @@
    "Courge, d’hiver, spaghetti, crue"
   ],
   "Squash, zucchini, baby, raw": [
-   "Courge, aux courgettes, bébé, crue"
+   "Courge, aux zucchinis, bébé, crue"
   ],
   "Squid (calamari), frozen, tubes only": [
    "Calmar (calamar), surgelé, tubes seulement"
@@ -49941,10 +49941,10 @@
    "Frites de manioc"
   ],
   "Zucchini, battered and fried": [
-   "Courgette, en pâte à frire et frite"
+   "Zucchini, en pâte à frire et frite"
   ],
   "Zucchini, pickled": [
-   "Courgette, dans le vinaigre"
+   "Zucchini, dans le vinaigre"
   ],
   "Zwieback": [
    "Zwieback"

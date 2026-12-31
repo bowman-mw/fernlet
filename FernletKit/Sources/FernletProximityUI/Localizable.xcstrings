@@ -374,7 +374,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enregistrer aussi les photos gardées dans Photos"
+            "value" : "Enregis­trer aussi les photos gardées dans Photos"
           }
         }
       }
@@ -416,7 +416,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Impossible d’enregistrer ton choix. Rien n’a été perdu. Réessaie."
+            "value" : "Impossible d’enregis­trer ton choix. Rien n’a été perdu. Réessaie."
           }
         }
       }
@@ -1457,7 +1457,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Impossible d’enregistrer dans ta photothèque. Réessaie."
+            "value" : "Impossible d’enregis­trer dans ta photothèque. Réessaie."
           }
         }
       }
@@ -1583,7 +1583,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet a besoin d’accéder à ta photothèque pour enregistrer des photos. Ouvre Réglages pour autoriser l’accès."
+            "value" : "Fernlet a besoin d’accéder à ta photothèque pour enregis­trer des photos. Ouvre Réglages pour autoriser l’accès."
           }
         }
       }

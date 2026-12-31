@@ -525,7 +525,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prochain entraînement"
+            "value" : "Prochain entraî­nement"
           }
         }
       }
@@ -560,7 +560,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement prêt"
+            "value" : "Aucun entraî­nement prêt"
           }
         }
       }
@@ -629,7 +629,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvre la respiration lente sur ta montre."
+            "value" : "Ouvre la respi­ration lente sur ta montre."
           }
         }
       }
@@ -950,7 +950,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement"
+            "value" : "Entraî­nement"
           }
         }
       }

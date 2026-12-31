@@ -902,7 +902,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pour révoquer cet accès (%@), ouvre Réglages > Confidentialité et sécurité > Santé > Fernlet. iOS ne permet pas aux apps de révoquer directement les autorisations de Santé."
+            "value" : "Pour révoquer cet accès (%@), ouvre Réglages > Confiden­tialité et sécurité > Santé > Fernlet. iOS ne permet pas aux apps de révoquer directement les autorisations de Santé."
           }
         }
       }
@@ -1112,7 +1112,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lit le sommeil, la fréquence cardiaque au repos, la variabilité de la fréquence cardiaque, la fréquence respiratoire et la température au poignet pendant le sommeil, pour que le compagnon tienne compte de la récupération."
+            "value" : "Lit le sommeil, la fréquence cardiaque au repos, la varia­bilité de la fréquence cardiaque, la fréquence respiratoire et la température au poignet pendant le sommeil, pour que le compagnon tienne compte de la récupé­ration."
           }
         }
       }
@@ -1700,7 +1700,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "suivi des entraînements"
+            "value" : "suivi des entraî­nements"
           }
         }
       }
@@ -1742,7 +1742,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lit et écrit les entraînements dans Santé pour que Fernlet et Forme restent synchronisés."
+            "value" : "Lit et écrit les entraî­nements dans Santé pour que Fernlet et Forme restent synchronisés."
           }
         }
       }
@@ -1784,7 +1784,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Suivi des entraînements"
+            "value" : "Suivi des entraî­nements"
           }
         }
       }

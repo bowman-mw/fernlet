@@ -765,7 +765,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Impossible de mettre ton entraînement à jour pour l’instant. Réessaie dans un moment."
+            "value" : "Impossible de mettre ton entraî­nement à jour pour l’instant. Réessaie dans un moment."
           }
         }
       }
@@ -1391,7 +1391,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Terminer l’entraînement"
+            "value" : "Terminer l’entraî­nement"
           }
         }
       }
@@ -2341,7 +2341,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement n’est en cours, alors il n’y a pas de repos à modifier."
+            "value" : "Aucun entraî­nement n’est en cours, alors il n’y a pas de repos à modifier."
           }
         }
       }
@@ -2375,7 +2375,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement en cours : pas de repos à passer."
+            "value" : "Aucun entraî­nement en cours : pas de repos à passer."
           }
         }
       }
@@ -2409,7 +2409,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement en cours : pas de série à terminer."
+            "value" : "Aucun entraî­nement en cours : pas de série à terminer."
           }
         }
       }
@@ -2444,7 +2444,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun entraînement n’est en cours, alors il n’y a rien à reprendre."
+            "value" : "Aucun entraî­nement n’est en cours, alors il n’y a rien à reprendre."
           }
         }
       }
@@ -2903,7 +2903,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Repos passé : ton entraînement est terminé."
+            "value" : "Repos passé : ton entraî­nement est terminé."
           }
         }
       }
@@ -3940,7 +3940,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "C’était la dernière série : ton entraînement est terminé."
+            "value" : "C’était la dernière série : ton entraî­nement est terminé."
           }
         }
       }
@@ -4485,7 +4485,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement"
+            "value" : "Entraî­nement"
           }
         }
       }
@@ -4855,7 +4855,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton entraînement est déjà terminé, alors il n’y a pas de repos à modifier."
+            "value" : "Ton entraî­nement est déjà terminé, alors il n’y a pas de repos à modifier."
           }
         }
       }
@@ -4896,7 +4896,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton entraînement est déjà terminé, alors il n’y a pas de repos à passer."
+            "value" : "Ton entraî­nement est déjà terminé, alors il n’y a pas de repos à passer."
           }
         }
       }
@@ -4937,7 +4937,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton entraînement est déjà terminé, alors il n’y a pas de série à terminer."
+            "value" : "Ton entraî­nement est déjà terminé, alors il n’y a pas de série à terminer."
           }
         }
       }
@@ -4972,7 +4972,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton entraînement est déjà terminé, alors il n’y a rien à reprendre."
+            "value" : "Ton entraî­nement est déjà terminé, alors il n’y a rien à reprendre."
           }
         }
       }
@@ -5007,7 +5007,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton entraînement a repris."
+            "value" : "Ton entraî­nement a repris."
           }
         }
       }
@@ -5042,7 +5042,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton entraînement n’est pas en pause, alors il n’y a rien à reprendre."
+            "value" : "Ton entraî­nement n’est pas en pause, alors il n’y a rien à reprendre."
           }
         }
       }

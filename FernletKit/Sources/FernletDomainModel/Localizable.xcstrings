@@ -794,7 +794,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement du tronc"
+            "value" : "Entraî­nement du tronc"
           }
         }
       }
@@ -878,7 +878,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement croisé"
+            "value" : "Entraî­nement croisé"
           }
         }
       }
@@ -1760,7 +1760,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Préparation et récupération"
+            "value" : "Prépa­ration et récupé­ration"
           }
         }
       }
@@ -3818,7 +3818,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement"
+            "value" : "Entraî­nement"
           }
         }
       }
@@ -3860,7 +3860,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "D’après tes entraînements"
+            "value" : "D’après tes entraî­nements"
           }
         }
       }
@@ -4309,7 +4309,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ce plan modifie %1$lld entraînements que tu avais déjà planifiés. Fernlet en accepte %2$lld au maximum."
+            "value" : "Ce plan modifie %1$lld entraî­nements que tu avais déjà planifiés. Fernlet en accepte %2$lld au maximum."
           }
         }
       }
@@ -4561,7 +4561,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une modification à « un entraînement planifié » ne change rien; elle sera ignorée."
+            "value" : "Une modification à « un entraî­nement planifié » ne change rien; elle sera ignorée."
           }
         }
       }
@@ -4645,7 +4645,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une modification à « un entraînement planifié » contient un exercice sans nom."
+            "value" : "Une modification à « un entraî­nement planifié » contient un exercice sans nom."
           }
         }
       }
@@ -4939,7 +4939,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deux modifications visent le même entraînement planifié; Fernlet ne peut pas appliquer les deux."
+            "value" : "Deux modifications visent le même entraî­nement planifié; Fernlet ne peut pas appliquer les deux."
           }
         }
       }
@@ -5065,7 +5065,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ça ne ressemble pas à un plan d’entraînement Fernlet."
+            "value" : "Ça ne ressemble pas à un plan d’entraî­nement Fernlet."
           }
         }
       }
@@ -5149,7 +5149,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un remplacement doit dire ce que l’entraînement devient, et celui-ci n’indique aucun exercice."
+            "value" : "Un remplacement doit dire ce que l’entraî­nement devient, et celui-ci n’indique aucun exercice."
           }
         }
       }
@@ -5905,7 +5905,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ce titre d’entraînement compte %1$lld caractères. Fernlet en accepte %2$lld au maximum."
+            "value" : "Ce titre d’entraî­nement compte %1$lld caractères. Fernlet en accepte %2$lld au maximum."
           }
         }
       }
@@ -11767,7 +11767,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Récupération"
+            "value" : "Récupé­ration"
           }
         }
       }
@@ -13237,7 +13237,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Contient de l’information visée par la Licence du gouvernement ouvert – Canada."
+            "value" : "Contient de l’infor­mation visée par la Licence du gouvernement ouvert – Canada."
           }
         }
       }
@@ -13909,7 +13909,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mouvement doux, cardio et repères de récupération."
+            "value" : "Mouvement doux, cardio et repères de récupé­ration."
           }
         }
       }
@@ -13951,7 +13951,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Récupération"
+            "value" : "Récupé­ration"
           }
         }
       }
@@ -14035,7 +14035,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Repos, hydratation et soins en douceur."
+            "value" : "Repos, hydra­tation et soins en douceur."
           }
         }
       }
@@ -14077,7 +14077,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mouvement axé sur la récupération, avec un peu de force légère au choix."
+            "value" : "Mouvement axé sur la récupé­ration, avec un peu de force légère au choix."
           }
         }
       }
@@ -14119,7 +14119,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Préparation sportive"
+            "value" : "Prépa­ration sportive"
           }
         }
       }
@@ -14161,7 +14161,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De l’énergie pour l’entraînement · riche en protéines (~1,6 g/kg)"
+            "value" : "De l’énergie pour l’entraî­nement · riche en protéines (~1,6 g/kg)"
           }
         }
       }
@@ -14245,7 +14245,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement propre à ton sport, avec force et conditionnement."
+            "value" : "Entraî­nement propre à ton sport, avec force et conditionnement."
           }
         }
       }
@@ -14707,7 +14707,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jours de force en alternance avec cardio et récupération."
+            "value" : "Jours de force en alternance avec cardio et récupé­ration."
           }
         }
       }
@@ -17701,7 +17701,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement"
+            "value" : "Entraî­nement"
           }
         }
       }
@@ -19452,7 +19452,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Après l’entraînement"
+            "value" : "Après l’entraî­nement"
           }
         }
       }
@@ -19494,7 +19494,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Avant l’entraînement"
+            "value" : "Avant l’entraî­nement"
           }
         }
       }
@@ -20964,7 +20964,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Glucides"
+            "value" : "Glu­cides"
           }
         }
       }
@@ -21426,7 +21426,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Protéines"
+            "value" : "Proté­ines"
           }
         }
       }
@@ -23970,7 +23970,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je n’ai pas trouvé de données de recette Fernlet dans ce texte. Les recettes partagées en texte sont faites pour être lues. Pour en enregistrer une, demande qu’on te l’envoie avec « Envoyer dans Messages » ou par partage à proximité, ou copie son lien « Source » et touche « Coller l’URL »."
+            "value" : "Je n’ai pas trouvé de données de recette Fernlet dans ce texte. Les recettes partagées en texte sont faites pour être lues. Pour en enregis­trer une, demande qu’on te l’envoie avec « Envoyer dans Messages » ou par partage à proximité, ou copie son lien « Source » et touche « Coller l’URL »."
           }
         }
       }
@@ -38376,7 +38376,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement : %@"
+            "value" : "Entraî­nement : %@"
           }
         }
       }
@@ -38628,7 +38628,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Récupération"
+            "value" : "Récupé­ration"
           }
         }
       }
@@ -38712,7 +38712,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement"
+            "value" : "Entraî­nement"
           }
         }
       }
@@ -40017,7 +40017,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enchaînement de récupération"
+            "value" : "Enchaînement de récupé­ration"
           }
         }
       }
@@ -40143,7 +40143,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Préparation sportive"
+            "value" : "Prépa­ration sportive"
           }
         }
       }
@@ -41040,7 +41040,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enchaînement de récupération"
+            "value" : "Enchaînement de récupé­ration"
           }
         }
       }
@@ -47293,7 +47293,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : c’est stable. Après des années d’entraînement, c’est de la force bien gardée. Continue comme ça, ou change la formule quand tu veux."
+            "value" : "%@ : c’est stable. Après des années d’entraî­nement, c’est de la force bien gardée. Continue comme ça, ou change la formule quand tu veux."
           }
         }
       }
@@ -47773,7 +47773,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : la progression est plus lente maintenant, et c’est la courbe normale quand la force se bâtit. Le plan d’aujourd’hui reste tel quel."
+            "value" : "%@ : la progres­sion est plus lente maintenant, et c’est la courbe normale quand la force se bâtit. Le plan d’aujourd’hui reste tel quel."
           }
         }
       }
@@ -47815,7 +47815,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : la progression est plus lente maintenant. À ce stade, garder sa force stable compte aussi comme un progrès. Le plan d’aujourd’hui reste tel quel."
+            "value" : "%@ : la progres­sion est plus lente maintenant. À ce stade, garder sa force stable compte aussi comme un progrès. Le plan d’aujourd’hui reste tel quel."
           }
         }
       }
@@ -49435,7 +49435,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fait à partir de l’entraînement d’un ami."
+            "value" : "Fait à partir de l’entraî­nement d’un ami."
           }
         }
       }

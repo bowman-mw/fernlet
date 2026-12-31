@@ -164,7 +164,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les données scellées ne peuvent plus être ouvertes sur cet appareil. Réinitialise le verrouillage de l’app pour continuer."
+            "value" : "Les données scellées ne peuvent plus être ouvertes sur cet appareil. Réinitialise le verrouil­lage de l’app pour continuer."
           }
         }
       }
@@ -206,7 +206,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La clé enregistrée sur ce téléphone est dans un ancien format que Fernlet n’ouvre plus. Réinitialise le verrouillage de l’app pour continuer."
+            "value" : "La clé enregistrée sur ce téléphone est dans un ancien format que Fernlet n’ouvre plus. Réinitialise le verrouil­lage de l’app pour continuer."
           }
         }
       }
@@ -710,7 +710,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le verrouillage de l’app n’est pas configuré."
+            "value" : "Le verrouil­lage de l’app n’est pas configuré."
           }
         }
       }
@@ -836,7 +836,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Désactiver le code retirerait ton appareil de récupération, et il détient la seule clé de tes entrées d’avant ce verrouillage de l’app. Pour continuer, retire d’abord l’appareil de récupération."
+            "value" : "Désactiver le code retirerait ton appareil de récupé­ration, et il détient la seule clé de tes entrées d’avant ce verrouil­lage de l’app. Pour continuer, retire d’abord l’appareil de récupé­ration."
           }
         }
       }
@@ -878,7 +878,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trop de tentatives échouées. Réinitialise le verrouillage de l’app."
+            "value" : "Trop de tentatives échouées. Réinitialise le verrouil­lage de l’app."
           }
         }
       }

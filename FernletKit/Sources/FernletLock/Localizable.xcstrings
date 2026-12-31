@@ -206,7 +206,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Configure un appareil de récupération avant de choisir cette réponse."
+            "value" : "Configure un appareil de récupé­ration avant de choisir cette réponse."
           }
         }
       }
@@ -248,7 +248,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton appareil de récupération détient la clé d’avant ce verrouillage de l’app. Configure-le de nouveau avant de choisir ceci."
+            "value" : "Ton appareil de récupé­ration détient la clé d’avant ce verrouil­lage de l’app. Configure-le de nouveau avant de choisir ceci."
           }
         }
       }
@@ -374,7 +374,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton code de contrainte ne peut pas être tapé avec ce type de verrouillage. Retire ou change d’abord ton code de contrainte."
+            "value" : "Ton code de contrainte ne peut pas être tapé avec ce type de verrouil­lage. Retire ou change d’abord ton code de contrainte."
           }
         }
       }
@@ -416,7 +416,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Change ta réponse de contrainte avant de retirer ton appareil de récupération."
+            "value" : "Change ta réponse de contrainte avant de retirer ton appareil de récupé­ration."
           }
         }
       }
@@ -458,7 +458,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le code de cet appareil de récupération n’était pas valide. Numérise-le de nouveau."
+            "value" : "Le code de cet appareil de récupé­ration n’était pas valide. Numérise-le de nouveau."
           }
         }
       }
@@ -542,7 +542,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun appareil de récupération n’est configuré pour ce téléphone."
+            "value" : "Aucun appareil de récupé­ration n’est configuré pour ce téléphone."
           }
         }
       }

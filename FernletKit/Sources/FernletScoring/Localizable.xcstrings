@@ -1256,7 +1256,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La récupération compte aussi comme un soin."
+            "value" : "La récupé­ration compte aussi comme un soin."
           }
         }
       }
@@ -1550,7 +1550,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cherche l’information, pas la perfection."
+            "value" : "Cherche l’infor­mation, pas la perfection."
           }
         }
       }

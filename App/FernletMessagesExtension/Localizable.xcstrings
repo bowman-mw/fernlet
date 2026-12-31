@@ -122,7 +122,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Parcourir tes entraînements"
+            "value" : "Parcourir tes entraî­nements"
           }
         }
       }
@@ -644,7 +644,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement Fernlet"
+            "value" : "Entraî­nement Fernlet"
           }
         }
       }
@@ -746,7 +746,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu ouvrir cette recette pour la vérification."
+            "value" : "Fernlet n’a pas pu ouvrir cette recette pour la vérifi­cation."
           }
         }
       }
@@ -788,7 +788,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu ouvrir ce plan d’entraînement pour la vérification."
+            "value" : "Fernlet n’a pas pu ouvrir ce plan d’entraî­nement pour la vérifi­cation."
           }
         }
       }
@@ -830,7 +830,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu préparer cet élément pour la vérification."
+            "value" : "Fernlet n’a pas pu préparer cet élément pour la vérifi­cation."
           }
         }
       }
@@ -872,7 +872,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu préparer cette recette pour la vérification."
+            "value" : "Fernlet n’a pas pu préparer cette recette pour la vérifi­cation."
           }
         }
       }
@@ -914,7 +914,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu préparer ce plan d’entraînement pour la vérification."
+            "value" : "Fernlet n’a pas pu préparer ce plan d’entraî­nement pour la vérifi­cation."
           }
         }
       }
@@ -1040,7 +1040,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvre Fernlet pour vérifier cet élément avant de l’enregistrer."
+            "value" : "Ouvre Fernlet pour vérifier cet élément avant de l’enregis­trer."
           }
         }
       }
@@ -1250,7 +1250,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînements"
+            "value" : "Entraî­nements"
           }
         }
       }
@@ -1292,7 +1292,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu lire la vérification du transport Messages."
+            "value" : "Fernlet n’a pas pu lire la vérifi­cation du transport Messages."
           }
         }
       }
@@ -1334,7 +1334,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet n’a pas pu préparer la vérification du transport Messages."
+            "value" : "Fernlet n’a pas pu préparer la vérifi­cation du transport Messages."
           }
         }
       }
@@ -1376,7 +1376,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La vérification du transport Messages est trop volumineuse."
+            "value" : "La vérifi­cation du transport Messages est trop volumineuse."
           }
         }
       }
@@ -1586,7 +1586,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plan d’entraînement Fernlet"
+            "value" : "Plan d’entraî­nement Fernlet"
           }
         }
       }
@@ -1628,7 +1628,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plan d’entraînement Fernlet · %@"
+            "value" : "Plan d’entraî­nement Fernlet · %@"
           }
         }
       }
@@ -2345,7 +2345,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Choisis un plan d’entraînement à partager."
+            "value" : "Choisis un plan d’entraî­nement à partager."
           }
         }
       }
@@ -2513,7 +2513,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouverture de Fernlet pour la vérification…"
+            "value" : "Ouverture de Fernlet pour la vérifi­cation…"
           }
         }
       }
@@ -2711,7 +2711,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trop long pour une carte, donc joint comme fichier d’entraînement Fernlet."
+            "value" : "Trop long pour une carte, donc joint comme fichier d’entraî­nement Fernlet."
           }
         }
       }
@@ -2753,7 +2753,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plan d’entraînement inséré."
+            "value" : "Plan d’entraî­nement inséré."
           }
         }
       }
@@ -2867,7 +2867,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Partager un entraînement Fernlet"
+            "value" : "Partager un entraî­nement Fernlet"
           }
         }
       }
@@ -2951,7 +2951,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Partager un entraînement"
+            "value" : "Partager un entraî­nement"
           }
         }
       }
@@ -3168,13 +3168,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld entraînement"
+                  "value" : "%lld entraî­nement"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld entraînements"
+                  "value" : "%lld entraî­nements"
                 }
               }
             }

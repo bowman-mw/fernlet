@@ -38,7 +38,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Confirme la suppression en tapant SUPPRIMER ou en refaisant la vérification biométrique."
+            "value" : "Confirme la suppression en tapant SUPPRIMER ou en refaisant la vérifi­cation biométrique."
           }
         }
       }
@@ -248,7 +248,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La synchronisation iCloud n’a pas pu démarrer sur cet iPhone, alors rien ne se synchronise en ce moment. Tes entrées sont en sécurité sur cet iPhone, et Fernlet continue d’essayer."
+            "value" : "La synchro­nisation iCloud n’a pas pu démarrer sur cet iPhone, alors rien ne se synchronise en ce moment. Tes entrées sont en sécurité sur cet iPhone, et Fernlet continue d’essayer."
           }
         }
       }
@@ -290,7 +290,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La synchronisation iCloud est activée, mais cet iPhone n’est pas connecté à iCloud, alors rien ne se synchronise encore. Tes entrées sont en sécurité sur cet iPhone et commenceront à se synchroniser dès que tu te connecteras à iCloud dans l’app Réglages."
+            "value" : "La synchro­nisation iCloud est activée, mais cet iPhone n’est pas connecté à iCloud, alors rien ne se synchronise encore. Tes entrées sont en sécurité sur cet iPhone et commenceront à se synchroniser dès que tu te connecteras à iCloud dans l’app Réglages."
           }
         }
       }

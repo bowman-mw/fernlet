@@ -164,7 +164,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réinitialiser le verrouillage"
+            "value" : "Réinitialiser le verrouil­lage"
           }
         }
       }
@@ -248,7 +248,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Déverrouillage biométrique (facultatif)"
+            "value" : "Déverrouil­lage biométrique (facultatif)"
           }
         }
       }
@@ -332,7 +332,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Choisis un type de verrouillage"
+            "value" : "Choisis un type de verrouil­lage"
           }
         }
       }
@@ -836,7 +836,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "J’ai compris : configurer le verrouillage"
+            "value" : "J’ai compris : configurer le verrouil­lage"
           }
         }
       }
@@ -920,7 +920,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Si tu oublies ton code, ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet ne pourront plus jamais être ouverts. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée dans « Confidentialité et données », elle garde une copie chiffrée que tu peux restaurer après une réinitialisation, avant d’ajouter de nouvelles entrées."
+            "value" : "Si tu oublies ton code, ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet ne pourront plus jamais être ouverts. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée dans « Confiden­tialité et données », elle garde une copie chiffrée que tu peux restaurer après une réinitialisation, avant d’ajouter de nouvelles entrées."
           }
         }
       }
@@ -1046,7 +1046,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Active la sauvegarde scellée pour le journal, le cycle et le journal d’intimité dans « Confidentialité et données » pour garder une copie chiffrée qui survit. Les notes de la boîte à soucis ne sont jamais sauvegardées et sont toujours perdues."
+            "value" : "Active la sauvegarde scellée pour le journal, le cycle et le journal d’intimité dans « Confiden­tialité et données » pour garder une copie chiffrée qui survit. Les notes de la boîte à soucis ne sont jamais sauvegardées et sont toujours perdues."
           }
         }
       }
@@ -1088,7 +1088,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il n’existe aucun moyen de récupération"
+            "value" : "Il n’existe aucun moyen de récupé­ration"
           }
         }
       }
@@ -1172,7 +1172,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton code était correct. La clé de la Secure Enclave de cet appareil, la seule chose qui peut ouvrir tes notes scellées de journal, de cycle et d’intimité, a disparu. Réinitialiser le verrouillage de l’app ne ramène pas ces notes; ça efface le verrouillage pour que tu puisses utiliser Fernlet de nouveau."
+            "value" : "Ton code était correct. La clé de la Secure Enclave de cet appareil, la seule chose qui peut ouvrir tes notes scellées de journal, de cycle et d’intimité, a disparu. Réinitialiser le verrouil­lage de l’app ne ramène pas ces notes; ça efface le verrouil­lage pour que tu puisses utiliser Fernlet de nouveau."
           }
         }
       }
@@ -1382,7 +1382,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Configurer le verrouillage"
+            "value" : "Configurer le verrouil­lage"
           }
         }
       }
@@ -1424,7 +1424,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet a déplacé la clé de ton journal, de ton historique du cycle et de tes entrées d’intimité scellés dans la Secure Enclave de cet iPhone, d’où elle ne peut pas être copiée hors de l’appareil. Ces entrées sont maintenant perdues si cet iPhone est effacé, si sa Secure Enclave est réinitialisée ou s’il est restauré sur un appareil de remplacement, même avec le bon code. Active la sauvegarde scellée dans « Confidentialité et données » pour garder une copie chiffrée qui survit."
+            "value" : "Fernlet a déplacé la clé de ton journal, de ton historique du cycle et de tes entrées d’intimité scellés dans la Secure Enclave de cet iPhone, d’où elle ne peut pas être copiée hors de l’appareil. Ces entrées sont maintenant perdues si cet iPhone est effacé, si sa Secure Enclave est réinitialisée ou s’il est restauré sur un appareil de remplacement, même avec le bon code. Active la sauvegarde scellée dans « Confiden­tialité et données » pour garder une copie chiffrée qui survit."
           }
         }
       }
@@ -1718,7 +1718,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés définitivement. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée, restaure-la ensuite à partir de « Confidentialité et données », avant d’ajouter de nouvelles entrées."
+            "value" : "Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés définitivement. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée, restaure-la ensuite à partir de « Confiden­tialité et données », avant d’ajouter de nouvelles entrées."
           }
         }
       }
@@ -1760,7 +1760,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réinitialiser le verrouillage?"
+            "value" : "Réinitialiser le verrouil­lage?"
           }
         }
       }
@@ -1844,7 +1844,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ton verrouillage de l’app et ses notes ont été détruits, mais l’espace scellé n’a pas pu être recréé. Relance Fernlet."
+            "value" : "Ton verrouil­lage de l’app et ses notes ont été détruits, mais l’espace scellé n’a pas pu être recréé. Relance Fernlet."
           }
         }
       }
@@ -1886,7 +1886,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verrouillage réinitialisé"
+            "value" : "Verrouil­lage réinitialisé"
           }
         }
       }
@@ -1928,7 +1928,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu dois réinitialiser le verrouillage de l’app pour continuer. Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés."
+            "value" : "Tu dois réinitialiser le verrouil­lage de l’app pour continuer. Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés."
           }
         }
       }
@@ -2012,7 +2012,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ te permet de déverrouiller rapidement sans entrer ton code. Ton code reste requis pour modifier les réglages de verrouillage."
+            "value" : "%@ te permet de déverrouiller rapidement sans entrer ton code. Ton code reste requis pour modifier les réglages de verrouil­lage."
           }
         }
       }
@@ -2684,7 +2684,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Configurer le verrouillage"
+            "value" : "Configurer le verrouil­lage"
           }
         }
       }
@@ -2726,7 +2726,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verrouillage configuré. %@ n’a pas pu être activé : tu peux l’activer dans « Réglages → Verrouillage de l’app »."
+            "value" : "Verrouil­lage configuré. %@ n’a pas pu être activé : tu peux l’activer dans « Réglages → Verrouil­lage de l’app »."
           }
         }
       }
@@ -2768,7 +2768,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verrouillage configuré."
+            "value" : "Verrouil­lage configuré."
           }
         }
       }
@@ -3104,7 +3104,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La clé de cet iPhone pour tes entrées privées a disparu, alors elles ne peuvent pas être ouvertes ici. La réinitialisation vide « Privé » pour que tu puisses l’utiliser de nouveau. Elle ne ramène pas ces entrées, mais si la sauvegarde scellée est activée, tu peux la restaurer ensuite à partir de « Confidentialité et données », avant d’ajouter de nouvelles entrées."
+            "value" : "La clé de cet iPhone pour tes entrées privées a disparu, alors elles ne peuvent pas être ouvertes ici. La réinitialisation vide « Privé » pour que tu puisses l’utiliser de nouveau. Elle ne ramène pas ces entrées, mais si la sauvegarde scellée est activée, tu peux la restaurer ensuite à partir de « Confiden­tialité et données », avant d’ajouter de nouvelles entrées."
           }
         }
       }
@@ -3307,7 +3307,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vérification de ton code"
+            "value" : "Vérifi­cation de ton code"
           }
         }
       }
@@ -3643,7 +3643,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verrouillage Fernlet"
+            "value" : "Verrouil­lage Fernlet"
           }
         }
       }
