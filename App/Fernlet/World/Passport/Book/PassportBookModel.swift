@@ -201,6 +201,7 @@ nonisolated enum PassportBookDates {
         case .english: return "\(day) \(months[month])"
         case .spanish: return "\(day) de \(months[month])"
         case .german: return "\(day). \(months[month])"
+        case .french: return "\(PassportDates.frenchDay(day)) \(months[month])"
         }
     }
 

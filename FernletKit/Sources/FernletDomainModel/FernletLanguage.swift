@@ -35,6 +35,9 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
     case spanish = "es"
     /// German as written in Germany, read in Austria and Switzerland too.
     case german = "de"
+    /// French — Canadian French only (`fr-CA`, Quebec's words; the owner's pick, 2026-12-30). The code is the
+    /// language's, so a phone set to any French resolves here.
+    case french = "fr"
 
     /// The language's English name, as prompt vocabulary ("Write your reply in Spanish."). Frozen
     /// English: the on-device model reads it inside English instructions, and no screen draws it.
@@ -43,6 +46,7 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
         case .english: "English"
         case .spanish: "Spanish"
         case .german: "German"
+        case .french: "French"
         }
     }
 
@@ -78,13 +82,15 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
     public static let app: FernletLanguage = appLanguage(preferredLocalizations: Bundle.main.preferredLocalizations)
 
     /// What Fernlet's hand-grouped numbers ("24,850 km") put between thousands in a localization: "." in
-    /// Spain's Spanish (`es`) and German (`de`), "," in English, Mexico's (`es-MX`) and Latin America's (`es-419`). `es-419` is
+    /// Spain's Spanish (`es`) and German (`de`), a non-breaking space in Canadian French (`fr-CA`), "," in English,
+    /// Mexico's (`es-MX`) and Latin America's (`es-419`). `es-419` is
     /// Mexico's copy (the owner's call, 2026-11-13), so it groups as Mexico does (the owner's call, 2026-12-01).
     ///
     /// - Parameter localization: A bundle localization identifier ("en", "es", "es-MX", "es-419").
     public static func thousandsSeparator(localization: String) -> String {
         let language = FernletLanguage(identifier: localization)
         if language == .german { return "." }
+        if language == .french { return "\u{00A0}" }
         guard language == .spanish else { return "," }
         let region = Locale(identifier: localization).region?.identifier
         return region == "MX" || region == "419" ? "," : "."

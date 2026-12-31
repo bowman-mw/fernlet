@@ -29,14 +29,16 @@ struct AIPromptLanguageTests {
         #expect(FernletLanguage(identifier: "de") == .german)
         #expect(FernletLanguage(identifier: "de-AT") == .german)
         #expect(FernletLanguage(identifier: "en-GB") == .english)
-        #expect(FernletLanguage(identifier: "fr") == nil)
+        #expect(FernletLanguage(identifier: "fr-CA") == .french)
+        #expect(FernletLanguage(identifier: "fr") == .french)
+        #expect(FernletLanguage(identifier: "it") == nil)
         #expect(FernletLanguage(identifier: "Base") == nil)
         #expect(FernletLanguage(identifier: "  ") == nil)
     }
 
     @Test func theAppLanguageIsTheFirstShippedLocalizationFernletKnows() {
-        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["fr", "es", "en"]) == .spanish)
-        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["fr"]) == .english)
+        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["it", "es", "en"]) == .spanish)
+        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["it"]) == .english)
         #expect(FernletLanguage.appLanguage(preferredLocalizations: []) == .english)
         // The test host ships English alone, so the process constant is English, and so is every prompt.
         #expect(FernletLanguage.app == .english)
@@ -44,8 +46,8 @@ struct AIPromptLanguageTests {
     }
 
     @Test func promptNamesAreFrozenEnglish() {
-        #expect(FernletLanguage.allCases.map(\.rawValue) == ["en", "es", "de"])
-        #expect(FernletLanguage.allCases.map(\.promptName) == ["English", "Spanish", "German"])
+        #expect(FernletLanguage.allCases.map(\.rawValue) == ["en", "es", "de", "fr"])
+        #expect(FernletLanguage.allCases.map(\.promptName) == ["English", "Spanish", "German", "French"])
     }
 
     // MARK: - The gate

@@ -265,6 +265,7 @@ let package = Package(
                 // identity. Built only by Scripts/food-catalog/food_names.py from FoodDataSource/FoodNames-*.json.
                 .copy("Resources/FoodNames-es.sqlite"),
                 .copy("Resources/FoodNames-de.sqlite"),
+                .copy("Resources/FoodNames-fr.sqlite"),
             ]
         ),
         // Layer 2.5 — shared sealed-storage substrate on the PROTECTED side of the
