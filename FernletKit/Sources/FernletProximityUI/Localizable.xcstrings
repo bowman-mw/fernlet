@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo guardar ninguna de las fotos seleccionadas."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "所选图片都无法保存。"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Tus amigos se quedan en tu lista para la buena vibra y los próximos convivios. Es solo para ti: no se les avisará, elijas lo que elijas."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "好友会留在你的列表里，方便传递好心情和下次聚会。这只有你知道，无论怎么选，对方都不会收到通知。"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conservar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保留"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "Se queda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已保留"
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "se conocieron juntando teléfonos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "碰手机认识的"
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "¿Conservar como amigos?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保留为好友？"
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Qué buen rato!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "聚得很开心！"
           }
         }
       }
@@ -268,6 +316,12 @@
             "state" : "translated",
             "value" : "Guardar también las conservadas en Fotos"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同时将保留的照片存到“照片”"
+          }
         }
       }
     },
@@ -297,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo guardar tu elección. No se perdió nada. Inténtalo de nuevo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法保存你的选择。什么都没有丢失。请重试。"
           }
         }
       }
@@ -375,6 +435,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除全部 %lld 张"
+          }
         }
       }
     },
@@ -405,6 +471,12 @@
             "state" : "translated",
             "value" : "Se eliminarán de este teléfono. Tus amigos conservan sus propias copias."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "它们会从本机移除。好友仍保留各自的副本。"
+          }
         }
       }
     },
@@ -434,6 +506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar esta foto compartida?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除这张共享图片？"
           }
         }
       }
@@ -512,6 +590,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除 %lld 张共享图片？"
+          }
         }
       }
     },
@@ -541,6 +625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminarla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除"
           }
         }
       }
@@ -572,6 +662,12 @@
             "state" : "translated",
             "value" : "Terminando el convivio..."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在结束聚会…"
+          }
         }
       }
     },
@@ -601,6 +697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se guarda nada de este convivio hasta que elijas. Las fotos que no conserves se eliminan de este teléfono."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在你做出选择之前，本次聚会的任何内容都不会保存。未保留的照片会从本机删除。"
           }
         }
       }
@@ -632,6 +734,12 @@
             "state" : "translated",
             "value" : "Conservar seleccionadas"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保留所选"
+          }
         }
       }
     },
@@ -661,6 +769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora no se pueden conservar porque Fernlet no puede leer tus fotos guardadas. Puedes eliminar estas o decidir más tarde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已保存的照片无法读取，现在无法保留。你可以删除这些照片，或稍后再选。"
           }
         }
       }
@@ -692,6 +806,12 @@
             "state" : "translated",
             "value" : "Ahora no"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以后再说"
+          }
         }
       }
     },
@@ -721,6 +841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reportar…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "举报…"
           }
         }
       }
@@ -752,6 +878,12 @@
             "state" : "translated",
             "value" : "Guardando en Fotos..."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在存到“照片”…"
+          }
         }
       }
     },
@@ -781,6 +913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotos ocultas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "照片已隐藏"
           }
         }
       }
@@ -812,6 +950,12 @@
             "state" : "translated",
             "value" : "Toca dos veces para elegir si la conservas."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点两下以选择保留或不保留。"
+          }
         }
       }
     },
@@ -842,6 +986,12 @@
             "state" : "translated",
             "value" : "Foto de %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 拍的照片"
+          }
         }
       }
     },
@@ -871,6 +1021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisar fotos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "查看图片"
           }
         }
       }
@@ -949,6 +1105,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 张照片无法打开，已移除。"
+          }
         }
       }
     },
@@ -978,6 +1140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo guardar ninguna de las fotos seleccionadas. Puede que estén dañadas: intenta elegir otras."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "所选图片都无法保存。它们可能已损坏，请换几张试试。"
           }
         }
       }
@@ -1009,6 +1177,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo guardar esta foto. Puede que esté dañada."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这张图片无法保存，可能已损坏。"
+          }
         }
       }
     },
@@ -1038,6 +1212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo guardar en tu fototeca. Inténtalo de nuevo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法存到你的照片图库。请重试。"
           }
         }
       }
@@ -1069,6 +1249,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "好"
+          }
         }
       }
     },
@@ -1099,6 +1285,12 @@
             "state" : "translated",
             "value" : "Abrir Configuración"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开设置"
+          }
         }
       }
     },
@@ -1128,6 +1320,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet necesita acceso a tu fototeca para guardar fotos. Abre Configuración para darle acceso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 需要访问你的照片图库才能保存照片。请打开设置授予权限。"
           }
         }
       }

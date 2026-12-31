@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "La autenticación biométrica falló."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "生物识别验证失败。"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La autenticación biométrica no está disponible."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法使用生物识别验证。"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo acceder al hardware de seguridad de este dispositivo. Asegúrate de que el iPhone esté desbloqueado e inténtalo de nuevo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法访问本设备的安全硬件。请确认 iPhone 已解锁，然后重试。"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos sellados ya no se pueden abrir en este dispositivo. Restablece el bloqueo de la app para continuar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本设备已无法打开密封数据。请重置应用锁以继续。"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "La clave guardada en este teléfono está en un formato antiguo que Fernlet ya no abre. Restablece el bloqueo de la app para continuar."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本机保存的密钥是旧格式，Fernlet 已无法打开。请重置应用锁以继续。"
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld h."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多。请 %lld 小时后重试。"
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld min."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多。请 %lld 分钟后重试。"
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld s."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多。请 %lld 秒后重试。"
           }
         }
       }
@@ -268,6 +316,12 @@
             "state" : "translated",
             "value" : "Fernlet no puede abrir esto ahora. Inténtalo de nuevo en un momento."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 现在无法打开此内容。请稍后重试。"
+          }
         }
       }
     },
@@ -297,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privado aún no está configurado en este iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 iPhone 尚未设置“私密”。"
           }
         }
       }
@@ -328,6 +388,12 @@
             "state" : "translated",
             "value" : "Error interno: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "内部错误：%@"
+          }
         }
       }
     },
@@ -357,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código incorrecto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码错误。"
           }
         }
       }
@@ -388,6 +460,12 @@
             "state" : "translated",
             "value" : "Falló la operación %1$@ del llavero: %2$@ (%3$d)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "钥匙串 %1$@ 操作失败：%2$@（%3$d）。"
+          }
         }
       }
     },
@@ -417,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falló la operación %1$@ del llavero con el estado %2$d."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "钥匙串 %1$@ 操作失败，状态码 %2$d。"
           }
         }
       }
@@ -448,6 +532,12 @@
             "state" : "translated",
             "value" : "El llavero no está disponible. Configura un código en el dispositivo e inténtalo de nuevo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "钥匙串不可用。请设置设备密码，然后重试。"
+          }
         }
       }
     },
@@ -477,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La app está bloqueada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "应用锁已锁定。"
           }
         }
       }
@@ -508,6 +604,12 @@
             "state" : "translated",
             "value" : "El bloqueo de la app no está configurado."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚未设置应用锁。"
+          }
         }
       }
     },
@@ -537,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo confirmar que eres tú, así que no se configuró el código."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法确认是你本人，因此未设置密码。"
           }
         }
       }
@@ -568,6 +676,12 @@
             "state" : "translated",
             "value" : "Fernlet tiene que revisar las entradas privadas de este iPhone antes de configurar un código."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置密码前，Fernlet 需要先检查本 iPhone 上的私密条目。"
+          }
         }
       }
     },
@@ -597,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivar el código quitaría tu dispositivo de recuperación, y ese dispositivo guarda la única clave de tus entradas de antes de este bloqueo de la app. Para continuar, primero quita el dispositivo de recuperación."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关闭密码会移除你的恢复设备，而应用锁启用之前的条目，只有它持有密钥。如要继续，请先移除恢复设备。"
           }
         }
       }
@@ -628,6 +748,12 @@
             "state" : "translated",
             "value" : "Demasiados intentos fallidos. Restablece el bloqueo de la app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "失败次数过多。请重置应用锁。"
+          }
         }
       }
     },
@@ -657,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirma que eres tú antes de configurar un código."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置密码前，请确认是你本人。"
           }
         }
       }

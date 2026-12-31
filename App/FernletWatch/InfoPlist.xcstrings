@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Fernlet muestra tu frecuencia cardiaca en tu reloj durante un entrenamiento guiado."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 会在跟练时在手表上显示你的心率。"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
             "state" : "translated",
             "value" : "El Apple Watch lo necesita para que Fernlet pueda dirigir un entrenamiento en tu muñeca. Tu iPhone guarda el entrenamiento terminado."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Watch 需要此权限，Fernlet 才能在你的手腕上运行训练。完成的训练由 iPhone 保存。"
+          }
         }
       }
     },
@@ -84,6 +96,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 会在地图上显示你的位置，并测量你在这块手表上开始的户外跑步、步行或骑行的距离和爬升。iPhone 收到后，手表上不会保留任何内容。"
           }
         }
       }

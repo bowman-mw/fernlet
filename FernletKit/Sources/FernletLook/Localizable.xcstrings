@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "Arcilla"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "陶土色"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Musgo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "苔藓绿"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Ciruela"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "梅子紫"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "海蓝"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "Sol"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "日光黄"
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abedul"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "桦木"
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "Cerezo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "樱桃木"
+          }
         }
       }
     },
@@ -238,6 +280,12 @@
             "state" : "translated",
             "value" : "Roble"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "橡木"
+          }
         }
       }
     },
@@ -267,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nogal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "胡桃木"
           }
         }
       }

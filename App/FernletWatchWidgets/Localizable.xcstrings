@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "%@ está durmiendo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 睡着了"
+          }
         }
       }
     },
@@ -43,6 +49,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está bien"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 还不错"
           }
         }
       }
@@ -67,6 +79,12 @@
             "state" : "translated",
             "value" : "%@ está descansando"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 在休息"
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está radiante"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 状态很好"
           }
         }
       }
@@ -113,6 +137,12 @@
             "state" : "translated",
             "value" : "%@ está cansado"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 累了"
+          }
         }
       }
     },
@@ -135,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no se siente bien"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 不太舒服"
           }
         }
       }
@@ -165,6 +201,12 @@
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
         }
       }
     },
@@ -187,6 +229,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unos %lld min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "约 %lld 分钟"
           }
         }
       }
@@ -211,6 +259,12 @@
             "state" : "translated",
             "value" : "Agregar una botella de agua"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "添加一瓶水"
+          }
         }
       }
     },
@@ -232,6 +286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agrega una botella de agua al registro de hoy en Fernlet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "向今天的 Fernlet 日记添加一瓶水。"
           }
         }
       }
@@ -256,6 +316,12 @@
             "state" : "translated",
             "value" : "Dormido"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "睡着了"
+          }
         }
       }
     },
@@ -278,6 +344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respirar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "呼吸"
           }
         }
       }
@@ -302,6 +374,12 @@
             "state" : "translated",
             "value" : "Hecho por hoy"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天已完成"
+          }
         }
       }
     },
@@ -323,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar una botella de agua"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录一瓶水"
           }
         }
       }
@@ -347,6 +431,12 @@
             "state" : "translated",
             "value" : "Siguiente entrenamiento"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下次训练"
+          }
         }
       }
     },
@@ -369,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay entrenamiento listo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂无可开始的训练"
           }
         }
       }
@@ -393,6 +489,12 @@
             "state" : "translated",
             "value" : "Bien"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还好"
+          }
         }
       }
     },
@@ -414,6 +516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre la respiración lenta en tu reloj."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在手表上打开慢呼吸。"
           }
         }
       }
@@ -438,6 +546,12 @@
             "state" : "translated",
             "value" : "Día de descanso"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息日"
+          }
         }
       }
     },
@@ -460,6 +574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansando"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息中"
           }
         }
       }
@@ -490,6 +610,12 @@
             "state" : "translated",
             "value" : "Serie %1$lld de %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld 组，共 %2$lld 组"
+          }
         }
       }
     },
@@ -512,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enfermo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "生病"
           }
         }
       }
@@ -536,6 +668,12 @@
             "state" : "translated",
             "value" : "Radiante"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "很好"
+          }
         }
       }
     },
@@ -559,6 +697,12 @@
             "state" : "translated",
             "value" : "Cansado"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "累了"
+          }
         }
       }
     },
@@ -581,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agua"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "水"
           }
         }
       }
@@ -610,6 +760,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "%1$lld / %2$lld"
           }
         }
@@ -729,6 +885,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld 瓶"
+          }
         }
       }
     },
@@ -752,6 +914,12 @@
             "state" : "translated",
             "value" : "Bajando el ritmo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "准备入睡"
+          }
         }
       }
     },
@@ -774,6 +942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练"
           }
         }
       }

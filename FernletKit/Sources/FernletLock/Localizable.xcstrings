@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "Desbloquear Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解锁 Fernlet"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La contraseña debe tener entre 8 y 64 caracteres"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码须为 8-64 个字符"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "El PIN debe tener exactamente 4 dígitos"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 码必须正好是 4 位数字"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El PIN debe tener exactamente 6 dígitos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 码必须正好是 6 位数字"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "Configura un dispositivo de recuperación antes de elegir esta respuesta."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择此响应前，请先设置恢复设备。"
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu dispositivo de recuperación tiene la clave de antes de este bloqueo de la app. Vuelve a configurarlo antes de elegir esta opción."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的恢复设备持有的是当前应用锁之前的密钥。请重新设置恢复设备，再选择此项。"
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "Tu código de coacción tiene que ser distinto de tu código."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "胁迫密码必须与你的密码不同。"
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a ingresar tu código para cambiar esto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请再次输入密码以更改此项。"
           }
         }
       }
@@ -268,6 +316,12 @@
             "state" : "translated",
             "value" : "Tu código de coacción no se puede ingresar con ese tipo de bloqueo. Primero quita o cambia tu código de coacción."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这种锁无法输入你的胁迫密码。请先移除或更改胁迫密码。"
+          }
         }
       }
     },
@@ -297,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia la respuesta de tu código de coacción antes de quitar tu dispositivo de recuperación."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "移除恢复设备前，请先更改胁迫响应。"
           }
         }
       }
@@ -328,6 +388,12 @@
             "state" : "translated",
             "value" : "El código de ese dispositivo de recuperación no era válido. Escanéalo de nuevo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该恢复设备的代码无效。请重新扫描。"
+          }
         }
       }
     },
@@ -358,6 +424,12 @@
             "state" : "translated",
             "value" : "Esa clave no coincide con los datos sellados de este teléfono, así que no se instaló."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该密钥与本机的密封数据不匹配，因此未安装。"
+          }
         }
       }
     },
@@ -387,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este teléfono no tiene un dispositivo de recuperación configurado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本机没有设置恢复设备。"
           }
         }
       }

@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "Confirma el borrado escribiendo BORRAR o usando de nuevo la verificación biométrica."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请输入“删除”或再次使用生物识别验证，以确认删除。"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia sesión en iCloud para revisar o borrar los datos de Fernlet en la nube."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "登录 iCloud 后才能查看或删除 Fernlet 的云端数据。"
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo terminar la operación de iCloud: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法完成 iCloud 操作：%@"
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En este momento iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 目前没有把你其他设备上的更改发送到这台 iPhone。这台 iPhone 上的内容都很安全，Fernlet 会继续尝试。"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "iCloud no aceptó los últimos cambios de este iPhone, así que por ahora solo están en este iPhone. Aquí no se perdió nada, y Fernlet lo sigue intentando."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 没有接收这台 iPhone 上的最新更改，因此它们暂时只保存在这台 iPhone 上。这里什么都没丢，Fernlet 会继续尝试。"
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La sincronización con iCloud no pudo iniciar en este iPhone, así que por ahora no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这台 iPhone 上的 iCloud 同步未能启动，因此目前没有在同步任何内容。你的记录安全地保存在这台 iPhone 上，Fernlet 会继续尝试。"
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "La sincronización con iCloud está activada, pero este iPhone no tiene una sesión de iCloud iniciada, así que todavía no se sincroniza nada. Tus registros están a salvo en este iPhone y empiezan a sincronizarse cuando inicies sesión en iCloud en la app Configuración."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 同步已打开，但这台 iPhone 没有登录 iCloud，因此还没有同步任何内容。你的记录安全地保存在这台 iPhone 上，在“设置”App 中登录 iCloud 后就会开始同步。"
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo abrir tus registros locales. Tus datos no se eliminaron. Desbloquea tu dispositivo si acabas de reiniciarlo, libera espacio si hace falta e inténtalo de nuevo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法打开你的本地记录。你的数据没有被删除。如果设备刚刚重启，请先解锁；必要时清理出一些储存空间，然后重试。"
           }
         }
       }
