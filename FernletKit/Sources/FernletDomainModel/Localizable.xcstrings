@@ -11253,6 +11253,12 @@
             "state" : "translated",
             "value" : "FDA de Taiwán"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "台湾食药署"
+          }
         }
       }
     },
@@ -11426,6 +11432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuente: Administración de Alimentos y Medicamentos de Taiwán, datos de composición de alimentos, 2026 (Open Government Data License)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "来源：台湾食品药物管理署，食品营养成分数据，2026（Open Government Data License）。"
           }
         }
       }

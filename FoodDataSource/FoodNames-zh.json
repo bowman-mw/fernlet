@@ -1040,6 +1040,9 @@
   "Antipasto with ham, fish, cheese, vegetables": [
    "火腿意式前菜拼盘，鱼，奶酪，蔬菜"
   ],
+  "Ants climbing a tree (glass noodles with ground pork; mayi shang shu)": [
+   "蚂蚁上树"
+  ],
   "Apple & Cheese Tray": [
    "苹果奶酪拼盘"
   ],
@@ -3062,6 +3065,12 @@
   "Baobab powder": [
    "猴面包树果粉"
   ],
+  "Baozi, pork (steamed bun with pork filling; zhurou baozi)": [
+   "猪肉包子"
+  ],
+  "Baozi, vegetable (greens, mushroom and tofu; sucai bao)": [
+   "素菜包"
+  ],
   "Barbacoa, beef (slow-cooked shredded beef; barbacoa de res)": [
    "墨西哥慢炖肉 (Barbacoa)，牛肉（慢炖手撕牛肉；barbacoa de res）"
   ],
@@ -3253,6 +3262,9 @@
   ],
   "Bean sprouts, raw": [
    "豆芽，生"
+  ],
+  "Bean sprouts, stir-fried with vinegar (chao douya)": [
+   "炒豆芽"
   ],
   "Beans and brown rice": [
    "豆子糙米饭"
@@ -3815,6 +3827,9 @@
   "Beef and noodles, no sauce": [
    "牛肉面，不加酱"
   ],
+  "Beef and potato stew, Chinese style (tudou dun niurou)": [
+   "土豆炖牛肉"
+  ],
   "Beef and potatoes with cheese sauce": [
    "奶酪酱牛肉土豆"
   ],
@@ -3869,8 +3884,14 @@
   "Beef as ingredient in recipes": [
    "作为菜谱配料的牛肉"
   ],
+  "Beef brisket with tomato (fanqie niunan)": [
+   "番茄牛腩"
+  ],
   "Beef burgundy": [
    "勃艮第红酒炖牛肉"
+  ],
+  "Beef chow fun (dry-fried rice noodles; ganchao niuhe)": [
+   "干炒牛河"
   ],
   "Beef chow mein or chop suey with noodles": [
    "牛肉杂碎炒面"
@@ -7496,6 +7517,9 @@
   "Beef, tenderloin steak, raw": [
    "牛肉，里脊牛排，生"
   ],
+  "Beef-filled flatbread (niurou xianbing)": [
+   "牛肉馅饼"
+  ],
   "Beer": [
    "啤酒"
   ],
@@ -8522,6 +8546,9 @@
   "Big Mac (McDonalds)": [
    "巨无霸（McDonalds）"
   ],
+  "Big plate chicken, Xinjiang (dapanji)": [
+   "大盘鸡"
+  ],
   "Birria broth (consomé, with a little beef; consomé de birria)": [
    "比里亚炖肉清汤（consomé，含少量牛肉；consomé de birria）"
   ],
@@ -8780,6 +8807,9 @@
   "Bockwurst, pork, veal, raw": [
    "德式白香肠 (Bockwurst)，猪肉，小牛肉，生"
   ],
+  "Bok choy, stir-fried (qingchao xiaobaicai)": [
+   "清炒小白菜"
+  ],
   "Bologna": [
    "博洛尼亚香肠"
   ],
@@ -8857,6 +8887,24 @@
   ],
   "Brains": [
    "脑花"
+  ],
+  "Braised beef noodle soup (hongshao niurou mian)": [
+   "红烧牛肉面"
+  ],
+  "Braised chicken with potato and mushroom (huangmen ji)": [
+   "黄焖鸡"
+  ],
+  "Braised eggplant (hongshao qiezi)": [
+   "红烧茄子"
+  ],
+  "Braised pig's feet (hongshao zhuti)": [
+   "红烧猪蹄"
+  ],
+  "Braised pork over rice (lurou fan)": [
+   "卤肉饭"
+  ],
+  "Braised prawns (youmen daxia)": [
+   "油焖大虾"
   ],
   "Brandy": [
    "白兰地"
@@ -9716,6 +9764,9 @@
   "Broccoli slaw salad": [
    "西兰花丝沙拉"
   ],
+  "Broccoli with garlic (suanrong xilanhua)": [
+   "蒜蓉西兰花"
+  ],
   "Broccoli, Chinese, cooked": [
    "西兰花，中国芥兰，熟"
   ],
@@ -9862,6 +9913,9 @@
   ],
   "Bubbaloo Gum": [
    "Bubbaloo 口香糖"
+  ],
+  "Bubble tea with milk and tapioca pearls (zhenzhu naicha)": [
+   "珍珠奶茶"
   ],
   "Buckwheat": [
    "荞麦"
@@ -11315,6 +11369,9 @@
   "Candied fruit": [
    "蜜饯水果"
   ],
+  "Candied sweet potato (basi digua)": [
+   "拔丝地瓜"
+  ],
   "Candies, 5TH AVENUE Candy Bar": [
    "糖果，5TH AVENUE 糖果棒"
   ],
@@ -12143,6 +12200,9 @@
   "Celery juice": [
    "芹菜汁"
   ],
+  "Celery with dried tofu (qincai chao xianggan)": [
+   "芹菜炒香干"
+  ],
   "Celery, boiled, drained": [
    "芹菜，煮，沥干"
   ],
@@ -12172,6 +12232,9 @@
   ],
   "Cemita, beef milanesa (sesame roll, avocado, string cheese, chipotle; cemita de milanesa)": [
    "墨西哥芝麻面包三明治 (Cemita)，炸牛肉排（芝麻面包，牛油果，手撕奶酪，烟熏辣椒；cemita de milanesa）"
+  ],
+  "Century egg, duck (pidan; songhua dan)": [
+   "松花蛋"
   ],
   "Cereal or Granola bar, NFS": [
    "谷物棒或格兰诺拉棒，未具体说明"
@@ -14822,6 +14885,9 @@
   "Chicken feet": [
    "鸡爪"
   ],
+  "Chicken feet in black bean sauce (chizhi fengzhua)": [
+   "豉汁凤爪"
+  ],
   "Chicken fillet biscuit, from fast food": [
    "鸡柳比司吉，快餐店"
   ],
@@ -15316,6 +15382,9 @@
   ],
   "Chicken spread": [
    "鸡肉抹酱"
+  ],
+  "Chicken stewed with mushrooms (xiaoji dun mogu)": [
+   "小鸡炖蘑菇"
   ],
   "Chicken tenders or strips, NFS": [
    "鸡柳或鸡肉条，未具体说明"
@@ -16418,6 +16487,9 @@
   "Chitterlings": [
    "猪肠"
   ],
+  "Chive pocket (chive and egg turnover; jiucai hezi)": [
+   "韭菜盒子"
+  ],
   "Chives, freeze-dried": [
    "细香葱，冻干"
   ],
@@ -16565,6 +16637,9 @@
   "Chokecherries, raw, pitted (Shoshone Bannock)": [
    "美洲稠李，生，去核（肖肖尼-班诺克族）"
   ],
+  "Chongqing chili chicken (laziji)": [
+   "辣子鸡"
+  ],
   "Chop suey, with meat, canned": [
    "杂碎，加肉，罐装"
   ],
@@ -16696,6 +16771,9 @@
   ],
   "Classic mixed vegetables, frozen, cooked, no added fat": [
    "经典什锦蔬菜，冷冻，熟，未加油脂"
+  ],
+  "Claypot rice with cured sausage (lawei baozaifan)": [
+   "腊味煲仔饭"
   ],
   "Clementine, raw": [
    "克莱门氏小柑橘，生"
@@ -17156,8 +17234,20 @@
   "Coffee, pre-sweetened with sugar": [
    "咖啡，预加糖"
   ],
+  "Cola chicken wings (kele jichi)": [
+   "可乐鸡翅"
+  ],
   "Cold Brew Premium Coffee Drink With Cream": [
    "冷萃精品咖啡饮料含奶油"
+  ],
+  "Cold starch jelly with chili oil (liangfen)": [
+   "凉粉"
+  ],
+  "Cold tofu with preserved egg (pidan doufu)": [
+   "皮蛋豆腐"
+  ],
+  "Cold tofu with scallion (xiaocong ban doufu)": [
+   "小葱拌豆腐"
   ],
   "Coleslaw": [
    "凉拌卷心菜沙拉"
@@ -17218,6 +17308,9 @@
   ],
   "Congee": [
    "粥"
+  ],
+  "Congee, preserved egg and pork (pidan shourou zhou)": [
+   "皮蛋瘦肉粥"
   ],
   "Congee, with egg": [
    "粥，加鸡蛋"
@@ -19229,6 +19322,9 @@
   "Croissants, cheese": [
    "可颂，奶酪"
   ],
+  "Crossing-the-bridge rice noodles (guoqiao mixian)": [
+   "过桥米线"
+  ],
   "Croutons": [
    "面包丁"
   ],
@@ -19388,6 +19484,12 @@
   "Cucumber, with peel, raw": [
    "黄瓜，带皮，生"
   ],
+  "Cumin lamb (ziran yangrou)": [
+   "孜然羊肉"
+  ],
+  "Cured pork belly (larou)": [
+   "腊肉"
+  ],
   "Cured pork belly (panceta curada)": [
    "腌猪五花（panceta curada）"
   ],
@@ -19414,6 +19516,9 @@
   ],
   "Custard": [
    "卡仕达"
+  ],
+  "Custard bun (naihuangbao)": [
+   "奶黄包"
   ],
   "Custard-apple, (bullock's-heart), raw": [
    "番荔枝，（牛心果），生"
@@ -19594,6 +19699,9 @@
   ],
   "Dal": [
    "印度豆糊 (Dal)"
+  ],
+  "Dan dan noodles (dandan mian)": [
+   "担担面"
   ],
   "Dandelion greens, cooked": [
    "蒲公英叶，熟"
@@ -19919,6 +20027,9 @@
   "Desserts, rennin, vanilla, dry mix": [
    "甜点，凝乳酶甜点，香草味，预拌粉"
   ],
+  "Di san xian (fried potato, eggplant and pepper)": [
+   "地三鲜"
+  ],
   "Dill weed, fresh": [
    "莳萝叶，新鲜"
   ],
@@ -20029,6 +20140,9 @@
   ],
   "Double hamburger, on white bun, 2 small patties": [
    "双层汉堡，白汉堡面包，2 块小肉饼"
+  ],
+  "Double-skin milk (shuangpi nai)": [
+   "双皮奶"
   ],
   "Doughnut (donut), cake-type, chocolate, sugared or glazed": [
    "甜甜圈，蛋糕型，巧克力，裹糖或糖衣"
@@ -20201,6 +20315,9 @@
   "Drumstick pods, raw": [
    "辣木荚，生"
   ],
+  "Duck blood, raw (yaxue)": [
+   "鸭血"
+  ],
   "Duck egg, cooked": [
    "鸭蛋，熟"
   ],
@@ -20338,6 +20455,9 @@
   ],
   "Egg foo yung, NFS": [
    "芙蓉蛋，未具体说明"
+  ],
+  "Egg fried rice (dan chaofan)": [
+   "蛋炒饭"
   ],
   "Egg omelet or scrambled egg, NS as to fat": [
    "蛋卷或炒蛋，未说明油脂类型"
@@ -20750,6 +20870,9 @@
   "Egg substitute, powder": [
    "代蛋品，粉状"
   ],
+  "Egg tart (danta)": [
+   "蛋挞"
+  ],
   "Egg white omelet, scrambled, or fried, NS as to fat": [
    "蛋白蛋卷，炒，或煎，未说明油脂类型"
   ],
@@ -20996,6 +21119,9 @@
   "Egg, yolk, raw, frozen, sugared, pasteurized": [
    "鸡蛋，蛋黄，生，冷冻，加糖，巴氏杀菌"
   ],
+  "Egg-filled flatbread (jidan guanbing)": [
+   "鸡蛋灌饼"
+  ],
   "Eggnog": [
    "蛋奶酒"
   ],
@@ -21044,6 +21170,9 @@
   "Eggplant, raw": [
    "茄子，生"
   ],
+  "Eggs with garlic chives (jiucai chao jidan)": [
+   "韭菜炒鸡蛋"
+  ],
   "Eggs, Grade A, Large, egg white": [
    "鸡蛋，A 级，大号，蛋白"
   ],
@@ -21055,6 +21184,9 @@
   ],
   "Eggs, scrambled, frozen mixture": [
    "鸡蛋，炒，冷冻混合物"
+  ],
+  "Eight-treasure porridge (babao zhou)": [
+   "八宝粥"
   ],
   "Einkorn, grain, dry, raw": [
    "一粒小麦，谷粒，干，生"
@@ -21898,6 +22030,9 @@
   ],
   "Fish with cream or white sauce, not tuna or lobster": [
    "奶油酱或白酱鱼，非金枪鱼或龙虾"
+  ],
+  "Fish with pickled mustard greens (suancai yu)": [
+   "酸菜鱼"
   ],
   "Fish with tomato-based sauce": [
    "番茄酱汁鱼"
@@ -23573,20 +23708,32 @@
   "Fried mushrooms": [
    "炸蘑菇"
   ],
+  "Fried noodles with egg (jidan chaomian)": [
+   "鸡蛋炒面"
+  ],
   "Fried okra": [
    "炸秋葵"
   ],
   "Fried onion rings": [
    "炸洋葱圈"
   ],
+  "Fried rice vermicelli (chao mifen)": [
+   "炒米粉"
+  ],
   "Fried seafood sandwich": [
    "炸海鲜三明治"
+  ],
+  "Fried sticky rice cake with brown sugar (hongtang ciba)": [
+   "红糖糍粑"
   ],
   "Fried stuffed potatoes, Puerto Rican style": [
    "炸酿馅土豆，波多黎各风味"
   ],
   "Fried summer squash, yellow or green": [
    "炸西葫芦，黄色或绿色"
+  ],
+  "Fried wheat gluten, unseasoned (you mianjin)": [
+   "油面筋"
   ],
   "Frijoles charros (pinto beans with bacon, chorizo and tomato)": [
    "Frijoles charros（培根花斑豆，西班牙辣肠和番茄）"
@@ -25931,6 +26078,9 @@
   "Guavas, strawberry, raw": [
    "番石榴，草莓，生"
   ],
+  "Guilin rice noodles (Guilin mifen)": [
+   "桂林米粉"
+  ],
   "Guinea hen, meat and skin, raw": [
    "珍珠鸡，带皮肉，生"
   ],
@@ -25954,6 +26104,9 @@
   ],
   "Gums, seed gums (includes locust bean, guar)": [
    "食用胶，种子胶（含刺槐豆胶，瓜尔胶）"
+  ],
+  "Guotie (pan-fried pork dumplings)": [
+   "锅贴"
   ],
   "Gyro sandwich": [
    "希腊旋转烤肉三明治"
@@ -25996,6 +26149,9 @@
   ],
   "HUNGRY MAN, Salisbury Steak With Gravy, frozen, unprepared": [
    "HUNGRY MAN，肉汁索尔兹伯里牛肉饼，冷冻，未经制备"
+  ],
+  "Hairtail, raw (daiyu)": [
+   "带鱼"
   ],
   "Hake fillets, frozen, raw (merluza; merluza congelada)": [
    "无须鳕鱼柳，冷冻，生（merluza；merluza congelada）"
@@ -26234,6 +26390,12 @@
   "Hamburger, on white bun, 1 small patty": [
    "汉堡，白汉堡面包，1 块小肉饼"
   ],
+  "Hand-torn cabbage, stir-fried (shousi baocai)": [
+   "手撕包菜"
+  ],
+  "Har gow (steamed shrimp dumplings)": [
+   "虾饺"
+  ],
   "Hard cider": [
    "苹果酒"
   ],
@@ -26251,6 +26413,9 @@
   ],
   "Haw, scarlet, meat and skin, raw": [
    "山楂，绯红，带皮肉，生"
+  ],
+  "Hawthorn, dried (shanzha gan)": [
+   "山楂干"
   ],
   "Hayacas, Puerto Rican style": [
    "波多黎各粽 (Hayacas)，波多黎各风味"
@@ -26290,6 +26455,9 @@
   ],
   "Hollandaise sauce": [
    "荷兰酱"
+  ],
+  "Home-style tofu (jiachang doufu)": [
+   "家常豆腐"
   ],
   "Hominy, canned, white": [
    "去皮玉米，罐装，白"
@@ -26347,6 +26515,12 @@
   ],
   "Hot Thai sauce": [
    "泰式辣酱"
+  ],
+  "Hot and sour glass noodles (suanla fen)": [
+   "酸辣粉"
+  ],
+  "Hot and sour shredded potato (suanla tudousi)": [
+   "酸辣土豆丝"
   ],
   "Hot chocolate / cocoa, NFS": [
    "热巧克力/热可可，未具体说明"
@@ -26497,6 +26671,12 @@
   ],
   "Hot dog, vegetarian": [
    "热狗，素食"
+  ],
+  "Hot dry noodles, Wuhan (reganmian)": [
+   "热干面"
+  ],
+  "Hot oil noodles, Shaanxi (youpo mian)": [
+   "油泼面"
   ],
   "Hot pepper sauce": [
    "辣椒酱"
@@ -27470,6 +27650,15 @@
   "Jew's ear, (pepeao), raw": [
    "木耳，（毛木耳），生"
   ],
+  "Jianbing guozi (egg crepe with fried dough)": [
+   "煎饼果子"
+  ],
+  "Jiaozi, chive and egg (boiled dumplings; jiucai jidan shuijiao)": [
+   "韭菜鸡蛋水饺"
+  ],
+  "Jiaozi, pork and cabbage (boiled dumplings; zhurou baicai shuijiao)": [
+   "猪肉白菜水饺"
+  ],
   "Jicama, raw": [
    "豆薯，生"
   ],
@@ -27692,6 +27881,9 @@
   "Keikitos (muffins), Latino bakery item": [
    "Keikitos（麦芬），拉美烘焙食品"
   ],
+  "Kelp salad (liangban haidai si)": [
+   "凉拌海带丝"
+  ],
   "Ketchup": [
    "番茄酱"
   ],
@@ -27883,6 +28075,12 @@
   ],
   "Lamb shish kabob with vegetables, excluding potatoes": [
    "羊肉蔬菜串，不含土豆"
+  ],
+  "Lamb skewers (yangrou chuan)": [
+   "羊肉串"
+  ],
+  "Lamb soup with torn flatbread (yangrou paomo)": [
+   "羊肉泡馍"
   ],
   "Lamb, Australian, ground,  85% lean / 15% fat, raw": [
    "羔羊肉，澳大利亚，绞碎，85% 瘦肉 / 15% 脂肪，生"
@@ -28880,6 +29078,9 @@
   "Lambsquarters, steamed (Northern Plains Indians)": [
    "灰菜，蒸（北美平原原住民）"
   ],
+  "Lanzhou beef noodle soup (Lanzhou niurou mian)": [
+   "兰州牛肉面"
+  ],
   "Lara Chocolate Coconut Cashew & Almond Butter": [
    "Lara 巧克力椰子腰果扁桃仁酱"
   ],
@@ -29132,6 +29333,9 @@
   "Lentils, sprouted, raw": [
    "兵豆，发芽，生"
   ],
+  "Lettuce in oyster sauce (haoyou shengcai)": [
+   "蚝油生菜"
+  ],
   "Lettuce, Boston, raw": [
    "生菜，波士顿生菜，生"
   ],
@@ -29350,6 +29554,9 @@
   ],
   "Limes, raw": [
    "青柠，生"
+  ],
+  "Lion's head meatballs (shizitou)": [
+   "狮子头"
   ],
   "Liqueur": [
    "利口酒"
@@ -29746,6 +29953,12 @@
   ],
   "Manicotti, vegetable- and cheese-filled, with tomato sauce, meatless": [
    "意式大管面，蔬菜奶酪馅，配番茄酱汁，素食型"
+  ],
+  "Mantou (plain steamed bun)": [
+   "馒头"
+  ],
+  "Mapo tofu": [
+   "麻婆豆腐"
   ],
   "Marabou Chocolate Tablet Dark": [
    "Marabou 黑巧克力排块"
@@ -30488,6 +30701,9 @@
   "Milk substitutes, fluid, with lauric acid oil": [
    "代乳品，液态，含月桂酸油"
   ],
+  "Milk tea, sweet, without pearls (naicha)": [
+   "奶茶"
+  ],
   "Milk, NFS": [
    "牛奶，未具体说明"
   ],
@@ -30824,6 +31040,9 @@
   "Millet flour": [
    "小米粉"
   ],
+  "Millet porridge (xiaomi zhou)": [
+   "小米粥"
+  ],
   "Millet, cooked": [
    "小米，熟"
   ],
@@ -31028,6 +31247,9 @@
   "Moo Shu pork, without Chinese pancake": [
    "木须肉，不含中式薄饼"
   ],
+  "Mooncake, red bean (dousha yuebing)": [
+   "豆沙月饼"
+  ],
   "Moose": [
    "驼鹿"
   ],
@@ -31084,6 +31306,9 @@
   ],
   "Mousse": [
    "慕斯"
+  ],
+  "Mouthwatering chicken (cold chicken in chili oil; koushui ji)": [
+   "口水鸡"
   ],
   "Mozzarella cheese, tomato, and basil, with oil and vinegar dressing": [
    "马苏里拉奶酪，番茄，和罗勒，配油醋汁"
@@ -31300,6 +31525,12 @@
   ],
   "Multiple meat sandwich wrap": [
    "多种肉卷饼三明治"
+  ],
+  "Mung bean cake (ludou gao)": [
+   "绿豆糕"
+  ],
+  "Mung bean soup, sweet (ludou tang)": [
+   "绿豆汤"
   ],
   "Mung beans, cooked": [
    "绿豆，熟"
@@ -33887,6 +34118,9 @@
   "Pea salad with cheese": [
    "奶酪豌豆沙拉"
   ],
+  "Pea shoots, raw (wandou miao)": [
+   "豌豆苗"
+  ],
   "Peach nectar": [
    "桃果茶"
   ],
@@ -34432,6 +34666,9 @@
   ],
   "Pectin, unsweetened, dry mix": [
    "果胶，无糖，预拌粉"
+  ],
+  "Peking duck in pancakes (Beijing kaoya juanbing)": [
+   "北京烤鸭卷饼"
   ],
   "Pepeao, dried": [
    "毛木耳，干"
@@ -35678,6 +35915,9 @@
   "Pizza, with pepperoni, from school lunch, medium crust": [
    "披萨，配意式辣香肠，学校午餐，中厚饼皮"
   ],
+  "Plain noodle soup (yangchun mian)": [
+   "阳春面"
+  ],
   "Plain sweetened yogurt, Spain (yogur natural azucarado)": [
    "原味加糖酸奶，西班牙（yogur natural azucarado）"
   ],
@@ -36089,6 +36329,9 @@
   "Pork bacon, smoked or cured, reduced sodium, cooked": [
    "猪肉培根，烟熏或腌制，减钠，熟"
   ],
+  "Pork belly with preserved mustard greens (meicai kourou)": [
+   "梅菜扣肉"
+  ],
   "Pork chow mein or chop suey with noodles": [
    "猪肉炒面或杂碎配面条"
   ],
@@ -36097,6 +36340,9 @@
   ],
   "Pork egg foo yung": [
    "猪肉芙蓉蛋"
+  ],
+  "Pork floss (rousong)": [
+   "肉松"
   ],
   "Pork hash": [
    "猪肉杂烩"
@@ -38942,6 +39188,9 @@
   "Radish": [
    "萝卜"
   ],
+  "Radish cake, pan-fried (luobo gao)": [
+   "萝卜糕"
+  ],
   "Radish seeds, sprouted, raw": [
    "萝卜籽，发芽，生"
   ],
@@ -39128,8 +39377,20 @@
   "Raw vegetable, NFS": [
    "生蔬菜，未具体说明"
   ],
+  "Red bean bun (doushabao)": [
+   "豆沙包"
+  ],
+  "Red bean soup, sweet (hongdou sha)": [
+   "红豆沙"
+  ],
   "Red pepper, cooked, as ingredient": [
    "红椒，熟，作为配料"
+  ],
+  "Red-braised fish (hongshao yu)": [
+   "红烧鱼"
+  ],
+  "Red-braised pork belly (hongshao rou)": [
+   "红烧肉"
   ],
   "Reddi Wip Fat Free Whipped Topping": [
    "Reddi Wip 无脂掼奶油装饰料"
@@ -39424,6 +39685,9 @@
   ],
   "Rice mix, white and wild, flavored, unprepared": [
    "大米混合料，白米和野米，调味，未经制备"
+  ],
+  "Rice noodle roll with egg and pork (changfen)": [
+   "肠粉"
   ],
   "Rice noodles, cooked": [
    "米粉条，熟"
@@ -40235,6 +40499,9 @@
   "Rosemary, fresh": [
    "迷迭香，新鲜"
   ],
+  "Roujiamo (braised pork in flatbread)": [
+   "肉夹馍"
+  ],
   "Rowal, raw": [
    "Rowal 果，生"
   ],
@@ -40441,6 +40708,9 @@
   ],
   "SUBWAY, turkey breast sub on white bread with lettuce and tomato": [
    "SUBWAY，火鸡胸生菜番茄白面包潜艇堡"
+  ],
+  "Sachima (sweet fried noodle square)": [
+   "沙琪玛"
   ],
   "Safflower oil": [
    "红花籽油"
@@ -40777,6 +41047,9 @@
   ],
   "Salted Dark Chocolate Chilled Coffee Drink, Salted Dark Chocolate": [
    "海盐黑巧克力冷藏咖啡饮料，海盐黑巧克力"
+  ],
+  "Salted duck egg, cooked (xian yadan)": [
+   "咸鸭蛋"
   ],
   "Sambar, vegetable stew": [
    "南印度豆蔬浓汤（sambar），炖蔬菜"
@@ -41312,6 +41585,12 @@
   "Sausage, turkey, reduced fat, brown and serve, cooked": [
    "香肠，火鸡肉，减脂，即煎即食，熟"
   ],
+  "Scallion oil noodles (congyou banmian)": [
+   "葱油拌面"
+  ],
+  "Scallion pancake (cong you bing)": [
+   "葱油饼"
+  ],
   "Scallops, baked or broiled": [
    "扇贝，烤或炙烤"
   ],
@@ -41705,6 +41984,9 @@
   "Serrano ham (jamón serrano)": [
    "塞拉诺火腿（jamón serrano）"
   ],
+  "Sesame ball with red bean (matuan)": [
+   "麻团"
+  ],
   "Sesame butter, creamy": [
    "芝麻酱，细滑型"
   ],
@@ -41753,6 +42035,12 @@
   "Shallots, raw": [
    "红葱头，生"
   ],
+  "Shaobing (sesame flatbread)": [
+   "烧饼"
+  ],
+  "Shaomai, sticky rice (nuomi shaomai)": [
+   "糯米烧卖"
+  ],
   "Shellfish and noodles with tomato-based sauce": [
    "番茄底酱汁贝类面条"
   ],
@@ -41770,6 +42058,9 @@
   ],
   "Shellfish, NFS": [
    "贝类，未具体说明"
+  ],
+  "Shengjianbao (pan-fried pork buns)": [
+   "生煎包"
   ],
   "Shepherd's pie": [
    "牧羊人派"
@@ -41851,6 +42142,9 @@
   ],
   "Shortening, vegetable, household, composite": [
    "起酥油，蔬菜，家用，混合肉"
+  ],
+  "Shredded pork with green pepper (qingjiao rousi)": [
+   "青椒肉丝"
   ],
   "Shrimp and noodles with cheese sauce": [
    "奶酪酱虾仁面条"
@@ -41975,6 +42269,9 @@
   "Singapore Sling": [
    "新加坡司令"
   ],
+  "Siu mai, pork and shrimp": [
+   "干蒸烧卖"
+  ],
   "Sloe gin fizz": [
    "黑刺李金菲士"
   ],
@@ -41992,6 +42289,9 @@
   ],
   "Slush frozen drink, no sugar added": [
    "冰沙冷冻饮料，无添加糖"
+  ],
+  "Smashed cucumber salad (pai huanggua)": [
+   "拍黄瓜"
   ],
   "Smelt, dried (Alaska Native)": [
    "胡瓜鱼，干（阿拉斯加原住民）"
@@ -43796,6 +44096,9 @@
   "Soy sauce, reduced sodium, made from hydrolyzed vegetable protein": [
    "酱油，减钠，水解植物蛋白制"
   ],
+  "Soy-braised beef shank, sliced (jiang niurou)": [
+   "酱牛肉"
+  ],
   "Soybean curd": [
    "豆腐"
   ],
@@ -44045,6 +44348,9 @@
   "Spanish young cheese, mixed milk (queso tierno)": [
    "西班牙鲜嫩奶酪，混合奶（queso tierno）"
   ],
+  "Sparerib and corn soup (yumi paigu tang)": [
+   "玉米排骨汤"
+  ],
   "Sparkling Green Coffee Energy Beverage": [
    "绿咖啡气泡能量饮料"
   ],
@@ -44191,6 +44497,12 @@
   ],
   "Spices, turmeric, ground": [
    "香料，姜黄，磨粉"
+  ],
+  "Spicy crayfish (mala xiaolongxia)": [
+   "麻辣小龙虾"
+  ],
+  "Spicy stir-fried clams (lachao huajia)": [
+   "辣炒花甲"
   ],
   "Spinach and artichoke dip": [
    "菠菜洋蓟蘸酱"
@@ -44606,6 +44918,15 @@
   "Steak, NS as to type of meat, NS as to fat eaten": [
    "牛排，未说明肉类类型，未说明是否食用脂肪"
   ],
+  "Steamed egg custard, savory (jidan geng)": [
+   "鸡蛋羹"
+  ],
+  "Steamed pork with rice flour (fenzheng rou)": [
+   "粉蒸肉"
+  ],
+  "Steamed sea bass with soy and scallion (qingzheng luyu)": [
+   "清蒸鲈鱼"
+  ],
   "Steelhead trout, boiled, canned (Alaska Native)": [
    "虹鳟（硬头鳟），煮，罐装（阿拉斯加原住民）"
   ],
@@ -44723,6 +45044,9 @@
   "Stewed, seasoned, ground beef with potatoes, Mexican style": [
    "炖，调味，牛肉末配马铃薯，墨西哥式"
   ],
+  "Sticky rice roll with fried dough (cifantuan)": [
+   "粢饭团"
+  ],
   "Stimorol Fusion Gum Peppermint": [
    "Stimorol Fusion 薄荷味口香糖"
   ],
@@ -44752,6 +45076,9 @@
   ],
   "Stir fry with tofu": [
    "豆腐炒菜"
+  ],
+  "Stir-fried rice cakes (chao niangao)": [
+   "炒年糕"
   ],
   "Strawberries, canned": [
    "草莓，罐装"
@@ -45107,6 +45434,9 @@
   "Sweet and sour chicken or turkey, without vegetables": [
    "糖醋鸡肉或火鸡肉，不含蔬菜"
   ],
+  "Sweet and sour fish (tangcu yu)": [
+   "糖醋鱼"
+  ],
   "Sweet and sour pork": [
    "糖醋猪肉"
   ],
@@ -45118,6 +45448,9 @@
   ],
   "Sweet and sour shrimp": [
    "糖醋虾"
+  ],
+  "Sweet and sour spareribs (tangcu paigu)": [
+   "糖醋排骨"
   ],
   "Sweet potato chips": [
    "红薯脆片"
@@ -45647,6 +45980,9 @@
   "Tangerines, (mandarin oranges), raw": [
    "橘子，（温州蜜柑），生"
   ],
+  "Tangyuan, black sesame (heizhima tangyuan)": [
+   "黑芝麻汤圆"
+  ],
   "Tapioca, pearl, dry": [
    "木薯淀粉珠，珍珠粒，干"
   ],
@@ -45736,6 +46072,9 @@
   ],
   "Tea and Plant-based beverage, tea and soy protein beverage, vanilla chai, not fortified, refrigerated": [
    "茶和植物基饮料，茶和大豆蛋白饮料，香草印度奶茶，未强化，冷藏"
+  ],
+  "Tea egg (chaye dan)": [
+   "茶叶蛋"
   ],
   "Tea, bubble": [
    "茶，珍珠奶茶"
@@ -46142,6 +46481,15 @@
   "Tofu and vegetables including carrots, broccoli, and/or dark-green leafy; no potatoes, with soy-based sauce": [
    "豆腐和蔬菜（含胡萝卜，西兰花，和/或深绿叶菜；无土豆，配酱油味酱汁）"
   ],
+  "Tofu pudding, savory (doufunao)": [
+   "咸豆腐脑"
+  ],
+  "Tofu pudding, sweet (douhua)": [
+   "甜豆花"
+  ],
+  "Tofu skin sheet (doufu pi)": [
+   "豆腐皮"
+  ],
   "Tofu yogurt": [
    "豆腐酸奶"
   ],
@@ -46201,6 +46549,15 @@
   ],
   "Tomato and cucumber salad made with tomato, cucumber, oil, and vinegar": [
    "番茄黄瓜沙拉（番茄，黄瓜，油，和醋）"
+  ],
+  "Tomato and egg noodle soup (fanqie jidan mian)": [
+   "番茄鸡蛋面"
+  ],
+  "Tomato and egg soup (fanqie dan tang)": [
+   "番茄蛋汤"
+  ],
+  "Tomato and egg stir-fry (fanqie chaodan)": [
+   "番茄炒蛋"
   ],
   "Tomato and vegetable juice, 100%": [
    "番茄蔬菜汁，100%"
@@ -47891,6 +48248,9 @@
   "Turtle, green, raw": [
    "龟肉，绿色，生"
   ],
+  "Twice-cooked pork (huiguo rou)": [
+   "回锅肉"
+  ],
   "Tzatziki dip": [
    "希腊酸奶黄瓜蘸酱"
   ],
@@ -48851,6 +49211,9 @@
   "Walnut oil": [
    "核桃油"
   ],
+  "Walnut shortbread (taosu)": [
+   "桃酥"
+  ],
   "Walnuts, excluding honey roasted": [
    "核桃，不含蜜烤"
   ],
@@ -48895,6 +49258,9 @@
   ],
   "Water convolvulus,raw": [
    "空心菜，生"
+  ],
+  "Water spinach with garlic, stir-fried (chao kongxincai)": [
+   "炒空心菜"
   ],
   "Water, NFS": [
    "水，未具体说明"
@@ -49199,6 +49565,9 @@
   "White chocolate candy": [
    "白巧克力糖果"
   ],
+  "White fungus and lotus seed soup (yiner lianzi geng)": [
+   "银耳莲子羹"
+  ],
   "White pizza, cheese, thick crust": [
    "白比萨，奶酪，厚饼底"
   ],
@@ -49367,6 +49736,9 @@
   "Wocas, tuber, cooked, Oregon, yellow pond lily (Klamath)": [
    "睡莲籽 (wocas)，块茎，熟，俄勒冈，黄睡莲（克拉马斯）"
   ],
+  "Wonton soup, pork (xianrou huntun)": [
+   "鲜肉馄饨"
+  ],
   "Wonton wrappers (includes egg roll wrappers)": [
    "馄饨皮（包括春卷皮）"
   ],
@@ -49379,8 +49751,14 @@
   "Wonton, dumpling or pot sticker, steamed": [
    "馄饨，饺子或锅贴，蒸"
   ],
+  "Wood ear salad (liangban muer)": [
+   "凉拌木耳"
+  ],
   "Worcestershire sauce": [
    "伍斯特沙司"
+  ],
+  "Xiaolongbao (soup dumplings)": [
+   "小笼包"
   ],
   "Yachtwurst, with pistachio nuts, cooked": [
    "游艇香肠 (Yachtwurst)，含开心果，熟"
@@ -49402,6 +49780,9 @@
   ],
   "Yambean (jicama), raw": [
    "豆薯 (jicama)，生"
+  ],
+  "Yangzhou fried rice (with egg, shrimp and ham; Yangzhou chaofan)": [
+   "扬州炒饭"
   ],
   "Yardlong bean, cooked, boiled, drained, with salt": [
    "长豇豆，熟，煮，沥干，加盐"
@@ -49937,8 +50318,29 @@
   "Yoplait Very Berry Crisp Mix-Ins": [
    "Yoplait 浓莓脆片拌料酸奶"
   ],
+  "Youtiao (fried dough stick)": [
+   "油条"
+  ],
   "Yuca fries": [
    "炸木薯条"
+  ],
+  "Yuxiang eggplant": [
+   "鱼香茄子"
+  ],
+  "Yuxiang shredded pork": [
+   "鱼香肉丝"
+  ],
+  "Zha cai, pickled mustard stem (zhacai)": [
+   "榨菜"
+  ],
+  "Zhajiangmian (noodles with fried bean sauce)": [
+   "炸酱面"
+  ],
+  "Zongzi, pork (sticky rice in leaves; rou zong)": [
+   "肉粽"
+  ],
+  "Zongzi, sweet date (mizao zong)": [
+   "蜜枣粽"
   ],
   "Zucchini, battered and fried": [
    "西葫芦，裹面糊油炸"
