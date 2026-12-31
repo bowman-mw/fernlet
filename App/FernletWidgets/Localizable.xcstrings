@@ -192,7 +192,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@"
           }
         }
@@ -209,7 +209,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@ @ %3$@"
           }
         }
@@ -225,7 +225,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld/%2$lld"
           }
         }
@@ -242,7 +242,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "+15 s"
           }
         }
@@ -4733,7 +4733,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -5224,7 +5224,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         }
@@ -5296,7 +5296,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "+%lld"
           }
         }
@@ -5332,7 +5332,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -5667,7 +5667,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -5739,7 +5739,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "C"
           }
         }
@@ -6747,7 +6747,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
           }
         }
@@ -6970,7 +6970,7 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "−15 s"
           }
         }
