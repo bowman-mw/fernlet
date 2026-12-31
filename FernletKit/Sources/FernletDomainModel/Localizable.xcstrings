@@ -7707,6 +7707,12 @@
             "state" : "new",
             "value" : "%1$@, %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -13005,6 +13011,12 @@
             "state" : "needs_review",
             "value" : "Machine à curl biceps"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à curl biceps"
+          }
         }
       }
     },
@@ -13299,6 +13311,12 @@
             "state" : "needs_review",
             "value" : "Machine à kickback fessier"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à kickback fessier"
+          }
         }
       }
     },
@@ -13373,6 +13391,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à rowing haut"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Machine à rowing haut"
@@ -13523,6 +13547,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à élévations latérales"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Machine à élévations latérales"
@@ -13893,6 +13923,12 @@
             "state" : "needs_review",
             "value" : "Machine de rotation du buste"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine de rotation du buste"
+          }
         }
       }
     },
@@ -14079,6 +14115,12 @@
             "state" : "needs_review",
             "value" : "Machine à haussements d'épaules"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à haussements d’épaules"
+          }
         }
       }
     },
@@ -14117,6 +14159,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traîneau"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Traîneau"
@@ -14307,6 +14355,12 @@
             "state" : "needs_review",
             "value" : "Trap bar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trap bar"
+          }
         }
       }
     },
@@ -14381,6 +14435,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à extension triceps"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Machine à extension triceps"
@@ -19064,6 +19124,12 @@
             "state" : "translated",
             "value" : "25 m"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "25 m"
+          }
         }
       }
     },
@@ -19098,6 +19164,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "50 m"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "50 m"
           }
         }
@@ -34799,6 +34871,12 @@
             "state" : "translated",
             "value" : "(série dégressive : %lld %%, jusqu’à l’échec)"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(série dégressive : %lld %%, jusqu’à l’échec)"
+          }
         }
       }
     },
@@ -34927,6 +35005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(série dégressive : %1$lld %%, %2$lld rép.)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(série dégressive : %1$lld %%, %2$lld rép.)"
           }
         }
       }
@@ -43323,6 +43407,12 @@
             "state" : "new",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
         }
       }
     },
@@ -43581,6 +43671,12 @@
             "state" : "needs_review",
             "value" : "Abducteurs"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abducteurs"
+          }
         }
       }
     },
@@ -43619,6 +43715,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adducteurs"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Adducteurs"
@@ -44025,6 +44127,12 @@
             "state" : "needs_review",
             "value" : "Fessiers"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fessiers"
+          }
         }
       }
     },
@@ -44063,6 +44171,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ischio-jambiers"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ischio-jambiers"
@@ -44393,6 +44507,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quadriceps"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Quadriceps"
@@ -45085,6 +45205,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "(superset %@)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "(superset %@)"
           }
         }

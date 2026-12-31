@@ -8,6 +8,12 @@
             "state" : "needs_review",
             "value" : ""
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
         }
       }
     },
@@ -131,6 +137,12 @@
             "state" : "needs_review",
             "value" : "%@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
         }
       }
     },
@@ -145,6 +157,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         }
@@ -265,6 +283,12 @@
             "state" : "new",
             "value" : "%1$@ %2$@."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@."
+          }
         }
       }
     },
@@ -343,6 +367,12 @@
             "state" : "new",
             "value" : "%1$@ - %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ - %2$@"
+          }
         }
       }
     },
@@ -370,6 +400,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%@ /⁠500 m"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%@ /⁠500 m"
           }
         }
@@ -1960,6 +1996,12 @@
             "state" : "new",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
         }
       }
     },
@@ -2145,6 +2187,12 @@
             "state" : "new",
             "value" : "%1$@ · %2$@ · %3$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
         }
       }
     },
@@ -2178,6 +2226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@ · P %3$lld g · C %4$lld g · G %5$lld g"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@ · P %3$lldg · C %4$lldg · F %5$lldg"
           }
         }
       }
@@ -2578,6 +2632,12 @@
             "state" : "translated",
             "value" : "%1$@ · P %2$lld g"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · P %2$lldg"
+          }
         }
       }
     },
@@ -2611,6 +2671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · P %2$lld g · C %3$lld g · G %4$lld g"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · P %2$lldg · C %3$lldg · F %4$lldg"
           }
         }
       }
@@ -2944,6 +3010,12 @@
             "state" : "translated",
             "value" : "%1$@ × %2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ × %2$lld"
+          }
         }
       }
     },
@@ -2960,6 +3032,12 @@
             "state" : "new",
             "value" : "%1$@ – %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ – %2$@"
+          }
         }
       }
     },
@@ -2974,6 +3052,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ — %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ — %2$@"
           }
         }
@@ -3105,6 +3189,12 @@
             "state" : "new",
             "value" : "%1$@%2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@%2$@"
+          }
         }
       }
     },
@@ -3119,6 +3209,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -4739,6 +4835,12 @@
             "state" : "new",
             "value" : "%1$@: %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@"
+          }
         }
       }
     },
@@ -5110,6 +5212,12 @@
             "state" : "translated",
             "value" : "%@ h"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@h"
+          }
         }
       }
     },
@@ -5148,6 +5256,12 @@
             "state" : "needs_review",
             "value" : "%lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
         }
       }
     },
@@ -5162,6 +5276,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
           }
         }
@@ -7908,6 +8028,12 @@
             "state" : "translated",
             "value" : "%lld m"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
         }
       }
     },
@@ -7942,6 +8068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld m · %2$@ · %3$@ /⁠500 m"
           }
         }
       }
@@ -12318,6 +12450,12 @@
             "state" : "translated",
             "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /⁠500 m"
+          }
         }
       }
     },
@@ -12400,6 +12538,12 @@
             "state" : "new",
             "value" : "%1$lld × %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$@"
+          }
         }
       }
     },
@@ -12415,6 +12559,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$lld × %2$@ @ %3$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$lld × %2$@ @ %3$@"
           }
         }
@@ -12457,6 +12607,12 @@
     "%lld%%" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld%%"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld%%"
@@ -12505,6 +12661,12 @@
             "state" : "new",
             "value" : "%1$lld. %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld. %2$@"
+          }
         }
       }
     },
@@ -12521,12 +12683,24 @@
             "state" : "new",
             "value" : "%1$lld/%2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
         }
       }
     },
     "%lld/1000" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld/1000"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld/1000"
@@ -12541,12 +12715,24 @@
             "state" : "needs_review",
             "value" : "%lld/240"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld/240"
+          }
         }
       }
     },
     "%lld/800" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld/800"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld/800"
@@ -12579,6 +12765,12 @@
             "state" : "translated",
             "value" : "%lld g"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lldg"
+          }
         }
       }
     },
@@ -12606,6 +12798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld h"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lldh"
           }
         }
       }
@@ -12640,6 +12838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld h %2$lld min"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lldh %2$lldm"
           }
         }
       }
@@ -12702,6 +12906,12 @@
             "state" : "needs_review",
             "value" : "+%lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld"
+          }
         }
       }
     },
@@ -12728,6 +12938,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "+%lld C"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "+%lld C"
           }
         }
@@ -12758,6 +12974,12 @@
             "state" : "translated",
             "value" : "+%lld G"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld F"
+          }
         }
       }
     },
@@ -12784,6 +13006,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "+%lld P"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "+%lld P"
           }
         }
@@ -12814,6 +13042,12 @@
             "state" : "translated",
             "value" : "+%lld g"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lldg"
+          }
         }
       }
     },
@@ -12831,6 +13065,12 @@
             "state" : "new",
             "value" : "+15 s"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+15 s"
+          }
         }
       }
     },
@@ -12841,12 +13081,24 @@
             "state" : "needs_review",
             "value" : "- %@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "- %@"
+          }
         }
       }
     },
     "--" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "--"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "--"
@@ -12865,6 +13117,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "1 %1$@ (%2$@ g)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "1 %1$@ (%2$@ g)"
           }
         }
@@ -12976,6 +13234,12 @@
     "1 %@ =" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 %@ ="
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "1 %@ ="
@@ -13104,6 +13368,12 @@
             "state" : "needs_review",
             "value" : "2"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2"
+          }
         }
       }
     },
@@ -13130,6 +13400,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "2 × 12"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "2 × 12"
           }
         }
@@ -13160,6 +13436,12 @@
             "state" : "translated",
             "value" : "2 × 15"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 × 15"
+          }
         }
       }
     },
@@ -13170,12 +13452,24 @@
             "state" : "needs_review",
             "value" : "20"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "20"
+          }
         }
       }
     },
     "2000" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2000"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "2000"
@@ -13218,12 +13512,24 @@
             "state" : "needs_review",
             "value" : "250"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "250"
+          }
         }
       }
     },
     "2:00" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2:00"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "2:00"
@@ -13238,6 +13544,12 @@
             "state" : "needs_review",
             "value" : "3"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3"
+          }
         }
       }
     },
@@ -13248,12 +13560,24 @@
             "state" : "needs_review",
             "value" : "3.0"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3.0"
+          }
         }
       }
     },
     "30" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "30"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "30"
@@ -13348,6 +13672,12 @@
     "45" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "45"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "45"
@@ -13531,12 +13861,24 @@
             "state" : "needs_review",
             "value" : "7"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7"
+          }
         }
       }
     },
     "7.5" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7.5"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "7.5"
@@ -13551,12 +13893,24 @@
             "state" : "needs_review",
             "value" : "7:32.4"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7:32.4"
+          }
         }
       }
     },
     "8" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "8"
@@ -13595,6 +13949,12 @@
     "8-12" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8-12"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "8-12"
@@ -23122,6 +23482,12 @@
             "state" : "translated",
             "value" : "A–Z"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A–Z"
+          }
         }
       }
     },
@@ -25471,6 +25837,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "C %lldg"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "C %lldg"
           }
         }
@@ -42993,6 +43365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "G %lldg"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "F %lldg"
           }
         }
       }
@@ -79638,6 +80016,12 @@
             "state" : "translated",
             "value" : "P %1$@ g · C %2$@ g · G %3$@ g"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "P %1$@g · C %2$@g · F %3$@g"
+          }
         }
       }
     },
@@ -79664,6 +80048,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "P %lldg"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "P %lldg"
           }
         }
@@ -79700,6 +80090,12 @@
             "state" : "translated",
             "value" : "P %1$lld g · C %2$lld g · G %3$lld g"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "P %1$lldg · C %2$lldg · F %3$lldg"
+          }
         }
       }
     },
@@ -79733,6 +80129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "P %1$lld g → %2$lld g · C %3$lld g → %4$lld g · G %5$lld g → %6$lld g"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "P %1$lldg → %2$lldg · C %3$lldg → %4$lldg · F %5$lldg → %6$lldg"
           }
         }
       }
@@ -136089,6 +136491,12 @@
             "state" : "translated",
             "value" : "%1$@ %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -136123,6 +136531,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
         }
@@ -136161,6 +136575,12 @@
             "state" : "translated",
             "value" : "F"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "F"
+          }
         }
       }
     },
@@ -136195,6 +136615,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@ g"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@ · %3$@ g"
           }
         }
@@ -136267,6 +136693,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%@ h"
           }
         }
@@ -139407,6 +139839,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -139644,6 +140082,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%lld s"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%lld s"
           }
         }
@@ -142397,6 +142841,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -146029,6 +146479,12 @@
             "state" : "translated",
             "value" : "%1$lld × %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$@"
+          }
         }
       }
     },
@@ -148340,6 +148796,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "De %1$@: %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@’s: %2$@"
           }
         }
       }
@@ -152681,6 +153143,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -154211,6 +154679,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -162437,6 +162911,12 @@
             "state" : "new",
             "value" : "%1$@ – %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ – %2$@"
+          }
         }
       }
     },
@@ -162813,6 +163293,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ · %2$lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$lld"
           }
         }
@@ -163497,6 +163983,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ (%2$@)"
           }
         }
@@ -170847,6 +171339,12 @@
             "state" : "needs_review",
             "value" : "g"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "g"
+          }
         }
       }
     },
@@ -171778,6 +172276,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@–%2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@–%2$@"
           }
         }
@@ -173113,6 +173617,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ · %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@."
           }
         }
@@ -179852,6 +180362,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$lld"
+          }
         }
       }
     },
@@ -185475,6 +185991,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -192626,6 +193148,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@, %3$@"
+          }
         }
       }
     },
@@ -192660,6 +193188,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -210422,6 +210956,12 @@
             "state" : "translated",
             "value" : "%2$@ de %1$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@'s %2$@"
+          }
         }
       }
     },
@@ -217925,6 +218465,12 @@
             "state" : "new",
             "value" : "%1$@. %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@. %2$@"
+          }
         }
       }
     },
@@ -219921,6 +220467,12 @@
             "state" : "translated",
             "value" : "C"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C"
+          }
         }
       }
     },
@@ -219992,6 +220544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "G"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "F"
           }
         }
       }
@@ -220135,6 +220693,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "P"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "P"
           }
         }
@@ -226350,6 +226914,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
         }
       }
     },
@@ -227813,6 +228383,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@."
+          }
         }
       }
     },
@@ -228063,6 +228639,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@, %3$@"
           }
         }
@@ -231574,6 +232156,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
         }
       }
     },
@@ -232493,6 +233081,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         }
@@ -234807,6 +235401,12 @@
             "state" : "new",
             "value" : "%1$lld. %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld. %2$@"
+          }
         }
       }
     },
@@ -235851,6 +236451,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -235885,6 +236491,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@, %3$@"
           }
         }
@@ -239855,6 +240467,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@ · %3$@"
           }
         }
@@ -250252,6 +250870,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
         }
       }
     },
@@ -250314,6 +250938,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ %2$@."
           }
         }
@@ -255567,6 +256197,12 @@
             "state" : "new",
             "value" : "%1$@ %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -256971,6 +257607,12 @@
             "state" : "translated",
             "value" : "%1$@. %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@. %2$@"
+          }
         }
       }
     },
@@ -257005,6 +257647,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%lld h"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%lld h"
           }
         }
@@ -257619,6 +258267,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
         }
       }
     },
@@ -257797,6 +258451,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -258187,6 +258847,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         }
@@ -269053,6 +269719,12 @@
             "state" : "translated",
             "value" : "%1$@: %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@"
+          }
         }
       }
     },
@@ -269123,6 +269795,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@"
           }
         }
@@ -272135,6 +272813,12 @@
             "state" : "translated",
             "value" : "C"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C"
+          }
         }
       }
     },
@@ -272170,6 +272854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "G"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "F"
           }
         }
       }
@@ -272277,6 +272967,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "P"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "P"
           }
         }
@@ -272493,6 +273189,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ · %2$lld × %3$lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$lld × %3$lld"
           }
         }
@@ -274940,6 +275642,12 @@
             "state" : "translated",
             "value" : "%1$@ – %2$@ · %3$@ · %4$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ – %2$@ · %3$@ · %4$@"
+          }
         }
       }
     },
@@ -275323,6 +276031,12 @@
             "state" : "translated",
             "value" : "%1$@ +%2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ +%2$lld"
+          }
         }
       }
     },
@@ -275526,6 +276240,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
         }
       }
     },
@@ -275596,6 +276316,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@ · %2$@"
           }
         }
@@ -275850,6 +276576,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -275884,6 +276616,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$@, %2$@, %3$@"
           }
         }
@@ -278144,6 +278882,12 @@
             "state" : "needs_review",
             "value" : "z"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "z"
+          }
         }
       }
     },
@@ -278178,6 +278922,12 @@
     "· %@" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "· %@"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "· %@"
@@ -278462,12 +279212,24 @@
             "state" : "new",
             "value" : "• %1$@: %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "• %1$@: %2$@"
+          }
         }
       }
     },
     "…" : {
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "…"
+          }
+        },
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "…"
@@ -278487,6 +279249,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "−15 s"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "−15 s"
           }
         }
