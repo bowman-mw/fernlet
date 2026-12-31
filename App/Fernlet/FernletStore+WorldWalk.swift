@@ -9,7 +9,8 @@ import WorldMapStore
 /// - **Start:** the recorder starts, and location keeps running for the walk (``WorldLocationSource``'s
 ///   walk mode: precise for this walk only, and in the background while it records).
 /// - **End:** the walk is logged as a walking activity through ``addWorkout(_:)``, so it reaches Move,
-///   the silly stats and Health exactly as a hand-logged walk does, with only its duration and distance.
+///   the silly stats and Health exactly as a hand-logged walk does, with its duration, its distance and, since
+///   2026-12-30 (hike Live Activity step 1), its climb and descent as a guided run outdoors has them.
 ///   When "Save new routes" is on (``WorldMapPreferences``) and no decoy is open, its line is sealed on
 ///   this iPhone under the workout's id (``WorldRouteStore``). The fog has already lifted along it, reading
 ///   by reading.
@@ -32,7 +33,8 @@ extension FernletStore {
     /// Starts recording a walk (or, from a saved run route, a run) at `date`; a no-op while one is already
     /// running, or while a guided run outdoors records. Walk or run together passes `decidesByPace`: the pace logs it as a walk or a run.
     /// `cameAlong` is who came along (household step 4b): the pets' names ticked on the card; `walkedWith` whose walk this one
-    /// joins (household step 4c). Never any in a decoy, and no offer item there either.
+    /// joins (household step 4c). Never any in a decoy, and no offer item there either. The walk keeps each point's height
+    /// (hike Live Activity step 1, 2026-12-30), for its live climb and the logged workout's.
     func startWorldWalk(at date: Date = Date(), kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false,
                         cameAlong: [String] = [], walkedWith: [String] = []) {
         guard !worldWalk.isRecording, !guidedOutdoorRecorder.isRecording else { return }
@@ -40,7 +42,8 @@ extension FernletStore {
         restoreWorldWalkCheckpoint()
         let decoy = duressSessionActive
         worldWalk.start(at: date, kind: kind, decidesByPace: decidesByPace, cameAlong: decoy ? [] : cameAlong,
-                        walkedWith: decoy ? [] : walkedWith, walkItem: decoy ? nil : HouseholdWalkItem.make())
+                        walkedWith: decoy ? [] : walkedWith, walkItem: decoy ? nil : HouseholdWalkItem.make(),
+                        keepsHeight: true)
         worldLocation.startWalk()
         householdWalkStarted(at: date)
     }
@@ -159,7 +162,8 @@ extension FernletStore {
             return workout
         }
         do {
-            try worldRoutes.save(walk.points, for: workout.id)
+            // As a guided run's line: a point without a height takes its neighbour's, since a line keeps all or none.
+            try worldRoutes.save(GuidedOutdoorSummary.filledHeights(walk.points), for: workout.id)
             workoutRoutesChanged()
         } catch {
             // The workout is logged either way; a line that could not be sealed (the phone locked at the
@@ -182,12 +186,18 @@ extension FernletStore {
 
     /// A finished walk as Move logs a walk: a light walking activity under the activity's frozen default
     /// name (drawn in the person's language), with its minutes and its distance in miles, ending when it
-    /// ended, who came along (household step 4b) and who walked together (step 4c), which change none of that.
+    /// ended, who came along (household step 4b) and who walked together (step 4c), which change none of that. Its
+    /// climb and descent are set as a guided run's are (`measuringOutdoors`): the metres as measured, both nil when too
+    /// few points had a height.
     static func walkWorkout(_ walk: WorldWalkRecorder.Walk) -> Workout {
         let activity: WorkoutActivityType = walk.kind == .run ? .running : .walking
-        return Workout(name: activity.defaultName, type: .cardio, mode: .activity, activityType: activity,
+        var workout = Workout(name: activity.defaultName, type: .cardio, mode: .activity, activityType: activity,
                        exercises: "", rpe: nil, notes: "", duration: walk.minutes, distanceMiles: walk.metres / 1_609.344,
                        intensity: walk.kind == .run ? .moderate : .light, completedAt: walk.ended, loggedAt: walk.ended,
                        cameAlong: walk.cameAlong, walkedWith: walk.walkedWith)
+        let climb = walk.climb
+        workout.elevationGainMeters = climb?.up
+        workout.elevationLossMeters = climb?.down
+        return workout
     }
 }

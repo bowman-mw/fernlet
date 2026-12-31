@@ -269,6 +269,23 @@ struct WorldTerrainTests {
         #expect(snow.rgb(.grassA) == 0xEEF2F2, "snow on the ground")
     }
 
+    /// High rock is white in winter only, and only where there is a winter; its peaks, scree and pines do not change.
+    @Test func highRockIsWhiteInWinter() {
+        func rock(_ season: AtlasSeason, latitude: Double = 40) -> TerrainHex {
+            TerrainHex.classify(terrain: .mountain, urban: false, plants: [.conifers], latitude: latitude, season: season)
+        }
+        #expect(rock(.winter).look == TerrainLook(set: .mountain, season: .winter))
+        #expect([.spring, .summer, .autumn].allSatisfy { rock($0).season == .summer }, "bare rock the rest of the year")
+        #expect(rock(.winter, latitude: -4).season == .summer, "no winter in the tropics")
+        let bare = NatureFogPalette(dark: false, highContrast: false, look: rock(.summer).look)
+        let white = NatureFogPalette(dark: false, highContrast: false, look: rock(.winter).look)
+        #expect(bare.rgb(.grassA) == 0xA8A39A && white.rgb(.grassA) == 0xEEF2F2, "snow on the rock")
+        #expect(white.rgb(.speck) == bare.rgb(.speck) && white.rgb(.rock) == bare.rgb(.rock), "scree and boulders show through")
+        let snowy = rock(.winter), plain = rock(.summer)
+        let winter = grower { _ in snowy }.layout(in: Self.field), summer = grower { _ in plain }.layout(in: Self.field)
+        #expect(!winter.pieces.isEmpty && winter.pieces.map(\.sprite) == summer.pieces.map(\.sprite), "the same pieces stand")
+    }
+
     @Test func springBlossomsAndAutumnTurnsGold() {
         let spring = grower { _ in Self.everywhere(.meadow, season: .spring) }.layout(in: Self.field)
         let summer = grower { _ in Self.everywhere(.meadow) }.layout(in: Self.field)

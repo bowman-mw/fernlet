@@ -79,6 +79,24 @@ public nonisolated final class WorldShoreMask: Sendable {
         return coastSaysLand(place, at: point) && !waterSaysWater(place)
     }
 
+    /// What lies at `point`, as ``isLand(at:)`` reads it: the sea by the coast, a lake or river by the water squares.
+    public func surface(at point: GeoPoint) -> WorldShoreSurface {
+        guard point.isValid else { return .sea }
+        let place = Place(point)
+        guard coastSaysLand(place, at: point) else { return .sea }
+        return waterSaysWater(place) ? .inland : .land
+    }
+
+    /// The side in degrees of the water squares in `point`'s tile, or nil when it has none.
+    public func inlandSquare(at point: GeoPoint) -> Double? {
+        point.isValid ? Self.squareSide(waterCode: index.waterCodes[Place(point).tile]) : nil
+    }
+
+    /// The side in degrees of a tile's water squares, from its water code; nil for no water.
+    static func squareSide(waterCode code: UInt8) -> Double? {
+        code == 0 ? nil : 1 / Double(cellsPerTileSide * (code == 1 ? 32 : 64))
+    }
+
     /// How much of the half-degree cell under `point` is land, 0...1, water taken out (0 for an invalid point). No
     /// tile is opened.
     public func landShare(at point: GeoPoint) -> Double {

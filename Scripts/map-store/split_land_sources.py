@@ -8,13 +8,18 @@ output or stamp changes with the other. Writes WORK/split-land/<continent>/<regi
 what build_land_region.py reads. Every park is whole, past the region's edge too, and is written to each region its box
 touches; what build_land_region.py would not use is left out. Works in <continent>.partial and renames it at the end,
 so a folder without that ending is complete. Needs osmium-tool.
+
+`osmium export` leaves out, without failing, a park relation whose lines touch each other in over 100 places, cross each
+other or do not close. refused() finds those that are whole in the file and puts them together from their ways (area_rings.py).
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
 
+import area_rings
 import build_land_region as land
+import merge_land_sources as opl
 from split_sources import FLUSH, WORKERS, blocks, flush, regions_of
 
 # Without `linear_tags: false` a park drawn as one closed way would come out as a line too.
@@ -23,15 +28,17 @@ EXPORT = {"linear_tags": False, "area_tags": ["boundary=national_park,protected_
 
 
 def sort_block(block):
-    """One block of lines, as the bytes to add to each region, and how many features were read and kept."""
-    out, read, kept = defaultdict(list), 0, 0
+    """One block of lines, as the bytes to add to each region, and how many features were read and kept, and the relations among them."""
+    out, read, kept, relations = defaultdict(list), 0, 0, []
     for line in block.split(b"\n"):
         line = line.lstrip(b"\x1e")
         if not line:
             continue
         read += 1
         f = json.loads(line)
-        g, tags = f["geometry"], f["properties"]
+        g, tags, ident = f["geometry"], f["properties"], str(f.get("id"))
+        if ident[:1] == "a" and int(ident[1:]) % 2:         # osmium's number for the area of relation n is 2n + 1
+            relations.append("r%d" % (int(ident[1:]) // 2))
         if land.is_peak(tags, g["type"]):
             points = [g["coordinates"]]
         else:
@@ -45,7 +52,37 @@ def sort_block(block):
         kept += 1
         for name in regions_of(points):
             out[name].append(line)
-    return {name: b"\n".join(lines) + b"\n" for name, lines in out.items()}, read, kept
+    return {name: b"\n".join(lines) + b"\n" for name, lines in out.items()}, read, kept, relations
+
+
+def refused(source, made, scratch):
+    """The park relations that are whole in the file and that osmium did not make, as lines like its own, and the numbers of
+    those that give no outline."""
+    lost = {}
+    for line in opl.lines(source, "relation"):
+        ident, tags = line.split(" ", 1)[0], opl.field(line, "T").split(",")
+        if ident not in made and opl.is_park(set(tags)):
+            tags = dict(map(opl.unescape, tag.split("=", 1)) for tag in tags if "=" in tag)
+            members = dict.fromkeys(m.split("@")[0] for m in opl.field(line, "M").split(",") if m[:1] == "w")
+            if members:
+                lost[ident] = {k: v for k, v in tags.items() if k in EXPORT["include_tags"]}, list(members)
+    if not lost:
+        return [], []
+    path = os.path.join(scratch, "lost.osm.pbf")
+    got = subprocess.run(["osmium", "getid", "-r", source, *lost, "-f", "pbf", "-O", "-o", path], capture_output=True, text=True)
+    if got.returncode and (got.returncode != 1 or got.stderr):      # 1 is getid's word for: some are not there
+        raise RuntimeError(f"osmium getid: {got.stderr[-2000:]}")
+    places = {line.split(" ", 1)[0]: (float(opl.field(line, "x")), float(opl.field(line, "y"))) for line in opl.lines(path, "node") if opl.field(line, "x")}
+    ways = {line.split(" ", 1)[0]: [places[n] for n in opl.field(line, "N").split(",") if n in places] for line in opl.lines(path, "way")}
+    out, nothing = [], []
+    for ident, (tags, members) in lost.items():
+        polygons = area_rings.area_of([ways[w] for w in members]) if all(w in ways for w in members) else []
+        if polygons:
+            out.append(json.dumps({"type": "Feature", "id": "a%d" % (2 * int(ident[1:]) + 1), "geometry": {"type": "MultiPolygon", "coordinates": polygons},
+                                   "properties": tags}, ensure_ascii=False).encode() + b"\n")
+        else:
+            nothing.append(ident)
+    return out, nothing
 
 
 def main():
@@ -66,10 +103,15 @@ def main():
             export = subprocess.Popen(
                 ["osmium", "export", a.source, "-c", config, "-f", "geojsonseq", "--add-unique-id=type_id", "--no-progress",
                  "-i", f"sparse_file_array,{os.path.join(scratch, 'nodes')}"], stdout=subprocess.PIPE, stderr=err)
-            held, size, read, kept = defaultdict(list), 0, 0, 0
+            held, size, read, kept, made, mended, nothing = defaultdict(list), 0, 0, 0, set(), [], []
             with Pool(WORKERS) as pool, ThreadPoolExecutor(4) as packers:
-                for out, r, k in pool.imap(sort_block, blocks(export.stdout), 1):
-                    read += r; kept += k
+                def sorted_blocks():
+                    yield from pool.imap(sort_block, blocks(export.stdout), 1)
+                    if not export.wait():                   # every area osmium made is known now
+                        mended[:], nothing[:] = refused(a.source, made, scratch)
+                        yield from pool.imap(sort_block, mended, 1)
+                for out, r, k, relations in sorted_blocks():
+                    read += r; kept += k; made.update(relations)
                     for name, data in out.items():
                         held[name].append(data); size += len(data)
                     if size > FLUSH:
@@ -79,7 +121,8 @@ def main():
             with open(problems) as fh:
                 sys.exit(f"osmium export failed: {fh.read()[-2000:]}")
     os.rename(partial, final)
-    print(f"{os.path.basename(final)}: {read} features, {kept} kept, {len(os.listdir(final))} regions")
+    print(f"{os.path.basename(final)}: {read} features, {kept} kept, {len(os.listdir(final))} regions; "
+          f"{len(mended)} parks osmium refused put together from their ways, {len(nothing)} with nothing to draw: {' '.join(nothing)}")
 
 
 if __name__ == "__main__":

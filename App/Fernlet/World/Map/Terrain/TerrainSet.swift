@@ -17,6 +17,11 @@ nonisolated enum TerrainSet: String, CaseIterable, Hashable {
     var isApproved: Bool { self == .meadow || self == .forest }
     /// The sets the seasons change (spec "Seasons": grassland, temperate forest and cropland only).
     var hasSeasons: Bool { isApproved || self == .crops }
+    /// The season this set draws when it is `season` there. High rock knows only winter, when its ground is white too (the
+    /// owner, 2026-12-30); a set with no seasons stays in summer.
+    func drawn(in season: AtlasSeason) -> AtlasSeason {
+        hasSeasons || (self == .mountain && season == .winter) ? season : .summer
+    }
     /// The sea: no seams, wave marks, a sand line where it meets land, nothing standing on it.
     var isWater: Bool { self == .water }
     /// The set whose candidates a stand is weighed against: meadow and forest are one wild, as approved.
@@ -57,7 +62,7 @@ nonisolated struct TerrainLook: Hashable {
 /// What one fog hex is drawn as: its set, the season it shows, and the plants its climate allows.
 nonisolated struct TerrainHex: Hashable {
     let set: TerrainSet
-    /// The season drawn: summer for a set the seasons never change, and in the tropics.
+    /// The season drawn (``TerrainSet/drawn(in:)``): summer for a set the seasons never change, and in the tropics.
     let season: AtlasSeason
     let flora: TerrainFlora
     /// Whether the flora picks the pieces: every set but grassland and temperate forest, and the savanna and

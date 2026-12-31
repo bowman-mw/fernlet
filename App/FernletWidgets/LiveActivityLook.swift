@@ -128,6 +128,10 @@ enum LiveActivityFont {
     static let range = Font.custom(dmSans, size: 12, relativeTo: .caption2)
     /// A framed button's word (`.pxbtn.sm` in the card): DM Sans bold 15.
     static let button = Font.custom(dmSansBold, size: 15, relativeTo: .subheadline)
+    /// A walk's distance and climb (`.num`): Fraunces 34.
+    static let walkNumber = Font.custom(fraunces, size: 34, relativeTo: .title)
+    /// The unit beside one, and the island's compact numbers (`.num small`): DM Sans bold 14.
+    static let walkUnit = Font.custom(dmSansBold, size: 14, relativeTo: .subheadline)
 }
 
 extension Color {

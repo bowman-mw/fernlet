@@ -313,6 +313,7 @@ final class FernletStore {
             }
             // The watch's ask for the map isn't answered in a decoy, nor kept for after it.
             if duressSessionActive, watchMapStarted { watchMap.forget() }
+            if duressSessionActive { forgetWatchTopo() }
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
             roadTripMesh.forget()
             // The household stops (its gate closes first) and its screens forget, and goes on when the decoy ends.
@@ -5915,6 +5916,15 @@ final class FernletStore {
         return WatchMapAnswerer()
     }()
     @ObservationIgnored private(set) var watchMapStarted = false
+    /// Cuts the topographic ground that goes beside the piece (`FernletStore+WatchTopo.swift`), made at the first ask that may
+    /// be answered; a test may put its own here.
+    @ObservationIgnored lazy var watchTopo: WatchTopoAnswerer = {
+        watchTopoStarted = true
+        return WatchTopoAnswerer()
+    }() {
+        didSet { watchTopoStarted = true }
+    }
+    @ObservationIgnored private(set) var watchTopoStarted = false
     /// The Apple Watch's workout session, mirrored here, and its latest heart rate (in memory only): kept only for a run
     /// the watch carries, by the rule the watch reads by (``watchReadsHeartRate(defaults:)``).
     @ObservationIgnored lazy var watchHeartRate = MirroredLiveHeartRateSource(allowed: { [weak self] in
@@ -9092,6 +9102,7 @@ final class FernletStore {
         // The watch erases what it holds when it hears of the new pairing this starts.
         if !watchLink.wipe() { incomplete.append("widget data") }
         if watchMapStarted { watchMap.forget() }
+        forgetWatchTopo()
         syncActivity { await GuidedWorkoutActivityBridge.end() }
         // Today's workout plan (e7): the sessions, "Anything else?" as it was typed, and the limits
         // the plan was built around. Memory first, so the session stops showing it whatever the disk

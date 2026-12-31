@@ -13,7 +13,17 @@ import WorldMapStore
 struct NatureFogTileSpeedTests {
     private static let scenes: [(name: String, centre: GeoPoint)] = [
         ("longs", GeoPoint(40.2655, -105.6135)), ("la-crosse", GeoPoint(43.8212, -91.2010)), ("wichita", GeoPoint(37.6520, -97.4510)),
+        ("chattahoochee", GeoPoint(33.8723, -84.4519)),
     ]
+
+    /// The shore asked for land alone, as the fog asked it before lakes were rounded (2026-12-30).
+    private final class PlainShore: WorldShoreReading {
+        let base: WorldShoreMask
+        init(_ base: WorldShoreMask) { self.base = base }
+        func isLand(at point: GeoPoint) -> Bool { base.isLand(at: point) }
+        func landShare(at point: GeoPoint) -> Double { base.landShare(at: point) }
+        func forgetTiles() { base.forgetTiles() }
+    }
     /// The fog's scales with the camera 300, 1,700 and 7,000 m up.
     private static let zooms: [(name: String, radius: Double)] = [("300m", 107.48), ("1700m", 19), ("7000m", 4.75)]
     private static let runs = 3
@@ -23,11 +33,21 @@ struct NatureFogTileSpeedTests {
     }
 
     /// The terrains to time: the land by its climate, by the heights in the app, and by the sample land files when this Mac
-    /// has them (`FERNLET_LAND_SAMPLES`).
+    /// has them (`FERNLET_LAND_SAMPLES`); the land with its lakes square, and with the rivers of a World region (`FERNLET_RIVER_SAMPLE`,
+    /// the finished file for 30 to 35 N, 85 to 80 W).
     private static func terrains() throws -> [(label: String, terrain: NatureFogTerrain)] {
         let atlas = try WorldAtlas(data: pack("WorldAtlas")), shore = try WorldShoreMask(data: pack("WorldShore"))
         let day = Date(timeIntervalSince1970: 1_784_000_000), calendar = Calendar(identifier: .gregorian)
         var made = [("no heights", NatureFogTerrain(atlas: atlas, shore: shore, date: day, calendar: calendar))]
+        made.append(("square lakes", NatureFogTerrain(atlas: atlas, shore: PlainShore(shore), date: day, calendar: calendar)))
+        if let path = ProcessInfo.processInfo.environment["FERNLET_RIVER_SAMPLE"] {
+            let square = MapStoreSquare(layer: .world, south: 60, west: -170, side: 10)
+            let region = try #require(WorldMapRegion(data: Data(contentsOf: URL(filePath: path)), square: square))
+            let rivers = WorldDrawnRivers(regions: [region]), clock = ContinuousClock(), start = clock.now
+            _ = rivers.nearest(to: GeoPoint(33.8723, -84.4519))
+            print(String(format: "FOG-SPEED rivers sorted in %.1f ms", milliseconds(clock.now - start)))
+            made.append(("rivers", NatureFogTerrain(atlas: atlas, shore: WorldDrawnShore(base: shore, regions: [region]), rivers: rivers, date: day, calendar: calendar)))
+        }
         // HEIGHTS-BEGIN
         let overview = try WorldHeightOverview(data: pack("WorldHeights"))
         var sets: [(String, [WorldLandRegion])] = [("overview", [])]
