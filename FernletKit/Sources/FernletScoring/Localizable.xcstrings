@@ -32,7 +32,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trợ lý thầm lặng đang nghỉ hôm nay. Fernlet sẽ dùng chăm sóc trên máy đến ngày mai."
+            "value" : "Trợ lý thầm lặng đang nghỉ hôm nay. Fernlet sẽ chăm sóc ngay trên máy đến ngày mai."
           }
         }
       }
@@ -896,7 +896,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Một thử nghiệm gọn cho ngày dồi dào năng lượng."
+            "value" : "Một thử nghiệm có chừng mực cho ngày dồi dào năng lượng."
           }
         }
       }
@@ -1004,7 +1004,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bắt đầu nhẹ và cứ tính là được."
+            "value" : "Bắt đầu nhẹ nhàng, vậy cũng đáng tính rồi."
           }
         }
       }
@@ -1112,7 +1112,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay đừng đẩy quá cao."
+            "value" : "Hôm nay đừng cố quá sức."
           }
         }
       }
@@ -1292,7 +1292,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay ngồi nhiều: vài động tác giãn cơ khi ngồi, tránh các chỗ bạn bị hạn chế."
+            "value" : "Hôm nay ngồi nhiều: vài động tác giãn cơ khi ngồi, tránh các giới hạn của bạn."
           }
         }
       }

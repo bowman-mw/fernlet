@@ -346,7 +346,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi một chai nước trong ${applicationName}"
+            "value" : "Ghi một bình nước trong ${applicationName}"
           }
         }
       }

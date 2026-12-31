@@ -1040,7 +1040,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đã ghi %@. Phần còn lại của kế hoạch hôm nay chờ khi bạn sẵn sàng."
+            "value" : "Đã ghi %@. Phần còn lại của kế hoạch hôm nay vẫn ở đó khi bạn sẵn sàng."
           }
         }
       }
@@ -1333,7 +1333,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ eo biển Manche"
+            "value" : "%@ quãng bơi qua eo biển Manche"
           }
         }
       }
@@ -1362,7 +1362,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ chặng Tour de France"
+            "value" : "%@ đường đua Tour de France"
           }
         }
       }
@@ -1391,7 +1391,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ cả món"
+            "value" : "%@ món"
           }
         }
       }
@@ -4227,7 +4227,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@, không dùng"
+            "value" : "%@, chưa dùng"
           }
         }
       }
@@ -4380,7 +4380,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@, dự đoán, không có kinh"
+            "value" : "%@, dự đoán, dự kiến không có kinh"
           }
         }
       }
@@ -4408,7 +4408,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@, dự đoán, không có kinh, có ghi thân mật"
+            "value" : "%@, dự đoán, dự kiến không có kinh, có ghi thân mật"
           }
         }
       }
@@ -4984,7 +4984,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@? Hiệp nặng nhất kế tiếp là %2$@."
+            "value" : "%1$@? Hiệp nặng nhất còn lại là %2$@."
           }
         }
       }
@@ -7002,7 +7002,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đang cất %1$lld tim cho %2$@, sẽ giao khi người này mở Fernlet lần tới."
+            "value" : "Đã cất %1$lld tim cho %2$@, sẽ giao khi người này mở Fernlet lần tới."
           }
         }
       }
@@ -8248,7 +8248,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld động tác · ~%2$lld phút · ngoài trời lúc có nắng nếu được"
+            "value" : "%1$lld động tác · ~%2$lld phút · ra ngoài trời lúc còn sáng nếu được"
           }
         }
       }
@@ -11128,7 +11128,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld hôm nay"
+            "value" : "%lld lần hôm nay"
           }
         }
       }
@@ -11593,7 +11593,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đã lên %lld%%"
+            "value" : "Đã lên phim %lld%%"
           }
         }
       }
@@ -12484,7 +12484,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "48 giờ hoạt động của việc vẽ bản đồ nền, trên iPhone này. Không có địa điểm."
+            "value" : "48 giờ vẽ bản đồ ở nền, trên iPhone này. Không có địa điểm."
           }
         }
       }
@@ -13152,7 +13152,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cửa hàng của một người bạn mở ở đây trong một giờ sau khi hai bạn chia tay. Báo cáo món đồ từ menu ··· của món đó."
+            "value" : "Cửa hàng của một người bạn mở ở đây trong một giờ sau khi hai bạn tạm biệt nhau. Báo cáo món đồ từ menu ··· của món đó."
           }
         }
       }
@@ -14937,7 +14937,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AI & nguồn dữ liệu"
+            "value" : "AI và nguồn dữ liệu"
           }
         }
       }
@@ -14994,7 +14994,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trợ lý AI tắt"
+            "value" : "Trợ lý AI: tắt"
           }
         }
       }
@@ -15023,7 +15023,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trợ lý AI bật"
+            "value" : "Trợ lý AI: bật"
           }
         }
       }
@@ -15362,7 +15362,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi nhận đóng góp"
+            "value" : "Lời cảm ơn"
           }
         }
       }
@@ -15822,7 +15822,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm một chai nước"
+            "value" : "Thêm một bình nước"
           }
         }
       }
@@ -16097,7 +16097,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm ảnh thay thế"
+            "value" : "Chuyển sang thêm ảnh"
           }
         }
       }
@@ -16205,7 +16205,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm độ cồn"
+            "value" : "Thêm nồng độ cồn"
           }
         }
       }
@@ -16431,7 +16431,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm chai"
+            "value" : "Thêm bình"
           }
         }
       }
@@ -18057,7 +18057,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm chai nước vào nhật ký Fernlet hôm nay."
+            "value" : "Thêm bình nước vào nhật ký Fernlet hôm nay."
           }
         }
       }
@@ -18952,7 +18952,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Con dấu sân bay, quá cảnh và chuyến bay sẽ rời hộ chiếu. Quốc gia và mọi thứ khác vẫn giữ."
+            "value" : "Con dấu sân bay, quá cảnh và chuyến bay sẽ bị xóa khỏi hộ chiếu. Quốc gia và mọi thứ khác vẫn giữ."
           }
         }
       }
@@ -20721,7 +20721,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Điều cần nhớ hôm đó (tốc độ, khởi động, cảm giác của bạn)"
+            "value" : "Điều cần nhớ hôm đó (nhịp độ, khởi động, cảm giác của bạn)"
           }
         }
       }
@@ -21379,7 +21379,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tính theo đường chim bay, %@ đường sang đầu bên kia Trái Đất."
+            "value" : "Tính theo đường chim bay, %@ quãng đường sang phía bên kia Trái Đất."
           }
         }
       }
@@ -21604,7 +21604,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ hỏi một lần. Số này được lưu cùng công thức là lượng làm ra."
+            "value" : "Chỉ hỏi một lần, rồi lưu vào công thức ở mục lượng làm ra."
           }
         }
       }
@@ -23410,7 +23410,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chặn %@ sẽ ẩn nội dung của bạn ấy với bạn và của bạn với bạn ấy. Công thức này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè & danh sách chặn."
+            "value" : "Chặn %@ sẽ ẩn nội dung của bạn ấy với bạn và của bạn với bạn ấy. Công thức này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè và danh sách chặn."
           }
         }
       }
@@ -23439,7 +23439,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chặn %@ sẽ ẩn nội dung của bạn ấy với bạn và của bạn với bạn ấy. Buổi tập này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè & danh sách chặn."
+            "value" : "Chặn %@ sẽ ẩn nội dung của bạn ấy với bạn và của bạn với bạn ấy. Buổi tập này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè và danh sách chặn."
           }
         }
       }
@@ -23570,7 +23570,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chặn người này sẽ ẩn nội dung của họ với bạn và của bạn với họ. Công thức này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè & danh sách chặn."
+            "value" : "Chặn người này sẽ ẩn nội dung của họ với bạn và của bạn với họ. Công thức này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè và danh sách chặn."
           }
         }
       }
@@ -23599,7 +23599,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chặn người này sẽ ẩn nội dung của họ với bạn và của bạn với họ. Buổi tập này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè & danh sách chặn."
+            "value" : "Chặn người này sẽ ẩn nội dung của họ với bạn và của bạn với họ. Buổi tập này cũng bị bỏ. Bạn có thể bỏ chặn trong Cài đặt, mục Bạn bè và danh sách chặn."
           }
         }
       }
@@ -23908,7 +23908,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Số chai"
+            "value" : "Số bình"
           }
         }
       }
@@ -23936,7 +23936,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Số chai: %lld"
+            "value" : "Số bình: %lld"
           }
         }
       }
@@ -24245,7 +24245,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dựng bữa ăn"
+            "value" : "Tạo bữa ăn"
           }
         }
       }
@@ -24357,7 +24357,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tự làm"
+            "value" : "Tự nhập"
           }
         }
       }
@@ -24918,7 +24918,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khung ngắm camera. Hướng camera vào mã trên màn hình của bạn bè."
+            "value" : "Khung ngắm camera. Hướng camera vào mã trên màn hình của người bạn."
           }
         }
       }
@@ -25509,7 +25509,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Điểm chăm sóc %lld phần trăm, thêm chút ấm áp từ bạn bè"
+            "value" : "Điểm chăm sóc %lld phần trăm, thêm chút ấm áp từ một người bạn"
           }
         }
       }
@@ -25735,7 +25735,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bước đổi"
+            "value" : "Mỗi nấc"
           }
         }
       }
@@ -25821,7 +25821,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đổi câu trả lời về lần cuối"
+            "value" : "Đổi câu trả lời về lần cuối của hiệp"
           }
         }
       }
@@ -27531,7 +27531,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gọn gàng"
+            "value" : "Gọn"
           }
         }
       }
@@ -27897,7 +27897,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tạm đóng sẽ giữ các hiệp của bạn. Tiếp tục buổi tập ở Vận động sẽ mở lại."
+            "value" : "Tạm đóng sẽ giữ các hiệp của bạn. “Tập tiếp” ở Vận động sẽ mở lại."
           }
         }
       }
@@ -28125,7 +28125,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Màu trang phục"
+            "value" : "Màu quần áo"
           }
         }
       }
@@ -28209,7 +28209,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vị trí tương đối"
+            "value" : "Vị trí gần đúng"
           }
         }
       }
@@ -29071,7 +29071,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kết nối bằng cách chạm hai iPhone"
+            "value" : "Chạm iPhone để kết nối"
           }
         }
       }
@@ -30282,7 +30282,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Văn bản đã sao chép sẽ rời khỏi Fernlet khi bạn dán ở nơi khác. Kế hoạch dán vào không đến từ huấn luyện viên đã xác minh, nên Fernlet hiện từng ngày để bạn xem lại trước khi thêm bất cứ gì."
+            "value" : "Văn bản đã sao chép sẽ rời khỏi Fernlet khi bạn dán ở nơi khác. Kế hoạch dán vào không đến từ huấn luyện viên đã xác minh, nên Fernlet hiện từng ngày để bạn xem lại trước khi thêm bất cứ thứ gì."
           }
         }
       }
@@ -30530,7 +30530,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chép tóm tắt + lời nhắc"
+            "value" : "Chép tóm tắt + câu lệnh"
           }
         }
       }
@@ -32182,7 +32182,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tính cardio, thể thao và nhảy, gồm cả buổi tập từ Sức khỏe. Buổi tập sức mạnh chỉ cộng số phút theo kế hoạch của phần cardio bên trong; không tính yoga, Pilates và các buổi thân tâm khác."
+            "value" : "Tính cardio, thể thao và nhảy, gồm cả buổi tập từ Sức khỏe. Buổi tập sức mạnh chỉ cộng số phút theo kế hoạch của phần cardio bên trong; không tính yoga, Pilates và các bộ môn kết nối thân tâm khác."
           }
         }
       }
@@ -32210,7 +32210,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đếm các khối dữ liệu đã lưu chỉ theo BYTE ĐÁNH DẤU định dạng, không giải mã gì, không ghi hay lưu gì. Mỗi bề mặt mã hóa một dòng; bề mặt nào không đếm được sẽ hiện dấu gạch và nói lý do, không bao giờ hiện số 0."
+            "value" : "Đếm các khối dữ liệu đã lưu chỉ theo byte đánh dấu định dạng, không giải mã gì, không ghi hay lưu gì. Mỗi bề mặt mã hóa một dòng; bề mặt nào không đếm được sẽ hiện dấu gạch và nói lý do, không bao giờ hiện số 0."
           }
         }
       }
@@ -32916,7 +32916,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Triển vọng chu kỳ"
+            "value" : "Chu kỳ sắp tới"
           }
         }
       }
@@ -33141,7 +33141,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hỏi thăm hằng ngày tắt"
+            "value" : "Hỏi thăm hằng ngày: tắt"
           }
         }
       }
@@ -33365,7 +33365,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dữ liệu & nguồn"
+            "value" : "Dữ liệu và nguồn"
           }
         }
       }
@@ -35030,7 +35030,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Xóa, giữ Sức khỏe"
+            "value" : "Xóa, giữ trong Sức khỏe"
           }
         }
       }
@@ -36528,7 +36528,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Xong. Fernlet đã buông %lld ký ức."
+            "value" : "Xong. Fernlet đã buông bỏ %lld ký ức."
           }
         }
       }
@@ -37496,7 +37496,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cưỡng ép & khôi phục"
+            "value" : "Cưỡng ép và khôi phục"
           }
         }
       }
@@ -37717,7 +37717,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khi tập cardio có hướng dẫn, xem nhịp tim của bạn so với mức mục tiêu nhẹ nhàng, từ AirPods Pro 3, Powerbeats Pro 2 hoặc dây đeo đo nhịp tim Bluetooth đã ghép đôi với iPhone này. Khi bạn nâng tạ, Fernlet gợi ý tập nhẹ lại nếu nhịp tim vẫn cao. Bật tính năng này sẽ hỏi ứng dụng Sức khỏe cho phép Fernlet đọc nhịp tim của bạn. Sức khỏe giữ các số đo, như với mọi buổi tập; Fernlet không giữ số đo nào, chỉ giữ nhịp tim ổn định cao nhất từ những ngày cardio nặng nhất và những buổi nào có nhịp tim cao, trên iPhone này. Khi không có số đo, bài thử nói chuyện sẽ hướng dẫn bạn. Nhắc vùng nhịp tim thêm một cú chạm nhẹ khi bạn ra ngoài vùng một lúc."
+            "value" : "Khi tập cardio có hướng dẫn, xem nhịp tim của bạn so với mức mục tiêu nhẹ nhàng, từ AirPods Pro 3, Powerbeats Pro 2 hoặc dây đeo đo nhịp tim Bluetooth đã ghép đôi với iPhone này. Khi bạn nâng tạ, Fernlet gợi ý tập nhẹ lại nếu nhịp tim vẫn cao. Bật tính năng này sẽ xin ứng dụng Sức khỏe cho phép Fernlet đọc nhịp tim của bạn. Sức khỏe giữ các số đo, như với mọi buổi tập; Fernlet không giữ số đo nào, chỉ giữ nhịp tim ổn định cao nhất từ những ngày cardio nặng nhất và những buổi nào có nhịp tim cao, trên iPhone này. Khi không có số đo, bài thử nói chuyện sẽ hướng dẫn bạn. Nhắc vùng nhịp tim thêm một cú chạm nhẹ khi bạn ra ngoài vùng một lúc."
           }
         }
       }
@@ -39181,7 +39181,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mã hóa & sao lưu"
+            "value" : "Mã hóa và sao lưu"
           }
         }
       }
@@ -39316,7 +39316,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kết thúc chuyến xe"
+            "value" : "Kết thúc lái xe"
           }
         }
       }
@@ -40895,7 +40895,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mọi thứ ở trên thiết bị của bạn, trừ khi bạn bật khác đi."
+            "value" : "Không gì rời thiết bị trừ khi bạn bật."
           }
         }
       }
@@ -43954,7 +43954,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet vẽ con đường ngay từ đầu mỗi chuyến xe."
+            "value" : "Fernlet vẽ con đường ngay từ đầu mỗi chuyến lái."
           }
         }
       }
@@ -44265,7 +44265,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet xếp lịch và kiểm tra bài này như bài tập có sẵn: thiết bị bạn có và vùng cơ thể bạn cần tránh sẽ quyết định khi nào bài phù hợp."
+            "value" : "Fernlet xếp lịch và kiểm tra bài này như bài tập có sẵn: dụng cụ bạn có và vùng bạn cần lưu ý sẽ quyết định khi nào bài phù hợp."
           }
         }
       }
@@ -44378,7 +44378,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet đã đọc các ngày và bài tập, bỏ ra những dòng này."
+            "value" : "Fernlet đã đọc các ngày và bài tập, còn những dòng này thì bỏ ra."
           }
         }
       }
@@ -44924,7 +44924,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet sẽ liên hệ %@ và thay nguyên liệu, dinh dưỡng đã nhập của công thức này bằng những gì trang đang ghi. Ảnh và ghi chú của bạn được giữ."
+            "value" : "Fernlet sẽ kết nối đến %@ và thay nguyên liệu, dinh dưỡng đã nhập của công thức này bằng những gì trang đang ghi. Ảnh và ghi chú của bạn được giữ."
           }
         }
       }
@@ -44952,7 +44952,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet sẽ liên hệ trang nguồn và thay nguyên liệu, dinh dưỡng đã nhập của công thức này bằng những gì trang đang ghi. Ảnh và ghi chú của bạn được giữ."
+            "value" : "Fernlet sẽ kết nối đến trang nguồn và thay nguyên liệu, dinh dưỡng đã nhập của công thức này bằng những gì trang đang ghi. Ảnh và ghi chú của bạn được giữ."
           }
         }
       }
@@ -45036,7 +45036,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet sẽ khôi phục bản sao lưu niêm phong từ trước khi đặt lại vào lần tới bạn mở Riêng tư. Trước khi lấy lại được, Fernlet sẽ không sao lưu đè từ iPhone này."
+            "value" : "Fernlet sẽ khôi phục bản sao lưu niêm phong từ trước khi đặt lại vào lần tới bạn mở Riêng tư. Chừng nào chưa lấy lại được, Fernlet sẽ không sao lưu đè từ iPhone này."
           }
         }
       }
@@ -45606,7 +45606,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cần lên phim"
+            "value" : "Cần gạt lên phim"
           }
         }
       }
@@ -45810,7 +45810,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tìm sự kiện chuyến bay và điền các cung đường, trang Chuyến bay và vé của bạn. Tắt cho đến khi bạn bật."
+            "value" : "Tìm sự kiện chuyến bay rồi điền các cung bay, trang Chuyến bay và vé của bạn. Tắt cho đến khi bạn bật."
           }
         }
       }
@@ -46634,7 +46634,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thu gọn"
+            "value" : "Đã thu gọn"
           }
         }
       }
@@ -46994,7 +46994,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lực"
+            "value" : "Buộc"
           }
         }
       }
@@ -47304,7 +47304,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quên vị trí chỗ tập"
+            "value" : "Quên vị trí nơi tập"
           }
         }
       }
@@ -48228,7 +48228,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tìm thấy trên Open Food Facts. Hãy kiểm tra tên và các chất đa lượng bên dưới trước khi ghi nhớ, vì chúng đến từ cơ sở dữ liệu chung do cộng đồng xây dựng."
+            "value" : "Tìm thấy trên Open Food Facts. Hãy kiểm tra tên và macro bên dưới trước khi ghi nhớ, vì chúng đến từ cơ sở dữ liệu chung do cộng đồng xây dựng."
           }
         }
       }
@@ -48314,7 +48314,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mỗi sáng là một bảng mới. Không có gì chuyển sang."
+            "value" : "Mỗi sáng là một bảng mới. Không gì bị dồn sang."
           }
         }
       }
@@ -48536,7 +48536,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn bè & Chặn"
+            "value" : "Bạn bè và danh sách chặn"
           }
         }
       }
@@ -49184,7 +49184,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Từ giờ, Fernlet lên %1$@ thay cho %2$@."
+            "value" : "Từ giờ, Fernlet sẽ xếp %1$@ thay cho %2$@."
           }
         }
       }
@@ -50067,7 +50067,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mục tiêu & dinh dưỡng"
+            "value" : "Mục tiêu và dinh dưỡng"
           }
         }
       }
@@ -50518,7 +50518,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trở về"
+            "value" : "Về hiện tại"
           }
         }
       }
@@ -51175,7 +51175,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Phản hồi rung"
+            "value" : "Rung"
           }
         }
       }
@@ -51414,7 +51414,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gắng sức vừa với bạn, không phải dốc hết."
+            "value" : "Gắng sức theo sức của bạn, không cần dốc hết."
           }
         }
       }
@@ -53099,7 +53099,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngang là thẳng ra trước, như kéo tạ ngồi. Dọc là qua đầu, như hít xà."
+            "value" : "Ngang là thẳng ra trước, như bài row. Dọc là qua đầu, như hít xà."
           }
         }
       }
@@ -53623,7 +53623,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Số chai nước cần ghi."
+            "value" : "Số bình nước cần ghi."
           }
         }
       }
@@ -53986,7 +53986,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lần cuối thế nào?"
+            "value" : "Lần cuối của hiệp thế nào?"
           }
         }
       }
@@ -54150,7 +54150,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay ra sao, một chút chăm sóc vẫn đáng quý."
+            "value" : "Dù hôm nay ra sao, một ghi chú chăm sóc nhỏ vẫn đáng quý."
           }
         }
       }
@@ -54538,7 +54538,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cần ít nhất một chai để ghi."
+            "value" : "Cần ít nhất một bình để ghi."
           }
         }
       }
@@ -54748,7 +54748,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mình sẽ canh giờ từng động tác giãn và tự chuyển tiếp. Vào từ từ, đừng nhún hay cố đến đau."
+            "value" : "Mình sẽ canh giờ từng động tác giãn và tự chuyển tiếp. Vào từ từ, đừng bao giờ nhún nảy hay cố ép đến mức đau."
           }
         }
       }
@@ -54888,7 +54888,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mình đã đọc đủ số bài đăng %@ mà mình xin đọc trong một ngày. Dán chú thích của bài vào đây, hoặc chọn ảnh chụp màn hình bài đó, mình sẽ đọc công thức từ đó."
+            "value" : "Mình đã đọc hết số bài đăng %@ mà mình tự giới hạn trong một ngày. Dán chú thích của bài vào đây, hoặc chọn ảnh chụp màn hình bài đó, mình sẽ đọc công thức từ đó."
           }
         }
       }
@@ -55224,7 +55224,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nếu Chuỗi khóa iCloud của iPhone này bị mất, 12 từ bạn chép ra vẫn mở được bản sao lưu mã hóa của bạn. Bạn có thể tạo mã sau trong Quyền riêng tư & dữ liệu."
+            "value" : "Nếu Chuỗi khóa iCloud của iPhone này bị mất, 12 từ bạn chép ra vẫn mở được bản sao lưu mã hóa của bạn. Bạn có thể tạo mã sau trong Quyền riêng tư và dữ liệu."
           }
         }
       }
@@ -55796,7 +55796,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trong Bạn bè & danh sách chặn, vuốt một người hoặc mở thẻ của họ để Báo cáo hoặc Chặn."
+            "value" : "Trong Bạn bè và danh sách chặn, vuốt một người hoặc mở thẻ của họ để Báo cáo hoặc Chặn."
           }
         }
       }
@@ -55824,7 +55824,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trong Bạn bè & danh sách chặn, vuốt một người hoặc mở thẻ của họ để Báo cáo hoặc Chặn. Trong buổi gặp mặt, chạm ••• cạnh một người trong danh sách Mọi người để chặn ngay. Chặn sẽ ẩn nội dung của họ với bạn và của bạn với họ."
+            "value" : "Trong Bạn bè và danh sách chặn, vuốt một người hoặc mở thẻ của họ để Báo cáo hoặc Chặn. Trong buổi gặp mặt, chạm ••• cạnh một người trong danh sách Mọi người để chặn ngay. Chặn sẽ ẩn nội dung của họ với bạn và của bạn với họ."
           }
         }
       }
@@ -56229,7 +56229,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đưa dữ liệu cục bộ vào bản sao lưu iOS"
+            "value" : "Sao lưu cả dữ liệu cục bộ vào iOS"
           }
         }
       }
@@ -56709,7 +56709,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ra máu giữa kỳ kinh"
+            "value" : "Ra máu giữa các kỳ kinh"
           }
         }
       }
@@ -56877,7 +56877,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi chuyện thân mật"
+            "value" : "Ghi nhật ký thân mật"
           }
         }
       }
@@ -57046,7 +57046,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Món này sẽ rời khỏi tủ đồ của bạn và bạn đồng hành. Không thể hoàn tác."
+            "value" : "Món này sẽ bị bỏ khỏi tủ đồ và khỏi bạn đồng hành. Không thể hoàn tác."
           }
         }
       }
@@ -57323,7 +57323,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mục này ở Cài đặt → Kỳ kinh & nội dung nhạy cảm, đổi lúc nào cũng được."
+            "value" : "Mục này ở Cài đặt → Kỳ kinh và nội dung nhạy cảm, đổi lúc nào cũng được."
           }
         }
       }
@@ -58073,7 +58073,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ riêng bạn"
+            "value" : "Riêng bạn"
           }
         }
       }
@@ -58129,7 +58129,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ mình bạn, %@"
+            "value" : "Riêng bạn, %@"
           }
         }
       }
@@ -58163,7 +58163,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ mình bạn, %1$@, băng ảnh, %2$lld ảnh"
+            "value" : "Riêng bạn, %1$@, băng ảnh, %2$lld ảnh"
           }
         }
       }
@@ -58245,7 +58245,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ mình bạn, %lld ảnh hôm nay. Ảnh sẽ hiện tối nay."
+            "value" : "Riêng bạn, %lld ảnh hôm nay. Ảnh sẽ hiện tối nay."
           }
         }
       }
@@ -60139,7 +60139,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rời bản thử và bắt đầu mới"
+            "value" : "Rời bản dùng thử, bắt đầu lại"
           }
         }
       }
@@ -60339,7 +60339,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nếu để trống, Fernlet ước tính từ tuổi của bạn theo 208 − 0.7 × tuổi (Tanaka): khoảng %lld bpm với bạn. Nếu bạn biết số của mình, từ xét nghiệm hoặc lần gắng sức bạn đã đo, hãy nhập vào và các vùng sẽ dùng số đó."
+            "value" : "Nếu để trống, Fernlet ước tính từ tuổi của bạn theo 208 − 0.7 × tuổi (Tanaka): khoảng %lld bpm với bạn. Nếu bạn biết số của mình, từ bài đo ở phòng thí nghiệm hoặc lần gắng sức bạn đã đo, hãy nhập vào và các vùng sẽ dùng số đó."
           }
         }
       }
@@ -61108,7 +61108,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kỳ kinh tới có thể là"
+            "value" : "Kỳ kinh tới dự kiến"
           }
         }
       }
@@ -61708,7 +61708,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Âm thanh nhỏ khi chạm, nhận dấu và xu. Theo công tắc chuông/im lặng."
+            "value" : "Âm thanh nhỏ khi chạm, nhận con dấu và xu. Theo công tắc chuông/im lặng."
           }
         }
       }
@@ -62382,7 +62382,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khóa ảnh bữa ăn, công thức và tiến độ bằng một khóa không bao giờ rời thiết bị này, nên bản sao của bản sao lưu thiết bị không mở được ảnh. Vì sao lưu ảnh được mã hóa (trong mục Sao lưu) đang tắt, các ảnh này sẽ không trở lại trên máy mới hoặc máy đã xóa sạch. Không thể hoàn tác."
+            "value" : "Khóa ảnh bữa ăn, công thức và tiến độ bằng một khóa không bao giờ rời thiết bị này, nên bản sao của bản sao lưu thiết bị không mở được ảnh. Do tính năng sao lưu ảnh được mã hóa (trong mục Sao lưu) đang tắt, các ảnh này sẽ không trở lại trên máy mới hoặc máy đã xóa sạch. Không thể hoàn tác."
           }
         }
       }
@@ -62934,7 +62934,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi mọi triệu chứng, dịch nhầy cổ tử cung, que thử rụng trứng, thân nhiệt cơ bản và ra máu lấm tấm giữa các kỳ."
+            "value" : "Ghi mọi triệu chứng, dịch nhầy cổ tử cung, que thử rụng trứng, nhiệt độ cơ thể nền và ra máu lấm tấm giữa các kỳ."
           }
         }
       }
@@ -63237,7 +63237,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi giờ nghỉ."
+            "value" : "Ghi giấc ngủ."
           }
         }
       }
@@ -64664,7 +64664,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chất đa lượng"
+            "value" : "Macro"
           }
         }
       }
@@ -64867,7 +64867,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Magiê"
+            "value" : "Magie"
           }
         }
       }
@@ -65743,7 +65743,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vẽ bản đồ chuyến xe"
+            "value" : "Vẽ bản đồ chuyến lái"
           }
         }
       }
@@ -65771,7 +65771,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vẽ bản đồ thế giới trong nền"
+            "value" : "Vẽ bản đồ thế giới ở nền"
           }
         }
       }
@@ -66059,7 +66059,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max"
+            "value" : "Tối đa"
           }
         }
       }
@@ -66759,7 +66759,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tính khả thi của mạng mesh"
+            "value" : "Tính khả thi của mạng lưới"
           }
         }
       }
@@ -67948,7 +67948,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm rau, đậu, ngũ cốc và nông sản tươi."
+            "value" : "Thêm thực vật, các loại đậu, ngũ cốc và rau quả tươi."
           }
         }
       }
@@ -68061,7 +68061,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm triệu chứng, dịch nhầy cổ tử cung, que thử rụng trứng và nhiệt độ: bật Theo dõi kỳ kinh nâng cao trong Cài đặt."
+            "value" : "Để có thêm triệu chứng, dịch nhầy cổ tử cung, que thử rụng trứng và nhiệt độ, hãy bật Theo dõi kỳ kinh nâng cao trong Cài đặt."
           }
         }
       }
@@ -68748,7 +68748,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đặt tên phần này, vd: Nước sốt"
+            "value" : "Đặt tên phần, như Nước sốt"
           }
         }
       }
@@ -69927,7 +69927,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiếp theo bạn sẽ kiểm tra %lld công thức, từng cái một. Những cái được công thức khác dùng sẽ đến trước."
+            "value" : "Tiếp theo bạn sẽ kiểm tra %lld công thức, từng công thức một. Công thức được công thức khác dùng sẽ hiện trước."
           }
         }
       }
@@ -71839,7 +71839,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hiện chưa có cửa hàng nào. Hãy ở bên một người bạn, rồi cửa hàng của họ sẽ mở ở đây trong một giờ sau khi hai bạn chia tay."
+            "value" : "Hiện chưa có cửa hàng nào. Hãy ở bên một người bạn, rồi cửa hàng của họ sẽ mở ở đây trong một giờ sau khi hai bạn tạm biệt nhau."
           }
         }
       }
@@ -73254,7 +73254,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không phải hôm nay"
+            "value" : "Để hôm khác"
           }
         }
       }
@@ -73650,7 +73650,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không có gì ở đây đến iCloud hay Sức khỏe. %@ là một người bạn giả; muốn gặp bạn thật cần hai iPhone trong cùng một phòng."
+            "value" : "Không có gì ở đây đến iCloud hay Sức khỏe. %@ là một người bạn giả lập; muốn gặp bạn thật cần hai iPhone trong cùng một phòng."
           }
         }
       }
@@ -74099,7 +74099,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chưa có gì. Các dòng sẽ hiện ra khi việc vẽ bản đồ nền hoạt động."
+            "value" : "Chưa có gì. Các dòng sẽ hiện ra khi việc vẽ bản đồ ở nền hoạt động."
           }
         }
       }
@@ -75324,7 +75324,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khi bạn đã ghi vài chu kỳ, Fernlet có thể nhẹ tay hơn với điểm hằng ngày ở những giai đoạn bạn thường thấy khó khăn, và hiện nhãn chu kỳ cùng triển vọng trên Trang chủ. Đây là tùy chọn, chỉ nằm trên thiết bị này và không bao giờ rời ứng dụng."
+            "value" : "Khi bạn đã ghi vài chu kỳ, Fernlet có thể nhẹ tay hơn với điểm hằng ngày ở những giai đoạn bạn thường thấy khó khăn, và hiện nhãn chu kỳ cùng thông tin chu kỳ sắp tới trên Trang chủ. Đây là tùy chọn, chỉ nằm trên thiết bị này và không bao giờ rời ứng dụng."
           }
         }
       }
@@ -75415,7 +75415,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mỗi dòng một bài, vd: Back squat 3x8 @60"
+            "value" : "Mỗi dòng một bài, ví dụ Back squat 3x8 @60"
           }
         }
       }
@@ -77837,7 +77837,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Số iPhone khác nghe thấy"
+            "value" : "Đã nghe thấy iPhone khác"
           }
         }
       }
@@ -79659,7 +79659,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quy luật là những gì Fernlet rút ra từ các ngày của bạn: khoảng cách giữa mục tiêu và thực tế, thói quen hằng ngày, và buổi tập đi cùng tâm trạng ra sao."
+            "value" : "Quy luật là những gì Fernlet rút ra từ các ngày của bạn: khoảng cách giữa mục tiêu và thực tế, thói quen hằng ngày, và việc tập luyện liên quan đến tâm trạng ra sao."
           }
         }
       }
@@ -79869,7 +79869,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kỳ kinh & nội dung nhạy cảm"
+            "value" : "Kỳ kinh và nội dung nhạy cảm"
           }
         }
       }
@@ -81381,7 +81381,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Địa điểm Fernlet được gọi tên"
+            "value" : "Địa điểm Fernlet có thể nêu tên"
           }
         }
       }
@@ -82099,7 +82099,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hướng vào mã trên màn hình của bạn bè."
+            "value" : "Hướng vào mã trên màn hình của người bạn."
           }
         }
       }
@@ -82491,7 +82491,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hiện diện tắt"
+            "value" : "Hiện diện: tắt"
           }
         }
       }
@@ -82519,7 +82519,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hiện diện bật"
+            "value" : "Hiện diện: bật"
           }
         }
       }
@@ -82848,7 +82848,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & Dữ liệu"
+            "value" : "Quyền riêng tư và dữ liệu"
           }
         }
       }
@@ -82876,7 +82876,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & Dữ liệu yêu cầu kiểm tra lại bằng Face ID hoặc mật mã thiết bị mỗi lần bạn vào."
+            "value" : "Quyền riêng tư và dữ liệu yêu cầu kiểm tra lại bằng Face ID hoặc mật mã thiết bị mỗi lần bạn vào."
           }
         }
       }
@@ -82904,7 +82904,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & Dữ liệu cần kiểm tra lại bằng Face ID hoặc mật mã thiết bị trước khi cho bạn xem bất cứ gì."
+            "value" : "Quyền riêng tư và dữ liệu cần kiểm tra lại bằng Face ID hoặc mật mã thiết bị trước khi cho bạn xem bất cứ gì."
           }
         }
       }
@@ -82932,7 +82932,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu"
+            "value" : "Quyền riêng tư và dữ liệu"
           }
         }
       }
@@ -83072,7 +83072,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi chú thân mật riêng tư, được niêm phong trên thiết bị này. Tắt mục này sẽ ẩn tính năng và ngừng việc Fernlet đọc nó. Ghi chú được giữ lại, không bị xóa."
+            "value" : "Ghi chú thân mật riêng tư, được niêm phong trên thiết bị này. Tắt mục này sẽ ẩn tính năng và Fernlet ngừng đọc nó. Ghi chú được giữ lại, không bị xóa."
           }
         }
       }
@@ -83767,7 +83767,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Công cụ gỡ lỗi kết nối gần"
+            "value" : "Công cụ gỡ lỗi kết nối ở gần"
           }
         }
       }
@@ -84048,7 +84048,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "SỐ LẦN"
+            "value" : "Số lần"
           }
         }
       }
@@ -84899,7 +84899,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đọc và ghi ghi nhận chu kỳ, như lượng kinh và nhiệt độ."
+            "value" : "Đọc và ghi dữ liệu chu kỳ, như lượng kinh và nhiệt độ."
           }
         }
       }
@@ -85131,7 +85131,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ăn gần đây"
+            "value" : "Món ăn gần đây"
           }
         }
       }
@@ -86119,7 +86119,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Từ chối và bảo máy đó bỏ"
+            "value" : "Từ chối, bảo máy đó bỏ dữ liệu"
           }
         }
       }
@@ -86427,7 +86427,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhớ chỗ tập của tôi"
+            "value" : "Nhớ nơi tập của tôi"
           }
         }
       }
@@ -89520,7 +89520,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Báo cáo được xử lý trên thiết bị của bạn, không có máy chủ nào thấy dữ liệu của bạn. Báo cáo về một người, một tin nhắn hoặc một ảnh ở lại trên iPhone của bạn. Báo cáo về món đồ trong cửa hàng còn được chuyển đến những người bạn bạn gặp trực tiếp, có chữ ký của thiết bị bạn, để nhiều người cùng báo cáo một món có thể được cộng lại; người bạn đã báo cáo là một trong những người bạn có thể nhận được. Báo cáo không bao giờ được tải lên đâu cả. Khi một món bị báo cáo đủ nhiều, nó không còn được bán; người làm ra có món bị báo cáo nhiều lần sẽ mất cửa hàng một thời gian."
+            "value" : "Báo cáo được xử lý trên thiết bị của bạn, không có máy chủ nào thấy dữ liệu của bạn. Báo cáo về một người, một tin nhắn hoặc một ảnh ở lại trên iPhone của bạn. Báo cáo về món đồ trong cửa hàng còn được chuyển đến những bạn bè bạn gặp trực tiếp, có chữ ký của thiết bị bạn, để báo cáo của nhiều người về cùng một món được cộng lại; người mà bạn báo cáo cũng là một người bạn có thể nhận được báo cáo đó. Báo cáo không bao giờ được tải lên đâu cả. Khi một món bị báo cáo đủ nhiều, nó không còn được bán; người làm ra có món bị báo cáo nhiều lần sẽ mất cửa hàng một thời gian."
           }
         }
       }
@@ -90107,7 +90107,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nghỉ giữa lượt (p:gg)"
+            "value" : "Nghỉ giữa lượt (m:ss)"
           }
         }
       }
@@ -97167,7 +97167,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chia sẻ việc tập luyện"
+            "value" : "Chia sẻ quá trình tập"
           }
         }
       }
@@ -97416,7 +97416,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chia sẻ đến ở Trang chủ, Ăn uống và Vận động, không đến ở Bạn bè hay Riêng tư."
+            "value" : "Mục chia sẻ đến được ở Trang chủ, Ăn uống và Vận động, không đến ở Bạn bè hay Riêng tư."
           }
         }
       }
@@ -99276,7 +99276,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tín hiệu giấc ngủ, tim và nhiệt độ, làm bối cảnh cho phục hồi."
+            "value" : "Tín hiệu giấc ngủ, tim và nhiệt độ, để tham khảo khi phục hồi."
           }
         }
       }
@@ -99735,7 +99735,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gõ nhẹ khi bạn hít vào và một gõ khi thở ra, ở Sơ cứu › Thở chậm."
+            "value" : "Gõ nhẹ vài nhịp khi bạn hít vào và một nhịp khi thở ra, ở Sơ cứu › Thở chậm."
           }
         }
       }
@@ -100328,7 +100328,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Âm thanh & rung"
+            "value" : "Âm thanh và rung"
           }
         }
       }
@@ -100470,7 +100470,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nam Đại"
+            "value" : "Phương Nam"
           }
         }
       }
@@ -100753,7 +100753,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lời nhắc bằng giọng"
+            "value" : "Nhắc bằng giọng nói"
           }
         }
       }
@@ -100788,7 +100788,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lời nhắc bằng giọng đọc bài tiếp theo và bên tập, mức tạ gợi ý và lần trước, nhịp và vòng của bài ngắt quãng, và lúc hết giờ nghỉ hoặc giữ tư thế, chỉ khi Fernlet đang mở. Lời nhắc theo công tắc chuông/im lặng, kể cả khi đeo tai nghe, và phát cùng nhạc mà không làm nhạc dừng. Khi VoiceOver đang bật, VoiceOver sẽ đọc thay."
+            "value" : "Nhắc bằng giọng nói sẽ đọc bài tiếp theo và bên tập, mức tạ gợi ý và lần trước, nhịp và vòng của bài ngắt quãng, và lúc hết giờ nghỉ hoặc giữ tư thế, chỉ khi Fernlet đang mở. Lời nhắc theo công tắc chuông/im lặng, kể cả khi đeo tai nghe, và phát cùng nhạc mà không làm nhạc dừng. Khi VoiceOver đang bật, VoiceOver sẽ đọc thay."
           }
         }
       }
@@ -101282,7 +101282,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bắt đầu chuyến xe"
+            "value" : "Bắt đầu lái xe"
           }
         }
       }
@@ -102077,7 +102077,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ được niêm phong trên thiết bị này, nỗi lo không bao giờ đồng bộ đi đâu."
+            "value" : "Luôn niêm phong, chỉ trên thiết bị này. Nỗi lo không bao giờ đồng bộ đi đâu."
           }
         }
       }
@@ -103008,7 +103008,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dung lượng, sao lưu, xuất, xóa"
+            "value" : "Lưu trữ, sao lưu, xuất, xóa"
           }
         }
       }
@@ -103036,7 +103036,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bộ nhớ: %@"
+            "value" : "Lưu trữ: %@"
           }
         }
       }
@@ -104262,7 +104262,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hệ thống đi theo chế độ sáng hoặc tối của iPhone."
+            "value" : "“Hệ thống” theo chế độ sáng hoặc tối của iPhone."
           }
         }
       }
@@ -105238,7 +105238,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Báo cho Fernlet biết chuyến xe đã kết thúc."
+            "value" : "Báo cho Fernlet biết chuyến lái đã kết thúc."
           }
         }
       }
@@ -105748,7 +105748,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buổi gặp mặt đó đã kết thúc. Không mất gì đã được lưu."
+            "value" : "Buổi gặp mặt đó đã kết thúc. Những gì đã lưu đều còn nguyên."
           }
         }
       }
@@ -106932,7 +106932,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mã này chỉ mở bản sao lưu. Nó không bao giờ mở khóa mật mã của Fernlet. Fernlet chỉ hỏi mã ở đây, trong Quyền riêng tư & dữ liệu, nên đừng bao giờ gõ mã ở nơi khác."
+            "value" : "Mã này chỉ mở bản sao lưu. Nó không bao giờ mở được khóa mật mã của Fernlet. Fernlet chỉ hỏi mã ở đây, trong Quyền riêng tư và dữ liệu, nên đừng bao giờ gõ mã ở nơi khác."
           }
         }
       }
@@ -107239,7 +107239,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buổi gặp mặt đang tiếp tục khi Fernlet mở lại. Không mất gì đã được lưu."
+            "value" : "Fernlet đã mở lại nên buổi gặp mặt đang tiếp tục. Những gì đã lưu đều còn nguyên."
           }
         }
       }
@@ -107811,7 +107811,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khóa mật mã dùng scrypt của CryptoSwift để biến mật mã của bạn thành khóa. Fernlet dựng nó từ một bản sao chỉ đổi một dòng trong tệp gói (phiên bản iOS cũ nhất được dựng cho) và không đổi dòng mã nào. Giấy phép yêu cầu mọi bản Fernlet phải ghi:"
+            "value" : "Khóa mật mã dùng scrypt của CryptoSwift để biến mật mã của bạn thành khóa. Fernlet dựng nó từ một bản sao chỉ đổi một dòng trong tệp gói (phiên bản iOS cũ nhất mà bản dựng hỗ trợ) và không đổi dòng mã nào. Giấy phép yêu cầu mọi bản Fernlet phải ghi:"
           }
         }
       }
@@ -107983,7 +107983,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Những lối đi và con đường bạn đi nhiều nhất. Để ngừng đếm các chuyến lái, hãy tắt lập bản đồ trong nền."
+            "value" : "Những lối đi và con đường bạn đi nhiều nhất. Để ngừng đếm các chuyến lái, hãy tắt vẽ bản đồ ở nền."
           }
         }
       }
@@ -109603,7 +109603,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Các ảnh này không có chữ công thức. Chọn một ảnh, hoặc không chọn."
+            "value" : "Các ảnh này không có nội dung công thức. Chọn một ảnh, hoặc không chọn."
           }
         }
       }
@@ -110746,7 +110746,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tài khoản iCloud này còn có bản sao lưu được mã hóa của nhật ký, chu kỳ, nhật ký thân mật hoặc ảnh. Để khôi phục vào iPhone này, sau khi thiết lập hãy bật bản sao lưu tương ứng trong Cài đặt › Quyền riêng tư & Dữ liệu."
+            "value" : "Tài khoản iCloud này còn có bản sao lưu được mã hóa của nhật ký, chu kỳ, nhật ký thân mật hoặc ảnh. Để khôi phục vào iPhone này, sau khi thiết lập hãy bật bản sao lưu tương ứng trong Cài đặt › Quyền riêng tư và dữ liệu."
           }
         }
       }
@@ -112184,7 +112184,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thao tác này xóa bản sao ngày này của Fernlet khỏi Sức khỏe trên mọi thiết bị của bạn."
+            "value" : "Thao tác này xóa bản sao Fernlet đã tạo cho ngày này khỏi Sức khỏe trên mọi thiết bị của bạn."
           }
         }
       }
@@ -113070,7 +113070,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thời gian (p:gg.t)"
+            "value" : "Thời gian (m:ss.t)"
           }
         }
       }
@@ -113098,7 +113098,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhập thời gian và số mét như trên màn hình máy. Nhịp chia đoạn sẽ tự tính."
+            "value" : "Nhập thời gian và số mét như trên màn hình máy. Split sẽ tự được tính."
           }
         }
       }
@@ -113127,7 +113127,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đến lúc nghỉ nhẹ một tuần?"
+            "value" : "Đến lúc tập nhẹ một tuần?"
           }
         }
       }
@@ -113416,7 +113416,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Số lần iOS ngừng phát một sóng"
+            "value" : "Số lần iOS ngắt một sóng"
           }
         }
       }
@@ -115777,7 +115777,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hãy bật Sân bay và chuyến bay trong Quyền riêng tư & dữ liệu trước."
+            "value" : "Hãy bật Sân bay và chuyến bay trong Quyền riêng tư và dữ liệu trước."
           }
         }
       }
@@ -116058,7 +116058,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tắt Theo dõi kỳ kinh sẽ ẩn mọi phần về chu kỳ và ngừng việc Fernlet đọc dữ liệu chu kỳ của bạn. Các mục ghi được giữ lại, không bị xóa."
+            "value" : "Tắt Theo dõi kỳ kinh sẽ ẩn mọi phần về chu kỳ, và Fernlet ngừng đọc dữ liệu chu kỳ của bạn. Các mục ghi được giữ lại, không bị xóa."
           }
         }
       }
@@ -116293,7 +116293,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hai hoặc ba hiệp nhẹ hơn, tăng dần lên mức tạ chính cho bài tạ đòn và các bài lớn khác. Không bao giờ vào ngày tập nhẹ, hay khi bài chưa có mức tạ để tăng dần đến."
+            "value" : "Hai hoặc ba hiệp nhẹ hơn, tăng dần lên mức tạ chính cho bài tạ đòn và các bài lớn khác. Không bao giờ thêm vào ngày tập nhẹ, hay khi bài chưa có mức tạ để tăng dần đến."
           }
         }
       }
@@ -116434,7 +116434,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gõ thay vào"
+            "value" : "Tự gõ"
           }
         }
       }
@@ -118432,7 +118432,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vitamin & khoáng chất"
+            "value" : "Vitamin và khoáng chất"
           }
         }
       }
@@ -120246,7 +120246,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Những gì Fernlet đã làm khi vẽ bản đồ nền trong 48 giờ qua, mới nhất ở trên."
+            "value" : "Những gì Fernlet đã làm khi vẽ bản đồ ở nền trong 48 giờ qua, mới nhất ở trên."
           }
         }
       }
@@ -120969,7 +120969,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay đòi hỏi gì ở bạn, giờ cứ đặt xuống một phút."
+            "value" : "Dù hôm nay đòi hỏi bạn điều gì, giờ cứ tạm đặt xuống một phút."
           }
         }
       }
@@ -121274,7 +121274,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khi bật, xu hướng nhẹ theo giai đoạn chu kỳ có thể nới điểm hằng ngày và hiện thẻ chu kỳ cùng triển vọng trên Trang chủ. Mặc định tắt, và chỉ có tác dụng sau khi đã ghi vài chu kỳ."
+            "value" : "Khi bật, xu hướng nhẹ theo giai đoạn chu kỳ có thể nới điểm hằng ngày và hiện thẻ chu kỳ cùng phần dự báo trên Trang chủ. Mặc định tắt, và chỉ có tác dụng sau khi đã ghi vài chu kỳ."
           }
         }
       }
@@ -122030,7 +122030,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sắp đi nghỉ chưa?"
+            "value" : "Sắp đi ngủ chưa?"
           }
         }
       }
@@ -122497,7 +122497,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chia sẻ buổi tập và công thức vẫn lắng nghe dưới Cài đặt khi thẻ phía sau là Trang chủ, Ăn uống hoặc Vận động. Mở trang này trên cả hai iPhone: mỗi máy sẽ liệt kê máy kia trong vòng một phút. Sóng nào danh sách trên muốn bật mà không lắng nghe ở đây thì đã không khởi động."
+            "value" : "Chia sẻ buổi tập và công thức vẫn lắng nghe khi Cài đặt đang mở, nếu thẻ phía sau là Trang chủ, Ăn uống hoặc Vận động. Mở trang này trên cả hai iPhone: mỗi máy sẽ liệt kê máy kia trong vòng một phút. Sóng nào danh sách trên muốn bật mà không lắng nghe ở đây thì đã không khởi động."
           }
         }
       }
@@ -122893,7 +122893,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thiết lập tập luyện"
+            "value" : "Thiết lập buổi tập"
           }
         }
       }
@@ -125180,7 +125180,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn không đang nghỉ nên không có giờ nghỉ để đổi."
+            "value" : "Hiện bạn không trong giờ nghỉ nên không có giờ nghỉ để đổi."
           }
         }
       }
@@ -125208,7 +125208,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn không đang nghỉ nên không có gì để bỏ."
+            "value" : "Hiện bạn không trong giờ nghỉ nên không có gì để bỏ."
           }
         }
       }
@@ -126032,7 +126032,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cơ thể bạn có vẻ căng hơn hẳn đã vài ngày nay. Cứ nhẹ nhàng: nghỉ ngơi, uống nước, một điều nhỏ dễ chịu, vậy là quá đủ."
+            "value" : "Đã vài ngày nay cơ thể bạn có vẻ căng hơn hẳn. Cứ nhẹ nhàng: nghỉ ngơi, uống nước, một điều nhỏ dễ chịu, vậy là quá đủ."
           }
         }
       }
@@ -126060,7 +126060,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cơ thể bạn có vẻ căng hơn thường lệ một chút. Nhiều chuyện bình thường cũng gây ra được điều đó, hôm nay hãy dịu dàng hơn với mình nhé."
+            "value" : "Cơ thể bạn có vẻ căng hơn thường lệ một chút. Nhiều chuyện bình thường cũng gây ra được điều đó, hôm nay hãy dịu dàng hơn với bản thân nhé."
           }
         }
       }
@@ -126144,7 +126144,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cơ thể bạn đã bận rộn. Hôm nay cứ thư thả theo ý cần."
+            "value" : "Cơ thể bạn đã bận rộn. Hôm nay cứ thư thả bao nhiêu tùy cần."
           }
         }
       }
@@ -126343,7 +126343,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đồng hành buồn ngủ khi đến giờ ngủ và thức dậy cùng bạn. Trong một tiếng rưỡi cuối trước giờ ngủ, không bao giờ nhắc đến đồ ăn hay nước."
+            "value" : "Bạn đồng hành buồn ngủ khi đến giờ ngủ và thức dậy cùng bạn. Trong một tiếng rưỡi cuối trước giờ ngủ, bạn đồng hành không bao giờ nhắc đến đồ ăn hay nước."
           }
         }
       }
@@ -127583,7 +127583,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản sao lưu nhật ký thân mật sẽ được thêm vào iPhone này khi bạn mở mục Riêng tư lần tới. Sau đó các mục ghi mới mới được sao lưu."
+            "value" : "Bản sao lưu nhật ký thân mật sẽ được thêm vào iPhone này khi bạn mở mục Riêng tư lần tới. Từ đó, mục ghi mới sẽ được sao lưu."
           }
         }
       }
@@ -127843,7 +127843,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản sao lưu nhật ký sẽ được thêm vào iPhone này khi bạn mở mục Riêng tư lần tới. Sau đó các bài mới mới được sao lưu."
+            "value" : "Bản sao lưu nhật ký sẽ được thêm vào iPhone này khi bạn mở mục Riêng tư lần tới. Từ đó, bài mới sẽ được sao lưu."
           }
         }
       }
@@ -128610,7 +128610,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi chú, độ gắng sức bạn cảm nhận, calo, nhịp tim và thời điểm tập vẫn chỉ ở bạn."
+            "value" : "Ghi chú, độ gắng sức bạn cảm nhận, calo, nhịp tim và thời điểm tập chỉ mình bạn giữ."
           }
         }
       }
@@ -128694,7 +128694,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Điểm cuối của nhà cung cấp riêng"
+            "value" : "Điểm cuối nhà cung cấp của bạn"
           }
         }
       }
@@ -128955,7 +128955,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản sao lưu hộ chiếu sẽ được thêm vào iPhone này khi bạn mở mục Riêng tư lần tới. Sau đó các địa điểm mới mới được sao lưu."
+            "value" : "Bản sao lưu hộ chiếu sẽ được thêm vào iPhone này khi bạn mở mục Riêng tư lần tới. Từ đó, địa điểm mới sẽ được sao lưu."
           }
         }
       }
@@ -130464,7 +130464,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buổi tập không tạm dừng nên không có gì để tiếp tục."
+            "value" : "Buổi tập đang không tạm dừng nên không có gì để tiếp tục."
           }
         }
       }
@@ -132686,7 +132686,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet không xác minh được tuổi của bạn với Apple, nên đành tin lời bạn. Chỉ xác nhận nếu bạn thật sự từ %lld tuổi trở lên. Nhắn tin với bạn bè ở gần dành cho người từ độ tuổi đó."
+            "value" : "Fernlet không xác minh được tuổi của bạn với Apple, nên sẽ dựa vào lời bạn. Chỉ xác nhận nếu bạn thật sự từ %lld tuổi trở lên. Nhắn tin với bạn bè ở gần dành cho người từ độ tuổi đó."
           }
         }
       }
@@ -132938,7 +132938,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet không xác minh được tuổi của bạn với Apple, nên đành tin lời bạn. Chỉ xác nhận nếu bạn thật sự từ %lld tuổi trở lên. Theo dõi thân mật dành cho người từ độ tuổi đó."
+            "value" : "Fernlet không xác minh được tuổi của bạn với Apple, nên sẽ dựa vào lời bạn. Chỉ xác nhận nếu bạn thật sự từ %lld tuổi trở lên. Theo dõi thân mật dành cho người từ độ tuổi đó."
           }
         }
       }
@@ -133348,7 +133348,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Có vẻ chưa được truy cập camera. Bạn có thể bật trong Cài đặt, hoặc chụp hay chọn ảnh mã vạch bên dưới."
+            "value" : "Có vẻ Fernlet chưa được truy cập camera. Bạn có thể bật trong Cài đặt, hoặc chụp hay chọn ảnh mã vạch bên dưới."
           }
         }
       }
@@ -134891,7 +134891,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhịp thở dẫn đường"
+            "value" : "Vòng dẫn nhịp thở"
           }
         }
       }
@@ -135523,7 +135523,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cởi ra"
+            "value" : "Tháo ra"
           }
         }
       }
@@ -135631,7 +135631,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đã cởi %@"
+            "value" : "Đã tháo %@"
           }
         }
       }
@@ -136459,7 +136459,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đã gập"
+            "value" : "Đã thu gọn"
           }
         }
       }
@@ -137362,7 +137362,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ cho %2$@"
+            "value" : "%1$@ × %2$@"
           }
         }
       }
@@ -138428,7 +138428,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hỏi thăm với %@"
+            "value" : "Gửi hỏi thăm cho %@"
           }
         }
       }
@@ -138572,7 +138572,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet giữ danh sách bạn đã gửi gì và khi nào, nhưng không giữ chính bản hỏi thăm."
+            "value" : "Fernlet giữ danh sách những gì bạn đã gửi và thời điểm gửi, nhưng không giữ chính bản hỏi thăm."
           }
         }
       }
@@ -139602,7 +139602,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "video %@ đã đến"
+            "value" : "video bài %@ đã đến"
           }
         }
       }
@@ -144273,7 +144273,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ đổi ngày %2$@"
+            "value" : "%1$@ sửa ngày %2$@"
           }
         }
       }
@@ -144309,7 +144309,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ đổi hôm nay"
+            "value" : "%@ sửa hôm nay"
           }
         }
       }
@@ -145649,7 +145649,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Áp dụng chung cho cả %lld"
+            "value" : "Chọn chung cho cả %lld ngày"
           }
         }
       }
@@ -146081,7 +146081,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Liên kết dùng được trong %@. Không có gì được lưu hay thay đổi."
+            "value" : "Mỗi liên kết dùng được trong %@. Không có gì được lưu hay thay đổi."
           }
         }
       }
@@ -147521,7 +147521,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vẫn tắt"
+            "value" : "Cứ để tắt"
           }
         }
       }
@@ -148000,7 +148000,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ có %2$lld video mới cho phần này. Video sẽ được chuyển sang vào lần gặp tới."
+            "value" : "%1$@ có %2$lld video mới cho kế hoạch này. Video sẽ được chuyển sang vào lần gặp tới."
           }
         }
       }
@@ -150431,7 +150431,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đang ở cùng %@? Nhờ thử lại."
+            "value" : "Bạn đang ở cùng %@? Hãy nhờ người đó thử lại."
           }
         }
       }
@@ -150863,7 +150863,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trong khi chờ video, bạn sẽ thấy bản %@ của Fernlet."
+            "value" : "Trong khi chờ, bạn sẽ thấy bản hướng dẫn %@ của Fernlet."
           }
         }
       }
@@ -152253,7 +152253,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đây là iPhone mới, mà Chuỗi khóa iCloud trên máy cũ đã tắt, nên Fernlet không thể cho %@ biết vẫn là bạn."
+            "value" : "Đây là iPhone mới, mà Chuỗi khóa iCloud trên máy cũ đang tắt, nên Fernlet không thể cho %@ biết đó vẫn là bạn."
           }
         }
       }
@@ -152804,7 +152804,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhờ HLV mở mã số HLV trong Fernlet Coach."
+            "value" : "Nhờ HLV hiện mã số HLV trong Fernlet Coach."
           }
         }
       }
@@ -154604,7 +154604,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hướng vào mã trên màn hình của %@."
+            "value" : "Hướng camera vào mã trên màn hình của %@."
           }
         }
       }
@@ -155144,7 +155144,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Huấn luyện viên của bạn"
+            "value" : "HLV của bạn"
           }
         }
       }
@@ -156536,7 +156536,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kế hoạch thiếu thứ Fernlet cần. Nhờ trợ lý trả lời lại với khối JSON đầy đủ."
+            "value" : "Kế hoạch thiếu nội dung Fernlet cần. Nhờ trợ lý trả lời lại với khối JSON đầy đủ."
           }
         }
       }
@@ -157350,7 +157350,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%1$@” được thêm là %2$@."
+            "value" : "“%1$@” được thêm thành %2$@."
           }
         }
       }
@@ -157458,7 +157458,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Có điều gì đang dần dày lên. Hãy để ý đà đi lên."
+            "value" : "Có điều gì đó đang lớn dần. Hãy để ý đà đi lên."
           }
         }
       }
@@ -157759,7 +157759,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhắn tin %@"
+            "value" : "Nhắn tin đến %@"
           }
         }
       }
@@ -158083,7 +158083,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Có những lúc vượt quá khả năng của bất kỳ ứng dụng nào. Bạn xứng đáng được hỗ trợ thật sự: dịch vụ khẩn cấp tại chỗ, hoặc đường dây hỗ trợ khủng hoảng nơi bạn ở, có thể giúp bạn ngay lúc này."
+            "value" : "Có những lúc vượt quá khả năng của bất kỳ ứng dụng nào. Bạn xứng đáng được hỗ trợ thật sự: dịch vụ khẩn cấp địa phương, hoặc đường dây hỗ trợ khủng hoảng nơi bạn ở, có thể giúp bạn ngay lúc này."
           }
         }
       }
@@ -158119,7 +158119,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dịch vụ khẩn cấp tại chỗ"
+            "value" : "Dịch vụ khẩn cấp địa phương"
           }
         }
       }
@@ -159595,7 +159595,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đang tin cậy dần"
+            "value" : "Độ tin cậy đang tăng"
           }
         }
       }
@@ -164563,7 +164563,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhập mã cưỡng ép sẽ hủy các khóa của nhật ký niêm phong, ghi chú chu kỳ và thân mật trước khi bất cứ gì hiện lên màn hình. Không thể hoàn tác, và không thể khôi phục từ bản sao lưu. Sau đó Fernlet mở ra như một ứng dụng trống hoàn toàn mới, mật mã là chính mã cưỡng ép bạn vừa nhập, nên sẽ không còn mã cưỡng ép cho đến khi bạn đặt mã mới. Fernlet cũng xóa ngầm các mục niêm phong, các mục chu kỳ và thân mật của bạn trong Sức khỏe, và các bản trên đám mây. Những bản đã gửi sang điện thoại bạn bè hoặc nằm trong bản sao lưu sẽ không đọc được, nhưng chúng vẫn tồn tại cho đến khi việc xóa đó hoặc hạn của chính chúng tới."
+            "value" : "Nhập mã cưỡng ép sẽ hủy các khóa của nhật ký niêm phong, ghi chú chu kỳ và thân mật trước khi bất cứ gì hiện lên màn hình. Không thể hoàn tác, và không thể khôi phục từ bản sao lưu. Sau đó Fernlet mở ra như một ứng dụng trống hoàn toàn mới, mật mã là chính mã cưỡng ép bạn vừa nhập, nên sẽ không còn mã cưỡng ép cho đến khi bạn đặt mã mới. Fernlet cũng xóa ngầm các mục niêm phong, các mục chu kỳ và thân mật của bạn trong Sức khỏe, và các bản của nó trên đám mây. Những bản đã gửi sang điện thoại bạn bè hoặc nằm trong bản sao lưu sẽ không đọc được, nhưng chúng vẫn tồn tại cho đến khi đợt xóa đó tới lượt hoặc chúng tự hết hạn."
           }
         }
       }
@@ -164791,7 +164791,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "vd: Sức mạnh thân trên"
+            "value" : "ví dụ Sức mạnh thân trên"
           }
         }
       }
@@ -165931,7 +165931,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi từ công thức trên URL. Không có chất đa lượng."
+            "value" : "Ghi từ công thức trên URL. Không có dữ liệu macro."
           }
         }
       }
@@ -166291,7 +166291,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet chưa kiểm tra tim được từ %@. Tim của bạn vẫn gửi đi."
+            "value" : "Từ %@, Fernlet chưa kiểm tra được tim mới. Tim của bạn vẫn gửi đi."
           }
         }
       }
@@ -166327,7 +166327,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tim không thể đi khi hai bạn xa nhau cho đến khi iPhone này đăng nhập iCloud."
+            "value" : "Tim chưa thể đến nơi khi hai bạn xa nhau cho đến khi iPhone này đăng nhập iCloud."
           }
         }
       }
@@ -169328,7 +169328,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chút ấm áp cũng đủ đi rất xa."
+            "value" : "Chút ấm áp thôi cũng ý nghĩa lắm."
           }
         }
       }
@@ -169688,7 +169688,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tim đang trên đường"
+            "value" : "Trái tim đang trên đường"
           }
         }
       }
@@ -169760,7 +169760,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngoài trời lúc này dịu dàng. Đi dạo một lát có thể dễ chịu, chỉ khi bạn muốn."
+            "value" : "Ngoài trời lúc này dễ chịu. Đi dạo một lát có lẽ hay, chỉ khi bạn muốn."
           }
         }
       }
@@ -169940,7 +169940,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay còn khoảng %lld g đạm: sữa chua, trứng hoặc thịt gà sẽ giúp bạn gần đủ."
+            "value" : "Hôm nay còn khoảng %lld g đạm: sữa chua, trứng hoặc thịt gà sẽ giúp bù vào phần còn thiếu."
           }
         }
       }
@@ -170023,7 +170023,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tặng %lld"
+            "value" : "Được tặng %lld"
           }
         }
       }
@@ -170802,7 +170802,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld chai"
+            "value" : "%lld bình"
           }
         }
       }
@@ -170874,7 +170874,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lâu rồi bạn chưa đến khu cắm trại. Đó có thể là một nơi hay để đi đâu đó đổi gió."
+            "value" : "Lâu rồi bạn chưa đến khu cắm trại. Đó có thể là nơi hay để đổi gió."
           }
         }
       }
@@ -171666,7 +171666,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dạo này ngày ngắn, đêm cũng ngắn. Đón nắng sáng và ngủ sớm có thể giúp ích."
+            "value" : "Dạo này ngày ngắn, giấc ngủ cũng ngắn. Đón nắng sáng và ngủ sớm có thể giúp ích."
           }
         }
       }
@@ -171774,7 +171774,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đã đánh dấu hôm nay là tươi sáng. Giờ biết vậy là đủ."
+            "value" : "Bạn đã đánh dấu hôm nay là rạng rỡ. Giờ biết vậy là đủ."
           }
         }
       }
@@ -171810,7 +171810,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đã đánh dấu hôm nay là tốt. Giờ biết vậy là đủ."
+            "value" : "Bạn đã đánh dấu hôm nay là vui. Giờ biết vậy là đủ."
           }
         }
       }
@@ -172062,7 +172062,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ đang thấy dễ chịu và yên. Lát nữa ghé lại nhé."
+            "value" : "%@ đang thấy dễ chịu, thư thái. Lát nữa ghé lại nhé."
           }
         }
       }
@@ -172098,7 +172098,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hỏi thăm một chút cũng đáng."
+            "value" : "Hỏi thăm một chút cũng có ý nghĩa."
           }
         }
       }
@@ -172812,7 +172812,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản đồ sẽ quên vị trí các chỗ tập. Bản thân các chỗ tập vẫn còn."
+            "value" : "Bản đồ sẽ quên vị trí các nơi tập. Bản thân các nơi tập vẫn còn."
           }
         }
       }
@@ -172848,7 +172848,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quên vị trí chỗ tập?"
+            "value" : "Quên vị trí nơi tập?"
           }
         }
       }
@@ -174064,7 +174064,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm %@ này là của bạn?"
+            "value" : "Thêm %@ này làm thiết bị của bạn?"
           }
         }
       }
@@ -179223,7 +179223,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ vào thành một hộp, nấu %2$@ lúc %3$@."
+            "value" : "%1$@ sẽ thành một hộp, nấu vào %2$@ lúc %3$@."
           }
         }
       }
@@ -179331,7 +179331,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ vào thành một hộp, nấu hôm nay lúc %2$@."
+            "value" : "%1$@ sẽ thành một hộp, nấu hôm nay lúc %2$@."
           }
         }
       }
@@ -179367,7 +179367,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ vào thành một hộp, nấu hôm qua lúc %2$@."
+            "value" : "%1$@ sẽ thành một hộp, nấu hôm qua lúc %2$@."
           }
         }
       }
@@ -179799,7 +179799,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đồ ăn thừa không đến hay đi trên %@ này. Những gì có ở đây vẫn ở lại đến hạn dọn đi."
+            "value" : "Trên %@ này, đồ ăn thừa không được gửi đến hay gửi đi. Những gì đang có vẫn ở đây đến khi hết hạn."
           }
         }
       }
@@ -180998,7 +180998,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sprout đang mang vào. Danh sách đã sạch."
+            "value" : "Sprout đang mang vào. Danh sách đã trống."
           }
         }
       }
@@ -181286,7 +181286,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cứ bỏ đi"
+            "value" : "Không đưa lại"
           }
         }
       }
@@ -185587,7 +185587,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Phòng tập tại nhà không còn máy cuốn chân"
+            "value" : "Phòng tập tại nhà không còn máy cuốn đùi sau"
           }
         }
       }
@@ -185623,7 +185623,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Phòng tập tại nhà không còn máy duỗi chân"
+            "value" : "Phòng tập tại nhà không còn máy đá đùi trước"
           }
         }
       }
@@ -186199,7 +186199,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Phòng tập tại nhà không còn máy kéo lưng ngồi"
+            "value" : "Phòng tập tại nhà không còn máy kéo ngồi"
           }
         }
       }
@@ -186595,7 +186595,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Phòng tập tại nhà không còn máy duỗi tay sau"
+            "value" : "Phòng tập tại nhà không còn máy đẩy tay sau"
           }
         }
       }
@@ -187637,7 +187637,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ sẽ quay lại %2$lld món và %3$lld mức tạ bạn có trước đây. Danh sách của %4$@ vẫn giữ nguyên cho những người khác."
+            "value" : "%1$@ sẽ dùng lại %2$lld món và %3$lld mức tạ bạn có trước đây. Danh sách của %4$@ vẫn giữ nguyên cho những người khác."
           }
         }
       }
@@ -187760,7 +187760,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ sẽ quay lại %2$lld món bạn có trước đây. Danh sách của %3$@ vẫn giữ nguyên cho những người khác."
+            "value" : "%1$@ sẽ dùng lại %2$lld món bạn có trước đây. Danh sách của %3$@ vẫn giữ nguyên cho những người khác."
           }
         }
       }
@@ -187883,7 +187883,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ sẽ quay lại %2$lld mức tạ bạn có trước đây. Danh sách của %3$@ vẫn giữ nguyên cho những người khác."
+            "value" : "%1$@ sẽ dùng lại %2$lld mức tạ bạn có trước đây. Danh sách của %3$@ vẫn giữ nguyên cho những người khác."
           }
         }
       }
@@ -188135,7 +188135,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đưa vào"
+            "value" : "Đưa của tôi vào"
           }
         }
       }
@@ -190677,7 +190677,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ có một chỗ trong gia đình"
+            "value" : "%@ sẽ có một chỗ trong gia đình"
           }
         }
       }
@@ -190713,7 +190713,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Người này có một chỗ trong gia đình"
+            "value" : "Người này sẽ có một chỗ trong gia đình"
           }
         }
       }
@@ -191649,7 +191649,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Một gia đình chứa 8 người. Phải có người rời đi thì mới thêm được người khác."
+            "value" : "Mỗi gia đình tối đa 8 người. Phải có người rời đi thì mới thêm được người khác."
           }
         }
       }
@@ -192117,7 +192117,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iCloud của bạn có một gia đình từ thiết bị khác, hoặc từ gia đình bạn đã rời trong 30 ngày qua."
+            "value" : "iCloud của bạn có sẵn một gia đình, từ thiết bị khác hoặc là gia đình bạn đã rời trong 30 ngày qua."
           }
         }
       }
@@ -193089,7 +193089,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nếu đó là thiết bị của bạn, hãy thêm từ thiết bị kia. Nếu là của người khác, họ cần Tài khoản Apple riêng."
+            "value" : "Nếu đó là thiết bị của bạn, hãy thêm từ thiết bị kia. Nếu là của người khác, người đó cần Tài khoản Apple riêng."
           }
         }
       }
@@ -193485,7 +193485,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Công thức, sản phẩm, đi chợ, phòng tập, ngôi nhà"
+            "value" : "Công thức, sản phẩm, danh sách đi chợ, phòng tập tại nhà, ngôi nhà"
           }
         }
       }
@@ -193701,7 +193701,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bữa ăn hôm nay, đồ ăn thừa, đi bộ"
+            "value" : "Bữa ăn hôm nay, đồ ăn thừa, chuyến đi bộ"
           }
         }
       }
@@ -194601,7 +194601,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nếu thiết bị đó bỏ lỡ mã cuối, hãy hiện lại."
+            "value" : "Nếu thiết bị đó bỏ lỡ mã cuối, hãy hiện mã đó lại."
           }
         }
       }
@@ -194853,7 +194853,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tự tiếp tục một mình ở đây"
+            "value" : "Tiếp tục một mình ở đây"
           }
         }
       }
@@ -196689,7 +196689,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gặp nhau, rồi mở nút gặp mặt trên Trang chủ"
+            "value" : "Gặp nhau, rồi chạm nút gặp mặt trên Trang chủ"
           }
         }
       }
@@ -196977,7 +196977,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gia đình dành cho người từ 13 tuổi"
+            "value" : "Tính năng gia đình dành cho người từ 13 tuổi trở lên"
           }
         }
       }
@@ -197384,7 +197384,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Điều này có thể xảy ra khi gia đình dùng chung dung lượng, dù vẫn còn chỗ trống. Đồ của bạn chờ trên %@ này."
+            "value" : "Có thể xảy ra khi dung lượng được dùng chung qua Chia sẻ trong gia đình, dù vẫn còn chỗ trống. Đồ của bạn chờ trên %@ này."
           }
         }
       }
@@ -197564,7 +197564,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gia đình vẫn đồng bộ. Danh sách Chỉ mình bạn, đồ ăn thừa Của tôi và những gì bạn đã trả lời vẫn ở trên %@ này."
+            "value" : "Gia đình vẫn đồng bộ. Danh sách Riêng bạn, đồ ăn thừa Của tôi và những gì bạn đã trả lời vẫn ở trên %@ này."
           }
         }
       }
@@ -198187,7 +198187,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sản phẩm và thực phẩm"
+            "value" : "Sản phẩm và món ăn"
           }
         }
       }
@@ -198331,7 +198331,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lần cập nhật cuối là lúc thiết bị của bạn gặp một thiết bị của %1$@ gần nhất. Nó không cho biết gì về lúc %2$@ dùng Fernlet."
+            "value" : "“Cập nhật lần cuối” là lần gần nhất thiết bị của bạn gặp một thiết bị của %1$@. Điều đó không cho biết %2$@ dùng Fernlet lúc nào."
           }
         }
       }
@@ -198439,7 +198439,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Điện thoại mới, hoặc cái bị mất"
+            "value" : "Điện thoại mới, hoặc thay cái bị mất"
           }
         }
       }
@@ -198799,7 +198799,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Báo cáo %1$@ sẽ chặn người này, cả trong %2$@, và đánh dấu những gì họ đã chia sẻ trên thiết bị của bạn. Báo cáo nằm lại trên thiết bị của bạn."
+            "value" : "Báo cáo %1$@ sẽ chặn người này, cả trong %2$@, và đánh dấu những gì người này đã chia sẻ trên thiết bị của bạn. Báo cáo nằm lại trên thiết bị của bạn."
           }
         }
       }
@@ -199087,7 +199087,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ có hai người. %@ có thể đáp lại bằng cách đưa bạn ra, khi đó cả hai đều không còn ở trong. Công thức của bạn vẫn là của bạn, và bạn có thể bắt đầu lại."
+            "value" : "Chỉ có hai người. %@ có thể đáp lại bằng cách đưa bạn ra, khi đó cả hai đều không còn trong gia đình. Công thức của bạn vẫn là của bạn, và bạn có thể bắt đầu lại."
           }
         }
       }
@@ -199303,7 +199303,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bỏ chặn %@ trong Bạn bè & Chặn."
+            "value" : "Bỏ chặn %@ trong Bạn bè và danh sách chặn."
           }
         }
       }
@@ -199555,7 +199555,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lưng yên ngựa"
+            "value" : "Khoang lưng"
           }
         }
       }
@@ -201582,7 +201582,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cần iCloud. Việc đi bộ của bạn vẫn nằm trong nhật ký."
+            "value" : "Cần iCloud. Các lần đi bộ của bạn vẫn nằm trong nhật ký."
           }
         }
       }
@@ -202324,7 +202324,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld thứ đã thay đổi."
+            "value" : "Có %lld thay đổi."
           }
         }
       }
@@ -205320,7 +205320,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm %lld"
+            "value" : "%lld công thức nữa"
           }
         }
       }
@@ -206674,7 +206674,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vẫn chia sẻ"
+            "value" : "Tiếp tục chia sẻ"
           }
         }
       }
@@ -206710,7 +206710,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lấy %1$@ ra khỏi %2$@?"
+            "value" : "Gỡ %1$@ khỏi %2$@?"
           }
         }
       }
@@ -206782,7 +206782,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lấy ra"
+            "value" : "Gỡ ra"
           }
         }
       }
@@ -207682,7 +207682,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Được ghi vào ngày của bạn là %1$@ lúc %2$@. Đổi bất cứ lúc nào trong Ăn uống."
+            "value" : "Ghi vào ngày của bạn: %1$@ lúc %2$@. Đổi bất cứ lúc nào trong Ăn uống."
           }
         }
       }
@@ -207718,7 +207718,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ đã ăn hết"
+            "value" : "%@ đã hết"
           }
         }
       }
@@ -208316,7 +208316,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nấu %1$@, %2$@"
+            "value" : "Nấu vào %1$@, %2$@"
           }
         }
       }
@@ -208424,7 +208424,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rời hôm nay"
+            "value" : "Hôm nay rời bàn"
           }
         }
       }
@@ -208460,7 +208460,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rời vào ngày mai"
+            "value" : "Mai rời bàn"
           }
         }
       }
@@ -208496,7 +208496,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Công thức ở đây khi món ăn còn đây."
+            "value" : "Món ăn còn trên bàn thì công thức còn ở đây."
           }
         }
       }
@@ -208939,7 +208939,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trên bàn cho %@"
+            "value" : "Trên bàn của %@"
           }
         }
       }
@@ -209515,7 +209515,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Món bất kỳ ai ở đây nấu trong chế độ nấu ăn sẽ tự lên đây, trong 2 ngày."
+            "value" : "Món ai ở đây nấu trong chế độ nấu ăn sẽ tự lên bàn và ở lại 2 ngày."
           }
         }
       }
@@ -209911,7 +209911,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dọn đi"
+            "value" : "Dọn khỏi bàn"
           }
         }
       }
@@ -210415,7 +210415,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn kết thúc không làm %@ kết thúc theo."
+            "value" : "Bạn kết thúc lần đi của mình thì lần đi của %@ vẫn tiếp tục."
           }
         }
       }
@@ -210868,7 +210868,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đồng bộ iCloud bật"
+            "value" : "Đồng bộ iCloud: bật"
           }
         }
       }
@@ -211173,7 +211173,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đã ghi %lld chai nước."
+            "value" : "Đã ghi %lld bình nước."
           }
         }
       }
@@ -211915,7 +211915,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cơ thể bạn đã lặng lẽ đòi điều gì?"
+            "value" : "Cơ thể bạn đã lặng lẽ xin điều gì?"
           }
         }
       }
@@ -212743,7 +212743,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay có gì ngon, nghe hay, hay thơm không?"
+            "value" : "Hôm nay bạn đã nếm, nghe hay ngửi thấy gì dễ chịu?"
           }
         }
       }
@@ -213139,7 +213139,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay bạn vẫn có mặt cho điều gì, dù chẳng muốn?"
+            "value" : "Hôm nay bạn vẫn cố làm điều gì, dù chẳng muốn?"
           }
         }
       }
@@ -213258,7 +213258,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld chai"
+            "value" : "%lld bình"
           }
         }
       }
@@ -214250,7 +214250,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đã uống %lld chai nước."
+            "value" : "Bạn đã uống %lld bình nước."
           }
         }
       }
@@ -216127,7 +216127,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sức khỏe không có trên iPhone này."
+            "value" : "iPhone này không có ứng dụng Sức khỏe."
           }
         }
       }
@@ -218041,7 +218041,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lần nghỉ thở chậm đầu tiên của bạn sẽ nằm ở đây."
+            "value" : "Lần nghỉ để thở chậm đầu tiên của bạn sẽ nằm ở đây."
           }
         }
       }
@@ -218304,7 +218304,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đã nghỉ thở chậm %lld lần."
+            "value" : "Bạn đã nghỉ để thở chậm %lld lần."
           }
         }
       }
@@ -218340,7 +218340,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đã nghỉ thở chậm một lần."
+            "value" : "Bạn đã nghỉ để thở chậm một lần."
           }
         }
       }
@@ -219961,7 +219961,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay bơi ở hồ: các hiệp nằm trên thẻ trong kế hoạch hôm nay."
+            "value" : "Hôm nay bơi ở bể bơi: các hiệp nằm trên thẻ trong kế hoạch hôm nay."
           }
         }
       }
@@ -221179,7 +221179,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tôi sẽ đưa nó trở lại kế hoạch để bạn tập lại khi nào sẵn sàng. Bản đã lưu vào ứng dụng Sức khỏe cũng sẽ bị xóa."
+            "value" : "Mình sẽ đưa buổi này về kế hoạch để bạn tập lại khi sẵn sàng. Bản đã lưu vào ứng dụng Sức khỏe cũng sẽ bị xóa."
           }
         }
       }
@@ -221767,7 +221767,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "không bắt buộc, chúng tôi sẽ đọc macro cho bạn"
+            "value" : "không bắt buộc, Fernlet sẽ đọc macro cho bạn"
           }
         }
       }
@@ -223929,7 +223929,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mười phút ở sân bay đã tìm ra nó. Nó nằm trong hộ chiếu của %@."
+            "value" : "Mười phút ở sân bay là tìm ra. Con dấu nằm trong hộ chiếu của %@."
           }
         }
       }
@@ -225534,7 +225534,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vươn vai một cái. A."
+            "value" : "Vươn vai một cái. Aaa."
           }
         }
       }
@@ -225750,7 +225750,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đến giờ nghịch ngợm."
+            "value" : "Đến giờ mày mò."
           }
         }
       }
@@ -225966,7 +225966,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay đến giờ đây."
+            "value" : "Đây là hôm nay tính đến giờ."
           }
         }
       }
@@ -226642,7 +226642,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khi ảnh đã nằm an toàn trong bản sao lưu, Fernlet khóa khóa mã hóa của chúng vào thiết bị này, nên bản sao của bản sao lưu thiết bị không mở được ảnh. Việc này không thể hoàn tác, và từ đó bản sao lưu được mã hóa này là cách lấy lại ảnh trên iPhone mới."
+            "value" : "Khi ảnh đã nằm an toàn trong bản sao lưu, Fernlet gắn khóa mã hóa của ảnh vào riêng thiết bị này, nên bản sao của bản sao lưu thiết bị không mở được ảnh. Việc này không thể hoàn tác, và từ đó bản sao lưu được mã hóa này là cách lấy lại ảnh trên iPhone mới."
           }
         }
       }
@@ -227157,7 +227157,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Xác minh để vào cài đặt Quyền riêng tư & Dữ liệu."
+            "value" : "Xác minh để vào cài đặt Quyền riêng tư và dữ liệu."
           }
         }
       }
@@ -227301,7 +227301,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 ngày, những nơi bạn hay quay lại, và đường của các buổi đi bộ và chạy đó sẽ bị xóa. Buổi đi bộ và chạy vẫn ở Vận động."
+            "value" : "Dữ liệu 30 ngày, những nơi bạn hay quay lại, và đường của các buổi đi bộ và chạy đó sẽ bị xóa. Buổi đi bộ và chạy vẫn ở Vận động."
           }
         }
       }
@@ -227594,7 +227594,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nơi này rời khỏi Nơi bạn hay quay lại cùng %lld lần ghé, và các điểm dừng ở đó rời khỏi 30 ngày qua. Những gì bạn đã ghi ở đó vẫn còn."
+            "value" : "Nơi này rời khỏi Nơi bạn hay quay lại cùng %lld lần ghé, và các điểm dừng ở đó rời khỏi 30 ngày gần đây. Những gì bạn đã ghi ở đó vẫn còn."
           }
         }
       }
@@ -228005,7 +228005,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trừ 1 lần ghé khỏi %1$@; còn %2$lld lần."
+            "value" : "Trừ 1 lần ghé khỏi %1$@; còn %2$lld lần ghé."
           }
         }
       }
@@ -228431,7 +228431,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đi bộ, chạy và nơi bạn mở Fernlet. Bật vẽ bản đồ ở nền để ghi cả ngày."
+            "value" : "Các buổi đi bộ, chạy và những nơi bạn mở Fernlet. Bật vẽ bản đồ ở nền để ghi cả ngày."
           }
         }
       }
@@ -231439,7 +231439,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Luộc"
+            "value" : "Đun sôi"
           }
         }
       }
@@ -231763,7 +231763,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ninh"
+            "value" : "Đun liu riu"
           }
         }
       }
@@ -237538,7 +237538,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Các bài nhật ký, lịch sử chu kỳ và mục thân mật đã lưu trong Fernlet sẽ bị xóa vĩnh viễn. Những gì Fernlet đã chép sang Sức khỏe vẫn còn ở đó. Nếu đang bật Sao lưu niêm phong, hãy khôi phục từ Quyền riêng tư & dữ liệu sau đó, trước khi thêm mục mới."
+            "value" : "Các bài nhật ký, lịch sử chu kỳ và mục thân mật đã lưu trong Fernlet sẽ bị xóa vĩnh viễn. Những gì Fernlet đã chép sang Sức khỏe vẫn còn ở đó. Nếu đang bật Sao lưu niêm phong, hãy khôi phục từ Quyền riêng tư và dữ liệu sau đó, trước khi thêm mục mới."
           }
         }
       }
@@ -237574,7 +237574,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thao tác này cũng xóa những nơi bạn từng đến."
+            "value" : "Thao tác này cũng xóa những nơi bạn đã đến."
           }
         }
       }
@@ -237970,7 +237970,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AI & nguồn dữ liệu"
+            "value" : "AI và nguồn dữ liệu"
           }
         }
       }
@@ -238006,7 +238006,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AI & nguồn dữ liệu › Tín hiệu cơ thể"
+            "value" : "AI và nguồn dữ liệu › Tín hiệu cơ thể"
           }
         }
       }
@@ -238042,7 +238042,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AI & nguồn dữ liệu › Ký ức cốt lõi"
+            "value" : "AI và nguồn dữ liệu › Ký ức cốt lõi"
           }
         }
       }
@@ -238078,7 +238078,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "AI & nguồn dữ liệu › Tín hiệu"
+            "value" : "AI và nguồn dữ liệu › Tín hiệu"
           }
         }
       }
@@ -238402,7 +238402,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giao diện › Tiện ích trang chủ"
+            "value" : "Giao diện › Tiện ích Trang chủ"
           }
         }
       }
@@ -238654,7 +238654,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn bè & danh sách chặn"
+            "value" : "Bạn bè và danh sách chặn"
           }
         }
       }
@@ -238690,7 +238690,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mục tiêu & dinh dưỡng"
+            "value" : "Mục tiêu và dinh dưỡng"
           }
         }
       }
@@ -238726,7 +238726,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mục tiêu & dinh dưỡng › Cơ thể & sở thích"
+            "value" : "Mục tiêu và dinh dưỡng › Cơ thể và sở thích"
           }
         }
       }
@@ -238762,7 +238762,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mục tiêu & dinh dưỡng › Uống nước"
+            "value" : "Mục tiêu và dinh dưỡng › Uống nước"
           }
         }
       }
@@ -238798,7 +238798,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mục tiêu & dinh dưỡng › Mục tiêu dinh dưỡng"
+            "value" : "Mục tiêu và dinh dưỡng › Mục tiêu dinh dưỡng"
           }
         }
       }
@@ -238900,7 +238900,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản đồ trang chủ"
+            "value" : "Bản đồ Trang chủ"
           }
         }
       }
@@ -239008,7 +239008,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kỳ kinh & nội dung nhạy cảm"
+            "value" : "Kỳ kinh và nội dung nhạy cảm"
           }
         }
       }
@@ -239080,7 +239080,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu"
+            "value" : "Quyền riêng tư và dữ liệu"
           }
         }
       }
@@ -239116,7 +239116,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu › Sân bay và chuyến bay"
+            "value" : "Quyền riêng tư và dữ liệu › Sân bay và chuyến bay"
           }
         }
       }
@@ -239152,7 +239152,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu › Dữ liệu khóa ứng dụng"
+            "value" : "Quyền riêng tư và dữ liệu › Dữ liệu khóa ứng dụng"
           }
         }
       }
@@ -239188,7 +239188,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu › Trạng thái sao lưu mã hóa"
+            "value" : "Quyền riêng tư và dữ liệu › Trạng thái sao lưu được mã hóa"
           }
         }
       }
@@ -239224,7 +239224,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu › iCloud"
+            "value" : "Quyền riêng tư và dữ liệu › iCloud"
           }
         }
       }
@@ -239260,7 +239260,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu › Sao lưu trên máy"
+            "value" : "Quyền riêng tư và dữ liệu › Bản sao lưu cục bộ"
           }
         }
       }
@@ -239296,7 +239296,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu › Nhiều thiết bị"
+            "value" : "Quyền riêng tư và dữ liệu › Nhiều thiết bị"
           }
         }
       }
@@ -239332,7 +239332,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quyền riêng tư & dữ liệu › Dữ liệu của bạn"
+            "value" : "Quyền riêng tư và dữ liệu › Dữ liệu của bạn"
           }
         }
       }
@@ -239476,7 +239476,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "An toàn & báo cáo"
+            "value" : "An toàn và báo cáo"
           }
         }
       }
@@ -239548,7 +239548,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Âm thanh & rung"
+            "value" : "Âm thanh và rung"
           }
         }
       }
@@ -239584,7 +239584,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Âm thanh & rung › Tập thở"
+            "value" : "Âm thanh và rung › Tập thở"
           }
         }
       }
@@ -239620,7 +239620,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Âm thanh & rung › Nấu ăn"
+            "value" : "Âm thanh và rung › Nấu ăn"
           }
         }
       }
@@ -239656,7 +239656,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Âm thanh & rung › Khi đang tập"
+            "value" : "Âm thanh và rung › Khi đang tập"
           }
         }
       }
@@ -239847,7 +239847,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm chuyến bay đã đi"
+            "value" : "Thêm chuyến bay cũ"
           }
         }
       }
@@ -240099,7 +240099,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vẽ bản đồ thế giới khi chạy nền"
+            "value" : "Vẽ bản đồ thế giới ở nền"
           }
         }
       }
@@ -240171,7 +240171,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cơ thể & số đo"
+            "value" : "Cơ thể và số đo"
           }
         }
       }
@@ -240243,7 +240243,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rung khi tập thở"
+            "value" : "Rung theo nhịp thở"
           }
         }
       }
@@ -240495,7 +240495,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kết nối bằng cách chạm iPhone"
+            "value" : "Chạm iPhone để kết nối"
           }
         }
       }
@@ -241143,7 +241143,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trạng thái sao lưu mã hóa"
+            "value" : "Trạng thái sao lưu được mã hóa"
           }
         }
       }
@@ -241323,7 +241323,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn bè & danh sách chặn"
+            "value" : "Bạn bè và danh sách chặn"
           }
         }
       }
@@ -241575,7 +241575,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản đồ trang chủ"
+            "value" : "Bản đồ Trang chủ"
           }
         }
       }
@@ -241611,7 +241611,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiện ích trang chủ"
+            "value" : "Tiện ích Trang chủ"
           }
         }
       }
@@ -241719,7 +241719,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gồm dữ liệu trên máy trong bản sao lưu iOS"
+            "value" : "Sao lưu cả dữ liệu cục bộ vào iOS"
           }
         }
       }
@@ -242295,7 +242295,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mở cài đặt quyền riêng tư của Sức khỏe"
+            "value" : "Mở cài đặt quyền riêng tư Sức khỏe"
           }
         }
       }
@@ -242511,7 +242511,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Công cụ gỡ lỗi kết nối gần"
+            "value" : "Công cụ gỡ lỗi kết nối ở gần"
           }
         }
       }
@@ -242619,7 +242619,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhớ nơi tôi ăn ngoài"
+            "value" : "Nhớ những nơi tôi đi ăn"
           }
         }
       }
@@ -242655,7 +242655,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhớ nơi tôi dừng chân"
+            "value" : "Nhớ những nơi tôi dừng lại"
           }
         }
       }
@@ -242763,7 +242763,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "An toàn & báo cáo"
+            "value" : "An toàn và báo cáo"
           }
         }
       }
@@ -242835,7 +242835,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sao lưu niêm phong cho bài nhật ký"
+            "value" : "Sao lưu niêm phong bài nhật ký"
           }
         }
       }
@@ -242871,7 +242871,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sao lưu niêm phong cho dữ liệu kỳ kinh"
+            "value" : "Sao lưu niêm phong dữ liệu kỳ kinh"
           }
         }
       }
@@ -242943,7 +242943,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chia sẻ với huấn luyện viên"
+            "value" : "Chia sẻ với HLV"
           }
         }
       }
@@ -243159,7 +243159,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Âm thanh & rung"
+            "value" : "Âm thanh và rung"
           }
         }
       }
@@ -243231,7 +243231,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đồng bộ với iCloud"
+            "value" : "Đồng bộ lên iCloud"
           }
         }
       }
@@ -243411,7 +243411,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mở bản đồ khi bạn đi"
+            "value" : "Mở dần bản đồ khi bạn đi"
           }
         }
       }
@@ -244145,7 +244145,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "đau vai, chỉ tập ở phòng tập khách sạn"
+            "value" : "vai có vấn đề, chỉ tập ở phòng tập khách sạn"
           }
         }
       }
@@ -244289,7 +244289,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "So thẻ nhật ký gần đây với các thẻ trước đó trong khoảng thời gian trượt."
+            "value" : "So thẻ nhật ký gần đây với các thẻ cũ hơn trong cùng khoảng đang xét."
           }
         }
       }
@@ -245333,7 +245333,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kiểu ăn uống"
+            "value" : "Cách ăn"
           }
         }
       }
@@ -246392,7 +246392,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "gõ nhẹ khi hít vào, một gõ khi thở ra"
+            "value" : "vài nhịp gõ nhẹ khi hít vào, một nhịp khi thở ra"
           }
         }
       }
@@ -248470,7 +248470,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bắt đầu kiểm tra: tập trung Lái xe hoặc Bắt đầu lái xe"
+            "value" : "Bắt đầu kiểm tra: chế độ tập trung Lái xe hoặc “Bắt đầu lái xe”"
           }
         }
       }
@@ -248578,7 +248578,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngừng kiểm tra: đã tắt vẽ bản đồ khi chạy nền"
+            "value" : "Ngừng kiểm tra: đã tắt vẽ bản đồ ở nền"
           }
         }
       }
@@ -248794,7 +248794,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giờ đang đi chân"
+            "value" : "Giờ đang đi bộ"
           }
         }
       }
@@ -249406,7 +249406,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không theo dõi đi bộ: Chuyển động báo là xe hoặc xe đạp"
+            "value" : "Không bám theo buổi đi bộ: Chuyển động báo là xe hoặc xe đạp"
           }
         }
       }
@@ -249478,7 +249478,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không theo dõi đi bộ: không có lần đọc tốt ở tốc độ đi bộ"
+            "value" : "Không bám theo buổi đi bộ: không có lần đọc tốt ở tốc độ đi bộ"
           }
         }
       }
@@ -249514,7 +249514,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không theo dõi đi bộ: các lần đọc chưa đủ xa"
+            "value" : "Không bám theo buổi đi bộ: các lần đọc chưa đủ xa"
           }
         }
       }
@@ -249550,7 +249550,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không theo dõi đi bộ: nhanh hơn đi bộ"
+            "value" : "Không bám theo buổi đi bộ: nhanh hơn đi bộ"
           }
         }
       }
@@ -249586,7 +249586,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không theo dõi đi bộ: đi ở tốc độ đi bộ dưới 45 giây"
+            "value" : "Không bám theo buổi đi bộ: đi ở tốc độ đi bộ dưới 45 giây"
           }
         }
       }
@@ -249622,7 +249622,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không theo dõi đi bộ: chậm hơn đi bộ"
+            "value" : "Không bám theo buổi đi bộ: chậm hơn đi bộ"
           }
         }
       }
@@ -250162,7 +250162,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Danh sách nguyên liệu công thức và khóa mật mã riêng của bạn"
+            "value" : "Danh sách nguyên liệu công thức và khóa mã hóa riêng của bạn"
           }
         }
       }
@@ -253843,7 +253843,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Còn %lld nơi chưa tìm thấy"
+            "value" : "Còn %lld địa danh chưa tìm thấy"
           }
         }
       }
@@ -255529,7 +255529,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Màu sắc"
+            "value" : "Màu"
           }
         }
       }
@@ -256645,7 +256645,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đang đứng ở đây"
+            "value" : "Đang ở đây"
           }
         }
       }
@@ -256717,7 +256717,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ đứng ở đây"
+            "value" : "%@ nằm ở đây"
           }
         }
       }
@@ -256969,7 +256969,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nơi tập của bạn đứng ở đây trên bản đồ, cùng dụng cụ và kế hoạch hôm nay. Chỉ vị trí của nó được lưu, trên iPhone này."
+            "value" : "Nơi tập của bạn được đặt ở đây trên bản đồ, cùng dụng cụ và kế hoạch hôm nay. Chỉ vị trí của nó được lưu, trên iPhone này."
           }
         }
       }
@@ -257431,7 +257431,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn về rồi! Hôm nay dài không?"
+            "value" : "Bạn về rồi! Hôm nay mệt không?"
           }
         }
       }
@@ -258619,7 +258619,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngoài kia có tuyết. Ngày đi tất ấm?"
+            "value" : "Ngoài kia có tuyết. Đi tất ấm nhé?"
           }
         }
       }
@@ -258763,7 +258763,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gói lá xong rồi. Bay thôi!"
+            "value" : "Lá đã xếp gọn. Bay thôi!"
           }
         }
       }
@@ -262039,7 +262039,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@, một hồ bơi"
+            "value" : "%@, một bể bơi"
           }
         }
       }
@@ -262302,7 +262302,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đồng hành đứng trong khu vực của bạn, không phải đúng con phố."
+            "value" : "Bạn đồng hành đứng trong khu vực của bạn, chứ không đúng con phố."
           }
         }
       }
@@ -263819,7 +263819,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mã hóa, chỉ trên iPhone này · mở bản đồ quanh đó"
+            "value" : "Mã hóa, chỉ trên iPhone này · hiện rõ bản đồ quanh đó"
           }
         }
       }
@@ -264431,7 +264431,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đang đi gì?"
+            "value" : "Bạn đang đi bằng gì?"
           }
         }
       }
@@ -265754,7 +265754,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chưa có kế hoạch. Fernlet có thể ghép buổi tập từ %lld món ở nơi này."
+            "value" : "Chưa có kế hoạch. Fernlet có thể ghép buổi tập từ %lld dụng cụ ở nơi này."
           }
         }
       }
@@ -267707,7 +267707,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cửa hàng của %1$@ và %2$lld người bạn nữa đang mở một lúc."
+            "value" : "Cửa hàng của %1$@ và %2$lld người bạn nữa đang mở một lát."
           }
         }
       }
@@ -267743,7 +267743,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cửa hàng của %@ đang mở một lúc."
+            "value" : "Cửa hàng của %@ đang mở một lát."
           }
         }
       }
@@ -267826,7 +267826,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld chai"
+            "value" : "%lld bình"
           }
         }
       }
@@ -268305,7 +268305,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khung vẽ, %1$lld x %2$lld"
+            "value" : "Khung vẽ, %1$lld nhân %2$lld"
           }
         }
       }
@@ -268701,7 +268701,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet không đặt tên chỗ này để cẩn thận. Nếu bạn thêm, chỗ này chỉ vào danh sách nơi của bạn trên iPhone này, và bạn có thể xóa trong Nơi bạn đã đến."
+            "value" : "Để cẩn thận, Fernlet không đặt tên cho chỗ này. Nếu bạn thêm, chỗ này chỉ được lưu vào các nơi của bạn trên iPhone này, và bạn có thể xóa trong Nơi bạn đã đến."
           }
         }
       }
@@ -270033,7 +270033,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thẻ lên máy bay của %@: nói bạn đi đâu"
+            "value" : "Thẻ lên máy bay của %@: cho biết bạn đi đâu"
           }
         }
       }
@@ -270105,7 +270105,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chưa biết? Để trống ô Đến; ô tự điền khi bạn hạ cánh."
+            "value" : "Chưa biết? Cứ để trống ô Đến, hạ cánh sẽ tự điền."
           }
         }
       }
@@ -270285,7 +270285,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chuyến đi %@"
+            "value" : "Đi %@"
           }
         }
       }
@@ -273148,7 +273148,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mọi chuyến đã lưu dọc lối này sẽ bị quên, và lối biến khỏi bản đồ. Không thể hoàn tác."
+            "value" : "Mọi chuyến đã lưu dọc lối này sẽ bị quên, và lối này biến mất khỏi bản đồ. Không thể hoàn tác."
           }
         }
       }
@@ -273292,7 +273292,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản ghi của chuyến bị xóa và chuyến biến khỏi bản đồ. Không thể hoàn tác."
+            "value" : "Bản ghi của chuyến này bị xóa và chuyến biến mất khỏi bản đồ. Không thể hoàn tác."
           }
         }
       }
@@ -274270,7 +274270,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Kết nối bằng cách chạm hai iPhone” đang tắt trong Quyền riêng tư & Dữ liệu."
+            "value" : "“Chạm iPhone để kết nối” đang tắt trong Quyền riêng tư và dữ liệu."
           }
         }
       }

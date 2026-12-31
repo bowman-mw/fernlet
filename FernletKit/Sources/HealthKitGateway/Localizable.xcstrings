@@ -572,7 +572,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Không cập nhật được %1$@. Bạn vẫn nhập thủ công trong ứng dụng được. %2$@"
+            "value" : "%1$@: không cập nhật được. Bạn vẫn nhập thủ công trong ứng dụng được. %2$@"
           }
         }
       }

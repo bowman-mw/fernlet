@@ -263,7 +263,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm một chai nước"
+            "value" : "Thêm một bình nước"
           }
         }
       }
@@ -291,7 +291,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm một chai nước vào nhật ký Fernlet hôm nay."
+            "value" : "Thêm một bình nước vào nhật ký Fernlet hôm nay."
           }
         }
       }
@@ -406,7 +406,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi một chai nước"
+            "value" : "Ghi một bình nước"
           }
         }
       }
@@ -947,7 +947,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld/%2$lld chai"
+            "value" : "%1$lld/%2$lld bình"
           }
         }
       }

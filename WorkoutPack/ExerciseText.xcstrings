@@ -188,7 +188,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cảm nhận độ căng chuyển sâu trong từng bên hông."
+            "value" : "Cảm nhận độ giãn sâu khi xoay ở mỗi bên hông."
           }
         }
       }
@@ -380,7 +380,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đổi hông 90/90"
+            "value" : "Xoay hông 90/90"
           }
         }
       }
@@ -2252,7 +2252,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hạ mông xuống giữa hai hông, gối đi theo hướng mũi chân."
+            "value" : "Hạ người xuống giữa hai bên hông, gối đi theo hướng mũi chân."
           }
         }
       }
@@ -5996,7 +5996,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Duỗi tay sau qua đầu với dây"
+            "value" : "Đẩy tay sau qua đầu với dây"
           }
         }
       }
@@ -7148,7 +7148,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hạ mông xuống giữa hai hông, ngực thẳng."
+            "value" : "Hạ người xuống giữa hai bên hông, ngực thẳng."
           }
         }
       }
@@ -7628,7 +7628,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Để khuỷu tay đưa ra trước khi tay đi lên."
+            "value" : "Để khuỷu tay nhấc ra phía trước lúc tay đi lên."
           }
         }
       }
@@ -7916,7 +7916,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chỉ dùng thanh đòn không, hoặc cuốn tay trước với tạ đơn."
+            "value" : "Chỉ dùng thanh đòn không lắp tạ, hoặc cuốn tay trước với tạ đơn."
           }
         }
       }
@@ -7964,7 +7964,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngả ra sau và đẩy hông để nâng thanh đòn."
+            "value" : "Ngả ra sau và đánh hông để nâng thanh đòn."
           }
         }
       }
@@ -8012,7 +8012,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cuốn tạ đòn"
+            "value" : "Cuốn tay trước với tạ đòn"
           }
         }
       }
@@ -8636,7 +8636,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đẩy một cặp tạ đơn nhẹ, hoặc bắt đầu chỉ với thanh đòn không."
+            "value" : "Đẩy một cặp tạ đơn nhẹ, hoặc bắt đầu chỉ với thanh đòn không lắp tạ."
           }
         }
       }
@@ -9404,7 +9404,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đẩy hông và vai để giật tạ lên."
+            "value" : "Đánh hông và vai để giật tạ lên."
           }
         }
       }
@@ -12476,7 +12476,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hạ thẳng xuống đến khi đùi trước gần song song với sàn."
+            "value" : "Hạ thẳng xuống đến khi đùi chân trước gần song song với sàn."
           }
         }
       }
@@ -13724,7 +13724,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngồi hông ra sau và kéo bằng tay thay vì bằng cơ bụng."
+            "value" : "Đẩy hông ra sau ngồi xuống và kéo bằng tay thay vì bằng cơ bụng."
           }
         }
       }
@@ -14444,7 +14444,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gập khuỷu tay ngày càng nhiều đến khi ép ngực thành đẩy ngực."
+            "value" : "Gập khuỷu tay ngày càng nhiều đến khi động tác ép ngực biến thành đẩy ngực."
           }
         }
       }
@@ -15212,7 +15212,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pullover cáp cho xô"
+            "value" : "Pullover xô với cáp"
           }
         }
       }
@@ -15980,7 +15980,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Duỗi tay sau qua đầu với cáp"
+            "value" : "Đẩy tay sau qua đầu với cáp"
           }
         }
       }
@@ -17756,7 +17756,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giãn bắp chân"
+            "value" : "Giãn cơ bắp chân"
           }
         }
       }
@@ -18140,7 +18140,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mèo và bò"
+            "value" : "Tư thế mèo bò"
           }
         }
       }
@@ -19916,7 +19916,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Học với huấn luyện viên, hoặc tập trước với thanh đòn không."
+            "value" : "Học với huấn luyện viên, hoặc tập trước với thanh đòn không lắp tạ."
           }
         }
       }
@@ -20252,7 +20252,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Clean"
+            "value" : "Gọn"
           }
         }
       }
@@ -20540,7 +20540,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hít đất tay hẹp, tay chống lên ghế."
+            "value" : "Chống đẩy tay hẹp, tay chống lên ghế."
           }
         }
       }
@@ -20972,7 +20972,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hít đất tay hẹp"
+            "value" : "Chống đẩy tay hẹp"
           }
         }
       }
@@ -21116,7 +21116,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nâng từ từ, không nhún nảy và không cố khi đau."
+            "value" : "Nâng từ từ, không nhún nảy và tuyệt đối không cố đến mức đau."
           }
         }
       }
@@ -21740,7 +21740,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giãn vai ngang ngực"
+            "value" : "Giãn cơ vai ngang ngực"
           }
         }
       }
@@ -22940,7 +22940,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Làm phẳng lưng và kéo cho thanh đòn căng tay."
+            "value" : "Giữ lưng phẳng và kéo căng nhẹ thanh đòn trước khi nhấc."
           }
         }
       }
@@ -23468,7 +23468,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng bậc thấp hơn, hoặc hít đất thường trên sàn."
+            "value" : "Dùng bậc thấp hơn, hoặc chống đẩy thường trên sàn."
           }
         }
       }
@@ -23564,7 +23564,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hít đất dốc xuống"
+            "value" : "Chống đẩy dốc xuống"
           }
         }
       }
@@ -23612,7 +23612,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giữ hai thanh, tay thẳng, vai ấn xuống."
+            "value" : "Chống người trên hai thanh, tay thẳng, vai ấn xuống."
           }
         }
       }
@@ -23852,7 +23852,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng máy dip có trợ lực, hoặc đổi sang hít đất tay hẹp."
+            "value" : "Dùng máy dip có trợ lực, hoặc đổi sang chống đẩy tay hẹp."
           }
         }
       }
@@ -24716,7 +24716,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giãn ngực ở khung cửa"
+            "value" : "Giãn cơ ngực ở khung cửa"
           }
         }
       }
@@ -26348,7 +26348,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngồi thẳng xuống, giữ ngực và khuỷu tay cao."
+            "value" : "Hạ người thẳng xuống, giữ ngực và khuỷu tay cao."
           }
         }
       }
@@ -27932,7 +27932,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Duỗi tay sau qua đầu với tạ đơn"
+            "value" : "Đẩy tay sau qua đầu với tạ đơn"
           }
         }
       }
@@ -30476,7 +30476,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Để hông bên chân tự do mở ra khiến thân người bị xoay."
+            "value" : "Để hông bên chân đưa ra sau mở ra khiến thân người bị xoay."
           }
         }
       }
@@ -31772,7 +31772,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cảm nhận ở lực nắm, vai và core."
+            "value" : "Cảm nhận ở lực nắm, vai và cơ lõi."
           }
         }
       }
@@ -32348,7 +32348,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giãn hông hình số 4"
+            "value" : "Giãn cơ hông hình số 4"
           }
         }
       }
@@ -33308,7 +33308,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Giữ người thẳng và ngồi thẳng xuống giữa hai gót chân."
+            "value" : "Giữ người thẳng và hạ người thẳng xuống giữa hai gót chân."
           }
         }
       }
@@ -33884,7 +33884,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đeo một bàn chân vào ròng rọc cao ngang hông; đứng trên bục thấp."
+            "value" : "Gắn dây ròng rọc cao ngang hông vào một bàn chân; đứng trên bục thấp."
           }
         }
       }
@@ -35804,7 +35804,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nâng hông lên thành tư thế cầu."
+            "value" : "Nâng hông thành tư thế cầu mông."
           }
         }
       }
@@ -36044,7 +36044,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cuốn đùi sau trượt sàn"
+            "value" : "Móc đùi sau trượt sàn"
           }
         }
       }
@@ -37340,7 +37340,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngả người ra sau khi nâng gối."
+            "value" : "Ngả người về sau lúc nâng gối."
           }
         }
       }
@@ -38348,7 +38348,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tập glute bridge trên sàn, có hoặc không có tạ."
+            "value" : "Tập cầu mông trên sàn, có hoặc không có tạ."
           }
         }
       }
@@ -40556,7 +40556,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chống đẩy trên cao"
+            "value" : "Chống đẩy dốc lên"
           }
         }
       }
@@ -40940,7 +40940,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kéo người xà thấp"
+            "value" : "Inverted row"
           }
         }
       }
@@ -43004,7 +43004,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thay bằng chống đẩy trên cao hoặc chống đẩy tường."
+            "value" : "Thay bằng chống đẩy dốc lên hoặc chống đẩy tường."
           }
         }
       }
@@ -46316,7 +46316,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đứng nghiêng cạnh tường, vịn tường để giữ thăng bằng."
+            "value" : "Đứng quay hông vào tường, vịn tường để giữ thăng bằng."
           }
         }
       }
@@ -49196,7 +49196,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kéo cao với máy"
+            "value" : "High row với máy"
           }
         }
       }
@@ -49436,7 +49436,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng tạ nhẹ hơn, hoặc dang vai ngang với dây."
+            "value" : "Dùng tạ nhẹ hơn, hoặc dang tạ ngang với dây."
           }
         }
       }
@@ -49532,7 +49532,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dang vai ngang với máy"
+            "value" : "Dang tạ ngang với máy"
           }
         }
       }
@@ -50540,7 +50540,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Duỗi tay sau với máy"
+            "value" : "Đẩy tay sau với máy"
           }
         }
       }
@@ -52268,7 +52268,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kéo xô hai lòng bàn tay đối nhau"
+            "value" : "Kéo xô tay cầm song song"
           }
         }
       }
@@ -53420,7 +53420,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đứng nghiêng với dây cáp, tay cầm ngang ngực."
+            "value" : "Đứng quay hông về phía cáp, tay cầm ngang ngực."
           }
         }
       }
@@ -53708,7 +53708,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Để dây cáp kéo xoay vai và hông."
+            "value" : "Để cáp kéo xoay vai và hông."
           }
         }
       }
@@ -56252,7 +56252,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Preacher curl"
+            "value" : "Cuốn tay trước trên ghế Scott"
           }
         }
       }
@@ -56492,7 +56492,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng dây kháng lực hoặc máy trợ lực, hoặc kéo người xà thấp."
+            "value" : "Dùng dây kháng lực hoặc máy trợ lực, hoặc tập inverted row."
           }
         }
       }
@@ -56828,7 +56828,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chống đẩy trên cao, tay đặt lên ghế, bàn hoặc tường."
+            "value" : "Chống đẩy dốc lên, tay đặt lên ghế, bàn hoặc tường."
           }
         }
       }
@@ -57164,7 +57164,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nằm sấp ngực trên ghế dốc, hoặc kéo giãn dây sang hai bên."
+            "value" : "Nằm sấp trên ghế dốc, hoặc tập pull-apart với dây."
           }
         }
       }
@@ -58940,7 +58940,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng tạ nhẹ hơn, hoặc kéo giãn dây sang hai bên."
+            "value" : "Dùng tạ nhẹ hơn, hoặc tập pull-apart với dây."
           }
         }
       }
@@ -59564,7 +59564,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng cơ liên sườn xoay hông và gối sang một bên."
+            "value" : "Dùng cơ bụng chéo xoay hông và gối sang một bên."
           }
         }
       }
@@ -60812,7 +60812,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nảy qua những lần ngắn, nhanh."
+            "value" : "Nhún nảy, làm những lần ngắn và nhanh."
           }
         }
       }
@@ -61484,7 +61484,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng tạ nhẹ hơn, hoặc kéo dây kháng lực."
+            "value" : "Dùng tạ nhẹ hơn, hoặc tập row với dây."
           }
         }
       }
@@ -61580,7 +61580,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kéo ngồi với máy"
+            "value" : "Row ngồi với máy"
           }
         }
       }
@@ -63884,7 +63884,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đứng một chân, vịn tường hoặc thanh để giữ thăng bằng."
+            "value" : "Đứng một chân, vịn tường hoặc tay vịn để giữ thăng bằng."
           }
         }
       }
@@ -64460,7 +64460,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tập glute bridge hai chân, hoặc đặt nhẹ chân kia xuống sàn."
+            "value" : "Tập cầu mông hai chân, hoặc đặt nhẹ chân kia xuống sàn."
           }
         }
       }
@@ -64556,7 +64556,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Glute bridge một chân"
+            "value" : "Cầu mông một chân"
           }
         }
       }
@@ -64796,7 +64796,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đặt cả hai chân xuống, hoặc tập glute bridge một chân trên sàn."
+            "value" : "Đặt cả hai chân xuống, hoặc tập cầu mông một chân trên sàn."
           }
         }
       }
@@ -65180,7 +65180,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đặt tay lên tường, hoặc chấm mũi chân nhấc xuống sàn."
+            "value" : "Đặt tay lên tường, hoặc chạm mũi chân đang nhấc xuống sàn."
           }
         }
       }
@@ -68204,7 +68204,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đặt dây cáp thấp, đứng nghiêng và cầm bằng một tay."
+            "value" : "Đặt cáp ở vị trí thấp, đứng quay ngang và cầm bằng một tay."
           }
         }
       }
@@ -68252,7 +68252,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bước dài: chân đối diện tay cầm ra trước, gót sau nhấc lên."
+            "value" : "Bước dài: chân đối bên với tay cầm ra trước, gót sau nhấc lên."
           }
         }
       }
@@ -68780,7 +68780,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chọn nhịp bước chậm hơn, hoặc thay bằng máy elliptical."
+            "value" : "Chọn nhịp bước chậm hơn, hoặc thay bằng máy elip."
           }
         }
       }
@@ -70604,7 +70604,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng bục thấp hơn và vịn tường hoặc thanh để giữ thăng bằng."
+            "value" : "Dùng bục thấp hơn và vịn tường hoặc tay vịn để giữ thăng bằng."
           }
         }
       }
@@ -72188,7 +72188,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Đứng dạng chân hai bên thanh đòn, hoặc nằm sấp ngực trên đệm của máy."
+            "value" : "Đứng dạng chân hai bên thanh đòn, hoặc nằm sấp trên đệm của máy."
           }
         }
       }
@@ -72380,7 +72380,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng tạ nhẹ hơn, hoặc kéo tạ đơn có tựa ngực."
+            "value" : "Dùng tạ nhẹ hơn, hoặc tập row tạ đơn tựa ngực."
           }
         }
       }
@@ -72476,7 +72476,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kéo T-bar"
+            "value" : "Row T-bar"
           }
         }
       }
@@ -75740,7 +75740,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nằm ngửa, con lăn bọt đặt dưới lưng trên."
+            "value" : "Nằm ngửa, con lăn xốp đặt dưới lưng trên."
           }
         }
       }
@@ -76652,7 +76652,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiếp tục lunge bước sau bằng chân kia."
+            "value" : "Tiếp tục bước lunge tiếp theo bằng chân kia."
           }
         }
       }

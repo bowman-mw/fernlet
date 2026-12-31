@@ -896,7 +896,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bật Bản sao lưu niêm phong cho nhật ký, chu kỳ và nhật ký thân mật trong Quyền riêng tư và dữ liệu để giữ một bản sao được mã hóa còn tồn tại. Ghi chú trong Hộp lo âu không bao giờ được sao lưu và luôn bị mất."
+            "value" : "Bật Bản sao lưu niêm phong cho nhật ký, chu kỳ và nhật ký thân mật trong Quyền riêng tư và dữ liệu để luôn còn một bản sao được mã hóa. Ghi chú trong Hộp lo âu không bao giờ được sao lưu và luôn bị mất."
           }
         }
       }
@@ -1220,7 +1220,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet đã chuyển khóa của nhật ký niêm phong, lịch sử chu kỳ và các mục thân mật vào Secure Enclave của iPhone này, nơi khóa không thể bị sao chép ra khỏi thiết bị. Giờ các mục đó sẽ mất nếu iPhone này bị xóa, Secure Enclave bị đặt lại, hoặc được khôi phục sang phần cứng thay thế, ngay cả khi mật mã đúng. Bật Bản sao lưu niêm phong trong Quyền riêng tư và dữ liệu để giữ một bản sao được mã hóa còn tồn tại."
+            "value" : "Fernlet đã chuyển khóa của nhật ký niêm phong, lịch sử chu kỳ và các mục thân mật vào Secure Enclave của iPhone này, nơi khóa không thể bị sao chép ra khỏi thiết bị. Giờ các mục đó sẽ mất nếu iPhone này bị xóa, Secure Enclave bị đặt lại, hoặc được khôi phục sang phần cứng thay thế, ngay cả khi mật mã đúng. Bật Bản sao lưu niêm phong trong Quyền riêng tư và dữ liệu để luôn còn một bản sao được mã hóa."
           }
         }
       }
@@ -2959,7 +2959,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mật mã của bạn đúng, nhưng khóa dữ liệu niêm phong trên thiết bị này đã mất. Hãy thử %@, vẫn có thể mở và sửa khóa."
+            "value" : "Mật mã của bạn đúng, nhưng khóa dữ liệu niêm phong trên thiết bị này đã mất. Hãy thử %@, vì cách này vẫn mở và sửa được khóa."
           }
         }
       }
@@ -3175,7 +3175,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iPhone này có các mục được mã hóa trên một iPhone khác, hoặc từ trước khi iPhone này bị xóa. Khóa mở chúng không bao giờ rời khỏi iPhone đã tạo ra, nên giờ không ai mở được."
+            "value" : "iPhone này có các mục được mã hóa trên một iPhone khác, hoặc từ trước khi iPhone này bị xóa. Khóa mở chúng không bao giờ rời khỏi chiếc iPhone đã tạo ra nó, nên giờ không ai mở được."
           }
         }
       }

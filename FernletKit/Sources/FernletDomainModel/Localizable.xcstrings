@@ -2012,7 +2012,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bơi ngoài trời"
+            "value" : "Bơi biển, hồ"
           }
         }
       }
@@ -2048,7 +2048,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bơi hồ bơi"
+            "value" : "Bơi bể"
           }
         }
       }
@@ -4003,7 +4003,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Số ngày phải chạy từ 1 đến %1$lld; lại thấy %2$lld."
+            "value" : "Số ngày phải chạy từ 1 đến %1$lld, nhưng thấy %2$lld."
           }
         }
       }
@@ -5659,7 +5659,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "bài này dồn tải nặng lên %@, vùng bạn đang giữ nhẹ"
+            "value" : "bài này dồn tải nặng lên %@, vùng bạn đang tập nhẹ lại"
           }
         }
       }
@@ -5767,7 +5767,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ đã thay đổi từ “%2$@”."
+            "value" : "%1$@ đã sửa theo “%2$@”."
           }
         }
       }
@@ -5803,7 +5803,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Một trợ lý đã thay đổi từ “%@”."
+            "value" : "Một trợ lý đã sửa theo “%@”."
           }
         }
       }
@@ -7981,7 +7981,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cách xa"
+            "value" : "Xa nhau"
           }
         }
       }
@@ -9673,7 +9673,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trọng lượng cơ thể"
+            "value" : "Thể trọng"
           }
         }
       }
@@ -11473,7 +11473,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tươi tốt"
+            "value" : "Tươi tắn"
           }
         }
       }
@@ -11617,7 +11617,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dư nhẹ calo · nhiều đạm"
+            "value" : "Dư calo nhẹ · nhiều đạm"
           }
         }
       }
@@ -13573,7 +13573,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Máy cuốn đùi sau"
+            "value" : "Máy móc đùi sau"
           }
         }
       }
@@ -14425,7 +14425,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Máy duỗi tay sau"
+            "value" : "Máy đẩy tay sau"
           }
         }
       }
@@ -15289,7 +15289,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dùng chỉ nha khoa"
+            "value" : "Chỉ nha khoa"
           }
         }
       }
@@ -16344,7 +16344,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi lại"
+            "value" : "Lặp lại"
           }
         }
       }
@@ -19800,7 +19800,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cho hồ %@"
+            "value" : "Cho bể %@"
           }
         }
       }
@@ -21744,7 +21744,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "cái ức"
+            "value" : "miếng ức"
           }
         }
       }
@@ -21780,7 +21780,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "cái ức"
+            "value" : "miếng ức"
           }
         }
       }
@@ -21816,7 +21816,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "nửa cái ức"
+            "value" : "nửa miếng ức"
           }
         }
       }
@@ -21852,7 +21852,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "nửa cái ức"
+            "value" : "nửa miếng ức"
           }
         }
       }
@@ -25128,7 +25128,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "tách vảy"
+            "value" : "xé vụn"
           }
         }
       }
@@ -25740,7 +25740,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "đã thái lát"
+            "value" : "thái lát"
           }
         }
       }
@@ -32616,7 +32616,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "khá sâu, gần như liền mạch"
+            "value" : "ngủ chắc, gần như liền giấc"
           }
         }
       }
@@ -32832,7 +32832,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "vất vả, chập chờn, chưa lại sức"
+            "value" : "trằn trọc, chập chờn, chưa lại sức"
           }
         }
       }
@@ -35460,7 +35460,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thư giãn sau di chuyển"
+            "value" : "Hồi sức ngày di chuyển"
           }
         }
       }
@@ -36144,7 +36144,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tiếp theo trong kế hoạch"
+            "value" : "Theo kế hoạch"
           }
         }
       }
@@ -36180,7 +36180,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bơi hồ bơi"
+            "value" : "Bơi bể"
           }
         }
       }
@@ -36576,7 +36576,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Phòng gym hoặc studio"
+            "value" : "Phòng tập hoặc studio"
           }
         }
       }
@@ -37332,7 +37332,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay thử mức tối đa: %1$@ tăng dần đến ba lần thử, mỗi lần một rep, bắt đầu từ %2$@. Hãy có người đỡ hoặc dùng thanh chắn an toàn, dừng lại nếu sai tư thế, và bỏ qua nếu bạn đang đau mỏi, ốm hoặc thiếu ngủ. Trượt một lần thì bỏ các lần còn lại."
+            "value" : "Hôm nay thử mức tối đa: %1$@ tăng dần đến ba lượt thử, mỗi lượt nâng một lần, bắt đầu từ %2$@. Hãy có người đỡ hoặc dùng thanh chắn an toàn, dừng lại nếu sai tư thế, và bỏ qua nếu bạn đang đau mỏi, ốm hoặc thiếu ngủ. Trượt một lượt thì bỏ các lượt còn lại."
           }
         }
       }
@@ -37891,7 +37891,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kế hoạch đã sẵn bỏ các bài dùng đến %@ của bạn."
+            "value" : "Đã bỏ sẵn các bài dùng đến %@ của bạn."
           }
         }
       }
@@ -38071,7 +38071,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ngày %1$@, đã tránh %2$@ của bạn."
+            "value" : "Ngày %1$@, đã chỉnh để tránh %2$@ của bạn."
           }
         }
       }
@@ -38503,7 +38503,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: hôm nay thêm trợ lực và bớt một hiệp: làm lại từ nhịp mới, không phải đi lùi."
+            "value" : "%@: hôm nay thêm trợ lực và bớt một hiệp: đây là làm mới, không phải thụt lùi."
           }
         }
       }
@@ -38971,7 +38971,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: hôm nay giữ nguyên tạ; lần trước tập sau một đêm ngủ ít, điều đó có thể làm buổi tập giảm đi một chút, nên không tính là hụt."
+            "value" : "%@: hôm nay giữ nguyên tạ; lần trước tập sau một đêm ngủ ít, điều đó có thể khiến buổi tập kém đi một chút, nên không tính là hụt."
           }
         }
       }
@@ -39223,7 +39223,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: hôm nay nhẹ hơn và bớt một hiệp: làm lại từ nhịp mới, không phải đi lùi."
+            "value" : "%@: hôm nay nhẹ hơn và bớt một hiệp: đây là làm mới, không phải thụt lùi."
           }
         }
       }
@@ -39655,7 +39655,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: %2$@, nên tăng số lần trước: hôm nay %3$lld."
+            "value" : "%1$@: %2$@, nên tăng số lần trước: hôm nay %3$lld lần."
           }
         }
       }
@@ -40195,7 +40195,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hôm nay buổi %1$@ nhẹ hơn: %2$@ thay vì như thường lệ. Thế thường là đủ."
+            "value" : "Hôm nay buổi %1$@ nhẹ hơn: %2$@ thay vì số hiệp thường lệ. Thế thường là đủ."
           }
         }
       }
@@ -40339,7 +40339,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kế hoạch hôm nay giữ nguyên tạ và số hiệp thường lệ, đó là cách giữ sức mạnh."
+            "value" : "Kế hoạch hôm nay giữ nguyên mức tạ và số hiệp thường lệ, đó là cách giữ sức mạnh."
           }
         }
       }
@@ -40879,7 +40879,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ giờ tiến chậm hơn, đó là đường cong bình thường khi sức mạnh tăng dần. Kế hoạch hôm nay giữ nguyên."
+            "value" : "%@ giờ tiến chậm hơn, đó là diễn biến bình thường khi sức mạnh tăng dần. Kế hoạch hôm nay giữ nguyên."
           }
         }
       }
@@ -41023,7 +41023,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trong vài tuần, %1$@ sẽ tập cùng %2$@, còn %2$@ vẫn tiếp tục với ít hơn một hiệp. Một góc tập mới thường giúp mọi thứ nhúc nhích."
+            "value" : "Trong vài tuần, %1$@ sẽ tập cùng %2$@, còn %2$@ vẫn tiếp tục với ít hơn một hiệp. Đổi góc tập một chút thường giúp tiến bộ trở lại."
           }
         }
       }
@@ -41455,7 +41455,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vòng tập toàn thân với trọng lượng cơ thể - 3 vòng"
+            "value" : "Tập vòng toàn thân với trọng lượng cơ thể - 3 vòng"
           }
         }
       }
@@ -41941,7 +41941,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bơi hồ bơi - %lld phút"
+            "value" : "Bơi bể - %lld phút"
           }
         }
       }
@@ -42949,7 +42949,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bơi hồ bơi"
+            "value" : "Bơi bể"
           }
         }
       }
@@ -43783,7 +43783,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Core"
+            "value" : "Cơ lõi"
           }
         }
       }
@@ -43819,7 +43819,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dip / dốc xuống"
+            "value" : "Dip / đẩy dốc xuống"
           }
         }
       }
@@ -44239,7 +44239,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bùng nổ thân dưới"
+            "value" : "Sức bật thân dưới"
           }
         }
       }
@@ -44467,7 +44467,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Row biến thể"
+            "value" : "Biến thể row"
           }
         }
       }

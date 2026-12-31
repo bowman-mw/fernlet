@@ -315,7 +315,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khi bật lập bản đồ trong nền, Fernlet mở dần bản đồ từ những nơi bạn đến và những con đường bạn lái xe hoặc đạp xe. Bản đồ ở lại trên iPhone này, trừ phần bản đồ mà Apple Watch của bạn hiển thị."
+            "value" : "Khi bật vẽ bản đồ ở nền, Fernlet mở dần bản đồ từ những nơi bạn đến và những con đường bạn lái xe hoặc đạp xe. Bản đồ ở lại trên iPhone này, trừ phần bản đồ mà Apple Watch của bạn hiển thị."
           }
         }
       }

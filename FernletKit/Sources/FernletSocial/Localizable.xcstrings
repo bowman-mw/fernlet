@@ -511,7 +511,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chưa gửi được tim đó."
+            "value" : "Hiện chưa gửi được tim đó."
           }
         }
       }

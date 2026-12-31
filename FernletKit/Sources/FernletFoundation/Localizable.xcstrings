@@ -464,7 +464,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chuỗi khóa %1$@ thất bại: %2$@ (%3$d)."
+            "value" : "Thao tác %1$@ trên chuỗi khóa thất bại: %2$@ (%3$d)."
           }
         }
       }
@@ -500,7 +500,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chuỗi khóa %1$@ thất bại với trạng thái %2$d."
+            "value" : "Thao tác %1$@ trên chuỗi khóa thất bại với trạng thái %2$d."
           }
         }
       }

@@ -433,7 +433,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Thêm một chai nước vào nhật ký Fernlet hôm nay."
+            "value" : "Thêm một bình nước vào nhật ký Fernlet hôm nay."
           }
         }
       }
@@ -1284,7 +1284,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nhịp nặng"
+            "value" : "Nhịp gắng sức"
           }
         }
       }
@@ -1319,7 +1319,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nặng · vòng %1$lld/%2$lld"
+            "value" : "Gắng sức · vòng %1$lld/%2$lld"
           }
         }
       }
@@ -1558,7 +1558,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ghi một chai nước"
+            "value" : "Ghi một bình nước"
           }
         }
       }
@@ -3464,7 +3464,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nước uống hôm nay, kèm nút thêm một chai."
+            "value" : "Nước uống hôm nay, kèm nút thêm một bình."
           }
         }
       }
@@ -3782,7 +3782,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn không đang nghỉ nên không có giờ nghỉ để đổi."
+            "value" : "Hiện bạn không trong giờ nghỉ nên không có giờ nghỉ để đổi."
           }
         }
       }
@@ -3810,7 +3810,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn không đang nghỉ nên không có gì để bỏ."
+            "value" : "Hiện bạn không trong giờ nghỉ nên không có gì để bỏ."
           }
         }
       }
@@ -3866,7 +3866,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bạn đồng hành, đúng như bạn mặc cho nó, và một ngày của nó ra sao."
+            "value" : "Bạn đồng hành, đúng như bạn mặc cho nó, và ngày hôm nay của nó ra sao."
           }
         }
       }
@@ -4214,7 +4214,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buổi tập không tạm dừng nên không có gì để tiếp tục."
+            "value" : "Buổi tập đang không tạm dừng nên không có gì để tiếp tục."
           }
         }
       }
@@ -5884,7 +5884,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bản đồ lúc %@"
+            "value" : "Bản đồ từ %@"
           }
         }
       }
@@ -6831,7 +6831,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "trên %lld chai"
+            "value" : "trên %lld bình"
           }
         }
       }
@@ -6954,7 +6954,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld/%2$lld chai"
+            "value" : "%1$lld/%2$lld bình"
           }
         }
       }
