@@ -166,27 +166,39 @@ nonisolated enum WorldViewMountainArt {
 
     /// The mountains, by variant.
     static let images: [Int: CGImage] = Dictionary(uniqueKeysWithValues: (0..<WorldViewLandMarks.variants).compactMap { variant in
-        image(variant).map { (variant, $0) }
+        image(variant, squares: squares, pixels: pixels).map { (variant, $0) }
     })
 
-    /// One mountain with its rim. Bounded: its few dozen squares.
-    private static func image(_ variant: Int) -> CGImage? {
+    /// How far below a peak's place Home's picture stands: its rim.
+    static let homeFoot: CGFloat = 3
+    /// Home's larger mountains (step 9), three points a square, by variant: by day, and darker with a dark rim at night.
+    private static let homeImages: [Bool: [Int: CGImage]] = Dictionary(uniqueKeysWithValues: [false, true].map { dark in
+        (dark, Dictionary(uniqueKeysWithValues: (0..<WorldViewLandMarks.variants).compactMap { variant in
+            image(variant, squares: (15, 11), pixels: 9, rim: dark ? 0x3A2E22 : 0xFFF6E2, light: dark ? 0.82 : 1).map { (variant, $0) }
+        }))
+    })
+
+    /// Home's mountain `variant`.
+    static func home(_ variant: Int, dark: Bool) -> CGImage? { homeImages[dark]?[variant] }
+
+    /// One mountain with its `rim`, its own colours times `light`. Bounded: its few dozen squares.
+    private static func image(_ variant: Int, squares: (width: Int, height: Int), pixels: Int, rim: UInt32 = 0xFFF6E2, light: Double = 1) -> CGImage? {
         let art = TerrainArt.peak(width: squares.width, height: squares.height, variant: variant)
         let columns = squares.width + 4, rows = squares.height + 2
         guard let context = CGContext(data: nil, width: columns * pixels, height: rows * pixels, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         // The art's squares run from -6 to 6 across and up from -1; the picture's rows run up, the rim's foot first.
-        let fill = { (i: Int, j: Int, colour: UInt32) in
-            context.setFillColor(CGColor(red: Double(colour >> 16 & 0xFF) / 255, green: Double(colour >> 8 & 0xFF) / 255,
-                                         blue: Double(colour & 0xFF) / 255, alpha: 1))
+        let fill = { (i: Int, j: Int, colour: UInt32, light: Double) in
+            context.setFillColor(CGColor(red: Double(colour >> 16 & 0xFF) / 255 * light, green: Double(colour >> 8 & 0xFF) / 255 * light,
+                                         blue: Double(colour & 0xFF) / 255 * light, alpha: 1))
             context.fill(CGRect(x: (i + columns / 2) * pixels, y: -j * pixels, width: pixels, height: pixels))
         }
         for unit in art.pixels.keys {
-            for step in [(1, 0), (-1, 0), (0, 1), (0, -1)] { fill(unit.i + step.0, unit.j + step.1, 0xFFF6E2) }
+            for step in [(1, 0), (-1, 0), (0, 1), (0, -1)] { fill(unit.i + step.0, unit.j + step.1, rim, 1) }
         }
         for (unit, ink) in art.pixels {
             guard case .fixed(let colour) = ink else { continue }
-            fill(unit.i, unit.j, colour)
+            fill(unit.i, unit.j, colour, light)
         }
         return context.makeImage()
     }
