@@ -109,17 +109,32 @@
         "url": "https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas",
         "note": "Read once outside the repository, 2026-12-02; not needed to rebuild the layer."
       },
-      "decision": "Owner, 2026-12-02: both lists approved row by row.",
+      "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved, one of them (youtiao) later taken from Taiwan's table instead; their ingredient weights are Fernlet's estimates. Owner, 2026-12-30: 13 measured foods from Taiwan's table approved, with its credit.",
       "counts": {
         "spain": 87,
-        "dishes": 70,
-        "written": 157
+        "dishes": 191,
+        "measured": 13,
+        "written": 291
       },
       "output": {
         "file": "FernletKit/Sources/FoodCatalog/Resources/FoodCatalogRegional.sqlite",
-        "rows": 157,
-        "bytes": 163840,
-        "sha256": "94b315824ed4a966f7eb4f1f4f9d88823516e75e8f1e3c83c034ddcf398392a0"
+        "rows": 291,
+        "bytes": 278528,
+        "sha256": "2c38f52c592b85601520db04c979e2415b6c84320c4a36288e163d502125b4a3"
+      },
+      "taiwan": {
+        "publisher": "衛生福利部食品藥物管理署 (Taiwan Food and Drug Administration)",
+        "dataset": "食品營養成分資料集 (data.gov.tw 8543), file 20_5.json dated 2026-10-05, 2,213 foods",
+        "license": "Open Government Data License, version 1.0",
+        "licenseURL": "https://data.gov.tw/license",
+        "input": {
+          "filename": "20_5.json.zip",
+          "bytes": 4587490,
+          "sha256": "755d2f0e4a7c1fe80ac0636863117e376773c9342cfd68e7b05e67d81e3c6064",
+          "url": "https://data.fda.gov.tw/data/opendata/export/20/json",
+          "note": "Read once outside the repository, 2026-12-30; not needed to rebuild the layer."
+        },
+        "changes": "Macros are rounded to whole grams in the layer; vitamin A is retinol + beta-carotene / 12 + alpha-carotene / 24; vitamin E is alpha-tocopherol; a food with two codes is the mean of both. A food whose measured fibre is more than its carbohydrate by difference takes the fibre as its carbohydrate (fried wheat gluten)."
       }
     }
   }
