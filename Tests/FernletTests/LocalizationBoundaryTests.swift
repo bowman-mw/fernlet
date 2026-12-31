@@ -1951,7 +1951,7 @@ struct LocalizationBoundaryTests {
         ])
         #expect(RecipeFoodWords.alcoholCategories == ["liquor and cocktails", "fndds beer", "fndds wine"])
         #expect(RecipeFoodWords.candyCategories == ["candy not containing chocolate", "gelatins ices sorbets"])
-        #expect(RecipeFoodWords.regionalCategories == ["spain", "mexico", "american indian"])
+        #expect(RecipeFoodWords.regionalCategories == ["spain", "mexico", "china", "american indian"])
         #expect(RecipeFoodWords.produceCategories == [
             "vegetable", "fruit", "tomatoes", "carrots", "onions", "corn", "cabbage", "broccoli", "spinach", "lettuce", "string beans",
             "potatoes", "apples", "bananas", "berries", "melons", "peaches", "pears", "pineapple", "grapes", "mango"
@@ -3783,7 +3783,8 @@ struct LocalizationBoundaryTests {
         let strings = try Self.foodCatalogStrings("FernletKit/Sources/FernletDomainModel/Localizable.xcstrings")
         var keys = RecipeUnit.allCases.map { "recipeUnit.\(String(describing: $0))" }
         keys += BiologicalSex.allCases.map { "biologicalSex.\($0.rawValue)" }
-        keys += ["manual", "aiEstimate", "branded", "restaurant", "usda", "canadianNutrientFile", "aesan", "fernletEstimate"]
+        keys += ["manual", "aiEstimate", "branded", "restaurant", "usda", "canadianNutrientFile", "aesan", "fernletEstimate",
+                 "taiwanFDA"]
             .map { "foodItem.dataSource.\($0)" }
         let missing = keys.filter { strings[$0] == nil }
         #expect(missing.isEmpty, """

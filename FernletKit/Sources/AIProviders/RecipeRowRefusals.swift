@@ -49,7 +49,7 @@ nonisolated enum RecipeRowRefusals {
     static func refuses(_ item: FoodItem, request: RecipeFoodRequest) -> Bool {
         let words = Set(FoodItemSearch.normalized(request.name).split(separator: " ").map(String.init))
         let state = RecipeRowState(name: item.name, category: item.category)
-        return isDryForCooked(item, request: request) || isWetForDried(item, state: state, request: request)
+        return isRegionalInAnotherState(item, state: state, request: request) || isDryForCooked(item, request: request) || isWetForDried(item, state: state, request: request)
             || isDriedForFresh(item, state: state, request: request) || isFat(item, words: words)
             || isDairyForAPlant(item, words: words) || isCannedForRaw(item, request: request) || isSugared(item, words: words) || isIncomplete(item)
     }
@@ -57,6 +57,25 @@ nonisolated enum RecipeRowRefusals {
     /// A row's kilocalories in 100 g.
     private static func energy(of item: FoodItem) -> Double? {
         RecipeReferenceRanking.macros(per100: item)?.calories
+    }
+
+    /// A dish Fernlet worked out for a line whose food is dried or raw: "100 g dried crayfish" is no plate of spicy crayfish,
+    /// "dried bok choy" no stir-fry. Every such dish is ready to eat, whatever its category says. One whose own
+    /// name, before its brackets, says the state stays ("Hot dry noodles, Wuhan"). A food of Taiwan's table has a state of its own: fresh tofu skin or duck blood is no
+    /// dried one, dried hawthorn no raw one.
+    private static func isRegionalInAnotherState(_ item: FoodItem, state: RecipeRowState, request: RecipeFoodRequest) -> Bool {
+        // "Dry-fried" is how it is cooked.
+        let saysDry = request.states.contains(.dry) && !request.lineWords.contains("fried")
+        let saysDried = saysDry || request.states.contains(.dried) || request.isDriedByName
+        let saysRaw = !request.states.isDisjoint(with: [.raw, .uncooked])
+        guard saysDried || saysRaw else { return false }
+        if item.source == .fernletEstimate {
+            let own = RecipeRowState(name: String(item.name.prefix { $0 != "(" }), category: item.category)
+            return !(saysDried && own.isDried) && !(saysRaw && own.isUncooked)
+        }
+        guard item.source == .taiwanFDA else { return false }
+        if state.isDried { return saysRaw && !saysDried }
+        return saysDried && (energy(of: item).map { $0 < dryEnergy } ?? false)
     }
 
     /// A dry grain, pasta or pulse for a line that says it is cooked.
