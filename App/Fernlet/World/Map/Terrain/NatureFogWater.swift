@@ -26,7 +26,7 @@ nonisolated enum NatureFogWater {
         let surface = shore.surface(at: point)
         guard surface != .sea else { return true }
         let side = shore.inlandSquare(at: point)
-        let isLake = side.flatMap { rounded(point, side: $0, shore: shore) } ?? (surface == .inland)
+        let isLake = side.flatMap { rounded(point, side: $0, isInland: surface == .inland, shore: shore) } ?? (surface == .inland)
         guard let rivers, let river = rivers.nearest(to: point) else { return isLake }
         if river.distance <= max(river.halfWidth, reach) { return true }
         guard isLake, let side else { return isLake }
@@ -34,11 +34,13 @@ nonisolated enum NatureFogWater {
     }
 
     /// Whether `point` is in a lake whose corners are rounded: the four squares nearest it, each weighed by how near it
-    /// is, are at least half water. Nil beside the sea, which keeps its own finer coast.
-    private static func rounded(_ point: GeoPoint, side: Double, shore: any WorldShoreReading) -> Bool? {
+    /// is, are at least half water. Nil beside the sea, which keeps its own finer coast. `isInland` is what `point`'s own square
+    /// is: where that one outweighs the other three together, it alone answers, which spares most hexes the reading.
+    private static func rounded(_ point: GeoPoint, side: Double, isInland: Bool, shore: any WorldShoreReading) -> Bool? {
         let row = point.latitude / side - 0.5, column = point.longitude / side - 0.5
         let south = row.rounded(.down), west = column.rounded(.down)
         let north = row - south, east = column - west
+        guard max(north, 1 - north) * max(east, 1 - east) <= 0.5 else { return isInland }
         let corners = [(0.0, 0.0, (1 - north) * (1 - east)), (0, 1, (1 - north) * east), (1, 0, north * (1 - east)), (1, 1, north * east)]
         var water = 0.0
         for (up, along, weight) in corners {
