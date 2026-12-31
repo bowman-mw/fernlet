@@ -24,7 +24,7 @@ LOWEST_PEAK, HIGHEST_PEAK = -1000, 9000
 MOST_BYTES = 16_000_000
 MOST_TILE = 2 * MASK + 5 + 3 * CELLS    # a cell's step fits three bytes
 MOST_PIECE = 8 << 20
-MOST_PEAKS, MOST_PARKS, MOST_POINTS = 3_000, 20_000, 400_000
+MOST_PEAKS, MOST_PARKS, MOST_POINTS = 60_000, 40_000, 1_000_000
 KINDS = {1: "national park", 2: "protected area", 3: "other park"}
 SEA, LAND, WATER = 0, 1, 2
 
