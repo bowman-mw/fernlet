@@ -36,6 +36,7 @@ nonisolated extension WalkCardState {
 extension WalkCardState {
     /// The "done" card for a finished walk: its logged numbers (`Walk.climb`, never less than the last live one).
     /// On the main actor, as the finished walk's own numbers are.
+    @MainActor
     static func done(_ walk: WorldWalkRecorder.Walk) -> WalkActivityAttributes.ContentState {
         make(kind: WalkActivityAttributes.Kind(walk.kind), metres: walk.metres, climb: walk.climb,
              altitudes: walk.points.map(\.altitude), phase: .done, ended: walk.ended)
