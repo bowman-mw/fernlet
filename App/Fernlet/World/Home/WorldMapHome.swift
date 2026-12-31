@@ -369,8 +369,9 @@ struct WorldMapHome: View {
             }
             .ignoresSafeArea()
             .environment(\.worldMapCreditPlace, duo.creditPlace(barPlacement, hasCornerButton: hasCornerButton))
-            // At an airport the map zooms out further, to watch the planes (owner 2026-12-16).
+            // At an airport the map zooms out further, to watch the planes (owner 2026-12-16), and on high ground (2026-12-31).
             .environment(\.worldMapFarthest, mapFarthest)
+            .modifier(WorldHillZoomReader(store: store, hill: hill, isFrontmost: isFrontmost && scenePhase == .active))
             // Simultaneous, so Apple's pans, pinches and double-tap zoom keep working (``tappedMap(at:)``).
             .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { tappedMap(at: $0.location) })
             if let sky, sky == .rain || sky == .snow {
@@ -625,11 +626,15 @@ struct WorldMapHome: View {
     /// Whether Back to Sprout shows: the map placed on the person and not following them.
     private var showsRecenter: Bool { hasPlace && !camera.follows && store.worldLocation.latest != nil }
 
-    /// How far out the map may zoom: further while the person is inside an airport's grounds (``WorldAirportZoom``).
+    /// Whether the person stands on high ground, for ``mapFarthest``.
+    @State private var hill = WorldHillZoom()
+
+    /// How far out the map may zoom: further while the person is inside an airport's grounds or on high ground
+    /// (``WorldAirportZoom``).
     private var mapFarthest: Double {
         let flights = store.worldLocation.flights
         return WorldAirportZoom.farthest(currentAirport: flights.currentAirport, layoverAirport: flights.layoverAirport,
-                                         isFlying: flights.isFlying, isDecoy: store.duressSessionActive)
+                                         onHighGround: hill.isHigh, isFlying: flights.isFlying, isDecoy: store.duressSessionActive)
     }
 
     /// The blue button's distance off the physical bottom: above the item bar with the design's gap.

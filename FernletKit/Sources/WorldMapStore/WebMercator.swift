@@ -134,14 +134,21 @@ public nonisolated struct WorldCamera: Equatable, Sendable {
     /// ``distanceRange``.
     public static let airportFarthest = 20_000.0
 
+    /// The farthest the camera may sit while the person stands on high ground (``HighGround``), in metres: as at an airport
+    /// (the owner, 2026-12-31).
+    public static let highGroundFarthest = airportFarthest
+
+    /// The farthest the camera may ever sit, in metres.
+    public static let farthestEver = max(airportFarthest, highGroundFarthest)
+
     /// How far a move must carry the centre, or change the height, in metres, to be a move at all.
     public static let stillMetres = 0.5
 
     /// A camera over `center` at `distance` metres, following the companion: no nearer than ``distanceRange``
-    /// allows, nor farther than ``airportFarthest`` (the map itself keeps to the range it is given).
+    /// allows, nor farther than ``farthestEver`` (the map itself keeps to the range it is given).
     public init(center: GeoPoint, distance: Double, revision: Int = 0, follows: Bool = true) {
         self.center = center
-        self.distance = min(max(distance, Self.distanceRange.lowerBound), Self.airportFarthest)
+        self.distance = min(max(distance, Self.distanceRange.lowerBound), Self.farthestEver)
         self.revision = revision
         self.follows = follows
         revisedDistance = self.distance

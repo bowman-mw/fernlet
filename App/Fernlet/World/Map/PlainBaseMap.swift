@@ -28,7 +28,7 @@ private struct PlainMapView: View {
     let onViewport: (MapViewport) -> Void
     @State private var dragStart: GeoPoint?
     @State private var pinchStart: Double?
-    /// How far out the person may zoom (wider on Home at an airport).
+    /// How far out the person may zoom (wider on Home at an airport and on high ground).
     @Environment(\.worldMapFarthest) private var farthest
 
     /// Survey-line spacing in Mercator units: 200 m at the fog grid's reference latitude. A fixed unit
@@ -95,7 +95,7 @@ private struct PlainMapView: View {
                 let start = pinchStart ?? camera.distance
                 if pinchStart == nil { pinchStart = start }
                 let lower = WorldCamera.distanceRange.lowerBound
-                let upper = min(max(farthest, WorldCamera.distanceRange.upperBound), WorldCamera.airportFarthest)
+                let upper = min(max(farthest, WorldCamera.distanceRange.upperBound), WorldCamera.farthestEver)
                 camera.distance = min(upper, max(lower, start / Double(max(value.magnification, 0.01))))
             }
             .onEnded { _ in pinchStart = nil }

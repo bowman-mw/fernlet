@@ -96,9 +96,9 @@ public nonisolated enum MercatorHexGrid {
     public static let maxDiscRings = 63
 
     /// Every cell whose centre lies within `metres` of `point`, for the circles Fernlet draws uncovered
-    /// around a home, a hotel or a place the person keeps (World build round 6: 1 km and about 300 m). Those
-    /// are drawn, never written into the fog, so removing the place fogs its circle again. The fog keeper lifts its
-    /// wider walked circles from high ground with it (``FogReach``). Capped at ``maxDiscRings`` rings.
+    /// around a home, a hotel or a place the person keeps (World build round 6: 1 km and about 300 m). Never
+    /// written into the fog: drawn, so removing the place fogs its circle again. Capped at
+    /// ``maxDiscRings`` rings.
     public static func disc(around point: GeoPoint, radius metres: Double) -> [HexCell] {
         cells(around: point, within: metres, maxRings: maxDiscRings)
     }

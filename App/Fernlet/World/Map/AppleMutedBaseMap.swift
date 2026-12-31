@@ -33,7 +33,7 @@ extension EnvironmentValues {
     /// Where the base map reports its tiles' progress (the World Home's), or nil for nowhere.
     @Entry var worldTileStatus: WorldTileStatus? = nil
     /// The farthest the base map lets the person zoom out, in metres: `WorldCamera.distanceRange`'s upper bound, or
-    /// `WorldCamera.airportFarthest` on Home while the person is at an airport (``WorldAirportZoom``).
+    /// farther on Home while the person is at an airport or on high ground (``WorldAirportZoom``).
     @Entry var worldMapFarthest: Double = WorldCamera.distanceRange.upperBound
 }
 
@@ -50,7 +50,7 @@ private struct AppleMutedMapView: UIViewRepresentable {
     @Environment(\.worldFollowGlide) private var followGlide
     /// Reduce Motion: Fernlet's own camera moves (following, Back to Sprout) jump instead of gliding.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// How far out the person may zoom (wider at an airport).
+    /// How far out the person may zoom (wider at an airport and on high ground).
     @Environment(\.worldMapFarthest) private var farthest
 
     func makeCoordinator() -> AppleMutedMapCoordinator {
@@ -127,9 +127,9 @@ private struct AppleMutedMapView: UIViewRepresentable {
                                   maxCenterCoordinateDistance: farthestDistance(farthest))
     }
 
-    /// `farthest` kept between `WorldCamera.distanceRange`'s own farthest and `WorldCamera.airportFarthest`.
+    /// `farthest` kept between `WorldCamera.distanceRange`'s own farthest and `WorldCamera.farthestEver`.
     static func farthestDistance(_ farthest: Double) -> Double {
-        min(max(farthest, WorldCamera.distanceRange.upperBound), WorldCamera.airportFarthest)
+        min(max(farthest, WorldCamera.distanceRange.upperBound), WorldCamera.farthestEver)
     }
 
     /// The person moved the map (W-10): a pan that moves the centre takes the new place and stops

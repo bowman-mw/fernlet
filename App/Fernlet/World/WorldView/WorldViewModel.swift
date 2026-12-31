@@ -110,13 +110,14 @@ final class WorldViewModel {
 
     /// Each detail's river tiles (empty until worked out, and with no region downloaded).
     private(set) var rivers: [AtlasZoomDetail: WorldRiverTiles] = [:]
-    /// The land files' heights, parks and peaks (nil until worked out, and with no land file).
+    /// The highest peak of each state, a plan for each quarter step of the zoom (``WorldViewLandPlan/step(of:)``); none until
+    /// worked out, and with ``WorldHeightsFeature`` off.
+    private(set) var peakPlans: [Int: WorldViewLandPlan] = [:]
+    /// The land files' heights and parks (nil until worked out, and with no land file).
     private(set) var land: WorldViewLand?
     /// Goes up each time ``land`` changes, so the map redraws and looks worked out from the old files are thrown away.
     private(set) var landVersion = 0
-    /// The named park the middle of the map is in, once the map rests (close in only).
-    private(set) var centrePark: WorldViewLandMark?
-    /// Whether ``prepare()`` has run, so the peaks know where the cities' labels stand.
+    /// Whether ``prepareLand()`` has run, so a change of files before it waits for it.
     @ObservationIgnored private var isPrepared = false
 
     @ObservationIgnored private var landCache: [AtlasZoomDetail: [HexCell: Bool]] = [:]
@@ -131,7 +132,7 @@ final class WorldViewModel {
     private var runways: [WorldViewRunway] { WorldViewAirportTiles.runways(of: content.flights.grounds) }
 
     /// Whether the hexes draw OpenStreetMap's data, so the map must credit it: true once the model holds the mask.
-    var drawsOpenStreetMapData: Bool { content.shore != nil || !content.rivers.isEmpty || land != nil }
+    var drawsOpenStreetMapData: Bool { content.shore != nil || !content.rivers.isEmpty || land != nil || !peakPlans.isEmpty }
 
     /// Whether a place lookup is running (a new detail's drawing waits for it, so its lines don't blink).
     var isLookingUpPlaces: Bool { placeTask != nil }
@@ -205,15 +206,23 @@ final class WorldViewModel {
         }.value
     }
 
-    /// Works out the parks and peaks of the land files off the main actor and shows them. Files that came or went
+    /// Reads the list of high points and works out where they stand, off the main actor, once; after ``prepare()``, so they
+    /// keep clear of the cities' labels.
+    func preparePeaks() async {
+        guard peakPlans.isEmpty else { return }
+        let highPoints = content.highPoints, cities = markerPlans, flights = content.flights
+        peakPlans = await Task.detached(priority: .userInitiated) {
+            WorldViewLandPlan.all(highPoints: highPoints(), cities: cities, flights: flights)
+        }.value
+    }
+
+    /// Indexes the parks of the land files off the main actor and shows them with the heights. Files that came or went
     /// meanwhile are read next, so the last ones always win. Bounded: each turn answers one change of files.
     func prepareLand() async {
         isPrepared = true
         guard let files = content.land else { setLand(nil); return }
-        let cities = markerPlans, flights = content.flights
         let made = await Task.detached(priority: .userInitiated) {
-            WorldViewLand(field: files.field, parks: WorldParkIndex(regions: files.regions),
-                          plans: WorldViewLandPlan.all(regions: files.regions, cities: cities, flights: flights))
+            WorldViewLand(field: files.field, parks: WorldParkIndex(regions: files.regions))
         }.value
         guard !Task.isCancelled, content.land?.field === files.field else { return }
         setLand(made)
@@ -232,19 +241,7 @@ final class WorldViewModel {
         guard new != nil || land != nil else { return }
         land = new
         landVersion += 1
-        centrePark = nil
         lookCache = lookCache.filter { $0.key.halfSteps < WorldViewLand.firstHalfSteps }
-    }
-
-    /// Reads which named park the middle of `camera` is in, where the map shows names. Called when the map comes to rest,
-    /// never while it moves.
-    func readCentrePark(_ camera: WorldViewCamera) {
-        guard let land, camera.zoom >= WorldViewLandPlan.namesFrom else { centrePark = nil; return }
-        let smallest = WorldViewLandPlan.minParkHexes * WorldViewLandPlan.hexArea(of: camera.detail, at: camera.y) / 1_000
-        centrePark = land.parks.namedPark(at: camera.centre, minimumArea: Int(smallest)).map { found in
-            let number = found.region.parks.firstIndex(of: found.park) ?? 0
-            return WorldViewLandMarks.mark(.park, number, found.park.name, at: found.park.label, in: found.region, variant: 0, WorldViewNames.language)
-        }
     }
 
     /// Ends the place lookups and lets the shore tiles the drawings decoded go (the page going away).
