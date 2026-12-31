@@ -85,8 +85,8 @@ final class WorldPeakModel {
 
 /// Mountain peaks and the name of the park the map is in, over Home's fog (heights build plan, step 9; the approved
 /// pictures 6 and 7): a drawn mountain with its name on a small plate, and the park's name in wide capitals. Below the kept
-/// places and Sprout, and never in their way: ``WorldPeakLayout`` has the rules. The peaks show only while a walk or hike is
-/// under way (``WorldPeakOuting``; owner, 2026-12-31); the park's name shows either way. They take no touch, and nothing happens
+/// places and Sprout, and never in their way: ``WorldPeakLayout`` has the rules. They show, and are read, only while a walk or
+/// hike is under way (``WorldPeakOuting``; owner, 2026-12-31). They take no touch, and nothing happens
 /// on arriving at one.
 ///
 /// To VoiceOver each peak on screen is one element, "Longs Peak, mountain", and the park's name one, "Hixon Forest, park".
@@ -111,13 +111,12 @@ struct WorldPeakLayer: View {
     }
 
     var body: some View {
-        let source = store.duressSessionActive ? nil : WorldPeakSource.live(store.worldFog.atlas)
-        let ask = WorldPeakAsk(viewport)
         let onFoot = WorldPeakOuting.isUnderWay(mapWalk: store.worldLocation.isWalking, guided: store.guidedRunState)
-        let ground = model.ground.shown(onFoot: onFoot)
+        let source = store.duressSessionActive || !onFoot ? nil : WorldPeakSource.live(store.worldFog.atlas)
+        let ask = WorldPeakAsk(viewport)
         ZStack(alignment: .topLeading) {
-            if source != nil, !ground.isEmpty {
-                WorldPeakMarks(ground: ground, viewport: viewport, size: size, standing: standing)
+            if source != nil, !model.ground.isEmpty {
+                WorldPeakMarks(ground: model.ground, viewport: viewport, size: size, standing: standing)
                     // Map art: it grows with Larger Text up to xxxLarge, then stays, so the plates don't bury the map.
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }

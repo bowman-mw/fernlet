@@ -36,8 +36,8 @@ import WorldMapStore
 /// crossed draw whole in amber where the map is uncovered, and over the fog in the city view (§2, `ex-roads`,
 /// ``WorldCrossedRoadsModel``: derived from the lifted fog, never stored). The paths walked and the roads driven most
 /// draw as worn dirt and lit roads under the fog, a saved trail giving way where a worn path runs (``WornWaysModel``,
-/// owner 2026-11-15; "Show worn paths" hides them). On a walk or hike named mountains, and always the name of the park the
-/// map is in, stand over the fog where a land file is on the phone (heights build plan, step 9, ``WorldPeakLayer``; off in shipping builds).
+/// owner 2026-11-15; "Show worn paths" hides them). On a walk or hike, named mountains and the name of the park the
+/// map is in stand over the fog where a land file is on the phone (heights build plan, step 9, ``WorldPeakLayer``; off in shipping builds).
 ///
 /// **The companion** (``WorldMapCompanion``) is Home's: a tap or a hold opens Sprout's passport on page 1, the book
 /// rising from where Sprout stands (World-Passport-Spec §1); a new stamp's banner opens it on the stamp's page, and

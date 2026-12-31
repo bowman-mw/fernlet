@@ -27,8 +27,8 @@ nonisolated enum WorldPeaksFeature {
     #endif
 }
 
-/// When Home shows mountain peaks: only while a walk or hike is under way (owner, 2026-12-31: "only when the user is in a
-/// walk/hike"). The park's name does not wait for one.
+/// When Home shows mountain peaks and the park's name: only while a walk or hike is under way (owner, 2026-12-31: "only when
+/// the user is in a walk/hike", and the park's name the same).
 enum WorldPeakOuting {
     /// Whether the person is out on foot by their own word: `mapWalk`, the map's walk or run recording, or a `guided` run or
     /// walk outdoors (a planned hike is one) on a part done on foot, pauses included, whichever of the iPhone and the watch
@@ -116,11 +116,6 @@ nonisolated struct WorldPeakGround: Equatable, Sendable {
 
     /// Whether there is nothing to draw.
     var isEmpty: Bool { peaks.isEmpty && park == nil }
-
-    /// What of it shows: all of it `onFoot` (``WorldPeakOuting``), else the park alone.
-    func shown(onFoot: Bool) -> WorldPeakGround {
-        onFoot ? self : WorldPeakGround(peaks: [], park: park)
-    }
 
     /// Reads `regions` round `ask`, naming in `language`. Call it off the main actor. Bounded: each file's peaks once, and
     /// what ``WorldParkIndex/namedPark(at:minimumArea:)`` reads.

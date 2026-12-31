@@ -6,8 +6,8 @@ import WorldMapStore
 @testable import Fernlet
 
 /// Mountain peaks and park names on Home (heights build plan, step 9): the switch, the decoy and a phone with no land
-/// file; that peaks wait for a walk or hike; which peaks are read, and in whose language; who gives way to whom; the park's one plate; what VoiceOver says;
-/// and that nothing is counted or kept.
+/// file; that all of it waits for a walk or hike; which peaks are read, and in whose language; who gives way to whom; the
+/// park's one plate; what VoiceOver says; and that nothing is counted or kept.
 @MainActor
 struct WorldPeakLayerTests {
     private typealias File = WorldLandTestFile
@@ -88,9 +88,9 @@ struct WorldPeakLayerTests {
 
     // MARK: Only on a walk or hike
 
-    /// Peaks show on the map's own walk and on a guided walk or run outdoors, paused too; not on a ride, indoors, on a lift,
-    /// once it is done, or with nothing under way (owner, 2026-12-31).
-    @Test func peaksShowOnlyOnAWalkOrHike() {
+    /// Peaks and the park's name show on the map's own walk and on a guided walk or run outdoors, paused too; not on a ride,
+    /// indoors, on a lift, once it is done, or with nothing under way (owner, 2026-12-31).
+    @Test func theyShowOnlyOnAWalkOrHike() {
         typealias Fixture = GuidedOutdoorFixture
         func shows(_ guided: GuidedWorkoutRunState?) -> Bool { WorldPeakOuting.isUnderWay(mapWalk: false, guided: guided) }
         let steps = [Fixture.part(600), Fixture.lift()]
@@ -106,15 +106,12 @@ struct WorldPeakLayerTests {
         #expect(WorldPeakOuting.isUnderWay(mapWalk: true, guided: nil) && WorldPeakOuting.isUnderWay(mapWalk: true, guided: hike))
     }
 
-    /// Off a walk the park keeps its name and no peak is left to draw or to say; Home asks the rule as it draws.
-    @Test func offAWalkOnlyTheParkShows() throws {
-        let ground = Ground(peaks: [Self.peak("Longs Peak", 4_346, 200, 400)], park: Self.park("Hixon Forest", at: nil))
-        #expect(ground.shown(onFoot: true) == ground)
-        #expect(ground.shown(onFoot: false) == Ground(peaks: [], park: ground.park))
-        #expect(Ground(peaks: ground.peaks, park: nil).shown(onFoot: false).isEmpty)
+    /// Off a walk there is no source, so nothing is read, drawn or said, and what was read is let go.
+    @Test func offAWalkNothingIsRead() throws {
         let code = try Self.code("WorldPeakLayer.swift")
         #expect(code.contains("WorldPeakOuting.isUnderWay(mapWalk: store.worldLocation.isWalking, guided: store.guidedRunState)"))
-        #expect(code.contains("WorldPeakMarks(ground: ground,"))
+        #expect(code.contains("store.duressSessionActive || !onFoot ? nil : WorldPeakSource.live"))
+        #expect(code.contains("if source != nil, !model.ground.isEmpty {") && code.contains("model.update(source, ask: ask)"))
     }
 
     // MARK: Reading
@@ -196,7 +193,7 @@ struct WorldPeakLayerTests {
         try await Task.sleep(for: .milliseconds(200))
         #expect(model.ground.isEmpty, "a read under way when a decoy starts comes to nothing")
         let code = try Self.code("WorldPeakLayer.swift")
-        #expect(code.contains("await Task.detached") && code.contains("store.duressSessionActive ? nil : WorldPeakSource.live"))
+        #expect(code.contains("await Task.detached") && code.contains("store.duressSessionActive ||"))
     }
 
     // MARK: Peaks
