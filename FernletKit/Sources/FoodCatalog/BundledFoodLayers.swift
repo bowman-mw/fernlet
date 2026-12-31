@@ -18,7 +18,7 @@ import FernletDomainModel
 ///   carries the licence's attribution line).
 /// - `FoodCatalogRegional.sqlite` — Spain's everyday foods (AESAN's 2022 labels, source
 ///   `FoodItemSource/aesan`) and regional dishes worked out from USDA foods (`FoodItemSource/fernletEstimate`),
-///   the owner's lists of 2026-12-02 (``RegionalFoods``).
+///   the owner's lists of 2026-12-02 and, for the Chinese dishes, 2026-12-30 (``RegionalFoods``).
 ///
 /// Every layer row is typed `FoodDataType.supplementalReference`, the layers' own search tier: below
 /// the base's foundation / survey / SR Legacy rows and above branded data for a plain query. Typed as
