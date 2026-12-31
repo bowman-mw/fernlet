@@ -6,9 +6,10 @@ import WorldMapStore
 
 /// The walk card's rules (hike Live Activity step 2, 2026-12-30): the snapshot a walk's numbers make, the hill's
 /// columns, the words the card shows, when it may be redrawn and when it goes stale.
+@MainActor
 struct WalkCardRulesTests {
     private typealias State = WalkActivityAttributes.ContentState
-    private static let start = Date(timeIntervalSince1970: 2_000_000_000)
+    private nonisolated static let start = Date(timeIntervalSince1970: 2_000_000_000)
     private static let us = Locale(identifier: "en_US")
     private static let spain = Locale(identifier: "es_ES")
     private static let mexico = Locale(identifier: "es_MX")
@@ -63,8 +64,8 @@ struct WalkCardRulesTests {
         let done = WalkCardState.done(walk)
         #expect(done.phase == .done && done.ended == walk.ended)
         #expect(done.up == walk.climb?.up && done.down == walk.climb?.down)
-        #expect(WalkCardState.attributes(started: Self.start, imperial: true)
-                    == WalkActivityAttributes(started: Self.start, imperial: true))
+        let fixed = WalkCardState.attributes(started: Self.start, imperial: true)
+        #expect(fixed.started == Self.start && fixed.imperial)
     }
 
     // MARK: The hill
@@ -87,7 +88,10 @@ struct WalkCardRulesTests {
 
     @Test("points without a height are stepped over")
     func profileGaps() {
-        let heights: [Double?] = (0..<40).map { $0.isMultiple(of: 2) ? 100 + Double($0) : nil } + [.nan, .infinity]
+        var heights: [Double?] = []
+        for step in 0..<40 { heights.append(step.isMultiple(of: 2) ? 100 + Double(step) : nil) }
+        heights.append(Double.nan)
+        heights.append(Double.infinity)
         let hill = WalkCardState.profile(heights)
         #expect(hill.count == 20 && hill.first == 0 && hill.last == 255)
     }
