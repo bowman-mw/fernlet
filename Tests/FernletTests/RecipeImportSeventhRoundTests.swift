@@ -143,6 +143,10 @@ struct RecipeImportSeventhRoundTests {
         }
         Self.expect([("200 g hot dry noodles, Wuhan", "Hot dry noodles"), ("200 g mapo tofu", "Mapo tofu"), ("200 g dry-fried rice noodles", "chow fun"), ("100 g dried hawthorn", "Hawthorn, dried"),
                      ("200 g raw duck blood", "Duck blood")], in: catalog)
+        // Plain hake is the fish, not Spain's battered one, which a line still finds by saying so.
+        Self.expect([("200 g hake", "Hake fillets"), ("200 g cooked hake", "Hake fillets"), ("400 g raw hake", "Hake fillets"), ("4 hake fillets", "Hake fillets"), ("600 g hake, cut in pieces", "Hake fillets"),
+                     ("200 g battered hake", "Hake, battered"), ("200 g fried hake", "Hake, battered"), ("200 g hake, battered and fried", "Hake, battered")], in: catalog)
+        #expect(Self.bound("100 g dried hake", in: catalog).food == nil)
         #expect(Self.bound("3 cups pitted tart cherries", in: catalog).food?.name.contains("dried") != true)
         #expect(Self.bound("300 g yuca, peeled", in: catalog).food?.category != "Canned Vegetables")
         Self.expect([("1 (8 oz) can sliced water chestnuts, drained", "canned"), ("1/4 lb thinly sliced roast beef", "deli"), ("1 whole duck (about 5 lb)", "meat and skin"),
