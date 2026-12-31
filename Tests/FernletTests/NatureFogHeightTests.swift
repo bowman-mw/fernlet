@@ -154,7 +154,7 @@ struct NatureFogHeightTests {
             for column in 0..<60 {
                 let cell = Self.cell(GeoPoint(40.8 + Double(row) * 0.0061, -109.5 + Double(column) * 0.0083))
                 let point = MercatorHexGrid.centreGeo(of: cell)
-                let expected = region.place(of: point).map { place in region.parks.contains { $0.contains(place) } } ?? false
+                let expected = region.place(of: point).map { place in region.parks.contains { $0.clearsTowns && $0.contains(place) } } ?? false
                 #expect(reader.isPark(cell, at: point) == expected, "\(point)")
                 let hex = terrain.classify(cell, reader: reader) { _ in true }
                 #expect(hex.set == .water || (hex.set == .urban) == !expected, "\(point)")
@@ -164,6 +164,37 @@ struct NatureFogHeightTests {
         #expect(inPark > 50 && outside > 50)
         let away = GeoPoint(37.69, -97.34)
         #expect(!reader.isPark(Self.cell(away), at: away))
+    }
+
+    /// A protected area over 100 km² leaves the towns inside it their fog, as at Saint Paul; one of 100 km², a national park and
+    /// any other park of whatever size clear it. A small park inside the large area still clears its own ground.
+    @Test func aLargeProtectedAreaLeavesItsTowns() throws {
+        func varint(_ value: Int) -> [UInt8] {
+            var left = value, out: [UInt8] = []
+            for _ in 0..<5 {
+                out.append(UInt8(left & 0x7F) | (left > 0x7F ? 0x80 : 0))
+                left >>= 7
+                if left == 0 { break }
+            }
+            return out
+        }
+        // A triangle 0.4 degrees wide from the file's south-west corner.
+        func park(_ kind: WorldLandRegion.ParkKind, _ area: Int) -> [UInt8] {
+            [kind.rawValue | 4] + varint(area) + [5, 5, 1, 65, 0, 0, 1, 3, 1, 1] + varint(40_000) + [0, 0] + varint(40_000)
+        }
+        let point = GeoPoint(40.1, -109.7), cell = Self.cell(point)
+        func set(_ parks: [[UInt8]]) throws -> TerrainSet {
+            let region = try WorldLandRegion(data: File(parks: Data(parks.flatMap { $0 }), parkCount: parks.count).build())
+            #expect(region.parks.count == parks.count && region.place(of: point).map { place in region.parks.allSatisfy { $0.contains(place) } } == true)
+            let heights = Self.heights([region])
+            return try Self.terrain(heights).classify(cell, reader: NatureFogHeightReader(heights)) { _ in true }.set
+        }
+        let limit = WorldLandRegion.Park.largestProtectedClearingTowns
+        #expect(limit == 100_000)
+        #expect(try set([park(.protected, limit + 1)]) == .urban && set([park(.protected, 217_800)]) == .urban)
+        #expect(try set([park(.protected, limit)]) != .urban)
+        #expect(try set([park(.national, 1_000_000)]) != .urban && set([park(.other, 217_800)]) != .urban)
+        #expect(try set([park(.protected, 217_800), park(.other, 700)]) != .urban)
     }
 
     // MARK: Memory
@@ -188,14 +219,16 @@ struct NatureFogHeightTests {
 
     // MARK: The switch
 
-    /// Off, as in every shipping build, Home is handed nothing and the heights file is never opened, whatever the phone
+    /// Off, Home is handed nothing and the heights file is never opened, whatever the phone
     /// holds; on, the files on the phone; in a decoy the overview alone.
     @Test func theSwitchDecidesWhetherHomeReadsHeights() throws {
         let atlas = WorldAtlasKeeper(vault: .ephemeral(), openAtlas: { nil })
         let opened = Counter()
         atlas.openHeights = { opened.add(); return nil }
         atlas.mapLand = [try Self.sample()]
-        #expect(NatureFogHeights.live(atlas) == nil && opened.count == 0)
+        WorldHeightsFeature.$testOverride.withValue(false) {
+            #expect(NatureFogHeights.live(atlas) == nil && opened.count == 0)
+        }
         try WorldHeightsFeature.$testOverride.withValue(true) {
             let live = try #require(NatureFogHeights.live(atlas))
             #expect(live.regions.count == 1 && live == NatureFogHeights.live(atlas) && opened.count == 1)
