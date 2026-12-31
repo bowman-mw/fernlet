@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Demostración"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minh họa"
+          }
         }
       }
     },
@@ -49,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demostración de %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minh họa bài %@"
           }
         }
       }
@@ -79,6 +91,12 @@
             "state" : "translated",
             "value" : "Pausar"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạm dừng"
+          }
         }
       }
     },
@@ -107,6 +125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã tạm dừng"
           }
         }
       }
@@ -137,6 +161,12 @@
             "state" : "translated",
             "value" : "Reproducir"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Phát"
+          }
         }
       }
     },
@@ -165,6 +195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reproduciendo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang phát"
           }
         }
       }

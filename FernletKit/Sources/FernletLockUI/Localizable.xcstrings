@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "Cancelar"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hủy"
+          }
         }
       }
     },
@@ -58,6 +64,12 @@
             "state" : "translated",
             "value" : "Continuar"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiếp tục"
+          }
         }
       }
     },
@@ -86,6 +98,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "OK"
           }
         }
@@ -118,6 +136,12 @@
             "state" : "translated",
             "value" : "Restablecer bloqueo de la app"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đặt lại khóa ứng dụng"
+          }
         }
       }
     },
@@ -147,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloquear"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở khóa"
           }
         }
       }
@@ -178,6 +208,12 @@
             "state" : "translated",
             "value" : "Desbloqueo biométrico (opcional)"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở khóa sinh trắc học (tùy chọn)"
+          }
         }
       }
     },
@@ -207,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biometría"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sinh trắc học"
           }
         }
       }
@@ -238,6 +280,12 @@
             "state" : "translated",
             "value" : "Elige un tipo de bloqueo"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chọn loại khóa"
+          }
         }
       }
     },
@@ -267,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirmar PIN"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác nhận PIN"
           }
         }
       }
@@ -298,6 +352,12 @@
             "state" : "translated",
             "value" : "Confirmar contraseña"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác nhận mật khẩu"
+          }
         }
       }
     },
@@ -327,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inténtalo de nuevo en %1$lld h %2$lld min"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử lại sau %1$lld giờ %2$lld phút"
           }
         }
       }
@@ -358,6 +424,12 @@
             "state" : "translated",
             "value" : "Inténtalo de nuevo en %1$lld min %2$lld s"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử lại sau %1$lld phút %2$lld giây"
+          }
         }
       }
     },
@@ -387,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inténtalo de nuevo en %lld s"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử lại sau %lld giây"
           }
         }
       }
@@ -418,6 +496,12 @@
             "state" : "translated",
             "value" : "Crear PIN"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo PIN"
+          }
         }
       }
     },
@@ -447,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear contraseña"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo mật khẩu"
           }
         }
       }
@@ -478,6 +568,12 @@
             "state" : "translated",
             "value" : "código"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "mật mã"
+          }
         }
       }
     },
@@ -507,6 +603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "contraseña"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "mật khẩu"
           }
         }
       }
@@ -538,6 +640,12 @@
             "state" : "translated",
             "value" : "PIN de 4 dígitos"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 4 chữ số"
+          }
         }
       }
     },
@@ -567,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PIN de 6 dígitos"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 6 chữ số"
           }
         }
       }
@@ -598,6 +712,12 @@
             "state" : "translated",
             "value" : "Entiendo, configurar el bloqueo"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tôi hiểu, thiết lập khóa"
+          }
         }
       }
     },
@@ -627,6 +747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo mismo ocurre si este iPhone se borra, si se restablece su Secure Enclave o si se restaura en un hardware de reemplazo. La clave vive dentro del Secure Enclave de este dispositivo y nunca sale de él."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Điều tương tự cũng xảy ra nếu iPhone này bị xóa, Secure Enclave bị đặt lại, hoặc dữ liệu được khôi phục sang phần cứng thay thế. Khóa nằm trong Secure Enclave của thiết bị này và không bao giờ rời khỏi đó."
           }
         }
       }
@@ -658,6 +784,12 @@
             "state" : "translated",
             "value" : "Si olvidas tu código, tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet no se podrán volver a abrir. Lo que Fernlet haya copiado a Salud se queda ahí. Si la Copia de seguridad sellada está activada en Privacidad y datos, guarda una copia cifrada que puedes restaurar después de un restablecimiento, antes de agregar registros nuevos."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nếu quên mật mã, bạn sẽ không thể mở lại nhật ký, lịch sử chu kỳ và các mục thân mật đã lưu trong Fernlet. Những gì Fernlet đã chép sang Sức khỏe vẫn còn ở đó. Nếu Bản sao lưu niêm phong đang bật trong Quyền riêng tư và dữ liệu, ứng dụng giữ một bản sao được mã hóa mà bạn có thể khôi phục sau khi đặt lại, trước khi thêm mục mới."
+          }
         }
       }
     },
@@ -687,6 +819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antes de configurar un código"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trước khi đặt mật mã"
           }
         }
       }
@@ -718,6 +856,12 @@
             "state" : "translated",
             "value" : "Configura un código solo si estás ^[seguro](inflect: true) de que lo recordarás."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chỉ đặt mật mã nếu bạn chắc chắn sẽ nhớ."
+          }
         }
       }
     },
@@ -747,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa la Copia de seguridad sellada del diario, el ciclo y los registros íntimos en Privacidad y datos para conservar una copia cifrada que sobreviva. Las notas de la Caja de preocupaciones nunca tienen copia de seguridad y siempre se pierden."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bật Bản sao lưu niêm phong cho nhật ký, chu kỳ và nhật ký thân mật trong Quyền riêng tư và dữ liệu để giữ một bản sao được mã hóa còn tồn tại. Ghi chú trong Hộp lo âu không bao giờ được sao lưu và luôn bị mất."
           }
         }
       }
@@ -778,6 +928,12 @@
             "state" : "translated",
             "value" : "No hay ninguna vía de recuperación"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không có cách nào khôi phục"
+          }
         }
       }
     },
@@ -807,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ todavía puede abrir tus notas en este dispositivo y reparar su clave. Pruébalo primero: restablecer destruye esa copia que aún sobrevive."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ vẫn mở được ghi chú trên thiết bị này và sửa khóa. Hãy thử cách đó trước, vì đặt lại sẽ hủy bản sao còn sót lại đó."
           }
         }
       }
@@ -838,6 +1000,12 @@
             "state" : "translated",
             "value" : "Tu código era correcto. La clave del Secure Enclave de este dispositivo, lo único que puede abrir tus notas selladas del diario, del ciclo y de intimidad, ya no existe. Restablecer el bloqueo de la app no recupera esas notas; solo quita el bloqueo para que puedas volver a usar Fernlet."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật mã của bạn đúng. Khóa Secure Enclave của thiết bị này, thứ duy nhất mở được nhật ký, chu kỳ và ghi chú thân mật đã niêm phong, không còn nữa. Đặt lại khóa ứng dụng không lấy lại được các ghi chú đó; nó chỉ gỡ khóa để bạn dùng lại Fernlet."
+          }
         }
       }
     },
@@ -867,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos sellados no se pueden abrir en este dispositivo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không mở được dữ liệu niêm phong trên thiết bị này"
           }
         }
       }
@@ -898,6 +1072,12 @@
             "state" : "translated",
             "value" : "Desbloquear con %@"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở khóa bằng %@"
+          }
         }
       }
     },
@@ -927,6 +1107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirmar contraseña"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác nhận mật khẩu"
           }
         }
       }
@@ -958,6 +1144,12 @@
             "state" : "translated",
             "value" : "Contraseña"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật khẩu"
+          }
         }
       }
     },
@@ -987,6 +1179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurar bloqueo de la app"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết lập khóa ứng dụng"
           }
         }
       }
@@ -1018,6 +1216,12 @@
             "state" : "translated",
             "value" : "Fernlet movió la clave de tu diario, tu historial del ciclo y tus registros de intimidad sellados al Secure Enclave de este iPhone, donde no se puede copiar fuera del dispositivo. Ahora esos registros se pierden si este iPhone se borra, si se restablece su Secure Enclave o si se restaura en un dispositivo de reemplazo, incluso con el código correcto. Activa la Copia de seguridad sellada en Privacidad y datos para conservar una copia cifrada que sobreviva."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet đã chuyển khóa của nhật ký niêm phong, lịch sử chu kỳ và các mục thân mật vào Secure Enclave của iPhone này, nơi khóa không thể bị sao chép ra khỏi thiết bị. Giờ các mục đó sẽ mất nếu iPhone này bị xóa, Secure Enclave bị đặt lại, hoặc được khôi phục sang phần cứng thay thế, ngay cả khi mật mã đúng. Bật Bản sao lưu niêm phong trong Quyền riêng tư và dữ liệu để giữ một bản sao được mã hóa còn tồn tại."
+          }
         }
       }
     },
@@ -1047,6 +1251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu código ahora está vinculado a este iPhone"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật mã giờ gắn với iPhone này"
           }
         }
       }
@@ -1078,6 +1288,12 @@
             "state" : "translated",
             "value" : "Demasiados intentos fallidos"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử sai quá nhiều lần"
+          }
         }
       }
     },
@@ -1107,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay autenticación biométrica disponible en este dispositivo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị này không có xác thực sinh trắc học."
           }
         }
       }
@@ -1138,6 +1360,12 @@
             "state" : "translated",
             "value" : "Borrar"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xóa"
+          }
         }
       }
     },
@@ -1167,6 +1395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld de %2$lld dígitos ingresados"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã nhập %1$lld trên %2$lld chữ số"
           }
         }
       }
@@ -1198,6 +1432,12 @@
             "state" : "translated",
             "value" : "Protege tu diario, tu ciclo, tus notas de intimidad y tu caja de preocupaciones."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bảo vệ nhật ký, chu kỳ, ghi chú thân mật và hộp lo âu."
+          }
         }
       }
     },
@@ -1227,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet se eliminarán de forma permanente. Lo que Fernlet haya copiado a Salud se queda ahí. Si la Copia de seguridad sellada está activada, restáurala desde Privacidad y datos después, antes de agregar registros nuevos."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhật ký, lịch sử chu kỳ và các mục thân mật đã lưu trong Fernlet sẽ bị xóa vĩnh viễn. Những gì Fernlet đã chép sang Sức khỏe vẫn còn ở đó. Nếu Bản sao lưu niêm phong đang bật, hãy khôi phục từ Quyền riêng tư và dữ liệu sau đó, trước khi thêm mục mới."
           }
         }
       }
@@ -1258,6 +1504,12 @@
             "state" : "translated",
             "value" : "¿Restablecer el bloqueo de la app?"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đặt lại khóa ứng dụng?"
+          }
         }
       }
     },
@@ -1287,6 +1539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto también elimina los lugares donde has estado."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thao tác này cũng xóa những nơi bạn đã đến."
           }
         }
       }
@@ -1318,6 +1576,12 @@
             "state" : "translated",
             "value" : "Tu bloqueo de la app y sus notas se destruyeron, pero Fernlet no pudo reconstruir el almacén sellado. Cierra Fernlet y vuelve a abrirlo."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa ứng dụng và ghi chú đã bị hủy, nhưng không dựng lại được kho niêm phong. Vui lòng mở lại Fernlet."
+          }
         }
       }
     },
@@ -1347,6 +1611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueo de la app restablecido"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã đặt lại khóa ứng dụng"
           }
         }
       }
@@ -1378,6 +1648,12 @@
             "state" : "translated",
             "value" : "Para continuar, tienes que restablecer el bloqueo de la app. Se eliminarán tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn phải đặt lại khóa ứng dụng để tiếp tục. Nhật ký, lịch sử chu kỳ và các mục thân mật đã lưu trong Fernlet sẽ bị xóa."
+          }
         }
       }
     },
@@ -1407,6 +1683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bật %@"
           }
         }
       }
@@ -1438,6 +1720,12 @@
             "state" : "translated",
             "value" : "%@ te permite desbloquear rápidamente sin ingresar tu código. Tu código seguirá siendo necesario para cambiar la configuración del bloqueo."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ giúp mở khóa nhanh mà không cần nhập mật mã. Vẫn cần mật mã để thay đổi cài đặt khóa."
+          }
         }
       }
     },
@@ -1467,6 +1755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a ingresarlo para confirmar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập lại để xác nhận."
           }
         }
       }
@@ -1498,6 +1792,12 @@
             "state" : "translated",
             "value" : "Todo listo"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã xong"
+          }
         }
       }
     },
@@ -1527,6 +1827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una contraseña (de 8 a 64 caracteres)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chọn mật khẩu (8–64 ký tự)."
           }
         }
       }
@@ -1558,6 +1864,12 @@
             "state" : "translated",
             "value" : "Ingresa tu PIN de %lld dígitos."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập PIN %lld chữ số."
+          }
         }
       }
     },
@@ -1587,6 +1899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algunas entradas de este iPhone no se pueden abrir. Abre la pestaña Privado para revisarlas y luego configura un código."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một số mục trên iPhone này không mở được. Mở mục Riêng tư để xem lại, rồi đặt mật mã."
           }
         }
       }
@@ -1618,6 +1936,12 @@
             "state" : "translated",
             "value" : "Abre la pestaña Privado una vez y luego configura un código. Ahí Fernlet revisa las entradas que ya hay en este iPhone."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở mục Riêng tư một lần, rồi đặt mật mã. Fernlet kiểm tra ở đó các mục đã có trên iPhone này."
+          }
         }
       }
     },
@@ -1647,6 +1971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los códigos no coinciden. Inténtalo de nuevo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật mã không khớp. Thử lại."
           }
         }
       }
@@ -1678,6 +2008,12 @@
             "state" : "translated",
             "value" : "Fernlet no puede revisar las entradas de este iPhone en este momento, así que no se configuró el código. Inténtalo de nuevo en un momento."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet chưa kiểm tra được các mục trên iPhone này ngay bây giờ, nên chưa đặt mật mã. Hãy thử lại sau giây lát."
+          }
         }
       }
     },
@@ -1707,6 +2043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "8 caracteres o más, máxima seguridad"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Từ 8 ký tự, bảo mật cao nhất"
           }
         }
       }
@@ -1738,6 +2080,12 @@
             "state" : "translated",
             "value" : "Contraseña"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật khẩu"
+          }
         }
       }
     },
@@ -1767,6 +2115,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rápido, menos seguro"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhanh, bảo mật thấp hơn"
           }
         }
       }
@@ -1798,6 +2152,12 @@
             "state" : "translated",
             "value" : "PIN de 4 dígitos"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 4 chữ số"
+          }
         }
       }
     },
@@ -1827,6 +2187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buen equilibrio entre rapidez y seguridad"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cân bằng tốt giữa nhanh và an toàn"
           }
         }
       }
@@ -1858,6 +2224,12 @@
             "state" : "translated",
             "value" : "PIN de 6 dígitos"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN 6 chữ số"
+          }
         }
       }
     },
@@ -1887,6 +2259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RECOMENDADO"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đề xuất"
           }
         }
       }
@@ -1918,6 +2296,12 @@
             "state" : "translated",
             "value" : "Configurar bloqueo de la app"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết lập khóa ứng dụng"
+          }
         }
       }
     },
@@ -1947,6 +2331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El bloqueo de la app está configurado. No se pudo activar %@; puedes activarlo en Configuración → Bloqueo de la app."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã thiết lập khóa ứng dụng. Không bật được %@, bạn có thể bật trong Cài đặt → Khóa ứng dụng."
           }
         }
       }
@@ -1978,6 +2368,12 @@
             "state" : "translated",
             "value" : "El bloqueo de la app está configurado."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã thiết lập khóa ứng dụng."
+          }
         }
       }
     },
@@ -2007,6 +2403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aquí están tu diario, tu ciclo y tus preocupaciones."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhật ký, chu kỳ và điều lo âu của bạn ở đây."
           }
         }
       }
@@ -2038,6 +2440,12 @@
             "state" : "translated",
             "value" : "Aquí están tus entradas del diario y de la caja de preocupaciones."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhật ký và điều lo âu của bạn ở đây."
+          }
         }
       }
     },
@@ -2067,6 +2475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía no hay código, así que cualquiera que tenga tu iPhone desbloqueado puede abrir esto. Agrega uno en Configuración."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa có mật mã, nên ai cầm iPhone đã mở khóa của bạn đều mở được mục này. Thêm mật mã trong Cài đặt."
           }
         }
       }
@@ -2098,6 +2512,12 @@
             "state" : "translated",
             "value" : "Privado"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Riêng tư"
+          }
         }
       }
     },
@@ -2127,6 +2547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no puede abrir esto ahora. Inténtalo de nuevo en un momento."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet chưa mở được mục này ngay bây giờ. Hãy thử lại sau giây lát."
           }
         }
       }
@@ -2158,6 +2584,12 @@
             "state" : "translated",
             "value" : "Desbloquear"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở khóa"
+          }
         }
       }
     },
@@ -2187,6 +2619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre tus entradas privadas. No se necesita código."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở các mục riêng tư của bạn. Không cần mật mã."
           }
         }
       }
@@ -2218,6 +2656,12 @@
             "state" : "translated",
             "value" : "La clave de este iPhone para tus entradas privadas ya no está, así que no se pueden abrir aquí. Al restablecer, Privado se vacía para que puedas volver a usarlo. Eso no recupera esas entradas, pero si la copia de seguridad sellada está activada, después puedes restaurarla desde Privacidad y datos, antes de agregar entradas nuevas."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa của các mục riêng tư trên iPhone này đã mất, nên không mở được ở đây. Đặt lại sẽ xóa trống mục Riêng tư để bạn dùng lại. Việc này không lấy lại được các mục đó, nhưng nếu Bản sao lưu niêm phong đang bật, bạn có thể khôi phục từ Quyền riêng tư và dữ liệu sau đó, trước khi thêm mục mới."
+          }
         }
       }
     },
@@ -2230,6 +2674,12 @@
             "state" : "new",
             "value" : "%1$@ %2$@"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -2238,6 +2688,12 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ %2$@"
@@ -2319,6 +2775,12 @@
               }
             }
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Còn %lld lần thử trước khi bị khóa"
+          }
         }
       }
     },
@@ -2348,6 +2810,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprobando tu código"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang kiểm tra mật mã"
           }
         }
       }
@@ -2379,6 +2847,12 @@
             "state" : "translated",
             "value" : "%@ está en pausa por demasiados intentos. Usa tu código."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ tạm dừng sau quá nhiều lần thử. Hãy dùng mật mã."
+          }
         }
       }
     },
@@ -2408,6 +2882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no te reconoció. Prueba con tu código."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không nhận ra bạn. Hãy thử mật mã."
           }
         }
       }
@@ -2439,6 +2919,12 @@
             "state" : "translated",
             "value" : "Tu código era correcto, pero los datos sellados ya no se pueden abrir en este dispositivo. Ingrésalo una vez más para confirmar."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật mã của bạn đúng, nhưng không còn mở được dữ liệu niêm phong trên thiết bị này. Nhập lại một lần nữa để xác nhận."
+          }
         }
       }
     },
@@ -2468,6 +2954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu código era correcto, pero la clave de este dispositivo para los datos sellados ya no está. Prueba con %@: todavía puede abrirlos y reparar la clave."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật mã của bạn đúng, nhưng khóa dữ liệu niêm phong trên thiết bị này đã mất. Hãy thử %@, vẫn có thể mở và sửa khóa."
           }
         }
       }
@@ -2499,6 +2991,12 @@
             "state" : "translated",
             "value" : "Hay que restablecer el bloqueo."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cần đặt lại."
+          }
         }
       }
     },
@@ -2528,6 +3026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Hay que restablecer el bloqueo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử quá nhiều lần. Cần đặt lại."
           }
         }
       }
@@ -2559,6 +3063,12 @@
             "state" : "translated",
             "value" : "Ingresa tu %@ para continuar."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập %@ để tiếp tục."
+          }
         }
       }
     },
@@ -2588,6 +3098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueo de Fernlet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa Fernlet"
           }
         }
       }
@@ -2619,6 +3135,12 @@
             "state" : "translated",
             "value" : "Tu copia de seguridad sellada se restaurará cuando continúes."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bản sao lưu niêm phong sẽ được khôi phục sau khi bạn tiếp tục."
+          }
         }
       }
     },
@@ -2648,6 +3170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este iPhone tiene entradas que se cifraron en otro iPhone, o antes de que este iPhone se borrara. La clave que las abría nunca sale del iPhone en el que se creó, así que ya nadie puede abrirlas."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone này có các mục được mã hóa trên một iPhone khác, hoặc từ trước khi iPhone này bị xóa. Khóa mở chúng không bao giờ rời khỏi iPhone đã tạo ra, nên giờ không ai mở được."
           }
         }
       }
@@ -2679,6 +3207,12 @@
             "state" : "translated",
             "value" : "Registros del ciclo: %lld"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mục chu kỳ: %lld"
+          }
         }
       }
     },
@@ -2708,6 +3242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registros de intimidad: %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mục thân mật: %lld"
           }
         }
       }
@@ -2739,6 +3279,12 @@
             "state" : "translated",
             "value" : "Entradas del diario: %lld"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bài nhật ký: %lld"
+          }
         }
       }
     },
@@ -2768,6 +3314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otras entradas privadas: %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mục riêng tư khác: %lld"
           }
         }
       }
@@ -2799,6 +3351,12 @@
             "state" : "translated",
             "value" : "Entradas de la caja de preocupaciones: %lld"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mục trong Hộp lo âu: %lld"
+          }
         }
       }
     },
@@ -2828,6 +3386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet movió tus notas anteriores del ciclo a tu historial del ciclo. Estas no se pueden abrir en este iPhone, así que se quedaron fuera. Nadie puede abrirlas ahora."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet đã chuyển các ghi chú chu kỳ cũ vào lịch sử chu kỳ. Những ghi chú này không mở được trên iPhone này nên bị để lại. Giờ không ai mở được chúng."
           }
         }
       }
@@ -2859,6 +3423,12 @@
             "state" : "translated",
             "value" : "Notas anteriores del ciclo: %lld"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi chú chu kỳ cũ: %lld"
+          }
         }
       }
     },
@@ -2888,6 +3458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminarlas"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gỡ bỏ"
           }
         }
       }
@@ -2919,6 +3495,12 @@
             "state" : "translated",
             "value" : "Algunas notas anteriores del ciclo no se pueden abrir aquí"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một số ghi chú chu kỳ cũ không mở được ở đây"
+          }
         }
       }
     },
@@ -2948,6 +3530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entradas guardadas mientras Privado estaba cerrado"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mục đã lưu khi Riêng tư đang đóng"
           }
         }
       }
@@ -2979,6 +3567,12 @@
             "state" : "translated",
             "value" : "Ahora no"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Để sau"
+          }
         }
       }
     },
@@ -3009,6 +3603,12 @@
             "state" : "translated",
             "value" : "Eliminarlas y abrir Privado"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gỡ bỏ và mở Riêng tư"
+          }
         }
       }
     },
@@ -3038,6 +3638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algunas entradas no se pueden abrir aquí"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một số mục không mở được ở đây"
           }
         }
       }

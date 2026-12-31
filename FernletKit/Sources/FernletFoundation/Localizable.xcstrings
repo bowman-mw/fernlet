@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "La autenticación biométrica falló."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác thực sinh trắc học không thành công."
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La autenticación biométrica no está disponible."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không dùng được xác thực sinh trắc học."
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo acceder al hardware de seguridad de este dispositivo. Asegúrate de que el iPhone esté desbloqueado e inténtalo de nuevo."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không truy cập được phần cứng bảo mật của thiết bị này. Hãy đảm bảo iPhone đã mở khóa rồi thử lại."
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos sellados ya no se pueden abrir en este dispositivo. Restablece el bloqueo de la app para continuar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không còn mở được dữ liệu niêm phong trên thiết bị này. Đặt lại khóa ứng dụng để tiếp tục."
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "La clave guardada en este teléfono está en un formato antiguo que Fernlet ya no abre. Restablece el bloqueo de la app para continuar."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa đã lưu trên điện thoại này thuộc định dạng cũ mà Fernlet không còn mở. Đặt lại khóa ứng dụng để tiếp tục."
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld h."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử quá nhiều lần. Thử lại sau %lld giờ."
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld min."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử quá nhiều lần. Thử lại sau %lld phút."
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld s."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử quá nhiều lần. Thử lại sau %lld giây."
           }
         }
       }
@@ -268,6 +316,12 @@
             "state" : "translated",
             "value" : "Fernlet no puede abrir esto ahora. Inténtalo de nuevo en un momento."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet chưa mở được mục này ngay bây giờ. Hãy thử lại sau giây lát."
+          }
         }
       }
     },
@@ -297,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privado aún no está configurado en este iPhone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mục Riêng tư chưa được thiết lập trên iPhone này."
           }
         }
       }
@@ -328,6 +388,12 @@
             "state" : "translated",
             "value" : "Error interno: %@"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lỗi nội bộ: %@"
+          }
         }
       }
     },
@@ -357,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código incorrecto."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật mã không đúng."
           }
         }
       }
@@ -388,6 +460,12 @@
             "state" : "translated",
             "value" : "Falló la operación %1$@ del llavero: %2$@ (%3$d)."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chuỗi khóa %1$@ thất bại: %2$@ (%3$d)."
+          }
         }
       }
     },
@@ -417,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falló la operación %1$@ del llavero con el estado %2$d."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chuỗi khóa %1$@ thất bại với trạng thái %2$d."
           }
         }
       }
@@ -448,6 +532,12 @@
             "state" : "translated",
             "value" : "El llavero no está disponible. Configura un código en el dispositivo e inténtalo de nuevo."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không dùng được chuỗi khóa. Đặt mật mã cho thiết bị rồi thử lại."
+          }
         }
       }
     },
@@ -477,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La app está bloqueada."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa ứng dụng đang khóa."
           }
         }
       }
@@ -508,6 +604,12 @@
             "state" : "translated",
             "value" : "El bloqueo de la app no está configurado."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa thiết lập khóa ứng dụng."
+          }
         }
       }
     },
@@ -537,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo confirmar que eres tú, así que no se configuró el código."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không xác nhận được đó là bạn, nên chưa đặt mật mã."
           }
         }
       }
@@ -568,6 +676,12 @@
             "state" : "translated",
             "value" : "Fernlet tiene que revisar las entradas privadas de este iPhone antes de configurar un código."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet cần kiểm tra các mục riêng tư trên iPhone này trước khi đặt mật mã."
+          }
         }
       }
     },
@@ -597,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivar el código quitaría tu dispositivo de recuperación, y ese dispositivo guarda la única clave de tus entradas de antes de este bloqueo de la app. Para continuar, primero quita el dispositivo de recuperación."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tắt mật mã sẽ gỡ thiết bị khôi phục, mà thiết bị đó giữ chiếc khóa duy nhất của các mục có từ trước khóa ứng dụng này. Để tiếp tục, hãy gỡ thiết bị khôi phục trước."
           }
         }
       }
@@ -628,6 +748,12 @@
             "state" : "translated",
             "value" : "Demasiados intentos fallidos. Restablece el bloqueo de la app."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử sai quá nhiều lần. Vui lòng đặt lại khóa ứng dụng."
+          }
         }
       }
     },
@@ -657,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirma que eres tú antes de configurar un código."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác nhận đó là bạn trước khi đặt mật mã."
           }
         }
       }

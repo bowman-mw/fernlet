@@ -28,6 +28,12 @@
             "state" : "translated",
             "value" : "El ayudante silencioso descansa por hoy. Hasta mañana, Fernlet usará sus alternativas locales."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng đang nghỉ hôm nay. Fernlet sẽ dùng chăm sóc trên máy đến ngày mai."
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El ayudante silencioso está desactivado por ahora, así que Fernlet usará alternativas locales."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng đang tắt, nên Fernlet sẽ dùng phương án dự phòng trên máy."
           }
         }
       }
@@ -88,6 +100,12 @@
             "state" : "translated",
             "value" : "Tu diario está guardado. Buscaré patrones cuando el ayudante vuelva a despertar."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhật ký của bạn đã được lưu. Mình sẽ tìm quy luật khi trợ lý thức lại."
+          }
         }
       }
     },
@@ -117,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo guardé con una estimación local. Podemos volver a revisarlo más tarde."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mình đã lưu với ước tính trên máy. Sau này mình xem lại nhé."
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "Puedes volver a revisar algunas notas guardadas cuando estés ^[listo](inflect: true)."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Có vài ghi chú đã lưu, bạn có thể xem lại khi sẵn sàng."
+          }
         }
       }
     },
@@ -177,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparé una opción local sencilla para hoy. Tómala con calma y que te sirva."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mình đã soạn một gợi ý đơn giản trên máy cho hôm nay. Cứ nhẹ nhàng và thiết thực."
           }
         }
       }
@@ -208,6 +244,12 @@
             "state" : "translated",
             "value" : "10 semanas constantes"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 tuần đều đặn"
+          }
         }
       }
     },
@@ -237,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 semanas"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 tuần"
           }
         }
       }
@@ -268,6 +316,12 @@
             "state" : "translated",
             "value" : "1 semana"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 tuần"
+          }
         }
       }
     },
@@ -297,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear un ritmo de %@ que puedas mantener"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo nhịp %@ đều đặn"
           }
         }
       }
@@ -328,6 +388,12 @@
             "state" : "translated",
             "value" : "Crear un ritmo de fuerza general que puedas mantener"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo nhịp tập sức mạnh tổng quát đều đặn"
+          }
         }
       }
     },
@@ -357,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RPE casi siempre entre 6 y 8"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE chủ yếu 6-8"
           }
         }
       }
@@ -388,6 +460,12 @@
             "state" : "translated",
             "value" : "Completar 3 sesiones de %@ en una semana"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoàn thành 3 buổi %@ trong một tuần"
+          }
         }
       }
     },
@@ -417,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sesiones completadas"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "buổi đã hoàn thành"
           }
         }
       }
@@ -448,6 +532,12 @@
             "state" : "translated",
             "value" : "Completar 3 sesiones de fuerza general en una semana"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoàn thành 3 buổi tập sức mạnh tổng quát trong một tuần"
+          }
         }
       }
     },
@@ -477,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener la mayoría de las sesiones a un esfuerzo sostenible"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giữ hầu hết các buổi ở mức gắng sức bền được"
           }
         }
       }
@@ -508,6 +604,12 @@
             "state" : "translated",
             "value" : "3 meses"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 tháng"
+          }
         }
       }
     },
@@ -537,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ajuste en la semana 8"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "điều chỉnh ở tuần 8"
           }
         }
       }
@@ -568,6 +676,12 @@
             "state" : "translated",
             "value" : "revisión en la semana 4"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "hỏi thăm ở tuần 4"
+          }
         }
       }
     },
@@ -597,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tres sesiones flexibles, con un día más suave entre los esfuerzos más intensos."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ba buổi linh hoạt, xen một ngày nhẹ hơn giữa các ngày gắng sức."
           }
         }
       }
@@ -628,6 +748,12 @@
             "state" : "translated",
             "value" : "Tres sesiones flexibles adaptadas a: %@."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ba buổi linh hoạt, điều chỉnh theo: %@."
+          }
         }
       }
     },
@@ -657,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo justo de movimiento para sentirte ^[centrado](inflect: true)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động vừa đủ để thấy vững vàng."
           }
         }
       }
@@ -688,6 +820,12 @@
             "state" : "translated",
             "value" : "Pensado en torno a tu objetivo: %@."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xây dựng quanh mục tiêu: %@."
+          }
         }
       }
     },
@@ -717,6 +855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pensado en torno a tu objetivo (%1$@), teniendo en cuenta: %2$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xây dựng quanh mục tiêu %1$@ với: %2$@."
           }
         }
       }
@@ -748,6 +892,12 @@
             "state" : "translated",
             "value" : "Un experimento acotado para un día con mucha energía."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một thử nghiệm gọn cho ngày dồi dào năng lượng."
+          }
         }
       }
     },
@@ -777,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Úsalo solo si de verdad tienes energía."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chỉ dùng khi bạn thật sự còn sức."
           }
         }
       }
@@ -808,6 +964,12 @@
             "state" : "translated",
             "value" : "Movimiento constante, sin presión por optimizar."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động đều, không áp lực tối ưu."
+          }
         }
       }
     },
@@ -837,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza suave; todo cuenta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bắt đầu nhẹ và cứ tính là được."
           }
         }
       }
@@ -868,6 +1036,12 @@
             "state" : "translated",
             "value" : "Una sesión mixta y práctica."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một buổi kết hợp thiết thực."
+          }
         }
       }
     },
@@ -897,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperarte también es cuidarte."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hồi phục cũng là chăm sóc."
           }
         }
       }
@@ -928,6 +1108,12 @@
             "state" : "translated",
             "value" : "Hoy, mantén la intensidad baja."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay đừng đẩy quá cao."
+          }
         }
       }
     },
@@ -957,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una alternativa local sencilla para un día equilibrado."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Phương án dự phòng đơn giản cho một ngày cân bằng."
           }
         }
       }
@@ -988,6 +1180,12 @@
             "state" : "translated",
             "value" : "Movimiento predecible, pocas decisiones."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động quen thuộc, ít phải quyết định."
+          }
         }
       }
     },
@@ -1017,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una plantilla de fuerza fácil de repetir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mẫu tập sức mạnh dễ lặp lại."
           }
         }
       }
@@ -1048,6 +1252,12 @@
             "state" : "translated",
             "value" : "Hoy hay muchas horas de asiento: una caminata tranquila y unos estiramientos para piernas, caderas y espalda."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay ngồi nhiều: đi bộ nhẹ và giãn cơ chân, hông và lưng."
+          }
         }
       }
     },
@@ -1078,6 +1288,12 @@
             "state" : "translated",
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay ngồi nhiều: vài động tác giãn cơ khi ngồi, tránh các chỗ bạn bị hạn chế."
+          }
         }
       }
     },
@@ -1107,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca información, no perfección."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thu thập thông tin, không cần hoàn hảo."
           }
         }
       }
