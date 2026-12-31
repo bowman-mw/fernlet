@@ -6,7 +6,7 @@ import WorldMapStore
 @testable import Fernlet
 
 /// Mountain peaks and park names on Home (heights build plan, step 9): the switch, the decoy and a phone with no land
-/// file; which peaks are read, and in whose language; who gives way to whom; the park's one plate; what VoiceOver says;
+/// file; that peaks wait for a walk or hike; which peaks are read, and in whose language; who gives way to whom; the park's one plate; what VoiceOver says;
 /// and that nothing is counted or kept.
 @MainActor
 struct WorldPeakLayerTests {
@@ -84,6 +84,37 @@ struct WorldPeakLayerTests {
                 #expect(WorldPeakSource.live(atlas) == nil, "no land file")
             }
         }
+    }
+
+    // MARK: Only on a walk or hike
+
+    /// Peaks show on the map's own walk and on a guided walk or run outdoors, paused too; not on a ride, indoors, on a lift,
+    /// once it is done, or with nothing under way (owner, 2026-12-31).
+    @Test func peaksShowOnlyOnAWalkOrHike() {
+        typealias Fixture = GuidedOutdoorFixture
+        func shows(_ guided: GuidedWorkoutRunState?) -> Bool { WorldPeakOuting.isUnderWay(mapWalk: false, guided: guided) }
+        let steps = [Fixture.part(600), Fixture.lift()]
+        #expect(!shows(nil))
+        #expect(shows(Fixture.run(steps, outdoor: .walk)) && shows(Fixture.run(steps, outdoor: .run)))
+        #expect(!shows(Fixture.run(steps, outdoor: .ride)) && !shows(Fixture.run(steps, outdoor: nil)))
+        #expect(!shows(Fixture.run([Fixture.lift(), Fixture.part(600)], outdoor: .walk)), "still lifting")
+        var hike = Fixture.run(steps, outdoor: .walk)
+        hike.pausedAt = Fixture.start
+        #expect(shows(hike), "a rest at the top")
+        hike.phase = .done
+        #expect(!shows(hike))
+        #expect(WorldPeakOuting.isUnderWay(mapWalk: true, guided: nil) && WorldPeakOuting.isUnderWay(mapWalk: true, guided: hike))
+    }
+
+    /// Off a walk the park keeps its name and no peak is left to draw or to say; Home asks the rule as it draws.
+    @Test func offAWalkOnlyTheParkShows() throws {
+        let ground = Ground(peaks: [Self.peak("Longs Peak", 4_346, 200, 400)], park: Self.park("Hixon Forest", at: nil))
+        #expect(ground.shown(onFoot: true) == ground)
+        #expect(ground.shown(onFoot: false) == Ground(peaks: [], park: ground.park))
+        #expect(Ground(peaks: ground.peaks, park: nil).shown(onFoot: false).isEmpty)
+        let code = try Self.code("WorldPeakLayer.swift")
+        #expect(code.contains("WorldPeakOuting.isUnderWay(mapWalk: store.worldLocation.isWalking, guided: store.guidedRunState)"))
+        #expect(code.contains("WorldPeakMarks(ground: ground,"))
     }
 
     // MARK: Reading
