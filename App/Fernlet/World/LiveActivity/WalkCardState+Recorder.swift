@@ -27,14 +27,18 @@ nonisolated extension WalkCardState {
              altitudes: points.map(\.altitude))
     }
 
-    /// The "done" card for a finished walk: its logged numbers (`Walk.climb`, never less than the last live one).
-    static func done(_ walk: WorldWalkRecorder.Walk) -> WalkActivityAttributes.ContentState {
-        make(kind: WalkActivityAttributes.Kind(walk.kind), metres: walk.metres, climb: walk.climb,
-             altitudes: walk.points.map(\.altitude), phase: .done, ended: walk.ended)
-    }
-
     /// The card's fixed part for a walk that started at `started` (the recorder's), in the app's units.
     static func attributes(started: Date, imperial: Bool) -> WalkActivityAttributes {
         WalkActivityAttributes(started: started, imperial: imperial)
+    }
+}
+
+extension WalkCardState {
+    /// The "done" card for a finished walk: its logged numbers (`Walk.climb`, never less than the last live one).
+    /// On the main actor, as the finished walk's own numbers are.
+    @MainActor
+    static func done(_ walk: WorldWalkRecorder.Walk) -> WalkActivityAttributes.ContentState {
+        make(kind: WalkActivityAttributes.Kind(walk.kind), metres: walk.metres, climb: walk.climb,
+             altitudes: walk.points.map(\.altitude), phase: .done, ended: walk.ended)
     }
 }
