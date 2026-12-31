@@ -19,6 +19,7 @@ import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import area_rings  # noqa: E402
 import build_land_region as builder  # noqa: E402
 import heights_selftest as fixtures  # noqa: E402 - its made-up GeoTIFFs and shore packs
 import read_land_region as reader  # noqa: E402
@@ -485,22 +486,43 @@ def osm_file(path, nodes, ways, relations):
     return path + ".osm.pbf"
 
 
+def test_rings():
+    """Parks whose lines osmium refuses."""
+    square = lambda x, y, side: [(x, y), (x + side, y), (x + side, y + side), (x, y + side), (x, y)]
+    area = lambda polygons: sum(area_rings.twice_area(p[0]) - sum(map(area_rings.twice_area, p[1:])) for p in polygons) / 2
+    near = lambda polygons, wanted: abs(area(polygons) - wanted) < 1e-9
+    big, hole = square(0, 0, 10), square(2, 2, 3)
+    check(near(area_rings.area_of([big, hole]), 91), "rings: a ring in a ring is its hole")
+    check(near(area_rings.area_of([big, hole, square(3, 3, 1)]), 92), "rings: a park in the hole counts again")
+    check(near(area_rings.area_of([big[:3], big[2:]]), 100), "rings: two lines make a ring")
+    many = [square(i, j, 1) for i in range(0, 30) for j in range(0, 30) if (i + j) % 2 == 0]
+    check(near(area_rings.area_of(many), 450), "rings: 450 parcels that touch at their corners are all there")
+    check(near(area_rings.area_of([square(0, 0, 4), square(4, 0, 4)]), 32), "rings: the seam between two parts goes")
+    gap = big[:-1] + [(0, 0.5)]
+    check(near(area_rings.area_of([gap, hole]), 91), "rings: a small gap is shut")
+    check(area_rings.area_of([big[:4], hole]) == [], "rings: a wide gap is not, and the hole inside never becomes a park")
+    check(near(area_rings.area_of([big[:4], hole, square(20, 0, 2)]), 4), "rings: a part beside the open one stays")
+
+
 def test_borders(work):
     """A park on a border, half of its outline in each country's file, is whole in both its regions after the merge."""
     if not shutil.which("osmium"):
         return print("(no osmium: the merge of the country files is not checked)")
     nodes = {1: (-110.1, 41.0), 2: (-110.1, 41.2), 3: (-109.9, 41.2), 4: (-109.9, 41.0)}
     parks = {7: ("Dinosaur, half &amp; half", [11, 12]), 8: ("Never whole", [11, 99])}
+    # Its edge crosses itself with no place where it does, which osmium refuses.
+    nodes.update({21: (-107.0, 42.0), 22: (-106.8, 42.2), 23: (-106.8, 42.0), 24: (-107.0, 42.1)})
     west = osm_file(os.path.join(work, "utah-261227.land"), nodes, {11: [4, 1, 2, 3]}, parks)
     east = osm_file(os.path.join(work, "colorado-261227.land"), nodes, {12: [3, 4]}, parks)
     world = os.path.join(work, "world-261227.land.osm.pbf")
     script = lambda name, *more: subprocess.run([sys.executable, os.path.join(HERE, name), *more], capture_output=True, text=True)
     merge = lambda *paths: script("merge_land_sources.py", "--out", world, *paths)
 
-    def regions(source):
+    def regions(source, mended=0):
         out = os.path.join(work, "split-" + os.path.basename(source).split("-")[0])
         ran = script("split_land_sources.py", "--source", source, "--out", out)
         check(ran.returncode == 0, "borders: the file is sorted " + ran.stderr[-300:])
+        check(f"; {mended} parks osmium refused" in ran.stdout, "borders: how many were put together " + ran.stdout)
         folder, found = os.path.join(out, os.path.basename(source).split(".")[0]), {}
         for name in os.listdir(folder):
             with gzip.open(os.path.join(folder, name), "rt") as fh:
@@ -517,7 +539,10 @@ def test_borders(work):
     check(sorted(found) == ["n080w220-10", "n080w230-10"], f"borders: the park is in both regions ({sorted(found)})")
     for name, features in found.items():
         places = {tuple(p) for f in features for p in np.reshape(f["geometry"]["coordinates"], (-1, 2)).tolist()}
-        check(len(features) == 1 and places == set(nodes.values()), f"borders: the park is whole in {name}")
+        check(len(features) == 1 and places == {nodes[n] for n in (1, 2, 3, 4)}, f"borders: the park is whole in {name}")
+    crossed = osm_file(os.path.join(work, "crossed-261227.land"), nodes, {13: [21, 22, 23, 24, 21]}, {9: ("Crossed", [13])})
+    alone = [f for some in regions(crossed, 1).values() for f in some]
+    check(len(alone) == 1 and alone[0]["id"] == "a19" and alone[0]["properties"]["name"] == "Crossed", f"borders: a park osmium refuses is put together ({len(alone)})")
     os.rename(west, west.replace("261227", "261228"))
     check(merge(west.replace("261227", "261228"), east).returncode != 0, "borders: files of two days are refused")
 
@@ -536,6 +561,7 @@ def main():
         test_edges()
         test_refusals()
         test_sample()
+        test_rings()
         test_borders(work)
         if data:
             test_random_damage(data)

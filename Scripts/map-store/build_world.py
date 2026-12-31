@@ -45,7 +45,7 @@ INPUT_AT_ONCE = 80 << 20        # packed source being read at one time: Python n
 HOLD_SECONDS, REST_SECONDS = 180, 5
 KEEP_FREE = 16_000_000_000
 RIVER_WAY = re.compile(rb'^\{"type":"Feature","id":"(w\d+)","geometry":\{"type":"LineString"')
-LAND_SCRIPTS = ["build_land_region.py", "read_land_region.py", "build_heights_overview.py", "split_land_sources.py", "split_sources.py"]
+LAND_SCRIPTS = ["build_land_region.py", "read_land_region.py", "build_heights_overview.py", "split_land_sources.py", "split_sources.py", "area_rings.py"]
 LAND_COLUMNS = ["region", "bytes", "files", "height_bytes", "peaks", "peaks_found", "peak_bytes", "parks", "parks_found", "park_bytes",
                 "park_points", "parks_small", "parks_slivers", "parks_cut", "parks_label_elsewhere", "peaks_worked_out", "decoded",
                 "source_bytes", "seconds"]

@@ -35,10 +35,13 @@ def is_park(tags):
         {"boundary=national_park", "boundary=protected_area", "leisure=nature_reserve", "leisure=park"} & tags)
 
 
-def name_of(tags):
-    """The name in a set of OPL tags, with OPL's %hex% escapes undone."""
-    text = next((t[5:] for t in tags if t.startswith("name=")), "")
+def unescape(text):
+    """OPL's %hex% escapes undone."""
     return re.sub(r"%([0-9a-f]+)%", lambda m: chr(int(m[1], 16)), text)
+
+
+def name_of(tags):
+    return unescape(next((t[5:] for t in tags if t.startswith("name=")), ""))
 
 
 def lacking(path):
