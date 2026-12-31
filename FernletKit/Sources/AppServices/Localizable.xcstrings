@@ -116,7 +116,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Der Timer ist abgelaufen"
+            "value" : "Timer abgelaufen"
           }
         },
         "en" : {
@@ -476,7 +476,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Begleiter winkt dir zu"
+            "value" : "Dein Begleiter winkt"
           }
         },
         "en" : {
@@ -872,7 +872,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Pause ist vorbei"
+            "value" : "Pause vorbei"
           }
         },
         "en" : {
@@ -944,7 +944,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Zeit für diesen Teil ist um"
+            "value" : "Dieser Teil ist vorbei"
           }
         },
         "en" : {
@@ -980,7 +980,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das Wetter draußen ist heute drückend. Sei etwas sanfter mit dir. Auch etwas Kleines, Warmes zählt."
+            "value" : "Draußen ist das Wetter heute ziemlich trüb. Sei etwas sanfter mit dir. Auch etwas Kleines, Warmes zählt."
           }
         },
         "en" : {

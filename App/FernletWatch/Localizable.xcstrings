@@ -1265,7 +1265,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lockeres Tempo"
+            "value" : "Locker"
           }
         },
         "en" : {
@@ -1816,7 +1816,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hartes Tempo"
+            "value" : "Intensiv"
           }
         },
         "en" : {
@@ -3032,7 +3032,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verbinde bald wieder dein iPhone"
+            "value" : "iPhone bald wieder verbinden"
           }
         },
         "es" : {
@@ -3410,7 +3410,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wird erneut an dein iPhone gesendet …"
+            "value" : "Sendet erneut an dein iPhone …"
           }
         },
         "es" : {
@@ -3918,7 +3918,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gleichmäßiges Tempo"
+            "value" : "Gleichmäßig"
           }
         },
         "en" : {
@@ -4922,7 +4922,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Training ist auf dieser Apple Watch sicher."
+            "value" : "Dein Training ist auf dieser Watch sicher."
           }
         },
         "es" : {
@@ -6431,7 +6431,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hart"
+            "value" : "Intensiv"
           }
         },
         "en" : {

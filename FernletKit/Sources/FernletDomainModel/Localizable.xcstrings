@@ -1988,7 +1988,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Freiwasserschwimmen"
+            "value" : "Freiwasser-Schwimmen"
           }
         },
         "en" : {
@@ -2888,7 +2888,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wie sich der Tag angefühlt hat"
+            "value" : "Gefühl des Tages"
           }
         },
         "en" : {
@@ -4999,7 +4999,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieser Einheitentitel hat %1$lld Zeichen. Fernlet nimmt höchstens %2$lld an."
+            "value" : "Dieser Titel der Einheit hat %1$lld Zeichen. Fernlet nimmt höchstens %2$lld an."
           }
         },
         "en" : {
@@ -6259,7 +6259,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gemütliches Zimmer"
+            "value" : "Kuschelzimmer"
           }
         },
         "en" : {
@@ -7123,7 +7123,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "fühlt sich etwas zerzaust"
+            "value" : "ist etwas durch den Wind"
           }
         },
         "en" : {
@@ -7447,7 +7447,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Etwas zerzaust"
+            "value" : "Etwas durch den Wind"
           }
         },
         "en" : {
@@ -7969,7 +7969,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weit auseinander"
+            "value" : "Mit Abstand"
           }
         },
         "en" : {
@@ -9085,7 +9085,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deaktiviert"
+            "value" : "Aus"
           }
         },
         "en" : {
@@ -9481,7 +9481,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weniger Kohlenhydrate"
+            "value" : "Low Carb"
           }
         },
         "en" : {
@@ -11029,7 +11029,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Markenprodukt"
+            "value" : "Marke"
           }
         },
         "en" : {
@@ -11101,7 +11101,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schätzung von Fernlet"
+            "value" : "Fernlet-Schätzung"
           }
         },
         "en" : {
@@ -11425,7 +11425,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hat es gerade schwer"
+            "value" : "Hat es schwer"
           }
         },
         "en" : {
@@ -11821,7 +11821,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Psychische Gesundheit"
+            "value" : "Mentale Gesundheit"
           }
         },
         "en" : {
@@ -12109,7 +12109,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Energie fürs Training · viel Eiweiß (~1.6 g/kg)"
+            "value" : "Energie fürs Training · viel Eiweiß (~1,6 g/kg)"
           }
         },
         "en" : {
@@ -12253,7 +12253,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Etwas mehr zum Wachsen · viel Eiweiß (~1.7 g/kg)"
+            "value" : "Etwas mehr zum Wachsen · viel Eiweiß (~1,7 g/kg)"
           }
         },
         "en" : {
@@ -13309,7 +13309,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hackenschmidt-Maschine"
+            "value" : "Hackenschmidt"
           }
         },
         "en" : {
@@ -13345,7 +13345,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Maschine für hohes Rudern"
+            "value" : "Hohes Rudern"
           }
         },
         "en" : {
@@ -13645,7 +13645,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Niedrige Stange zum Rudern"
+            "value" : "Niedrige Ruderstange"
           }
         },
         "en" : {
@@ -13861,7 +13861,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rumpfrotationsmaschine"
+            "value" : "Rumpfrotation"
           }
         },
         "en" : {
@@ -15583,7 +15583,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In der Hand"
+            "value" : "Zum Halten"
           }
         },
         "en" : {
@@ -16146,7 +16146,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lebensmittel erkannt"
+            "value" : "Erkannt"
           }
         },
         "en" : {
@@ -16434,7 +16434,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gescannte Nährwertangaben"
+            "value" : "Nährwert-Scan"
           }
         },
         "en" : {
@@ -16470,7 +16470,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gescanntes Produkt"
+            "value" : "Produkt-Scan"
           }
         },
         "en" : {
@@ -16506,7 +16506,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vorgeschlagenes Lebensmittel"
+            "value" : "Vorschlag"
           }
         },
         "en" : {
@@ -17190,7 +17190,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bauchmuskeln"
+            "value" : "Bauch"
           }
         },
         "en" : {
@@ -17622,7 +17622,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schräge Bauchmuskeln"
+            "value" : "Seitlicher Bauch"
           }
         },
         "en" : {
@@ -17766,7 +17766,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trapezmuskel"
+            "value" : "Trapez"
           }
         },
         "en" : {
@@ -19326,7 +19326,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kraul mit schleifenden Fingerspitzen"
+            "value" : "Kraul mit Fingerschleifen"
           }
         },
         "en" : {
@@ -25698,7 +25698,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "in Scheiben geschnitten"
+            "value" : "in Scheiben"
           }
         },
         "en" : {
@@ -34191,7 +34191,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PPL + Oberkörper / Unterkörper"
+            "value" : "PPL + Ober- / Unterkörper"
           }
         },
         "en" : {
@@ -34227,7 +34227,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fünf Tage, gemischt aus Push/Pull/Beine und Oberkörper/Unterkörper."
+            "value" : "Fünf Tage, gemischt aus Push/Pull/Beine und Ober-/Unterkörper."
           }
         },
         "en" : {
@@ -34515,7 +34515,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oberkörper / Unterkörper"
+            "value" : "Ober- / Unterkörper"
           }
         },
         "en" : {
@@ -34587,7 +34587,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oberkörper / Unterkörper / Ganzkörper"
+            "value" : "Ober- / Unter- / Ganzkörper"
           }
         },
         "en" : {
@@ -35082,7 +35082,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Neustart für die Stimmung"
+            "value" : "Stimmungs-Reset"
           }
         },
         "en" : {
@@ -35190,7 +35190,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sanfter Wiedereinstieg"
+            "value" : "Sanfter Neustart"
           }
         },
         "en" : {
@@ -35226,7 +35226,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ruhiger Fürsorge-Spaziergang"
+            "value" : "Ruhiger Spaziergang"
           }
         },
         "en" : {
@@ -35262,7 +35262,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zirkel für einen ruhigen Kopf"
+            "value" : "Zirkel für ruhigen Kopf"
           }
         },
         "en" : {
@@ -35334,7 +35334,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vorschlag: anstrengend"
+            "value" : "Vorschlag: intensiv"
           }
         },
         "en" : {
@@ -35586,7 +35586,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muskelaufbau"
+            "value" : "Muskeln"
           }
         },
         "en" : {
@@ -35730,7 +35730,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "anstrengend"
+            "value" : "intensiv"
           }
         },
         "en" : {
@@ -36126,7 +36126,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nächstes in meinem Plan"
+            "value" : "Nächstes im Plan"
           }
         },
         "en" : {
@@ -36162,7 +36162,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schwimmen im Becken"
+            "value" : "Beckenschwimmen"
           }
         },
         "en" : {
@@ -36522,7 +36522,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Voll ausgestattetes Studio"
+            "value" : "Großes Studio"
           }
         },
         "en" : {
@@ -36630,7 +36630,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ausstattung zu Hause"
+            "value" : "Heimstudio"
           }
         },
         "en" : {
@@ -37350,7 +37350,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heute kurzer Krafttest: ein Satz %1$@ mit %2$@, so viele saubere Wdh. wie du schaffst. Hör auf, wenn noch 1–2 möglich wären, und trag danach die Wdh. ein. Die Zusatzübungen haben einen Satz weniger."
+            "value" : "Heute kurzer Krafttest: ein Satz %1$@ mit %2$@, so viele saubere Wdh. wie du schaffst. Hör auf, wenn noch 1–2 möglich wären, und pass danach die Wdh. an. Die Zusatzübungen haben einen Satz weniger."
           }
         },
         "en" : {
@@ -38173,7 +38173,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zurück auf %@. Nimm jetzt mehr Gewicht, etwa 2.5–5 %%."
+            "value" : "Zurück auf %@. Nimm jetzt mehr Gewicht, etwa 2,5–5 %%."
           }
         },
         "en" : {
@@ -41605,7 +41605,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Leichtes Cardio - %lld min"
+            "value" : "Lockeres Cardio - %lld min"
           }
         },
         "en" : {
@@ -41713,7 +41713,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Intervalle - %1$lld × %2$lld min hart / %3$lld min leicht"
+            "value" : "Intervalle - %1$lld × %2$lld min intensiv / %3$lld min locker"
           }
         },
         "en" : {
@@ -41749,7 +41749,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Intervalle - 8 × 1 min hart / 1 min leicht"
+            "value" : "Intervalle - 8 × 1 min intensiv / 1 min locker"
           }
         },
         "en" : {
@@ -41803,7 +41803,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ - %2$lld min, leicht"
+            "value" : "%1$@ - %2$lld min, locker"
           }
         },
         "en" : {
@@ -41839,7 +41839,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ - %2$lld × %3$lld min hart / %4$lld min leicht"
+            "value" : "%1$@ - %2$lld × %3$lld min intensiv / %4$lld min locker"
           }
         },
         "en" : {
@@ -41875,7 +41875,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ - 8 × 1 min hart / 1 min leicht"
+            "value" : "%@ - 8 × 1 min intensiv / 1 min locker"
           }
         },
         "en" : {
@@ -41983,7 +41983,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schwimmen im Becken - %lld min"
+            "value" : "Beckenschwimmen - %lld min"
           }
         },
         "en" : {
@@ -42271,7 +42271,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nach dem Plan eines Coachs abgeschlossen."
+            "value" : "Nach einem Coach-Plan abgeschlossen."
           }
         },
         "en" : {
@@ -42307,7 +42307,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aus deinem Freundeskreis"
+            "value" : "Von Freunden"
           }
         },
         "en" : {
@@ -42379,7 +42379,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Selbst geplant"
+            "value" : "Von dir"
           }
         },
         "en" : {
@@ -42595,7 +42595,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Leichtes Cardio"
+            "value" : "Lockeres Cardio"
           }
         },
         "en" : {
@@ -42631,7 +42631,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Leichtes Ganzkörpertraining"
+            "value" : "Ganzkörper leicht"
           }
         },
         "en" : {
@@ -42991,7 +42991,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schwimmen im Becken"
+            "value" : "Beckenschwimmen"
           }
         },
         "en" : {
@@ -44257,7 +44257,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schnellkraft Unterkörper"
+            "value" : "Schnellkraft unten"
           }
         },
         "en" : {
@@ -44587,7 +44587,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trapezmuskel"
+            "value" : "Trapez"
           }
         },
         "en" : {

@@ -548,7 +548,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die App-Sperre ist gesperrt."
+            "value" : "Die App-Sperre ist noch nicht entsperrt."
           }
         },
         "en" : {

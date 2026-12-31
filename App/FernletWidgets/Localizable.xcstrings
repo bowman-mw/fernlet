@@ -444,7 +444,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ziel: nur ein paar Wörter am Stück"
+            "value" : "Ziel: nur ein paar Wörter"
           }
         },
         "en" : {
@@ -848,7 +848,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lockeres Tempo"
+            "value" : "Locker"
           }
         },
         "en" : {
@@ -1260,7 +1260,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hartes Tempo"
+            "value" : "Intensiv"
           }
         },
         "en" : {
@@ -1295,7 +1295,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hart · Runde %1$lld von %2$lld"
+            "value" : "Intensiv · Runde %1$lld von %2$lld"
           }
         },
         "en" : {
@@ -3009,7 +3009,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gleichmäßiges Tempo"
+            "value" : "Gleichmäßig"
           }
         },
         "en" : {
@@ -3211,7 +3211,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mach es in deinem eigenen Tempo"
+            "value" : "In deinem eigenen Tempo"
           }
         },
         "es" : {

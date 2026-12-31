@@ -11726,13 +11726,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Ein Raum gesichert."
+                  "value" : "Ein Trainingsort gesichert."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld Räume gesichert."
+                  "value" : "%lld Trainingsorte gesichert."
                 }
               }
             }
@@ -19703,7 +19703,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ziel: nur ein paar Wörter am Stück"
+            "value" : "Ziel: nur ein paar Wörter"
           }
         },
         "en" : {
@@ -21649,7 +21649,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Was sonst noch zu beachten ist (kein medizinischer Rat)"
+            "value" : "Sonst noch zu beachten (kein medizinischer Rat)"
           }
         },
         "es" : {
@@ -22242,7 +22242,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bereiche, auf die Rücksicht genommen wird"
+            "value" : "Bereiche, auf die du Rücksicht nimmst"
           }
         },
         "es" : {
@@ -25184,7 +25184,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einen Plan zurückholen"
+            "value" : "Plan in Fernlet übernehmen"
           }
         },
         "es" : {
@@ -28670,7 +28670,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Langhantel leeren"
+            "value" : "Langhantel entfernen"
           }
         },
         "es" : {
@@ -28750,7 +28750,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kurzhanteln leeren"
+            "value" : "Kurzhanteln entfernen"
           }
         },
         "es" : {
@@ -28779,7 +28779,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kettlebells leeren"
+            "value" : "Kettlebells entfernen"
           }
         },
         "es" : {
@@ -39076,7 +39076,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jeder Raum bekommt seine Stecknadel, wenn du dort zum ersten Mal trainierst. So kann der blaue Button deinen Plan starten, wenn du ankommst. Stecknadeln bleiben auf diesem iPhone und werden nie synchronisiert."
+            "value" : "Jeder Trainingsort bekommt seine Stecknadel, wenn du dort zum ersten Mal trainierst. So kann der blaue Button deinen Plan starten, wenn du ankommst. Stecknadeln bleiben auf diesem iPhone und werden nie synchronisiert."
           }
         },
         "es" : {
@@ -39420,7 +39420,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In den letzten Stunden etwas gegessen?"
+            "value" : "In den letzten Stunden gegessen?"
           }
         },
         "en" : {
@@ -57468,7 +57468,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In Gebrauch"
+            "value" : "Aktiv"
           }
         },
         "es" : {
@@ -58565,7 +58565,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Es bleibt auf diesem iPhone, verschlüsselt mit deiner Karte. „Kartenverlauf löschen“ löscht es, und das Ausschalten des Tagebuchs auch."
+            "value" : "Das Tagebuch bleibt auf diesem iPhone, verschlüsselt mit deiner Karte. „Kartenverlauf löschen“ entfernt es, und wenn du das Tagebuch ausschaltest, wird es ebenfalls gelöscht."
           }
         },
         "es" : {
@@ -70082,7 +70082,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muskeln, die ruhen sollen"
+            "value" : "Muskeln schonen"
           }
         },
         "es" : {
@@ -79009,7 +79009,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Freiwillig. In einer langen Einheit können spätere Sätze ohne Essen kürzer ausfallen. Mit einem „Nein“ zählt das nicht als verfehlt."
+            "value" : "Freiwillig. In einer langen Einheit schaffst du in späteren Sätzen ohne Essen vielleicht weniger. Mit einem „Nein“ zählt das nicht als verfehlt."
           }
         },
         "en" : {
@@ -80864,7 +80864,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Setz einen Trainingsplan ein, und Fernlet zeigt ihn dir Tag für Tag, bevor etwas hinzugefügt wird. Geprüft wird er mit den Muskeln und Bewegungen, die du aussparst, und den Geräten, die du hast."
+            "value" : "Setz einen Trainingsplan ein, und Fernlet zeigt ihn dir Tag für Tag, bevor etwas hinzugefügt wird. Dabei wird er mit den Muskeln und Bewegungen abgeglichen, die du aussparst, und mit den Geräten, die du hast."
           }
         },
         "es" : {
@@ -83437,7 +83437,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plant deine Trainings für diesen Raum"
+            "value" : "Plant deine Trainings für diesen Ort"
           }
         },
         "es" : {
@@ -88040,7 +88040,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Merken, wo deine Trainingsräume sind?"
+            "value" : "Merken, wo deine Trainingsorte sind?"
           }
         },
         "es" : {
@@ -95364,7 +95364,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Code der anderen Person scannen"
+            "value" : "Code scannen"
           }
         },
         "es" : {
@@ -98173,7 +98173,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eine ablegen"
+            "value" : "Sorge ablegen"
           }
         },
         "es" : {
@@ -105353,7 +105353,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vorschläge nutzen diesen Raum"
+            "value" : "Vorschläge nutzen diesen Ort"
           }
         },
         "es" : {
@@ -112258,7 +112258,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Damit löschst du den Ort und das %lld Gerät, das du dafür ausgewählt hast. Deine eingetragenen Trainings sind nicht betroffen."
+                  "value" : "Damit löschst du den Ort und das eine Gerät, das du dafür ausgewählt hast. Deine eingetragenen Trainings sind nicht betroffen."
                 }
               },
               "other" : {
@@ -116814,7 +116814,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trainingsschwerpunkt"
+            "value" : "Schwerpunkt"
           }
         },
         "en" : {
@@ -118827,7 +118827,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aus dem Shop nehmen"
+            "value" : "Zurückziehen"
           }
         },
         "es" : {
@@ -118855,7 +118855,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ aus dem Shop nehmen"
+            "value" : "%@ zurückziehen"
           }
         },
         "es" : {
@@ -119052,7 +119052,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bis zu so viel unter dem, was dein Körper schätzungsweise am Tag verbraucht. Deine Kalorien sinken nie unter eine sichere Untergrenze für deinen Körper, egal was du auswählst."
+            "value" : "Höchstens so viel unter dem, was dein Körper schätzungsweise am Tag verbraucht. Deine Kalorien sinken nie unter eine sichere Untergrenze für deinen Körper, egal was du auswählst."
           }
         },
         "es" : {
@@ -131936,7 +131936,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deine Räume"
+            "value" : "Deine Trainingsorte"
           }
         },
         "es" : {
@@ -215115,7 +215115,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Leiste"
+            "value" : "Menüleiste"
           }
         },
         "en" : {
@@ -232223,7 +232223,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 Tage lang gesichert"
+            "value" : "30 Tage gesichert"
           }
         },
         "en" : {
@@ -252916,7 +252916,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prüfung beendet: etwas zum Verfolgen gefunden"
+            "value" : "Prüfung beendet: etwas zum Aufzeichnen gefunden"
           }
         },
         "en" : {
@@ -253168,7 +253168,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bewegung: ruhig"
+            "value" : "Bewegung: Stillstand"
           }
         },
         "en" : {
@@ -253384,7 +253384,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verfolgen einer Fahrt begonnen"
+            "value" : "Aufzeichnung begonnen: Fahrt"
           }
         },
         "en" : {
@@ -253420,7 +253420,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verfolgen einer Radtour begonnen"
+            "value" : "Aufzeichnung begonnen: Radtour"
           }
         },
         "en" : {
@@ -253456,7 +253456,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verfolgen eines Spaziergangs begonnen"
+            "value" : "Aufzeichnung begonnen: Spaziergang"
           }
         },
         "en" : {
@@ -253492,7 +253492,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verfolgen der Fahrt beendet"
+            "value" : "Aufzeichnung beendet: Fahrt"
           }
         },
         "en" : {
@@ -253528,7 +253528,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verfolgen der Radtour beendet"
+            "value" : "Aufzeichnung beendet: Radtour"
           }
         },
         "en" : {
@@ -253564,7 +253564,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verfolgen des Spaziergangs beendet"
+            "value" : "Aufzeichnung beendet: Spaziergang"
           }
         },
         "en" : {
@@ -253636,7 +253636,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kein Spaziergang verfolgt: Bewegungsdaten zeigten Fahrzeug oder Fahrrad"
+            "value" : "Kein Spaziergang aufgezeichnet: Bewegungsdaten zeigten Fahrzeug oder Fahrrad"
           }
         },
         "en" : {
@@ -253672,7 +253672,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kein Spaziergang verfolgt: Bewegungsdaten zeigten kein Gehen, und die Messungen allein waren nicht eindeutig"
+            "value" : "Kein Spaziergang aufgezeichnet: Bewegungsdaten zeigten kein Gehen, und die Messungen allein waren nicht eindeutig"
           }
         },
         "en" : {
@@ -253708,7 +253708,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kein Spaziergang verfolgt: keine gute Messung in Gehtempo"
+            "value" : "Kein Spaziergang aufgezeichnet: keine gute Messung in Gehtempo"
           }
         },
         "en" : {
@@ -253744,7 +253744,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kein Spaziergang verfolgt: Die Messungen reichten nicht weit genug"
+            "value" : "Kein Spaziergang aufgezeichnet: Die Messungen reichten nicht weit genug"
           }
         },
         "en" : {
@@ -253780,7 +253780,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kein Spaziergang verfolgt: schneller als ein Spaziergang"
+            "value" : "Kein Spaziergang aufgezeichnet: schneller als ein Spaziergang"
           }
         },
         "en" : {
@@ -253816,7 +253816,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kein Spaziergang verfolgt: unter 45 Sekunden in Gehtempo"
+            "value" : "Kein Spaziergang aufgezeichnet: unter 45 Sekunden in Gehtempo"
           }
         },
         "en" : {
@@ -253852,7 +253852,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kein Spaziergang verfolgt: langsamer als ein Spaziergang"
+            "value" : "Kein Spaziergang aufgezeichnet: langsamer als ein Spaziergang"
           }
         },
         "en" : {
@@ -253924,7 +253924,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tägliches Trinken"
+            "value" : "Tägliche Trinkmenge"
           }
         },
         "en" : {
@@ -255516,7 +255516,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die WHO-Empfehlung für Erwachsene sind mindestens %1$@ Minuten moderate oder %2$@ Minuten intensive Aktivität pro Woche."
+            "value" : "Die WHO empfiehlt Erwachsenen mindestens %1$@ Minuten moderate oder %2$@ Minuten intensive Aktivität pro Woche."
           }
         },
         "en" : {
@@ -258631,7 +258631,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zu Gast im Hotel: %@"
+            "value" : "Zu Gast: %@"
           }
         },
         "en" : {
@@ -259963,7 +259963,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fitnessstudio"
+            "value" : "Studio"
           }
         },
         "en" : {
@@ -260935,7 +260935,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mit einem deiner Räume verknüpfen"
+            "value" : "Mit Trainingsort verknüpfen"
           }
         },
         "en" : {
@@ -261043,7 +261043,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Auf der Karte ist der Raum %@ entfernt."
+            "value" : "Auf der Karte ist der Trainingsort %@ entfernt."
           }
         },
         "en" : {
@@ -261115,7 +261115,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+ Neuer Raum hier"
+            "value" : "+ Neuer Trainingsort"
           }
         },
         "en" : {
@@ -261223,7 +261223,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Raum steht hier auf der Karte, mit seinen Geräten und dem Plan für heute. Gesichert wird nur sein Standort, auf diesem iPhone."
+            "value" : "Dein Trainingsort steht hier auf der Karte, mit seinen Geräten und dem Plan für heute. Gesichert wird nur sein Standort, auf diesem iPhone."
           }
         },
         "en" : {
@@ -261259,7 +261259,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Welcher deiner Räume?"
+            "value" : "Welcher deiner Trainingsorte?"
           }
         },
         "en" : {
@@ -261295,7 +261295,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dein Raum"
+            "value" : "Dein Trainingsort"
           }
         },
         "en" : {
@@ -263773,7 +263773,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Neuer Stempel! Willkommen: %@."
+            "value" : "Neuer Stempel! Hallo, %@."
           }
         },
         "en" : {
@@ -266964,7 +266964,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Genau verwenden"
+            "value" : "Genauer Standort"
           }
         },
         "en" : {
@@ -268097,7 +268097,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nur auf diesem iPhone verschlüsselt · deckt die Karte ringsum auf"
+            "value" : "Verschlüsselt, nur auf diesem iPhone · deckt die Karte ringsum auf"
           }
         },
         "en" : {
@@ -268385,7 +268385,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beendet diese Fahrt auf der Karte jetzt"
+            "value" : "Beendet diese Fahrt jetzt auf der Karte"
           }
         },
         "en" : {
@@ -269105,7 +269105,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Persönlich zusammen"
+            "value" : "Gemeinsam vor Ort"
           }
         },
         "en" : {
@@ -270011,13 +270011,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Noch nichts geplant. Fernlet kann mit dem einen Gerät in diesem Raum etwas zusammenstellen."
+                  "value" : "Noch nichts geplant. Fernlet kann mit dem einen Gerät an diesem Trainingsort etwas zusammenstellen."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Noch nichts geplant. Fernlet kann mit den %lld Geräten in diesem Raum etwas zusammenstellen."
+                  "value" : "Noch nichts geplant. Fernlet kann mit den %lld Geräten an diesem Trainingsort etwas zusammenstellen."
                 }
               }
             }
@@ -270432,7 +270432,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training fürs Zimmer vorschlagen"
+            "value" : "Zimmertraining vorschlagen"
           }
         },
         "en" : {
@@ -270504,7 +270504,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ohne Geräte · nur, wenn du dich danach fühlst"
+            "value" : "Ohne Geräte · nur wenn dir danach ist"
           }
         },
         "en" : {
@@ -273441,7 +273441,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gib ihm einen Namen"
+            "value" : "Name eingeben"
           }
         },
         "en" : {
@@ -273477,7 +273477,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Name, zum Beispiel „Unsere Wohnung“"
+            "value" : "Name, z. B. „Unsere Wohnung“"
           }
         },
         "en" : {
@@ -277156,7 +277156,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Als Autoreise behalten."
+            "value" : "Als Fahrt auf der Straße behalten."
           }
         },
         "en" : {
