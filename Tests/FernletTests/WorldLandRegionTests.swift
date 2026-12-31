@@ -193,9 +193,9 @@ struct WorldLandRegionTests {
             ("a kind without its tile", 45, Data([1]), .badTiles), ("a tile without its kind", 77, little(5, 4), .badTiles),
             ("a tile too long", 73, little(187_206, 4), .badTiles), ("the longest tile", 69, little(0xFFFF_FFFF, 4), .badTiles),
             ("a tile longer than the file", 69, little(good.count, 4), .badPieces), ("a tile one byte short", 69, little(1, 4), .badPieces),
-            ("peaks without a count", 20, little(0, 4), .badPeaks), ("too many peaks", 20, little(3_001, 4), .badPeaks),
+            ("peaks without a count", 20, little(0, 4), .badPeaks), ("too many peaks", 20, little(60_001, 4), .badPeaks),
             ("peaks over 8 MiB", 28, little(8 << 20 + 1, 4), .badPeaks), ("peaks with no stored bytes", 24, little(0, 4), .badPeaks),
-            ("too many parks", 32, little(20_001, 4), .badParks), ("parks with no length", 40, little(0, 4), .badParks),
+            ("too many parks", 32, little(40_001, 4), .badParks), ("parks with no length", 40, little(0, 4), .badParks),
         ]
         for (label, offset, bytes, error) in cases {
             #expect(refusal(WorldTopoTestSquare.changed(good, at: offset, to: bytes)) == error, "\(label)")
@@ -209,6 +209,19 @@ struct WorldLandRegionTests {
             #expect(refusal(data) == .badChecksum, "a changed byte at \(offset)")
         }
         #expect(refusal(good) == nil && WorldLandRegion.maxBytes == 16_000_000)
+    }
+
+    /// As many peaks as the format allows open, and a piece that claims rings by the hundred thousand is refused at the
+    /// point limit, not after them.
+    @Test func theFullestFileOpens() throws {
+        let same: [UInt8] = [0, 5, 6, 1, 65, 0, 0]
+        let peaks = File.peak + (1..<WorldLandRegion.maxPeaks).flatMap { _ in same }
+        let full = try WorldLandRegion(data: File(peaks: Data(peaks), peakCount: WorldLandRegion.maxPeaks).build())
+        #expect(full.peaks.count == 60_000 && Set(full.peaks.map(\.metres)).count == 1)
+        let ring: [UInt8] = [3, 0, 0, 2, 0, 0, 2], rings = WorldLandRegion.maxPoints / 3
+        let count = [UInt8(rings & 127 | 128), UInt8(rings >> 7 & 127 | 128), UInt8(rings >> 14)]
+        let park: [UInt8] = [5, 9, 5, 5, 1, 65, 0, 0] + count + (0..<rings).flatMap { _ in ring }
+        #expect(try WorldLandRegion(data: File(parks: Data(park), parkCount: 1).build()).parks[0].rings.count == rings)
     }
 
     @Test func badPeaksAreRefused() throws {
@@ -235,7 +248,7 @@ struct WorldLandRegionTests {
             ("more points than bytes", head + [1, 99] + park[10...], 1), ("a point outside", head + [1, 3, 11, 1, 8, 0, 0, 8], 1),
             ("the largest step", head + [1, 3, 0xFE, 0xFF, 0xFF, 0xFF, 0x0F, 1, 8, 0, 0, 8], 1), ("bytes left over", park + [0], 1),
             ("a label outside", [5, 9, 0x91, 0xA1, 15] + park[3...], 1), ("an area under 0", park + [5, 10] + park[2...], 2),
-            ("too many points", head + [1, 0x81, 0xB5, 0x18] + [UInt8](repeating: 0, count: 800_002), 1),
+            ("too many points", head + [1, 0xC1, 0x84, 0x3D] + [UInt8](repeating: 0, count: 2_000_002), 1),
         ]
         for (label, bytes, count) in cases {
             #expect(refusal(try File(parks: Data(bytes), parkCount: count).build()) == .badParks, "\(label)")

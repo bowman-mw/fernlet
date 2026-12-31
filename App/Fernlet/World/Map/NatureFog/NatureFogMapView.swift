@@ -180,7 +180,7 @@ final class NatureFogMapView: UIView {
     /// A memory warning or the app leaving the foreground.
     @objc private func giveBack() {
         trim()
-        terrainMemo?.forgetHeightTiles()
+        terrainMemo?.forgetTiles()
     }
 
     override func layoutSubviews() {

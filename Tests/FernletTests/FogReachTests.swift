@@ -350,7 +350,7 @@ struct FogReachBoundaryTests {
         for file in keeper + rules {
             let code = try Self.code(file)
             for word in ["WorldMapRegion", "WorldLandRegion", "WorldDrawnShore", "WorldDrawnRoads", "WorldTopo", "MapStoreKeeper", "MapStoreShelf",
-                         "mapRegions", "mapLand", "drawnShore", "drawnRoads", "WorldHeightOverview", "heightField"] {
+                         "mapRegions", "mapLand", "drawnShore", "drawnRoads", "drawnRivers", "WorldHeightOverview", "heightField"] {
                 #expect(!code.contains(word), "\(file) names \(word)")
             }
             if file != reach { #expect(!code.contains("WorldHeightField") && !code.contains("fogHeights"), "\(file) reads heights") }

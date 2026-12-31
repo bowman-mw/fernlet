@@ -16,6 +16,9 @@ import WorldMapStore
 /// **Heights** (heights build plan, step 8): with ``heights`` high ground is rock or snow whatever its climate, a slope is
 /// lit or shaded, and inside a downloaded park no hex is town. Nil, as in every shipping build, and nothing is read.
 ///
+/// **Water** (owner, 2026-12-30): a hex is water by ``NatureFogWater``: the shore's lakes with their corners rounded, and
+/// with ``rivers`` a river as one unbroken line of hexes.
+///
 /// Decoration only: nothing here is shown to VoiceOver, and it never changes which hexes are clear.
 nonisolated struct NatureFogTerrain: Sendable, Equatable {
     let atlas: WorldAtlas
@@ -23,6 +26,8 @@ nonisolated struct NatureFogTerrain: Sendable, Equatable {
     /// The fine land and water (`WorldDrawnShore`); nil (the pack missing or unreadable) reads the atlas's `LAND`.
     /// The climate and the urban boundaries always come from the atlas.
     let shore: (any WorldShoreReading)?
+    /// The downloaded regions' rivers; nil draws only the water in ``shore``.
+    let rivers: WorldDrawnRivers?
     /// The ground's height and the downloaded parks; nil draws the land by its climate alone.
     let heights: NatureFogHeights?
     /// The day whose season the map shows.
@@ -35,10 +40,11 @@ nonisolated struct NatureFogTerrain: Sendable, Equatable {
 
     /// Terrain from `atlas` (its land and water from `shore` when there is one) showing `date`'s season (read in
     /// `calendar`), or `seasonOverride` everywhere.
-    init(atlas: WorldAtlas, shore: (any WorldShoreReading)? = nil, heights: NatureFogHeights? = nil, date: Date = Date(), calendar: Calendar = .current,
-         seasonOverride: AtlasSeason? = nil, generation: Int = 1) {
+    init(atlas: WorldAtlas, shore: (any WorldShoreReading)? = nil, rivers: WorldDrawnRivers? = nil, heights: NatureFogHeights? = nil,
+         date: Date = Date(), calendar: Calendar = .current, seasonOverride: AtlasSeason? = nil, generation: Int = 1) {
         self.atlas = atlas
         self.shore = shore
+        self.rivers = rivers
         self.heights = heights
         classifier = AtlasTerrainClassifier(atlas: atlas)
         self.date = date
@@ -50,14 +56,15 @@ nonisolated struct NatureFogTerrain: Sendable, Equatable {
     /// Home's terrain from the opened atlas and shore mask (which open together), or nil with no atlas (the fog stays
     /// today's nature fog). Only Home passes `heights`: the watch's map has none. The DEBUG season hook (`FERNLET_UI_TEST_TERRAIN_SEASON`) fixes the season for screenshots.
     @MainActor
-    static func home(_ atlas: WorldAtlas?, shore: (any WorldShoreReading)? = nil, heights: NatureFogHeights? = nil) -> NatureFogTerrain? {
-        atlas.map { NatureFogTerrain(atlas: $0, shore: shore, heights: heights, seasonOverride: UITestSupport.terrainSeasonOverride) }
+    static func home(_ atlas: WorldAtlas?, shore: (any WorldShoreReading)? = nil, rivers: WorldDrawnRivers? = nil,
+                     heights: NatureFogHeights? = nil) -> NatureFogTerrain? {
+        atlas.map { NatureFogTerrain(atlas: $0, shore: shore, rivers: rivers, heights: heights, seasonOverride: UITestSupport.terrainSeasonOverride) }
     }
 
-    /// Two snapshots are the same terrain when they are the same generation over the same shore mask and heights, showing
+    /// Two snapshots are the same terrain when they are the same generation over the same shore mask, rivers and heights, showing
     /// the same season.
     static func == (lhs: NatureFogTerrain, rhs: NatureFogTerrain) -> Bool {
-        lhs.generation == rhs.generation && lhs.shore === rhs.shore && lhs.heights == rhs.heights && lhs.date == rhs.date
+        lhs.generation == rhs.generation && lhs.shore === rhs.shore && lhs.rivers === rhs.rivers && lhs.heights == rhs.heights && lhs.date == rhs.date
             && lhs.calendar == rhs.calendar && lhs.seasonOverride == rhs.seasonOverride
     }
 
@@ -83,14 +90,14 @@ nonisolated struct NatureFogTerrain: Sendable, Equatable {
     /// takes its climate from the nearest atlas cell that has one; with none, the atlas as ever.
     private func ground(at point: GeoPoint) -> (terrain: AtlasTerrain, climate: UInt8) {
         guard let shore else { return (classifier.terrain(at: point), atlas.climateCode(at: point)) }
-        guard shore.isLand(at: point) else { return (.water, 0) }
+        guard !NatureFogWater.isWater(point, shore: shore, rivers: rivers) else { return (.water, 0) }
         let climate = classifier.nearbyClimateCode(at: point)
         return (AtlasTerrainClassifier.terrain(climateCode: climate, latitude: point.latitude), climate)
     }
 
-    /// Whether `point` is water, as ``classify(_:urban:)`` says it.
+    /// Whether the hex centred at `point` is water, as ``classify(_:reader:urban:)`` says it.
     func isWater(at point: GeoPoint) -> Bool {
-        shore.map { !$0.isLand(at: point) } ?? (classifier.terrain(at: point) == .water)
+        shore.map { NatureFogWater.isWater(point, shore: $0, rivers: rivers) } ?? (classifier.terrain(at: point) == .water)
     }
 
     /// Whether a tile's placeholder should read as water at `point`. Asked on the main actor while tiles wait to be
@@ -153,8 +160,12 @@ nonisolated final class NatureTerrainMemo: Sendable {
     /// How many hexes the memo holds (tests: proof two books read one memo).
     var knownHexCount: Int { state.withLock { $0.hexes.count } }
 
-    /// Lets the unpacked height tiles go (a memory warning, the app leaving the front); the answers already read stay.
-    func forgetHeightTiles() { reader?.forgetTiles() }
+    /// Lets the unpacked height tiles and the sorted rivers go (a memory warning, the app leaving the front); the answers
+    /// already read stay.
+    func forgetTiles() {
+        reader?.forgetTiles()
+        terrain?.rivers?.forget()
+    }
 
     /// The hex `cell` draws as.
     func hex(_ cell: HexCell) -> TerrainHex {

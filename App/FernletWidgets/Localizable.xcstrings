@@ -88,6 +88,35 @@
         }
       }
     },
+    "%@, up %@, down %@" : {
+      "comment" : "VoiceOver, the walk Live Activity's numbers, as in '2.4 miles, up 840 feet, down 120 feet'. The arguments are the distance, the climb and the descent, each with its unit spelled out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, up %2$@, down %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, subida %2$@, bajada %3$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, subida %2$@, bajada %3$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, subida %2$@, bajada %3$@"
+          }
+        }
+      }
+    },
     "%lld bpm · aim %lld–%lld" : {
       "comment" : "Guided cardio, Live Activity and runner: the live heart rate in beats per minute and the target range to aim for, e.g. '118 bpm · aim 110–125'. Gentle: 'aim', never a limit.",
       "localizations" : {
@@ -1359,6 +1388,29 @@
         }
       }
     },
+    "Height comes in once the iPhone has a steady reading." : {
+      "comment" : "Walk Live Activity, the first minutes: why there is no climb number yet.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La altura aparece cuando el iPhone tiene una lectura estable."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La altura aparece cuando el iPhone tiene una lectura estable."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La altura aparece cuando el iPhone tiene una lectura estable."
+          }
+        }
+      }
+    },
     "Hold" : {
       "localizations" : {
         "es" : {
@@ -2604,6 +2656,52 @@
         }
       }
     },
+    "Run" : {
+      "comment" : "Live Activity header while a run records. A noun: the outing.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera"
+          }
+        }
+      }
+    },
+    "Run done" : {
+      "comment" : "Live Activity header once a run is over, above its totals.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera terminada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera terminada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera terminada"
+          }
+        }
+      }
+    },
     "Set %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -3558,6 +3656,52 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "步步高升"
+          }
+        }
+      }
+    },
+    "Walk" : {
+      "comment" : "Live Activity header while a walk records. A noun: the outing.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseo"
+          }
+        }
+      }
+    },
+    "Walk done" : {
+      "comment" : "Live Activity header once a walk is over, above its totals.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseo terminado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseo terminado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseo terminado"
           }
         }
       }
@@ -5190,6 +5334,29 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "认识你的伙伴"
+          }
+        }
+      }
+    },
+    "up %@" : {
+      "comment" : "VoiceOver, the climb in the walk Live Activity's compact Dynamic Island, as in 'up 840 feet'. The argument is the height with its unit spelled out.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %@"
           }
         }
       }

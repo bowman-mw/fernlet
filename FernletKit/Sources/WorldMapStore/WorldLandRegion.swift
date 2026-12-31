@@ -26,12 +26,12 @@ public nonisolated struct WorldLandRegion: Sendable {
     public static let tileCount = tilesAcross * tilesAcross
     /// The most bytes the peaks, or the parks, may unpack to.
     public static let maxPieceBytes = 8 << 20
-    /// The most peaks a region may hold.
-    public static let maxPeaks = 3_000
+    /// The most peaks a region may hold: more than the fullest has (the eastern Alps, 41,410 on 2026-12-27).
+    public static let maxPeaks = 60_000
     /// The most parks a region may hold.
-    public static let maxParks = 20_000
+    public static let maxParks = 40_000
     /// The most points a region's park outlines may hold together.
-    public static let maxPoints = 400_000
+    public static let maxPoints = 1_000_000
 
     /// A place in the region, counted from its south-west corner in steps of 0.00002 degree (2.2 m north to south).
     /// ``WorldLandRegion/point(of:)`` turns it into a point on the globe.

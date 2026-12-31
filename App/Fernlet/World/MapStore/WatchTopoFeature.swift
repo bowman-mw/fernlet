@@ -1,8 +1,10 @@
 import Foundation
 
-/// Whether the iPhone downloads the Apple Watch's topographic map (watch plan, step 10c).
+/// Whether the iPhone downloads the Apple Watch's topographic map and sends the watch the ground round it (watch plan, step
+/// 10c).
 ///
-/// Off, neither Apple nor the map host is asked for any of it, and nothing kept of it is opened. It stays off in shipping
+/// Off, neither Apple nor the map host is asked for any of it, nothing kept of it is opened, and the watch is sent only what
+/// it was before (`FernletStore+WatchTopo.swift`). It stays off in shipping
 /// builds until the watch draws the map.
 nonisolated enum WatchTopoFeature {
     /// What every shipping build does. This constant is the whole Release answer.

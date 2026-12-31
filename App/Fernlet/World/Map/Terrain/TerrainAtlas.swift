@@ -50,8 +50,8 @@ nonisolated extension TerrainHex {
     static func classify(terrain: AtlasTerrain, urban: Bool, plants: [AtlasFlora], latitude: Double,
                          season: AtlasSeason, forced: Bool = false) -> TerrainHex {
         let set = TerrainSet(terrain, urban: urban)
-        let seasonal = set.hasSeasons && (forced || AtlasSeason.hasFourSeasons(latitude: latitude))
+        let seasonal = forced || AtlasSeason.hasFourSeasons(latitude: latitude)
         let picks = !set.isApproved || terrain == .savanna || terrain == .shrubland
-        return TerrainHex(set: set, season: seasonal ? season : .summer, flora: TerrainFlora(plants), floraPicks: picks)
+        return TerrainHex(set: set, season: seasonal ? set.drawn(in: season) : .summer, flora: TerrainFlora(plants), floraPicks: picks)
     }
 }
