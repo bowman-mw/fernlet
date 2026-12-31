@@ -12,7 +12,21 @@
    "url": "https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas",
    "note": "Read once outside the repository, 2026-12-02; not needed to rebuild the layer."
   },
-  "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved; their ingredient weights are Fernlet's estimates."
+  "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved; their ingredient weights are Fernlet's estimates. Owner, 2026-12-30: 12 measured foods from Taiwan's table approved, with its credit.",
+  "taiwan": {
+   "publisher": "衛生福利部食品藥物管理署 (Taiwan Food and Drug Administration)",
+   "dataset": "食品營養成分資料集 (data.gov.tw 8543), file 20_5.json dated 2026-10-05, 2,213 foods",
+   "license": "Open Government Data License, version 1.0",
+   "licenseURL": "https://data.gov.tw/license",
+   "input": {
+    "filename": "20_5.json.zip",
+    "bytes": 4587490,
+    "sha256": "755d2f0e4a7c1fe80ac0636863117e376773c9342cfd68e7b05e67d81e3c6064",
+    "url": "https://data.fda.gov.tw/data/opendata/export/20/json",
+    "note": "Read once outside the repository, 2026-12-30; not needed to rebuild the layer."
+   },
+   "changes": "Macros are rounded to whole grams in the layer; vitamin A is retinol + beta-carotene / 12 + alpha-carotene / 24; vitamin E is alpha-tocopherol; a food with two codes is the mean of both."
+  }
  },
  "spain": [
   {
@@ -20179,6 +20193,494 @@
      "grams": 500
     }
    ]
+  }
+ ],
+ "measured": [
+  {
+   "id": 1,
+   "name": "Century egg, duck (pidan; songhua dan)",
+   "chinese": "松花蛋",
+   "category": "Eggs",
+   "taiwanCodes": [
+    "K0213101"
+   ],
+   "taiwanNames": [
+    "鴨皮蛋"
+   ],
+   "per100g": {
+    "protein": 12.8,
+    "carbs": 2.7,
+    "fat": 11.4
+   },
+   "micronutrients": {
+    "sugar": 0.0,
+    "saturatedFat": 3.6,
+    "cholesterol": 559.0,
+    "vitaminC": 0.0,
+    "vitaminE": 2.48,
+    "vitaminB6": 0.04,
+    "vitaminB12": 1.31,
+    "thiamin": 0.02,
+    "riboflavin": 0.34,
+    "niacin": 0.3,
+    "calcium": 40.0,
+    "iron": 3.4,
+    "magnesium": 7.0,
+    "phosphorus": 183.0,
+    "potassium": 133.0,
+    "sodium": 590.0,
+    "zinc": 1.1,
+    "vitaminA": 124.0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "unit": "egg",
+     "grams": 70
+    }
+   ],
+   "portionSource": "USDA 172189, Egg, duck, whole: 1 egg is 70 g"
+  },
+  {
+   "id": 2,
+   "name": "Salted duck egg, cooked (xian yadan)",
+   "chinese": "咸鸭蛋",
+   "category": "Eggs",
+   "taiwanCodes": [
+    "K0214102"
+   ],
+   "taiwanNames": [
+    "鴨熟鹹蛋"
+   ],
+   "per100g": {
+    "protein": 13.7,
+    "carbs": 0.8,
+    "fat": 13.8
+   },
+   "micronutrients": {
+    "sugar": 0.2,
+    "saturatedFat": 4.5,
+    "cholesterol": 562.0,
+    "vitaminC": 0.0,
+    "vitaminE": 1.5,
+    "vitaminB6": 0.2,
+    "vitaminB12": 3.7,
+    "thiamin": 0.13,
+    "riboflavin": 0.57,
+    "niacin": 0.22,
+    "folate": 32.6,
+    "calcium": 62.0,
+    "iron": 2.8,
+    "magnesium": 12.0,
+    "phosphorus": 217.0,
+    "potassium": 133.0,
+    "sodium": 2068.0,
+    "zinc": 1.7,
+    "vitaminA": 135.8
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "unit": "egg",
+     "grams": 70
+    }
+   ],
+   "portionSource": "USDA 172189, Egg, duck, whole: 1 egg is 70 g"
+  },
+  {
+   "id": 3,
+   "name": "Duck blood, raw (yaxue)",
+   "chinese": "鸭血",
+   "category": "Meat",
+   "taiwanCodes": [
+    "I0520101"
+   ],
+   "taiwanNames": [
+    "鴨血"
+   ],
+   "per100g": {
+    "protein": 6.0,
+    "carbs": 0.0,
+    "fat": 0.3
+   },
+   "micronutrients": {
+    "sugar": 0.0,
+    "saturatedFat": 0.1,
+    "cholesterol": 41.0,
+    "vitaminC": 0.3,
+    "vitaminE": 0.02,
+    "vitaminB6": 0.6,
+    "vitaminB12": 0.41,
+    "thiamin": 0.01,
+    "riboflavin": 0.02,
+    "niacin": 0.15,
+    "folate": 14.9,
+    "calcium": 5.0,
+    "iron": 15.6,
+    "magnesium": 2.0,
+    "phosphorus": 32.0,
+    "potassium": 9.0,
+    "sodium": 131.0,
+    "zinc": 0.3,
+    "vitaminA": 14.0
+   },
+   "portions": []
+  },
+  {
+   "id": 4,
+   "name": "Tofu skin sheet (doufu pi)",
+   "chinese": "豆腐皮",
+   "category": "Soy foods",
+   "taiwanCodes": [
+    "R4700401"
+   ],
+   "taiwanNames": [
+    "豆腐皮"
+   ],
+   "per100g": {
+    "protein": 25.3,
+    "carbs": 2.4,
+    "fat": 11.0
+   },
+   "micronutrients": {
+    "fiber": 0.6,
+    "sugar": 0.0,
+    "saturatedFat": 1.7,
+    "vitaminC": 0.4,
+    "vitaminE": 0.8,
+    "vitaminB6": 0.62,
+    "thiamin": 0.11,
+    "riboflavin": 0.07,
+    "niacin": 0.53,
+    "folate": 50.7,
+    "calcium": 62.0,
+    "iron": 4.7,
+    "magnesium": 96.0,
+    "phosphorus": 391.0,
+    "potassium": 382.0,
+    "sodium": 23.0,
+    "zinc": 2.2,
+    "vitaminA": 0.3
+   },
+   "portions": [],
+   "note": "covers the thin sheet; 百頁豆腐 in the table is a different product, so 千张 itself is not covered"
+  },
+  {
+   "id": 5,
+   "name": "Fried wheat gluten, unseasoned (you mianjin)",
+   "chinese": "油面筋",
+   "category": "Wheat foods",
+   "taiwanCodes": [
+    "R1700101"
+   ],
+   "taiwanNames": [
+    "麵筋(未調味)"
+   ],
+   "per100g": {
+    "protein": 42.5,
+    "carbs": 0.0,
+    "fat": 53.0
+   },
+   "micronutrients": {
+    "fiber": 1.9,
+    "saturatedFat": 8.4,
+    "cholesterol": 12.0,
+    "vitaminC": 0.0,
+    "vitaminE": 4.61,
+    "vitaminB6": 0.03,
+    "thiamin": 0.02,
+    "riboflavin": 0.03,
+    "niacin": 2.34,
+    "folate": 35.8,
+    "calcium": 26.0,
+    "iron": 3.1,
+    "magnesium": 20.0,
+    "phosphorus": 61.0,
+    "potassium": 11.0,
+    "sodium": 7.0,
+    "zinc": 2.2,
+    "vitaminA": 3.0
+   },
+   "portions": [],
+   "note": "the oil-puffed kind"
+  },
+  {
+   "id": 6,
+   "name": "Pork floss (rousong)",
+   "chinese": "肉松",
+   "category": "Meat",
+   "taiwanCodes": [
+    "R5600201"
+   ],
+   "taiwanNames": [
+    "豬肉酥"
+   ],
+   "per100g": {
+    "protein": 33.0,
+    "carbs": 31.6,
+    "fat": 28.3
+   },
+   "micronutrients": {
+    "sugar": 25.1,
+    "saturatedFat": 9.2,
+    "cholesterol": 103.0,
+    "vitaminE": 0.52,
+    "vitaminB6": 0.05,
+    "vitaminB12": 0.44,
+    "thiamin": 0.22,
+    "riboflavin": 0.27,
+    "niacin": 7.5,
+    "calcium": 90.0,
+    "iron": 3.6,
+    "magnesium": 44.0,
+    "phosphorus": 281.0,
+    "potassium": 572.0,
+    "sodium": 1467.0,
+    "zinc": 3.3,
+    "vitaminA": 14.0
+   },
+   "portions": []
+  },
+  {
+   "id": 7,
+   "name": "Cured pork belly (larou)",
+   "chinese": "腊肉",
+   "category": "Meat",
+   "taiwanCodes": [
+    "R5100901"
+   ],
+   "taiwanNames": [
+    "臘肉(五花肉)"
+   ],
+   "per100g": {
+    "protein": 18.5,
+    "carbs": 2.4,
+    "fat": 49.0
+   },
+   "micronutrients": {
+    "sugar": 0.0,
+    "saturatedFat": 18.8,
+    "cholesterol": 76.0,
+    "vitaminC": 4.1,
+    "vitaminE": 0.05,
+    "vitaminB6": 0.27,
+    "vitaminB12": 0.81,
+    "thiamin": 0.46,
+    "riboflavin": 0.16,
+    "niacin": 3.72,
+    "folate": 8.1,
+    "calcium": 5.0,
+    "iron": 0.9,
+    "magnesium": 20.0,
+    "phosphorus": 315.0,
+    "potassium": 221.0,
+    "sodium": 1539.0,
+    "zinc": 1.7,
+    "vitaminA": 0.0
+   },
+   "portions": []
+  },
+  {
+   "id": 8,
+   "name": "Hawthorn, dried (shanzha gan)",
+   "chinese": "山楂干",
+   "category": "Fruit",
+   "taiwanCodes": [
+    "P0201501"
+   ],
+   "taiwanNames": [
+    "山楂"
+   ],
+   "per100g": {
+    "protein": 1.9,
+    "carbs": 78.7,
+    "fat": 2.5
+   },
+   "micronutrients": {
+    "fiber": 36.5,
+    "sugar": 19.0,
+    "saturatedFat": 1.0,
+    "cholesterol": 0.0,
+    "vitaminC": 12.9,
+    "vitaminE": 5.96,
+    "vitaminK": 46.12,
+    "vitaminD": 0.0,
+    "vitaminB6": 0.08,
+    "vitaminB12": 0.0,
+    "thiamin": 0.08,
+    "riboflavin": 0.0,
+    "niacin": 1.04,
+    "folate": 0.0,
+    "calcium": 676.0,
+    "iron": 7.5,
+    "magnesium": 63.0,
+    "phosphorus": 60.0,
+    "potassium": 705.0,
+    "sodium": 12.0,
+    "zinc": 0.7,
+    "vitaminA": 18.6
+   },
+   "portions": [],
+   "note": "dried only; no fresh hawthorn"
+  },
+  {
+   "id": 9,
+   "name": "Hairtail, raw (daiyu)",
+   "chinese": "带鱼",
+   "category": "Fish",
+   "taiwanCodes": [
+    "J0413801",
+    "J0413802"
+   ],
+   "taiwanNames": [
+    "白帶魚",
+    "白帶魚(油帶)(2025年取樣)"
+   ],
+   "per100g": {
+    "protein": 19.4,
+    "carbs": 0.0,
+    "fat": 8.5
+   },
+   "micronutrients": {
+    "sugar": 0.0,
+    "saturatedFat": 3.95,
+    "cholesterol": 63.5,
+    "vitaminC": 0.25,
+    "vitaminE": 0.48,
+    "vitaminK": 0.0,
+    "vitaminD": 0.0,
+    "vitaminB6": 0.26,
+    "vitaminB12": 1.075,
+    "thiamin": 0.04,
+    "riboflavin": 0.055,
+    "niacin": 2.63,
+    "folate": 4.6,
+    "calcium": 7.0,
+    "iron": 0.25,
+    "magnesium": 21.5,
+    "phosphorus": 177.5,
+    "potassium": 301.5,
+    "sodium": 68.5,
+    "zinc": 0.4,
+    "vitaminA": 16.5
+   },
+   "portions": [],
+   "note": "two samples far apart (2 g and 15 g fat); average used"
+  },
+  {
+   "id": 10,
+   "name": "Pea shoots, raw (wandou miao)",
+   "chinese": "豌豆苗",
+   "category": "Vegetables",
+   "taiwanCodes": [
+    "E5400101"
+   ],
+   "taiwanNames": [
+    "豌豆苗"
+   ],
+   "per100g": {
+    "protein": 3.7,
+    "carbs": 4.4,
+    "fat": 0.5
+   },
+   "micronutrients": {
+    "fiber": 2.3,
+    "sugar": 0.0,
+    "saturatedFat": 0.1,
+    "vitaminC": 64.5,
+    "vitaminE": 2.6,
+    "vitaminB6": 0.23,
+    "thiamin": 0.16,
+    "riboflavin": 0.26,
+    "niacin": 0.77,
+    "folate": 50.8,
+    "calcium": 36.0,
+    "iron": 1.8,
+    "magnesium": 26.0,
+    "phosphorus": 77.0,
+    "potassium": 363.0,
+    "sodium": 4.0,
+    "zinc": 0.6,
+    "vitaminA": 83.0
+   },
+   "portions": []
+  },
+  {
+   "id": 11,
+   "name": "Zha cai, pickled mustard stem (zhacai)",
+   "chinese": "榨菜",
+   "category": "Vegetables",
+   "taiwanCodes": [
+    "R4401301"
+   ],
+   "taiwanNames": [
+    "榨菜"
+   ],
+   "per100g": {
+    "protein": 1.3,
+    "carbs": 4.6,
+    "fat": 0.4
+   },
+   "micronutrients": {
+    "fiber": 2.9,
+    "sugar": 0.0,
+    "saturatedFat": 0.1,
+    "vitaminC": 0.0,
+    "vitaminE": 0.17,
+    "vitaminB6": 0.07,
+    "thiamin": 0.01,
+    "riboflavin": 0.03,
+    "niacin": 0.05,
+    "calcium": 47.0,
+    "iron": 2.0,
+    "magnesium": 9.0,
+    "phosphorus": 20.0,
+    "potassium": 90.0,
+    "sodium": 2790.0,
+    "zinc": 0.4,
+    "vitaminA": 9.3
+   },
+   "portions": []
+  },
+  {
+   "id": 12,
+   "name": "Sachima (sweet fried noodle square)",
+   "chinese": "沙琪玛",
+   "category": "Sweets",
+   "taiwanCodes": [
+    "Q4900101"
+   ],
+   "taiwanNames": [
+    "沙其馬"
+   ],
+   "per100g": {
+    "protein": 5.6,
+    "carbs": 60.2,
+    "fat": 24.8
+   },
+   "micronutrients": {
+    "fiber": 1.6,
+    "sugar": 22.8,
+    "saturatedFat": 11.6,
+    "cholesterol": 38.0,
+    "vitaminC": 0.0,
+    "vitaminE": 2.83,
+    "vitaminB6": 0.02,
+    "vitaminB12": 0.08,
+    "thiamin": 0.05,
+    "riboflavin": 0.08,
+    "niacin": 0.46,
+    "folate": 15.1,
+    "calcium": 46.0,
+    "iron": 1.1,
+    "magnesium": 33.0,
+    "phosphorus": 102.0,
+    "potassium": 103.0,
+    "sodium": 128.0,
+    "zinc": 0.6,
+    "vitaminA": 62.0
+   },
+   "portions": []
   }
  ]
 }

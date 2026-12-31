@@ -3783,7 +3783,8 @@ struct LocalizationBoundaryTests {
         let strings = try Self.foodCatalogStrings("FernletKit/Sources/FernletDomainModel/Localizable.xcstrings")
         var keys = RecipeUnit.allCases.map { "recipeUnit.\(String(describing: $0))" }
         keys += BiologicalSex.allCases.map { "biologicalSex.\($0.rawValue)" }
-        keys += ["manual", "aiEstimate", "branded", "restaurant", "usda", "canadianNutrientFile", "aesan", "fernletEstimate"]
+        keys += ["manual", "aiEstimate", "branded", "restaurant", "usda", "canadianNutrientFile", "aesan", "fernletEstimate",
+                 "taiwanFDA"]
             .map { "foodItem.dataSource.\($0)" }
         let missing = keys.filter { strings[$0] == nil }
         #expect(missing.isEmpty, """

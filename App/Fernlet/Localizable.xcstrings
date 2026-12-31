@@ -203015,6 +203015,28 @@
         }
       }
     },
+    "Some Chinese foods come from the food composition data published by Taiwan's Food and Drug Administration. Fernlet changed the data: protein, carbohydrate and fat are rounded to whole grams, vitamin A is worked out from retinol and carotene, and hairtail is the average of two samples." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos alimentos chinos vienen de los datos de composición de alimentos que publica la Administración de Alimentos y Medicamentos de Taiwán. Fernlet modificó los datos: las proteínas, los hidratos de carbono y las grasas están redondeados a gramos enteros, la vitamina A se calcula a partir del retinol y el caroteno, y el pez sable es la media de dos muestras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos alimentos chinos vienen de los datos de composición de alimentos que publica la Administración de Alimentos y Medicamentos de Taiwán. Fernlet modificó los datos: las proteínas, los carbohidratos y las grasas están redondeados a gramos enteros, la vitamina A se calcula a partir del retinol y el caroteno, y el pez sable es el promedio de dos muestras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos alimentos chinos vienen de los datos de composición de alimentos que publica la Administración de Alimentos y Medicamentos de Taiwán. Fernlet modificó los datos: las proteínas, los carbohidratos y las grasas están redondeados a gramos enteros, la vitamina A se calcula a partir del retinol y el caroteno, y el pez sable es el promedio de dos muestras."
+          }
+        }
+      }
+    },
     "sourdough toast" : {
       "localizations" : {
         "es" : {
@@ -204075,6 +204097,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amigos"
+          }
+        }
+      }
+    },
+    "Taiwan FDA macros" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macros de la FDA de Taiwán"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macros de la FDA de Taiwán"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macros de la FDA de Taiwán"
           }
         }
       }

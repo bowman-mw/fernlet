@@ -20212,6 +20212,9 @@
 "Cemita, beef milanesa (sesame roll, avocado, string cheese, chipotle; cemita de milanesa)": [
 "Cemita de milanesa"
 ],
+"Century egg, duck (pidan; songhua dan)": [
+"Huevo centenario, de pato (pidan; songhua dan)"
+],
 "Cereal or Granola bar, NFS": [
 "Barrita de cereales o granola, sin especificar",
 {
@@ -31150,6 +31153,12 @@
 "Cumin lamb (ziran yangrou)": [
 "Cordero al comino (ziran yangrou)"
 ],
+"Cured pork belly (larou)": [
+"Panceta de cerdo curada (larou)",
+{
+"mx": "Tocino de cerdo curado (larou)"
+}
+],
 "Cured pork belly (panceta curada)": [
 "Panceta curada"
 ],
@@ -32463,6 +32472,9 @@
 ],
 "Drumstick pods, raw": [
 "Vainas de moringa, crudas"
+],
+"Duck blood, raw (yaxue)": [
+"Sangre de pato, cruda (yaxue)"
 ],
 "Duck egg, cooked": [
 "Huevo de pata, cocinado",
@@ -37201,6 +37213,9 @@
 "mx": "Calabacita frita, amarilla o verde"
 }
 ],
+"Fried wheat gluten, unseasoned (you mianjin)": [
+"Gluten de trigo frito, sin condimentar (you mianjin)"
+],
 "Frijoles charros (pinto beans with bacon, chorizo and tomato)": [
 "Frijoles charros"
 ],
@@ -40915,6 +40930,9 @@
 "mx": "HUNGRY MAN, bistec Salisbury con gravy, congelado, sin preparar"
 }
 ],
+"Hairtail, raw (daiyu)": [
+"Pez sable, crudo (daiyu)"
+],
 "Hake fillets, frozen, raw (merluza; merluza congelada)": [
 "Merluza congelada"
 ],
@@ -41283,6 +41301,12 @@
 ],
 "Haw, scarlet, meat and skin, raw": [
 "Fruto del espino (haw), escarlata, carne y piel, crudo"
+],
+"Hawthorn, dried (shanzha gan)": [
+"Espino chino, desecado (shanzha gan)",
+{
+"mx": "Tejocote chino, seco (shanzha gan)"
+}
 ],
 "Hayacas, Puerto Rican style": [
 "Hayacas, estilo puertorriqueño"
@@ -53050,6 +53074,12 @@
 "mx": "Ensalada de chícharos con queso"
 }
 ],
+"Pea shoots, raw (wandou miao)": [
+"Brotes de guisante, crudos (wandou miao)",
+{
+"mx": "Brotes de chícharo, crudos (wandou miao)"
+}
+],
 "Peach nectar": [
 "Néctar de melocotón",
 {
@@ -56625,6 +56655,9 @@
 ],
 "Pork egg foo yung": [
 "Egg foo yung de cerdo"
+],
+"Pork floss (rousong)": [
+"Hebras de cerdo secas (rousong)"
 ],
 "Pork hash": [
 "Picadillo de cerdo (hash)"
@@ -63628,6 +63661,9 @@
 "mx": "SUBWAY, sándwich submarino de pechuga de pavo en pan blanco con lechuga y jitomate"
 }
 ],
+"Sachima (sweet fried noodle square)": [
+"Sachima (dulce de fideos fritos)"
+],
 "Safflower oil": [
 "Aceite de cártamo"
 ],
@@ -64212,6 +64248,9 @@
 {
 "mx": "Bebida fría de café con chocolate oscuro salado, chocolate oscuro con sal"
 }
+],
+"Salted duck egg, cooked (xian yadan)": [
+"Huevo de pato salado, cocido (xian yadan)"
 ],
 "Sambar, vegetable stew": [
 "Sambar, guiso de verduras"
@@ -72670,6 +72709,9 @@
 "Tofu pudding, sweet (douhua)": [
 "Tofu tierno dulce (douhua)"
 ],
+"Tofu skin sheet (doufu pi)": [
+"Lámina de piel de tofu (doufu pi)"
+],
 "Tofu yogurt": [
 "Yogur de tofu",
 {
@@ -78795,6 +78837,9 @@
 ],
 "Yuxiang shredded pork": [
 "Tiras de cerdo yuxiang"
+],
+"Zha cai, pickled mustard stem (zhacai)": [
+"Zha cai, tallo de mostaza encurtido (zhacai)"
 ],
 "Zhajiangmian (noodles with fried bean sauce)": [
 "Zhajiangmian (fideos con salsa de soja frita)",

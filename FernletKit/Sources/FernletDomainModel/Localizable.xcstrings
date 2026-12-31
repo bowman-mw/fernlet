@@ -9360,6 +9360,36 @@
         }
       }
     },
+    "foodItem.dataSource.taiwanFDA" : {
+      "comment" : "Food search row tag: a food whose values come from Taiwan's Food and Drug Administration.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Taiwan FDA"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA de Taiwán"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA de Taiwán"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA de Taiwán"
+          }
+        }
+      }
+    },
     "foodItem.dataSource.usda" : {
       "comment" : "Food search row tag: a reference food from the US Department of Agriculture's database. 'USDA' is the agency's name.",
       "extractionState" : "extracted_with_value",
@@ -9476,6 +9506,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datos de Open Food Facts (ODbL)"
+          }
+        }
+      }
+    },
+    "foodItemSource.taiwanFDA.attribution" : {
+      "comment" : "Attribution shown wherever a food measured by Taiwan's Food and Drug Administration is displayed. 'Open Government Data License' is the licence's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Source: Taiwan Food and Drug Administration, food composition data, 2026 (Open Government Data License)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente: Administración de Alimentos y Medicamentos de Taiwán, datos de composición de alimentos, 2026 (Open Government Data License)."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente: Administración de Alimentos y Medicamentos de Taiwán, datos de composición de alimentos, 2026 (Open Government Data License)."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente: Administración de Alimentos y Medicamentos de Taiwán, datos de composición de alimentos, 2026 (Open Government Data License)."
           }
         }
       }

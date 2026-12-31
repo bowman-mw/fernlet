@@ -25,7 +25,16 @@ struct RegionalFoodsTests {
             let per100g: Per
         }
         let spain: [Spanish]
+        struct Measured: Decodable {
+            struct Per: Decodable { let protein, carbs, fat: Double }
+            let id: Int
+            let name: String
+            let chinese: String
+            let taiwanCodes: [String]
+            let per100g: Per
+        }
         let dishes: [Dish]
+        let measured: [Measured]
     }
 
     private static func definitions() throws -> Definitions {
@@ -39,7 +48,7 @@ struct RegionalFoodsTests {
 
     @Test func theLayerIsTheReviewedDefinitions() throws {
         let definitions = try Self.definitions()
-        #expect(definitions.spain.count + definitions.dishes.count == BundledFoodLayersTests.regionalRowCount)
+        #expect(definitions.spain.count + definitions.dishes.count + definitions.measured.count == BundledFoodLayersTests.regionalRowCount)
         #expect(definitions.spain.allSatisfy { $0.n >= 10 }, "a median of fewer labels is not a food's")
         let catalog = FoodCatalog.bundled()
         for food in definitions.spain {
@@ -61,15 +70,19 @@ struct RegionalFoodsTests {
         #expect(FoodItemSource.fernletEstimate.rawValue == "fernletEstimate")
         #expect(RegionalFoods.aesanIDPrefix == "00000000-0000-5000-8003-")
         #expect(RegionalFoods.dishIDPrefix == "00000000-0000-5000-8004-")
+        #expect(FoodItemSource.taiwanFDA.rawValue == "taiwanFDA")
+        #expect(RegionalFoods.taiwanFDAIDPrefix == "00000000-0000-5000-8005-")
     }
 
     @Test func noIdOrNameIsAnotherFoods() throws {
         let regional = try BundledFoodLayersTests.ids(inResource: BundledFoodLayers.regionalResourceName)
         #expect(Set(regional).count == regional.count)
-        #expect(regional.allSatisfy { $0.hasPrefix(RegionalFoods.aesanIDPrefix) || $0.hasPrefix(RegionalFoods.dishIDPrefix) })
+        let prefixes = [RegionalFoods.aesanIDPrefix, RegionalFoods.dishIDPrefix, RegionalFoods.taiwanFDAIDPrefix]
+        #expect(regional.allSatisfy { id in prefixes.contains { id.hasPrefix($0) } })
         let base = try #require(SQLiteBundledFoodSource())
         #expect(base.items(ids: regional.compactMap(UUID.init(uuidString:))).isEmpty)
         let names = try Self.definitions().spain.map(\.name) + Self.definitions().dishes.map(\.name)
+            + Self.definitions().measured.map(\.name)
         for name in names {
             #expect(base.exactMatch(normalizedName: FoodItemSearch.normalized(name)) == nil, "\(name)")
         }
@@ -149,9 +162,27 @@ struct RegionalFoodsTests {
         }
     }
 
+    /// The 12 foods measured by Taiwan's Food and Drug Administration carry its credit and its figures.
+    @Test func taiwansMeasuredFoodsAreCreditedAndAsPublished() throws {
+        let measured = try Self.definitions().measured
+        #expect(measured.map(\.id) == Array(1...12) && measured.allSatisfy { !$0.taiwanCodes.isEmpty && !$0.chinese.isEmpty })
+        let catalog = FoodCatalog.bundled()
+        let names = try #require(FoodNames(localization: "es"))
+        for food in measured {
+            let row = try #require(Self.id(RegionalFoods.taiwanFDAIDPrefix, food.id).flatMap { catalog.item(id: $0) }, "\(food.name)")
+            #expect(row.name == food.name && row.source == .taiwanFDA && row.source.isBundledReference)
+            #expect(row.source.attributionLine == FoodItemSource.taiwanFDAAttribution)
+            #expect(row.dataSourceLabel == FoodItemSource.taiwanFDALabel && row.tags.contains("china"))
+            #expect(abs(Double(row.macros.protein) - food.per100g.protein) <= 0.5 + 1e-9, "\(food.name)")
+            #expect(abs(Double(row.macros.carbs) - food.per100g.carbs) <= 0.5 + 1e-9, "\(food.name)")
+            #expect(abs(Double(row.macros.fat) - food.per100g.fat) <= 0.5 + 1e-9, "\(food.name)")
+            #expect(names.name(for: food.name) != food.name, "\(food.name) has no Spanish name")
+        }
+    }
+
     @Test func chinasDishLeadsOnlyForADeviceInMainlandChina() {
         InputLanguages.$testOverride.withValue(.englishOnly) {
-            for query in ["egg fried rice", "wonton soup, pork", "mapo tofu", "hongshao rou"] {
+            for query in ["egg fried rice", "wonton soup, pork", "mapo tofu", "hongshao rou", "pidan", "pork floss"] {
                 let rows = FoodCatalog.bundled(homeRegion: "CN").results(for: query, context: .userTyped)
                 #expect(rows.first?.tags.contains("china") == true, "\(query): \(rows.map(\.name))")
             }
@@ -193,6 +224,8 @@ struct RegionalFoodsTests {
         #expect(AcknowledgmentsView.aesanNotice.contains("AESAN") && AcknowledgmentsView.aesanNotice.contains("2026"))
         let notice = try String(contentsOf: RepoRoot.url.appendingPathComponent("NOTICE"), encoding: .utf8)
         #expect(notice.contains("AESAN") && notice.contains("FoodCatalogRegional.sqlite"))
+        #expect(AcknowledgmentsView.taiwanFDANotice.contains("Open Government Data License"))
+        #expect(notice.contains("Taiwan Food and Drug Administration") && notice.contains("data.gov.tw/license"))
         // The bundled names cover every built-in food, the regional ones included.
         let names = try #require(FoodNames(localization: "es"))
         for food in try Self.definitions().spain { #expect(names.name(for: food.name) == food.spanish) }

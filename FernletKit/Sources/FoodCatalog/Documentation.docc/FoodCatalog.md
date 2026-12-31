@@ -160,8 +160,9 @@ catalog before the layers, which the search probes replay (`FERNLET_LAYERS_OFF`)
 **Regional foods (owner decisions of 2026-12-02 and 2026-12-30).** A third layer,
 `Resources/FoodCatalogRegional.sqlite` (``RegionalFoods``), holds Spain's everyday foods from AESAN's labels
 and the dishes Fernlet works out from USDA foods and an ingredient list: Mexico's, Spain's and China's.
+It also holds 12 Chinese foods measured by Taiwan's Food and Drug Administration, credited to it.
 `Scripts/food-catalog/regional_layer.py` writes it from `FoodDataSource/RegionalFoods.json`. On a device in
-Spain, AESAN's foods lead a typed search that names them; on one in mainland China, a Chinese dish leads when
+Spain, AESAN's foods lead a typed search that names them; on one in mainland China, a Chinese dish or food leads when
 the query is its whole name ("mapo tofu"). No other region's order changes.
 
 **Plain food first, and the one layer row an automatic search reads (2026-11-29, food search review

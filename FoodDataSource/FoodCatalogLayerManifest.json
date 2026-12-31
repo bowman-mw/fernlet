@@ -109,17 +109,32 @@
         "url": "https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas",
         "note": "Read once outside the repository, 2026-12-02; not needed to rebuild the layer."
       },
-      "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved; their ingredient weights are Fernlet's estimates.",
+      "decision": "Owner, 2026-12-02: both lists approved row by row. Owner, 2026-12-30: the 122 Chinese dishes (list A) approved; their ingredient weights are Fernlet's estimates. Owner, 2026-12-30: 12 measured foods from Taiwan's table approved, with its credit.",
       "counts": {
         "spain": 87,
         "dishes": 192,
-        "written": 279
+        "measured": 12,
+        "written": 291
       },
       "output": {
         "file": "FernletKit/Sources/FoodCatalog/Resources/FoodCatalogRegional.sqlite",
-        "rows": 279,
-        "bytes": 270336,
-        "sha256": "5308286866314e424ff0421ff259d05c6e1b23859b28b235fb3afdb731f52f83"
+        "rows": 291,
+        "bytes": 278528,
+        "sha256": "c92969c244cf64b53bc7ed86cc416b5fbc66b2e54eb4b701cee6f18e422994d4"
+      },
+      "taiwan": {
+        "publisher": "衛生福利部食品藥物管理署 (Taiwan Food and Drug Administration)",
+        "dataset": "食品營養成分資料集 (data.gov.tw 8543), file 20_5.json dated 2026-10-05, 2,213 foods",
+        "license": "Open Government Data License, version 1.0",
+        "licenseURL": "https://data.gov.tw/license",
+        "input": {
+          "filename": "20_5.json.zip",
+          "bytes": 4587490,
+          "sha256": "755d2f0e4a7c1fe80ac0636863117e376773c9342cfd68e7b05e67d81e3c6064",
+          "url": "https://data.fda.gov.tw/data/opendata/export/20/json",
+          "note": "Read once outside the repository, 2026-12-30; not needed to rebuild the layer."
+        },
+        "changes": "Macros are rounded to whole grams in the layer; vitamin A is retinol + beta-carotene / 12 + alpha-carotene / 24; vitamin E is alpha-tocopherol; a food with two codes is the mean of both."
       }
     }
   }
