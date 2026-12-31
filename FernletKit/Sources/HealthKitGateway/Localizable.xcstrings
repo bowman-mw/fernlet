@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "edad"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "âge"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "altura"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "taille"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "sexo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sexe"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "peso"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "poids"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo borrar los valores de Salud que guardó en caché, así que no desactivó la integración con Salud. Inténtalo de nuevo."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu effacer les valeurs HealthKit en cache, alors HealthKit n’a pas été désactivé. Réessaie."
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les données de Santé ne sont pas disponibles sur cet appareil."
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "translated",
             "value" : "Esos valores de estatura y peso no parecen correctos, así que Fernlet no los guardó en Salud."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ces valeurs de taille et de poids semblent incorrectes, alors Fernlet ne les a pas enregistrées dans Santé."
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo crear el tipo de HealthKit para %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu créer le type HealthKit pour %@."
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "translated",
             "value" : "Fernlet tiene desactivado compartir con Salud, así que no guardó nada ahí. Puedes activarlo en Configuración › Salud."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le partage avec Santé est désactivé dans Fernlet, alors rien n’a été enregistré dans Santé. Tu peux l’activer dans Réglages › Santé."
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se actualizó el acceso a Salud (%@)."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Accès à Santé mis à jour : %@."
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "translated",
             "value" : "Salud no tenía datos del perfil corporal. Se usarán los valores que ingresaste a mano."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Santé n’a fourni aucune donnée de profil corporel. Les réglages manuels seront utilisés."
+          }
         }
       }
     },
@@ -430,6 +496,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo actualizar el perfil desde Salud. Se usarán los valores que ingresaste a mano. %@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La mise à jour du profil à partir de Santé n’était pas disponible. Les réglages manuels seront utilisés. %@"
+          }
         }
       }
     },
@@ -465,6 +537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se importó el perfil corporal desde Salud."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Profil corporel importé de Santé."
           }
         }
       }
@@ -514,6 +592,24 @@
             "state" : "translated",
             "value" : "Fernlet actualizó ^[%1$lld dato](inflect: true) desde Salud. Para %2$@ se mantienen los valores que ingresaste a mano."
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld champ mis à jour à partir de Santé. Les réglages manuels restent pour : %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld champs mis à jour à partir de Santé. Les réglages manuels restent pour : %2$@."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -549,6 +645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se actualizó el perfil corporal desde Salud."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Profil corporel mis à jour à partir de Santé."
           }
         }
       }
@@ -586,6 +688,12 @@
             "state" : "translated",
             "value" : "%1$@: la actualización no estuvo disponible. Lo que registras a mano en la app sigue disponible. %2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ : mise à jour non disponible. Les entrées manuelles dans l’app restent disponibles. %2$@"
+          }
         }
       }
     },
@@ -621,6 +729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se actualizaron los datos de %@ desde Salud."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Données mises à jour à partir de Santé : %@."
           }
         }
       }
@@ -658,6 +772,12 @@
             "state" : "translated",
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les données de Santé ne sont pas disponibles sur cet appareil."
+          }
         }
       }
     },
@@ -693,6 +813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El registro íntimo está disponible a partir de los 16 años. Fernlet verifica tu rango de edad con Apple: consulta Configuración › Intimidad."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le journal d’intimité est offert à partir de 16 ans. Fernlet vérifie ta tranche d’âge auprès d’Apple : vois Réglages › Intimité."
           }
         }
       }
@@ -730,6 +856,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo actualizar la altura o el peso en Salud. %@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de mettre à jour la taille ou le poids dans Santé. %@"
+          }
         }
       }
     },
@@ -765,6 +897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para revocar este acceso (%@), abre Configuración > Privacidad y seguridad > Salud > Fernlet. iOS no permite que las apps revoquen los permisos de Salud directamente."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour révoquer cet accès (%@), ouvre Réglages > Confidentialité et sécurité > Santé > Fernlet. iOS ne permet pas aux apps de révoquer directement les autorisations de Santé."
           }
         }
       }
@@ -802,6 +940,12 @@
             "state" : "translated",
             "value" : "contexto de actividad"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "contexte d’activité"
+          }
         }
       }
     },
@@ -837,6 +981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee los pasos, la energía activa y los minutos de ejercicio, como contexto de tu actividad diaria."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit les pas, l’énergie active et les minutes d’exercice pour le contexte d’activité quotidienne."
           }
         }
       }
@@ -874,6 +1024,12 @@
             "state" : "translated",
             "value" : "Contexto de actividad"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contexte d’activité"
+          }
         }
       }
     },
@@ -909,6 +1065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "contexto del cuerpo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "contexte corporel"
           }
         }
       }
@@ -946,6 +1108,12 @@
             "state" : "translated",
             "value" : "Lee el sueño, la frecuencia cardiaca en reposo, la variabilidad de la frecuencia cardiaca, la frecuencia respiratoria y la temperatura de la muñeca mientras duermes, para que tu compañero tenga en cuenta tu recuperación."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit le sommeil, la fréquence cardiaque au repos, la variabilité de la fréquence cardiaque, la fréquence respiratoire et la température au poignet pendant le sommeil, pour que le compagnon tienne compte de la récupération."
+          }
         }
       }
     },
@@ -981,6 +1149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contexto del cuerpo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contexte corporel"
           }
         }
       }
@@ -1018,6 +1192,12 @@
             "state" : "translated",
             "value" : "perfil corporal"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "profil corporel"
+          }
         }
       }
     },
@@ -1053,6 +1233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee tu edad, sexo biológico, altura y peso de Salud. Fernlet puede guardar en Salud los cambios de altura y peso cuando el acceso a Salud lo permite."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit l’âge, le sexe biologique, la taille et le poids dans Santé. Fernlet peut y réécrire les changements de taille et de poids quand l’accès à Santé le permet."
           }
         }
       }
@@ -1090,6 +1276,12 @@
             "state" : "translated",
             "value" : "Perfil corporal"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Profil corporel"
+          }
         }
       }
     },
@@ -1125,6 +1317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "seguimiento del ciclo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "suivi du cycle"
           }
         }
       }
@@ -1162,6 +1360,12 @@
             "state" : "translated",
             "value" : "Lee y escribe observaciones del ciclo, como el flujo menstrual, la temperatura corporal basal, el moco cervical, el sangrado intermenstrual y los resultados de las pruebas de ovulación."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit et écrit des observations du cycle comme le flux menstruel, la température basale, la glaire cervicale, les saignements entre les règles et les résultats de tests d’ovulation."
+          }
         }
       }
     },
@@ -1197,6 +1401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguimiento del ciclo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suivi du cycle"
           }
         }
       }
@@ -1234,6 +1444,12 @@
             "state" : "translated",
             "value" : "registro íntimo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "journal d’intimité"
+          }
         }
       }
     },
@@ -1269,6 +1485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee y escribe la actividad sexual solo cuando se activa expresamente."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit et écrit l’activité sexuelle seulement quand c’est activé expressément."
           }
         }
       }
@@ -1306,6 +1528,12 @@
             "state" : "translated",
             "value" : "Registro íntimo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Journal d’intimité"
+          }
         }
       }
     },
@@ -1341,6 +1569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mindfulness"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "pleine conscience"
           }
         }
       }
@@ -1378,6 +1612,12 @@
             "state" : "translated",
             "value" : "Guarda en Salud las sesiones de mindfulness que completas en Fernlet."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Écrit dans Santé les séances de pleine conscience faites dans Fernlet."
+          }
         }
       }
     },
@@ -1413,6 +1653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mindfulness"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pleine conscience"
           }
         }
       }
@@ -1450,6 +1696,12 @@
             "state" : "translated",
             "value" : "registro de entrenamientos"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "suivi des entraînements"
+          }
         }
       }
     },
@@ -1486,6 +1738,12 @@
             "state" : "translated",
             "value" : "Lee y guarda entrenamientos en Salud para que Fernlet y Fitness estén sincronizados."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit et écrit les entraînements dans Santé pour que Fernlet et Forme restent synchronisés."
+          }
         }
       }
     },
@@ -1521,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro de entrenamientos"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suivi des entraînements"
           }
         }
       }

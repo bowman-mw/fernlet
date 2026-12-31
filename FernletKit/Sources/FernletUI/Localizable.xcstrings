@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Atrás"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retour"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retour : %@"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Cancelar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Annuler"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé"
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrer"
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "translated",
             "value" : "Oculto mientras se graba tu pantalla"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masqué pendant l’enregistrement de ton écran"
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oculto"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masqué"
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "translated",
             "value" : "Una captura de pantalla queda fuera de la protección de Fernlet."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une capture d’écran sort de la protection de Fernlet."
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estos son tus datos privados — donde están más seguros es en tu dispositivo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce sont tes données privées : c’est sur ton appareil qu’elles sont le plus en sécurité."
           }
         }
       }
@@ -453,6 +513,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pièce"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pièces"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -488,6 +566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descartar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abandonner"
           }
         }
       }
@@ -525,6 +609,12 @@
             "state" : "translated",
             "value" : "Seguir editando"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuer à modifier"
+          }
         }
       }
     },
@@ -560,6 +650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que escribiste aquí no se guardará."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce que tu as tapé ici ne sera pas enregistré."
           }
         }
       }
@@ -597,6 +693,12 @@
             "state" : "translated",
             "value" : "¿Descartar los cambios?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abandonner tes modifications?"
+          }
         }
       }
     },
@@ -632,6 +734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chargement"
           }
         }
       }
@@ -669,6 +777,12 @@
             "state" : "translated",
             "value" : "Cerrar menú"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer le menu"
+          }
         }
       }
     },
@@ -704,6 +818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deshacer"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Annuler"
           }
         }
       }

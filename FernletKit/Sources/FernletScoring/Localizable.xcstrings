@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "El ayudante silencioso descansa por hoy. Hasta mañana, Fernlet usará sus alternativas locales."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’assistant discret se repose pour aujourd’hui. Fernlet utilisera le soin local jusqu’à demain."
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El ayudante silencioso está desactivado por ahora, así que Fernlet usará alternativas locales."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’assistant discret est désactivé pour l’instant, alors Fernlet utilisera des solutions locales."
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Tu diario está guardado. Buscaré patrones cuando el ayudante vuelva a despertar."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton journal est enregistré. Je chercherai des tendances quand l’assistant sera de nouveau réveillé."
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo guardé con una estimación local. Podemos volver a revisarlo más tarde."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "J’ai enregistré ceci avec une estimation locale. On pourra y jeter un autre coup d’œil plus tard."
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "Puedes volver a revisar algunas notas guardadas cuando estés ^[listo](inflect: true)."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu pourras revoir quelques notes enregistrées quand tu seras ^[prêt](inflect: true)."
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparé una opción local sencilla para hoy. Tómala con calma y que te sirva."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "J’ai préparé une option locale toute simple pour aujourd’hui. Vas-y en douceur, et que ce soit utile."
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "translated",
             "value" : "10 semanas constantes"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 semaines régulières"
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 semanas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 semaines"
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "translated",
             "value" : "1 semana"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 semaine"
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear un ritmo de %@ que puedas mantener"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bâtir un rythme qui se répète : %@"
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "translated",
             "value" : "Crear un ritmo de fuerza general que puedas mantener"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bâtir un rythme de force générale qui se répète"
+          }
         }
       }
     },
@@ -429,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RPE casi siempre entre 6 y 8"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Effort perçu (RPE) surtout de 6 à 8"
           }
         }
       }
@@ -466,6 +538,12 @@
             "state" : "translated",
             "value" : "Completar 3 sesiones de %@ en una semana"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faire 3 séances en une semaine : %@"
+          }
         }
       }
     },
@@ -501,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sesiones completadas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "séances faites"
           }
         }
       }
@@ -538,6 +622,12 @@
             "state" : "translated",
             "value" : "Completar 3 sesiones de fuerza general en una semana"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faire 3 séances de force générale en une semaine"
+          }
         }
       }
     },
@@ -573,6 +663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener la mayoría de las sesiones a un esfuerzo sostenible"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garder la plupart des séances à un effort soutenable"
           }
         }
       }
@@ -610,6 +706,12 @@
             "state" : "translated",
             "value" : "3 meses"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 mois"
+          }
         }
       }
     },
@@ -645,6 +747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ajuste en la semana 8"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ajustement à la semaine 8"
           }
         }
       }
@@ -682,6 +790,12 @@
             "state" : "translated",
             "value" : "revisión en la semana 4"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bilan à la semaine 4"
+          }
         }
       }
     },
@@ -717,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tres sesiones flexibles, con un día más suave entre los esfuerzos más intensos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trois séances flexibles, avec une journée plus facile entre les efforts plus intenses."
           }
         }
       }
@@ -754,6 +874,12 @@
             "state" : "translated",
             "value" : "Tres sesiones flexibles adaptadas a: %@."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trois séances flexibles, adaptées à ceci : %@."
+          }
         }
       }
     },
@@ -789,6 +915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo justo de movimiento para sentirte ^[centrado](inflect: true)."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Assez de mouvement pour te sentir ^[ancré](inflect: true)."
           }
         }
       }
@@ -826,6 +958,12 @@
             "state" : "translated",
             "value" : "Pensado en torno a tu objetivo: %@."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conçu autour de ceci : %@."
+          }
         }
       }
     },
@@ -861,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pensado en torno a tu objetivo (%1$@), teniendo en cuenta: %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conçu autour de ceci : %1$@. Avec : %2$@."
           }
         }
       }
@@ -898,6 +1042,12 @@
             "state" : "translated",
             "value" : "Un experimento acotado para un día con mucha energía."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une expérience bien délimitée pour une journée pleine d’énergie."
+          }
         }
       }
     },
@@ -933,6 +1083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Úsalo solo si de verdad tienes energía."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À utiliser seulement si l’énergie est vraiment là."
           }
         }
       }
@@ -970,6 +1126,12 @@
             "state" : "translated",
             "value" : "Movimiento constante, sin presión por optimizar."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du mouvement régulier, sans pression d’optimiser."
+          }
         }
       }
     },
@@ -1005,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza suave; todo cuenta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commence doucement, et ça compte."
           }
         }
       }
@@ -1042,6 +1210,12 @@
             "state" : "translated",
             "value" : "Una sesión mixta y práctica."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une séance mixte et pratique."
+          }
         }
       }
     },
@@ -1077,6 +1251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperarte también es cuidarte."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La récupération compte aussi comme un soin."
           }
         }
       }
@@ -1114,6 +1294,12 @@
             "state" : "translated",
             "value" : "Hoy, mantén la intensidad baja."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garde le plafond bas aujourd’hui."
+          }
         }
       }
     },
@@ -1149,6 +1335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una alternativa local sencilla para un día equilibrado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une solution locale simple pour une journée équilibrée."
           }
         }
       }
@@ -1186,6 +1378,12 @@
             "state" : "translated",
             "value" : "Movimiento predecible, pocas decisiones."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du mouvement prévisible, peu de décisions à prendre."
+          }
         }
       }
     },
@@ -1221,6 +1419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una plantilla de fuerza fácil de repetir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un modèle de force qui se répète."
           }
         }
       }
@@ -1258,6 +1462,12 @@
             "state" : "translated",
             "value" : "Hoy hay muchas horas de asiento: una caminata tranquila y unos estiramientos para piernas, caderas y espalda."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beaucoup de temps en position assise aujourd’hui : une marche facile et quelques étirements pour les jambes, les hanches et le dos."
+          }
         }
       }
     },
@@ -1294,6 +1504,12 @@
             "state" : "translated",
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beaucoup de temps en position assise aujourd’hui : quelques étirements assis, adaptés à tes limites."
+          }
         }
       }
     },
@@ -1329,6 +1545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca información, no perfección."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cherche l’information, pas la perfection."
           }
         }
       }

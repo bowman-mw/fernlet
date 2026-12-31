@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Arcilla"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Argile"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Musgo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mousse"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Ciruela"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prune"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mer"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "Sol"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Soleil"
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abedul"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bouleau"
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "translated",
             "value" : "Cerezo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerisier"
+          }
         }
       }
     },
@@ -286,6 +328,12 @@
             "state" : "translated",
             "value" : "Roble"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chêne"
+          }
         }
       }
     },
@@ -321,6 +369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nogal"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noyer"
           }
         }
       }

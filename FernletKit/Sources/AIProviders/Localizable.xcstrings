@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "El ayudante silencioso descansa por hoy. Mañana vuelvo a intentarlo con esta receta."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’assistant discret se repose pour aujourd’hui. Je réessaierai cette recette demain."
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Mejor pega el texto de la receta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence est désactivée sur cet iPhone. Cette page ne peut donc pas être lue. Tu peux plutôt coller le texte de la recette."
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "La página no devolvió HTML legible."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La page n’a pas renvoyé de HTML lisible."
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo cargar esa página de receta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de récupérer cette page de recette."
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "A la receta extraída le faltaba el nombre o los ingredientes."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il manquait un nom ou des ingrédients à la recette extraite."
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El portapapeles no contiene una URL válida."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le presse-papiers ne contient pas d’URL valide."
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "translated",
             "value" : "Apple Intelligence todavía no puede leer recetas en este idioma."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence ne peut pas encore lire les recettes dans cette langue."
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a intentar con este enlace en un rato."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence se prépare encore sur cet iPhone. Réessaie ce lien dans un petit moment."
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "translated",
             "value" : "La extracción de recetas en el dispositivo no está disponible aquí."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’extraction de recettes sur l’appareil n’est pas offerte sur cet appareil."
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo extraer ninguna receta de esa página."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune recette n’a pu être extraite de cette page."
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "translated",
             "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor pega el texto de la receta."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette page est trop longue pour être lue sur cet iPhone. Colle plutôt le texte de la recette."
+          }
         }
       }
     },
@@ -429,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tardó demasiado. Inténtalo de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ça a pris trop de temps. Réessaie."
           }
         }
       }

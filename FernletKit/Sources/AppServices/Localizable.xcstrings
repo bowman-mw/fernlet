@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo procesar la imagen. Inténtalo de nuevo."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de traiter l’image. Réessaie."
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo leer ningún texto en esa imagen. Prueba con una foto más nítida de la información nutricional."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun texte lisible sur cette image. Essaie une photo plus nette du tableau de la valeur nutritive."
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Tu temporizador de cocina terminó. Toca Siguiente cuando estés ^[listo](inflect: true)."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta minuterie de cuisson est terminée. Touche « Suivant » quand tu es ^[prêt](inflect: true)."
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se acabó el tiempo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minuterie terminée"
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "Como haya ido el día, una pequeña nota de cuidado también cuenta."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Peu importe comment s’est passée ta journée, un petit mot de soin compte quand même."
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un mot, un repas, un verre d’eau : ce que tu notes suffit."
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "translated",
             "value" : "Pasa a saludar cuando tengas un minuto. No hace falta ponerse al día."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viens dire bonjour quand tu as une minute. Rien à rattraper."
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respira. Si quieres, anota algo de hoy."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une respiration. Si ça te dit, note une chose de ta journée."
           }
         }
       }
@@ -322,6 +370,12 @@
             "state" : "translated",
             "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Journée chargée ou tranquille, un tout petit bilan suffit amplement."
+          }
         }
       }
     },
@@ -357,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una línea sobre hoy es algo bonito para releer después."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une ligne sur ta journée, c’est un beau souvenir à relire plus tard."
           }
         }
       }
@@ -394,6 +454,12 @@
             "state" : "translated",
             "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De l’eau, du repos, un moment de douceur : chacun vaut bien une touche."
+          }
         }
       }
     },
@@ -429,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un momento para ti"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un bilan en douceur"
           }
         }
       }
@@ -466,6 +538,12 @@
             "state" : "translated",
             "value" : "¿Cómo te sientes hoy?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comment se passe ta journée?"
+          }
         }
       }
     },
@@ -501,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu compañero te saluda"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton compagnon te fait signe"
           }
         }
       }
@@ -538,6 +622,12 @@
             "state" : "translated",
             "value" : "Una pequeña pausa"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une petite pause"
+          }
         }
       }
     },
@@ -573,6 +663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguimos aquí para ti"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toujours là pour toi"
           }
         }
       }
@@ -610,6 +706,12 @@
             "state" : "translated",
             "value" : "¿Espacio para una nota?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De la place pour une note?"
+          }
         }
       }
     },
@@ -645,6 +747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo pequeño también cuenta"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les petites choses comptent"
           }
         }
       }
@@ -682,6 +790,12 @@
             "state" : "translated",
             "value" : "Abre Fernlet para responder: los mensajes del convivio desaparecen cuando termina el convivio."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre Fernlet pour répondre : les messages d’une rencontre disparaissent quand elle se termine."
+          }
         }
       }
     },
@@ -717,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuevo mensaje de %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Message envoyé par %@"
           }
         }
       }
@@ -754,6 +874,12 @@
             "state" : "translated",
             "value" : "un amigo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "un ami"
+          }
         }
       }
     },
@@ -789,6 +915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suelta con calma. El siguiente paso te espera cuando quieras."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Relâche doucement. La prochaine étape t’attend, à ton rythme."
           }
         }
       }
@@ -826,6 +958,12 @@
             "state" : "translated",
             "value" : "Ya puedes soltar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maintien terminé"
+          }
         }
       }
     },
@@ -861,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza la siguiente serie cuando estés ^[listo](inflect: true)."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commence ta prochaine série quand tu es ^[prêt](inflect: true)."
           }
         }
       }
@@ -898,6 +1042,12 @@
             "state" : "translated",
             "value" : "Se acabó el descanso"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Repos terminé"
+          }
         }
       }
     },
@@ -933,6 +1083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia el ritmo cuando estés ^[listo](inflect: true). La siguiente parte empieza cuando abras Fernlet."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Change de rythme quand tu es ^[prêt](inflect: true). La prochaine partie commence quand tu ouvres Fernlet."
           }
         }
       }
@@ -970,6 +1126,12 @@
             "state" : "translated",
             "value" : "Se acabó el tiempo de esta parte"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette partie est terminée"
+          }
         }
       }
     },
@@ -1005,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy el clima está pesado. Sé un poco más amable contigo: algo pequeño y cálido también cuenta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le temps est lourd dehors aujourd’hui. Traite-toi avec un peu plus de douceur : un petit geste réconfortant compte quand même."
           }
         }
       }

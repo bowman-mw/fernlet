@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "%@ está durmiendo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ dort"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está bien"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ va bien"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state" : "translated",
             "value" : "%@ está descansando"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ se repose"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está radiante"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ rayonne"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state" : "translated",
             "value" : "%@ está cansado"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ manque d’énergie"
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no se siente bien"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ne se sent pas bien"
           }
         }
       }
@@ -207,6 +243,12 @@
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld sur %2$lld"
+          }
         }
       }
     },
@@ -235,6 +277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unos %lld min"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Environ %lld min"
           }
         }
       }
@@ -265,6 +313,12 @@
             "state" : "translated",
             "value" : "Agregar una botella de agua"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajouter une bouteille d’eau"
+          }
         }
       }
     },
@@ -292,6 +346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agrega una botella de agua al registro de hoy en Fernlet."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajoute une bouteille d’eau au journal Fernlet d’aujourd’hui."
           }
         }
       }
@@ -322,6 +382,12 @@
             "state" : "translated",
             "value" : "Dormido"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Endormi"
+          }
         }
       }
     },
@@ -350,6 +416,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respirar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respirer"
           }
         }
       }
@@ -380,6 +452,12 @@
             "state" : "translated",
             "value" : "Hecho por hoy"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé pour aujourd’hui"
+          }
         }
       }
     },
@@ -407,6 +485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar una botella de agua"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noter une bouteille d’eau"
           }
         }
       }
@@ -437,6 +521,12 @@
             "state" : "translated",
             "value" : "Siguiente entrenamiento"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prochain entraînement"
+          }
         }
       }
     },
@@ -465,6 +555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay entrenamiento listo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun entraînement prêt"
           }
         }
       }
@@ -495,6 +591,12 @@
             "state" : "translated",
             "value" : "Bien"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ça va"
+          }
         }
       }
     },
@@ -522,6 +624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre la respiración lenta en tu reloj."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre la respiration lente sur ta montre."
           }
         }
       }
@@ -552,6 +660,12 @@
             "state" : "translated",
             "value" : "Día de descanso"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jour de repos"
+          }
         }
       }
     },
@@ -580,6 +694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansando"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Au repos"
           }
         }
       }
@@ -616,6 +736,12 @@
             "state" : "translated",
             "value" : "Serie %1$lld de %2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série %1$lld sur %2$lld"
+          }
         }
       }
     },
@@ -644,6 +770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enfermo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Malade"
           }
         }
       }
@@ -674,6 +806,12 @@
             "state" : "translated",
             "value" : "Radiante"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En pleine forme"
+          }
         }
       }
     },
@@ -702,6 +840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cansado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fatigué"
           }
         }
       }
@@ -732,6 +876,12 @@
             "state" : "translated",
             "value" : "Agua"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eau"
+          }
         }
       }
     },
@@ -761,6 +911,12 @@
             "state" : "translated",
             "value" : "Bajando el ritmo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Détente du soir"
+          }
         }
       }
     },
@@ -789,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entraînement"
           }
         }
       }
@@ -971,6 +1133,34 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg botellas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld sur %#@count1@"
+          },
+          "substitutions" : {
+            "count1" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg bouteille"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg bouteilles"
                     }
                   }
                 }

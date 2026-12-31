@@ -50,6 +50,12 @@
             "state" : "translated",
             "value" : "%@ para volver"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retour : %@"
+          }
         }
       }
     },
@@ -78,6 +84,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ cada una"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ par haltère"
           }
         }
       }
@@ -136,6 +148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld lpm · ideal %2$lld–%3$lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld bpm · cible %2$lld–%3$lld"
           }
         }
       }
@@ -232,6 +250,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercice"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercices"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -258,6 +294,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%lld min"
           }
         }
@@ -294,6 +336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld sur %2$lld"
           }
         }
       }
@@ -374,6 +422,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld rép."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld rép."
                 }
               }
             }
@@ -473,6 +539,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld série"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld séries"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -568,6 +652,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld entraînement attend sur cette montre."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld entraînements attendent sur cette montre."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -620,6 +722,12 @@
             "state" : "translated",
             "value" : "Agregar una botella de agua"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajouter une bouteille d’eau"
+          }
         }
       }
     },
@@ -648,6 +756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se agregó 1 minuto de descanso."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 minute de repos ajoutée."
           }
         }
       }
@@ -678,6 +792,12 @@
             "state" : "translated",
             "value" : "Casi"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Presque"
+          }
         }
       }
     },
@@ -705,6 +825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que sea: una esquina del techo, la luz sobre tu mano."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "N’importe quoi : un coin du plafond, la lumière sur ta main."
           }
         }
       }
@@ -735,6 +861,12 @@
             "state" : "translated",
             "value" : "En casa"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À la maison"
+          }
         }
       }
     },
@@ -762,6 +894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atrás"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retour"
           }
         }
       }
@@ -792,6 +930,12 @@
             "state" : "translated",
             "value" : "De vuelta en el inicio"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De retour au départ"
+          }
         }
       }
     },
@@ -820,6 +964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver al inicio"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retour au départ"
           }
         }
       }
@@ -850,6 +1000,12 @@
             "state" : "translated",
             "value" : "Apenas se movió"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À peine bougé"
+          }
         }
       }
     },
@@ -877,6 +1033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commencer"
           }
         }
       }
@@ -906,6 +1068,12 @@
             "state" : "translated",
             "value" : "Empezar de nuevo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recommencer"
+          }
         }
       }
     },
@@ -933,6 +1101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respirar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respirer"
           }
         }
       }
@@ -963,6 +1137,12 @@
             "state" : "translated",
             "value" : "Limpia"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Propre"
+          }
         }
       }
     },
@@ -991,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuaste en el iPhone"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suite sur l’iPhone"
           }
         }
       }
@@ -1021,6 +1207,12 @@
             "state" : "translated",
             "value" : "Sigue en el Apple Watch"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suite sur l’Apple Watch"
+          }
         }
       }
     },
@@ -1050,6 +1242,12 @@
             "state" : "translated",
             "value" : "Hacer ahora"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faire maintenant"
+          }
         }
       }
     },
@@ -1077,6 +1275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé"
           }
         }
       }
@@ -1106,6 +1310,12 @@
             "state" : "translated",
             "value" : "Terminar descendente"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dégressive terminée"
+          }
         }
       }
     },
@@ -1133,6 +1343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar serie"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série terminée"
           }
         }
       }
@@ -1217,6 +1433,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Série dégressive, %lld rép."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Série dégressive, %lld rép."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1246,6 +1480,12 @@
             "state" : "translated",
             "value" : "Serie descendente, hasta el fallo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série dégressive, jusqu’à l’échec"
+          }
         }
       }
     },
@@ -1273,6 +1513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fácil"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Facile"
           }
         }
       }
@@ -1309,6 +1555,12 @@
             "state" : "translated",
             "value" : "Ritmo suave"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rythme facile"
+          }
         }
       }
     },
@@ -1336,6 +1588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esfuerzo · %lld de 10"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Effort · %lld sur 10"
           }
         }
       }
@@ -1365,6 +1623,12 @@
             "state" : "translated",
             "value" : "Terminar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminer"
+          }
         }
       }
     },
@@ -1393,6 +1657,12 @@
             "state" : "translated",
             "value" : "¿Terminar esta sesión?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminer cette séance?"
+          }
         }
       }
     },
@@ -1420,6 +1690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar sin registrar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminer sans noter"
           }
         }
       }
@@ -1450,6 +1726,12 @@
             "state" : "translated",
             "value" : "Terminar entrenamiento"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminer l’entraînement"
+          }
         }
       }
     },
@@ -1477,6 +1759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hasta el sabor de tu propia boca cuenta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Même l’intérieur de ta bouche, ça compte."
           }
         }
       }
@@ -1506,6 +1794,12 @@
             "state" : "translated",
             "value" : "Ejercicios"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exercices"
+          }
         }
       }
     },
@@ -1533,6 +1827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aunque sea tenue, está bien: hasta el aire tiene su olor, si te detienes a notarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Même à peine perceptible : l’air lui-même a une odeur, si tu la laisses venir."
           }
         }
       }
@@ -1563,6 +1863,12 @@
             "state" : "translated",
             "value" : "Ánimo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Humeur"
+          }
         }
       }
     },
@@ -1589,6 +1895,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Fernlet"
           }
         }
@@ -1620,6 +1932,12 @@
             "state" : "translated",
             "value" : "Fernlet agregará este entrenamiento a tu historial y a Salud cuando tu iPhone vuelva a conectarse."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet ajoutera cet entraînement à ton historique et à Santé quand ton iPhone se reconnectera."
+          }
         }
       }
     },
@@ -1648,6 +1966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet agregará este entrenamiento a tu historial cuando tu iPhone vuelva a conectarse."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet ajoutera cet entraînement à ton historique quand ton iPhone se reconnectera."
           }
         }
       }
@@ -1684,6 +2008,12 @@
             "state" : "translated",
             "value" : "Terminar antes"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminer plus tôt"
+          }
         }
       }
     },
@@ -1711,6 +2041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar entrenamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminer l’entraînement"
           }
         }
       }
@@ -1740,6 +2076,12 @@
             "state" : "translated",
             "value" : "Ponte en posición"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Place-toi"
+          }
         }
       }
     },
@@ -1766,6 +2108,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Bien"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Bien"
           }
         }
@@ -1796,6 +2144,12 @@
             "state" : "translated",
             "value" : "Anclaje"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ancrage"
+          }
         }
       }
     },
@@ -1824,6 +2178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A la mitad"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À mi-chemin"
           }
         }
       }
@@ -1860,6 +2220,12 @@
             "state" : "translated",
             "value" : "Ritmo intenso"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rythme intense"
+          }
         }
       }
     },
@@ -1894,6 +2260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia cardiaca %1$lld, ideal entre %2$lld y %3$lld, %4$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fréquence cardiaque %1$lld, cible de %2$lld à %3$lld, %4$@"
           }
         }
       }
@@ -1930,6 +2302,12 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca un poco alta."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fréquence cardiaque un peu élevée."
+          }
         }
       }
     },
@@ -1965,6 +2343,12 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca un poco baja."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fréquence cardiaque un peu basse."
+          }
         }
       }
     },
@@ -1993,6 +2377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantén"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retiens"
           }
         }
       }
@@ -2029,6 +2419,12 @@
             "state" : "translated",
             "value" : "¿Cómo lo sentiste?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C’était comment?"
+          }
         }
       }
     },
@@ -2057,6 +2453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Hasta dónde llegó la rep. %lld?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jusqu’où la rép. %lld est-elle allée?"
           }
         }
       }
@@ -2087,6 +2489,12 @@
             "state" : "translated",
             "value" : "¿Qué tan intenso fue el entrenamiento?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À quel point l’entraînement était-il difficile?"
+          }
         }
       }
     },
@@ -2114,6 +2522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cómo estuvo la última repetición?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comment était la dernière rép.?"
           }
         }
       }
@@ -2143,6 +2557,12 @@
             "state" : "translated",
             "value" : "¿Cómo te sientes hoy?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comment ça va aujourd’hui?"
+          }
         }
       }
     },
@@ -2171,6 +2591,12 @@
             "state" : "translated",
             "value" : "Seguir"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuer"
+          }
         }
       }
     },
@@ -2198,6 +2624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lado izquierdo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Côté gauche"
           }
         }
       }
@@ -2228,6 +2660,12 @@
             "state" : "translated",
             "value" : "La ubicación está desactivada"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Position désactivée"
+          }
         }
       }
     },
@@ -2255,6 +2693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar una botella de agua"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noter une bouteille d’eau"
           }
         }
       }
@@ -2285,6 +2729,12 @@
             "state" : "translated",
             "value" : "Registrado"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noté"
+          }
         }
       }
     },
@@ -2313,6 +2763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mapa"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carte"
           }
         }
       }
@@ -2343,6 +2799,12 @@
             "state" : "translated",
             "value" : "Opciones del mapa"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Options de carte"
+          }
         }
       }
     },
@@ -2370,6 +2832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intento máximo: pide a alguien que te asista o usa barras de seguridad, y detente si pierdes la técnica. ¿No salió? Pon las reps en 0 y se omiten las demás."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Essai maximal : demande à quelqu’un de t’assister ou utilise des barres de sécurité, et arrête si ta technique se dégrade. Raté? Mets les rép. à 0 et le reste est passé."
           }
         }
       }
@@ -2400,6 +2868,12 @@
             "state" : "translated",
             "value" : "Fallé"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ratée"
+          }
         }
       }
     },
@@ -2428,6 +2902,12 @@
             "state" : "translated",
             "value" : "Cerca o lejos: un zumbido en las paredes, un pájaro, tu propia respiración."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Proche ou lointain : un bourdonnement dans les murs, un oiseau, ta propre respiration."
+          }
         }
       }
     },
@@ -2455,6 +2935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À venir"
           }
         }
       }
@@ -2485,6 +2971,12 @@
             "state" : "translated",
             "value" : "Página siguiente"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Page suivante"
+          }
         }
       }
     },
@@ -2512,6 +3004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bien hecho"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beau travail"
           }
         }
       }
@@ -2542,6 +3040,12 @@
             "state" : "translated",
             "value" : "Aquí no hay mapa de calles. Tu línea sigue funcionando."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas de carte des rues ici. Ton tracé fonctionne toujours."
+          }
         }
       }
     },
@@ -2570,6 +3074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay entrenamiento listo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun entraînement prêt"
           }
         }
       }
@@ -2600,6 +3110,12 @@
             "state" : "translated",
             "value" : "Ahora no"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plus tard"
+          }
         }
       }
     },
@@ -2629,6 +3145,12 @@
             "state" : "translated",
             "value" : "No se borra nada"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rien n’est supprimé"
+          }
         }
       }
     },
@@ -2656,6 +3178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fíjate en cinco cosas que puedas ver"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remarque cinq choses que tu vois"
           }
         }
       }
@@ -2685,6 +3213,12 @@
             "state" : "translated",
             "value" : "Fíjate en cuatro cosas que puedas tocar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remarque quatre choses que tu peux toucher"
+          }
         }
       }
     },
@@ -2712,6 +3246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fíjate en una cosa que puedas saborear"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remarque une chose que tu goûtes"
           }
         }
       }
@@ -2741,6 +3281,12 @@
             "state" : "translated",
             "value" : "Fíjate en tres cosas que puedas oír"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remarque trois choses que tu entends"
+          }
         }
       }
     },
@@ -2768,6 +3314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fíjate en dos cosas que puedas oler"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remarque deux odeurs autour de toi"
           }
         }
       }
@@ -2798,6 +3350,12 @@
             "state" : "translated",
             "value" : "Ahora"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En cours"
+          }
         }
       }
     },
@@ -2824,6 +3382,12 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "OK"
           }
         }
@@ -2855,6 +3419,12 @@
             "state" : "translated",
             "value" : "Fuera de tu línea"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hors de ton tracé"
+          }
         }
       }
     },
@@ -2884,6 +3454,12 @@
             "state" : "translated",
             "value" : "En camino a tu iPhone."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En route vers ton iPhone."
+          }
         }
       }
     },
@@ -2912,6 +3488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En tu iPhone, toca Guardar para después en el entrenamiento de hoy y aparecerá aquí."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sur ton iPhone, touche « Garder pour plus tard » sur l’entraînement d’aujourd’hui, et il apparaîtra ici."
           }
         }
       }
@@ -2948,6 +3530,12 @@
             "state" : "translated",
             "value" : "Pausar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pause"
+          }
         }
       }
     },
@@ -2983,6 +3571,12 @@
             "state" : "translated",
             "value" : "En pausa"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En pause"
+          }
         }
       }
     },
@@ -3011,6 +3605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ubicación exacta está desactivada"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Position exacte désactivée"
           }
         }
       }
@@ -3041,6 +3641,12 @@
             "state" : "translated",
             "value" : "Página anterior"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Page précédente"
+          }
         }
       }
     },
@@ -3069,6 +3675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a conectar tu iPhone pronto"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reconnecte ton iPhone bientôt"
           }
         }
       }
@@ -3099,6 +3711,12 @@
             "state" : "translated",
             "value" : "Quitar una botella"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retirer une bouteille"
+          }
         }
       }
     },
@@ -3127,6 +3745,12 @@
             "state" : "translated",
             "value" : "Reps"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rép."
+          }
         }
       }
     },
@@ -3154,6 +3778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descanso"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Repos"
           }
         }
       }
@@ -3184,6 +3814,12 @@
             "state" : "translated",
             "value" : "Descanso %@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Repos %@"
+          }
         }
       }
     },
@@ -3213,6 +3849,12 @@
             "state" : "translated",
             "value" : "Descansar 1 minuto más"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encore 1 minute de repos"
+          }
         }
       }
     },
@@ -3241,6 +3883,12 @@
             "state" : "translated",
             "value" : "Reanudar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reprendre"
+          }
         }
       }
     },
@@ -3268,6 +3916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lado derecho"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Côté droit"
           }
         }
       }
@@ -3304,6 +3958,12 @@
             "state" : "translated",
             "value" : "Ronda %1$lld de %2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tour %1$lld sur %2$lld"
+          }
         }
       }
     },
@@ -3331,6 +3991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrer"
           }
         }
       }
@@ -3361,6 +4027,12 @@
             "state" : "translated",
             "value" : "Guardado en el Apple Watch"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistré sur l’Apple Watch"
+          }
         }
       }
     },
@@ -3389,6 +4061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado en Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistré dans Fernlet"
           }
         }
       }
@@ -3419,6 +4097,12 @@
             "state" : "translated",
             "value" : "Guardado en Fernlet y en Salud"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistré dans Fernlet et Santé"
+          }
         }
       }
     },
@@ -3447,6 +4131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviando de nuevo a tu iPhone…"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nouvel envoi vers ton iPhone…"
           }
         }
       }
@@ -3481,6 +4171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serie %1$lld de %2$lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série %1$lld sur %2$lld"
           }
         }
       }
@@ -3517,6 +4213,12 @@
             "state" : "translated",
             "value" : "Serie %1$lld de %2$lld, luego %3$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série %1$lld sur %2$lld, puis %3$@"
+          }
         }
       }
     },
@@ -3545,6 +4247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir y terminar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer et terminer"
           }
         }
       }
@@ -3581,6 +4289,12 @@
             "state" : "translated",
             "value" : "Omitir cardio"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer le cardio"
+          }
         }
       }
     },
@@ -3608,6 +4322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir enfriamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer le retour au calme"
           }
         }
       }
@@ -3637,6 +4357,12 @@
             "state" : "translated",
             "value" : "Omitir descendente"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer la dégressive"
+          }
         }
       }
     },
@@ -3665,6 +4391,12 @@
             "state" : "translated",
             "value" : "Omitir ejercicio"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer l’exercice"
+          }
         }
       }
     },
@@ -3692,6 +4424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir descanso"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer le repos"
           }
         }
       }
@@ -3722,6 +4460,12 @@
             "state" : "translated",
             "value" : "¿Omitir este ejercicio y terminar?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer cet exercice et terminer?"
+          }
         }
       }
     },
@@ -3749,6 +4493,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir calentamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer l’échauffement"
           }
         }
       }
@@ -3785,6 +4535,12 @@
             "state" : "translated",
             "value" : "Omitir series de calentamiento"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passer les séries d’échauffement"
+          }
         }
       }
     },
@@ -3813,6 +4569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passé"
           }
         }
       }
@@ -3843,6 +4605,12 @@
             "state" : "translated",
             "value" : "Lenta"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lente"
+          }
         }
       }
     },
@@ -3870,6 +4638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respiración lenta"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respiration lente"
           }
         }
       }
@@ -3899,6 +4673,12 @@
             "state" : "translated",
             "value" : "Empezar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commencer"
+          }
         }
       }
     },
@@ -3926,6 +4706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar la siguiente serie"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commencer la série suivante"
           }
         }
       }
@@ -3962,6 +4748,12 @@
             "state" : "translated",
             "value" : "Ritmo constante"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rythme régulier"
+          }
         }
       }
     },
@@ -3990,6 +4782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejar de volver"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrêter le retour"
           }
         }
       }
@@ -4020,6 +4818,12 @@
             "state" : "translated",
             "value" : "Quitar tempo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrêter le tempo"
+          }
         }
       }
     },
@@ -4048,6 +4852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Changement %@"
           }
         }
       }
@@ -4078,6 +4888,12 @@
             "state" : "translated",
             "value" : "Si quieres, descansa un poco más o usa menos peso."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends un repos plus long ou une charge plus légère, si tu veux."
+          }
         }
       }
     },
@@ -4105,6 +4921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hazlo a tu ritmo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vas-y à ton rythme."
           }
         }
       }
@@ -4134,6 +4956,12 @@
             "state" : "translated",
             "value" : "Serie de prueba: tantas reps buenas como puedas, parando cuando te queden 1–2. Edita las reps al terminar."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série test : autant de bonnes rép. que tu peux, en t’arrêtant quand il t’en reste 1 ou 2. Modifie les rép. quand tu as fini."
+          }
         }
       }
     },
@@ -4162,6 +4990,12 @@
             "state" : "translated",
             "value" : "Con esto basta. Llévate la calma contigo: no hay nada más que hacer."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C’est assez. Emporte le calme avec toi : il n’y a rien d’autre à faire."
+          }
         }
       }
     },
@@ -4189,6 +5023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tela sobre tu rodilla, el borde fresco de una mesa, tus propias manos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le tissu sur ton genou, le bord frais d’une table, tes deux mains."
           }
         }
       }
@@ -4285,6 +5125,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Il reste de la place pour %lld autre."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Il reste de la place pour %lld autres."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4314,6 +5172,12 @@
             "state" : "translated",
             "value" : "Este ejercicio queda registrado como omitido. Lo que hiciste antes también se registra."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cet exercice est noté comme passé. Ce que tu as fait avant est noté aussi."
+          }
         }
       }
     },
@@ -4342,6 +5206,12 @@
             "state" : "translated",
             "value" : "Hoy"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aujourd’hui"
+          }
         }
       }
     },
@@ -4369,6 +5239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Difícil"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Difficile"
           }
         }
       }
@@ -4399,6 +5275,12 @@
             "state" : "translated",
             "value" : "Actívala para Fernlet en Configuración de este reloj. Este entrenamiento no tendrá distancia."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Active-la pour Fernlet dans Réglages sur cette montre. Cet entraînement n’aura pas de distance."
+          }
         }
       }
     },
@@ -4427,6 +5309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gira la corona"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tourne la couronne"
           }
         }
       }
@@ -4457,6 +5345,12 @@
             "state" : "translated",
             "value" : "Actualiza Fernlet"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mets Fernlet à jour"
+          }
         }
       }
     },
@@ -4485,6 +5379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utiliser %@"
           }
         }
       }
@@ -4515,6 +5415,12 @@
             "state" : "translated",
             "value" : "Usar tempo"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utiliser le tempo"
+          }
         }
       }
     },
@@ -4543,6 +5449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esperando a tu iPhone"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En attente de ton iPhone"
           }
         }
       }
@@ -4579,6 +5491,12 @@
             "state" : "translated",
             "value" : "Serie de calentamiento %1$lld de %2$lld"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série d’échauffement %1$lld sur %2$lld"
+          }
         }
       }
     },
@@ -4606,6 +5524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agua"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eau"
           }
         }
       }
@@ -4636,6 +5560,12 @@
             "state" : "translated",
             "value" : "Peso"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poids"
+          }
         }
       }
     },
@@ -4664,6 +5594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estás aquí, mirando al %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu es ici, direction %@."
           }
         }
       }
@@ -4700,6 +5636,12 @@
             "state" : "translated",
             "value" : "Estás aquí, mirando al %1$@. %2$@ hasta ahora."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu es ici, direction %1$@. %2$@ jusqu’ici."
+          }
         }
       }
     },
@@ -4728,6 +5670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estás aquí."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu es ici."
           }
         }
       }
@@ -4758,6 +5706,12 @@
             "state" : "translated",
             "value" : "Estás aquí. %@ hasta ahora."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu es ici. %@ jusqu’ici."
+          }
         }
       }
     },
@@ -4787,6 +5741,12 @@
             "state" : "translated",
             "value" : "Seguiste en tu iPhone, así que lo que este reloj registró después no se usa."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu as repris l’entraînement sur ton iPhone, alors ce que cette montre a enregistré ensuite n’est pas utilisé."
+          }
         }
       }
     },
@@ -4814,6 +5774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estás aquí."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu es ici."
           }
         }
       }
@@ -4844,6 +5810,12 @@
             "state" : "translated",
             "value" : "Tu frecuencia cardiaca sigue alta"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta fréquence cardiaque reste élevée"
+          }
         }
       }
     },
@@ -4872,6 +5844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu iPhone tiene una versión más reciente. Actualiza Fernlet en este reloj para continuar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton iPhone a une version plus récente. Mets Fernlet à jour sur cette montre pour continuer."
           }
         }
       }
@@ -4902,6 +5880,12 @@
             "state" : "translated",
             "value" : "Tu próxima serie es con %@."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta prochaine série : %@."
+          }
         }
       }
     },
@@ -4930,6 +5914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu descanso habitual"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton repos habituel"
           }
         }
       }
@@ -4960,6 +5950,12 @@
             "state" : "translated",
             "value" : "Tu entrenamiento está a salvo en este reloj."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton entraînement est en sécurité sur cette montre."
+          }
         }
       }
     },
@@ -4989,6 +5985,12 @@
             "state" : "translated",
             "value" : "Acercar"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zoom avant"
+          }
         }
       }
     },
@@ -5017,6 +6019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alejar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zoom arrière"
           }
         }
       }
@@ -5053,6 +6061,12 @@
             "state" : "translated",
             "value" : "un poco alta"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "un peu haut"
+          }
         }
       }
     },
@@ -5087,6 +6101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "un poco baja"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "un peu bas"
           }
         }
       }
@@ -5183,6 +6203,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld minute entière de soin. Bien joué."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld minutes entières de soin. Bien joué."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -5218,6 +6256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C’est terminé"
           }
         }
       }
@@ -5255,6 +6299,12 @@
             "state" : "translated",
             "value" : "Guía de respiración"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guide de respiration"
+          }
         }
       }
     },
@@ -5290,6 +6340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuando quieras"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quand tu veux"
           }
         }
       }
@@ -5327,6 +6383,12 @@
             "state" : "translated",
             "value" : "Exhala"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Expire"
+          }
         }
       }
     },
@@ -5362,6 +6424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retén el aire"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retiens"
           }
         }
       }
@@ -5399,6 +6467,12 @@
             "state" : "translated",
             "value" : "Inhala"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inspire"
+          }
         }
       }
     },
@@ -5434,6 +6508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inhala 4 · retén 4 · exhala 4 · retén 4"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inspire 4 · retiens 4 · expire 4 · retiens 4"
           }
         }
       }
@@ -5471,6 +6551,12 @@
             "state" : "translated",
             "value" : "Cuadrada"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carrée"
+          }
         }
       }
     },
@@ -5506,6 +6592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inhala 4 · retén 7 · exhala 8"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inspire 4 · retiens 7 · expire 8"
           }
         }
       }
@@ -5543,6 +6635,12 @@
             "state" : "translated",
             "value" : "Relajante"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Relaxante"
+          }
         }
       }
     },
@@ -5571,6 +6669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "este"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "est"
           }
         }
       }
@@ -5608,6 +6712,12 @@
             "state" : "translated",
             "value" : "Adentro"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À l’intérieur"
+          }
         }
       }
     },
@@ -5643,6 +6753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bici"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vélo"
           }
         }
       }
@@ -5680,6 +6796,12 @@
             "state" : "translated",
             "value" : "Correr"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Course"
+          }
         }
       }
     },
@@ -5715,6 +6837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marche"
           }
         }
       }
@@ -5752,6 +6880,12 @@
             "state" : "translated",
             "value" : "Buscando dónde estás…"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recherche de ta position…"
+          }
         }
       }
     },
@@ -5787,6 +6921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "hasta ahora"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "jusqu’ici"
           }
         }
       }
@@ -5824,6 +6964,12 @@
             "state" : "translated",
             "value" : "¿Vas a salir?"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu vas dehors?"
+          }
         }
       }
     },
@@ -5859,6 +7005,12 @@
             "state" : "translated",
             "value" : "en rango"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dans la zone"
+          }
         }
       }
     },
@@ -5887,6 +7039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "norte"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nord"
           }
         }
       }
@@ -5917,6 +7075,12 @@
             "state" : "translated",
             "value" : "noreste"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nord-est"
+          }
         }
       }
     },
@@ -5945,6 +7109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "noroeste"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nord-ouest"
           }
         }
       }
@@ -5975,6 +7145,12 @@
             "state" : "translated",
             "value" : "reps"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "rép."
+          }
         }
       }
     },
@@ -6003,6 +7179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sur"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sud"
           }
         }
       }
@@ -6033,6 +7215,12 @@
             "state" : "translated",
             "value" : "sureste"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sud-est"
+          }
         }
       }
     },
@@ -6061,6 +7249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "suroeste"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sud-ouest"
           }
         }
       }
@@ -6098,6 +7292,12 @@
             "state" : "translated",
             "value" : "Terminado"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé"
+          }
         }
       }
     },
@@ -6126,6 +7326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "oeste"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ouest"
           }
         }
       }
@@ -6260,6 +7466,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "de %lld botellas"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "sur %lld bouteille"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "sur %lld bouteilles"
                 }
               }
             }
@@ -6409,6 +7633,34 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld sur %#@count1@"
+          },
+          "substitutions" : {
+            "count1" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg bouteille"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg bouteilles"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -6444,6 +7696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suave"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Facile"
           }
         }
       }
@@ -6481,6 +7739,12 @@
             "state" : "translated",
             "value" : "Intenso"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intense"
+          }
         }
       }
     },
@@ -6517,6 +7781,12 @@
             "state" : "translated",
             "value" : "Constante"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Régulier"
+          }
         }
       }
     },
@@ -6552,6 +7822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En el gimnasio"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Au gym"
           }
         }
       }
