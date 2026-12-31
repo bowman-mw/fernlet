@@ -1,7 +1,7 @@
 // LiveActivityDemoHarness.swift
 // Fernlet (app target, DEBUG only).
 //
-// `FERNLET_UI_TEST_LIVE_ACTIVITY=<scene>` puts one canned workout or cooking Live Activity on screen at
+// `FERNLET_UI_TEST_LIVE_ACTIVITY=<scene>` puts one canned workout, cooking or walk Live Activity on screen at
 // launch, so the World look of the Lock Screen card and the Dynamic Island (World Review Batch 4,
 // b4-la-* and b4-di-*) can be screenshotted on the simulator and checked on a device without walking
 // a real workout or recipe to the right step. The values are the approved pages' own ("Upper body",
@@ -17,7 +17,9 @@ import Foundation
 ///
 /// Scenes: `workout-set`, `workout-rest`, `workout-resume`, `workout-cardio`, `workout-hold`, `workout-warmup`,
 /// `workout-superset`, `workout-drop`, `workout-step`, `workout-paused`, `cook-step`, `cook-notimer`, `cook-last`, `cook-paused`, and `both`
-/// (a rest and a timed step at once, for the minimal island). A paused scene's snapshot goes stale and is
+/// (a rest and a timed step at once, for the minimal island); `walk`, `walk-metric`, `walk-first`, `walk-run`,
+/// `walk-done`, `walk-paused` and `walk-both` (a walk beside a rest, for the minimal island) are the approved
+/// hike drawings' numbers (2026-12-30). A paused scene's snapshot goes stale and is
 /// re-posted, which is how an orphaned run looks; `workout-resume` is a rest the person paused. Every activity of both kinds is ended first,
 /// so one launch shows exactly one scene.
 @MainActor
@@ -44,12 +46,15 @@ enum LiveActivityDemoHarness {
     /// Seconds to let the launch reconcile settle before requesting.
     private static let settleSeconds = 5
 
-    /// End every activity of both kinds, then request the scene's.
+    /// End every activity of every kind, then request the scene's.
     private static func requestScene(_ scene: String) {
         for activity in Activity<WorkoutActivityAttributes>.activities {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
         for activity in Activity<CookingActivityAttributes>.activities {
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
+        for activity in Activity<WalkActivityAttributes>.activities {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
         let now = Date()
@@ -67,7 +72,9 @@ enum LiveActivityDemoHarness {
                 await markStale()
             }
         }
-        if scene == "both" {
+        if scene.hasPrefix("walk") {
+            requestWalk(scene, now: now, stale: stale)
+        } else if scene == "both" {
             // A rest and a timed step at once: the island shows one compact and the other minimal.
             request(WorkoutActivityAttributes(workoutTitle: "Upper body"), workoutState("workout-rest", now: now), stale: nil)
             request(CookingActivityAttributes(recipeName: "Chicken rice bowl"), cookingState("cook-step", now: now), stale: nil)
@@ -86,6 +93,9 @@ enum LiveActivityDemoHarness {
             await activity.update(ActivityContent(state: activity.content.state, staleDate: past))
         }
         for activity in Activity<CookingActivityAttributes>.activities {
+            await activity.update(ActivityContent(state: activity.content.state, staleDate: past))
+        }
+        for activity in Activity<WalkActivityAttributes>.activities {
             await activity.update(ActivityContent(state: activity.content.state, staleDate: past))
         }
     }
@@ -169,6 +179,33 @@ enum LiveActivityDemoHarness {
         return CookingActivityAttributes.ContentState(
             stepText: "Simmer the rice, covered, until the water is gone.", stepNumber: 3, stepCount: 8,
             isLastStep: false, timerStartedAt: timed ? now : nil, timerEndsAt: timed ? now.addingTimeInterval(765) : nil)
+    }
+
+    /// The approved hike drawings' hill, one number per column as the app would send them (0 to 255).
+    private static let walkHill: [UInt8] = [2, 2, 3, 3, 4, 5, 5, 6, 8, 9, 9, 10, 12, 13, 13, 12, 12, 13, 15, 16, 18, 19, 19, 20,
+                                            22, 23, 22, 21, 21, 22, 24, 25, 27, 28, 28, 27, 26, 26, 27, 29, 30, 31]
+        .map { UInt8(min(255, $0 * 255 / 31)) }
+
+    /// A walk scene: 2.4 mi with 840 ft up and 120 ft down after 1:12:40 (3.9 km, 256 m and 37 m where the scene
+    /// reads kilometres), the first minutes before a climb, or the finished walk's 5.1 mi.
+    private static func requestWalk(_ scene: String, now: Date, stale: Date?) {
+        typealias State = WalkActivityAttributes.ContentState
+        let imperial = scene != "walk-metric"
+        let kind: WalkActivityAttributes.Kind = scene == "walk-run" ? .run : .walk
+        var started = now.addingTimeInterval(-4_360)
+        var state = State(kind: kind, metres: 3_862, up: 256, down: 36.6, profile: walkHill, phase: .walking, ended: nil)
+        if scene == "walk-first" {
+            started = now.addingTimeInterval(-250)
+            state = State(kind: kind, metres: 322, up: nil, down: nil, profile: [], phase: .walking, ended: nil)
+        } else if scene == "walk-done" {
+            started = now.addingTimeInterval(-9_065)
+            state = State(kind: kind, metres: 8_208, up: 451.1, down: 446.5, profile: walkHill + walkHill.reversed().dropFirst(36),
+                          phase: .done, ended: now)
+        }
+        request(WalkActivityAttributes(started: started, imperial: imperial), state, stale: stale)
+        if scene == "walk-both" {
+            request(WorkoutActivityAttributes(workoutTitle: "Upper body"), workoutState("workout-rest", now: now), stale: nil)
+        }
     }
     #else
     /// Release: no hook, nothing to request.
