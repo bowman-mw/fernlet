@@ -157,7 +157,8 @@ nonisolated struct TerrainStandPlanner {
             NatureTreePlan(anchor: anchor, sprite: sprite, root: root, canopy: CGPoint(x: root.x, y: root.y - Double(height) / 2 * unit),
                            canopyRadius: Double(height) / 2 * unit * share, look: land.look)
         }
-        let winter = land.season == .winter, at = NatureFogRules.offset(of: anchor)
+        // High rock turns white in winter, but its pines stay as they are.
+        let winter = land.season == .winter && land.set.hasSeasons, at = NatureFogRules.offset(of: anchor)
         switch stand.kind {
         case .pine:
             let height = size(2.4, 1.8)

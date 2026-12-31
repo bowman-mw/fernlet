@@ -7,7 +7,8 @@ import WorldMapStore
 #endif
 
 /// Each terrain set's and season's colours over the approved nature fog's (the mockup's `BIO[set].pal`, then
-/// `SEASON[season].pal` for the temperate sets, as `palFor` lays them): light values, before Dark Mode's mix.
+/// `SEASON[season].pal` for the temperate sets, as `palFor` lays them, and winter's for high rock): light values, before
+/// Dark Mode's mix.
 /// The meadow and forest in summer override nothing, so they are exactly the approved palette.
 nonisolated enum TerrainPalettes {
     /// The light colours `look` paints over the approved ones.
@@ -15,6 +16,9 @@ nonisolated enum TerrainPalettes {
         var values = set(look.set)
         if look.set.hasSeasons {
             for (paint, value) in season(look.season) { values[paint] = value }
+        } else if look.set == .mountain && look.season == .winter {
+            // The winter ground, with the rock's own specks: scree still shows through the snow.
+            for (paint, value) in season(.winter) where paint != .speck { values[paint] = value }
         }
         return values
     }
