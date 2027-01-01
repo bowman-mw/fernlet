@@ -33,6 +33,7 @@ nonisolated enum SettingsSearchSynonyms {
         case .french: french
         case .chinese: chinese
         case .vietnamese: vietnamese
+        case .portuguese: portuguese
         }
     }
 }

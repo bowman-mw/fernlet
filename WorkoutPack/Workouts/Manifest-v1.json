@@ -17,6 +17,7 @@
     "es-MX",
     "fr",
     "fr-CA",
+    "pt-BR",
     "vi",
     "zh-Hans"
   ],
@@ -1395,6 +1396,11 @@
       "path": "Text-v1/fr.json",
       "bytes": 151385,
       "sha256": "ac6fbfe488af09f53d464ec79c59efb2534e5e4676c9c00263c4adbe46929cdc"
+    },
+    {
+      "path": "Text-v1/pt-BR.json",
+      "bytes": 152072,
+      "sha256": "6db52f6812d5a943e22a6d528bb457534cba87ccb7dce08d27aabf0a561efcb6"
     },
     {
       "path": "Text-v1/vi.json",

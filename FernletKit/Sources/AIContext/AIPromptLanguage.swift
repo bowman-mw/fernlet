@@ -141,6 +141,10 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .vietnamese:
             ["Use standard Vietnamese in short, plain, warm sentences.",
              "Address the person as bạn, never anh, chị, em, quý vị or quý khách."]
+        case .portuguese:
+            ["Use Brazilian Portuguese, in short, plain, warm sentences.",
+             "Address the person informally, with você, never tu and never o senhor or a senhora.",
+             "Use Brazil's words and spelling, never Portugal's: café da manhã, celular, tela, academia."]
         }
     }
 
@@ -158,6 +162,8 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .chinese: false
         // "bạn" carries no gender, and no Vietnamese word agrees with one.
         case .vietnamese: false
+        // Portuguese agrees adjectives and participles with the person ("pronto" / "pronta").
+        case .portuguese: true
         }
     }
 }

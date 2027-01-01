@@ -41,6 +41,12 @@
             "value" : "Déverrouiller Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloquear o Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le mot de passe doit compter de 8 à 64 caractères"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A senha deve ter de 8 a 64 caracteres"
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Le NIP doit compter exactement 4 chiffres"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O PIN deve ter exatamente 4 dígitos"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le NIP doit compter exactement 6 chiffres"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O PIN deve ter exatamente 6 dígitos"
           }
         },
         "vi" : {
@@ -257,6 +281,12 @@
             "value" : "Configure un appareil de récupé­ration avant de choisir cette réponse."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configure um dispositivo de recupe­ração antes de escolher esta resposta."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton appareil de récupé­ration détient la clé d’avant ce verrouil­lage de l’app. Configure-le de nouveau avant de choisir ceci."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu dispositivo de recupe­ração guarda a chave de antes deste bloqueio do app. Configure-o de novo antes de escolher esta opção."
           }
         },
         "vi" : {
@@ -365,6 +401,12 @@
             "value" : "Ton code de contrainte doit être différent de ton code."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu código de coação deve ser diferente do seu código de desblo­queio."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -417,6 +459,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entre ton code de nouveau pour changer ceci."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digite seu código de novo para alterar isto."
           }
         },
         "vi" : {
@@ -473,6 +521,12 @@
             "value" : "Ton code de contrainte ne peut pas être tapé avec ce type de verrouil­lage. Retire ou change d’abord ton code de contrainte."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu código de coação não pode ser digitado nesse tipo de bloqueio. Primeiro remova ou altere o código de coação."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -525,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Change ta réponse de contrainte avant de retirer ton appareil de récupé­ration."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Altere sua resposta de coação antes de remover o dispositivo de recupe­ração."
           }
         },
         "vi" : {
@@ -581,6 +641,12 @@
             "value" : "Le code de cet appareil de récupé­ration n’était pas valide. Numérise-le de nouveau."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O código desse dispositivo de recupe­ração não era válido. Escaneie de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -635,6 +701,12 @@
             "value" : "Cette clé ne correspond pas aux données scellées de ce téléphone, alors elle n’a pas été installée."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Essa chave não corresponde aos dados lacrados deste iPhone, então não foi instalada."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -687,6 +759,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun appareil de récupé­ration n’est configuré pour ce téléphone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone não tem dispositivo de recupe­ração configurado."
           }
         },
         "vi" : {

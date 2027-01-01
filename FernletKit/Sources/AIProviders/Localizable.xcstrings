@@ -41,6 +41,12 @@
             "value" : "L’assistant discret se repose pour aujourd’hui. Je réessaierai cette recette demain."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O ajudante discreto está descansando por hoje. Amanhã eu tento esta receita de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence est désactivée sur cet iPhone. Cette page ne peut donc pas être lue. Tu peux plutôt coller le texte de la recette."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Apple Intelligence está desativada neste iPhone, então não dá para ler esta página. Você pode colar o texto da receita."
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "La page n’a pas renvoyé de HTML lisible."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A página não retornou HTML legível."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de récupérer cette page de recette."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível carregar a página dessa receita."
           }
         },
         "vi" : {
@@ -257,6 +281,12 @@
             "value" : "Il manquait un nom ou des ingrédients à la recette extraite."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A receita extraída veio sem nome ou sem ingre­dientes."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le presse-papiers ne contient pas d’URL valide."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A área de transferência não contém um URL válido."
           }
         },
         "vi" : {
@@ -365,6 +401,12 @@
             "value" : "Apple Intelligence ne peut pas encore lire les recettes dans cette langue."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Apple Intelligence ainda não lê receitas neste idioma."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -417,6 +459,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence se prépare encore sur cet iPhone. Réessaie ce lien dans un petit moment."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Apple Intelligence ainda está sendo preparada neste iPhone. Tente este link de novo daqui a pouco."
           }
         },
         "vi" : {
@@ -473,6 +521,12 @@
             "value" : "L’extraction de recettes sur l’appareil n’est pas offerte sur cet appareil."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A extração de receitas no dispositivo não está disponível neste aparelho."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -525,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucune recette n’a pu être extraite de cette page."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível extrair uma receita dessa página."
           }
         },
         "vi" : {
@@ -581,6 +641,12 @@
             "value" : "Cette page est trop longue pour être lue sur cet iPhone. Colle plutôt le texte de la recette."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página é longa demais para ser lida neste iPhone. Cole o texto da receita."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -633,6 +699,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ça a pris trop de temps. Réessaie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demorou demais. Tente de novo."
           }
         },
         "vi" : {

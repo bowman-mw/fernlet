@@ -41,6 +41,12 @@
             "value" : "Impossible de créer l’activité."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível criar a ativi­dade."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Cette activité a expiré."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Essa ativi­dade expirou."
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Cette activité est complète."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta ativi­dade está cheia."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible d’accepter la demande."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível liberar a entrada."
           }
         },
         "vi" : {
@@ -328,6 +352,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Você pode organizar até %lld ativi­dade."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Você pode organizar até %lld ativi­dades."
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -380,6 +422,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Identité non disponible."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Identidade indisponível."
           }
         },
         "vi" : {
@@ -436,6 +484,12 @@
             "value" : "Cette invitation n’a pas pu être vérifiée."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível verificar esse convite."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -488,6 +542,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu participes déjà au nombre maximal d’activités."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você já entrou no número máximo de ativi­dades."
           }
         },
         "vi" : {
@@ -544,6 +604,12 @@
             "value" : "Impossible de mettre à jour l’activité."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível atualizar a ativi­dade."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -596,6 +662,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Un peu de chaleur est déjà en route pour %@. Un instant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Já há carinho a caminho para %@. Só um momento."
           }
         },
         "vi" : {
@@ -652,6 +724,12 @@
             "value" : "La connexion a été coupée : aucun cœur n’a été envoyé."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A conexão caiu. Nenhum coração foi enviado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -704,6 +782,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu viens d’envoyer un peu de chaleur à %@. Les cœurs se reposent quelques minutes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você acabou de enviar carinho para %@. Os corações descansam por alguns minutos."
           }
         },
         "vi" : {
@@ -760,6 +844,12 @@
             "value" : "Impossible d’envoyer ce cœur pour l’instant."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível enviar esse coração agora."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -812,6 +902,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de vérifier que c’est bien %@ : aucun cœur n’a été envoyé."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível verificar %@. Nenhum coração foi enviado."
           }
         },
         "vi" : {
@@ -868,6 +964,12 @@
             "value" : "Impossible de vérifier que c’est bien ton ami : aucun cœur n’a été envoyé."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível verificar esta pessoa. Nenhum coração foi enviado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -920,6 +1022,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ n’a pas répondu. Réessaie dans un instant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ não respondeu. Tente de novo daqui a pouco."
           }
         },
         "vi" : {
@@ -976,6 +1084,12 @@
             "value" : "Active les cœurs à proximité pour envoyer un peu de chaleur à %@."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ative os corações por perto para enviar um pouco de carinho para %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1028,6 +1142,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun cœur n’a été envoyé : la connexion a été coupée."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum coração foi enviado: a conexão caiu."
           }
         },
         "vi" : {
@@ -1084,6 +1204,12 @@
             "value" : "%@ n’est pas à proximité, et le cœur n’a pas pu être mis de côté pour l’instant. Réessaie dans un instant."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ não está por perto, e não foi possível guardar o coração agora. Tente de novo daqui a pouco."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1138,6 +1264,12 @@
             "value" : "%@ n’est pas à proximité en ce moment. Pour l’instant, les cœurs voyagent en personne."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ não está por perto agora. Por enquanto, os corações viajam pessoalmente."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1190,6 +1322,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de garder cette photo. Réessaie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível manter essa foto. Tente de novo."
           }
         },
         "vi" : {
@@ -1317,6 +1455,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Você compartilhou o máximo de %lld foto neste encontro."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Você compartilhou o máximo de %lld fotos neste encontro."
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1369,6 +1525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ami commun : %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Amizade em comum: %@"
           }
         },
         "vi" : {
@@ -1425,6 +1587,12 @@
             "value" : "Connexion à un autre Fernlet encore en cours. Le partage de recettes relie deux Fernlet à la fois."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda conectando a outro Fernlet. O comparti­lhamento de receitas liga dois Fernlets por vez."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1477,6 +1645,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible d’établir une connexion sécurisée avec %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível fazer uma conexão segura com %@."
           }
         },
         "vi" : {
@@ -1533,6 +1707,12 @@
             "value" : "Impossible d’envoyer cette recette."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível enviar essa receita."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1585,6 +1765,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ ne répond pas. Ce Fernlet est peut-être en train de partager avec quelqu’un d’autre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ não respondeu. Esse Fernlet pode estar ocupado compartilhando com outra pessoa."
           }
         },
         "vi" : {
@@ -1641,6 +1827,12 @@
             "value" : "Connexion établie avec %@. Le partage de recettes relie deux Fernlet à la fois."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexão ativa com %@. O comparti­lhamento de receitas liga dois Fernlets por vez."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1693,6 +1885,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Partage encore en cours avec %@. Le partage de recettes relie deux Fernlet à la fois."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda compartilhando com %@. O comparti­lhamento de receitas liga dois Fernlets por vez."
           }
         },
         "vi" : {
@@ -1749,6 +1947,12 @@
             "value" : "Ce Fernlet à proximité n’est plus disponible."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esse Fernlet por perto não está mais disponível."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1801,6 +2005,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Connexion à un autre Fernlet encore en cours. Le partage relie deux Fernlet à la fois."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda conectando a outro Fernlet. O comparti­lhamento liga dois Fernlets por vez."
           }
         },
         "vi" : {
@@ -1857,6 +2067,12 @@
             "value" : "Impossible d’envoyer cet entraî­nement."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível enviar esse treino."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1911,6 +2127,12 @@
             "value" : "Connexion établie avec %@. Le partage relie deux Fernlet à la fois."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexão ativa com %@. O comparti­lhamento liga dois Fernlets por vez."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1963,6 +2185,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Partage encore en cours avec %@. Le partage relie deux Fernlet à la fois."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda compartilhando com %@. O comparti­lhamento liga dois Fernlets por vez."
           }
         },
         "vi" : {

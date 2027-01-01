@@ -41,6 +41,12 @@
             "value" : "L’authentification biométrique a échoué."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A autenti­cação biométrica falhou."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "L’authentification biométrique n’est pas disponible."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A autenti­cação biométrica não está disponível."
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Fernlet n’a pas pu joindre le matériel sécurisé de cet appareil. Assure-toi que l’iPhone est déverrouillé et réessaie."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu acessar o hardware seguro deste dispositivo. Confira se o iPhone está desbloqueado e tente de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les données scellées ne peuvent plus être ouvertes sur cet appareil. Réinitialise le verrouil­lage de l’app pour continuer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os dados lacrados não podem mais ser abertos neste dispositivo. Redefina o bloqueio do app para continuar."
           }
         },
         "vi" : {
@@ -257,6 +281,12 @@
             "value" : "La clé enregistrée sur ce téléphone est dans un ancien format que Fernlet n’ouvre plus. Réinitialise le verrouil­lage de l’app pour continuer."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A chave salva neste iPhone está em um formato antigo que o Fernlet não abre mais. Redefina o bloqueio do app para continuar."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trop de tentatives. Réessaie dans %lld h."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas tentativas. Tente de novo em %lld h."
           }
         },
         "vi" : {
@@ -365,6 +401,12 @@
             "value" : "Trop de tentatives. Réessaie dans %lld min."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas tentativas. Tente de novo em %lld min."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -417,6 +459,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trop de tentatives. Réessaie dans %lld s."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas tentativas. Tente de novo em %lld s."
           }
         },
         "vi" : {
@@ -473,6 +521,12 @@
             "value" : "Fernlet ne peut pas ouvrir ceci pour l’instant. Réessaie dans un instant."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não consegue abrir isto agora. Tente de novo daqui a pouco."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -525,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "« Privé » n’est pas encore configuré sur cet iPhone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Privado” ainda não está configurado neste iPhone."
           }
         },
         "vi" : {
@@ -581,6 +641,12 @@
             "value" : "Erreur interne : %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erro interno: %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -633,6 +699,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Code incorrect."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código incorreto."
           }
         },
         "vi" : {
@@ -689,6 +761,12 @@
             "value" : "Échec de l’opération %1$@ du trousseau : %2$@ (%3$d)."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A operação %1$@ das Chaves falhou: %2$@ (%3$d)."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -741,6 +819,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Échec de l’opération %1$@ du trousseau (état %2$d)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A operação %1$@ das Chaves falhou com o status %2$d."
           }
         },
         "vi" : {
@@ -797,6 +881,12 @@
             "value" : "Le trousseau n’est pas disponible. Définis un code pour l’appareil et réessaie."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As Chaves não estão disponíveis. Defina um código no dispositivo e tente de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -849,6 +939,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "L’app est verrouillée."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O bloqueio do app está fechado."
           }
         },
         "vi" : {
@@ -905,6 +1001,12 @@
             "value" : "Le verrouil­lage de l’app n’est pas configuré."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O bloqueio do app não está configurado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -957,6 +1059,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a pas pu confirmer que c’est toi, alors le code n’a pas été défini."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu confirmar sua identidade, então o código não foi definido."
           }
         },
         "vi" : {
@@ -1013,6 +1121,12 @@
             "value" : "Fernlet doit vérifier les entrées privées de cet iPhone avant de définir un code."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet precisa verificar os registros privados deste iPhone antes de definir um código."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1065,6 +1179,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Désactiver le code retirerait ton appareil de récupé­ration, et il détient la seule clé de tes entrées d’avant ce verrouil­lage de l’app. Pour continuer, retire d’abord l’appareil de récupé­ration."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desativar o código removeria seu dispositivo de recupe­ração, e ele guarda a única chave dos seus registros anteriores a este bloqueio do app. Para seguir, remova primeiro o dispositivo de recupe­ração."
           }
         },
         "vi" : {
@@ -1121,6 +1241,12 @@
             "value" : "Trop de tentatives échouées. Réinitialise le verrouil­lage de l’app."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas tentativas incorretas. Redefina o bloqueio do app."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1173,6 +1299,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Confirme que c’est toi avant de définir un code."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confirme sua identidade antes de definir um código."
           }
         },
         "vi" : {
