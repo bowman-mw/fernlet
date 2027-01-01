@@ -333,6 +333,8 @@ final class FernletStore {
                 coachMeeting?.stop()
                 // A guided run outdoors: neither side keeps the other's line, and the run isn't measured partway.
                 guidedOutdoor.decoyChanged(during: guidedRunState)
+                // ...and its distance and climb leave the workout card at once.
+                guidedOutdoorCardMayHaveChanged()
                 workoutRoutesChanged()
                 decoyJournal = DecoyJournal()
                 decoyProgressPhotos = DecoyProgressPhotos()
@@ -1065,11 +1067,15 @@ final class FernletStore {
             self?.wantWorldMapsAhead(of: fix)
             self?.recordWorldWalk(fix)
             self?.guidedOutdoor.record(fix, in: self?.guidedRunState)
+            self?.guidedOutdoorCardMayHaveChanged()
             self?.noteWorldPlace(from: fix)
             self?.watchArrivalMayHaveChanged()
         }
         source.hotelOffers.onArrivalChange = { [weak self] in self?.watchArrivalMayHaveChanged() }
-        source.onGuidedLocationLost = { [weak self] in self?.guidedOutdoor.locationLost() }
+        source.onGuidedLocationLost = { [weak self] in
+            self?.guidedOutdoor.locationLost()
+            self?.guidedOutdoorCardMayHaveChanged()
+        }
         source.onVisit = { [weak self] visit in
             self?.worldPlaces.handleVisit(visit)
         }
@@ -5878,6 +5884,8 @@ final class FernletStore {
             guidedRunCues.runChanged(to: carriedHere)
             guidedZones.runChanged(to: carriedHere)
             guidedOutdoor.runChanged(to: carriedHere)
+            // Another run, a finished one, or none: what the card showed of the last one's distance is forgotten.
+            if oldValue?.sessionID != guidedRunState?.sessionID || guidedRunState?.isDone == true { guidedOutdoorCard.sent(nil) }
             if oldValue?.sessionID != guidedRunState?.sessionID || oldValue?.isDone != guidedRunState?.isDone { guidedPlanChangedForHouseholdGym() }
         }
     }
@@ -5909,6 +5917,9 @@ final class FernletStore {
     /// settable so a test can inject a director over its own clock.
     @ObservationIgnored lazy var guidedOutdoor = GuidedOutdoorDirector(
         recorder: guidedOutdoorRecorder, seams: guidedOutdoorSeams())
+    /// Paces the workout card's distance and climb outdoors (`GuidedOutdoorCard.swift`). In memory only. Internal and
+    /// settable so a test can inject one over its own clock.
+    @ObservationIgnored var guidedOutdoorCard = GuidedOutdoorCardPacer()
     /// The finish screen's higher-maximum card (`FernletStore+MaxHeartRate.swift`). In memory only.
     var maxHeartRateNotice: MaxHeartRateNotice?
     /// A cardio workout the Apple Watch carried, newly logged, whose higher maximum Move still has to look for
@@ -5969,6 +5980,19 @@ final class FernletStore {
     private func syncActivity(_ op: @escaping @Sendable () async -> Void) {
         let previous = activitySyncTask
         activitySyncTask = Task { await previous?.value; await op() }
+    }
+
+    /// Shows the live run `state` on the workout card, chained like every other update, with what only memory holds
+    /// laid over it: guided cardio's heart-rate cue and, outdoors, the distance and climb
+    /// (``takeGuidedOutdoorNumbers(for:)``), both read now. `requestingIfNone` first asks for the card again when none
+    /// is on screen.
+    func syncGuidedCard(_ state: GuidedWorkoutRunState, requestingIfNone: Bool = false) {
+        let zone = guidedZones.zone(for: state)
+        let outdoor = takeGuidedOutdoorNumbers(for: state)
+        syncActivity {
+            if requestingIfNone { await WorkoutLiveActivityController.startIfNoneOnScreen(state) }
+            await GuidedWorkoutActivityBridge.sync(to: state, zone: zone, outdoor: outdoor)
+        }
     }
 
     /// Reconstruct a `SessionSuggestion` from the active run so the guided sheet can RESUME it after a
@@ -6246,8 +6270,7 @@ final class FernletStore {
             syncActivity { await GuidedWorkoutActivityBridge.end() }
         } else {
             mirrorGuidedRunState(state)
-            let zone = guidedZones.zone(for: state)
-            syncActivity { await GuidedWorkoutActivityBridge.sync(to: state, zone: zone) }
+            syncGuidedCard(state)
         }
     }
 
@@ -6256,8 +6279,7 @@ final class FernletStore {
     /// it never lands out of order with a set or a rest. No-op without a live run.
     private func publishGuidedZone() {
         guard let state = guidedRunState, !state.isDone else { return }
-        let zone = guidedZones.zone(for: state)
-        syncActivity { await GuidedWorkoutActivityBridge.sync(to: state, zone: zone) }
+        syncGuidedCard(state)
     }
 
     /// Whether Fernlet may share workouts with Apple Health right now — the master and workout switches,
@@ -6296,11 +6318,7 @@ final class FernletStore {
         edit(&state)
         guidedRunState = state
         mirrorGuidedRunState(state)
-        if state.contentState != shown {
-            let snapshot = state
-            let zone = guidedZones.zone(for: snapshot)
-            syncActivity { await GuidedWorkoutActivityBridge.sync(to: snapshot, zone: zone) }
-        }
+        if state.contentState != shown { syncGuidedCard(state) }
     }
 
     /// Abandon the active run (the sheet's "End without logging"): nothing is logged. Clears the group
@@ -6406,11 +6424,7 @@ final class FernletStore {
             return
         }
         mirrorGuidedRunState(live)
-        let zone = guidedZones.zone(for: live)
-        syncActivity {
-            await WorkoutLiveActivityController.startIfNoneOnScreen(live)
-            await GuidedWorkoutActivityBridge.sync(to: live, zone: zone)
-        }
+        syncGuidedCard(live, requestingIfNone: true)
     }
 
     /// Log a finished guided run from its run state (works even after a cold launch, when the domain
@@ -9197,6 +9211,8 @@ final class FernletStore {
                 MainActor.assumeIsolated { self?.reconcileCookingRunFromAppGroup() }
             }
         }
+        // A Lock Screen button's update of the workout card asks this store for the distance and climb outdoors.
+        lendGuidedCardNumbers()
         if guidedIntentObserver == nil {
             guidedIntentObserver = NotificationCenter.default.addObserver(
                 forName: .guidedWorkoutRunAdvancedByIntent, object: nil, queue: .main

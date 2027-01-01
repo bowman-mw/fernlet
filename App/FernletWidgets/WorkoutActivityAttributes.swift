@@ -12,9 +12,10 @@
 // imports. The type is a byte-portable snapshot, exactly like the app-group JSON contracts alongside
 // it in WidgetSharedModels.swift. The rest timer ticks natively via `Text(timerInterval:)`, so the
 // ContentState only changes on discrete moves — a set, an exercise, a ±15 s rest adjustment, a weight
-// picked in the app — never per-second, never via push. The one exception is opt-in and bounded: during
-// guided cardio with a live heart rate, the app pushes a changed reading at most every five seconds
-// (`GuidedZoneDirector`), from its own process, still never via push.
+// picked in the app — never per-second, never via push. The two exceptions are bounded: during
+// guided cardio with a live heart rate (opt-in), the app pushes a changed reading at most every five seconds
+// (`GuidedZoneDirector`); and outdoors, a changed distance or climb at most every fifteen
+// (`GuidedOutdoorCardRule`). Both from its own process, still never via push.
 
 import ActivityKit
 import Foundation
@@ -42,10 +43,11 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
     ///
     /// Produced only by `GuidedWorkoutRunState.contentState` (the app-group run state's Live Activity
     /// mapping), so both drivers — the in-app guided sheet and the Lock Screen intents — publish
-    /// byte-identical snapshots. The one addition is the app's: during guided cardio it lays the live
-    /// heart-rate reading over ``zone`` (`GuidedWorkoutActivityBridge.sync(to:zone:)`), which the run
-    /// state never stores; a Lock Screen tap publishes the run's own zone (the talk test) until the
-    /// app's next reading.
+    /// byte-identical snapshots. Two additions are laid over it from the app's memory, which the run
+    /// state never stores (`GuidedWorkoutActivityBridge.sync(to:zone:outdoor:)`): during guided cardio
+    /// the live heart-rate reading over ``zone``, and outdoors the distance and climb in ``outdoor``. A
+    /// Lock Screen tap publishes the run's own zone (the talk test) until the app's next reading; it
+    /// keeps the distance and climb (``GuidedWorkoutCardMemory``).
     nonisolated struct ContentState: Codable, Hashable {
         /// The two-case rendering phase: `working` = doing a set (show set / reps), `resting` =
         /// between sets (show the countdown).
@@ -117,8 +119,11 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         var nextName: String? = nil
         /// Whether finishing this set finishes the workout. Nil in an older payload, where the counts say it.
         var isLastSet: Bool? = nil
-        /// A workout outdoors that this iPhone measures: how far it has gone and climbed. Nil indoors, before the
-        /// first good reading, for a run the Apple Watch carries, and in a payload from before the card showed them.
+        /// A workout outdoors that this iPhone measures: how far it has gone and climbed, present exactly when the
+        /// runner's own distance line has a distance. Nil indoors, before the first good reading, with Precise
+        /// Location off, off a measured part, for a run the Apple Watch carries, once the trace is dropped (a decoy
+        /// opening or closing), and in a payload from before the card showed them. From the app's memory only: never
+        /// in the run's app-group file.
         var outdoor: Outdoor? = nil
 
         /// The warm-up position when both halves are present and in order, else nil.

@@ -647,7 +647,8 @@ private struct WorkoutLockScreenView: View {
         }
     }
 
-    /// The exercise or "Rest", the set or next-up line, and last time's numbers or the heart rate.
+    /// The exercise or "Rest", the set or next-up line, and last time's numbers or the heart rate; at accessibility
+    /// text sizes a workout outdoors' distance and climb come last (``outdoorUnderTheLines``).
     private var leadingColumn: some View {
         VStack(alignment: .leading, spacing: 2) {
             if state.isPaused == true {
@@ -692,7 +693,18 @@ private struct WorkoutLockScreenView: View {
                     WorkoutZoneLine(zone: zone, color: look.soft)
                 }
             }
+            if let outdoor = outdoorUnderTheLines {
+                WorkoutOutdoorLine(outdoor: outdoor, ink: look.ink, climb: look.moss, tintsClimb: false)
+            }
         }
+    }
+
+    /// A workout outdoors' distance and climb when they go under the leading lines: at accessibility text sizes, on a
+    /// part with a countdown, a weight or "Paused" on the right. Under the countdown they took the width the
+    /// heart-rate line needs, which then lost its last words.
+    private var outdoorUnderTheLines: WorkoutRunOutdoor? {
+        guard typeSize.isAccessibilitySize, hasTrailing, let outdoor = state.outdoor, outdoor.isDrawn else { return nil }
+        return outdoor
     }
 
     /// Whether the part shows a countdown, a weight or "Paused" on the right.
@@ -702,9 +714,10 @@ private struct WorkoutLockScreenView: View {
     }
 
     /// The right side: the countdown (or weight, or "Paused") with a workout outdoors' distance and climb under it,
-    /// or those two alone, one over the other, on a part with nothing else there.
+    /// or those two alone, one over the other, on a part with nothing else there. At accessibility text sizes the
+    /// countdown stands alone and the two go under the leading lines (``outdoorUnderTheLines``).
     @ViewBuilder private var trailingStack: some View {
-        if let outdoor = state.outdoor, outdoor.isDrawn {
+        if let outdoor = state.outdoor, outdoor.isDrawn, outdoorUnderTheLines == nil {
             if hasTrailing {
                 VStack(alignment: .trailing, spacing: 1) {
                     trailingColumn

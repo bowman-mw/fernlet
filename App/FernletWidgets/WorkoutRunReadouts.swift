@@ -102,8 +102,9 @@ nonisolated struct WorkoutRunLoad: Codable, Hashable {
 
 /// How far a guided workout outdoors has gone and climbed, beside its current part (hike Live Activity step 6).
 ///
-/// Numbers only, never a place or a piece of the line. Every field is optional, so a payload missing one, or
-/// the whole `outdoor` key, still decodes. The widget words them as the walk card does (``WalkCardText``).
+/// Numbers only, never a place or a piece of the line, and a climb only, never a descent. Every field is optional,
+/// so a payload missing one, or the whole `outdoor` key, still decodes. The widget words them as the walk card does
+/// (`WalkCardText`). The app fills them from memory at each update of the card and stores them nowhere.
 nonisolated struct WorkoutRunOutdoor: Codable, Hashable {
     /// The metres covered so far; nil before the first good reading.
     var metres: Double?

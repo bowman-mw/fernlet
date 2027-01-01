@@ -11,6 +11,7 @@
 //  `WorldWalkRecorder`, and the saved line is the one `WorldRouteStore`. No place, distance or climb is ever put
 //  in the run's app-group file: it only says that the person chose to be outdoors
 //  (`GuidedWorkoutRunState.outdoorRaw`).
+//  The workout's Live Activity shows the distance and the climb from this memory alone (`GuidedOutdoorCard.swift`).
 //
 
 import FernletDomainModel
@@ -107,6 +108,9 @@ final class GuidedOutdoorDirector {
     private(set) var metres: Double?
     /// The run whose line is being recorded, or waits for its finish to be logged.
     private(set) var tracedRunID: UUID?
+    /// The metres climbed so far that later readings can't take back (``WorldWalkRecorder/liveClimb``), for the workout
+    /// card: nil until the heights can be trusted, and with no trace. It never goes down, and is never a descent.
+    var climbed: Double? { tracedRunID == nil ? nil : recorder.liveClimb?.up }
 
     @ObservationIgnored private let recorder: WorldWalkRecorder
     @ObservationIgnored private let seams: Seams

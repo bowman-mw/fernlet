@@ -160,6 +160,59 @@
         }
       }
     },
+    "%@, up %@" : {
+      "comment" : "VoiceOver, a guided workout outdoors on its Live Activity, as in '1.2 miles, up 310 feet'. The arguments are the distance and the climb, each with its unit spelled out.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@ bergauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, up %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, subida %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, subida %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, subida %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, montée : %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, subida de %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, lên %2$@"
+          }
+        }
+      }
+    },
     "%@, up %@, down %@" : {
       "comment" : "VoiceOver, the walk Live Activity's numbers, as in '2.4 miles, up 840 feet, down 120 feet'. The arguments are the distance, the climb and the descent, each with its unit spelled out.",
       "localizations" : {
