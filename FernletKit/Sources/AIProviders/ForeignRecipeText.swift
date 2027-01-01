@@ -44,6 +44,7 @@ public nonisolated enum ForeignRecipeText {
 
     /// The lines of `text`. `words` nil reads the numbers and units every language shares.
     public static func lines(of text: String, words: RecipeSourceWords?) -> [Line] {
+        if words?.code == RecipeSourceWords.chinese.code { return ChineseRecipeText.lines(of: text) }
         var section = Section.none
         var result: [Line] = []
         // R2: at most `maxLines`.

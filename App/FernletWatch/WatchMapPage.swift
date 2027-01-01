@@ -157,7 +157,7 @@ struct WatchMapTopCredit: View {
             WatchMapShade(isDeep: true).opacity(isShown ? 1 : 0)
             if isShown {
                 Text(verbatim: WatchMapRules.credit)
-                    .font(.custom("DMSans-14ptMedium", size: 9.5, relativeTo: .caption2))
+                    .font(.custom(BodyFace.medium, size: 9.5, relativeTo: .caption2))
                     .dynamicTypeSize(...DynamicTypeSize.large)
                     .foregroundStyle(WatchLook.ink)
                     .lineLimit(1)
@@ -225,7 +225,7 @@ struct WatchScaleBarView: View {
 
     var body: some View {
         VStack(spacing: 1) {
-            Text(verbatim: text).font(.custom("DMSans-Bold", size: 12, relativeTo: .caption2)).lineLimit(1).fixedSize()
+            Text(verbatim: text).font(.custom(BodyFace.bold, size: 12, relativeTo: .caption2)).lineLimit(1).fixedSize()
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             WatchScaleBarShape().stroke(WatchMapLook.barInk, lineWidth: 2).frame(width: bar.points, height: 4)
         }

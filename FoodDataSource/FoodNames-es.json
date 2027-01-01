@@ -1213,6 +1213,12 @@
 "Antipasto with ham, fish, cheese, vegetables": [
 "Antipasto con jamón, pescado, queso, verduras"
 ],
+"Ants climbing a tree (glass noodles with ground pork; mayi shang shu)": [
+"Hormigas subiendo al árbol (fideos de cristal con cerdo picado; mayi shang shu)",
+{
+"mx": "Hormigas subiendo al árbol (fideos de cristal con cerdo molido; mayi shang shu)"
+}
+],
 "Apple & Cheese Tray": [
 "Bandeja de manzana y queso",
 {
@@ -4402,6 +4408,15 @@
 "Baobab powder": [
 "Baobab en polvo"
 ],
+"Baozi, pork (steamed bun with pork filling; zhurou baozi)": [
+"Baozi de cerdo (panecillo al vapor relleno)"
+],
+"Baozi, vegetable (greens, mushroom and tofu; sucai bao)": [
+"Baozi de verduras (panecillo al vapor con setas y tofu)",
+{
+"mx": "Baozi de verduras (panecillo al vapor con hongos y tofu)"
+}
+],
 "Barbacoa, beef (slow-cooked shredded beef; barbacoa de res)": [
 "Barbacoa de res"
 ],
@@ -4748,6 +4763,12 @@
 "Brotes de judía mungo, crudos",
 {
 "mx": "Germinado de frijol mungo, crudo"
+}
+],
+"Bean sprouts, stir-fried with vinegar (chao douya)": [
+"Brotes de soja salteados con vinagre (chao douya)",
+{
+"mx": "Germen de soya salteado con vinagre (chao douya)"
 }
 ],
 "Beans and brown rice": [
@@ -5860,6 +5881,12 @@
 "mx": "Carne de res con fideos, sin salsa"
 }
 ],
+"Beef and potato stew, Chinese style (tudou dun niurou)": [
+"Estofado chino de ternera con patatas (tudou dun niurou)",
+{
+"mx": "Guisado chino de res con papas (tudou dun niurou)"
+}
+],
 "Beef and potatoes with cheese sauce": [
 "Carne de vacuno con patatas con salsa de queso",
 {
@@ -5968,10 +5995,22 @@
 "mx": "Carne de res como ingrediente en recetas"
 }
 ],
+"Beef brisket with tomato (fanqie niunan)": [
+"Falda de ternera con tomate (fanqie niunan)",
+{
+"mx": "Pecho de res con jitomate (fanqie niunan)"
+}
+],
 "Beef burgundy": [
 "Carne de vacuno a la borgoñona",
 {
 "mx": "Carne de res a la borgoñona"
+}
+],
+"Beef chow fun (dry-fried rice noodles; ganchao niuhe)": [
+"Fideos de arroz salteados con ternera (ganchao niuhe)",
+{
+"mx": "Fideos de arroz salteados con res (ganchao niuhe)"
 }
 ],
 "Beef chow mein or chop suey with noodles": [
@@ -6028,7 +6067,7 @@
 "mx": "Coditos con carne de res y salsa de jitomate, platillo congelado, bajo en grasa"
 }
 ],
-"Beef pho (phở bò)": [
+"Beef pho (phở bò; phở)": [
 "Sopa pho de ternera (phở bò)",
 {
 "mx": "Sopa pho de res (phở bò)"
@@ -13240,6 +13279,12 @@
 "mx": "Bistec de filete de res crudo"
 }
 ],
+"Beef-filled flatbread (niurou xianbing)": [
+"Pan plano relleno de ternera (niurou xianbing)",
+{
+"mx": "Pan plano relleno de res (niurou xianbing)"
+}
+],
 "Beer": [
 "Cerveza"
 ],
@@ -14884,6 +14929,9 @@
 "Big Mac (McDonalds)": [
 "Big Mac (McDonalds)"
 ],
+"Big plate chicken, Xinjiang (dapanji)": [
+"Pollo en plato grande de Xinjiang (dapanji)"
+],
 "Birria broth (consomé, with a little beef; consomé de birria)": [
 "Consomé de birria"
 ],
@@ -15364,6 +15412,9 @@
 "mx": "Cerdo cocido en rebanadas (thịt luộc)"
 }
 ],
+"Bok choy, stir-fried (qingchao xiaobaicai)": [
+"Bok choy salteado (qingchao xiaobaicai)"
+],
 "Bologna": [
 "Mortadela (bologna)"
 ],
@@ -15466,8 +15517,44 @@
 "Brains": [
 "Sesos"
 ],
+"Braised beef noodle soup (hongshao niurou mian)": [
+"Sopa de fideos con ternera estofada (hongshao niurou mian)",
+{
+"mx": "Sopa de fideos con res guisada (hongshao niurou mian)"
+}
+],
+"Braised chicken with potato and mushroom (huangmen ji)": [
+"Pollo estofado con patata y setas (huangmen ji)",
+{
+"mx": "Pollo guisado con papa y hongos (huangmen ji)"
+}
+],
+"Braised eggplant (hongshao qiezi)": [
+"Berenjena estofada (hongshao qiezi)",
+{
+"mx": "Berenjena guisada (hongshao qiezi)"
+}
+],
+"Braised pig's feet (hongshao zhuti)": [
+"Manitas de cerdo estofadas (hongshao zhuti)",
+{
+"mx": "Patitas de cerdo guisadas (hongshao zhuti)"
+}
+],
 "Braised pork and eggs in coconut water (thịt kho trứng; thịt kho tàu)": [
 "Cerdo y huevos guisados en agua de coco (thịt kho trứng)"
+],
+"Braised pork over rice (lurou fan)": [
+"Arroz con cerdo estofado (lurou fan)",
+{
+"mx": "Arroz con cerdo guisado (lurou fan)"
+}
+],
+"Braised prawns (youmen daxia)": [
+"Langostinos estofados (youmen daxia)",
+{
+"mx": "Camarones guisados (youmen daxia)"
+}
 ],
 "Brandy": [
 "Brandy"
@@ -16525,6 +16612,9 @@
 "Broccoli slaw salad": [
 "Ensalada de brócoli rallado (broccoli slaw)"
 ],
+"Broccoli with garlic (suanrong xilanhua)": [
+"Brócoli con ajo (suanrong xilanhua)"
+],
 "Broccoli, Chinese, cooked": [
 "Brócoli, chino, cocinado"
 ],
@@ -16716,6 +16806,9 @@
 ],
 "Bubbaloo Gum": [
 "Chicle Bubbaloo"
+],
+"Bubble tea with milk and tapioca pearls (zhenzhu naicha)": [
+"Té de burbujas con leche y perlas de tapioca (zhenzhu naicha)"
 ],
 "Buckwheat": [
 "Trigo sarraceno"
@@ -18760,6 +18853,12 @@
 "mx": "Fruta cristalizada"
 }
 ],
+"Candied sweet potato (basi digua)": [
+"Boniato caramelizado (basi digua)",
+{
+"mx": "Camote caramelizado (basi digua)"
+}
+],
 "Candies, 5TH AVENUE Candy Bar": [
 "Golosinas, barrita 5TH AVENUE",
 {
@@ -20176,6 +20275,9 @@
 "mx": "Jugo de apio"
 }
 ],
+"Celery with dried tofu (qincai chao xianggan)": [
+"Apio con tofu seco (qincai chao xianggan)"
+],
 "Celery, boiled, drained": [
 "Apio, cocido, escurrido"
 ],
@@ -20205,6 +20307,9 @@
 ],
 "Cemita, beef milanesa (sesame roll, avocado, string cheese, chipotle; cemita de milanesa)": [
 "Cemita de milanesa"
+],
+"Century egg, duck (pidan; songhua dan)": [
+"Huevo centenario, de pato (pidan; songhua dan)"
 ],
 "Cereal or Granola bar, NFS": [
 "Barrita de cereales o granola, sin especificar",
@@ -24178,6 +24283,12 @@
 "Chicken feet": [
 "Patas de pollo"
 ],
+"Chicken feet in black bean sauce (chizhi fengzhua)": [
+"Patas de pollo en salsa de judía negra (chizhi fengzhua)",
+{
+"mx": "Patas de pollo en salsa de frijol negro (chizhi fengzhua)"
+}
+],
 "Chicken fillet biscuit, from fast food": [
 "Panecillo (biscuit) con filete de pollo, de comida rápida",
 {
@@ -24990,6 +25101,12 @@
 ],
 "Chicken spread": [
 "Paté de pollo para untar"
+],
+"Chicken stewed with mushrooms (xiaoji dun mogu)": [
+"Pollo estofado con setas (xiaoji dun mogu)",
+{
+"mx": "Pollo guisado con hongos (xiaoji dun mogu)"
+}
 ],
 "Chicken tenders or strips, NFS": [
 "Tiras de pollo (tenders o strips), sin especificar"
@@ -26686,6 +26803,12 @@
 "Chitterlings": [
 "Tripas de cerdo"
 ],
+"Chive pocket (chive and egg turnover; jiucai hezi)": [
+"Empanada de cebollino chino y huevo (jiucai hezi)",
+{
+"mx": "Empanada de cebollín chino y huevo (jiucai hezi)"
+}
+],
 "Chives, freeze-dried": [
 "Cebollino, liofilizado",
 {
@@ -26923,6 +27046,9 @@
 "Chokecherries, raw, pitted (Shoshone Bannock)": [
 "Cerezas de Virginia (chokecherries), crudas, sin hueso (Shoshone Bannock)"
 ],
+"Chongqing chili chicken (laziji)": [
+"Pollo con chiles de Chongqing (laziji)"
+],
 "Chop suey, with meat, canned": [
 "Chop suey, con carne, en conserva"
 ],
@@ -27084,6 +27210,9 @@
 {
 "mx": "Mezcla clásica de verduras, congelada, cocinada, sin grasa agregada"
 }
+],
+"Claypot rice with cured sausage (lawei baozaifan)": [
+"Arroz en cazuela de barro con salchicha curada (lawei baozaifan)"
 ],
 "Clear shrimp and pork dumplings (bánh bột lọc)": [
 "Empanadillas transparentes de gambas y cerdo (bánh bột lọc)",
@@ -27724,10 +27853,25 @@
 "Coffee, pre-sweetened with sugar": [
 "Café, ya azucarado"
 ],
+"Cola chicken wings (kele jichi)": [
+"Alitas de pollo a la cola (kele jichi)"
+],
 "Cold Brew Premium Coffee Drink With Cream": [
 "Bebida premium de café en frío (cold brew) con nata",
 {
 "mx": "Bebida premium de café en frío (cold brew) con crema"
+}
+],
+"Cold starch jelly with chili oil (liangfen)": [
+"Gelatina fría de almidón con aceite de chile (liangfen)"
+],
+"Cold tofu with preserved egg (pidan doufu)": [
+"Tofu frío con huevo centenario (pidan doufu)"
+],
+"Cold tofu with scallion (xiaocong ban doufu)": [
+"Tofu frío con cebolleta (xiaocong ban doufu)",
+{
+"mx": "Tofu frío con cebollita de cambray (xiaocong ban doufu)"
 }
 ],
 "Coleslaw": [
@@ -27840,6 +27984,9 @@
 {
 "mx": "Congee (atole de arroz)"
 }
+],
+"Congee, preserved egg and pork (pidan shourou zhou)": [
+"Congee con huevo centenario y cerdo"
 ],
 "Congee, with egg": [
 "Congee (gachas de arroz), con huevo",
@@ -30901,6 +31048,9 @@
 "mx": "Cuernitos (croissants), de queso"
 }
 ],
+"Crossing-the-bridge rice noodles (guoqiao mixian)": [
+"Fideos de arroz «cruzando el puente» (guoqiao mixian)"
+],
 "Croutons": [
 "Picatostes",
 {
@@ -31141,6 +31291,15 @@
 "mx": "Pepino, con cáscara, crudo"
 }
 ],
+"Cumin lamb (ziran yangrou)": [
+"Cordero al comino (ziran yangrou)"
+],
+"Cured pork belly (larou)": [
+"Panceta de cerdo curada (larou)",
+{
+"mx": "Tocino de cerdo curado (larou)"
+}
+],
 "Cured pork belly (panceta curada)": [
 "Panceta curada"
 ],
@@ -31170,6 +31329,9 @@
 {
 "mx": "Natilla (custard)"
 }
+],
+"Custard bun (naihuangbao)": [
+"Panecillo al vapor de crema (naihuangbao)"
 ],
 "Custard-apple, (bullock's-heart), raw": [
 "Anona, (corazón de buey), cruda"
@@ -31461,6 +31623,9 @@
 ],
 "Dal": [
 "Dal"
+],
+"Dan dan noodles (dandan mian)": [
+"Fideos dan dan (dandan mian)"
 ],
 "Dandelion greens, cooked": [
 "Hojas de diente de león, cocinadas"
@@ -31975,6 +32140,12 @@
 "Desserts, rennin, vanilla, dry mix": [
 "Postres, con cuajo (rennin), de vainilla, mezcla en polvo"
 ],
+"Di san xian (fried potato, eggplant and pepper)": [
+"Di san xian (patata, berenjena y pimiento fritos)",
+{
+"mx": "Di san xian (papa, berenjena y pimiento fritos)"
+}
+],
 "Dill weed, fresh": [
 "Eneldo fresco"
 ],
@@ -32151,6 +32322,9 @@
 {
 "mx": "Hamburguesa doble, en bollo blanco, con 2 carnes chicas"
 }
+],
+"Double-skin milk (shuangpi nai)": [
+"Leche de doble capa (shuangpi nai)"
 ],
 "Doughnut (donut), cake-type, chocolate, sugared or glazed": [
 "Dónut, tipo bizcocho, de chocolate, azucarado o glaseado",
@@ -32449,6 +32623,9 @@
 "Duck and bamboo shoot noodle soup (bún măng vịt)": [
 "Sopa de fideos con pato y brotes de bambú (bún măng vịt)"
 ],
+"Duck blood, raw (yaxue)": [
+"Sangre de pato, cruda (yaxue)"
+],
 "Duck egg, cooked": [
 "Huevo de pata, cocinado",
 {
@@ -32619,6 +32796,9 @@
 ],
 "Egg foo yung, NFS": [
 "Egg foo yung, sin especificar"
+],
+"Egg fried rice (dan chaofan)": [
+"Arroz frito con huevo (dan chaofan)"
 ],
 "Egg omelet or scrambled egg, NS as to fat": [
 "Tortilla francesa o huevos revueltos, sin especificar la grasa",
@@ -33388,6 +33568,9 @@
 "mx": "Sustituto de huevo, en polvo"
 }
 ],
+"Egg tart (danta)": [
+"Tartaleta de huevo china (danta)"
+],
 "Egg white omelet, scrambled, or fried, NS as to fat": [
 "Tortilla francesa de claras, revuelta o frita, sin especificar grasa",
 {
@@ -33730,6 +33913,9 @@
 "Egg, yolk, raw, frozen, sugared, pasteurized": [
 "Yema de huevo, cruda, congelada, azucarada, pasteurizada"
 ],
+"Egg-filled flatbread (jidan guanbing)": [
+"Pan plano relleno de huevo (jidan guanbing)"
+],
 "Eggnog": [
 "Ponche de huevo (eggnog)",
 {
@@ -33808,6 +33994,12 @@
 "Eggplant, raw": [
 "Berenjena cruda"
 ],
+"Eggs with garlic chives (jiucai chao jidan)": [
+"Huevos con cebollino chino (jiucai chao jidan)",
+{
+"mx": "Huevos con cebollín chino (jiucai chao jidan)"
+}
+],
 "Eggs, Grade A, Large, egg white": [
 "Huevos, categoría A, grandes, clara de huevo"
 ],
@@ -33819,6 +34011,12 @@
 ],
 "Eggs, scrambled, frozen mixture": [
 "Huevos, revueltos, mezcla congelada"
+],
+"Eight-treasure porridge (babao zhou)": [
+"Gachas de los ocho tesoros (babao zhou)",
+{
+"mx": "Atole de los ocho tesoros (babao zhou)"
+}
 ],
 "Einkorn, grain, dry, raw": [
 "Escaña (einkorn), grano, seco, crudo"
@@ -34998,6 +35196,9 @@
 {
 "mx": "Pescado con salsa de crema o blanca, no de atún ni langosta"
 }
+],
+"Fish with pickled mustard greens (suancai yu)": [
+"Pescado con mostaza encurtida (suancai yu)"
 ],
 "Fish with tomato-based sauce": [
 "Pescado con salsa a base de tomate",
@@ -37156,6 +37357,9 @@
 "Fried mushrooms": [
 "Champiñones fritos"
 ],
+"Fried noodles with egg (jidan chaomian)": [
+"Fideos salteados con huevo (jidan chaomian)"
+],
 "Fried okra": [
 "Okra frita"
 ],
@@ -37167,6 +37371,9 @@
 {
 "mx": "Cubos fritos de harina de arroz con huevo (bột chiên)"
 }
+],
+"Fried rice vermicelli (chao mifen)": [
+"Fideos finos de arroz salteados (chao mifen)"
 ],
 "Fried seafood sandwich": [
 "Sándwich de marisco frito",
@@ -37182,6 +37389,12 @@
 ],
 "Fried spring rolls with pork (chả giò; nem rán)": [
 "Rollitos fritos de cerdo (chả giò)"
+],
+"Fried sticky rice cake with brown sugar (hongtang ciba)": [
+"Pastel frito de arroz glutinoso con azúcar moreno (hongtang ciba)",
+{
+"mx": "Pastel frito de arroz glutinoso con azúcar mascabado (hongtang ciba)"
+}
 ],
 "Fried stuffed potatoes, Puerto Rican style": [
 "Patatas rellenas fritas, estilo puertorriqueño",
@@ -37200,6 +37413,9 @@
 {
 "mx": "Tofu frito en salsa de jitomate (đậu phụ sốt cà chua)"
 }
+],
+"Fried wheat gluten, unseasoned (you mianjin)": [
+"Gluten de trigo frito, sin condimentar (you mianjin)"
 ],
 "Frijoles charros (pinto beans with bacon, chorizo and tomato)": [
 "Frijoles charros"
@@ -40834,6 +41050,9 @@
 "Guavas, strawberry, raw": [
 "Guayabas, de fresa, crudas"
 ],
+"Guilin rice noodles (Guilin mifen)": [
+"Fideos de arroz de Guilin (Guilin mifen)"
+],
 "Guinea hen, meat and skin, raw": [
 "Pintada (gallina de Guinea), carne y piel, cruda",
 {
@@ -40868,6 +41087,12 @@
 "Gomas, gomas de semillas (incluye garrofín y guar)",
 {
 "mx": "Gomas, gomas de semillas (incluye algarrobo y guar)"
+}
+],
+"Guotie (pan-fried pork dumplings)": [
+"Guotie (empanadillas de cerdo a la plancha)",
+{
+"mx": "Guotie (dumplings de cerdo a la plancha)"
 }
 ],
 "Gyro sandwich": [
@@ -40926,6 +41151,9 @@
 {
 "mx": "HUNGRY MAN, bistec Salisbury con gravy, congelado, sin preparar"
 }
+],
+"Hairtail, raw (daiyu)": [
+"Pez sable, crudo (daiyu)"
 ],
 "Hake fillets, frozen, raw (merluza; merluza congelada)": [
 "Merluza congelada"
@@ -41260,8 +41488,20 @@
 "mx": "Hamburguesa, en bollo blanco, con 1 carne chica"
 }
 ],
+"Hand-torn cabbage, stir-fried (shousi baocai)": [
+"Repollo salteado (shousi baocai)",
+{
+"mx": "Col salteada (shousi baocai)"
+}
+],
 "Hanoi turmeric fish with dill (chả cá; chả cá Lã Vọng)": [
 "Pescado con cúrcuma y eneldo de Hanói (chả cá Lã Vọng)"
+],
+"Har gow (steamed shrimp dumplings)": [
+"Har gow (empanadillas de gambas al vapor)",
+{
+"mx": "Har gow (dumplings de camarón al vapor)"
+}
 ],
 "Hard cider": [
 "Sidra (con alcohol)"
@@ -41286,6 +41526,12 @@
 ],
 "Haw, scarlet, meat and skin, raw": [
 "Fruto del espino (haw), escarlata, carne y piel, crudo"
+],
+"Hawthorn, dried (shanzha gan)": [
+"Espino chino, desecado (shanzha gan)",
+{
+"mx": "Tejocote chino, seco (shanzha gan)"
+}
 ],
 "Hayacas, Puerto Rican style": [
 "Hayacas, estilo puertorriqueño"
@@ -41337,6 +41583,9 @@
 ],
 "Hollandaise sauce": [
 "Salsa holandesa"
+],
+"Home-style tofu (jiachang doufu)": [
+"Tofu casero (jiachang doufu)"
 ],
 "Hominy, canned, white": [
 "Maíz nixtamalizado (hominy), en conserva, blanco",
@@ -41418,6 +41667,15 @@
 ],
 "Hot Thai sauce": [
 "Salsa tailandesa picante"
+],
+"Hot and sour glass noodles (suanla fen)": [
+"Fideos de cristal agripicantes (suanla fen)"
+],
+"Hot and sour shredded potato (suanla tudousi)": [
+"Tiras de patata agripicantes (suanla tudousi)",
+{
+"mx": "Tiras de papa agripicantes (suanla tudousi)"
+}
 ],
 "Hot chocolate / cocoa, NFS": [
 "Chocolate caliente / cacao, sin especificar",
@@ -41712,6 +41970,12 @@
 {
 "mx": "Salchicha vegetariana para hot dog"
 }
+],
+"Hot dry noodles, Wuhan (reganmian)": [
+"Fideos secos calientes de Wuhan (reganmian)"
+],
+"Hot oil noodles, Shaanxi (youpo mian)": [
+"Fideos con aceite caliente de Shaanxi (youpo mian)"
 ],
 "Hot pepper sauce": [
 "Salsa picante de chile"
@@ -43036,6 +43300,24 @@
 "Jew's ear, (pepeao), raw": [
 "Oreja de Judas, (pepeao), cruda"
 ],
+"Jianbing guozi (egg crepe with fried dough)": [
+"Jianbing guozi (crep de huevo con masa frita)",
+{
+"mx": "Jianbing guozi (crepa de huevo con masa frita)"
+}
+],
+"Jiaozi, chive and egg (boiled dumplings; jiucai jidan shuijiao)": [
+"Jiaozi de cebollino chino y huevo (empanadillas hervidas)",
+{
+"mx": "Jiaozi de cebollín chino y huevo (dumplings hervidos)"
+}
+],
+"Jiaozi, pork and cabbage (boiled dumplings; zhurou baicai shuijiao)": [
+"Jiaozi de cerdo y col china (empanadillas hervidas)",
+{
+"mx": "Jiaozi de cerdo y col china (dumplings hervidos)"
+}
+],
 "Jicama, raw": [
 "Jícama, cruda"
 ],
@@ -43429,6 +43711,9 @@
 "mx": "Keikitos (panquecitos), producto de panadería latina"
 }
 ],
+"Kelp salad (liangban haidai si)": [
+"Ensalada de alga kelp (liangban haidai si)"
+],
 "Ketchup": [
 "Kétchup",
 {
@@ -43719,6 +44004,12 @@
 {
 "mx": "Brocheta de cordero con verduras, sin papas"
 }
+],
+"Lamb skewers (yangrou chuan)": [
+"Brochetas de cordero (yangrou chuan)"
+],
+"Lamb soup with torn flatbread (yangrou paomo)": [
+"Sopa de cordero con pan desmenuzado (yangrou paomo)"
 ],
 "Lamb, Australian, ground,  85% lean / 15% fat, raw": [
 "Cordero, australiano, picado, 85% magro / 15% grasa, crudo",
@@ -45244,6 +45535,12 @@
 "mx": "Quelites cenizos (lambsquarters), al vapor (indígenas de las Llanuras del Norte)"
 }
 ],
+"Lanzhou beef noodle soup (Lanzhou niurou mian)": [
+"Sopa de fideos con ternera de Lanzhou",
+{
+"mx": "Sopa de fideos con res de Lanzhou"
+}
+],
 "Lara Chocolate Coconut Cashew & Almond Butter": [
 "Crema de anacardo y almendra con chocolate y coco Lara",
 {
@@ -45625,6 +45922,12 @@
 "Lentils, sprouted, raw": [
 "Lentejas, germinadas, crudas"
 ],
+"Lettuce in oyster sauce (haoyou shengcai)": [
+"Lechuga en salsa de ostras (haoyou shengcai)",
+{
+"mx": "Lechuga en salsa de ostión (haoyou shengcai)"
+}
+],
 "Lettuce, Boston, raw": [
 "Lechuga, Boston, cruda"
 ],
@@ -46002,6 +46305,9 @@
 {
 "mx": "Limones crudos"
 }
+],
+"Lion's head meatballs (shizitou)": [
+"Albóndigas «cabeza de león» (shizitou)"
 ],
 "Liqueur": [
 "Licor"
@@ -46548,6 +46854,12 @@
 {
 "mx": "Manicotti (pasta rellena), rellenos de verduras y queso, con salsa de jitomate, sin carne"
 }
+],
+"Mantou (plain steamed bun)": [
+"Mantou (panecillo chino al vapor)"
+],
+"Mapo tofu": [
+"Tofu mapo"
 ],
 "Marabou Chocolate Tablet Dark": [
 "Tableta de chocolate negro Marabou",
@@ -47686,6 +47998,9 @@
 "Milk substitutes, fluid, with lauric acid oil": [
 "Sustitutos de la leche, líquidos, con aceite de ácido láurico"
 ],
+"Milk tea, sweet, without pearls (naicha)": [
+"Té con leche dulce, sin perlas (naicha)"
+],
 "Milk, NFS": [
 "Leche, sin especificar"
 ],
@@ -48220,6 +48535,12 @@
 "Millet flour": [
 "Harina de mijo"
 ],
+"Millet porridge (xiaomi zhou)": [
+"Gachas de mijo (xiaomi zhou)",
+{
+"mx": "Atole de mijo (xiaomi zhou)"
+}
+],
 "Millet, cooked": [
 "Mijo, cocinado"
 ],
@@ -48535,6 +48856,12 @@
 "mx": "Cerdo Moo Shu, sin crepa china"
 }
 ],
+"Mooncake, red bean (dousha yuebing)": [
+"Pastel de luna de judía roja (dousha yuebing)",
+{
+"mx": "Pastel de luna de frijol rojo (dousha yuebing)"
+}
+],
 "Moose": [
 "Alce"
 ],
@@ -48609,6 +48936,9 @@
 ],
 "Mousse": [
 "Mousse"
+],
+"Mouthwatering chicken (cold chicken in chili oil; koushui ji)": [
+"Pollo frío en aceite de chile (koushui ji)"
 ],
 "Mozzarella cheese, tomato, and basil, with oil and vinegar dressing": [
 "Queso mozzarella, tomate y albahaca, con aliño de aceite y vinagre",
@@ -48891,6 +49221,18 @@
 ],
 "Multiple meat sandwich wrap": [
 "Wrap de varias carnes"
+],
+"Mung bean cake (ludou gao)": [
+"Pastelito de judía mungo (ludou gao)",
+{
+"mx": "Pastelito de frijol mungo (ludou gao)"
+}
+],
+"Mung bean soup, sweet (ludou tang)": [
+"Sopa dulce de judía mungo (ludou tang)",
+{
+"mx": "Sopa dulce de frijol mungo (ludou tang)"
+}
 ],
 "Mung bean sweet soup (chè đậu xanh)": [
 "Sopa dulce de judías mungo (chè đậu xanh)",
@@ -53029,6 +53371,12 @@
 "mx": "Ensalada de chícharos con queso"
 }
 ],
+"Pea shoots, raw (wandou miao)": [
+"Brotes de guisante, crudos (wandou miao)",
+{
+"mx": "Brotes de chícharo, crudos (wandou miao)"
+}
+],
 "Peach nectar": [
 "Néctar de melocotón",
 {
@@ -54021,6 +54369,12 @@
 ],
 "Pectin, unsweetened, dry mix": [
 "Pectina, sin azúcar, mezcla en polvo"
+],
+"Peking duck in pancakes (Beijing kaoya juanbing)": [
+"Pato pekinés en crepes (Beijing kaoya juanbing)",
+{
+"mx": "Pato pekinés en crepas (Beijing kaoya juanbing)"
+}
 ],
 "Pepeao, dried": [
 "Pepeao (oreja de Judas), seca"
@@ -56032,6 +56386,9 @@
 "Pizza, with pepperoni, from school lunch, medium crust": [
 "Pizza, con pepperoni, de comedor escolar, masa mediana"
 ],
+"Plain noodle soup (yangchun mian)": [
+"Sopa sencilla de fideos (yangchun mian)"
+],
 "Plain sweetened yogurt, Spain (yogur natural azucarado)": [
 "Yogur natural azucarado"
 ],
@@ -56590,6 +56947,12 @@
 "mx": "Tocino de cerdo, ahumado o curado, bajo en sodio, cocinado"
 }
 ],
+"Pork belly with preserved mustard greens (meicai kourou)": [
+"Panceta de cerdo con mostaza en conserva (meicai kourou)",
+{
+"mx": "Panza de cerdo con hojas de mostaza en conserva (meicai kourou)"
+}
+],
 "Pork chow mein or chop suey with noodles": [
 "Chow mein o chop suey de cerdo con fideos"
 ],
@@ -56598,6 +56961,9 @@
 ],
 "Pork egg foo yung": [
 "Egg foo yung de cerdo"
+],
+"Pork floss (rousong)": [
+"Hebras de cerdo secas (rousong)"
 ],
 "Pork floss (ruốc; chà bông)": [
 "Hebras secas de cerdo (ruốc)"
@@ -61324,6 +61690,9 @@
 "Radish": [
 "Rábano"
 ],
+"Radish cake, pan-fried (luobo gao)": [
+"Pastel de nabo chino a la plancha (luobo gao)"
+],
 "Radish seeds, sprouted, raw": [
 "Semillas de rábano, germinadas, crudas"
 ],
@@ -61603,6 +61972,18 @@
 "Raw vegetable, NFS": [
 "Verdura cruda, sin especificar"
 ],
+"Red bean bun (doushabao)": [
+"Panecillo al vapor de judía roja dulce (doushabao)",
+{
+"mx": "Panecillo al vapor de frijol rojo dulce (doushabao)"
+}
+],
+"Red bean soup, sweet (hongdou sha)": [
+"Sopa dulce de judía roja (hongdou sha)",
+{
+"mx": "Sopa dulce de frijol rojo (hongdou sha)"
+}
+],
 "Red bean sweet soup (chè đậu đỏ)": [
 "Sopa dulce de judías rojas (chè đậu đỏ)",
 {
@@ -61617,6 +61998,18 @@
 ],
 "Red roast pork, Vietnamese style (thịt xá xíu; xá xíu)": [
 "Cerdo rojo asado vietnamita (thịt xá xíu)"
+],
+"Red-braised fish (hongshao yu)": [
+"Pescado estofado en salsa de soja (hongshao yu)",
+{
+"mx": "Pescado guisado en salsa de soya (hongshao yu)"
+}
+],
+"Red-braised pork belly (hongshao rou)": [
+"Panceta de cerdo estofada en salsa de soja (hongshao rou)",
+{
+"mx": "Panza de cerdo guisada en salsa de soya (hongshao rou)"
+}
 ],
 "Reddi Wip Fat Free Whipped Topping": [
 "Cobertura batida sin grasa Reddi Wip"
@@ -62001,6 +62394,9 @@
 ],
 "Rice mix, white and wild, flavored, unprepared": [
 "Mezcla de arroz, blanca y salvaje, con sabor, sin preparar"
+],
+"Rice noodle roll with egg and pork (changfen)": [
+"Rollo de arroz al vapor con huevo y cerdo (changfen)"
 ],
 "Rice noodles with fried tofu and shrimp paste (bún đậu mắm tôm)": [
 "Fideos de arroz con tofu frito y pasta de gambas (bún đậu mắm tôm)",
@@ -63262,6 +63658,9 @@
 "Rosemary, fresh": [
 "Romero fresco"
 ],
+"Roujiamo (braised pork in flatbread)": [
+"Roujiamo (pan plano relleno de cerdo guisado)"
+],
 "Rowal, raw": [
 "Rowal (fruta), crudo"
 ],
@@ -63618,6 +64017,9 @@
 {
 "mx": "SUBWAY, sándwich submarino de pechuga de pavo en pan blanco con lechuga y jitomate"
 }
+],
+"Sachima (sweet fried noodle square)": [
+"Sachima (dulce de fideos fritos)"
 ],
 "Safflower oil": [
 "Aceite de cártamo"
@@ -64203,6 +64605,9 @@
 {
 "mx": "Bebida fría de café con chocolate oscuro salado, chocolate oscuro con sal"
 }
+],
+"Salted duck egg, cooked (xian yadan)": [
+"Huevo de pato salado, cocido (xian yadan)"
 ],
 "Sambar, vegetable stew": [
 "Sambar, guiso de verduras"
@@ -64987,6 +65392,18 @@
 "Savoury sticky rice with sausage and pork floss (xôi mặn)": [
 "Arroz glutinoso salado con embutido y cerdo (xôi mặn)"
 ],
+"Scallion oil noodles (congyou banmian)": [
+"Fideos con aceite de cebolleta (congyou banmian)",
+{
+"mx": "Fideos con aceite de cebollita de cambray (congyou banmian)"
+}
+],
+"Scallion pancake (cong you bing)": [
+"Torta china de cebolleta (cong you bing)",
+{
+"mx": "Tortilla china de cebollita de cambray (cong you bing)"
+}
+],
 "Scallops, baked or broiled": [
 "Vieiras, al horno o asadas a la parrilla del horno",
 {
@@ -65599,6 +66016,12 @@
 "Serrano ham (jamón serrano)": [
 "Jamón serrano"
 ],
+"Sesame ball with red bean (matuan)": [
+"Bola de sésamo con judía roja (matuan)",
+{
+"mx": "Bola de ajonjolí con frijol rojo (matuan)"
+}
+],
 "Sesame butter, creamy": [
 "Crema de sésamo, cremosa",
 {
@@ -65689,6 +66112,15 @@
 "mx": "Chalotes (echalotes) crudos"
 }
 ],
+"Shaobing (sesame flatbread)": [
+"Shaobing (pan plano de sésamo)",
+{
+"mx": "Shaobing (pan plano de ajonjolí)"
+}
+],
+"Shaomai, sticky rice (nuomi shaomai)": [
+"Shaomai de arroz glutinoso (nuomi shaomai)"
+],
 "Shellfish and noodles with tomato-based sauce": [
 "Marisco y fideos con salsa a base de tomate",
 {
@@ -65724,6 +66156,9 @@
 {
 "mx": "Mariscos, sin especificar"
 }
+],
+"Shengjianbao (pan-fried pork buns)": [
+"Shengjianbao (panecillos de cerdo a la plancha)"
 ],
 "Shepherd's pie": [
 "Pastel de carne con puré de patata (shepherd's pie)",
@@ -65882,6 +66317,12 @@
 "Grasa vegetal (shortening) de uso doméstico, promedio",
 {
 "mx": "Manteca vegetal (shortening) de uso doméstico, promedio"
+}
+],
+"Shredded pork with green pepper (qingjiao rousi)": [
+"Tiras de cerdo con pimiento verde (qingjiao rousi)",
+{
+"mx": "Tiras de cerdo con pimiento morrón verde (qingjiao rousi)"
 }
 ],
 "Shrimp and noodles with cheese sauce": [
@@ -66127,6 +66568,12 @@
 "Singapore Sling": [
 "Singapore Sling (cóctel)"
 ],
+"Siu mai, pork and shrimp": [
+"Siu mai de cerdo y gambas",
+{
+"mx": "Siu mai de cerdo y camarón"
+}
+],
 "Sloe gin fizz": [
 "Sloe gin fizz (cóctel)"
 ],
@@ -66159,6 +66606,9 @@
 {
 "mx": "Frappé de hielo (slush), sin azúcar agregada"
 }
+],
+"Smashed cucumber salad (pai huanggua)": [
+"Ensalada de pepino machacado (pai huanggua)"
 ],
 "Smelt, dried (Alaska Native)": [
 "Eperlano, seco (nativos de Alaska)"
@@ -69058,6 +69508,12 @@
 "mx": "Salsa de soya, baja en sodio, hecha con proteína vegetal hidrolizada"
 }
 ],
+"Soy-braised beef shank, sliced (jiang niurou)": [
+"Jarrete de ternera en salsa de soja, en lonchas (jiang niurou)",
+{
+"mx": "Chamorro de res en salsa de soya, en rebanadas (jiang niurou)"
+}
+],
 "Soybean curd": [
 "Cuajada de soja (tofu)",
 {
@@ -69502,6 +69958,12 @@
 "Spanish young cheese, mixed milk (queso tierno)": [
 "Queso tierno"
 ],
+"Sparerib and corn soup (yumi paigu tang)": [
+"Sopa de costilla de cerdo y maíz (yumi paigu tang)",
+{
+"mx": "Sopa de costilla de cerdo y elote (yumi paigu tang)"
+}
+],
 "Sparkling Green Coffee Energy Beverage": [
 "Bebida energética con gas de café verde"
 ],
@@ -69666,6 +70128,15 @@
 ],
 "Spices, turmeric, ground": [
 "Cúrcuma molida"
+],
+"Spicy crayfish (mala xiaolongxia)": [
+"Cangrejos de río picantes (mala xiaolongxia)",
+{
+"mx": "Langostinos de río picantes (mala xiaolongxia)"
+}
+],
+"Spicy stir-fried clams (lachao huajia)": [
+"Almejas salteadas picantes (lachao huajia)"
 ],
 "Spinach and artichoke dip": [
 "Dip de espinacas y alcachofas"
@@ -70231,8 +70702,14 @@
 "Steamed egg and pork loaf (chả trứng hấp; chả trứng)": [
 "Pastel de huevo y cerdo al vapor (chả trứng hấp)"
 ],
+"Steamed egg custard, savory (jidan geng)": [
+"Flan salado de huevo al vapor (jidan geng)"
+],
 "Steamed honeycomb rice cake (bánh bò)": [
 "Pastel de arroz esponjoso al vapor (bánh bò)"
+],
+"Steamed pork with rice flour (fenzheng rou)": [
+"Cerdo al vapor con harina de arroz (fenzheng rou)"
 ],
 "Steamed rice cakes with dried shrimp (bánh bèo)": [
 "Pastelitos de arroz al vapor con gambas secas (bánh bèo)",
@@ -70244,6 +70721,12 @@
 "Rollitos de arroz al vapor con cerdo y setas (bánh cuốn)",
 {
 "mx": "Rollitos de arroz al vapor con cerdo y hongos (bánh cuốn)"
+}
+],
+"Steamed sea bass with soy and scallion (qingzheng luyu)": [
+"Lubina al vapor con soja y cebolleta (qingzheng luyu)",
+{
+"mx": "Róbalo al vapor con soya y cebollita de cambray (qingzheng luyu)"
 }
 ],
 "Steelhead trout, boiled, canned (Alaska Native)": [
@@ -70423,6 +70906,9 @@
 "mx": "Guiso, condimentado, carne de res molida con papas, estilo mexicano"
 }
 ],
+"Sticky rice roll with fried dough (cifantuan)": [
+"Rollo de arroz glutinoso con masa frita (cifantuan)"
+],
 "Sticky rice with mung bean and fried shallots (xôi xéo)": [
 "Arroz glutinoso con judías mungo y chalotas fritas (xôi xéo)",
 {
@@ -70494,6 +70980,9 @@
 {
 "mx": "Fideos de huevo salteados con res (mì xào bò)"
 }
+],
+"Stir-fried rice cakes (chao niangao)": [
+"Pasteles de arroz salteados (chao niangao)"
 ],
 "Stir-fried rice noodles with beef (phở xào bò)": [
 "Fideos de arroz salteados con ternera (phở xào bò)",
@@ -71050,6 +71539,9 @@
 "Sweet and sour chicken or turkey, without vegetables": [
 "Pollo o pavo agridulce, sin verduras"
 ],
+"Sweet and sour fish (tangcu yu)": [
+"Pescado agridulce (tangcu yu)"
+],
 "Sweet and sour pork": [
 "Cerdo agridulce"
 ],
@@ -71067,6 +71559,9 @@
 {
 "mx": "Camarones agridulces"
 }
+],
+"Sweet and sour spareribs (tangcu paigu)": [
+"Costillas de cerdo agridulces (tangcu paigu)"
 ],
 "Sweet corn pudding with coconut (chè bắp)": [
 "Crema dulce de maíz con coco (chè bắp)",
@@ -71977,6 +72472,12 @@
 "Tangerines, (mandarin oranges), raw": [
 "Mandarinas, (mandarinas), crudas"
 ],
+"Tangyuan, black sesame (heizhima tangyuan)": [
+"Tangyuan de sésamo negro (heizhima tangyuan)",
+{
+"mx": "Tangyuan de ajonjolí negro (heizhima tangyuan)"
+}
+],
 "Tapioca, pearl, dry": [
 "Tapioca, en perlas, seca"
 ],
@@ -72126,6 +72627,9 @@
 {
 "mx": "Té y bebida vegetal, bebida de té y proteína de soya, chai de vainilla, sin enriquecer, refrigerada"
 }
+],
+"Tea egg (chaye dan)": [
+"Huevo al té (chaye dan)"
 ],
 "Tea, bubble": [
 "Té, de burbujas (bubble tea)"
@@ -72661,6 +73165,15 @@
 "mx": "Tofu con verduras incluidas zanahorias, brócoli y/o verduras de hoja verde oscura, sin papas, con salsa a base de soya"
 }
 ],
+"Tofu pudding, savory (doufunao)": [
+"Tofu tierno salado (doufunao)"
+],
+"Tofu pudding, sweet (douhua)": [
+"Tofu tierno dulce (douhua)"
+],
+"Tofu skin sheet (doufu pi)": [
+"Lámina de piel de tofu (doufu pi)"
+],
 "Tofu yogurt": [
 "Yogur de tofu",
 {
@@ -72734,6 +73247,24 @@
 "Ensalada de tomate y pepino hecha con tomate, pepino, aceite y vinagre",
 {
 "mx": "Ensalada de jitomate y pepino hecha con jitomate, pepino, aceite y vinagre"
+}
+],
+"Tomato and egg noodle soup (fanqie jidan mian)": [
+"Sopa de fideos con tomate y huevo (fanqie jidan mian)",
+{
+"mx": "Sopa de fideos con jitomate y huevo (fanqie jidan mian)"
+}
+],
+"Tomato and egg soup (fanqie dan tang)": [
+"Sopa de tomate y huevo (fanqie dan tang)",
+{
+"mx": "Sopa de jitomate y huevo (fanqie dan tang)"
+}
+],
+"Tomato and egg stir-fry (fanqie chaodan)": [
+"Huevos revueltos con tomate a la china (fanqie chaodan)",
+{
+"mx": "Huevos revueltos con jitomate a la china (fanqie chaodan)"
 }
 ],
 "Tomato and vegetable juice, 100%": [
@@ -75439,6 +75970,9 @@
 "Turtle, green, raw": [
 "Tortuga, verde, cruda"
 ],
+"Twice-cooked pork (huiguo rou)": [
+"Cerdo cocinado dos veces (huiguo rou)"
+],
 "Tzatziki dip": [
 "Dip de tzatziki"
 ],
@@ -76987,6 +77521,12 @@
 "mx": "Aceite de nuez de Castilla"
 }
 ],
+"Walnut shortbread (taosu)": [
+"Galleta de nuez china (taosu)",
+{
+"mx": "Galleta de nuez de Castilla china (taosu)"
+}
+],
 "Walnuts, excluding honey roasted": [
 "Nueces, salvo tostadas con miel",
 {
@@ -77043,6 +77583,9 @@
 ],
 "Water spinach stir-fried with garlic (rau muống xào tỏi)": [
 "Espinaca de agua salteada con ajo (rau muống xào tỏi)"
+],
+"Water spinach with garlic, stir-fried (chao kongxincai)": [
+"Espinaca de agua salteada con ajo (chao kongxincai)"
 ],
 "Water, NFS": [
 "Agua, sin especificar"
@@ -77428,6 +77971,9 @@
 "White coffee with condensed milk (bạc xỉu)": [
 "Café con mucha leche y leche condensada (bạc xỉu)"
 ],
+"White fungus and lotus seed soup (yiner lianzi geng)": [
+"Sopa de hongo blanco y semillas de loto (yiner lianzi geng)"
+],
 "White pizza, cheese, thick crust": [
 "Pizza blanca, de queso, masa gruesa"
 ],
@@ -77653,6 +78199,9 @@
 "Wonton egg noodle soup, Vietnamese style (mì hoành thánh)": [
 "Sopa vietnamita de fideos de huevo y wonton (mì hoành thánh)"
 ],
+"Wonton soup, pork (xianrou huntun)": [
+"Sopa de wonton de cerdo"
+],
 "Wonton wrappers (includes egg roll wrappers)": [
 "Obleas para wonton (incluye obleas para rollitos de primavera)"
 ],
@@ -77674,10 +78223,19 @@
 "mx": "Wonton, dumpling o pot sticker, al vapor"
 }
 ],
+"Wood ear salad (liangban muer)": [
+"Ensalada de oreja de madera (liangban muer)"
+],
 "Worcestershire sauce": [
 "Salsa Worcestershire",
 {
 "mx": "Salsa inglesa (Worcestershire)"
+}
+],
+"Xiaolongbao (soup dumplings)": [
+"Xiaolongbao (empanadillas con caldo)",
+{
+"mx": "Xiaolongbao (dumplings con caldo)"
 }
 ],
 "Yachtwurst, with pistachio nuts, cooked": [
@@ -77703,6 +78261,12 @@
 ],
 "Yambean (jicama), raw": [
 "Jícama, cruda"
+],
+"Yangzhou fried rice (with egg, shrimp and ham; Yangzhou chaofan)": [
+"Arroz frito de Yangzhou (con huevo, gambas y jamón)",
+{
+"mx": "Arroz frito de Yangzhou (con huevo, camarones y jamón)"
+}
 ],
 "Yardlong bean, cooked, boiled, drained, with salt": [
 "Judía espárrago, cocinada, cocida, escurrida, con sal",
@@ -78757,8 +79321,32 @@
 "mx": "Yogurt Yoplait Mix-Ins crujiente de frutos rojos"
 }
 ],
+"Youtiao (fried dough stick)": [
+"Youtiao (churro chino salado)"
+],
 "Yuca fries": [
 "Yuca frita en bastones"
+],
+"Yuxiang eggplant": [
+"Berenjena yuxiang"
+],
+"Yuxiang shredded pork": [
+"Tiras de cerdo yuxiang"
+],
+"Zha cai, pickled mustard stem (zhacai)": [
+"Zha cai, tallo de mostaza encurtido (zhacai)"
+],
+"Zhajiangmian (noodles with fried bean sauce)": [
+"Zhajiangmian (fideos con salsa de soja frita)",
+{
+"mx": "Zhajiangmian (fideos con salsa de soya frita)"
+}
+],
+"Zongzi, pork (sticky rice in leaves; rou zong)": [
+"Zongzi de cerdo (arroz glutinoso en hojas)"
+],
+"Zongzi, sweet date (mizao zong)": [
+"Zongzi dulce de azufaifa (mizao zong)"
 ],
 "Zucchini, battered and fried": [
 "Calabacín, rebozado y frito",

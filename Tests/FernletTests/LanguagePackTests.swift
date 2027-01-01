@@ -23,7 +23,8 @@ struct LanguagePackTests {
             #expect(!pack.unitSpellings.isEmpty, "\(pack.language): no unit words")
             #expect(!pack.mealJoiners.isEmpty, "\(pack.language): no word for \"and\"")
             #expect(!pack.mealCompanions.isEmpty, "\(pack.language): no word for \"with\"")
-            #expect(!pack.pluralRules.isEmpty, "\(pack.language): no plural rule")
+            // A Vietnamese noun has one form, so that pack has no plural rule to give.
+            #expect(!pack.pluralRules.isEmpty || pack.language == .vietnamese, "\(pack.language): no plural rule")
         }
     }
 
@@ -72,8 +73,9 @@ struct LanguagePackTests {
             #expect(!pack.blockedNameStems.isEmpty, "\(pack.language): no blocked name terms")
             let terms = pack.clinicalStems + pack.clinicalWholeWords + pack.blockedNameStems + pack.blockedNameWholeWords
             for term in terms {
-                // Both screens strip every separator, so a term must be lowercase letters and digits.
-                #expect(!term.isEmpty && term.allSatisfy { ($0.isLetter || $0.isNumber) && $0.isASCII && !$0.isUppercase },
+                // Both screens strip every separator and fold accents, so a term must be lowercase letters and
+                // digits: plain ASCII ones, or Chinese characters, which neither screen changes.
+                #expect(!term.isEmpty && term.allSatisfy { ($0.isLetter || $0.isNumber) && ($0.isASCII || ChineseTextSpacing.holdsHan(String($0))) && !$0.isUppercase },
                         "\(pack.language): \"\(term)\" cannot match normalized text")
             }
             // A whole word that is also a stem would be read twice; one list says how a term matches.

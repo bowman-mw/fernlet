@@ -1951,7 +1951,7 @@ struct LocalizationBoundaryTests {
         ])
         #expect(RecipeFoodWords.alcoholCategories == ["liquor and cocktails", "fndds beer", "fndds wine"])
         #expect(RecipeFoodWords.candyCategories == ["candy not containing chocolate", "gelatins ices sorbets"])
-        #expect(RecipeFoodWords.regionalCategories == ["spain", "mexico", "vietnam", "american indian"])
+        #expect(RecipeFoodWords.regionalCategories == ["spain", "mexico", "china", "vietnam", "american indian"])
         #expect(RecipeFoodWords.produceCategories == [
             "vegetable", "fruit", "tomatoes", "carrots", "onions", "corn", "cabbage", "broccoli", "spinach", "lettuce", "string beans",
             "potatoes", "apples", "bananas", "berries", "melons", "peaches", "pears", "pineapple", "grapes", "mango"
@@ -3783,7 +3783,8 @@ struct LocalizationBoundaryTests {
         let strings = try Self.foodCatalogStrings("FernletKit/Sources/FernletDomainModel/Localizable.xcstrings")
         var keys = RecipeUnit.allCases.map { "recipeUnit.\(String(describing: $0))" }
         keys += BiologicalSex.allCases.map { "biologicalSex.\($0.rawValue)" }
-        keys += ["manual", "aiEstimate", "branded", "restaurant", "usda", "canadianNutrientFile", "aesan", "fernletEstimate"]
+        keys += ["manual", "aiEstimate", "branded", "restaurant", "usda", "canadianNutrientFile", "aesan", "fernletEstimate",
+                 "taiwanFDA"]
             .map { "foodItem.dataSource.\($0)" }
         let missing = keys.filter { strings[$0] == nil }
         #expect(missing.isEmpty, """
@@ -7681,6 +7682,21 @@ struct LocalizationBoundaryTests {
             path: "App/FernletMessagesExtension/FernletMessagesCard.swift",
             literal: "DMSans-14ptMedium",
             reason: "PostScript name of the bundled DM Sans Medium face — see the Fraunces entry."
+        ),
+        UIKitTargetToken(
+            path: "App/FernletMessagesExtension/FernletMessagesCard.swift",
+            literal: "PlusJakartaSans-Regular",
+            reason: "PostScript name of the bundled Plus Jakarta Sans Regular face, the Vietnamese body face — see the Fraunces entry."
+        ),
+        UIKitTargetToken(
+            path: "App/FernletMessagesExtension/FernletMessagesCard.swift",
+            literal: "PlusJakartaSans-Medium",
+            reason: "PostScript name of the bundled Plus Jakarta Sans Medium face — see the Fraunces entry."
+        ),
+        UIKitTargetToken(
+            path: "App/FernletMessagesExtension/FernletMessagesCard.swift",
+            literal: "vi",
+            reason: "The language code prefix matched against the bundle's localization to pick the body face. A token, never display text."
         ),
         UIKitTargetToken(
             path: "App/FernletMessagesExtension/FernletMessagesCardCopy.swift",

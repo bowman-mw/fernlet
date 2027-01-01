@@ -45,11 +45,13 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
         if case .route(let sessionID) = delivery { return sendRoute(data, of: sessionID, over: session) }
         if case .logged = delivery { return sendLogged(data, over: session) }
         if case .latestWithList(let list) = delivery { return sendLatest(data, list: list, over: session) }
+        // Ground on its way as a file is older than this, whichever way this goes.
+        if delivery == .topo { dropTopo() }
         if delivery != .latest, sendLive(data, over: session) { return true }
         switch delivery {
         case .live, .route, .latestWithList, .logged: return false
         case .latest: return sendLatest(data, list: nil, over: session)
-        case .plan: return sendFile(data, over: session, as: .plan)
+        case .plan, .topo: return sendFile(data, over: session, as: delivery)
         case .result:
             let isWaiting = session.outstandingUserInfoTransfers.contains { $0.userInfo[Self.key] as? Data == data }
             if !isWaiting { session.transferUserInfo([Self.key: data]) }
@@ -100,8 +102,12 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
         }
     }
 
-    /// Hands a plan or a line over as a file, tagged with what it is. With a plan, an older plan still waiting is
-    /// dropped (only the newest can be started); a line on its way never is.
+    func dropTopo() {
+        for waiting in session?.outstandingFileTransfers ?? [] where WatchFileTag.isTopo(waiting.file.metadata) { waiting.cancel() }
+    }
+
+    /// Hands a plan, a line or the topographic ground over as a file, tagged with what it is. With a plan, an older plan
+    /// still waiting is dropped (only the newest can be started), and so is older ground with new; a line on its way never is.
     private func sendFile(_ data: Data, over session: WCSession, as delivery: WatchDelivery) -> Bool {
         if delivery == .plan {
             for waiting in session.outstandingFileTransfers where WatchFileTag.isReplacedByNewPlan(waiting.file.metadata) {
@@ -181,28 +187,34 @@ extension WatchConnectivityLink: WCSessionDelegate {
     #endif
 }
 
-/// What a file on its way between the devices is, written in its metadata (watch plan step 10): a plan, or the line of a
-/// finished run. Pure, so the rules are tested without a watch.
+/// What a file on its way between the devices is, written in its metadata (watch plan step 10): a plan, the line of a
+/// finished run, or the topographic ground (step 10c). Pure, so the rules are tested without a watch.
 enum WatchFileTag {
     static let kindKey = "kind"
     static let sessionKey = "session"
     static let plan = "plan"
     static let route = "route"
+    static let topo = "topo"
 
     /// The metadata a file sent as `delivery` carries; nil for a delivery that is never a file.
     static func metadata(for delivery: WatchDelivery) -> [String: Any]? {
         switch delivery {
         case .plan: return [kindKey: plan]
         case .route(let sessionID): return [kindKey: route, sessionKey: sessionID.uuidString]
+        case .topo: return [kindKey: topo]
         case .live, .latest, .latestWithList, .result, .logged: return nil
         }
     }
 
     /// Whether a file on its way with `metadata` goes when a newer plan is sent: a plan, or a file sent by an earlier
-    /// build, which sent only plans. Never a line.
+    /// build, which sent only plans. Never a line, nor the topographic ground.
     static func isReplacedByNewPlan(_ metadata: [String: Any]?) -> Bool {
-        metadata?[kindKey] as? String != route
+        let kind = metadata?[kindKey] as? String
+        return kind != route && kind != topo
     }
+
+    /// Whether a file on its way with `metadata` is topographic ground.
+    static func isTopo(_ metadata: [String: Any]?) -> Bool { metadata?[kindKey] as? String == topo }
 
     /// Whether the line of `sessionID` is among the files on their way, by their metadata.
     static func isOnItsWay(_ sessionID: UUID, among outstanding: [[String: Any]?]) -> Bool {

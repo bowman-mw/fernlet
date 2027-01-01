@@ -41,6 +41,7 @@ extension PastedRecipeReader {
     /// A text whose lines hold no list that way is read once more as one that lost its line breaks (`RunOnCaption`), and
     /// that reading is kept when it finds measured foods: a list the first reading swallowed is not lost.
     nonisolated public static func readLineByLine(_ text: String, languages: InputLanguages = .current) -> PastedRecipeDraft? {
+        if languages.contains(.chinese), let draft = ChineseRecipeText.draft(of: text) { return draft }
         let lines = RecipeTextPreparation.lines(of: text, languages: languages).filter { !$0.isEmpty }.prefix(maxLinesRead)
         if let draft = readLines(lines, languages: languages) {
             // "50g oats 150ml milk …, shake it, fridge": foods and no method, where the told reading has both.

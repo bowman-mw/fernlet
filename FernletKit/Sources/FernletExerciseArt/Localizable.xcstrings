@@ -27,6 +27,18 @@
             "state" : "translated",
             "value" : "Demostración"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minh họa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "动作示范"
+          }
         }
       }
     },
@@ -49,6 +61,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demostración de %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minh họa bài %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的动作示范"
           }
         }
       }
@@ -79,6 +103,18 @@
             "state" : "translated",
             "value" : "Pausar"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạm dừng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂停"
+          }
         }
       }
     },
@@ -107,6 +143,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã tạm dừng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已暂停"
           }
         }
       }
@@ -137,6 +185,18 @@
             "state" : "translated",
             "value" : "Reproducir"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Phát"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "播放"
+          }
         }
       }
     },
@@ -165,6 +225,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reproduciendo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang phát"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "播放中"
           }
         }
       }

@@ -21,6 +21,18 @@
             "state" : "translated",
             "value" : "%@ está durmiendo"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang ngủ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 睡着了"
+          }
         }
       }
     },
@@ -43,6 +55,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está bien"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang ổn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 还不错"
           }
         }
       }
@@ -67,6 +91,18 @@
             "state" : "translated",
             "value" : "%@ está descansando"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang nghỉ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 在休息"
+          }
         }
       }
     },
@@ -89,6 +125,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está radiante"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang tươi tắn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 状态很好"
           }
         }
       }
@@ -113,6 +161,18 @@
             "state" : "translated",
             "value" : "%@ está cansado"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang mệt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 累了"
+          }
         }
       }
     },
@@ -135,6 +195,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no se siente bien"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không được khỏe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 不太舒服"
           }
         }
       }
@@ -165,6 +237,18 @@
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
         }
       }
     },
@@ -187,6 +271,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unos %lld min"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khoảng %lld phút"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "约 %lld 分钟"
           }
         }
       }
@@ -211,6 +307,18 @@
             "state" : "translated",
             "value" : "Agregar una botella de agua"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thêm một bình nước"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "添加一瓶水"
+          }
         }
       }
     },
@@ -232,6 +340,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agrega una botella de agua al registro de hoy en Fernlet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thêm một bình nước vào nhật ký Fernlet hôm nay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "向今天的 Fernlet 日记添加一瓶水。"
           }
         }
       }
@@ -256,6 +376,18 @@
             "state" : "translated",
             "value" : "Dormido"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang ngủ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "睡着了"
+          }
         }
       }
     },
@@ -278,6 +410,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respirar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thở"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "呼吸"
           }
         }
       }
@@ -302,6 +446,18 @@
             "state" : "translated",
             "value" : "Hecho por hoy"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay xong rồi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天已完成"
+          }
         }
       }
     },
@@ -323,6 +479,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar una botella de agua"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi một bình nước"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录一瓶水"
           }
         }
       }
@@ -347,6 +515,18 @@
             "state" : "translated",
             "value" : "Siguiente entrenamiento"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buổi tập tiếp theo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下次训练"
+          }
         }
       }
     },
@@ -369,6 +549,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay entrenamiento listo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa có buổi tập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂无可开始的训练"
           }
         }
       }
@@ -393,6 +585,18 @@
             "state" : "translated",
             "value" : "Bien"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ổn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还好"
+          }
         }
       }
     },
@@ -414,6 +618,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre la respiración lenta en tu reloj."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở bài thở chậm trên đồng hồ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在手表上打开慢呼吸。"
           }
         }
       }
@@ -438,6 +654,18 @@
             "state" : "translated",
             "value" : "Día de descanso"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ngày nghỉ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息日"
+          }
         }
       }
     },
@@ -460,6 +688,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansando"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang nghỉ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息中"
           }
         }
       }
@@ -490,6 +730,18 @@
             "state" : "translated",
             "value" : "Serie %1$lld de %2$lld"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiệp %1$lld/%2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %1$lld 组，共 %2$lld 组"
+          }
         }
       }
     },
@@ -512,6 +764,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enfermo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ốm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "生病"
           }
         }
       }
@@ -536,6 +800,18 @@
             "state" : "translated",
             "value" : "Radiante"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tươi tắn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "很好"
+          }
         }
       }
     },
@@ -559,6 +835,18 @@
             "state" : "translated",
             "value" : "Cansado"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mệt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "累了"
+          }
         }
       }
     },
@@ -581,6 +869,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agua"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nước"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "水"
+          }
+        }
+      }
+    },
+    "Winding down" : {
+      "comment" : "Under 'Breathe' on Apple Watch, in the half hour before bedtime.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chuẩn bị ngủ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "准备入睡"
+          }
+        }
+      }
+    },
+    "Workout" : {
+      "comment" : "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buổi tập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练"
           }
         }
       }
@@ -610,6 +980,18 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
           }
         }
@@ -729,51 +1111,17 @@
               }
             }
           }
-        }
-      }
-    },
-    "Winding down" : {
-      "comment" : "Under 'Breathe' on Apple Watch, in the half hour before bedtime.",
-      "localizations" : {
-        "es" : {
+        },
+        "vi" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld bình"
           }
         },
-        "es-419" : {
+        "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
-          }
-        }
-      }
-    },
-    "Workout" : {
-      "comment" : "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld 瓶"
           }
         }
       }

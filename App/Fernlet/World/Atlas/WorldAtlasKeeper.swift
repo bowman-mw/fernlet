@@ -105,11 +105,14 @@ final class WorldAtlasKeeper {
     @ObservationIgnored private var drawn: WorldDrawnShore?
     /// ``drawnRoads``, once made for the regions in ``mapRegions``.
     @ObservationIgnored private var roads: WorldDrawnRoads?
+    /// ``drawnRivers``, once made for the regions in ``mapRegions``.
+    @ObservationIgnored private var rivers: WorldDrawnRivers?
     /// The downloaded regions the maps may draw, none in a decoy. The passport never reads them.
     var mapRegions: [WorldMapRegion] = [] {
         didSet {
             drawn = nil
             roads = nil
+            rivers = nil
             mapRegionsChange += 1
         }
     }
@@ -280,6 +283,17 @@ final class WorldAtlasKeeper {
         if let drawn { return drawn }
         let made = WorldDrawnShore(base: base, regions: regions)
         drawn = made
+        return made
+    }
+
+    /// The downloaded regions' rivers, for the maps that draw them hex by hex (Home's fog, the watch's map); nil with no
+    /// region, so always in a decoy.
+    var drawnRivers: WorldDrawnRivers? {
+        let regions = mapRegions
+        guard !regions.isEmpty else { return nil }
+        if let rivers { return rivers }
+        let made = WorldDrawnRivers(regions: regions)
+        rivers = made
         return made
     }
 

@@ -28,6 +28,18 @@
             "state" : "translated",
             "value" : "Arcilla"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đất nung"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "陶土色"
+          }
         }
       }
     },
@@ -57,6 +69,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Musgo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rêu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "苔藓绿"
           }
         }
       }
@@ -88,6 +112,18 @@
             "state" : "translated",
             "value" : "Ciruela"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mận"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "梅子紫"
+          }
         }
       }
     },
@@ -117,6 +153,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biển"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "海蓝"
           }
         }
       }
@@ -148,6 +196,18 @@
             "state" : "translated",
             "value" : "Sol"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nắng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "日光黄"
+          }
         }
       }
     },
@@ -177,6 +237,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abedul"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạch dương"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "桦木"
           }
         }
       }
@@ -208,6 +280,18 @@
             "state" : "translated",
             "value" : "Cerezo"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anh đào"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "樱桃木"
+          }
         }
       }
     },
@@ -238,6 +322,18 @@
             "state" : "translated",
             "value" : "Roble"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sồi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "橡木"
+          }
         }
       }
     },
@@ -267,6 +363,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nogal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Óc chó"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "胡桃木"
           }
         }
       }

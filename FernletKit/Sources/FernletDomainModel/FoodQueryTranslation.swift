@@ -48,8 +48,12 @@ public nonisolated enum FoodQueryTranslation {
         // R2: bounded by the active packs. The first pack that knows a word reads the text.
         for pack in languages.packs {
             let words = pack.foodWords.words(inRegion: languages.foodRegion(of: pack))
-            let typed = LanguagePack.folded(text).split(separator: " ").map(String.init)
-            if let reading = reading(of: typed, in: words, pack: pack) { return reading }
+            // Chinese is typed without spaces: its words are cut apart first (`ChineseTextSpacing`).
+            let typed = LanguagePack.folded(languages.spaced(text, splittingFoods: true)).split(separator: " ").map(String.init)
+            // The same words with their marks kept, for the readings that depend on them.
+            let spelled = text.precomposedStringWithCanonicalMapping.lowercased()
+                .split(whereSeparator: \.isWhitespace).map(String.init)
+            if let reading = reading(of: typed, spelled: spelled, in: words, pack: pack) { return reading }
             if completing, let guess = completionReading(of: typed, words: words, pack: pack, languages: languages) {
                 return guess
             }
@@ -106,13 +110,16 @@ public nonisolated enum FoodQueryTranslation {
 
     /// `typed` read phrase by phrase, the longest first; nil when no phrase is known but function words
     /// ("de", "con").
-    private static func reading(of typed: [String], in words: [String: String], pack: LanguagePack) -> Reading? {
+    private static func reading(
+        of typed: [String], spelled: [String], in words: [String: String], pack: LanguagePack
+    ) -> Reading? {
+        let marks = spelled.count == typed.count ? spelled : typed
         var english: [String] = []
         var read: [String] = []
         var isRead = false
         var index = 0
         while index < typed.count {
-            guard index < maximumWords, let match = phrase(at: index, of: typed, in: words, pack: pack) else {
+            guard index < maximumWords, let match = phrase(at: index, of: typed, spelled: marks, in: words, pack: pack) else {
                 english.append(typed[index])
                 if typed[index].contains(where: \.isNumber) { read.append(typed[index]) }
                 index += 1
@@ -138,12 +145,18 @@ public nonisolated enum FoodQueryTranslation {
         let trailing: String
     }
 
-    private static func phrase(at index: Int, of typed: [String], in words: [String: String], pack: LanguagePack) -> Match? {
+    private static func phrase(
+        at index: Int, of typed: [String], spelled: [String], in words: [String: String], pack: LanguagePack
+    ) -> Match? {
         let longest = min(FoodWordTable.maximumPhraseWords, typed.count - index)
         guard longest > 0 else { return nil }
         for length in stride(from: longest, through: 1, by: -1) {
             let slice = Array(typed[index..<index + length])
             let edges = trimmed(slice)
+            let own = trimmed(Array(spelled[index..<index + length])).words.joined(separator: " ")
+            if let value = pack.foodWords.marked[own] {
+                return Match(value: value, length: length, leading: edges.leading, trailing: edges.trailing)
+            }
             for key in keys(for: edges.words, pack: pack) {
                 if let value = words[key] {
                     return Match(value: value, length: length, leading: edges.leading, trailing: edges.trailing)

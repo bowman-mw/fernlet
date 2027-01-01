@@ -266,7 +266,7 @@ import Testing
             let faces = CTFontManagerCreateFontDescriptorsFromURL(url) as? [CTFontDescriptor] ?? []
             return faces.compactMap { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }
         }
-        let asked = try RepoRoot.source(Self.folder + "WatchPieceLook.swift").matches(of: /Font\.custom\("([^"]+)"/).map { String($0.1) }
+        let asked = try RepoRoot.source(Self.folder + "WatchPieceLook.swift").matches(of: /"((?:DMSans|PlusJakartaSans|Fraunces)-[^"]+)"/).map { String($0.1) }
         #expect(!asked.isEmpty && Set(asked) == Set(carried), "asked for \(Set(asked).sorted()), carried \(carried.sorted())")
     }
 

@@ -99,8 +99,8 @@ enum LiveActivityIslandLook {
 /// are the extension's own copies (`UIAppFonts`); a missing face falls back to the system's.
 enum LiveActivityFont {
     private static let fraunces = "Fraunces-72ptSemiBoldNonWonky"
-    private static let dmSans = "DMSans-14pt"
-    private static let dmSansBold = "DMSans-Bold"
+    private static let dmSans = BodyFace.regular
+    private static let dmSansBold = BodyFace.bold
 
     /// The exercise or "Rest" on the Lock Screen (`.laT`): Fraunces 19.
     static let title = Font.custom(fraunces, size: 19, relativeTo: .title3)
@@ -128,6 +128,10 @@ enum LiveActivityFont {
     static let range = Font.custom(dmSans, size: 12, relativeTo: .caption2)
     /// A framed button's word (`.pxbtn.sm` in the card): DM Sans bold 15.
     static let button = Font.custom(dmSansBold, size: 15, relativeTo: .subheadline)
+    /// A walk's distance and climb (`.num`): Fraunces 34.
+    static let walkNumber = Font.custom(fraunces, size: 34, relativeTo: .title)
+    /// The unit beside one, and the island's compact numbers (`.num small`): DM Sans bold 14.
+    static let walkUnit = Font.custom(dmSansBold, size: 14, relativeTo: .subheadline)
 }
 
 extension Color {

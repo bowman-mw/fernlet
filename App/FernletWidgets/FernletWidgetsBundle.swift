@@ -63,6 +63,7 @@ struct FernletWidgetsBundle: WidgetBundle {
         FernletDriveWidget()
         WorkoutLiveActivity()
         CookingLiveActivity()
+        WalkLiveActivity()
     }
 }
 

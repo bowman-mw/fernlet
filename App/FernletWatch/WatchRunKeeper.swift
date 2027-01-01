@@ -30,6 +30,9 @@ import os
 /// forest, water and worn paths near the person with Sprout's look; ``position`` and ``heading``; ``locationAccess``; and
 /// ``arrival`` with the plan on offer. ``WatchMapHolder`` says when the piece is asked for and how long it is kept.
 ///
+/// The ground of the offline topographic map (step 10c) comes beside the piece and goes with it: ``topo`` holds it, and
+/// ``WatchTopoKeeper/cut`` is what a map draws from.
+///
 /// "Back to start" (step 10b, pick G) follows the line recorded so far, with no iPhone and no connection: the page reads
 /// ``wayBack`` and ``canGoBack``, and starts and stops it. The rules are ``WatchWayBack``'s; its taps are given here, so
 /// they come with the wrist down too.
@@ -69,6 +72,8 @@ final class WatchRunKeeper {
     /// The place the plan on offer goes with ("At the gym", "At home"); nil for none, and with no plan to start.
     var arrival: WatchContext.Arrival.Place? { carrier.canStart ? arriving.place : nil }
     private var map = WatchMapHolder()
+    /// The topographic ground near the person, kept as the piece is.
+    @ObservationIgnored let topo: WatchTopoKeeper
     private var arriving = WatchArrivalHolder()
     @ObservationIgnored private let mapFile: WatchMapFile
     /// The workout the piece in the file belongs to, and that piece, so it is written once.
@@ -106,6 +111,7 @@ final class WatchRunKeeper {
         file = AppGroupRunStateStore(directory: directory)
         routeFile = WatchRouteFile(directory: directory)
         mapFile = WatchMapFile(directory: directory)
+        topo = WatchTopoKeeper(directory: directory)
         carrier = file.read() ?? WatchRunCarrier()
         transport.onMessage = { [weak self] in self?.receive($0) }
         transport.onChange = { [weak self] in self?.reachChanged() }
@@ -166,6 +172,7 @@ final class WatchRunKeeper {
     func sceneLeft() {
         guard WatchMapHolder.session(of: carrier.run) == nil else { return }
         map.forget()
+        topo.forget()
         heading = nil
     }
 
@@ -292,6 +299,7 @@ final class WatchRunKeeper {
         if case .message(let head, let opened) = reading {
             switch head.kind {
             case WatchLink.Kind.map: return takeMap(head, opened)
+            case WatchLink.Kind.topo: return takeTopo(head, opened)
             case WatchLink.Kind.list: return everyday.hear(head, opened)
             case WatchLink.Kind.context: lastContext = data
             default: break
@@ -300,6 +308,7 @@ final class WatchRunKeeper {
         let replies = carrier.receive(reading, now: now)
         // The iPhone was erased: the map goes with the rest.
         if carrier.linkID != before.linkID { map = WatchMapHolder() }
+        if carrier.linkID != before.linkID { topo.erase() }
         everyday.belong(to: carrier.linkID)
         hearContext(reading, now: now)
         // The iPhone may have moved or ended the run under the question.
@@ -502,7 +511,8 @@ final class WatchRunKeeper {
 
     /// Asks the iPhone for the piece of the map near here, when one is due (``WatchMapHolder/ask(now:isInReach:)``).
     private func askForMap() {
-        guard let linkID = carrier.linkID, let ask = map.ask(now: Date(), isInReach: isPhoneInReach) else { return }
+        guard let linkID = carrier.linkID, var ask = map.ask(now: Date(), isInReach: isPhoneInReach) else { return }
+        ask.topoLacks = topo.lacks(askingAt: ask.point)
         let head = WatchMessageHead(kind: WatchLink.Kind.needMap, sender: GuidedWorkoutRunState.CarrierToken.watch,
                                     linkID: linkID, sentAt: Date())
         guard let data = try? WatchLink.write(head, ask), transport.send(data, as: .live) else {
@@ -518,10 +528,18 @@ final class WatchRunKeeper {
         followMap()
     }
 
+    /// Takes in the topographic ground, which the iPhone sends after the piece and only when it has any.
+    private func takeTopo(_ head: WatchMessageHead, _ opened: Data) {
+        guard head.sender == GuidedWorkoutRunState.CarrierToken.phone, head.linkID == carrier.linkID,
+              let body = WatchLink.body(WatchTopoBody.self, of: opened) else { return }
+        topo.take(body)
+    }
+
     /// Has the map's file follow the run: the piece held is kept with a workout under way outdoors, and read back after a
     /// relaunch; at its end, or once the iPhone took it back, the file goes. The piece on screen then follows the rule for
     /// outside a workout.
     private func followMap() {
+        topo.follow(WatchMapHolder.session(of: carrier.run), staysOpen: isInFront)
         guard let session = WatchMapHolder.session(of: carrier.run) else {
             mapKept = nil
             mapFile.remove()
@@ -550,6 +568,7 @@ final class WatchRunKeeper {
         guard case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.context,
               head.sender == GuidedWorkoutRunState.CarrierToken.phone,
               let context = WatchLink.body(WatchContext.self, of: opened) else { return }
+        topo.hear(mapID: context.mapID)
         if map.hear(mapID: context.mapID) {
             mapKept = nil
             mapFile.remove()

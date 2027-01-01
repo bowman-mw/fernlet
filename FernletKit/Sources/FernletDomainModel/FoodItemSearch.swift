@@ -1232,7 +1232,7 @@ public nonisolated enum FoodItemSearch {
         switch source {
         case .manual, .recipe: 4
         case .openFoodFacts: 3
-        case .usda, .canadianNutrientFile, .aesan, .fernletEstimate: 2
+        case .usda, .canadianNutrientFile, .aesan, .fernletEstimate, .taiwanFDA: 2
         case .aiResolved: 1
         }
     }

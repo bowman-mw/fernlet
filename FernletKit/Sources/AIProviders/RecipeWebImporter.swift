@@ -1392,10 +1392,14 @@ public enum RecipeWebImporter {
     /// abbreviations "tbsps"/"tsps" had a fold table of their own (fix round 1, u3-L-U3-3); both now
     /// come from `RecipeUnit.englishSpellings`.
     nonisolated static func unitAlternatives(languages: InputLanguages = .current) -> [String] {
-        let words = Set(RecipeUnit.spellings(languages: languages).keys)
+        let folded = Set(RecipeUnit.spellings(languages: languages).keys)
             .union(countWords)
             .union(bottleWords)
             .union(languages.packs.flatMap(\.countWords))
+        // The line is matched as typed, so a pack's marked spellings stand beside its folded keys.
+        let words = folded.union(languages.packs.flatMap { pack in
+            pack.asTyped(Array(pack.unitSpellings.keys) + Array(pack.countWords))
+        })
         return words
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
             .map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }
@@ -1446,7 +1450,7 @@ public enum RecipeWebImporter {
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
-        let unmarked = RecipeLineNoise.withoutMacroNotes(RecipeLineFoods.withoutMarks(RecipeLineAmounts.withLostFigures(RecipeLineText.line(foldingVulgarFractions(text)))))
+        let unmarked = RecipeLineNoise.withoutMacroNotes(RecipeLineFoods.withoutMarks(RecipeLineAmounts.withLostFigures(RecipeLineText.line(foldingVulgarFractions(languages.contains(.chinese) ? ChineseRecipeText.importable(text) : text)))))
             .trimmingCharacters(in: CharacterSet(charactersIn: "*,;|").union(.whitespacesAndNewlines))
         let plain = RecipeLineText.replacing(#"(?<=\p{L}{4})[.!]+$"#, in: unmarked, with: "", caseless: false)
         let counted = RecipeLineAmounts.leadingMultiple(RecipeLineAmounts.withoutHedge(plain))
@@ -1507,17 +1511,22 @@ public enum RecipeWebImporter {
     nonisolated private static func packageLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
         guard let package = RecipeLineMeasures.package(s) else { return nil }
         let food = RecipeLineFoods.reading(package.food, languages: languages)
-        guard food.name.count >= 3 else { return nil }
+        guard canNameAFood(food.name) else { return nil }
         return ParsedIngredientLine(
             quantity: package.quantity, unit: package.unit.rawValue, name: food.name, unitReading: .stated,
             states: food.states.union(package.container == .can && RecipeLineFoods.isCannedFood(food.name) ? [.canned] : []))
+    }
+
+    /// Whether `name` is long enough to be a food: three characters, or any in Chinese, where one is a word ("盐", "鸡蛋").
+    nonisolated private static func canNameAFood(_ name: String) -> Bool {
+        name.count >= 3 || ChineseTextSpacing.holdsHan(name)
     }
 
     /// A food counted by what it grows as, is cut as or comes in ("1 head garlic", "2 celery stalks").
     nonisolated private static func countNounLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
         guard let counted = RecipeLineMeasures.counted(s) else { return nil }
         let food = RecipeLineFoods.reading(counted.food, languages: languages)
-        guard food.name.count >= 3 else { return nil }
+        guard canNameAFood(food.name) else { return nil }
         // A scoop of protein is of the powder.
         let name = counted.noun == .scoop && LanguagePack.folded(food.name).hasSuffix("protein") ? food.name + " powder" : food.name
         return ParsedIngredientLine(
@@ -1536,7 +1545,7 @@ public enum RecipeWebImporter {
         let unitStr = found[2] ?? ""
         let food = RecipeLineFoods.reading(rest, languages: languages)
         // "1 cup" is an amount of nothing, never one of a food called cup.
-        guard food.name.count >= 3, let (unit, reading) = resolveUnit(unitStr, languages: languages),
+        guard canNameAFood(food.name), let (unit, reading) = resolveUnit(unitStr, languages: languages),
               !(unitStr.isEmpty && RecipeLineSeveral.isUnitWord(food.name.lowercased(), languages: languages)) else { return nil }
         if reading == .bottle, let first = food.name.split(separator: " ").first, bottleNamedFoods.contains(first.lowercased()) {
             // "1 bottle gourd" is one gourd, not a bottle of anything.
@@ -1561,7 +1570,7 @@ public enum RecipeWebImporter {
     nonisolated static func byEyeLine(_ reading: SubjectiveMeasure.Reading, languages: InputLanguages) -> ParsedIngredientLine? {
         let food = RecipeLineFoods.reading(reading.food, languages: languages)
         var name = food.name
-        guard name.count >= 3 else { return nil }
+        guard canNameAFood(name) else { return nil }
         // A squeeze is of the juice, whichever way the line words it.
         if reading.measure == .squeeze, SubjectiveMeasure.squeezedFruits.contains(LanguagePack.folded(name)) { name += " juice" }
         // A bunch and a sprig are counted, as "3 thyme sprigs" is.
@@ -1626,7 +1635,7 @@ public enum RecipeWebImporter {
               let rest = groups[6] else { return nil }
         let name = cleanFoodName(rest, languages: languages)
         let quantity = count * size
-        guard name.count >= 3, quantity.isFinite, quantity > 0 else { return nil }
+        guard canNameAFood(name), quantity.isFinite, quantity > 0 else { return nil }
         return ParsedIngredientLine(quantity: quantity, unit: unit.rawValue, name: name, unitReading: .stated)
     }
 

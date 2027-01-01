@@ -19,6 +19,10 @@ nonisolated struct WatchMapAsk: Codable, Hashable, Sendable {
     /// The rounded position.
     let latitude: Double
     let longitude: Double
+    /// What the watch has of the topographic map there (watch plan step 10c, ``WatchTopoKeeper``): nil for nothing, so the
+    /// iPhone sends the ground when it may; else the squares its cut lacks, none when it is whole. A watch that was never sent
+    /// ground writes no such key, so the ask is then the one it always was; an earlier iPhone build doesn't read it.
+    var topoLacks: [WatchTopoCorner]?
 
     /// The steps in one degree: a thousandth, 111 m of latitude.
     private static let steps = 1_000.0

@@ -44,7 +44,9 @@ struct WatchBoundaryTests {
     /// package's route and hex grid files itself (``routeCodecFiles``) and links no store.
     private static let iPhoneOnlyImports: [String: Set<String>] = [
         "WorldMapStore": [root + "/GuidedOutdoorMeasure.swift", root + "/WatchRouteLine.swift", root + "/WatchMapPiece.swift",
-                          root + "/WatchMapHolder.swift", root + "/WatchMapRules.swift", root + "/WatchWayBack.swift"],
+                          root + "/WatchMapHolder.swift", root + "/WatchMapRules.swift", root + "/WatchWayBack.swift",
+                          // The topographic ground (step 10c), for its places alone.
+                          root + "/WatchTopoCut.swift", root + "/WatchTopoCut+Bytes.swift", root + "/WatchTopoKeeper.swift"],
     ]
 
     /// The iPhone app's own drawing the watch compiles (step 10b): the pixel forest of the World map, and Sprout. What each
@@ -127,7 +129,9 @@ struct WatchBoundaryTests {
                           "WatchDoor.swift", "WatchEveryday.swift", "WatchHomeRoute.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
                           "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchNextWorkout.swift",
                           "WatchPieces.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
-                          "WatchShared.swift", "WatchSproutLook.swift", "WatchTempoCounter.swift", "WatchWayBack.swift"])
+                          "WatchShared.swift", "WatchSproutLook.swift", "WatchTempoCounter.swift",
+                          // The topographic ground: its form, its bytes, and what the watch holds of it (step 10c).
+                          "WatchTopoCut+Bytes.swift", "WatchTopoCut.swift", "WatchTopoKeeper.swift", "WatchWayBack.swift"])
         // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
         // asked for take their time
         // from the caller.
@@ -136,6 +140,8 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
                      "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
                      "App/FernletWatch/WatchMapRules.swift", "App/FernletWatch/WatchWayBack.swift",
+                     "App/FernletWatch/WatchTopoCut.swift", "App/FernletWatch/WatchTopoCut+Bytes.swift",
+                     "App/FernletWatch/WatchTopoKeeper.swift",
                      "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift",
                      "App/FernletWatch/WatchKeptLog.swift", "App/FernletWatch/WatchNextWorkout.swift",
                      "App/FernletWatch/WatchShared.swift", "App/FernletWatch/WatchSproutLook.swift",
@@ -248,7 +254,7 @@ struct WatchBoundaryTests {
             let faces = CTFontManagerCreateFontDescriptorsFromURL(url) as? [CTFontDescriptor] ?? []
             return faces.compactMap { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }
         }
-        let asked = try RepoRoot.source(Self.root + "/WatchLook.swift").matches(of: /Font\.custom\("([^"]+)"/).map { String($0.1) }
+        let asked = try RepoRoot.source(Self.root + "/WatchLook.swift").matches(of: /"((?:DMSans|PlusJakartaSans|Fraunces)-[^"]+)"/).map { String($0.1) }
         #expect(!asked.isEmpty && Set(asked) == Set(carried), "asked for \(Set(asked).sorted()), carried \(carried.sorted())")
     }
 
@@ -290,13 +296,14 @@ struct WatchBoundaryTests {
         }
         for path in Self.widgetFiles + [Self.root + "/WatchEveryday.swift", Self.root + "/WatchKeptLog.swift"] {
             let source = try #require(sources[path], "no \(path)")
-            for token in ["WatchMap", "GeoPoint", "RouteReading", "WatchRouteLine", "WatchArrival"] {
+            for token in ["WatchMap", "WatchTopo", "GeoPoint", "RouteReading", "WatchRouteLine", "WatchArrival"] {
                 #expect(!source.contains(token), "\(path) names \(token)")
             }
         }
         let carrier = try #require(sources[Self.root + "/WatchRunCarrier.swift"])
-        #expect(!carrier.contains("WatchMap") && !carrier.contains("GeoPoint"))
+        #expect(!carrier.contains("WatchMap") && !carrier.contains("WatchTopo") && !carrier.contains("GeoPoint"))
         #expect(Set(sources.filter { $0.value.contains("WatchMapFile(") }.keys) == [Self.root + "/WatchRunKeeper.swift"])
+        #expect(Set(sources.filter { $0.value.contains("WatchTopoFile(") }.keys) == [Self.root + "/WatchTopoKeeper.swift"])
         // What the logs say never carries a value of a place.
         for (path, source) in sources {
             for line in source.components(separatedBy: "\n") where line.contains("log.") {

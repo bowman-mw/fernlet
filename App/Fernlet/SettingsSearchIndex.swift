@@ -236,6 +236,7 @@ nonisolated enum SettingsSearchIndex {
         text
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
             .lowercased()
+            .replacingOccurrences(of: "đ", with: "d")
             .map { $0.isLetter || $0.isNumber ? $0 : " " }
             .reduce(into: "") { result, character in
                 if character == " ", result.last == " " { return }

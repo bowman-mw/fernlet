@@ -46,6 +46,11 @@ enum WatchLink {
         static let needMap = "needMap"
         /// iPhone to watch, live only, so the map is never kept on its way: the answer, a ``WatchMapPiece``.
         static let map = "map"
+        /// iPhone to watch, beside `map` (watch plan step 10c): the ground of the topographic map round the place the watch
+        /// asked about, as a ``WatchTopoBody``. Live when it fits, else as a file, so for a moment it is kept on its way; the
+        /// newest takes the place of one still going, and a decoy or a deleted map history takes it back. An earlier build
+        /// doesn't know the kind and lets it go. Only from a build with `WatchTopoFeature` on.
+        static let topo = "topo"
         /// iPhone to watch, kept as the latest beside the context (watch plan step 11, pick A): what the watch's faces, cards
         /// and Today page show, as a ``WatchListBody``.
         static let list = "list"
@@ -54,7 +59,7 @@ enum WatchLink {
         static let logged = "logged"
 
         static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones, route, needMap, map,
-                                       list, logged]
+                                       topo, list, logged]
     }
 
     /// The largest live message WatchConnectivity takes, and the largest context.
@@ -62,8 +67,8 @@ enum WatchLink {
     static let maxContextBytes = 262_144
     /// A message opens to no more than this (R2). The largest run, every step with its history, is about a tenth.
     static let maxOpenedBytes = 2_097_152
-    /// The largest route file read (step 10). A line of the codec's 50,000 points is a few hundred kilobytes; every
-    /// other kind stays within ``maxContextBytes``.
+    /// The largest file read: a route (step 10), a few hundred kilobytes for the codec's 50,000 points, or the topographic
+    /// ground (step 10c, ``WatchTopoCut/maxBytes``). Every other kind stays within ``maxContextBytes``.
     static let maxFileBytes = 1_048_576
 
     /// What the bytes of a message turned out to be.
@@ -84,7 +89,7 @@ enum WatchLink {
     static func read(_ data: Data) -> Reading {
         guard data.count <= maxFileBytes, let opened = try? (data as NSData).decompressed(using: .lzfse) as Data,
               opened.count <= maxOpenedBytes, let head = try? decoder.decode(HeadOnly.self, from: opened).head,
-              data.count <= maxContextBytes || head.kind == Kind.route else {
+              data.count <= maxContextBytes || head.kind == Kind.route || head.kind == Kind.topo else {
             return .unreadable
         }
         if head.minReaderVersion > readsThrough { return .tooNew(head) }
@@ -398,6 +403,8 @@ enum WatchDelivery: Equatable {
     /// In the queue that arrives later, whatever else, in place of one still on its way: it holds all that one did (step
     /// 11). Also now, when the other device can be reached; the iPhone counts each thing once.
     case logged
+    /// Now when it fits, or else as a file, in place of an older one still on its way (step 10c): the topographic ground.
+    case topo
 }
 
 /// The line between the two devices. WatchConnectivity on both (`WatchConnectivityLink.swift`); a test's own
@@ -416,12 +423,15 @@ protocol WatchTransport: AnyObject {
     func send(_ data: Data, as delivery: WatchDelivery) -> Bool
     /// Takes back what went ``WatchDelivery/logged`` and has not arrived: Fernlet was erased.
     func dropLogged()
+    /// Takes back what went ``WatchDelivery/topo`` as a file and has not arrived.
+    func dropTopo()
     /// Whether the system holds something from the other device that has not been handed over yet.
     var isExpectingMore: Bool { get }
 }
 
-/// What only the watch's own line has.
+/// What only one device's own line has.
 extension WatchTransport {
     func dropLogged() {}
+    func dropTopo() {}
     var isExpectingMore: Bool { false }
 }

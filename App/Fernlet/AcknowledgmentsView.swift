@@ -5,7 +5,7 @@
 //  Settings → Privacy & data → Acknowledgments (the owner's pick, 2026-10-25): the notices the
 //  licenses of Fernlet's software, fonts and data ask it to carry. CryptoSwift's license requires an
 //  acknowledgment in the product and asks every binary distribution to keep its notice, so the screen
-//  draws the required sentence and the whole license; the four font families get their copyright
+//  draws the required sentence and the whole license; the five font families get their copyright
 //  lines and their OFL texts; the food data gets where it comes from.
 //
 //  The notices are read from the files the app bundle carries — `Acknowledgments/CryptoSwift-
@@ -51,12 +51,13 @@ nonisolated enum AcknowledgmentNotices {
     static let bip39LicenseResource = "BIP39-LICENSE"
 
     /// The families FernletUI bundles (``FernletFonts``), in the order the screen lists them. The screen's copy
-    /// says "four"; `AcknowledgmentsTests` holds this table to the OFL files that bundle carries.
+    /// says "five"; `AcknowledgmentsTests` holds this table to the OFL files that bundle carries.
     static let fontFamilies: [FontFamily] = [
         FontFamily(name: "Fraunces", licenseResource: "Fraunces-OFL"),
         FontFamily(name: "DM Serif Display", licenseResource: "DMSerifDisplay-OFL"),
         FontFamily(name: "Instrument Serif", licenseResource: "InstrumentSerif-OFL"),
         FontFamily(name: "DM Sans", licenseResource: "DMSans-OFL"),
+        FontFamily(name: "Plus Jakarta Sans", licenseResource: "PlusJakartaSans-OFL"),
     ]
 
     /// The opening words of the sentence CryptoSwift's license tells every redistribution to keep.
@@ -231,7 +232,7 @@ struct AcknowledgmentsView: View {
     /// section, a row per family.
     private var fontsSection: some View {
         FernletFramedSection(header: Text("Fonts")) {
-            paragraph(Text("Fernlet's lettering uses four font families under the SIL Open Font License 1.1. Each license travels inside the app beside its font."))
+            paragraph(Text("Fernlet's lettering uses five font families under the SIL Open Font License 1.1. Each license travels inside the app beside its font."))
             ForEach(fontNotices) { font in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: font.family.name)
@@ -256,7 +257,7 @@ struct AcknowledgmentsView: View {
     }
 
     /// Where the food data comes from. Open Food Facts is also credited wherever its data appears, and
-    /// so are AESAN's foods (``aesanNotice``) and the Canadian Nutrient File (its Open Government Licence – Canada line, a notice kept in
+    /// so are AESAN's foods (``aesanNotice``), Taiwan's (``taiwanFDANotice``) and the Canadian Nutrient File (its Open Government Licence – Canada line, a notice kept in
     /// English here like the others, then a link to the licence, a "not fetched" row of
     /// `NoTrackingBoundaryTests.permittedDestinations`).
     private var foodDataSection: some View {
@@ -293,6 +294,13 @@ struct AcknowledgmentsView: View {
                 .foregroundStyle(Color.bark)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
+            paragraph(Text("Some Chinese foods come from the food composition data published by Taiwan's Food and Drug Administration. Fernlet changed the data: protein, carbohydrate and fat are rounded to whole grams, vitamin A is worked out from retinol and carotene, and hairtail is the average of two samples."))
+            Text(verbatim: Self.taiwanFDANotice)
+                .font(.fernlet(.body))
+                .italic()
+                .foregroundStyle(Color.bark)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
             paragraph(Text("Fernlet worked out the regional dishes itself, from a list of ingredients and USDA's values for each one. They are estimates. The food names in other languages are Fernlet's own translations."))
         }
     }
@@ -300,6 +308,10 @@ struct AcknowledgmentsView: View {
     /// AESAN's credit as its reuse notice asks, with the date the file was read (a notice, never translated
     /// here; food rows carry the localized `FoodItemSource.attributionLine`).
     static let aesanNotice = "Fuente: AESAN, Base de datos de alimentos y bebidas comercializados en España en 2022 (consultada el 2 de diciembre de 2026)."
+
+    /// The statement Taiwan's Open Government Data License, version 1.0, asks for: the publisher, the year, the
+    /// data set and the licence (a notice in the licence's own words, never translated here).
+    static let taiwanFDANotice = "衛生福利部食品藥物管理署 2026 食品營養成分資料集。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：data.gov.tw/license"
 
     /// The attribution the Open Government Licence – Canada asks for, as the licence words it (a notice,
     /// never translated here; food rows carry the localized `FoodItemSource.attributionLine`).

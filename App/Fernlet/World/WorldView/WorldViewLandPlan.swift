@@ -310,7 +310,11 @@ nonisolated extension WorldViewNames {
     static func pick(_ name: WorldLandRegion.Name, in language: FernletLanguage) -> String {
         switch language {
         case .spanish: name.spanish ?? name.local
+        // The file carries no Chinese name: the place's own is the one its signs show.
+        case .chinese: name.local
         case .english: name.english ?? name.local
+        // The file carries no Vietnamese name: the place's own is the one its signs show.
+        case .vietnamese: name.local
         }
     }
 }

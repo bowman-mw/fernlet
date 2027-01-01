@@ -155,7 +155,8 @@ struct WorldWalkHolderTests {
     }
 }
 
-/// The recorder's own speed cap, heights and picking up from a checkpoint; a map walk keeps none of them.
+/// The recorder's own speed cap, heights and picking up from a checkpoint; a recording that asks for none keeps none (a
+/// map walk asks for heights since 2026-12-30, `WorldWalkClimbTests`).
 @MainActor
 struct GuidedOutdoorRecorderTests {
     private typealias Ground = GuidedOutdoorGround
@@ -201,11 +202,12 @@ struct GuidedOutdoorRecorderTests {
             walk.record(fix)
         }
         #expect(guided.points.map(\.altitude) == [50, 52, nil, nil, nil, nil])
-        #expect(walk.points.count == 6 && walk.points.allSatisfy { $0.altitude == nil }, "a map walk's line stays as it was")
+        #expect(walk.points.count == 6 && walk.points.allSatisfy { $0.altitude == nil }, "a recording that asked for none keeps none")
         #expect(guided.kept.count == 6 && guided.kept.last?.at == Ground.start.addingTimeInterval(50))
     }
 
-    /// A map walk's checkpoint holds none of the new keys, and one from before them still reads as the walk it was.
+    /// The checkpoint of a recording that keeps no heights (a map walk's before 2026-12-30) holds none of the new keys,
+    /// and one from before them still reads as the walk it was.
     @Test func aMapWalksCheckpointIsUnchanged() throws {
         let walk = WorldWalkRecorder()
         walk.start(at: Ground.start)
@@ -381,6 +383,79 @@ struct GuidedOutdoorLineTests {
         #expect(RouteClimb.measure([1, 2, nil, nil, nil]) == nil)
         #expect(RouteClimb.measure([1, 2, nil, nil]) != nil)
         #expect(RouteClimb.measure([1, .nan, nil]) == nil)
+    }
+
+    /// A seeded line of heights for the tally's checks: flat, wavering, hills, steps or noise by `seed`, with gaps (many
+    /// in every fifth line) and now and then a height that isn't a number.
+    private static func heights(seed: Int) -> [Double?] {
+        var state = UInt64(seed) &* 0x9E37_79B9_7F4A_7C15
+        func next() -> Double {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double(state >> 11) / Double(1 << 53)
+        }
+        var height = 100.0
+        return (0..<Int(next() * 300)).map { index -> Double? in
+            switch seed % 5 {
+            case 0: height += (next() - 0.5) * 2
+            case 1: height += sin(Double(index) / 9) * 2 + (next() - 0.5) * 3
+            case 2: break
+            case 3: height += (next() - 0.5) * 20
+            default: height += next() < 0.5 ? 1 : -0.7
+            }
+            if next() < (seed % 5 == 3 ? 0.55 : 0.1) { return nil }
+            return next() < 0.01 ? .nan : height
+        }
+    }
+
+    /// Fed one height at a time over 400 seeded lines, the tally's total is `measure`'s at every prefix (nil together),
+    /// and its settled climb and descent never go down and never pass the total.
+    @Test func theTallyAgreesWithMeasureAndItsSettledPartOnlyGrows() {
+        var compared = 0, settledSeen = 0
+        for seed in 1...400 {
+            let line = Self.heights(seed: seed)
+            var tally = RouteClimb.Tally()
+            var last = (up: 0.0, down: 0.0)
+            for (index, height) in line.enumerated() {
+                tally.add(height)
+                let whole = RouteClimb.measure(Array(line[...index]))
+                let total = tally.total
+                #expect((whole == nil) == (total == nil) && (total == nil) == (tally.settled == nil), "seed \(seed) at \(index)")
+                guard let whole, let total, let settled = tally.settled else { continue }
+                compared += 1
+                #expect(abs(whole.up - total.up) <= 1e-9 && abs(whole.down - total.down) <= 1e-9, "seed \(seed) at \(index)")
+                #expect(settled.up >= last.up && settled.down >= last.down, "seed \(seed) at \(index)")
+                #expect(settled.up <= total.up && settled.down <= total.down, "seed \(seed) at \(index)")
+                if settled.up > 0 { settledSeen += 1 }
+                last = settled
+            }
+            #expect(tally.count == line.count)
+        }
+        #expect(compared > 20_000 && settledSeen > 5_000, "\(compared), \(settledSeen)")
+    }
+
+    /// The tally says nothing under `measure`'s own rule (no heights, one, or fewer than half), and counts a hill whole
+    /// once the line has gone two heights past it.
+    @Test func theTallyKeepsTheHalfHeightsRule() throws {
+        var tally = RouteClimb.Tally()
+        #expect(tally.settled == nil && tally.total == nil && tally.count == 0)
+        tally.add(5)
+        #expect(tally.settled == nil && tally.total == nil, "one height")
+        tally.add(9)
+        #expect(tally.settled?.up == 0 && tally.total?.up == RouteClimb.measure([5, 9])?.up)
+        for _ in 0..<3 { tally.add(nil) }
+        #expect(tally.settled == nil && tally.total == nil && tally.count == 5 && tally.known == 2, "two of five")
+        tally.add(.nan)
+        tally.add(12)
+        tally.add(14)
+        #expect(tally.known == 4 && tally.count == 8 && tally.total != nil, "half again")
+
+        var hill = RouteClimb.Tally()
+        for step in 0...50 { hill.add(100 + Double(step)) }
+        let rising = try #require(hill.settled)
+        #expect(rising.up > 44 && rising.up < 50 && rising.down == 0, "the rise under way counts as far as it is settled")
+        for step in 0...50 { hill.add(150 - Double(step)) }
+        let settled = try #require(hill.settled), total = try #require(hill.total)
+        #expect(abs(total.up - 50) < 3 && settled.up == total.up && settled.down <= total.down && settled.down > 40)
     }
 
     /// The whole line is in view with a margin, in the picture's shape, and a short line still shows about 200 m.

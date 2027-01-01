@@ -22,6 +22,8 @@ Two rendering rules recur throughout: countdowns are always drawn from a fixed, 
 
 Both Live Activities wear the World look (World Review Batch 4, approved 2026-10-24). On the Lock Screen the card is paper inside a 3-point ink frame, light or dark with the Lock Screen and deeper under Increase Contrast (``LiveActivityLook``, ``LiveActivityCard``), with Fraunces for the exercise, the step and the countdowns and DM Sans for the rest (``LiveActivityFont``), pixel icons instead of SF Symbols (``LiveActivitySprites``, drawn by ``LiveActivitySpriteView``), the workout's place as pixel progress squares in the header (``LiveActivityProgressSquares``) and framed buttons (``LiveActivityButtonFace``). The Dynamic Island stays black, as iOS requires; its icons are pixel art in leaf green and its buttons framed (``LiveActivityIslandLook``, ``LiveActivityIslandButtonFace``). Each button is still a plain `Button(intent:)`; only its face is drawn, so the intents run exactly as before. A paused (stale) run shows ``LiveActivityPausedCard``. In DEBUG builds the app's `FERNLET_UI_TEST_LIVE_ACTIVITY=<scene>` launch hook puts one canned activity on screen for screenshots and device checks.
 
+``WalkLiveActivity`` is the third Live Activity (hike Live Activity, approved 2026-12-30): a walk started on the World map shows how far it has gone and how much it has climbed. Its contract is ``WalkActivityAttributes`` (when the walk started and whether it reads miles; the state carries metres, climb and descent as optionals, a hill of at most 48 small numbers, walking or done, and the end time), compiled into both targets like the other two. The rules are pure and shared (`WalkCardRules.swift`): ``WalkCardState`` makes the snapshot and the hill's columns, ``WalkCardText`` writes the numbers as the app's outdoor cards do (the extension cannot reach `OutdoorDistance`, so a test holds the two together), and ``WalkCardRule`` says when the app may redraw: only when a text the card shows changes, at most once every 15 seconds, the end never held back, stale 30 minutes after the last redraw. The card carries numbers and the hill's shape only, never a place or a name; Sprout stands on the hill in the standard look with one fixed face, so the card says nothing of the day's state. It has no button; a tap opens Fernlet.
+
 ## Topics
 
 ### Extension entry point
@@ -157,6 +159,11 @@ Both Live Activities wear the World look (World Review Batch 4, approved 2026-10
 
 ### Live Activity look
 
+- ``WalkLiveActivity``
+- ``WalkActivityAttributes``
+- ``WalkCardState``
+- ``WalkCardText``
+- ``WalkCardRule``
 - ``LiveActivityLook``
 - ``LiveActivityIslandLook``
 - ``LiveActivityFont``

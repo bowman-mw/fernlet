@@ -35,6 +35,7 @@ public nonisolated enum FernletFonts {
         "Fraunces-SemiBold", "DMSerifDisplay-Regular",
         "InstrumentSerif-Regular", "InstrumentSerif-Italic",
         "DMSans-Regular", "DMSans-Medium", "DMSans-Bold",
+        "PlusJakartaSans-Regular", "PlusJakartaSans-Medium", "PlusJakartaSans-Bold",
     ]
 
     /// The extension every font file carries.

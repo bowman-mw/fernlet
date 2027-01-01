@@ -189,7 +189,7 @@ let package = Package(
             name: "FernletUI",
             dependencies: ["FernletDomainModel"],
             resources: [
-                // The seven faces and their SIL Open Font License texts (FernletFonts).
+                // The ten faces and their SIL Open Font License texts (FernletFonts).
                 .process("Resources/Fonts"),
                 // The seven game sounds (FernletSound).
                 .process("Resources/Sounds"),
@@ -264,6 +264,8 @@ let package = Package(
                 // The built-in foods' names in each language beyond English, drawn by FoodNames and never an
                 // identity. Built only by Scripts/food-catalog/food_names.py from FoodDataSource/FoodNames-*.json.
                 .copy("Resources/FoodNames-es.sqlite"),
+                .copy("Resources/FoodNames-zh.sqlite"),
+                .copy("Resources/FoodNames-vi.sqlite"),
             ]
         ),
         // Layer 2.5 — shared sealed-storage substrate on the PROTECTED side of the

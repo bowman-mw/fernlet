@@ -21,6 +21,8 @@ It holds the Mac's one-heavy-job lock for a few minutes at a time and lets it go
     1. Scripts/map-store/fetch_map_sources.py --land              87 GB again; NOAA's heights go to WORK/heights/sources15
     2. Scripts/map-store/check-maps.sh CHECK
     3. Scripts/map-store/build_world.py --land --work WORK --check CHECK
+Sources by country instead (build_topo_world.py --land) are first put into one file, world-<day>.land.osm.pbf, by
+merge_land_sources.py, and its folder given as --sources; the eight continents are then not asked for.
 It works in the same folder beside the World's own files and touches none of them: WORK/split-land, packs/land,
 report-land.csv and stamp-land.json. Each file is opened by the reference reader and by the app's own, and is kept only when both
 read the same out of it.
@@ -43,9 +45,10 @@ INPUT_AT_ONCE = 80 << 20        # packed source being read at one time: Python n
 HOLD_SECONDS, REST_SECONDS = 180, 5
 KEEP_FREE = 16_000_000_000
 RIVER_WAY = re.compile(rb'^\{"type":"Feature","id":"(w\d+)","geometry":\{"type":"LineString"')
-LAND_SCRIPTS = ["build_land_region.py", "read_land_region.py", "build_heights_overview.py", "split_land_sources.py", "split_sources.py"]
+LAND_SCRIPTS = ["build_land_region.py", "read_land_region.py", "build_heights_overview.py", "split_land_sources.py", "split_sources.py", "area_rings.py"]
 LAND_COLUMNS = ["region", "bytes", "files", "height_bytes", "peaks", "peaks_found", "peak_bytes", "parks", "parks_found", "park_bytes",
-                "park_points", "source_bytes", "seconds"]
+                "park_points", "parks_small", "parks_slivers", "parks_cut", "parks_label_elsewhere", "peaks_worked_out", "decoded",
+                "source_bytes", "seconds"]
 COLUMNS = ["region", "bytes", "files", "rivers", "lakes", "roads", "shore_bytes", "source_bytes", "seconds"]
 
 
@@ -187,12 +190,13 @@ def dry(shore_pack):
             if any(coast[(89 - (south // 2 + r)) * 360 + west // 2 + c + 180] for r in range(5) for c in range(5))}
 
 
-def sort_sources(a, sources, split, part, script):
-    """Sorts every continent's <continent>.<part>.osm.pbf into `split`; the continents there are."""
+def sort_sources(a, sources, split, part, script, whole=()):
+    """Sorts every continent's <continent>.<part>.osm.pbf into `split`; the continents there are. `whole` is the name of
+    one file that holds the world instead, if there is one."""
     os.makedirs(split, exist_ok=True)
     path = lambda n: os.path.join(sources, f"{n}.{part}.osm.pbf")
     with open(os.path.join(HERE, "map-sources.md5")) as fh:
-        wanted = [line.split()[1].split(".")[0] for line in fh if line.strip()]
+        wanted = list(whole) or [line.split()[1].split(".")[0] for line in fh if line.strip()]
     here = [n for n in wanted if os.path.exists(path(n)) or os.path.isdir(os.path.join(split, n))]
     if here != wanted and not a.partial:
         sys.exit(f"missing continents: {', '.join(sorted(set(wanted) - set(here)))}")
@@ -237,7 +241,7 @@ def make_all(a, names, files, make, packs, report, columns):
     print(f"{len(names)} regions, {len(todo)} to make, {sum(weight.values()) / 1e9:.2f} GB to read", flush=True)
 
     fresh = not os.path.exists(report)
-    bad, began = [], time.time()
+    bad, low, began = [], False, time.time()
     with open(report, "a", newline="") as fh, ThreadPoolExecutor(JOBS) as pool:
         out = csv.DictWriter(fh, columns, extrasaction="ignore")
         if fresh:
@@ -266,7 +270,7 @@ def make_all(a, names, files, make, packs, report, columns):
                             row["files"] = 0
                         out.writerow(row); fh.flush()
                     if free(a.work) < KEEP_FREE:
-                        todo.clear(); bad.append("(stopped: little free space)")
+                        todo.clear(); low = True
             print(f"{len(todo)} left, {(time.time() - began) / 60:.0f} min", flush=True)
             time.sleep(REST_SECONDS)
 
@@ -274,8 +278,10 @@ def make_all(a, names, files, make, packs, report, columns):
         rows = [r for r in csv.DictReader(fh) if int(r["files"])]
     print(f"{len(rows)} regions, {sum(int(r['bytes']) for r in rows) / 1e6:.0f} MB, {sum(int(r['files']) for r in rows)} files; "
           f"the largest is {max((int(r['bytes']) for r in rows), default=0) / 1e6:.1f} MB")
-    if bad:
-        sys.exit(f"not made: {', '.join(bad)}")
+    if low:
+        print("stopped: little free space; run it again to carry on")
+    if bad or low:
+        sys.exit(f"not made: {', '.join(bad) or 'the rest'}")
 
 
 def land(a):
@@ -284,7 +290,11 @@ def land(a):
     packs, report = os.path.join(a.work, "packs", "land"), os.path.join(a.work, "report-land.csv")
     a.heights = a.heights or os.path.join(a.work, "heights", "sources15")
     os.makedirs(packs, exist_ok=True)
-    here = sort_sources(a, sources, split, "land", "split_land_sources.py")
+    world = sorted({f.split(".")[0] for folder in (sources, split) if os.path.isdir(folder) for f in os.listdir(folder)
+                    if re.fullmatch(r"world-\d{6}(\.land\.osm\.pbf)?", f)})
+    if len(world) > 1:
+        sys.exit(f"files of the whole world of more than one day: {', '.join(world)}")
+    here = sort_sources(a, sources, split, "land", "split_land_sources.py", world)
     tiles = sorted((f.name, f.stat().st_size) for f in os.scandir(a.heights) if f.name.endswith(".tif"))
     if len(tiles) != 288 and not a.partial:
         sys.exit(f"{a.heights}: {len(tiles)} of NOAA's 288 height tiles")

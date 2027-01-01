@@ -21,9 +21,14 @@ import WorldMapStore
 /// (``walk(from:)``), ending at its last saved reading.
 ///
 /// **A guided run outdoors too** (watch plan step 6, 2026-12-19): a second recorder on the store, fed the same readings,
-/// starts with its own ``speedCap`` (a bike ride is faster than a walk) and ``keepsHeight``, which a map walk never sets,
-/// so its points, its line and its checkpoint stay as they were. ``resume(from:)`` goes on from a checkpoint after a
-/// relaunch; a map walk is logged from its checkpoint instead.
+/// starts with its own ``speedCap`` (a bike ride is faster than a walk) and ``keepsHeight``. ``resume(from:)`` goes on
+/// from a checkpoint after a relaunch; a map walk is logged from its checkpoint instead.
+///
+/// **A map walk keeps heights too** (hike Live Activity step 1, 2026-12-30): `FernletStore.startWorldWalk` starts it
+/// with ``keepsHeight``, so each kept point has its height when the reading's was good, the checkpoint carries them
+/// (``Checkpoint/altitudes``), and the finished walk says how far it climbed and dropped (``Walk/climb``), which the
+/// logged workout keeps as a guided run's does. ``climb`` counts it while the walk records: ``liveClimb`` is the part
+/// later readings can't take back, so a number shown live never goes down.
 ///
 /// It records, and it tells a walk from a run by the pace (`ref-run-first`, approved 2026-10-25: "Walk or run
 /// together" asks nothing up front). The moving pace comes from the GPS readings themselves: the time and
@@ -66,12 +71,12 @@ final class WorldWalkRecorder {
         var walkedWith: [String]?
         /// The walk's offer item (household step 4c), 32 hex; `nil` in a checkpoint from before it.
         var walkItem: String?
-        /// Each point's height in metres, nil for a point without one; `nil` for a recording that keeps no heights (every
-        /// map walk) and in a checkpoint from before them.
+        /// Each point's height in metres, nil for a point without one; `nil` for a recording that keeps no heights and in
+        /// a checkpoint from before them (a map walk's from before 2026-12-30), which is logged with no climb.
         var altitudes: [Double?]?
         /// The recording's ``WorldWalkRecorder/speedCap``; `nil` for a walk's own (every map walk).
         var speedCap: Double?
-        /// Whether the recording keeps heights; `nil` for one that doesn't (every map walk).
+        /// Whether the recording keeps heights; `nil` for one that doesn't (a map walk's checkpoint from before 2026-12-30).
         var keepsHeight: Bool?
     }
 
@@ -93,6 +98,9 @@ final class WorldWalkRecorder {
 
         /// The line's length in metres.
         var metres: Double { WorldRouteCodec.length(of: points) }
+        /// The metres climbed and gone down (``RouteClimb``); nil when fewer than half of the points have a height, as in
+        /// a walk from a checkpoint saved before walks kept them.
+        var climb: (up: Double, down: Double)? { RouteClimb.measure(points.map(\.altitude)) }
         /// The walk's length in whole minutes, at least one.
         var minutes: Int { max(1, Int((ended.timeIntervalSince(started) / 60).rounded())) }
     }
@@ -143,8 +151,14 @@ final class WorldWalkRecorder {
     /// The fastest a reading may be and still join the line, in metres a second: ``maxSpeed`` unless the recording
     /// started with its own.
     private(set) var speedCap = WorldWalkRecorder.maxSpeed
-    /// Whether kept points keep their height (a guided run's climb); never for a map walk.
+    /// Whether kept points keep their height, for the climb: a guided run's, and a map walk's since 2026-12-30.
     private(set) var keepsHeight = false
+    /// The climb counted as points join the line (every kept point's height, or none for a point without one); empty
+    /// when nothing records.
+    private(set) var climb = RouteClimb.Tally()
+    /// The metres climbed and gone down so far that later readings can't take back, so neither ever goes down while
+    /// the walk records; nil before two points have a height, or while fewer than half do.
+    var liveClimb: (up: Double, down: Double)? { climb.settled }
     /// When each kept point joined the line, with the moving pace up to it; one entry per point.
     private(set) var kept: [Kept] = []
     /// When the walk was last sealed (``checkpoint()``), so the store seals it about once a minute.
@@ -188,6 +202,7 @@ final class WorldWalkRecorder {
         self.decidesByPace = decidesByPace
         self.cameAlong = Workout.cameAlongNames(cameAlong) ?? []
         kept = []
+        climb = RouteClimb.Tally()
         checkpointedAt = nil
         movingSeconds = 0
         movingMetres = 0
@@ -211,7 +226,9 @@ final class WorldWalkRecorder {
         guard started != nil, let joined = RouteLineRules.joins(fix.reading, after: last, count: points.count, cap: speedCap,
                                                                 afterBreak: afterBreak) else { return }
         if let step = joined.step { countStep(metres: step.metres, seconds: step.seconds) }
-        points.append(RoutePoint(fix.point, altitude: keepsHeight ? Self.height(of: fix) : nil))
+        let altitude = keepsHeight ? Self.height(of: fix) : nil
+        points.append(RoutePoint(fix.point, altitude: altitude))
+        climb.add(altitude)
         kept.append(Kept(at: fix.at, movingSeconds: movingSeconds, movingMetres: movingMetres))
         assert(kept.count == points.count, "one kept entry per point")
     }
@@ -304,7 +321,7 @@ final class WorldWalkRecorder {
     }
 
     /// Goes on recording from a checkpoint (a guided run Fernlet closed on), its start, points, pace and settings as
-    /// saved. Whether it did: not while anything records, nor from a checkpoint ``line(of:)`` refuses.
+    /// saved, and its climb counted again from the saved heights (one pass, at most ``maxPoints``). Whether it did: not while anything records, nor from a checkpoint ``line(of:)`` refuses.
     @discardableResult
     func resume(from checkpoint: Checkpoint) -> Bool {
         guard started == nil, let line = Self.line(of: checkpoint), let last = checkpoint.kept.last else { return false }
@@ -314,6 +331,7 @@ final class WorldWalkRecorder {
               speedCap: Self.validCap(checkpoint.speedCap), keepsHeight: checkpoint.keepsHeight ?? false)
         points = line
         kept = checkpoint.kept
+        for point in line.prefix(Self.maxPoints) { climb.add(point.altitude) }
         movingSeconds = last.movingSeconds
         movingMetres = last.movingMetres
         return true
@@ -349,6 +367,7 @@ final class WorldWalkRecorder {
         speedCap = Self.maxSpeed
         keepsHeight = false
         kept = []
+        climb = RouteClimb.Tally()
         checkpointedAt = nil
         movingSeconds = 0
         movingMetres = 0

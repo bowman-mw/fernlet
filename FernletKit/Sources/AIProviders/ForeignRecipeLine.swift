@@ -55,7 +55,13 @@ public nonisolated enum ForeignRecipeLine {
     /// The amount `line` states, or nil when it states none. `words` nil reads numbers and
     /// `sharedUnits` only.
     public static func amount(of line: String, words: RecipeSourceWords?) -> Amount? {
-        let text = plain(String(line.prefix(maxCharacters)))
+        // Chinese has no spaces for these patterns to find: it is read apart (`ChineseRecipeText`).
+        if words?.code == RecipeSourceWords.chinese.code { return ChineseRecipeText.amount(of: plain(line)) }
+        return stated(in: plain(String(line.prefix(maxCharacters))), words: words)
+    }
+
+    /// The amount `text`, a plain line with spaces between its words, states.
+    static func stated(in text: String, words: RecipeSourceWords?) -> Amount? {
         if let contained = containedAmount(text) { return contained }
         if let leading = leadingAmount(text, words: words) { return leading }
         if let trailing = trailingAmount(text, words: words) { return trailing }

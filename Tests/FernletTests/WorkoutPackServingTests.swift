@@ -84,7 +84,7 @@ struct WorkoutPackServingTests {
             return (unit as? [String: Any])?["value"] as? String
         }
         let languages = try WorkoutPackManifest.read(Self.repoPack.appendingPathComponent("Manifest-v1.json")).languages
-        #expect(languages.count == 6)
+        #expect(languages.count == 8)
         for language in languages {
             let pack = try WorkoutPack.load(from: Self.repoPack, localizations: [language])
             #expect(pack.language == language)

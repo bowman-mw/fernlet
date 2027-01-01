@@ -29,6 +29,8 @@ nonisolated enum SettingsSearchSynonyms {
         switch language {
         case .english: [:]
         case .spanish: spanish
+        case .chinese: chinese
+        case .vietnamese: vietnamese
         }
     }
 }
