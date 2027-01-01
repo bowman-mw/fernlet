@@ -131,11 +131,11 @@ public nonisolated struct WorldCamera: Equatable, Sendable {
 
     /// The farthest the camera may sit while the person is at an airport, in metres (owner 2026-12-16: room to
     /// watch the planes come and go). Home widens its upper bound to this only there; everywhere else it stays
-    /// ``distanceRange``.
+    /// ``distanceRange``. Home stops short of it where its fog would be too small to draw (the owner, 2026-12-31).
     public static let airportFarthest = 20_000.0
 
-    /// The farthest the camera may sit while the person stands on high ground (``HighGround``), in metres: as at an airport.
-    /// Home stops short of it where its fog would be too small to draw (the owner, 2026-12-31).
+    /// The farthest the camera may sit while the person stands on high ground (``HighGround``), in metres: as at an airport
+    /// (the owner, 2026-12-31).
     public static let highGroundFarthest = airportFarthest
 
     /// The farthest the camera may ever sit, in metres.

@@ -171,25 +171,26 @@ struct HighGroundTests {
 
     // MARK: The zoom
 
-    /// Farther from high ground and nowhere else, never while flying or in a decoy; an airport keeps its own distance.
+    /// Farther from high ground and nowhere else, never while flying or in a decoy; at an airport it changes nothing.
     @Test func theMapZoomsOutFartherFromHighGround() {
         func farthest(airport: String? = nil, high: Bool, flying: Bool = false, decoy: Bool = false) -> Double {
-            WorldAirportZoom.farthest(currentAirport: airport, layoverAirport: nil, highGround: high ? 12_000 : nil, isFlying: flying, isDecoy: decoy)
+            WorldAirportZoom.farthest(currentAirport: airport, layoverAirport: nil, onHighGround: high, fogFarthest: 12_000,
+                                      isFlying: flying, isDecoy: decoy)
         }
         let usual = WorldCamera.distanceRange.upperBound
         #expect(farthest(high: true) == 12_000 && farthest(high: false) == usual)
-        #expect(farthest(airport: "ATL", high: true) == 20_000 && farthest(airport: "ATL", high: false) == 20_000)
+        #expect(farthest(airport: "ATL", high: true) == 12_000 && farthest(airport: "ATL", high: false) == 12_000)
         #expect(farthest(high: true, flying: true) == usual && farthest(high: true, decoy: true) == usual)
     }
 
     /// The owner, 2026-12-31: "While fog still draws". Wherever the person stands and however tall the map, the farthest
     /// zoom leaves the fog drawn, also on a map dragged 200 km toward the pole, unless Home's own range is already past it.
-    @Test func highGroundStopsWhileTheFogStillDraws() {
+    @Test func theZoomStopsWhileTheFogStillDraws() {
         let usual = WorldCamera.distanceRange.upperBound
         for height in [667.0, 874, 956, 1_366] {
             for latitude in stride(from: -60.0, through: 60, by: 5) {
-                let farthest = WorldAirportZoom.highGround(latitude: latitude, mapHeight: height)
-                #expect((usual...WorldCamera.highGroundFarthest).contains(farthest))
+                let farthest = WorldAirportZoom.fogFarthest(latitude: latitude, mapHeight: height)
+                #expect((usual...WorldCamera.farthestEver).contains(farthest))
                 guard farthest > usual else { continue }
                 let dragged = GeoPoint(latitude < 0 ? latitude - 1.8 : latitude + 1.8, 10)
                 for centre in [GeoPoint(latitude, 10), dragged] {
@@ -200,13 +201,15 @@ struct HighGroundTests {
     }
 
     /// What it comes to on an iPhone 17 Pro's screen, and that the full 20 km really loses the fog there.
-    @Test func howFarHighGroundGoes() {
-        func kilometres(_ latitude: Double) -> Double { WorldAirportZoom.highGround(latitude: latitude, mapHeight: 874) / 1_000 }
+    /// The same at an airport and on high ground (the owner, 2027-01-01).
+    @Test func howFarTheFogGoes() {
+        func kilometres(_ latitude: Double) -> Double { WorldAirportZoom.fogFarthest(latitude: latitude, mapHeight: 874) / 1_000 }
         #expect(abs(kilometres(0) - 17.2) < 0.2 && abs(kilometres(35) - 14.1) < 0.2 && abs(kilometres(48) - 11.5) < 0.2)
         #expect(kilometres(-35) == kilometres(35) && kilometres(75) == 7)
         #expect(Self.fog(at: GeoPoint(35, 10), distance: WorldCamera.highGroundFarthest, mapHeight: 874) == nil)
-        #expect(WorldAirportZoom.highGround(latitude: 35, mapHeight: 0) == 7_000, "not measured yet")
-        #expect(WorldAirportZoom.highGround(latitude: .nan, mapHeight: 874) == 7_000)
+        #expect(WorldAirportZoom.fogFarthest(latitude: 35, mapHeight: 0) == 7_000, "not measured yet")
+        #expect(WorldAirportZoom.fogFarthest(latitude: nil, mapHeight: 874) == 7_000, "no reading yet")
+        #expect(WorldAirportZoom.fogFarthest(latitude: .nan, mapHeight: 874) == 7_000)
     }
 
     /// The scale Home's fog draws at over `centre` from `distance` metres up; nil when it is too small to draw.
@@ -216,14 +219,18 @@ struct HighGroundTests {
         return .tiles(forScreenRadius: MercatorHexGrid.radius * viewport.pointsPerUnit(in: size))
     }
 
-    /// The hill hands the map its distance only from high ground, at the next whole degree from the equator.
+    /// The distance is worked out at the next whole degree from the equator, on high ground or not: an airport needs no land
+    /// file, and losing high ground keeps the latitude.
     @Test func theHillSaysHowFar() async throws {
         let hill = WorldHillZoom(), field = WorldHeightField(overview: nil, regions: [try Ground.ridge()])
         hill.mapHeight = 874
-        #expect(hill.farthest == nil)
-        await hill.weigh(.init(point: Ground.middle(), altitude: 1_300, verticalAccuracy: 5), over: field)
-        #expect(hill.latitude == 45 && hill.farthest == WorldAirportZoom.highGround(latitude: 45, mapHeight: 874))
+        #expect(hill.latitude == nil && hill.fogFarthest == WorldCamera.distanceRange.upperBound)
+        let reading = WorldHillZoom.Reading(point: Ground.middle(), altitude: 1_300, verticalAccuracy: 5)
+        await hill.weigh(reading, over: nil)
+        #expect(!hill.isHigh && hill.latitude == 45 && hill.fogFarthest == WorldAirportZoom.fogFarthest(latitude: 45, mapHeight: 874))
+        await hill.weigh(reading, over: field)
+        #expect(hill.isHigh && hill.latitude == 45)
         hill.forget()
-        #expect(hill.farthest == nil)
+        #expect(!hill.isHigh && hill.latitude == 45)
     }
 }

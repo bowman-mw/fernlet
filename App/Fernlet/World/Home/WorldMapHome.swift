@@ -635,7 +635,8 @@ struct WorldMapHome: View {
     private var mapFarthest: Double {
         let flights = store.worldLocation.flights
         return WorldAirportZoom.farthest(currentAirport: flights.currentAirport, layoverAirport: flights.layoverAirport,
-                                         highGround: hill.farthest, isFlying: flights.isFlying, isDecoy: store.duressSessionActive)
+                                         onHighGround: hill.isHigh, fogFarthest: hill.fogFarthest,
+                                         isFlying: flights.isFlying, isDecoy: store.duressSessionActive)
     }
 
     /// The blue button's distance off the physical bottom: above the item bar with the design's gap.

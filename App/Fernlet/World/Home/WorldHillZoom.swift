@@ -20,29 +20,30 @@ final class WorldHillZoom {
 
     /// Whether the person stands on high ground.
     private(set) var isHigh = false
-    /// The latitude the distance is worked out at: the last reading's, to the next whole degree from the equator, so
-    /// walking about changes nothing.
-    private(set) var latitude = 0.0
+    /// The latitude the distance is worked out at, here and at an airport: the last reading's, to the next whole degree from
+    /// the equator, so walking about changes nothing. Nil before the first.
+    private(set) var latitude: Double?
     /// The map's height on screen, in points; 0 until it is measured.
     var mapHeight = 0.0
     @ObservationIgnored private var ground = HighGround()
 
-    /// How far out high ground lets the map zoom, in metres; nil off high ground.
-    var farthest: Double? {
-        isHigh ? WorldAirportZoom.highGround(latitude: latitude, mapHeight: mapHeight) : nil
+    /// How far out the fog still draws where the person is, in metres, on high ground or not.
+    var fogFarthest: Double {
+        WorldAirportZoom.fogFarthest(latitude: latitude, mapHeight: mapHeight)
     }
 
     /// Weighs `reading` over `field`'s ground, averaged off the main actor; with no field (the feature off, a decoy) nothing
-    /// is high ground. A reading a newer one has overtaken is dropped.
+    /// is high ground. A reading a newer one has overtaken is dropped. Its ``latitude`` is kept either way: an airport needs
+    /// no land file.
     func weigh(_ reading: Reading, over field: WorldHeightField?) async {
+        let degree = reading.point.latitude.rounded(.awayFromZero)
+        if latitude != degree, degree.isFinite { latitude = degree }
         guard let field else { return forget() }
         var mean: Double?
         if HighGround.trusted(altitude: reading.altitude, verticalAccuracy: reading.verticalAccuracy) != nil {
             mean = await Task.detached(priority: .utility) { field.meanHeight(around: reading.point, radius: HighGround.groundRadius) }.value
         }
         guard !Task.isCancelled else { return }
-        let degree = reading.point.latitude.rounded(.awayFromZero)
-        if latitude != degree, degree.isFinite { latitude = degree }
         ground.read(at: reading.point, altitude: reading.altitude, verticalAccuracy: reading.verticalAccuracy, meanGround: mean)
         show()
     }
