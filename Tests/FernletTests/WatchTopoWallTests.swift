@@ -245,8 +245,8 @@ struct WatchTopoWallTests {
 
     /// The switch is off in every shipping build, and it cannot go on before the words do: the privacy policy's three
     /// copies say a region is about 550 km from north to south, and a topographic square is about 110 km (watch plan,
-    /// section 4); and Add a place sends Apple the words a person searches for, in the sentence the owner approved on
-    /// 2027-01-01. Turning the switch on while a copy lacks either fails here.
+    /// section 4). Turning the switch on while a copy does not say "110 km" fails here. The sentence the owner approved
+    /// on 2027-01-01 for Add a place's search is in all three copies already and stays.
     @Test func theSwitchWaitsForThePrivacyPolicy() throws {
         let feature = try RepoRoot.source("App/Fernlet/World/MapStore/WatchTopoFeature.swift")
         #expect(feature.contains("static var isOn: Bool { isOnInShippingBuilds }"), "a Release build no longer reads the one constant")
@@ -256,8 +256,9 @@ struct WatchTopoWallTests {
             let policy = try RepoRoot.source(path)
             #expect(policy.contains("550 km"), "\(path) no longer says how large a region is")
             #expect(isOff || policy.contains("110 km"), "\(path) must say a topographic square is about 110 km before the switch goes on")
-            #expect(isOff || policy.contains("the words you type go to Apple Maps when you tap Search"),
-                    "\(path) must carry the approved sentence on searching for a place before the switch goes on")
+            // In since 2027-01-01, whatever the switch says: Add a place sends Apple the words a person searches for.
+            #expect(policy.contains("the words you type go to Apple Maps when you tap Search"),
+                    "\(path) lost the approved sentence on searching for a place")
         }
     }
 }

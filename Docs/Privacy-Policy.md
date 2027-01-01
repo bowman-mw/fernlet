@@ -418,7 +418,15 @@
      out farther; it is worked out on the iPhone, not kept for this and never sent (`HighGround`). Where the map shows
      hiking trails, which ones were walked is worked out from the saved walk lines each time and not stored
      (`WorldTrailSteps`; trails are behind `WorldTrailsFeature`, off in shipping builds until the topographic downloads
-     are on). Nothing new is kept, sent or shared, so the effective date is unchanged here too. -->
+     are on). Nothing new is kept, sent or shared, so the effective date is unchanged here too.
+     And 2027-01-01, Add a place (watch plan step 10c, build steps 10 and 12; the sentence approved by the owner in the
+     Add a place session that day, "Approve all"): §6's "Location and the map" gains, after the subway lookup, "If you
+     search for a place to add a trail map for, the words you type go to Apple Maps when you tap Search, along with the
+     area the map on that screen is showing. Fernlet keeps only the name you give the place and where its pin is." It is
+     the one request that sends Apple words a person typed (`ApplePlaceSearch`; No-Tracking Wall §4a, Apple Maps, item
+     8). The screen is behind `WatchTopoFeature`, off in shipping builds, so nothing is sent yet and the effective date
+     is unchanged here. Still to come before that switch goes on: what a trail map holds and that a square is about
+     110 km (`WatchTopoWallTests` refuses the switch until then). -->
 
 **Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay
@@ -845,7 +853,7 @@ To name a place you stop at, or to offer a meal or a workout where you've stoppe
 a photo you take on your own was taken, Fernlet asks Apple Maps what is near you, only while Fernlet is open. For a place you return to, Fernlet
 keeps Apple's reference to it and, for a place to eat or a gym, its own word for the kind of building to draw, such as café or gym, never Apple's name or details.
 It asks Apple Maps about the place again, by that reference, when you look at your places or your map.
-When a drive ends, Fernlet asks Apple Maps which places are nearby, so it can offer things like checking in at a hotel, logging a meal at a restaurant or starting a workout at a gym; only that location is sent, with nothing about you attached. When you tap a subway ride on your map, Fernlet asks Apple Maps for the stations near its two ends, in the same way.
+When a drive ends, Fernlet asks Apple Maps which places are nearby, so it can offer things like checking in at a hotel, logging a meal at a restaurant or starting a workout at a gym; only that location is sent, with nothing about you attached. When you tap a subway ride on your map, Fernlet asks Apple Maps for the stations near its two ends, in the same way. If you search for a place to add a trail map for, the words you type go to Apple Maps when you tap Search, along with the area the map on that screen is showing. Fernlet keeps only the name you give the place and where its pin is.
 
 **Airports and flights.** With Airports and flights on, Fernlet notes the airports you visit and the flights you take from your location, and keeps them in your passport, encrypted on this iPhone and carried only in the passport's own sealed backup if you use it.
 If you add past flights from a Flighty export file, Fernlet reads the file on this iPhone and keeps only each flight's date, airports, gate times, aircraft type and tail number; it doesn't keep the file and never contacts Flighty. The aircraft type and tail number stay in your passport, encrypted on this iPhone, so the map can point out a plane you've flown on and the passport can stamp each type you've flown.

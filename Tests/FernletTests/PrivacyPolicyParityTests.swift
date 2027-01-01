@@ -311,6 +311,9 @@ struct PrivacyPolicyParityTests {
         // Subway hops (2026-11-20; both owner-approved as written, 2026-12-01).
         "kept as a straight dotted line between where the GPS stopped",
         "asks Apple Maps for the stations near its two ends",
+        // Add a place (2027-01-01, owner-approved word for word): the one search that sends Apple typed words.
+        "the words you type go to Apple Maps when you tap Search, along with the area the map on that screen is showing",
+        "Fernlet keeps only the name you give the place and where its pin is",
         // The tracker diary (2026-11-20; owner-approved as written, 2026-12-01).
         "If you turn on the tracker diary in Settings",
         "with no places in it",
