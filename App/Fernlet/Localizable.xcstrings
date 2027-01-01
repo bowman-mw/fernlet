@@ -194242,19 +194242,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El mapa topográfico del Apple Watch y los senderos del mapa de inicio vienen de cuadrados de mapa que Fernlet descarga cuando Descargar mapas está activado. Sus senderos, sus carreteras, su agua, sus bosques, los límites de sus parques y sus picos también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Sus alturas vienen del Copernicus DEM y, en Estados Unidos, del Programa de Elevación 3D del Servicio Geológico de Estados Unidos, que es de dominio público. Fernlet cambió los datos: seleccionó las líneas por tipo, las simplificó, conservó una altura cada 30 o 90 metros y lo cortó todo en cuadrados."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El mapa topográfico del Apple Watch y los senderos del mapa de inicio vienen de cuadrados de mapa que Fernlet descarga cuando Descargar mapas está activado. Sus senderos, sus carreteras, su agua, sus bosques, los límites de sus parques y sus picos también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Sus alturas vienen del Copernicus DEM y, en Estados Unidos, del Programa de Elevación 3D del Servicio Geológico de Estados Unidos, que es de dominio público. Fernlet cambió los datos: seleccionó las líneas por tipo, las simplificó, conservó una altura cada 30 o 90 metros y lo cortó todo en cuadrados."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El mapa topográfico del Apple Watch y los senderos del mapa de inicio vienen de cuadrados de mapa que Fernlet descarga cuando Descargar mapas está activado. Sus senderos, sus carreteras, su agua, sus bosques, los límites de sus parques y sus picos también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Sus alturas vienen del Copernicus DEM y, en Estados Unidos, del Programa de Elevación 3D del Servicio Geológico de Estados Unidos, que es de dominio público. Fernlet cambió los datos: seleccionó las líneas por tipo, las simplificó, conservó una altura cada 30 o 90 metros y lo cortó todo en cuadrados."
           }
         },
