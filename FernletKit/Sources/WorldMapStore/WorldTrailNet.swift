@@ -3,9 +3,10 @@ import Foundation
 /// The hiking trails round a map's view, read from the topographic squares already on the iPhone (heights build plan,
 /// step 12) and cut into pieces of about ``pieceMetres``, so each piece can be worn by the walks along it.
 ///
-/// A trail here is OpenStreetMap's path, bridleway, steps or via ferrata (``WorldTopoMapLines/Kind/trail``): no farm
-/// or forest road, no footway, no street. The squares store a trail cut at each cell's edge, so one trail on the
-/// ground may be several ``Way``s.
+/// A trail here is OpenStreetMap's path, bridleway, steps or via ferrata (``WorldTopoMapLines/Kind/trail``), and a
+/// footway or a farm or forest road that a hiking route follows: much of the Appalachian Trail is mapped as a footway.
+/// No other footway or forest road, and no street. The squares store a trail cut at each cell's edge, so one trail on
+/// the ground may be several ``Way``s.
 ///
 /// Public map data, the same on every phone. Nothing here is stored: it is read again whenever the map moves on.
 public nonisolated struct WorldTrailNet: Sendable {
@@ -92,11 +93,20 @@ public nonisolated struct WorldTrailNet: Sendable {
     public init(cells: [(cell: Cell, lines: WorldTopoMapLines)]) {
         var ways: [Way] = []
         for (cell, lines) in cells.prefix(Self.maxCells) {
-            for way in lines.ways where way.kind == .trail {
+            for way in lines.ways where Self.isTrail(way) {
                 ways.append(Way(name: way.name, carriesRoute: !way.routes.isEmpty, points: way.points.map(cell.place(of:))))
             }
         }
         self.init(ways: ways)
+    }
+
+    /// Whether `way` is a hiking trail: a trail, or a footway or forest road with a hiking route on it.
+    public static func isTrail(_ way: WorldTopoMapLines.Way) -> Bool {
+        switch way.kind {
+        case .trail: true
+        case .footway, .track: !way.routes.isEmpty
+        default: false
+        }
     }
 
     /// The net of `ways`. Bounded: the ways' points, and ``maxPieces``.

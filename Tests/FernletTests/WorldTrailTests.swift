@@ -63,9 +63,9 @@ struct WorldTrailTests {
         #expect(isLong == [0: true, 1: true, 2: true, 3: false, 4: true])
     }
 
-    @Test func onlyTrailsAreReadFromASquare() throws {
+    @Test func onlyHikingTrailsAreReadFromASquare() throws {
         let data = try Data(contentsOf: RepoRoot.url("Tests/TestData/Topo-Sample-Group.pack")), group = try WorldTopoGroup(data: data)
-        var trails = 0, cells: [(cell: WorldTrailNet.Cell, lines: WorldTopoMapLines)] = []
+        var trails = 0, plain = 0, cells: [(cell: WorldTrailNet.Cell, lines: WorldTopoMapLines)] = []
         for entry in group.entries {
             let square = try group.open(entry, from: Data(data[entry.range]))
             for row in 0..<10 {
@@ -73,13 +73,18 @@ struct WorldTrailTests {
                     let cell = WorldTrailNet.Cell(south: square.south * 10 + row, west: square.west * 10 + column)
                     #expect(cell.square == (square.south, square.west) && cell.number == (9 - row) * 10 + column)
                     guard let lines = square.mapLines(inCell: cell.number) else { continue }
-                    trails += lines.ways.filter { $0.kind == .trail }.count
+                    // A trail, or a footway or forest road that a hiking route follows; never a street.
+                    trails += lines.ways.filter { way in
+                        way.kind == .trail || ((way.kind == .footway || way.kind == .track) && !way.routes.isEmpty)
+                    }.count
+                    plain += lines.ways.filter { $0.kind == .trail }.count
+                    #expect(lines.ways.allSatisfy { way in way.kind != .townStreet || !WorldTrailNet.isTrail(way) })
                     cells.append((cell, lines))
                 }
             }
         }
         let net = WorldTrailNet(cells: cells)
-        #expect(trails > 0 && Set(net.pieces.map { $0.way }).count == trails)
+        #expect(plain > 0 && trails >= plain && Set(net.pieces.map { $0.way }).count == trails)
         // Every piece lies in one of the cells read, its north and east edges counted in (a trail is cut at the edge,
         // so its end point is on it).
         for piece in net.pieces {
