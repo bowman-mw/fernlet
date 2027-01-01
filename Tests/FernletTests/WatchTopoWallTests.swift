@@ -64,7 +64,7 @@ struct WatchTopoWallTests {
     /// Every line of the Offline maps page, and of any screen under it, is in all eight languages.
     @Test func everyOfflineMapsLineIsInEveryLanguage() throws {
         let lines = try Self.lines(in: "App/Fernlet/Localizable.xcstrings", prefix: "offlineMaps.")
-        #expect(lines.count >= 19, "the Offline maps lines moved: found \(lines.keys.sorted())")
+        #expect(lines.count >= 32, "the Offline maps lines moved: found \(lines.keys.sorted())")
         for (key, line) in lines {
             try Self.check(key, line, english: try #require(line.values["en"], "\(key) has no English"))
         }
@@ -99,12 +99,34 @@ struct WatchTopoWallTests {
             "Se eliminan los mapas de este iPhone y los lugares que has añadido. Con Descargar mapas activado, los mapas vuelven a llegar a medida que los necesites.",
             "Se eliminan los mapas de este iPhone y los lugares que agregaste. Con Descargar mapas activado, los mapas vuelven a llegar a medida que los necesites."),
         "offlineMaps.delete.label": ("Eliminar el mapa de senderos de %@", "Eliminar el mapa de senderos de %@"),
-        "offlineMaps.row.value": ("%@ en este iPhone", "%@ en este iPhone")
+        "offlineMaps.row.value": ("%@ en este iPhone", "%@ en este iPhone"),
+        // Add a place: nine approved with the drawings, four (checking, the two search lines, the map's name) on 2027-01-01.
+        "offlineMaps.add": ("Añadir un lugar", "Agregar un lugar"),
+        "offlineMaps.add.search": ("Busca un lugar", "Busca un lugar"),
+        "offlineMaps.add.move": (
+            "Mueve el mapa bajo el pin. No se descarga nada hasta que toques Descargar.",
+            "Mueve el mapa bajo el pin. No se descarga nada hasta que toques Descargar."),
+        "offlineMaps.add.drop": ("Poner un pin aquí", "Poner un pin aquí"),
+        "offlineMaps.add.covers": ("El mapa de senderos cubre la zona marcada.", "El mapa de senderos cubre la zona marcada."),
+        "offlineMaps.add.download": ("Descargar %@", "Descargar %@"),
+        "offlineMaps.add.none": ("Aquí no hay mapa de senderos", "Aquí no hay mapa de senderos"),
+        "offlineMaps.add.none.detail": (
+            "OpenStreetMap no muestra senderos cerca de este lugar, así que no hay nada que descargar.",
+            "OpenStreetMap no muestra senderos cerca de este lugar, así que no hay nada que descargar."),
+        "offlineMaps.add.other": ("Elegir otro lugar", "Elegir otro lugar"),
+        "offlineMaps.add.checking": ("Comprobando este lugar", "Revisando este lugar"),
+        "offlineMaps.add.search.none": ("No se han encontrado lugares", "No se encontraron lugares"),
+        "offlineMaps.add.search.failed": ("No se ha podido buscar", "No se pudo buscar"),
+        "offlineMaps.add.map.label": (
+            "Mapa. Muévelo para poner el pin en un lugar, o busca uno.",
+            "Mapa. Muévelo para poner el pin en un lugar, o busca uno.")
     ]
 
-    /// The approved Spanish of the Offline maps page stands as approved.
+    /// The approved Spanish of the Offline maps page and of Add a place stands as approved, and no line of theirs is
+    /// without an approved wording here.
     @Test func theOfflineMapsPageReadsItsApprovedSpanish() throws {
         let lines = try Self.lines(in: "App/Fernlet/Localizable.xcstrings", prefix: "offlineMaps.")
+        #expect(Set(lines.keys) == Set(Self.approved.keys), "a line was added or removed without its approved Spanish")
         for (key, words) in Self.approved {
             let line = try #require(lines[key], "\(key) is not in the catalog")
             #expect(line.values["es"] == words.spain, "\(key) reads differently in es")
@@ -154,7 +176,7 @@ struct WatchTopoWallTests {
         #expect(makers == ["App/Fernlet/World/MapStore/MapStoreKeeper.swift", "App/Fernlet/World/MapStore/MapStoreTopoKeeper.swift"])
 
         var quiet = try Self.sources(in: "App/Fernlet/World/Settings", prefix: "Offline")
-        #expect(quiet.count >= 3, "the Offline maps page's sources moved: found \(quiet.keys.sorted())")
+        #expect(quiet.count >= 5, "the Offline maps page's sources moved: found \(quiet.keys.sorted())")
         quiet["OfflinePlaces.swift"] = try RepoRoot.source("App/Fernlet/World/MapStore/OfflinePlaces.swift")
         quiet["WatchTopoCutter.swift"] = try RepoRoot.source("App/Fernlet/World/MapStore/WatchTopoCutter.swift")
         quiet["FernletStore+WatchTopo.swift"] = try RepoRoot.source("App/Fernlet/FernletStore+WatchTopo.swift")
@@ -213,11 +235,18 @@ struct WatchTopoWallTests {
             #expect(row.contains(words), "the map host's row no longer says: \(words)")
         }
         #expect(wall.contains("A topographic square (switched off in shipping builds) would say more: it is about 110 km"))
+        // Add a place asks Apple, not the map host: item 8 of the Apple Maps row.
+        let apple = try #require(wall.split(separator: "\n").first { $0.hasPrefix("| **Apple Maps (MapKit)**") }, "Apple Maps' row is gone")
+        for words in ["**(8) Add a place**", "only where `WatchTopoFeature` is on, and never in a decoy", "Typing alone sends nothing",
+                      "this screen does not read location", "without Fernlet's fog", "nothing is asked of the map host until Download"] {
+            #expect(apple.contains(words), "Apple Maps' row no longer says: \(words)")
+        }
     }
 
     /// The switch is off in every shipping build, and it cannot go on before the words do: the privacy policy's three
     /// copies say a region is about 550 km from north to south, and a topographic square is about 110 km (watch plan,
-    /// section 4). Turning the switch on while a copy does not say "110 km" fails here.
+    /// section 4); and Add a place sends Apple the words a person searches for, in the sentence the owner approved on
+    /// 2027-01-01. Turning the switch on while a copy lacks either fails here.
     @Test func theSwitchWaitsForThePrivacyPolicy() throws {
         let feature = try RepoRoot.source("App/Fernlet/World/MapStore/WatchTopoFeature.swift")
         #expect(feature.contains("static var isOn: Bool { isOnInShippingBuilds }"), "a Release build no longer reads the one constant")
@@ -227,6 +256,8 @@ struct WatchTopoWallTests {
             let policy = try RepoRoot.source(path)
             #expect(policy.contains("550 km"), "\(path) no longer says how large a region is")
             #expect(isOff || policy.contains("110 km"), "\(path) must say a topographic square is about 110 km before the switch goes on")
+            #expect(isOff || policy.contains("the words you type go to Apple Maps when you tap Search"),
+                    "\(path) must carry the approved sentence on searching for a place before the switch goes on")
         }
     }
 }

@@ -106,6 +106,8 @@ Detailed maps come from one host, `maps.fernlet.com`, and only after the person 
 
 **The watch's topographic map** (watch plan step 10c) is behind ``WatchTopoFeature``, off in every shipping build. Where it is on, the squares are asked for only with Download maps on, the Fernlet watch app on a paired watch and no decoy. When the watch asks for its map, ``WatchTopoAnswerer`` has ``WatchTopoCutter`` cut the ground round the place from the squares on the iPhone and sends it over the watch link; the watch draws it and never asks a host for anything. **Settings › Home map › Offline maps** (``OfflineMapsPage``, words in ``OfflineMapsCopy``) holds the Download maps switch, the trail maps that came by themselves, each place the person added (``OfflinePlace`` in an ``OfflinePlaceBook``: at most 40, on this iPhone only, deleted with the maps) with its size or what its download is doing (``OfflinePlaceStatus``, ``OfflineRun``), the room the maps take, and the deletes. ``OfflinePlaceRules`` holds the sums: which squares a place needs, what each weighs, and what a delete may take without touching a square another place, a home or a trip still needs. In a decoy the page shows the switch alone.
 
+**Add a place** (``OfflineAddPlacePage``, its state in ``OfflineAddPlaceModel``; the owner's three picks, 2027-01-01) is the page's last row: a search field, a pin in the middle of Apple's muted map without Fernlet's fog (``AppleWidePinMap``, on this screen only), and a sheet that says what the place would bring (``OfflineAddStage``). The search goes to Apple Maps through one seam, ``WorldPlaceSearching`` (Apple's side is ``ApplePlaceSearch``), only when the person taps Search, with the words they typed and the area on screen; typing alone sends nothing and the screen never reads location. What a place would bring is read from the edition already on the iPhone, and the map host is asked for nothing until Download. Item 8 of the Apple Maps row in `Docs/No-Tracking-Wall.md` has all of it.
+
 ## Topics
 
 ### App Shell & Core State
@@ -656,3 +658,11 @@ Detailed maps come from one host, `maps.fernlet.com`, and only after the person 
 - ``OfflinePlaceStatus``
 - ``OfflineRun``
 - ``OfflinePlaceRules``
+- ``OfflineAddPlacePage``
+- ``OfflineAddPlaceModel``
+- ``OfflineAddStage``
+- ``OfflineAddSearch``
+- ``WorldPlaceSearching``
+- ``WorldPlaceSearchHit``
+- ``ApplePlaceSearch``
+- ``AppleWidePinMap``
