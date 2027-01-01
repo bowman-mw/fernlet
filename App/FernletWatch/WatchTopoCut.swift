@@ -316,6 +316,9 @@ nonisolated struct WatchTopoCut: Sendable {
     /// (``WatchLink/maxFileBytes``).
     static let maxBytes = 720_000
 
+    /// Which cut this is: its head, which holds the checksum of all the rest. Quicker to compare than the whole.
+    var mark: Data { Data(data.prefix(Self.headBytes)) }
+
     /// The middle of the cut.
     var middle: GeoPoint { geo(contents.middle) }
 

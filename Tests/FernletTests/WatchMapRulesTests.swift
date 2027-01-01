@@ -211,6 +211,7 @@ import WorldMapStore
         let approved = [
             "No street map here. Your line still works.": "Aquí no hay mapa de calles. Tu línea sigue funcionando.",
             "Map": "Mapa", "Zoom in": "Acercar", "Zoom out": "Alejar", "Map options": "Opciones del mapa", "At home": "En casa",
+            "Topographic map": "Mapa topográfico",
             "worldQuickStart.arrival.heading.gym": "En el gimnasio", "Back to start": "Volver al inicio", "Stop going back": "Dejar de volver",
             "north": "norte", "north-east": "noreste", "east": "este", "south-east": "sureste", "south": "sur", "south-west": "suroeste",
             "west": "oeste", "north-west": "noroeste", "You are here.": "Estás aquí.", "You are here, facing %@.": "Estás aquí, mirando al %@.",
