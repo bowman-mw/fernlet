@@ -1,0 +1,6 @@
+{
+  "assetPackID": "world-shore",
+  "downloadPolicy": { "onDemand": {} },
+  "fileSelectors": [ { "directory": "Shore" } ],
+  "platforms": [ "iOS" ]
+}

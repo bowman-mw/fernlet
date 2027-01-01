@@ -13,8 +13,9 @@ public nonisolated enum WorldShoreSurface: Sendable {
 
 /// Something that says where land and water are, for drawing (N115, owner 2026-12-27).
 ///
-/// The bundled ``WorldShoreMask`` is one, and ``WorldDrawnShore`` another, which puts downloaded regions first. The
-/// passport's land rules take a ``WorldShoreMask`` itself, so no downloaded region can ever change a stamp.
+/// A ``WorldShoreMask`` is one, ``WorldLayeredShore`` another (the full pack over the basic one), and ``WorldDrawnShore``
+/// a third, which puts downloaded regions first. The passport's land rules take a ``WorldShoreMask`` itself, the basic
+/// one in the app, so neither a downloaded region nor the full pack can ever change a stamp.
 public nonisolated protocol WorldShoreReading: AnyObject, Sendable {
     /// Whether `point` is land.
     func isLand(at point: GeoPoint) -> Bool
@@ -76,7 +77,7 @@ nonisolated struct WorldRegionShore: Sendable {
 
     /// The coast (or the water) of tile `number`, decoded; nil when it isn't stored or won't decode.
     func decode(_ number: Int, water: Bool) -> WorldShoreTile? {
-        let level = water ? (waterCodes[number] == 1 ? 32 : 64) : WorldShoreMask.coastLevel
+        let level = water ? WorldShoreMask.waterLevel(code: waterCodes[number]) : WorldShoreMask.coastLevel
         let slot = water ? coastKinds.count { $0 == 2 } + waterCodes[..<number].count { $0 != 0 }
             : coastKinds[..<number].count { $0 == 2 }
         guard bodies.indices.contains(slot),
@@ -87,8 +88,8 @@ nonisolated struct WorldRegionShore: Sendable {
 
 /// The one place the drawn map asks for land and water (N115): a downloaded region where there is one, else `base`.
 ///
-/// `base` is the shore file in the app. The later work that moves the full file out of the app changes only what `base`
-/// is. Safe from any actor; decoded tiles are held as ``WorldShoreMask`` holds its own, to the same bounds.
+/// `base` is the app's ``WorldLayeredShore``: the full pack once it is on this iPhone, else the basic file in the app.
+/// Safe from any actor; decoded tiles are held as ``WorldShoreMask`` holds its own, to the same bounds.
 public nonisolated final class WorldDrawnShore: WorldShoreReading {
     private let base: any WorldShoreReading
     /// The downloaded tiles, by the shore pack's tile number.

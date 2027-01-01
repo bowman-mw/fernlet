@@ -578,6 +578,8 @@ struct ContentView: View {
             fog?.transitGeography = geography
         }
         store.worldFog.atlas.beginOpening()
+        // The full coast and water pack, when it is not on this iPhone yet: asked of Apple, swapped in when it comes.
+        Task { await store.worldShorePack.askIfNeeded() }
         // The downloaded map regions kept here, read off the main actor. This asks for none.
         Task { await store.worldMaps.loadIfNeeded() }
         // The land files bundled for the field trial, the same way.

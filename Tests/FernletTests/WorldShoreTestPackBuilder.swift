@@ -107,6 +107,27 @@ struct WorldShoreTestPackBuilder {
     }
 }
 
+/// The two real shore packs, for the tests that read them (Docs/World-Shore-Pack.md). `Scripts/fetch-world-shore.sh`
+/// puts both in place.
+enum WorldShoreTestFiles {
+    /// The full pack, mapped. It no longer ships in the app: it is read from `ShorePack/Shore/`, where the Apple-hosted
+    /// pack is built from.
+    static func full() throws -> Data {
+        try Data(contentsOf: fullURL, options: .mappedIfSafe)
+    }
+
+    /// Where the full pack lies in the checkout.
+    static var fullURL: URL { RepoRoot.url("ShorePack/Shore/WorldShore.pack") }
+
+    /// The basic pack that ships in the app, mapped.
+    static func basic() throws -> Data {
+        guard let url = Bundle.main.url(forResource: "WorldShoreBasic", withExtension: "pack") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        return try Data(contentsOf: url, options: .mappedIfSafe)
+    }
+}
+
 fileprivate extension Data {
     /// Appends `value` little-endian.
     mutating func appendShoreLE<T: FixedWidthInteger>(_ value: T) {

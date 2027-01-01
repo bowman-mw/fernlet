@@ -8,4 +8,4 @@
 
 set -e
 ROOT="${CI_PRIMARY_REPOSITORY_PATH:?not running under Xcode Cloud}"
-"$ROOT/Scripts/fetch-world-shore.sh"
+"$ROOT/Scripts/fetch-world-shore.sh" --basic-only

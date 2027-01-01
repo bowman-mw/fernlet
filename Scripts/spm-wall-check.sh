@@ -76,7 +76,7 @@ DESTINATION="${FERNLET_DESTINATION:-platform=iOS Simulator,name=iPhone 17}"
 LOG="$REPO_ROOT/FernletKit/build/spm-wall-check.log"
 WARNED="$REPO_ROOT/FernletKit/build/spm-wall-check.warned"
 APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata extraction skipped, no AppIntents\.framework dependency found$'
-SHORE_NOTICE='^warning: App/Fernlet/World/Atlas/WorldShore\.pack is absent, so the map uses the atlas.s coarser land\.'
+SHORE_NOTICE='^warning: App/Fernlet/World/Atlas/WorldShoreBasic\.pack is absent, so the map uses the atlas.s coarser land\.'
 
 cd "$REPO_ROOT" || exit 99
 # Run from a git hook (the pre-push leg), this script inherits GIT_DIR and the rest of the hook's git

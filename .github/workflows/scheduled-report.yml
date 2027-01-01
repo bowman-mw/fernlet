@@ -104,10 +104,10 @@ jobs:
           fi
           echo "FERNLET_DESTINATION=platform=iOS Simulator,name=$name" >> "$GITHUB_ENV"
 
-      # The map's land and water (30 MB, gitignored; Docs/World-Shore-Pack.md). A Debug build goes on
-      # without it, so the build stayed green while WorldShoreShippedPackTests,
-      # WorldPassportShoreShippedTests and WorldShoreDrawingTests, which read the pack from the app's
-      # bundle, failed here every night. Fetched before the build, checksum-verified, exactly as
+      # The map's land and water (two packs, gitignored; Docs/World-Shore-Pack.md): the basic one the app
+      # ships and the full one Apple hosts. A Debug build goes on without them, so the build stayed green
+      # while WorldShoreShippedPackTests, WorldPassportShoreShippedTests and WorldShoreDrawingTests, which
+      # read them from the app's bundle and from ShorePack/Shore, failed here every night. Fetched before the build, checksum-verified, exactly as
       # release-build below and Xcode Cloud's post-clone hook do. S3 Wall names none of those suites,
       # so it needs no pack.
       - name: Fetch the World shore pack (Scripts/fetch-world-shore.sh)

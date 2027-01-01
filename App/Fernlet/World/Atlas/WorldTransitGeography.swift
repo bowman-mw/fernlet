@@ -4,7 +4,8 @@ import WorldMapStore
 
 /// The ground under a trip, from the three bundled packs, for telling a ferry or a train from a drive
 /// (Docs/World-Transit-Paths-Exploration-2026-11-15.md §2, §3; `WornTransitGeography`):
-/// - land and water from the shore mask (`WorldShore.pack`), or the atlas's own `LAND` where there is no shore mask;
+/// - land and water from the shore packs (the full one once it is on this iPhone, else the basic one in the app), or
+///   the atlas's own `LAND` where there is no shore mask;
 /// - major roads from the atlas (`WorldAtlas.pack`'s `ROAD` section);
 /// - rail lines and ferry routes from the rail pack (`WorldRail.pack`).
 ///
@@ -12,7 +13,7 @@ import WorldMapStore
 /// ``WorldAtlasKeeper`` once all three packs are open (``WorldAtlasKeeper/onTransitGeography``). Public data only.
 nonisolated struct WorldTransitGeography: WornTransitGeography {
     let atlas: WorldAtlas
-    let shore: WorldShoreMask?
+    let shore: (any WorldShoreReading)?
     let rail: WorldRail
 
     func isWater(_ point: GeoPoint) -> Bool {

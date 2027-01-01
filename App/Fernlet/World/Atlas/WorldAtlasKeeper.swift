@@ -22,7 +22,10 @@ import WorldMapStore
 ///
 /// **The shore mask** (`WorldShoreMask`, Docs/World-Shore-Pack.md), the fog's and Your world's land and water, opens
 /// with the atlas, in the same background task, so Home's first fog is drawn with it and never redrawn for it; opening
-/// it reads only its table and overview (``openedShore``). A missing or unreadable pack is logged once and the map
+/// it reads only its table and overview (``openedShore``). It is the basic pack in the app, `WorldShoreBasic.pack`.
+/// The full pack is Apple-hosted (`WorldShorePack.swift`): when it is on this iPhone it opens in that same task, and
+/// when it comes later ``adoptFullShore(_:)`` swaps it in while the app runs (``shoreChange``). The maps draw the full
+/// one over the basic one (``layeredShore``); the passport reads the basic one alone, so stamps never depend on it. A missing or unreadable pack is logged once and the map
 /// falls back to the atlas's `LAND`. Each fix is read with it too, so the passport's land rules match the map
 /// (`WorldAtlasShore.swift`); without it they are the atlas's own.
 ///
@@ -70,8 +73,8 @@ final class WorldAtlasKeeper {
     static let landmarksResource = "WorldLandmarks"
     /// The bundled landmark list's file extension.
     static let landmarksExtension = "json"
-    /// The bundled shore pack's resource name (a frozen file name: `WorldShore.pack`).
-    static let shoreResource = "WorldShore"
+    /// The bundled basic shore pack's resource name (a frozen file name: `WorldShoreBasic.pack`).
+    static let shoreResource = "WorldShoreBasic"
     /// The least distance from the last fix read before another is read, in metres.
     static let minimumSpacing = 50.0
     /// The most discoveries a stream holds for a reader that hasn't caught up (the newest kept).
@@ -101,6 +104,15 @@ final class WorldAtlasKeeper {
     @ObservationIgnored private let openShore: (@Sendable () -> ShoreOpening)?
     /// The shore mask once its opening was tried: `.some(nil)` when there is none this session.
     @ObservationIgnored private var shore: WorldShoreMask??
+    /// Opens the full shore pack when it is on this iPhone, off the main actor; nil (tests) has none.
+    @ObservationIgnored private let openFullShore: (@Sendable () -> WorldShoreMask?)?
+    /// The full shore pack, once it is here and open.
+    @ObservationIgnored private var fullShore: WorldShoreMask?
+    /// ``layeredShore``, once made.
+    @ObservationIgnored private var layered: WorldLayeredShore?
+    /// Goes up when the full shore pack is swapped in, so Home makes its terrain again and an open Your world reads
+    /// its land again.
+    private(set) var shoreChange = 0
     /// ``drawnShore``, once made for the regions in ``mapRegions``.
     @ObservationIgnored private var drawn: WorldDrawnShore?
     /// ``drawnRoads``, once made for the regions in ``mapRegions``.
@@ -167,16 +179,19 @@ final class WorldAtlasKeeper {
     /// `openLandmarks` opens the landmark list on first use (the app passes ``bundledLandmarks(in:)``); the
     /// default is no landmarks. `openAtlasOffMain` is the same opener for ``beginOpening()`` to run off the main
     /// actor (the app passes ``bundledPackOffMain(in:open:)``); the default has none. `openShore` opens the shore mask
-    /// (the app passes ``bundledShore(in:)``); the default has none, so the map draws the atlas's land.
+    /// (the app passes ``bundledShore(in:)``); the default has none, so the map draws the atlas's land. `openFullShore`
+    /// opens the full shore pack when it is on this iPhone (the app passes ``WorldShorePackFile/opener(for:)``).
     init(vault: WorldMapVault, openAtlas: @escaping @MainActor () -> (any AtlasVisitResolving)?,
          openAtlasOffMain: (@Sendable () -> (any AtlasVisitResolving)?)? = nil,
          openLandmarks: @escaping @MainActor () -> WorldLandmarks = { .empty },
-         openShore: (@Sendable () -> ShoreOpening)? = nil) {
+         openShore: (@Sendable () -> ShoreOpening)? = nil,
+         openFullShore: (@Sendable () -> WorldShoreMask?)? = nil) {
         self.store = PassportStore(vault: vault)
         self.openAtlas = openAtlas
         self.openAtlasOffMain = openAtlasOffMain
         self.openLandmarks = openLandmarks
         self.openShore = openShore
+        self.openFullShore = openFullShore
     }
 
     isolated deinit {
@@ -261,8 +276,8 @@ final class WorldAtlasKeeper {
         case unreadable
     }
 
-    /// The opener for the shore pack bundled in `bundle`: maps `WorldShore.pack`, so opening reads only its table and
-    /// overview. Safe off the main actor.
+    /// The opener for the basic shore pack bundled in `bundle`: maps `WorldShoreBasic.pack`, so opening reads only its
+    /// table and overview. Safe off the main actor.
     static func bundledShore(in bundle: Bundle = .main) -> @Sendable () -> ShoreOpening {
         let found = bundle.url(forResource: shoreResource, withExtension: packExtension)
         return {
@@ -275,11 +290,37 @@ final class WorldAtlasKeeper {
         }
     }
 
+    /// The land and water of the two shore packs, for the maps and a trip's ground: the full pack once it is on this
+    /// iPhone, else the basic one in the app. Nil when ``openedShore`` is. The passport never reads it.
+    var layeredShore: WorldLayeredShore? {
+        guard let basic = openedShore else { return nil }
+        if let layered { return layered }
+        let made = WorldLayeredShore(basic: basic, full: fullShore)
+        layered = made
+        return made
+    }
+
+    /// Whether the full shore pack is open.
+    var hasFullShore: Bool { fullShore != nil }
+
+    /// Draws from `mask`, the full shore pack that just arrived or was found, from now on. Once: a second one, or a
+    /// file that is not at the full pack's detail, changes nothing. No tile is read here, so it is safe on the main
+    /// actor; the caller opened the file off it.
+    func adoptFullShore(_ mask: WorldShoreMask) {
+        guard fullShore == nil, mask.isFull else { return }
+        fullShore = mask
+        layered?.adopt(full: mask)
+        // A new object, so a map that keeps what it drew by the shore it read draws again.
+        drawn = nil
+        shoreChange += 1
+        FernletAuditLog.log("worldMap.shore.fullAdopted")
+    }
+
     /// The land and water for the screens that draw them (the fog, Your world, the watch's map): the downloaded regions,
-    /// else the shore file in the app. Nil when ``openedShore`` is.
+    /// else ``layeredShore``. Nil when ``openedShore`` is.
     var drawnShore: WorldDrawnShore? {
         let regions = mapRegions
-        guard let base = openedShore else { return nil }
+        guard let base = layeredShore else { return nil }
         if let drawn { return drawn }
         let made = WorldDrawnShore(base: base, regions: regions)
         drawn = made
@@ -331,8 +372,8 @@ final class WorldAtlasKeeper {
         return made
     }
 
-    /// The shore mask in the app, which the passport and a trip's geography read, opened on first use like the
-    /// atlas. Nil with none: they draw the atlas's land. Nil too while the atlas is opening, as ``openedAtlas`` is.
+    /// The basic shore mask in the app, which the passport reads on every iPhone, opened on first use like the
+    /// atlas. Nil with none: the maps draw the atlas's land. Nil too while the atlas is opening, as ``openedAtlas`` is.
     /// Public data that ships in the app, so a decoy draws from it too.
     var openedShore: WorldShoreMask? {
         guard !isOpeningAtlas else { return nil }
@@ -364,12 +405,13 @@ final class WorldAtlasKeeper {
     func beginOpening() {
         guard case .notOpened = atlas, !isOpeningAtlas, let openOffMain = openAtlasOffMain else { return }
         isOpeningAtlas = true
-        let openShore = openShore
+        let openShore = openShore, openFullShore = openFullShore
         let openRail: (@Sendable () -> WorldRail?)? = onTransitGeography == nil ? nil : openRail
         Task { [weak self] in
             let opened = await Task.detached(priority: .userInitiated) {
-                (atlas: openOffMain(), shore: openShore?(), rail: openRail?())
+                (atlas: openOffMain(), shore: openShore?(), full: openFullShore?(), rail: openRail?())
             }.value
+            if let full = opened.full { self?.adoptFullShore(full) }
             self?.finishOpening(opened.atlas, shore: opened.shore)
             self?.handTransitGeography(rail: opened.rail)
         }
@@ -380,7 +422,7 @@ final class WorldAtlasKeeper {
     private func handTransitGeography(rail: WorldRail?) {
         guard let rail, let world = openedAtlas, let hand = onTransitGeography else { return }
         onTransitGeography = nil
-        hand(WorldTransitGeography(atlas: world, shore: openedShore, rail: rail))
+        hand(WorldTransitGeography(atlas: world, shore: layeredShore, rail: rail))
     }
 
     /// Takes the atlas ``beginOpening()`` opened (nil: unreadable, logged) with the shore mask, and reads the fix that

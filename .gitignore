@@ -16,9 +16,13 @@ WorkoutPack/*.aar
 FoodDataSource/BrandedFoodItems.json
 FoodDataSource/BrandedODRFoodItems.json
 
-# The map's land and water pack (30 MB) is NOT committed either: it is a release asset, fetched and
-# checked by Scripts/fetch-world-shore.sh (Docs/World-Shore-Pack.md).
+# The map's land and water packs are NOT committed either: they are release assets, fetched and checked by
+# Scripts/fetch-world-shore.sh (Docs/World-Shore-Pack.md). The basic one (7 MB) ships in the app; the full one
+# (30 MB) goes into the Apple-hosted pack built in ShorePack/ (its archive is ignored too).
+App/Fernlet/World/Atlas/WorldShoreBasic.pack
 App/Fernlet/World/Atlas/WorldShore.pack
+ShorePack/Shore/
+ShorePack/*.aar
 
 # Food catalog data-only rebuild output. The committed catalog is intentionally never replaced by
 # the generator; every SQLite/report/log artifact lands below this ignored directory.
