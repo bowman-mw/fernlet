@@ -22,8 +22,8 @@ nonisolated protocol FullShoreSource: Sendable {
 /// and from no other host. The pack is on demand: ``WorldShorePackRequest`` asks while Fernlet is open. The only file
 /// that talks to `AssetPackManager` for this pack (`BrandedFoodPackTests` pins the files that may).
 nonisolated struct AppleHostedShorePack: FullShoreSource {
-    /// The pack's id in App Store Connect and in `ShorePack/Manifest.json`. Permanent once the pack exists there:
-    /// never used for anything else, never archived.
+    /// The pack's id in App Store Connect and in `ShorePack/Manifest.json` (owner, 2027-01-01). Permanent: never used
+    /// for anything else, never archived.
     static let packID = "world-shore"
     /// The pack's folder. Its own: iOS shows an app all its packs as one tree.
     static let folderPath = "Shore"

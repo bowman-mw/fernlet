@@ -20,7 +20,7 @@ Scripts/shore-pack/make-pack.sh
 fetches the full file when it is not here (GitHub Release `world-shore-v1`, hash pinned), checks its hash, and packages it.
 **No build of the app needs the archive.** The tests read `Shore/WorldShore.pack` from this folder.
 
-**The pack's id, `world-shore`, is permanent.** App Store Connect never lets an id be used again, so never archive this pack.
+**The pack's id, `world-shore`, is permanent** (owner, 2027-01-01). App Store Connect never lets an id be used again, so never archive this pack.
 
 ## How the app is wired
 
