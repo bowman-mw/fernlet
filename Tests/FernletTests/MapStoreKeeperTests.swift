@@ -641,7 +641,7 @@ struct MapRegionChoiceTests {
         }
         #expect(asking == ["FernletStore.swift", "FernletStore+MapRegions.swift", "FernletStore+Watch.swift", "FernletStore+WatchTopo.swift", "FernletStore+WorldHomes.swift",
                            "FernletStore+WorldPlaces.swift", "FernletStore+WorldTrip.swift", "HomeMapSettingsView.swift",
-                           "MapStoreKeeper.swift"])
+                           "MapStoreKeeper.swift", "OfflineMapsPage.swift"])
     }
 
     /// The pack's manifest and the app name the same pack and folder, it is on demand, and the key's file is not in git.

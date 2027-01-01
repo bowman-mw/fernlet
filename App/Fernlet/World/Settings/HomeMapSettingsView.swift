@@ -23,7 +23,8 @@ import WorldMapStore
 ///   counting drives stops with background mapping, F13 owner 2026-11-19), "Log my bike
 ///   rides" (off by default; round 7), how many routes are stored on this iPhone, and Delete all stored
 ///   routes (the walks and runs stay in Move).
-/// - **Download maps** (``MapDownloadsSwitch``, owner 2026-12-27): off until the person says yes, here or in setup.
+/// - **Download maps** (``MapDownloadsSwitch``, owner 2026-12-27): off until the person says yes, here or in setup. Where
+///   ``WatchTopoFeature`` is on, a row to ``OfflineMapsPage`` stands in its place and the switch is on that page.
 /// - **Log my bike rides** asks for Motion & Fitness only when it is turned on (decided 2026-10-22) and
 ///   shows the store's answer: on only while Motion is allowed. Once Motion was declined or is restricted,
 ///   iOS won't ask again, so turning it on opens Fernlet's page in the Settings app, and coming back with
@@ -139,7 +140,12 @@ struct HomeMapSettingsView: View {
                                   isOn: $showsWornPaths, identifier: "settings.homeMap.wornPaths")
                 .onChange(of: showsWornPaths) { _, on in WorldMapPreferences.setShowWornPaths(on) }
             LivePlanesSwitch()
-            MapDownloadsSwitch(maps: store.worldMaps) { store.wantWorldMaps() }
+            // Where the Apple Watch's trail maps are on, the switch lives on its own page with them (owner's pick 15 A).
+            if WatchTopoFeature.isOn {
+                offlineMapsRow
+            } else {
+                MapDownloadsSwitch(maps: store.worldMaps) { store.wantWorldMaps() }
+            }
             Toggle(isOn: bikeRidesBinding) {
                 bikeRidesLabel.padding(.vertical, 7)
             }
@@ -154,6 +160,17 @@ struct HomeMapSettingsView: View {
             .disabled(routeCount == 0)
             .accessibilityIdentifier("settings.homeMap.deleteRoutes")
         }
+    }
+
+    /// The row into ``OfflineMapsPage``, with every map's size.
+    private var offlineMapsRow: some View {
+        NavigationLink {
+            OfflineMapsPage(store: store)
+        } label: {
+            OfflineMapsRowLabel(bytes: store.duressSessionActive ? 0 : store.worldMaps.worldBytes + store.worldMaps.topoBytes)
+        }
+        .buttonStyle(FernletRowButtonStyle(showsChevron: true))
+        .accessibilityIdentifier("settings.homeMap.offlineMaps")
     }
 
     /// Places: remembering spaces and the places stopped at, the kinds Fernlet names, the pins and their
