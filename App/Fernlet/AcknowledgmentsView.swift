@@ -395,7 +395,7 @@ struct AcknowledgmentsView: View {
     /// never downloads one credits none. A person checks the wording and the licences before launch.
     @ViewBuilder private var topoCredit: some View {
         paragraph(Text("The Apple Watch's topographic map and the hiking trails on the Home map come from map squares that Fernlet downloads when Download maps is on. Their trails, roads, water, woods, park edges and peaks come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Their heights come from the Copernicus DEM and, in the United States, from the US Geological Survey's 3D Elevation Program, which is in the public domain. Fernlet changed the data: it picked out the lines by kind, simplified them, kept a height every 30 or 90 meters and cut everything into squares."))
-        // Bounded: the three notices.
+        // Bounded: the four notices.
         ForEach(Self.topoNotices, id: \.self) { notice in
             Text(verbatim: notice)
                 .font(.fernlet(.body))
@@ -407,13 +407,14 @@ struct AcknowledgmentsView: View {
     }
 
     /// The notices the topographic squares' heights carry, as their sources word them (never translated): the
-    /// Copernicus DEM's two for data that was adapted or modified, GLO-30 and GLO-90
-    /// (https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM),
-    /// and the credit the US Geological Survey asks for
+    /// Copernicus DEM licences' two for heights that were changed, GLO-30 and GLO-90, and their sentence on liability,
+    /// the same words as in the public copy of the squares (release `world-topo-v1`, `WorldTopo.LICENSE.txt`); and
+    /// the credit the US Geological Survey asks for
     /// (https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). Read 2027-01-01.
     static let topoNotices = [
-        "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+        "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
         "produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+        "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90.",
         "Credit: U.S. Geological Survey",
     ]
 

@@ -196,8 +196,10 @@ struct AcknowledgmentsTests {
 
     /// The topographic squares (the Apple Watch's map, Home's trails) carry OpenStreetMap's lines and heights that are
     /// Copernicus's or the US Geological Survey's. The screen credits them only where the squares are switched on,
-    /// with the Copernicus DEM's two notices and the Survey's credit word for word; the paragraph has Spanish in all
-    /// three copies; NOTICE carries the same notices. A person checks the wording and the licences before launch.
+    /// with the Copernicus DEM's two notices, its sentence on liability and the Survey's credit word for word; the
+    /// paragraph has Spanish in all three copies; NOTICE carries the same notices and names the public copy. The land
+    /// files' heights are NOAA's, which NOTICE says beside their OpenStreetMap peaks and parks. A person checks the
+    /// wording and the licences before launch.
     @Test func theMapDataSectionCreditsTheTopographicSquaresWhereTheyAreOn() throws {
         let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
         let map = try #require(screen.range(of: "private var mapDataSection"))
@@ -205,9 +207,12 @@ struct AcknowledgmentsTests {
         #expect(screen[map.lowerBound..<end.lowerBound].contains("if WatchTopoFeature.isOn { topoCredit }"))
         let tail = "provided under COPERNICUS by the European Union and ESA; all rights reserved"
         let holders = "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018"
+        let noLiability = "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus"
+        let liability = "\(noLiability) WorldDEM-30. \(noLiability) WorldDEM-90."
         #expect(AcknowledgmentsView.topoNotices == [
-            "produced using Copernicus WorldDEM-30 \(holders) \(tail).",
+            "produced using Copernicus WorldDEM-30 \(holders) \(tail)",
             "produced using Copernicus WorldDEM-90 \(holders) \(tail)",
+            liability,
             "Credit: U.S. Geological Survey",
         ])
         let catalog = try RepoRoot.source("App/Fernlet/Localizable.xcstrings")
@@ -220,7 +225,11 @@ struct AcknowledgmentsTests {
         #expect(notice.contains("Map data (the topographic squares the app downloads from maps.fernlet.com"))
         #expect(notice.contains("produced using Copernicus WorldDEM-30 \(holders) \(tail)."))
         #expect(notice.contains("produced using Copernicus WorldDEM-90 \(holders) \(tail)."))
+        #expect(notice.contains(liability) && notice.contains("https://github.com/bowman-mw/fernlet/releases/tag/world-topo-v1"))
         #expect(notice.contains("Credit: U.S. Geological Survey") && notice.contains("Their heights are not OpenStreetMap's"))
+        #expect(notice.contains("Map data (the land files the app downloads from maps.fernlet.com when Download maps is on)"))
+        #expect(notice.contains("https://github.com/bowman-mw/fernlet/releases/tag/world-land-v1"))
+        #expect(notice.contains("Their heights are NOAA's ETOPO 2022") && notice.contains("Their named peaks and park outlines come from"))
     }
 
     /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022: the screen carries the approved short
