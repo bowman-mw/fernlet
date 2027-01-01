@@ -114,7 +114,10 @@ extension FernletStore {
                              on state: inout GuidedWorkoutRunState) {
         guard let choice, offersGuidedOutdoor(for: session) else { return }
         state.outdoorRaw = choice.rawValue
-        if worldWalk.isRecording { finishWorldWalk() }
+        guard worldWalk.isRecording else { return }
+        // The workout has its own card, so the walk's goes at once, with no "Walk done".
+        walkCard.remove()
+        finishWorldWalk()
     }
 
     // MARK: The director's seams

@@ -340,6 +340,8 @@ final class FernletStore {
                 scheduleDecoySignalRebuild()
             }
             worryBoxDecoyHook?(duressSessionActive)
+            // The walk card goes at once on either edge, a "Walk done" one too, and whenever its walk is dropped below.
+            if oldValue != duressSessionActive || worldWalk.isRecording { walkCard.remove() }
             // A walk recording when the decoy opens or closes is dropped: neither side keeps the other's.
             if worldWalk.isRecording {
                 worldWalk.cancel()
@@ -1102,6 +1104,9 @@ final class FernletStore {
     @ObservationIgnored private(set) lazy var worldRoutes = WorldRouteStore(vault: worldMapVault)
     /// The walk recording now, if any (`WorldWalkRecorder`; `FernletStore+WorldWalk`).
     @ObservationIgnored let worldWalk = WorldWalkRecorder()
+    /// The walk's card on the Lock Screen and in the Dynamic Island (`WalkLiveActivityController`; hike Live Activity
+    /// step 4). Tests put their own in.
+    @ObservationIgnored var walkCard = WalkLiveActivityController()
     /// The guided run, walk or ride outdoors recording now, if any (watch plan step 6): the same recorder as a map
     /// walk's, fed the same readings. ``guidedOutdoor`` starts, feeds and drops it.
     @ObservationIgnored let guidedOutdoorRecorder = WorldWalkRecorder()
@@ -8949,6 +8954,7 @@ final class FernletStore {
         cookingRunState = nil
         if !cookingRunStateStore.clear() { incompleteStores.append("widget data") }
         syncActivity { await CookingActivityBridge.end() }
+        walkCard.remove()
         // The device-local facts and the settings backup (split out for the 60-line rule, R4).
         incompleteStores += clearDeviceFactsAndSettingsBackupForWipe()
         // LAST, and after every sealed-row delete in BOTH wipe legs — the funnel's `periodData`/

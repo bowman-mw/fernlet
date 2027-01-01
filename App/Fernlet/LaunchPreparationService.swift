@@ -290,6 +290,8 @@ final class LaunchPreparationService {
         // — otherwise an orphan cooking Live Activity lingers until the OS cap when relaunch lands anywhere
         // but the Food tab. Cheap and independent of which tab is on screen (mirrors the guided call).
         store.reconcileCookingRunFromAppGroup()
+        // A walk card an earlier launch left recording: that walk is logged from its checkpoint, not gone on with.
+        store.walkCard.removeOrphans(besides: store.worldWalk)
 
         // A plaintext "export my data" dump is written to tmp/ for the share sheet and purged when the
         // sheet closes — but a kill/crash/jettison mid-share leaves the full decrypted dump on disk. Launch

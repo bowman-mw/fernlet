@@ -27,6 +27,9 @@ import WorldMapStore
 /// **Never beside a guided run outdoors** (watch plan step 6, 2026-12-19): while one records, no map walk starts, so
 /// one outing is one workout.
 ///
+/// **On the Lock Screen** (hike Live Activity step 4, 2026-12-31): ``walkCard`` starts, follows and ends with the walk,
+/// in a decoy too, where it is the decoy's own.
+///
 /// A decoy session can walk, and the walk is logged as the decoy logs anything, but no line is kept and
 /// no line is read (``worldRoute(for:)``).
 extension FernletStore {
@@ -44,6 +47,8 @@ extension FernletStore {
         worldWalk.start(at: date, kind: kind, decidesByPace: decidesByPace, cameAlong: decoy ? [] : cameAlong,
                         walkedWith: decoy ? [] : walkedWith, walkItem: decoy ? nil : HouseholdWalkItem.make(),
                         keepsHeight: true)
+        // Before location starts, so a walk that can't go on finds its card to take down.
+        walkCard.start(worldWalk)
         worldLocation.startWalk()
         householdWalkStarted(at: date)
     }
@@ -54,6 +59,7 @@ extension FernletStore {
     func finishWorldWalk(at date: Date = Date(), defaults: UserDefaults = .standard) -> Workout? {
         worldLocation.stopWalk()
         guard let walk = worldWalk.finish(at: date) else { return nil }
+        walkCard.finish(walk)
         householdWalkEnded(walk.walkItem)
         removeWorldWalkCheckpoint()
         return logWorldWalk(walk, defaults: defaults)
@@ -63,6 +69,7 @@ extension FernletStore {
     func recordWorldWalk(_ fix: WorldFix) {
         guard worldWalk.isRecording else { return }
         worldWalk.record(fix)
+        walkCard.update(worldWalk)
         checkpointWorldWalk(at: fix.at)
     }
 
@@ -131,6 +138,7 @@ extension FernletStore {
         worldLocation.stopWalk()
         let item = worldWalk.walkItem
         let walk = worldWalk.finish(notAfter: notAfter)
+        walkCard.finish(walk)
         householdWalkEnded(item)
         removeWorldWalkCheckpoint()
         guard let walk else { return }
