@@ -299,7 +299,15 @@ nonisolated struct RecipeReferenceRanking {
         // "Nuts, pistachio nuts" is pistachios, "Nuts, pine nuts" pine nuts.
         if let group = segments.first, segments.count > 1, group.count == 1, segments[1].last == group[0],
            Set(segments[1].dropLast()) == Set(words.map(FoodWordStem.of)) { return true }
-        return isACutOfMeat(row, segments: segments)
+        return isFishSoldAsFillets(row, segments: segments) || isACutOfMeat(row, segments: segments)
+    }
+
+    /// Whether a regional row is the fish the words name, sold as fillets: "Hake fillets, frozen, raw" is hake,
+    /// but neither dried hake nor battered hake.
+    private func isFishSoldAsFillets(_ row: FoodReferenceRow, segments: [[String]]) -> Bool {
+        guard request.states.isDisjoint(with: [.dried, .dry]), request.lineWords.isDisjoint(with: RecipeFoodWords.coated.union(["fried"])) else { return false }
+        guard row.reference.source == .aesan || row.reference.source == .taiwanFDA, let first = segments.first else { return false }
+        return first == words.map(FoodWordStem.of) + ["fillet"]
     }
 
     /// Whether no row is of another part of a plant than its root.
