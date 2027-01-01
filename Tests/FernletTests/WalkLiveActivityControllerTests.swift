@@ -207,6 +207,27 @@ struct WalkLiveActivityControllerTests {
         #expect(rig.sink.calls.last == .removeAll)
     }
 
+    @Test("Undo takes the Walk done card down, in a decoy too, but never a new walk's card", arguments: [false, true])
+    func undo(inDecoy: Bool) throws {
+        let rig = Rig()
+        rig.store.duressSessionActive = inDecoy
+        rig.store.startWorldWalk(at: rig.start)
+        rig.walk(0...10)
+        let first = try #require(rig.store.endWorldWalk(at: rig.clock.now))
+        #expect(rig.finishes == 1)
+        #expect(rig.store.undoWorldWalk(first) == !inDecoy, "a decoy's walk was never logged")
+        #expect(rig.sink.calls.last == .removeAll)
+
+        rig.store.startWorldWalk(at: rig.clock.now)
+        rig.walk(11...20)
+        let second = try #require(rig.store.endWorldWalk(at: rig.clock.now))
+        rig.store.startWorldWalk(at: rig.clock.now)
+        let count = rig.sink.calls.count
+        #expect(rig.store.undoWorldWalk(second) == !inDecoy)
+        #expect(rig.sink.calls.count == count, "the card is the new walk's")
+        rig.store.duressSessionActive = false
+    }
+
     @Test("a guided run outdoors takes the card down at once, with no Walk done, and the walk is still logged")
     func guidedRunTakesOver() {
         let rig = Rig()

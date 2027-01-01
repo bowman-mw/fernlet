@@ -221,9 +221,12 @@ extension FernletStore {
         return noteWorldWalk(walk, defaults: defaults)
     }
 
-    /// The walk toast's Undo: removes the logged walk (and its line with it). Whether it went.
+    /// The walk toast's Undo: removes the logged walk (and its line with it), and its "Walk done" card (owner
+    /// 2026-12-31). Whether the walk went. A decoy's walk was never logged, but its card goes the same, so nothing
+    /// hints at a decoy. A walk that couldn't be removed keeps its card, and a new walk under way keeps its own.
     func undoWorldWalk(_ walk: WorldLoggedWalk) -> Bool {
-        guard walk.isKept else { return false }
-        return removeWorkout(id: walk.id, date: walk.dayKey)
+        let removed = walk.isKept && removeWorkout(id: walk.id, date: walk.dayKey)
+        if removed || !walk.isKept, !worldWalk.isRecording { walkCard.remove() }
+        return removed
     }
 }
