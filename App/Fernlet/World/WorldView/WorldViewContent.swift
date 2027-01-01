@@ -98,7 +98,7 @@ nonisolated enum WorldViewNames {
         switch language {
         case .spanish: names.spanish.isEmpty ? names.english : names.spanish
         case .french: names.french.isEmpty ? names.english : names.french
-        case .english, .german, .chinese, .vietnamese: names.english
+        case .english, .german, .chinese, .vietnamese, .portuguese: names.english
         }
     }
 
