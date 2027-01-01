@@ -847,12 +847,17 @@ public nonisolated enum FoodItemSearch {
     /// default Unicode rules" — the identical pin `ItemNameModeration` already uses. It is the same
     /// invariant `FernletDate` states for its `en_US_POSIX` day keys: a value that other stored data
     /// is matched against must never vary with the user's locale.
+    ///
+    /// "đ" folds to "d" (owner, 2026-12-30), so "bun dau" finds "bún đậu" as "pho bo" finds "phở bò". No row of
+    /// the base index holds the letter; the regional layer's builder folds it the same way.
     nonisolated public static func normalized(_ text: String) -> String {
         text
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
             .lowercased()
-            .map { character in
-                character.isLetter || character.isNumber ? character : " "
+            .map { (character: Character) -> Character in
+                // Vietnamese "đ" is a letter of its own, which diacritic folding leaves alone.
+                if character == "đ" { return "d" }
+                return character.isLetter || character.isNumber ? character : " "
             }
             .reduce(into: "") { result, character in
                 if character == " ", result.last == " " { return }

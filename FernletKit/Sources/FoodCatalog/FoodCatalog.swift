@@ -93,7 +93,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// the base and its layers never change, so it is never rebuilt.
     private var _referenceIndex: FoodReferenceIndex?
 
-    /// The region whose foods lead a typed search, when Fernlet has any for it ("ES", "CN"); nil elsewhere, so
+    /// The region whose foods lead a typed search, when Fernlet has any for it ("ES", "CN", "VN"); nil elsewhere, so
     /// nothing changes there.
     private let homeRegion: String?
 
@@ -380,7 +380,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     ) -> [FoodItem] {
         let typed = context == .userTyped
         // In Spain, Spain's own foods lead the US rows for the same words (owner, 2026-12-02), and in
-        // mainland China its own dishes (owner, 2026-12-30).
+        // mainland China and Vietnam their own dishes (owner, 2026-12-30).
         guard typed, let region = homeRegion, limit > 0 else {
             let rows = languageResults(
                 for: query, limit: limit, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking)
@@ -440,7 +440,8 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// - A typed search lists, in order: the person's remembered answer, their own and logged foods that
     ///   the words as typed find, the English answer, then the catalog rows whose names state the typed
     ///   words ("Arroz con leche" for "arroz"). Rows that only begin with a typed word are left out: "pollo"
-    ///   used to show pollock.
+    ///   used to show pollock. A dish of Vietnam's named whole comes before the English answer
+    ///   (``RegionalFoods/isNamedInItsOwnWords(_:by:)``).
     /// - A guess about a word still being typed shares the list with the rows found as typed, one each.
     /// - A machine-generated search takes the English answer alone, then, when that finds nothing, the
     ///   answer for the words the table knows, then the text as it stands.
@@ -460,7 +461,10 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         }
         guard !isSuperseded(typed) else { return [] }
         let asTyped = search(query)
-        if reading.isCompletion { return Self.merged([remembered, Self.interleaved(english, asTyped)], limit: limit) }
+        let dishes = asTyped.filter { RegionalFoods.isNamedInItsOwnWords($0, by: query) }
+        if reading.isCompletion {
+            return Self.merged([remembered, dishes, Self.interleaved(english, asTyped)], limit: limit)
+        }
         let ownIDs = Set(typedItems.map(\.id))
         let history = searchHistory
         let now = Date()
@@ -468,7 +472,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let stated = english.isEmpty ? asTyped : asTyped.filter {
             FoodItemSearch.nameStatesQueryAsWords($0.name, query: query, stripsStopwords: stripsStopwords)
         }
-        return Self.merged([remembered, own, english, stated], limit: limit)
+        return Self.merged([remembered, own, dishes, english, stated], limit: limit)
     }
 
     /// The lists one after another, each food once, at most `limit`.

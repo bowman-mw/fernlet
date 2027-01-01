@@ -1951,7 +1951,7 @@ struct LocalizationBoundaryTests {
         ])
         #expect(RecipeFoodWords.alcoholCategories == ["liquor and cocktails", "fndds beer", "fndds wine"])
         #expect(RecipeFoodWords.candyCategories == ["candy not containing chocolate", "gelatins ices sorbets"])
-        #expect(RecipeFoodWords.regionalCategories == ["spain", "mexico", "china", "american indian"])
+        #expect(RecipeFoodWords.regionalCategories == ["spain", "mexico", "china", "vietnam", "american indian"])
         #expect(RecipeFoodWords.produceCategories == [
             "vegetable", "fruit", "tomatoes", "carrots", "onions", "corn", "cabbage", "broccoli", "spinach", "lettuce", "string beans",
             "potatoes", "apples", "bananas", "berries", "melons", "peaches", "pears", "pineapple", "grapes", "mango"

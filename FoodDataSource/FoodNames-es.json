@@ -1900,6 +1900,12 @@
 "mx": "Aderezo de aguacate"
 }
 ],
+"Avocado smoothie with condensed milk (sinh tố bơ)": [
+"Batido de aguacate con leche condensada (sinh tố bơ)",
+{
+"mx": "Licuado de aguacate con leche condensada (sinh tố bơ)"
+}
+],
 "Avocado, Hass, peeled, raw": [
 "Aguacate, Hass, pelado, crudo"
 ],
@@ -4234,6 +4240,9 @@
 "Bagels, whole grain white": [
 "Bagels, blancos integrales"
 ],
+"Baked banana bread cake (bánh chuối; bánh chuối nướng)": [
+"Pastel de plátano al horno (bánh chuối nướng)"
+],
 "Baked beans": [
 "Alubias guisadas (baked beans)",
 {
@@ -4321,8 +4330,14 @@
 "Bamboo shoots, raw": [
 "Brotes de bambú, crudos"
 ],
+"Banana and tapioca coconut sweet soup (chè chuối)": [
+"Sopa dulce de plátano, tapioca y coco (chè chuối)"
+],
 "Banana chips": [
 "Chips de plátano"
+],
+"Banana fritters (chuối chiên)": [
+"Buñuelos de plátano (chuối chiên)"
 ],
 "Banana nectar": [
 "Néctar de plátano"
@@ -4353,6 +4368,36 @@
 ],
 "Bananas, ripe and slightly ripe, raw": [
 "Plátanos, maduros y ligeramente maduros, crudos"
+],
+"Banh mi with cold cuts and pate (bánh mì; bánh mì thịt)": [
+"Bocadillo vietnamita de fiambre y paté (bánh mì)",
+{
+"mx": "Torta vietnamita de carnes frías y paté (bánh mì)"
+}
+],
+"Banh mi with fish cake (bánh mì chả cá)": [
+"Bocadillo vietnamita de pastel de pescado (bánh mì chả cá)",
+{
+"mx": "Torta vietnamita de pastel de pescado (bánh mì chả cá)"
+}
+],
+"Banh mi with fried egg (bánh mì trứng; bánh mì ốp la)": [
+"Bocadillo vietnamita de huevo frito (bánh mì trứng)",
+{
+"mx": "Torta vietnamita de huevo frito (bánh mì trứng)"
+}
+],
+"Banh mi with grilled pork (bánh mì thịt nướng)": [
+"Bocadillo vietnamita de cerdo a la parrilla (bánh mì thịt nướng)",
+{
+"mx": "Torta vietnamita de cerdo a la parrilla (bánh mì thịt nướng)"
+}
+],
+"Banh mi with pork meatballs in tomato sauce (bánh mì xíu mại)": [
+"Bocadillo vietnamita de albóndigas en salsa de tomate (bánh mì xíu mại)",
+{
+"mx": "Torta vietnamita de albóndigas en salsa de jitomate (bánh mì xíu mại)"
+}
 ],
 "Bao bun": [
 "Pan bao"
@@ -6022,6 +6067,12 @@
 "mx": "Coditos con carne de res y salsa de jitomate, platillo congelado, bajo en grasa"
 }
 ],
+"Beef pho (phở bò; phở)": [
+"Sopa pho de ternera (phở bò)",
+{
+"mx": "Sopa pho de res (phở bò)"
+}
+],
 "Beef pot roast with whipped potatoes, frozen": [
 "Asado de vacuno a la cazuela con puré de patatas, congelado",
 {
@@ -6064,6 +6115,12 @@
 "mx": "Bistec de res encebollado, estilo puertorriqueño"
 }
 ],
+"Beef stew with lemongrass and carrot (bò kho)": [
+"Estofado de ternera con citronela y zanahoria (bò kho)",
+{
+"mx": "Guisado de res con té limón y zanahoria (bò kho)"
+}
+],
 "Beef stew with potatoes and vegetables": [
 "Guiso de carne de vacuno con patatas y verduras",
 {
@@ -6080,6 +6137,12 @@
 "Guiso de carne de vacuno, plato en conserva",
 {
 "mx": "Guisado de carne de res, platillo en conserva"
+}
+],
+"Beef stir-fried with water spinach (rau muống xào thịt bò; thịt bò xào rau muống)": [
+"Ternera salteada con espinaca de agua (rau muống xào thịt bò)",
+{
+"mx": "Res salteada con espinaca de agua (rau muống xào thịt bò)"
 }
 ],
 "Beef stroganoff": [
@@ -15046,6 +15109,12 @@
 "mx": "Salsa de frijol negro"
 }
 ],
+"Black bean sweet soup (chè đậu đen)": [
+"Sopa dulce de judías negras (chè đậu đen)",
+{
+"mx": "Sopa dulce de frijol negro (chè đậu đen)"
+}
+],
 "Black beans and brown rice": [
 "Judías negras con arroz integral",
 {
@@ -15337,6 +15406,12 @@
 "Bockwurst, pork, veal, raw": [
 "Salchicha bockwurst, de cerdo, de ternera, cruda"
 ],
+"Boiled pork, sliced (thịt luộc; thịt ba chỉ luộc)": [
+"Cerdo cocido en lonchas (thịt luộc)",
+{
+"mx": "Cerdo cocido en rebanadas (thịt luộc)"
+}
+],
 "Bok choy, stir-fried (qingchao xiaobaicai)": [
 "Bok choy salteado (qingchao xiaobaicai)"
 ],
@@ -15465,6 +15540,9 @@
 {
 "mx": "Patitas de cerdo guisadas (hongshao zhuti)"
 }
+],
+"Braised pork and eggs in coconut water (thịt kho trứng; thịt kho tàu)": [
+"Cerdo y huevos guisados en agua de coco (thịt kho trứng)"
 ],
 "Braised pork over rice (lurou fan)": [
 "Arroz con cerdo estofado (lurou fan)",
@@ -16650,6 +16728,12 @@
 ],
 "Broken eggs with ham (fried eggs over fried potatoes with serrano ham; huevos rotos con jamón)": [
 "Huevos rotos con jamón"
+],
+"Broken rice with grilled pork chop (cơm tấm; cơm tấm sườn)": [
+"Arroz partido con chuleta de cerdo a la parrilla (cơm tấm sườn)"
+],
+"Broken rice with pork chop, shredded pork and egg loaf (cơm tấm sườn bì chả)": [
+"Arroz partido con chuleta, cerdo desmenuzado y pastel de huevo (cơm tấm sườn bì chả)"
 ],
 "Bruschetta": [
 "Bruschetta"
@@ -19743,6 +19827,18 @@
 ],
 "Caramel dip, regular": [
 "Dip de caramelo, normal"
+],
+"Caramelised braised catfish in a clay pot (cá kho; cá kho tộ)": [
+"Pescado caramelizado en cazuela de barro (cá kho tộ)"
+],
+"Caramelised pork ribs (sườn ram; sườn kho; sườn ram mặn)": [
+"Costillas de cerdo caramelizadas (sườn ram)"
+],
+"Caramelised shrimp (tôm rim)": [
+"Gambas caramelizadas (tôm rim)",
+{
+"mx": "Camarones caramelizados (tôm rim)"
+}
 ],
 "Caramelized Vanilla Honey Chilled Coffee Drink, Caramelized Vanilla Honey": [
 "Bebida de café fría con vainilla caramelizada y miel, vainilla caramelizada y miel"
@@ -23806,6 +23902,12 @@
 "Chicken Noodle Soup": [
 "Sopa de pollo con fideos"
 ],
+"Chicken and cabbage salad (gỏi gà; nộm gà)": [
+"Ensalada de pollo y col (gỏi gà)",
+{
+"mx": "Ensalada de pollo y repollo (gỏi gà)"
+}
+],
 "Chicken and vegetable entree with noodles and cream sauce, frozen meal": [
 "Plato de pollo y verduras con fideos y salsa de nata, comida congelada",
 {
@@ -24279,6 +24381,9 @@
 ],
 "Chicken fricassee, Puerto Rican style": [
 "Fricasé de pollo, estilo puertorriqueño"
+],
+"Chicken glass noodle soup (miến gà)": [
+"Sopa de fideos de cristal con pollo (miến gà)"
 ],
 "Chicken in soy-based sauce, rice and vegetables, frozen meal": [
 "Pollo en salsa a base de soja, arroz y verduras, comida congelada",
@@ -24961,10 +25066,22 @@
 "mx": "Medallón de pollo o nuggets, sin hueso, empanizado, papas, verduras, comida congelada"
 }
 ],
+"Chicken pho (phở gà)": [
+"Sopa pho de pollo (phở gà)"
+],
 "Chicken pot pie, frozen entree, prepared": [
 "Pastel de pollo (pot pie), plato congelado, preparado",
 {
 "mx": "Pay de pollo (pot pie), platillo congelado, preparado"
+}
+],
+"Chicken rice (cơm gà; cơm gà Hội An)": [
+"Arroz con pollo vietnamita (cơm gà)"
+],
+"Chicken rice porridge (cháo gà)": [
+"Gachas de arroz con pollo (cháo gà)",
+{
+"mx": "Atole de arroz salado con pollo (cháo gà)"
 }
 ],
 "Chicken salad sandwich on wheat": [
@@ -26992,6 +27109,9 @@
 "mx": "Roles de canela, glaseados (incluye bollos de miel)"
 }
 ],
+"Cinnamon pork loaf (chả quế)": [
+"Pastel de cerdo con canela (chả quế)"
+],
 "Clam cake or patty": [
 "Pastelito o hamburguesa de almejas",
 {
@@ -27093,6 +27213,12 @@
 ],
 "Claypot rice with cured sausage (lawei baozaifan)": [
 "Arroz en cazuela de barro con salchicha curada (lawei baozaifan)"
+],
+"Clear shrimp and pork dumplings (bánh bột lọc)": [
+"Empanadillas transparentes de gambas y cerdo (bánh bột lọc)",
+{
+"mx": "Dumplings transparentes de camarón y cerdo (bánh bột lọc)"
+}
 ],
 "Clementine, raw": [
 "Clementina, cruda"
@@ -29752,6 +29878,12 @@
 "Crab": [
 "Cangrejo"
 ],
+"Crab and tomato noodle soup (bún riêu; bún riêu cua)": [
+"Sopa de fideos con cangrejo y tomate (bún riêu)",
+{
+"mx": "Sopa de fideos con cangrejo y jitomate (bún riêu)"
+}
+],
 "Crab cake sandwich": [
 "Sándwich de pastelito de cangrejo"
 ],
@@ -29760,6 +29892,9 @@
 ],
 "Crab salad made with imitation crab": [
 "Ensalada de imitación de cangrejo (surimi)"
+],
+"Crab soup with jute leaves (canh cua; canh cua rau đay)": [
+"Sopa de cangrejo con hojas de yute (canh cua)"
 ],
 "Crab, cake": [
 "Cangrejo, en pastelito (crab cake)"
@@ -30865,6 +31000,12 @@
 "mx": "Crisp (postre de fruta con cobertura crujiente), de durazno"
 }
 ],
+"Crispy turmeric crepe with shrimp and pork (bánh xèo)": [
+"Crepe crujiente de cúrcuma con gambas y cerdo (bánh xèo)",
+{
+"mx": "Crepa crujiente de cúrcuma con camarones y cerdo (bánh xèo)"
+}
+],
 "Croissant": [
 "Cruasán",
 {
@@ -31194,6 +31335,12 @@
 ],
 "Custard-apple, (bullock's-heart), raw": [
 "Anona, (corazón de buey), cruda"
+],
+"Cylindrical sticky rice cake with pork and mung bean (bánh tét)": [
+"Pastel cilíndrico de arroz glutinoso con cerdo y judías mungo (bánh tét)",
+{
+"mx": "Pastel cilíndrico de arroz glutinoso con cerdo y frijol mungo (bánh tét)"
+}
 ],
 "DENNY'S, chicken nuggets, star shaped, from kid's menu": [
 "DENNY'S, nuggets de pollo, con forma de estrella, del menú infantil"
@@ -32473,6 +32620,9 @@
 "Drumstick pods, raw": [
 "Vainas de moringa, crudas"
 ],
+"Duck and bamboo shoot noodle soup (bún măng vịt)": [
+"Sopa de fideos con pato y brotes de bambú (bún măng vịt)"
+],
 "Duck blood, raw (yaxue)": [
 "Sangre de pato, cruda (yaxue)"
 ],
@@ -32631,6 +32781,9 @@
 {
 "mx": "Cacerola de huevo con pan, queso, leche y carne"
 }
+],
+"Egg coffee (cà phê trứng)": [
+"Café con huevo (cà phê trứng)"
 ],
 "Egg custards, dry mix": [
 "Flanes de huevo, mezcla en polvo"
@@ -34828,6 +34981,15 @@
 "Fennel, bulb, raw": [
 "Bulbo de hinojo crudo"
 ],
+"Fermented anchovy dipping sauce (mắm nêm)": [
+"Salsa de anchoa fermentada (mắm nêm)"
+],
+"Fermented fish noodle soup (bún mắm)": [
+"Sopa de fideos con pescado fermentado (bún mắm)"
+],
+"Fermented pork roll (nem chua)": [
+"Embutido vietnamita de cerdo fermentado (nem chua)"
+],
 "Fiddlehead ferns, frozen, unprepared": [
 "Brotes de helecho (fiddleheads), congelados, sin preparar"
 ],
@@ -34956,6 +35118,9 @@
 {
 "mx": "Pescado en salsa de limón y mantequilla con guarnición de almidón, verduras, comida congelada"
 }
+],
+"Fish noodle soup (bún cá)": [
+"Sopa de fideos con pescado (bún cá)"
 ],
 "Fish oil, cod liver": [
 "Aceite de pescado, de hígado de bacalao"
@@ -37150,11 +37315,26 @@
 "Frescavena": [
 "Frescavena"
 ],
+"Fresh lime juice with sugar (nước chanh; chanh đá)": [
+"Zumo de lima con azúcar y agua (nước chanh)",
+{
+"mx": "Agua de limón con azúcar (nước chanh)"
+}
+],
+"Fresh spring rolls with shrimp and pork (gỏi cuốn; nem cuốn)": [
+"Rollitos frescos de gambas y cerdo (gỏi cuốn)",
+{
+"mx": "Rollitos frescos de camarón y cerdo (gỏi cuốn)"
+}
+],
 "Fried broccoli": [
 "Brócoli frito"
 ],
 "Fried cauliflower": [
 "Coliflor frita"
+],
+"Fried chicken with fish sauce (gà chiên nước mắm)": [
+"Pollo frito con salsa de pescado (gà chiên nước mắm)"
 ],
 "Fried eggplant": [
 "Berenjena frita"
@@ -37186,6 +37366,12 @@
 "Fried onion rings": [
 "Aros de cebolla fritos"
 ],
+"Fried rice flour cakes with egg (bột chiên)": [
+"Dados fritos de harina de arroz con huevo (bột chiên)",
+{
+"mx": "Cubos fritos de harina de arroz con huevo (bột chiên)"
+}
+],
 "Fried rice vermicelli (chao mifen)": [
 "Fideos finos de arroz salteados (chao mifen)"
 ],
@@ -37194,6 +37380,15 @@
 {
 "mx": "Sándwich de mariscos fritos"
 }
+],
+"Fried sesame balls with mung bean (bánh rán; bánh cam)": [
+"Bolas de sésamo fritas con judías mungo (bánh rán)",
+{
+"mx": "Bolas de ajonjolí fritas con frijol mungo (bánh rán)"
+}
+],
+"Fried spring rolls with pork (chả giò; nem rán)": [
+"Rollitos fritos de cerdo (chả giò)"
 ],
 "Fried sticky rice cake with brown sugar (hongtang ciba)": [
 "Pastel frito de arroz glutinoso con azúcar moreno (hongtang ciba)",
@@ -37211,6 +37406,12 @@
 "Calabacín frito, amarillo o verde",
 {
 "mx": "Calabacita frita, amarilla o verde"
+}
+],
+"Fried tofu in tomato sauce (đậu phụ sốt cà chua; đậu hũ sốt cà)": [
+"Tofu frito en salsa de tomate (đậu phụ sốt cà chua)",
+{
+"mx": "Tofu frito en salsa de jitomate (đậu phụ sốt cà chua)"
 }
 ],
 "Fried wheat gluten, unseasoned (you mianjin)": [
@@ -39376,6 +39577,9 @@
 "Ginger root, raw": [
 "Raíz de jengibre cruda"
 ],
+"Ginger-braised chicken (gà kho gừng)": [
+"Pollo guisado con jengibre (gà kho gừng)"
+],
 "Gizzard": [
 "Molleja"
 ],
@@ -39399,6 +39603,9 @@
 {
 "mx": "Glutino, galletas tipo oblea sin gluten, chocolate con leche"
 }
+],
+"Glutinous rice balls in ginger syrup (chè trôi nước; bánh trôi)": [
+"Bolas de arroz glutinoso en almíbar de jengibre (chè trôi nước)"
 ],
 "Gnocchi, cheese": [
 "Ñoquis, de queso"
@@ -40543,6 +40750,12 @@
 "mx": "Cebollita de cambray, (cebollita de cambray), bulbo y hojas verdes, sin raíz, cruda"
 }
 ],
+"Green papaya salad with peanuts (nộm đu đủ; gỏi đu đủ)": [
+"Ensalada de papaya verde con cacahuetes (nộm đu đủ)",
+{
+"mx": "Ensalada de papaya verde con cacahuates (nộm đu đủ)"
+}
+],
 "Green peas, NS as to form, cooked": [
 "Guisantes, sin especificar forma, cocinados",
 {
@@ -40731,6 +40944,15 @@
 ],
 "Grilled cheese sandwich, reduced fat cheese, on white bread": [
 "Sándwich de queso a la plancha, queso bajo en grasa, en pan blanco"
+],
+"Grilled marinated pork chop (sườn nướng)": [
+"Chuleta de cerdo marinada a la parrilla (sườn nướng)"
+],
+"Grilled pork sausage skewers (nem nướng)": [
+"Brochetas de salchicha de cerdo a la parrilla (nem nướng)"
+],
+"Grilled pork with rice noodles and dipping sauce (bún chả)": [
+"Cerdo a la parrilla con fideos de arroz y salsa (bún chả)"
 ],
 "Grits, NFS": [
 "Sémola de maíz (grits), sin especificar"
@@ -41272,6 +41494,9 @@
 "mx": "Col salteada (shousi baocai)"
 }
 ],
+"Hanoi turmeric fish with dill (chả cá; chả cá Lã Vọng)": [
+"Pescado con cúrcuma y eneldo de Hanói (chả cá Lã Vọng)"
+],
 "Har gow (steamed shrimp dumplings)": [
 "Har gow (empanadillas de gambas al vapor)",
 {
@@ -41349,6 +41574,9 @@
 {
 "mx": "Buche de cerdo"
 }
+],
+"Hoi An noodles with pork (cao lầu)": [
+"Fideos con cerdo de Hoi An (cao lầu)"
 ],
 "Hoisin sauce": [
 "Salsa hoisin"
@@ -41757,6 +41985,12 @@
 ],
 "Huckleberries, raw (Alaska Native)": [
 "Arándanos silvestres (huckleberries), crudos (Nativos de Alaska)"
+],
+"Hue spicy beef and pork noodle soup (bún bò Huế)": [
+"Sopa picante de fideos con ternera y cerdo de Hue (bún bò Huế)",
+{
+"mx": "Sopa picante de fideos con res y cerdo de Hue (bún bò Huế)"
+}
 ],
 "Huevos divorciados (fried eggs, red and green salsa, tortilla, beans)": [
 "Huevos divorciados"
@@ -42207,6 +42441,15 @@
 {
 "mx": "Bebida de jugo con té helado / limonada, light"
 }
+],
+"Iced black coffee with sugar (cà phê đen; cà phê đen đá)": [
+"Café solo con hielo y azúcar (cà phê đen đá)",
+{
+"mx": "Café negro con hielo y azúcar (cà phê đen đá)"
+}
+],
+"Iced coffee with condensed milk (cà phê sữa đá; cà phê sữa)": [
+"Café con hielo y leche condensada (cà phê sữa đá)"
 ],
 "Icing (frosting), sour cream flavour, ready to eat": [
 "Glaseado (frosting), con sabor a nata agria, listo para comer",
@@ -45373,6 +45616,18 @@
 "Layer dip": [
 "Dip de capas"
 ],
+"Layered tapioca and mung bean cake (bánh da lợn)": [
+"Pastel de capas de tapioca y judías mungo (bánh da lợn)",
+{
+"mx": "Pastel de capas de tapioca y frijol mungo (bánh da lợn)"
+}
+],
+"Leafy green soup with minced pork (canh rau ngót; canh rau thịt bằm; canh rau ngót thịt bằm)": [
+"Sopa de hojas verdes con cerdo picado (canh rau ngót)",
+{
+"mx": "Sopa de hojas verdes con cerdo molido (canh rau ngót)"
+}
+],
 "Lean Pockets, Meatballs & Mozzarella": [
 "Lean Pockets, albóndigas y mozzarella"
 ],
@@ -45579,6 +45834,12 @@
 ],
 "Lemonade, powder, prepared with water": [
 "Limonada, en polvo, preparada con agua"
+],
+"Lemongrass chili chicken (gà xào sả ớt)": [
+"Pollo con citronela y guindilla (gà xào sả ớt)",
+{
+"mx": "Pollo con té limón y chile (gà xào sả ớt)"
+}
 ],
 "Lemons, raw, without peel": [
 "Limones crudos, sin piel",
@@ -45983,6 +46244,12 @@
 "Judías de Lima, de semilla fina (baby), semillas maduras, crudas",
 {
 "mx": "Frijoles de Lima, de semilla fina (baby), semillas maduras, crudas"
+}
+],
+"Lime iced tea with sugar (trà chanh)": [
+"Té helado con lima y azúcar (trà chanh)",
+{
+"mx": "Té helado con limón y azúcar (trà chanh)"
 }
 ],
 "Lime juice, 100%, NS as to form": [
@@ -46504,6 +46771,9 @@
 "Mai Tai": [
 "Mai Tai (cóctel)"
 ],
+"Malabar spinach soup with crab (canh mồng tơi; canh mồng tơi nấu cua)": [
+"Sopa de espinaca de Malabar con cangrejo (canh mồng tơi)"
+],
 "Malabar spinach, cooked": [
 "Espinaca de Malabar, cocinada"
 ],
@@ -46530,6 +46800,12 @@
 ],
 "Mango nectar, canned": [
 "Néctar de mango, en conserva"
+],
+"Mango smoothie with condensed milk (sinh tố xoài)": [
+"Batido de mango con leche condensada (sinh tố xoài)",
+{
+"mx": "Licuado de mango con leche condensada (sinh tố xoài)"
+}
 ],
 "Mango, Ataulfo, peeled, raw": [
 "Mango, Ataulfo, pelado, crudo"
@@ -48280,6 +48556,12 @@
 "Mimosa": [
 "Mimosa (cóctel)"
 ],
+"Mini coconut shrimp pancakes (bánh khọt)": [
+"Minitortitas de coco con gambas (bánh khọt)",
+{
+"mx": "Mini panqueques de coco con camarones (bánh khọt)"
+}
+],
 "Mint julep": [
 "Mint julep (cóctel)"
 ],
@@ -48363,6 +48645,9 @@
 {
 "mx": "Nueces mixtas, sin cacahuates, sin sal"
 }
+],
+"Mixed rice paper salad (bánh tráng trộn)": [
+"Ensalada de papel de arroz (bánh tráng trộn)"
 ],
 "Mixed salad greens, raw": [
 "Mezcla de hojas verdes para ensalada, cruda"
@@ -48949,6 +49234,12 @@
 "mx": "Sopa dulce de frijol mungo (ludou tang)"
 }
 ],
+"Mung bean sweet soup (chè đậu xanh)": [
+"Sopa dulce de judías mungo (chè đậu xanh)",
+{
+"mx": "Sopa dulce de frijol mungo (chè đậu xanh)"
+}
+],
 "Mung beans, cooked": [
 "Judías mungo, cocinadas",
 {
@@ -49290,6 +49581,12 @@
 ],
 "Mustard": [
 "Mostaza"
+],
+"Mustard green soup with minced pork (canh cải; canh cải thịt bằm)": [
+"Sopa de hojas de mostaza con cerdo picado (canh cải)",
+{
+"mx": "Sopa de hojas de mostaza con cerdo molido (canh cải)"
+}
 ],
 "Mustard greens, NS as to form, cooked": [
 "Hojas de mostaza, sin especificar forma, cocinadas"
@@ -54649,6 +54946,12 @@
 "Philadelphia Sensations Deliciously Whipped Cream Cheese-Whipped Black & Green Olives": [
 "Queso crema batido con aceitunas negras y verdes Philadelphia Sensations Deliciously Whipped"
 ],
+"Phnom Penh pork and shrimp noodle soup (hủ tiếu; hủ tiếu Nam Vang)": [
+"Sopa de fideos con cerdo y gambas de Nom Pen (hủ tiếu)",
+{
+"mx": "Sopa de fideos con cerdo y camarones de Nom Pen (hủ tiếu)"
+}
+],
 "Phyllo dough": [
 "Masa filo"
 ],
@@ -54672,6 +54975,9 @@
 ],
 "Pickle relish, sweet": [
 "Salsa de pepinillos (relish), dulce"
+],
+"Pickled daikon and carrot (đồ chua)": [
+"Encurtido de daikon y zanahoria (đồ chua)"
 ],
 "Pickled sausage": [
 "Salchicha encurtida"
@@ -56658,6 +56964,9 @@
 ],
 "Pork floss (rousong)": [
 "Hebras de cerdo secas (rousong)"
+],
+"Pork floss (ruốc; chà bông)": [
+"Hebras secas de cerdo (ruốc)"
 ],
 "Pork hash": [
 "Picadillo de cerdo (hash)"
@@ -61150,6 +61459,12 @@
 "mx": "Pepitas de calabaza, sin sal"
 }
 ],
+"Pumpkin soup with minced pork (canh bí đỏ)": [
+"Sopa de calabaza con cerdo picado (canh bí đỏ)",
+{
+"mx": "Sopa de calabaza con cerdo molido (canh bí đỏ)"
+}
+],
 "Pumpkin, boiled, drained": [
 "Calabaza, cocida, escurrida"
 ],
@@ -61207,6 +61522,9 @@
 "Purslane, raw": [
 "Verdolaga cruda"
 ],
+"Pyramid rice dumpling with pork (bánh giò)": [
+"Pirámide de masa de arroz con cerdo (bánh giò)"
+],
 "Pâté, all flavours, reduced fat and sodium": [
 "Paté, todos los sabores, bajo en grasa y sodio"
 ],
@@ -61245,6 +61563,12 @@
 ],
 "Quail, meat only, raw": [
 "Codorniz, solo carne, cruda"
+],
+"Quang-style turmeric noodles with pork and shrimp (mì Quảng)": [
+"Fideos con cúrcuma, cerdo y gambas (mì Quảng)",
+{
+"mx": "Fideos con cúrcuma, cerdo y camarones (mì Quảng)"
+}
 ],
 "Quarter Pounder (McDonalds)": [
 "Quarter Pounder (McDonalds)"
@@ -61660,8 +61984,20 @@
 "mx": "Sopa dulce de frijol rojo (hongdou sha)"
 }
 ],
+"Red bean sweet soup (chè đậu đỏ)": [
+"Sopa dulce de judías rojas (chè đậu đỏ)",
+{
+"mx": "Sopa dulce de frijol rojo (chè đậu đỏ)"
+}
+],
+"Red gac sticky rice (xôi gấc)": [
+"Arroz glutinoso rojo de gac (xôi gấc)"
+],
 "Red pepper, cooked, as ingredient": [
 "Pimiento rojo, cocinado, como ingrediente"
+],
+"Red roast pork, Vietnamese style (thịt xá xíu; xá xíu)": [
+"Cerdo rojo asado vietnamita (thịt xá xíu)"
 ],
 "Red-braised fish (hongshao yu)": [
 "Pescado estofado en salsa de soja (hongshao yu)",
@@ -62041,6 +62377,12 @@
 "Rice flour, white, unenriched": [
 "Harina de arroz, blanca, sin enriquecer"
 ],
+"Rice jelly cake with peanuts (bánh đúc; bánh đúc lạc)": [
+"Gelatina de arroz con cacahuetes (bánh đúc)",
+{
+"mx": "Gelatina de arroz con cacahuates (bánh đúc)"
+}
+],
 "Rice milk": [
 "Bebida de arroz (leche de arroz)",
 {
@@ -62056,6 +62398,15 @@
 "Rice noodle roll with egg and pork (changfen)": [
 "Rollo de arroz al vapor con huevo y cerdo (changfen)"
 ],
+"Rice noodles with fried tofu and shrimp paste (bún đậu mắm tôm)": [
+"Fideos de arroz con tofu frito y pasta de gambas (bún đậu mắm tôm)",
+{
+"mx": "Fideos de arroz con tofu frito y pasta de camarón (bún đậu mắm tôm)"
+}
+],
+"Rice noodles with grilled pork (bún thịt nướng)": [
+"Fideos de arroz con cerdo a la parrilla (bún thịt nướng)"
+],
 "Rice noodles, cooked": [
 "Fideos de arroz cocinados"
 ],
@@ -62067,6 +62418,12 @@
 ],
 "Rice pilaf": [
 "Arroz pilaf"
+],
+"Rice porridge with pork offal (cháo lòng)": [
+"Gachas de arroz con casquería de cerdo (cháo lòng)",
+{
+"mx": "Atole de arroz salado con vísceras de cerdo (cháo lòng)"
+}
 ],
 "Rice with Spanish sausage, Puerto Rican style": [
 "Arroz con chorizo español, estilo puertorriqueño"
@@ -65032,6 +65389,9 @@
 "Sausage, turkey, reduced fat, brown and serve, cooked": [
 "Salchicha, de pavo, baja en grasa, para dorar y servir, cocinada"
 ],
+"Savoury sticky rice with sausage and pork floss (xôi mặn)": [
+"Arroz glutinoso salado con embutido y cerdo (xôi mặn)"
+],
 "Scallion oil noodles (congyou banmian)": [
 "Fideos con aceite de cebolleta (congyou banmian)",
 {
@@ -65726,6 +66086,12 @@
 "Batido (shake), de comida rápida, de vainilla",
 {
 "mx": "Malteada, de comida rápida, de vainilla"
+}
+],
+"Shaking beef with onion and lettuce (bò lúc lắc)": [
+"Dados de ternera salteados con cebolla y lechuga (bò lúc lắc)",
+{
+"mx": "Cubos de res salteados con cebolla y lechuga (bò lúc lắc)"
 }
 ],
 "Shallots, bulb, peeled, root removed, raw": [
@@ -67201,6 +67567,12 @@
 "mx": "Botanas, chips de yuca, con sal"
 }
 ],
+"Snails stir-fried with lemongrass (ốc xào sả ớt; ốc xào)": [
+"Caracoles salteados con citronela (ốc xào sả ớt)",
+{
+"mx": "Caracoles salteados con té limón (ốc xào sả ớt)"
+}
+],
 "Snapper, frozen, wild caught": [
 "Pargo, congelado, de captura silvestre",
 {
@@ -67347,6 +67719,9 @@
 {
 "mx": "Helado suave de máquina, mezclado con dulces o galletas, de comida rápida"
 }
+],
+"Soft tofu in ginger syrup (tàu hũ nước đường; tào phớ)": [
+"Tofu suave en almíbar de jengibre (tàu hũ nước đường)"
 ],
 "Sopaipilla with syrup or honey": [
 "Sopaipilla con sirope o miel",
@@ -68956,6 +69331,9 @@
 "mx": "Aderezo agrio, sin grasa de mantequilla, fermentado, tipo crema con grasa vegetal"
 }
 ],
+"Sour fish soup with pineapple and tamarind (canh chua; canh chua cá)": [
+"Sopa agria de pescado con piña y tamarindo (canh chua)"
+],
 "Sourdock (sorrel), Indigenous, young leaves": [
 "Acedera (sourdock), indígena, hojas tiernas"
 ],
@@ -70009,6 +70387,12 @@
 "Squab, (pigeon), meat only, raw": [
 "Pichón, (paloma), solo carne, crudo"
 ],
+"Square sticky rice cake with pork and mung bean (bánh chưng)": [
+"Pastel cuadrado de arroz glutinoso con cerdo y judías mungo (bánh chưng)",
+{
+"mx": "Pastel cuadrado de arroz glutinoso con cerdo y frijol mungo (bánh chưng)"
+}
+],
 "Squash, Indian, cooked, boiled (Navajo)": [
 "Calabaza, Indian, cocinada, cocida (navajo)"
 ],
@@ -70309,11 +70693,35 @@
 "mx": "Bistec, sin especificar tipo de carne, sin especificar si se come la grasa"
 }
 ],
+"Steamed bun with pork and egg (bánh bao; bánh bao nhân thịt)": [
+"Bollo al vapor de cerdo y huevo (bánh bao)",
+{
+"mx": "Pan al vapor de cerdo y huevo (bánh bao)"
+}
+],
+"Steamed egg and pork loaf (chả trứng hấp; chả trứng)": [
+"Pastel de huevo y cerdo al vapor (chả trứng hấp)"
+],
 "Steamed egg custard, savory (jidan geng)": [
 "Flan salado de huevo al vapor (jidan geng)"
 ],
+"Steamed honeycomb rice cake (bánh bò)": [
+"Pastel de arroz esponjoso al vapor (bánh bò)"
+],
 "Steamed pork with rice flour (fenzheng rou)": [
 "Cerdo al vapor con harina de arroz (fenzheng rou)"
+],
+"Steamed rice cakes with dried shrimp (bánh bèo)": [
+"Pastelitos de arroz al vapor con gambas secas (bánh bèo)",
+{
+"mx": "Pastelitos de arroz al vapor con camarón seco (bánh bèo)"
+}
+],
+"Steamed rice rolls with pork and mushroom (bánh cuốn)": [
+"Rollitos de arroz al vapor con cerdo y setas (bánh cuốn)",
+{
+"mx": "Rollitos de arroz al vapor con cerdo y hongos (bánh cuốn)"
+}
 ],
 "Steamed sea bass with soy and scallion (qingzheng luyu)": [
 "Lubina al vapor con soja y cebolleta (qingzheng luyu)",
@@ -70501,6 +70909,24 @@
 "Sticky rice roll with fried dough (cifantuan)": [
 "Rollo de arroz glutinoso con masa frita (cifantuan)"
 ],
+"Sticky rice with mung bean and fried shallots (xôi xéo)": [
+"Arroz glutinoso con judías mungo y chalotas fritas (xôi xéo)",
+{
+"mx": "Arroz glutinoso con frijol mungo y chalotes fritos (xôi xéo)"
+}
+],
+"Sticky rice with mung beans (xôi đậu xanh)": [
+"Arroz glutinoso con judías mungo (xôi đậu xanh)",
+{
+"mx": "Arroz glutinoso con frijol mungo (xôi đậu xanh)"
+}
+],
+"Sticky rice with peanuts (xôi lạc; xôi đậu phộng)": [
+"Arroz glutinoso con cacahuetes (xôi lạc)",
+{
+"mx": "Arroz glutinoso con cacahuates (xôi lạc)"
+}
+],
 "Stimorol Fusion Gum Peppermint": [
 "Chicle Stimorol Fusion de menta"
 ],
@@ -70549,8 +70975,23 @@
 "Stir fry with tofu": [
 "Salteado con tofu"
 ],
+"Stir-fried egg noodles with beef (mì xào bò)": [
+"Fideos de huevo salteados con ternera (mì xào bò)",
+{
+"mx": "Fideos de huevo salteados con res (mì xào bò)"
+}
+],
 "Stir-fried rice cakes (chao niangao)": [
 "Pasteles de arroz salteados (chao niangao)"
+],
+"Stir-fried rice noodles with beef (phở xào bò)": [
+"Fideos de arroz salteados con ternera (phở xào bò)",
+{
+"mx": "Fideos de arroz salteados con res (phở xào bò)"
+}
+],
+"Stir-fried squid with vegetables (mực xào)": [
+"Calamares salteados con verduras (mực xào)"
 ],
 "Strawberries, canned": [
 "Fresas, en conserva"
@@ -70641,6 +71082,9 @@
 {
 "mx": "Strudel, de durazno"
 }
+],
+"Stuffed bitter melon soup (canh khổ qua; canh mướp đắng nhồi thịt; canh khổ qua nhồi thịt)": [
+"Sopa de melón amargo relleno (canh khổ qua)"
 ],
 "Stuffed cabbage rolls with beef and rice": [
 "Rollitos de repollo rellenos de carne de vacuno y arroz",
@@ -71101,6 +71545,9 @@
 "Sweet and sour pork": [
 "Cerdo agridulce"
 ],
+"Sweet and sour pork ribs, Vietnamese style (sườn xào chua ngọt)": [
+"Costillas de cerdo agridulces vietnamitas (sườn xào chua ngọt)"
+],
 "Sweet and sour pork with rice": [
 "Cerdo agridulce con arroz"
 ],
@@ -71115,6 +71562,12 @@
 ],
 "Sweet and sour spareribs (tangcu paigu)": [
 "Costillas de cerdo agridulces (tangcu paigu)"
+],
+"Sweet corn pudding with coconut (chè bắp)": [
+"Crema dulce de maíz con coco (chè bắp)",
+{
+"mx": "Postre de elote con coco (chè bắp)"
+}
 ],
 "Sweet potato chips": [
 "Chips de boniato",
@@ -72496,6 +72949,9 @@
 "mx": "Gomitas The Natural Confectionery Co. Mini Ocean"
 }
 ],
+"Thick noodle soup with crab (bánh canh cua)": [
+"Sopa de fideos gruesos con cangrejo (bánh canh cua)"
+],
 "Thousand Island dressing": [
 "Aliño mil islas",
 {
@@ -72512,6 +72968,12 @@
 "Aliño mil islas, light",
 {
 "mx": "Aderezo mil islas, light"
+}
+],
+"Three-colour bean dessert (chè ba màu)": [
+"Postre de tres colores con legumbres (chè ba màu)",
+{
+"mx": "Postre de tres colores con frijoles (chè ba màu)"
 }
 ],
 "Thuringer": [
@@ -76648,6 +77110,24 @@
 "mx": "Salchichas de Viena guisadas con papas, estilo puertorriqueño"
 }
 ],
+"Vietnamese chicken curry with coconut milk (cà ri gà)": [
+"Curry de pollo vietnamita con leche de coco (cà ri gà)"
+],
+"Vietnamese dipping sauce (nước chấm; nước mắm pha; nước mắm chấm)": [
+"Salsa vietnamita para mojar (nước chấm)",
+{
+"mx": "Salsa vietnamita para acompañar (nước chấm)"
+}
+],
+"Vietnamese omelette with pork (trứng chiên thịt; chả trứng chiên; trứng chiên)": [
+"Tortilla vietnamita con cerdo (trứng chiên thịt)",
+{
+"mx": "Omelet vietnamita con cerdo (trứng chiên thịt)"
+}
+],
+"Vietnamese pork roll (giò lụa; chả lụa)": [
+"Embutido vietnamita de cerdo (giò lụa)"
+],
 "Vinegar": [
 "Vinagre"
 ],
@@ -77101,6 +77581,9 @@
 "Water convolvulus,raw": [
 "Espinaca de agua, cruda"
 ],
+"Water spinach stir-fried with garlic (rau muống xào tỏi)": [
+"Espinaca de agua salteada con ajo (rau muống xào tỏi)"
+],
 "Water spinach with garlic, stir-fried (chao kongxincai)": [
 "Espinaca de agua salteada con ajo (chao kongxincai)"
 ],
@@ -77485,6 +77968,9 @@
 "White chocolate candy": [
 "Dulce de chocolate blanco"
 ],
+"White coffee with condensed milk (bạc xỉu)": [
+"Café con mucha leche y leche condensada (bạc xỉu)"
+],
 "White fungus and lotus seed soup (yiner lianzi geng)": [
 "Sopa de hongo blanco y semillas de loto (yiner lianzi geng)"
 ],
@@ -77683,6 +78169,9 @@
 "mx": "Frijoles alados, semillas maduras, crudas"
 }
 ],
+"Winter melon soup with pork ribs (canh bí đao; canh bí; canh bí đao sườn)": [
+"Sopa de calabaza blanca con costillas de cerdo (canh bí đao)"
+],
 "Winter melon, cooked": [
 "Melón de invierno (calabaza de cera), cocinado"
 ],
@@ -77706,6 +78195,9 @@
 ],
 "Wocas, tuber, cooked, Oregon, yellow pond lily (Klamath)": [
 "Wocas (nenúfar amarillo), tubérculo, cocinado, de Oregón, nenúfar amarillo (klamath)"
+],
+"Wonton egg noodle soup, Vietnamese style (mì hoành thánh)": [
+"Sopa vietnamita de fideos de huevo y wonton (mì hoành thánh)"
 ],
 "Wonton soup, pork (xianrou huntun)": [
 "Sopa de wonton de cerdo"
@@ -78225,6 +78717,9 @@
 {
 "mx": "Yogurt en tubo"
 }
+],
+"Yogurt with black sticky rice (sữa chua nếp cẩm)": [
+"Yogur con arroz glutinoso negro (sữa chua nếp cẩm)"
 ],
 "Yogurt, Greek, 2% fat, apricot, CHOBANI": [
 "Yogur, griego, 2% de grasa, albaricoque, CHOBANI",
