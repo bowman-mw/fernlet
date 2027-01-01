@@ -41,6 +41,18 @@ public nonisolated struct WorldParkIndex: Sendable {
     /// Whether there is no park at all.
     public var isEmpty: Bool { entries.isEmpty }
 
+    /// Whether `point` is in any park, named or not. Bounded: every park once, and the points of those whose box holds
+    /// the place.
+    public func contains(_ point: GeoPoint) -> Bool {
+        for entry in entries {
+            let region = regions[entry.region]
+            guard let place = region.place(of: point), (entry.west...entry.east).contains(place.east),
+                  (entry.south...entry.north).contains(place.north) else { continue }
+            if region.parks[entry.park].contains(place) { return true }
+        }
+        return false
+    }
+
     /// The named park to call the ground at `point` by: a national park before any other, else the smallest; nil outside
     /// every named park, and in one smaller than `minimumArea` (thousands of square metres). A wilderness that fills a
     /// national park never takes its name. Bounded: every park once, and the points of those whose box holds the place.

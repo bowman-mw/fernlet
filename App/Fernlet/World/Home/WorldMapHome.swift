@@ -143,6 +143,10 @@ struct WorldMapHome: View {
     /// never stored; and which reading of ``savedLines`` they last cut.
     @State private var worn = WornWaysModel()
     @State private var savedLinesStamp = 0
+    /// The hiking trails round the view (heights build plan, step 12), read from the topographic squares on the
+    /// iPhone; and DEBUG `trails`' staged walks along them.
+    @State private var hiking = WorldTrailsModel()
+    @State private var trailScene: (drawing: WornWaysDrawing, cleared: Set<HexCell>)?
     /// Sprout's discovery lines and the new-stamp hook (round 7, World-Exploration-Spec §4): the one discovery reader.
     @State private var discoveries = WorldDiscoveryRouter()
     /// The airport banners (World-Airports-Spec §3, §6.3).
@@ -240,6 +244,11 @@ struct WorldMapHome: View {
         .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, roads: store.worldFog.atlas.drawnRoads) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.
         .onChange(of: store.worldFog.wornWays) { updateWorn() }
+        // Hiking trails: read again when the view reaches other cells, worn in again when they or the parks change.
+        .onChange(of: trailsSource, initial: true) {
+            hiking.show(trailCells, topo: store.worldMaps.topo, isDecoy: store.duressSessionActive)
+        }
+        .onChange(of: [hiking.trails.stamp, store.worldFog.atlas.mapLandChange]) { updateWorn() }
         // A subway hop changes no counter: the kept trips say when one came or went.
         .onChange(of: store.worldFog.wornTrips, initial: true) { updateSubwayHops() }
         .onChange(of: store.duressSessionActive) { updateWorn() }
@@ -697,7 +706,7 @@ struct WorldMapHome: View {
         let ride = WorldRideLine.drawn(isCycling: isCycling, readings: rideReadings, isDecoy: store.duressSessionActive)
         let staged = WorldRideTestScenes.clearing(along: ride + (WorldRideTestScenes.keepsRide ? savedLines.flatMap { $0 } : []))
         let demo = WorldRoadTestScenes.isOn(decoy: store.duressSessionActive)
-        let wornScene = wornTestScene
+        let wornScene = wornTestScene ?? trailScene
         // A worn path replaces the saved trail where they overlap (owner's call 3); the walk's guide line and a ride
         // in progress stay whole. Zoomed out the trodden tier isn't drawn, so the trail isn't cut there either.
         let zoomedOut = geometry.viewport.map { WorldExploreSelection.isZoomedOut($0) } ?? false
@@ -740,8 +749,25 @@ struct WorldMapHome: View {
     /// Works the worn paths and frequent roads out again (off the main actor; "Show worn paths" is read here, so the
     /// switch takes effect when Home comes back to the front).
     private func updateWorn() {
-        worn.update(store.wornWaysRequest(trails: savedLines, trailStamp: savedLinesStamp), store: store)
+        var request = store.wornWaysRequest(trails: savedLines, trailStamp: savedLinesStamp)
+        request.hiking = hiking.trails
+        request.hiking.land = store.worldFog.atlas.mapLand
+        worn.update(request, store: store)
+        let here = UITestSupport.homeMapPlace ?? store.worldLocation.latest?.point ?? WorldPlacesTestScenes.laurelhurst
+        trailScene = WorldTrailTestScenes.scene(request.hiking, around: here, today: request.today, decoy: store.duressSessionActive)
         updateSubwayHops()
+    }
+
+    /// The topographic cells Home's view touches; none with ``WorldTrailsFeature`` off, when nothing is read.
+    private var trailCells: Set<WorldTrailNet.Cell> {
+        guard WorldTrailsFeature.isOn, let viewport = geometry.viewport else { return [] }
+        return WorldTrailsModel.cells(in: viewport)
+    }
+
+    /// What the hiking trails are read for: the view's cells, a decoy's start or end, and the downloads, since a
+    /// square may have come with them.
+    private var trailsSource: [Int] {
+        [trailCells.hashValue, store.duressSessionActive ? 1 : 0, store.worldFog.atlas.mapRegionsChange, isFrontmost ? 1 : 0]
     }
 
     /// Reads the kept subway hops again (owner 2026-11-21): none in a decoy, nor while "Show worn paths" is off.
