@@ -194232,6 +194232,58 @@
         }
       }
     },
+    "The Apple Watch's topographic map and the hiking trails on the Home map come from map squares that Fernlet downloads when Download maps is on. Their trails, roads, water, woods, park edges and peaks come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Their heights come from the Copernicus DEM and, in the United States, from the US Geological Survey's 3D Elevation Program, which is in the public domain. Fernlet changed the data: it picked out the lines by kind, simplified them, kept a height every 30 or 90 meters and cut everything into squares." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die topografische Karte der Apple Watch und die Wanderwege auf der Karte auf „Start“ stammen aus Kartenquadraten, die Fernlet lädt, wenn „Karten laden“ eingeschaltet ist. Ihre Wege, Straßen, Gewässer, Wälder, Parkgrenzen und Gipfel stammen ebenfalls von OpenStreetMap, © OpenStreetMap contributors, unter der ODbL. Ihre Höhen stammen aus dem Copernicus DEM und in den USA aus dem 3D Elevation Program des US Geological Survey, das gemeinfrei ist. Fernlet hat die Daten verändert: Die Linien wurden nach Art ausgewählt und vereinfacht, alle 30 oder 90 Meter wurde eine Höhe behalten, und alles wurde in Quadrate geschnitten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El mapa topográfico del Apple Watch y los senderos del mapa de inicio vienen de cuadrados de mapa que Fernlet descarga cuando Descargar mapas está activado. Sus senderos, sus carreteras, su agua, sus bosques, los límites de sus parques y sus picos también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Sus alturas vienen del Copernicus DEM y, en Estados Unidos, del Programa de Elevación 3D del Servicio Geológico de Estados Unidos, que es de dominio público. Fernlet cambió los datos: seleccionó las líneas por tipo, las simplificó, conservó una altura cada 30 o 90 metros y lo cortó todo en cuadrados."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El mapa topográfico del Apple Watch y los senderos del mapa de inicio vienen de cuadrados de mapa que Fernlet descarga cuando Descargar mapas está activado. Sus senderos, sus carreteras, su agua, sus bosques, los límites de sus parques y sus picos también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Sus alturas vienen del Copernicus DEM y, en Estados Unidos, del Programa de Elevación 3D del Servicio Geológico de Estados Unidos, que es de dominio público. Fernlet cambió los datos: seleccionó las líneas por tipo, las simplificó, conservó una altura cada 30 o 90 metros y lo cortó todo en cuadrados."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El mapa topográfico del Apple Watch y los senderos del mapa de inicio vienen de cuadrados de mapa que Fernlet descarga cuando Descargar mapas está activado. Sus senderos, sus carreteras, su agua, sus bosques, los límites de sus parques y sus picos también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Sus alturas vienen del Copernicus DEM y, en Estados Unidos, del Programa de Elevación 3D del Servicio Geológico de Estados Unidos, que es de dominio público. Fernlet cambió los datos: seleccionó las líneas por tipo, las simplificó, conservó una altura cada 30 o 90 metros y lo cortó todo en cuadrados."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La carte topographique de l’Apple Watch et les sentiers de randonnée de la carte de l’accueil viennent de carrés de carte que Fernlet télécharge quand Télécharger les cartes est activé. Leurs sentiers, routes, eaux, bois, limites de parcs et sommets viennent aussi d’OpenStreetMap, © OpenStreetMap contributors, sous la licence ODbL. Leurs altitudes viennent du Copernicus DEM et, aux États-Unis, du 3D Elevation Program du US Geological Survey, qui est du domaine public. Fernlet a modifié les données : les lignes ont été choisies par type et simplifiées, une altitude a été gardée tous les 30 ou 90 mètres, et le tout a été découpé en carrés."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O mapa topográfico do Apple Watch e as trilhas do mapa do Início vêm de quadrados de mapa que o Fernlet baixa quando Baixar mapas está ativado. Suas trilhas, estradas, águas, matas, limites de parques e picos também vêm do OpenStreetMap, © OpenStreetMap contributors, sob a ODbL. Suas altitudes vêm do Copernicus DEM e, nos Estados Unidos, do 3D Elevation Program do US Geological Survey, que é de domínio público. O Fernlet alterou os dados: escolheu as linhas por tipo, simplificou-as, manteve uma altitude a cada 30 ou 90 metros e cortou tudo em quadrados."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bản đồ địa hình trên Apple Watch và các đường mòn đi bộ trên bản đồ Trang chủ đến từ những ô bản đồ mà Fernlet tải về khi bật Tải bản đồ. Đường mòn, đường sá, mặt nước, rừng, ranh giới công viên và đỉnh núi trong đó cũng đến từ OpenStreetMap, © OpenStreetMap contributors, theo giấy phép ODbL. Độ cao đến từ Copernicus DEM và, tại Hoa Kỳ, từ 3D Elevation Program của US Geological Survey, thuộc phạm vi công cộng. Fernlet đã thay đổi dữ liệu: chọn các đường theo loại, làm đơn giản chúng, giữ một độ cao mỗi 30 hoặc 90 mét và cắt tất cả thành các ô vuông."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Watch 上的地形图和首页地图上的徒步小路，来自你打开“下载地图”后 Fernlet 下载的地图方块。其中的小路、道路、水域、树林、公园边界和山峰同样来自 OpenStreetMap，© OpenStreetMap contributors，依据 ODbL 许可。其中的高程来自 Copernicus DEM，在美国则来自美国地质调查局（US Geological Survey）的 3D Elevation Program，后者属于公有领域。Fernlet 修改了这些数据：按类型挑选线条并加以简化，每 30 或 90 米保留一个高程，并把全部内容切成方块。"
+          }
+        }
+      }
+    },
     "The World map's land, lakes, seas, countries, states and provinces, cities and major roads come from Natural Earth, which is in the public domain and asks for no credit. Both map sources travel inside the app: Fernlet never downloads map data." : {
       "extractionState" : "stale",
       "localizations" : {

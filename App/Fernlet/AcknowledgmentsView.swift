@@ -330,6 +330,8 @@ struct AcknowledgmentsView: View {
     /// citation stays in English, as its authors wrote it; the licence's address is in NOTICE, not here.
     /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022, in the public domain (CC0), which asks
     /// for no credit; the short line is a courtesy (owner's pick 16, 2026-12-28), and NOTICE carries NOAA's citation.
+    /// The topographic squares (the Apple Watch's map, and Home's trails) are credited by ``topoCredit``, only where
+    /// they are switched on.
     private var mapDataSection: some View {
         FernletFramedSection(header: Text("Map data")) {
             paragraph(Text("The land, coasts, lakes and rivers on the World map and in the passport's land rules come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database License (ODbL). Fernlet changed the data: it turned the shapes into grids of land and water and left out small and seasonal water. That database and how it's made are public in Fernlet's source repository."))
@@ -337,6 +339,7 @@ struct AcknowledgmentsView: View {
             paragraph(Text("The water on the Apple Watch map comes from the same OpenStreetMap data."))
             WorldOpenStreetMapCredit()
             paragraph(Text("Land heights: NOAA ETOPO 2022."))
+            if WatchTopoFeature.isOn { topoCredit }
             paragraph(Text("The countries, states and provinces, seas, cities, railways and ferry routes, the major roads built into the app, and the coarser land and lakes the passport's rules start from, come from Natural Earth, which is in the public domain and asks for no credit. All of these travel inside the app."))
             paragraph(Text("The climate zones that pick the map's terrain and plants come from this work, under the Creative Commons Attribution 4.0 International license (CC BY 4.0). Fernlet changed the data: it reduced the map to cells a tenth of a degree wide and turned its climate classes into terrain."))
             Text(verbatim: Self.koppenCitation)
@@ -383,6 +386,35 @@ struct AcknowledgmentsView: View {
         "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (CC BY 4.0), contains modified Copernicus Sentinel data 2016",
         "USGS The National Map: Orthoimagery (public domain)",
         "Copernicus Sentinel-2 L2A: contains modified Copernicus Sentinel data 2023–2025",
+    ]
+
+    /// Where the topographic squares come from (heights build plan, step 13; the watch plan's pick 14): their lines
+    /// are OpenStreetMap's, under the ODbL; their heights are the Copernicus DEM's, whose licence asks for the notices
+    /// below word for word where the data was changed, or the US Geological Survey's, which is in the public domain
+    /// and asks for a credit. Shown only where the squares are switched on (``WatchTopoFeature``), so a build that
+    /// never downloads one credits none. A person checks the wording and the licences before launch.
+    @ViewBuilder private var topoCredit: some View {
+        paragraph(Text("The Apple Watch's topographic map and the hiking trails on the Home map come from map squares that Fernlet downloads when Download maps is on. Their trails, roads, water, woods, park edges and peaks come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Their heights come from the Copernicus DEM and, in the United States, from the US Geological Survey's 3D Elevation Program, which is in the public domain. Fernlet changed the data: it picked out the lines by kind, simplified them, kept a height every 30 or 90 meters and cut everything into squares."))
+        // Bounded: the three notices.
+        ForEach(Self.topoNotices, id: \.self) { notice in
+            Text(verbatim: notice)
+                .font(.fernlet(.body))
+                .italic()
+                .foregroundStyle(Color.bark)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+        }
+    }
+
+    /// The notices the topographic squares' heights carry, as their sources word them (never translated): the
+    /// Copernicus DEM's two for data that was adapted or modified, GLO-30 and GLO-90
+    /// (https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM),
+    /// and the credit the US Geological Survey asks for
+    /// (https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). Read 2027-01-01.
+    static let topoNotices = [
+        "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+        "produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+        "Credit: U.S. Geological Survey",
     ]
 
     /// Beck et al.'s citation, as the dataset asks to be cited (a notice, never translated).
