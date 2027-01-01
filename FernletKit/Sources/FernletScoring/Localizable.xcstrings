@@ -344,7 +344,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Montei uma opção local simples para hoje. Mantenha leve e útil."
+            "value" : "Montei uma opção local simples para hoje. Pegue leve e fique com o que for útil."
           }
         },
         "vi" : {
@@ -1544,7 +1544,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Use só se a energia estiver mesmo aí."
+            "value" : "Use só se você estiver mesmo com energia."
           }
         },
         "vi" : {
@@ -1664,7 +1664,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comece leve e deixe que conte."
+            "value" : "Comece leve. Já conta."
           }
         },
         "vi" : {
@@ -1844,7 +1844,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hoje, mantenha o teto baixo."
+            "value" : "Hoje, nada de ir ao limite."
           }
         },
         "vi" : {

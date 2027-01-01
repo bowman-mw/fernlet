@@ -123,7 +123,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%@”\n\nO Fernlet esquece essa lembrança para sempre, aqui e no Backup lacrado do seu diário."
+            "value" : "“%@”\n\nO Fernlet esquece essa lembrança para sempre, aqui e no backup lacrado do seu diário."
           }
         },
         "vi" : {
@@ -175,7 +175,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%@”\n\nO Fernlet a esquece de vez. Seu registro do diário fica."
+            "value" : "“%@”\n\nO Fernlet esquece essa lembrança de vez. Seu registro do diário continua."
           }
         },
         "vi" : {
@@ -417,7 +417,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ %2$@ · P %3$lld g C %4$lld g G %5$lld g"
+            "value" : "%1$@ %2$@ · P %3$lld g · C %4$lld g · G %5$lld g"
           }
         },
         "vi" : {
@@ -966,7 +966,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ e mais %2$lld usam esta receita. Elas a mantêm como ingrediente fixo, com a nutrição de hoje, e os passos desta receita são copiados para elas. As refeições que você já registrou continuam no seu diário. O Fernlet não pode desfazer isso."
+            "value" : "%1$@ e mais %2$lld usam esta receita. Elas a mantêm como ingrediente fixo, com a nutrição de hoje, e os passos desta receita são copiados para elas. As refeições que você já registrou continuam no seu histórico. O Fernlet não pode desfazer isso."
           }
         },
         "vi" : {
@@ -1479,7 +1479,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ começou."
+            "value" : "Começou: %@."
           }
         },
         "vi" : {
@@ -3216,7 +3216,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ usa esta receita. Ela a mantém como ingrediente fixo, com a nutrição de hoje, e os passos desta receita são copiados para ela. As refeições que você já registrou continuam no seu diário. O Fernlet não pode desfazer isso."
+            "value" : "%@ usa esta receita. Ela a mantém como ingrediente fixo, com a nutrição de hoje, e os passos desta receita são copiados para ela. As refeições que você já registrou continuam no seu histórico. O Fernlet não pode desfazer isso."
           }
         },
         "vi" : {
@@ -3922,7 +3922,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ · %2$@ · frequência cardíaca %3$lld"
+            "value" : "%1$@ · %2$@ · %3$lld bpm"
           }
         },
         "vi" : {
@@ -24343,7 +24343,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um espaço gentil e seguro"
+            "value" : "Um espaço acolhedor e seguro"
           }
         },
         "vi" : {
@@ -25761,7 +25761,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uma série conta por inteiro para os músculos que o exercício mais trabalha, e como meia série para os músculos que ajudam. Uma sessão guiada marcada como concluída conta as séries que planejou. Aquecimentos, alongamentos, isometrias e séries de preparação não são contados."
+            "value" : "Uma série conta por inteiro para os músculos que o exercício mais trabalha, e como meia série para os músculos que ajudam. Uma sessão guiada marcada como concluída conta as séries que planejou. Aquecimentos, alongamentos, isometrias e séries de aproximação não são contados."
           }
         },
         "vi" : {
@@ -26149,7 +26149,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um carimbo chega no dia em que um número curioso aparece pela primeira vez. Eles só se somam."
+            "value" : "Um carimbo chega no dia em que um número curioso aparece pela primeira vez. Eles só se acumulam."
           }
         },
         "vi" : {
@@ -28080,7 +28080,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Adicionar %@ a hoje"
+            "value" : "Adicionar %@ ao dia de hoje"
           }
         },
         "vi" : {
@@ -29161,7 +29161,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Adicionar álcool em %"
+            "value" : "Adicionar % de álcool"
           }
         },
         "vi" : {
@@ -32525,7 +32525,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Adiciona garrafas de água ao diário de hoje no Fernlet."
+            "value" : "Adiciona garrafas de água ao dia de hoje no Fernlet."
           }
         },
         "vi" : {
@@ -35059,7 +35059,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Todos esses pequenos momentos de cuidado somam."
+            "value" : "Todos esses pequenos momentos de cuidado se somam."
           }
         },
         "vi" : {
@@ -35111,7 +35111,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Máximo: não sobrou nada no tanque."
+            "value" : "Máximo: você deu tudo o que tinha."
           }
         },
         "vi" : {
@@ -35738,7 +35738,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Já há afeto a caminho para %@. Um momento."
+            "value" : "Já há carinho a caminho para %@. Só um momento."
           }
         },
         "vi" : {
@@ -38560,7 +38560,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pelo Fernlet"
+            "value" : "Em todo o Fernlet"
           }
         },
         "vi" : {
@@ -39298,7 +39298,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pedido só se você ativar os lembretes de recuperação que levam o clima em conta."
+            "value" : "Pedido só se você ativar os lembretes de recuperação que levam em conta o tempo lá fora."
           }
         },
         "vi" : {
@@ -39506,7 +39506,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pergunta antes; suas fotos são reveladas como seriam de qualquer forma"
+            "value" : "Pergunta antes; suas fotos são reveladas normalmente"
           }
         },
         "vi" : {
@@ -40415,7 +40415,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Voltar para Voos"
+            "value" : "Voltar para “Voos”"
           }
         },
         "vi" : {
@@ -43178,7 +43178,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Sinais do corpo” precisa do Saúde. Ative “Compartilhar com o Saúde” em Ajustes › Saúde para alimentá-lo."
+            "value" : "“Sinais do corpo” precisa do Saúde. Ative “Compartilhar com o Saúde” em Ajustes › Saúde para fornecer os dados."
           }
         },
         "vi" : {
@@ -44115,7 +44115,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dia corrido ou tranquilo, um check-in bem pequeno já basta."
+            "value" : "Dia corrido ou tranquilo, um check-in rapidinho já basta."
           }
         },
         "vi" : {
@@ -45579,7 +45579,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não é possível buscar amigos por perto"
+            "value" : "Não é possível procurar amigos por perto"
           }
         },
         "vi" : {
@@ -46071,7 +46071,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cartões e sua ordem"
+            "value" : "Cartões e a ordem deles"
           }
         },
         "vi" : {
@@ -47324,7 +47324,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mude estes seis blocos em Ajustes."
+            "value" : "Mude estes seis atalhos em Ajustes."
           }
         },
         "vi" : {
@@ -47712,7 +47712,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verificar minha idade com a Apple"
+            "value" : "Verificar idade com a Apple"
           }
         },
         "vi" : {
@@ -55498,7 +55498,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Copiar resumo de treinos e prompt"
+            "value" : "Copiar resumo de treino e prompt"
           }
         },
         "vi" : {
@@ -56749,7 +56749,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não foi possível guardar essa foto. Tente de novo."
+            "value" : "Não foi possível manter essa foto. Tente de novo."
           }
         },
         "vi" : {
@@ -57220,7 +57220,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não foi possível acessar o iCloud. Confira se a sessão está iniciada e se há internet e tente de novo."
+            "value" : "Não foi possível acessar o iCloud. Confira se a sessão está iniciada e se há internet, depois tente de novo."
           }
         },
         "vi" : {
@@ -57376,7 +57376,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não foi possível salvar este código no iCloud, então ele ainda não abre seus backups. Confira se a sessão está iniciada e se há internet e toque em “OK” de novo. Se você já criou um código antes, ele continua funcionando."
+            "value" : "Não foi possível salvar este código no iCloud, então ele ainda não abre seus backups. Confira se a sessão está iniciada e se há internet, depois toque em “OK” de novo. Se você já criou um código antes, ele continua funcionando."
           }
         },
         "vi" : {
@@ -63962,13 +63962,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "needs_review",
-                      "value" : "%arg lembrança privada"
+                      "value" : "sua %arg lembrança privada"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "needs_review",
-                      "value" : "%arg lembranças privadas"
+                      "value" : "suas %arg lembranças privadas"
                     }
                   }
                 }
@@ -65390,7 +65390,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dispensar aviso de armazenamento"
+            "value" : "Fechar aviso de armazenamento"
           }
         },
         "vi" : {
@@ -66545,13 +66545,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Feito. O Fernlet deixou ir %lld lembrança."
+                  "value" : "Feito. O Fernlet esqueceu %lld lembrança."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Feito. O Fernlet deixou ir %lld lembranças."
+                  "value" : "Feito. O Fernlet esqueceu %lld lembranças."
                 }
               }
             }
@@ -66941,7 +66941,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Arraste para pintar · pince para dar zoom"
+            "value" : "Arraste para pintar · pince para ampliar"
           }
         },
         "vi" : {
@@ -67098,7 +67098,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Desenham seus arcos em “Seu mundo” e entram na página “Voos”, com a marca “Importado”. Os aeroportos deles aparecem como aeroportos por onde você passou voando; carimbos, países e névoa ainda precisam de você lá."
+            "value" : "Desenham os arcos em “Seu mundo” e entram na página “Voos”, com a marca “Importado”. Os aeroportos aparecem como lugares por onde você passou de avião; carimbos, países e névoa ainda precisam de você lá."
           }
         },
         "vi" : {
@@ -68503,7 +68503,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Durante um encontro, mantenha pressionada uma mensagem que alguém enviou e escolha “Denunciar…”. Faça o mesmo em uma foto que alguém compartilhou, na hora de escolher quais fotos guardar, ou toque na bandeira no visualizador de fotos. A pessoa é denunciada e bloqueada no seu iPhone, as mensagens dela são ocultadas e a foto denunciada é apagada do seu iPhone."
+            "value" : "Durante um encontro, mantenha pressionada uma mensagem que alguém enviou e escolha “Denunciar…”. Faça o mesmo em uma foto que alguém compartilhou, na hora de escolher quais fotos manter, ou toque na bandeira no visualizador de fotos. A pessoa é denunciada e bloqueada no seu iPhone, as mensagens dela são ocultadas e a foto denunciada é apagada do seu iPhone."
           }
         },
         "vi" : {
@@ -68631,7 +68631,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Durante o cardio guiado, veja sua frequência cardíaca em relação a uma meta leve, com AirPods Pro 3, Powerbeats Pro 2 ou uma cinta de frequência cardíaca Bluetooth pareada com este iPhone. Enquanto você faz musculação, o Fernlet sugere pegar mais leve se sua frequência cardíaca continuar alta. Ao ativar, o Fernlet pede ao Saúde permissão para ler sua frequência cardíaca. O Saúde guarda as leituras, como faz em qualquer treino; o Fernlet não guarda nenhuma, só sua frequência cardíaca constante mais alta nos dias de cardio mais intenso e em quais treinos ela ficou alta, neste iPhone. Sem leitura, o teste da fala orienta você. Os avisos de zona acrescentam uma vibração leve quando você fica fora da faixa por um tempo."
+            "value" : "Durante o cardio guiado, veja sua frequência cardíaca em relação a uma meta leve, com AirPods Pro 3, Powerbeats Pro 2 ou uma cinta de frequência cardíaca Bluetooth pareada com este iPhone. Enquanto você faz musculação, o Fernlet sugere pegar mais leve se sua frequência cardíaca continuar alta. Ao ativar, o Fernlet pede ao Saúde permissão para ler sua frequência cardíaca. O Saúde guarda as leituras, como faz em qualquer treino; o Fernlet não guarda nenhuma, só sua frequência cardíaca sustentada mais alta nos dias de cardio mais intenso e em quais treinos ela ficou alta, neste iPhone. Sem leitura, o teste da fala orienta você. Os avisos de zona acrescentam uma vibração leve quando você fica fora da faixa por um tempo."
           }
         },
         "vi" : {
@@ -69128,7 +69128,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alivie bem e recupere o fôlego."
+            "value" : "Diminua bem o ritmo e recupere o fôlego."
           }
         },
         "vi" : {
@@ -70145,7 +70145,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edite ou remova as notas que o Fernlet guarda dos diários, além das tendências locais que ele está inferindo."
+            "value" : "Edite ou remova as notas que o Fernlet guarda a partir do seu diário, além das tendências locais que ele está inferindo."
           }
         },
         "vi" : {
@@ -70198,7 +70198,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edite ou remova as notas que o Fernlet guarda dos diários."
+            "value" : "Edite ou remova as notas que o Fernlet guarda a partir do seu diário."
           }
         },
         "vi" : {
@@ -73924,7 +73924,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Todos os carimbos encontrados"
+            "value" : "Carimbos completos"
           }
         },
         "vi" : {
@@ -74178,7 +74178,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tudo aqui só se soma. Nada zera nem expira, a menos que você apague tudo."
+            "value" : "Tudo aqui só se acumula. Nada zera nem expira, a menos que você apague tudo."
           }
         },
         "vi" : {
@@ -76540,7 +76540,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não está se sentindo bem? Marque “Não estou bem hoje” no cartão Hoje, em “Início”. A pontuação fica leve só nesse dia: os treinos deixam de contar contra você; descanso, água e cuidado pessoal contam um pouco mais; sua meta de água sobe um pouco e seu companheiro descansa. Amanhã isso se desfaz por conta própria."
+            "value" : "Não está se sentindo bem? Marque “Não estou bem hoje” no cartão Hoje, em “Início”. A pontuação pega leve só nesse dia: os treinos deixam de contar contra você; descanso, água e cuidado pessoal contam um pouco mais; sua meta de água sobe um pouco e seu companheiro descansa. Amanhã isso se desfaz por conta própria."
           }
         },
         "vi" : {
@@ -77032,7 +77032,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Agora o Fernlet também pode ler sua frequência cardíaca enquanto você faz musculação e sugerir que você pegue mais leve. Ele guarda sua frequência cardíaca constante mais alta e em quais treinos ela ficou alta, neste iPhone. Nunca guarda as leituras."
+            "value" : "Agora o Fernlet também pode ler sua frequência cardíaca enquanto você faz musculação e sugerir que você pegue mais leve. Ele guarda sua frequência cardíaca sustentada mais alta e em quais treinos ela ficou alta, neste iPhone. Nunca guarda as leituras."
           }
         },
         "vi" : {
@@ -77241,7 +77241,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não consegue ler seu calendário. Para permitir, vá a Ajustes do iOS → Fernlet → Calendários e ative isto de novo."
+            "value" : "O Fernlet não consegue ler seu calendário. Para permitir, acesse Ajustes do iOS → Fernlet → Calendários e ative isto de novo."
           }
         },
         "vi" : {
@@ -77838,7 +77838,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não conseguiu abrir"
+            "value" : "Não foi possível abrir o Fernlet"
           }
         },
         "vi" : {
@@ -78204,7 +78204,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não conseguiu acessar as próprias notas agora. Desbloqueie e abra de novo para enviar corações."
+            "value" : "O Fernlet não conseguiu acessar os próprios registros agora. Desbloqueie e abra de novo para enviar corações."
           }
         },
         "vi" : {
@@ -85092,7 +85092,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Identificação de alimento"
+            "value" : "Correspondência de alimento"
           }
         },
         "vi" : {
@@ -88942,7 +88942,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De %1$@ a %2$@, em passos de %3$@."
+            "value" : "De %1$@ a %2$@, em incrementos de %3$@."
           }
         },
         "vi" : {
@@ -89898,7 +89898,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lista completa fora deste iPhone"
+            "value" : "A lista completa não está neste iPhone"
           }
         },
         "vi" : {
@@ -90779,7 +90779,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vai, leve."
+            "value" : "Agora: leve."
           }
         },
         "vi" : {
@@ -90838,7 +90838,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vai, intenso."
+            "value" : "Agora: intenso."
           }
         },
         "vi" : {
@@ -90897,7 +90897,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vai, constante."
+            "value" : "Agora: constante."
           }
         },
         "vi" : {
@@ -94403,7 +94403,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Saúde está desativado"
+            "value" : "Saúde desativado"
           }
         },
         "vi" : {
@@ -98396,7 +98396,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seja como for que o dia tenha sido, um pequeno gesto de cuidado ainda conta."
+            "value" : "Não importa como foi o dia: um pequeno registro de cuidado ainda conta."
           }
         },
         "vi" : {
@@ -98552,7 +98552,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não encontrei os ingredientes de uma receita nessa página. Cole o texto da receita aqui ou escolha uma captura de tela dele."
+            "value" : "Não encontrei os ingredientes de uma receita nessa página. Cole o texto da receita aqui ou escolha uma captura de tela da receita."
           }
         },
         "vi" : {
@@ -98656,7 +98656,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não consegui abrir essa página. Cole o texto da receita aqui ou escolha uma captura de tela dele."
+            "value" : "Não consegui abrir essa página. Cole o texto da receita aqui ou escolha uma captura de tela da receita."
           }
         },
         "vi" : {
@@ -99200,7 +99200,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Li a receita, mas não encontrei o nome dela. Como você a chama?"
+            "value" : "Li a receita, mas não achei o nome dela. Que nome você quer dar?"
           }
         },
         "vi" : {
@@ -99304,7 +99304,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tentei ler isto duas vezes e não consegui terminar, então parei de tentar. Cole o texto da receita aqui ou escolha uma captura de tela dele."
+            "value" : "Tentei ler isto duas vezes e não consegui terminar, então parei de tentar. Cole o texto da receita aqui ou escolha uma captura de tela da receita."
           }
         },
         "vi" : {
@@ -99994,7 +99994,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se o código e as Chaves do iCloud forem perdidos, ninguém consegue abrir seus backups criptografados, nem mesmo o Fernlet."
+            "value" : "Se tanto o código quanto as Chaves do iCloud forem perdidos, ninguém consegue abrir seus backups criptografados, nem mesmo o Fernlet."
           }
         },
         "vi" : {
@@ -101858,7 +101858,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No guarda-roupa, fora da venda"
+            "value" : "No armário, fora da venda"
           }
         },
         "vi" : {
@@ -103656,7 +103656,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O item sai do seu guarda-roupa e do seu companheiro. Isso não pode ser desfeito."
+            "value" : "O item sai do seu armário e do seu companheiro. Isso não pode ser desfeito."
           }
         },
         "vi" : {
@@ -107030,7 +107030,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mantenha isto no seu livro de receitas para registrar de novo depois."
+            "value" : "Guarde isto no seu livro de receitas para registrar de novo depois."
           }
         },
         "vi" : {
@@ -112122,7 +112122,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pequenos sons para toques, carimbos e moedas. Eles seguem o botão Toque/Silencioso."
+            "value" : "Pequenos sons para toques, carimbos e moedas. Eles seguem o modo silencioso do iPhone."
           }
         },
         "vi" : {
@@ -112174,7 +112174,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pequenas coisas contam"
+            "value" : "As pequenas coisas contam"
           }
         },
         "vi" : {
@@ -112643,7 +112643,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tendências locais que o Fernlet está inferindo de diários, refeições, sono e treinos."
+            "value" : "Tendências locais que o Fernlet está inferindo do seu diário, das refeições, do sono e dos treinos."
           }
         },
         "vi" : {
@@ -112695,7 +112695,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Local"
+            "value" : "Localização"
           }
         },
         "vi" : {
@@ -121381,7 +121381,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Viabilidade da malha"
+            "value" : "Viabilidade da rede mesh"
           }
         },
         "vi" : {
@@ -123426,7 +123426,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mais registros vão tornar as tendências úteis."
+            "value" : "Com mais registros, as tendências ficam úteis."
           }
         },
         "vi" : {
@@ -124898,7 +124898,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dar nome depois"
+            "value" : "Nomear depois"
           }
         },
         "vi" : {
@@ -125522,7 +125522,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os recursos por perto estão em pausa neste iPhone agora."
+            "value" : "Os recursos de proximidade estão em pausa neste iPhone agora."
           }
         },
         "vi" : {
@@ -126274,7 +126274,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Novo carimbo: %1$@. %2$@ começou."
+            "value" : "Novo carimbo: %1$@. Começou: %2$@."
           }
         },
         "vi" : {
@@ -126985,7 +126985,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Página seguinte"
+            "value" : "Próxima página"
           }
         },
         "vi" : {
@@ -129605,7 +129605,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não precisa ser exato: um palpite sobre o sono da noite passada já serve."
+            "value" : "Não precisa de exatidão: um palpite sobre o sono da noite passada já serve."
           }
         },
         "vi" : {
@@ -130649,7 +130649,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sem ciclos de vergonha"
+            "value" : "Sem espiral de culpa"
           }
         },
         "vi" : {
@@ -130753,7 +130753,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhum sinal calculado ainda. Mais registros vão tornar as tendências úteis."
+            "value" : "Nenhum sinal calculado ainda. Com mais registros, as tendências ficam úteis."
           }
         },
         "vi" : {
@@ -133632,7 +133632,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As notas e a foto vão conforme definido em Ajustes › Ajustes de compartilhamento."
+            "value" : "As notas e a foto vão conforme definido em Ajustes › Compartilhamento."
           }
         },
         "vi" : {
@@ -134417,7 +134417,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nada foi posto na prateleira ainda. Cada gesto de cuidado vai encontrar um lugar aqui, no seu tempo."
+            "value" : "Nada foi posto na prateleira ainda. Cada gesto de cuidado vai encontrar um lugar aqui, a seu tempo."
           }
         },
         "vi" : {
@@ -134885,7 +134885,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nada ainda. As lembranças crescem conforme você escreve."
+            "value" : "Nada ainda. As lembranças vão surgindo conforme você escreve."
           }
         },
         "vi" : {
@@ -135093,7 +135093,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe cinco coisas que você pode ver"
+            "value" : "Perceba cinco coisas que pode ver"
           }
         },
         "vi" : {
@@ -135145,7 +135145,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe quatro coisas que você pode tocar"
+            "value" : "Perceba quatro coisas que pode tocar"
           }
         },
         "vi" : {
@@ -135197,7 +135197,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe uma coisa que você pode saborear"
+            "value" : "Perceba uma coisa que pode saborear"
           }
         },
         "vi" : {
@@ -135249,7 +135249,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe três coisas que você pode ouvir"
+            "value" : "Perceba três coisas que pode ouvir"
           }
         },
         "vi" : {
@@ -135301,7 +135301,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe duas coisas que você pode cheirar"
+            "value" : "Perceba duas coisas que pode cheirar"
           }
         },
         "vi" : {
@@ -135509,7 +135509,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De vez em quando, o Início traz de volta uma coisa boa de antes (uma receita, uma ferramenta de calma, uma refeição favorita) ou como foi esta época do ano para você no ano passado. Nunca mais de duas por dia."
+            "value" : "De vez em quando, a aba “Início” traz de volta uma coisa boa de antes (uma receita, uma ferramenta de calma, uma refeição favorita) ou como foi esta época do ano para você no ano passado. Nunca mais de duas por dia."
           }
         },
         "vi" : {
@@ -135562,7 +135562,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De vez em quando, o Início traz de volta uma coisa boa de antes. Nunca mais de duas por dia."
+            "value" : "De vez em quando, a aba “Início” traz de volta uma coisa boa de antes. Nunca mais de duas por dia."
           }
         },
         "vi" : {
@@ -135730,7 +135730,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Metas de nutrição"
+            "value" : "Metas nutricionais"
           }
         },
         "vi" : {
@@ -136201,7 +136201,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Com isto desativado, o teste são algumas séries mais leves e uma série difícil: mais fácil para você e, em geral, o melhor guia para suas cargas de treino."
+            "value" : "Com isto desativado, o teste são algumas séries mais leves e uma série difícil: mais leve para você e, em geral, o melhor guia para suas cargas de treino."
           }
         },
         "vi" : {
@@ -136516,7 +136516,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Em dias pesados e cinzentos, o Fernlet pode oferecer um leve incentivo à recuperação. Usa sua localização aproximada só para o tempo, nunca armazenada nem compartilhada."
+            "value" : "Em dias pesados e cinzentos, o Fernlet pode oferecer um leve incentivo à recuperação. Usa sua localização aproximada só para saber o tempo; ela nunca é armazenada nem compartilhada."
           }
         },
         "vi" : {
@@ -137253,7 +137253,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um exercício por linha, ex.: Agachamento 3x8 @60"
+            "value" : "Um exercício por linha, ex.: Agachamento com barra 3x8 @60"
           }
         },
         "vi" : {
@@ -138997,7 +138997,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abra “Privado” para desbloquear. Elas ficam lacradas neste iPhone e no Backup lacrado do seu diário."
+            "value" : "Abra “Privado” para desbloquear. Elas ficam lacradas neste iPhone e no backup lacrado do seu diário."
           }
         },
         "vi" : {
@@ -140011,7 +140011,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre o Fernlet para confirmar a cópia de um resumo de treinos e do prompt."
+            "value" : "Abre o Fernlet para confirmar a cópia de um resumo de treino e do prompt."
           }
         },
         "vi" : {
@@ -144274,7 +144274,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cole um plano de treino e o Fernlet mostra o plano a você dia por dia, conferido com os músculos e movimentos que você evita e os equipamentos que você tem, antes que qualquer coisa seja adicionada."
+            "value" : "Cole um plano de treino e o Fernlet mostra esse plano dia a dia, conferido com os músculos e movimentos que você evita e os equipamentos que você tem, antes que qualquer coisa seja adicionada."
           }
         },
         "vi" : {
@@ -149793,7 +149793,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Preparar resumo de treinos"
+            "value" : "Preparar resumo de treino"
           }
         },
         "vi" : {
@@ -152389,7 +152389,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pôr de volta"
+            "value" : "Devolver"
           }
         },
         "vi" : {
@@ -152701,7 +152701,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Atalhos de registro rápido"
+            "value" : "Registros rápidos"
           }
         },
         "vi" : {
@@ -156657,7 +156657,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recusar e mandar abrir mão"
+            "value" : "Recusar e mandar abrir mão dos dados"
           }
         },
         "vi" : {
@@ -156969,7 +156969,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lembrar os lugares onde como fora"
+            "value" : "Lembrar lugares onde como fora"
           }
         },
         "vi" : {
@@ -157021,7 +157021,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lembrar os lugares onde eu paro"
+            "value" : "Lembrar lugares onde paro"
           }
         },
         "vi" : {
@@ -162778,7 +162778,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As denúncias são tratadas no seu dispositivo: não há servidor que veja seus dados."
+            "value" : "As denúncias são tratadas no seu dispositivo: nenhum servidor vê seus dados."
           }
         },
         "vi" : {
@@ -162830,7 +162830,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As denúncias são tratadas no seu dispositivo: não há servidor que veja seus dados. A denúncia de uma pessoa, de uma mensagem ou de uma foto fica no seu iPhone. As denúncias de itens da loja também viajam até os amigos que você encontra pessoalmente, assinadas pelo seu dispositivo, para que várias pessoas denunciando o mesmo item possam ser contadas em conjunto; a pessoa que você denunciou é um dos amigos que podem recebê-la. Elas nunca são enviadas a nenhum servidor. Quando o mesmo item recebe denúncias suficientes, ele não pode mais ser vendido; quem cria itens denunciados repetidamente perde a loja por um tempo."
+            "value" : "As denúncias são tratadas no seu dispositivo: nenhum servidor vê seus dados. A denúncia de uma pessoa, de uma mensagem ou de uma foto fica no seu iPhone. As denúncias de itens da loja também seguem para os amigos que você encontra pessoalmente, assinadas pelo seu dispositivo, para que várias pessoas que denunciem o mesmo item possam ser contadas em conjunto; a pessoa que você denunciou é um dos amigos que podem recebê-las. Elas nunca são enviadas a nenhum servidor. Quando o mesmo item recebe denúncias suficientes, ele não pode mais ser vendido; quem cria itens denunciados repetidamente perde a loja por um tempo."
           }
         },
         "vi" : {
@@ -164661,7 +164661,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descanso pulado. Sua próxima série está na vez."
+            "value" : "Descanso pulado. Vamos à próxima série."
           }
         },
         "vi" : {
@@ -168639,7 +168639,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Salvar local"
+            "value" : "Salvar localização"
           }
         },
         "vi" : {
@@ -170943,7 +170943,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup lacrado dos registros do diário"
+            "value" : "Backup lacrado do diário"
           }
         },
         "vi" : {
@@ -170995,7 +170995,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup lacrado dos dados de menstruação"
+            "value" : "Backup lacrado da menstruação"
           }
         },
         "vi" : {
@@ -172684,7 +172684,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Veja quando os amigos que você guardou estão por perto. O Fernlet transmite apenas etiquetas rotativas que os dispositivos dos seus amigos conseguem reconhecer, nunca seu nome nem um identificador fixo, e só enquanto o app está aberto. Você pode mudar isso quando quiser em “Ajustes”."
+            "value" : "Veja quando os amigos que você manteve estão por perto. O Fernlet transmite apenas etiquetas rotativas que os dispositivos dos seus amigos conseguem reconhecer, nunca seu nome nem um identificador fixo, e só enquanto o app está aberto. Você pode mudar isso quando quiser em “Ajustes”."
           }
         },
         "vi" : {
@@ -175411,7 +175411,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série feita. Seu próximo exercício está na vez."
+            "value" : "Série feita. Agora é a vez do próximo exercício."
           }
         },
         "vi" : {
@@ -177702,7 +177702,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O compartilhamento pessoalmente com um coach que usa o Fernlet Coach chega em breve."
+            "value" : "Em breve: compartilhar pessoalmente com um coach que usa o Fernlet Coach."
           }
         },
         "vi" : {
@@ -179105,7 +179105,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Obturador"
+            "value" : "Disparador"
           }
         },
         "vi" : {
@@ -180496,7 +180496,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pular séries de aquecimento"
+            "value" : "Pular aquecimento"
           }
         },
         "vi" : {
@@ -181446,7 +181446,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pequenas ferramentas para um momento pesado. Escolha o que parecer gentil, ou nada."
+            "value" : "Pequenas ferramentas para um momento pesado. Escolha o que fizer bem a você, ou nada mesmo."
           }
         },
         "vi" : {
@@ -181869,7 +181869,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alguns alimentos que já vêm no app são do Canadian Nutrient File 2026, do ministério da saúde do Canadá: os alimentos que são canadenses, e não cópias dos dados do USDA. O Fernlet arredonda as proteínas, os carboidratos e as gorduras deles para gramas inteiros e mantém os outros valores como foram publicados."
+            "value" : "Alguns alimentos que já vêm no app são do Canadian Nutrient File 2026, do Ministério da Saúde do Canadá: os alimentos que são canadenses, e não cópias dos dados do USDA. O Fernlet arredonda as proteínas, os carboidratos e as gorduras deles para gramas inteiros e mantém os outros valores como foram publicados."
           }
         },
         "vi" : {
@@ -183333,7 +183333,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Espaço e equipamentos"
+            "value" : "Local e equipamentos"
           }
         },
         "vi" : {
@@ -184057,7 +184057,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Empilhadas, suas xícaras chegam a %@ de altura."
+            "value" : "Empilhadas, suas xícaras alcançam %@."
           }
         },
         "vi" : {
@@ -184449,7 +184449,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Começar timer: %@"
+            "value" : "Começar timer de %@"
           }
         },
         "vi" : {
@@ -184560,7 +184560,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Começar a usar o Fernlet"
+            "value" : "Iniciar o Fernlet"
           }
         },
         "vi" : {
@@ -187622,7 +187622,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Parar de sincronizar e manter dados do iCloud"
+            "value" : "Parar e manter dados no iCloud"
           }
         },
         "vi" : {
@@ -188150,7 +188150,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sugerir um treino"
+            "value" : "Sugerir treino"
           }
         },
         "vi" : {
@@ -192429,7 +192429,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Obrigado. O Fernlet vai manter este exercício estável. Se continuar doendo, tente outro exercício ou procure um profissional."
+            "value" : "Obrigado. O Fernlet vai manter a carga deste exercício. Se continuar doendo, tente outro exercício ou consulte um profissional."
           }
         },
         "vi" : {
@@ -192533,7 +192533,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esse código não conferiu"
+            "value" : "Esse código não confere"
           }
         },
         "vi" : {
@@ -194389,7 +194389,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os aeroportos, com seus códigos, posições e pistas, vêm do OurAirports, que está em domínio público. Os nomes em espanhol e as cidades que eles atendem vêm do Wikidata, sob CC0, e os fusos horários vêm do banco de dados tz, que está em domínio público. Tudo isso viaja dentro do app: o Fernlet nunca baixa dados de aeroportos."
+            "value" : "Os aeroportos, com seus códigos, posições e pistas, vêm do OurAirports, que está em domínio público. Os nomes em espanhol e as cidades que eles atendem vêm do Wikidata, sob CC0, e os fusos horários vêm do banco de dados tz, que está em domínio público. Tudo isso já vem dentro do app: o Fernlet nunca baixa dados de aeroportos."
           }
         },
         "vi" : {
@@ -195195,7 +195195,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os países, os estados e as províncias, os mares, as cidades, as ferrovias e as rotas de balsa, as estradas principais que já vêm no app e as terras e os lagos menos detalhados de onde partem as regras do passaporte vêm do Natural Earth, que está em domínio público e não pede crédito. Tudo isso viaja dentro do app."
+            "value" : "Os países, os estados e as províncias, os mares, as cidades, as ferrovias e as rotas de balsa, as estradas principais que já vêm no app e as terras e os lagos menos detalhados de onde partem as regras do passaporte vêm do Natural Earth, que está em domínio público e não pede crédito. Tudo isso já vem dentro do app."
           }
         },
         "vi" : {
@@ -199874,13 +199874,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Estas fotos têm mais %1$lld receita. O Fernlet lista %2$@ por vez. Para adicionar o restante, compartilhe as fotos de cada receita separadamente."
+                  "value" : "Estas fotos têm mais %1$lld receita. O Fernlet lista %2$@ por vez. Para adicioná-la, compartilhe as fotos dela separadamente."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Estas fotos têm mais %1$lld receitas. O Fernlet lista %2$@ por vez. Para adicionar o restante, compartilhe as fotos de cada receita separadamente."
+                  "value" : "Estas fotos têm mais %1$lld receitas. O Fernlet lista %2$@ por vez. Para adicionar as outras, compartilhe as fotos de cada uma separadamente."
                 }
               }
             }
@@ -201259,21 +201259,9 @@
           }
         },
         "pt-BR" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "Isto apaga o local e o %lld equipamento que você escolheu para ele. Seus treinos registrados não são afetados."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "Isto apaga o local e os %lld equipamentos que você escolheu para ele. Seus treinos registrados não são afetados."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Isto apaga o local e os equipamentos que você escolheu para ele (%lld). Seus treinos registrados não são afetados."
           }
         },
         "vi" : {
@@ -202826,7 +202814,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este registro fica neste dispositivo. Ele nunca é sincronizado com o iCloud, fica fora do backup do dispositivo e nunca entra em uma exportação de dados. “Apagar tudo” o apaga."
+            "value" : "Este registro fica neste dispositivo. Ele nunca é sincronizado com o iCloud, fica fora do backup do dispositivo e nunca entra em uma exportação de dados. A opção “Apagar tudo” apaga este registro."
           }
         },
         "vi" : {
@@ -203219,13 +203207,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Esta página tem mais %1$lld receita. O Fernlet lista %2$@ por vez. Para adicionar o restante, copie cada receita e cole em “Importar receita”."
+                  "value" : "Esta página tem mais %1$lld receita. O Fernlet lista %2$@ por vez. Para adicioná-la, copie a receita e cole em “Importar receita”."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Esta página tem mais %1$lld receitas. O Fernlet lista %2$@ por vez. Para adicionar o restante, copie cada receita e cole em “Importar receita”."
+                  "value" : "Esta página tem mais %1$lld receitas. O Fernlet lista %2$@ por vez. Para adicionar as outras, copie cada uma e cole em “Importar receita”."
                 }
               }
             }
@@ -203800,7 +203788,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta foto mora no dispositivo em que foi tirada. Os detalhes estão aqui; a imagem fica onde foi feita."
+            "value" : "Esta foto fica no dispositivo em que foi tirada. Os detalhes estão aqui; a imagem continua onde foi feita."
           }
         },
         "vi" : {
@@ -203910,7 +203898,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta receita e as receitas que ela usa têm %1$lld passos. Um compartilhamento leva no máximo %2$lld, então ela não pode ir para um Fernlet por perto nem pelo Mensagens. Compartilhe como texto ou desative as notas em Ajustes › Ajustes de compartilhamento para enviar sem os passos."
+            "value" : "Esta receita e as receitas que ela usa têm %1$lld passos. Um compartilhamento leva no máximo %2$lld, então ela não pode ir para um Fernlet por perto nem pelo Mensagens. Compartilhe como texto ou desative as notas em Ajustes › Compartilhamento para enviar sem os passos."
           }
         },
         "vi" : {
@@ -204118,7 +204106,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta receita não cabe em um cartão do Mensagens. Compartilhe como texto."
+            "value" : "Esta receita não pode ir em um cartão do Mensagens. Compartilhe como texto."
           }
         },
         "vi" : {
@@ -204586,7 +204574,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Isto a remove deste dispositivo. Não dá para desfazer."
+            "value" : "A foto sai deste dispositivo. Não dá para desfazer."
           }
         },
         "vi" : {
@@ -204824,7 +204812,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Isso define com que frequência o Fernlet avança seus exercícios. O registro de cada exercício faz o ajuste fino."
+            "value" : "Isso define com que frequência o Fernlet faz seus exercícios progredirem. O registro de cada exercício faz o ajuste fino."
           }
         },
         "vi" : {
@@ -205009,13 +204997,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Este texto tem mais %1$lld receita. O Fernlet lista %2$@ por vez. Para adicionar o restante, cole cada receita separadamente."
+                  "value" : "Este texto tem mais %1$lld receita. O Fernlet lista %2$@ por vez. Para adicioná-la, cole a receita separadamente."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Este texto tem mais %1$lld receitas. O Fernlet lista %2$@ por vez. Para adicionar o restante, cole cada receita separadamente."
+                  "value" : "Este texto tem mais %1$lld receitas. O Fernlet lista %2$@ por vez. Para adicionar as outras, cole cada uma separadamente."
                 }
               }
             }
@@ -205331,7 +205319,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Isso apagará dados do iCloud, o que também pode removê-los de outros dispositivos com o Fernlet que usam o mesmo ID Apple. Seus backups criptografados (lacrados) no iCloud também são apagados: se você perder este dispositivo, esses dados não poderão ser recuperados. Este dispositivo mantém uma cópia local de todo o resto."
+            "value" : "Isso apagará dados do iCloud, o que também pode removê-los de outros dispositivos com o Fernlet que usam a mesma Conta Apple. Seus backups criptografados (lacrados) no iCloud também são apagados: se você perder este dispositivo, esses dados não poderão ser recuperados. Este dispositivo mantém uma cópia local de todo o resto."
           }
         },
         "vi" : {
@@ -206694,7 +206682,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Só horários e contagens. Nenhum lugar é escrito aqui, nunca."
+            "value" : "Só horários e contagens. Nenhum lugar jamais é anotado aqui."
           }
         },
         "vi" : {
@@ -209124,7 +209112,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tour de France: %@ do percurso. Ninguém conte ao pelotão."
+            "value" : "Tour de France: %@ do percurso. Não contem ao pelotão."
           }
         },
         "vi" : {
@@ -211475,7 +211463,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ative os corações por perto para enviar um pouco de afeto para %@."
+            "value" : "Ative os corações por perto para enviar um pouco de carinho para %@."
           }
         },
         "vi" : {
@@ -212059,7 +212047,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Duas ou três séries mais leves que sobem até a carga de trabalho, com barra e em outros exercícios grandes. Nunca em um dia leve, nem antes de o exercício ter uma carga aonde chegar."
+            "value" : "Duas ou três séries mais leves que sobem até a carga de trabalho, nos exercícios com barra e em outros exercícios grandes. Nunca em um dia leve, nem antes de o exercício ter uma carga aonde chegar."
           }
         },
         "vi" : {
@@ -212112,7 +212100,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dois para buscar"
+            "value" : "Dois para conquistar"
           }
         },
         "vi" : {
@@ -212320,7 +212308,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Digitar em vez disso"
+            "value" : "Digitar"
           }
         },
         "vi" : {
@@ -212788,7 +212776,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Revelar o mapa conforme você anda"
+            "value" : "Revelar o mapa pelo caminho"
           }
         },
         "vi" : {
@@ -213548,7 +213536,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Até este tanto abaixo do que se estima que seu corpo gasta em um dia. Suas calorias nunca ficam abaixo de um piso seguro para o seu corpo, seja qual for a sua escolha."
+            "value" : "Até este valor abaixo do que se estima que seu corpo gasta em um dia. Suas calorias nunca ficam abaixo de um mínimo seguro para o seu corpo, seja qual for a sua escolha."
           }
         },
         "vi" : {
@@ -216685,7 +216673,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série de aquecimento %1$lld de %2$lld"
+            "value" : "Aquecimento %1$lld de %2$lld"
           }
         },
         "vi" : {
@@ -218194,7 +218182,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Clima"
+            "value" : "Tempo"
           }
         },
         "vi" : {
@@ -218247,7 +218235,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fontes dos dados de clima"
+            "value" : "Fontes dos dados meteorológicos"
           }
         },
         "vi" : {
@@ -220605,7 +220593,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seja o que for que o dia pediu de você, dá para deixar isso de lado por um minuto."
+            "value" : "O que quer que o dia tenha pedido de você, dá para deixar de lado por um minuto."
           }
         },
         "vi" : {
@@ -220918,7 +220906,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quando um amigo não está por perto, um coração é lacrado de ponta a ponta e deixado em um ponto de entrega compartilhado no iCloud, sob uma etiqueta rotativa que só o dispositivo desse amigo reconhece, e é entregue na próxima vez que ele abrir o Fernlet. Isso é separado da sincronização com o iCloud: só corações vão para lá, nunca seus próprios dados, e funciona quer você sincronize o Fernlet, quer não. Desativar apaga os corações que ainda esperam lá, então eles não serão entregues depois."
+            "value" : "Quando um amigo não está por perto, um coração é lacrado de ponta a ponta e deixado em um ponto de entrega compartilhado no iCloud, sob uma etiqueta rotativa que só o dispositivo desse amigo reconhece; ele é entregue na próxima vez que esse amigo abrir o Fernlet. Isso é separado da sincronização com o iCloud: só corações vão para lá, nunca seus próprios dados, e funciona quer você sincronize o Fernlet, quer não. Desativar isso apaga os corações que ainda esperam lá, então eles não serão entregues depois."
           }
         },
         "vi" : {
@@ -221330,7 +221318,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quando as sugestões de recuperação que consideram o clima estão ativadas, o Fernlet pede ao Apple Weather as condições atuais perto de você, no máximo dez vezes por dia. O Fernlet modifica os dados fornecidos pela Apple: eles viram o clima no seu mapa, a nota de dia mais leve e a ideia de caminhada curta, nunca uma previsão."
+            "value" : "Quando as sugestões de recuperação que consideram o tempo estão ativadas, o Fernlet pede ao Apple Weather as condições atuais do tempo perto de você, no máximo dez vezes por dia. O Fernlet modifica os dados fornecidos pela Apple: eles viram o tempo no seu mapa, a nota de dia mais leve e a ideia de caminhada curta, nunca uma previsão."
           }
         },
         "vi" : {
@@ -221539,7 +221527,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quando quiser, uma coisinha pequena é um bom começo."
+            "value" : "Quando quiser, uma coisa pequena é um bom começo."
           }
         },
         "vi" : {
@@ -224124,7 +224112,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sons no treino"
+            "value" : "Sons do treino"
           }
         },
         "vi" : {
@@ -226588,7 +226576,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você acabou de enviar afeto para %@. Os corações descansam por alguns minutos."
+            "value" : "Você acabou de enviar carinho para %@. Os corações descansam por alguns minutos."
           }
         },
         "vi" : {
@@ -226826,7 +226814,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você registrou algo hoje. Já é bastante; fique em paz."
+            "value" : "Você registrou algo hoje. Já é bastante; pode descansar."
           }
         },
         "vi" : {
@@ -229050,7 +229038,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você já moveu %@. Com delicadeza, espero."
+            "value" : "Você já levantou %@. Com delicadeza, espero."
           }
         },
         "vi" : {
@@ -229638,7 +229626,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu bloqueio do app e as notas dele foram destruídos, mas o armazenamento lacrado não pôde ser reconstruído. Feche e abra o Fernlet de novo."
+            "value" : "O bloqueio do app e as notas dele foram destruídos, mas não foi possível recriar o armazenamento lacrado. Feche e abra o Fernlet de novo."
           }
         },
         "vi" : {
@@ -230106,7 +230094,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu guarda-roupa está vazio"
+            "value" : "Seu armário está vazio"
           }
         },
         "vi" : {
@@ -230211,7 +230199,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sua torre de café tem %@ de altura. Por favor, não suba nela."
+            "value" : "Sua torre de café já alcança %@. Por favor, não suba nela."
           }
         },
         "vi" : {
@@ -233999,7 +233987,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Suas refeições estão somando"
+            "value" : "Suas refeições vão se somando"
           }
         },
         "vi" : {
@@ -236312,7 +236300,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu código de recuperação está configurado. Guarde o papel em um lugar seguro. Se você o perder, crie um novo código aqui: o antigo então para de funcionar."
+            "value" : "Seu código de recuperação está configurado. Guarde o papel em um lugar seguro. Se você perder o papel, crie um código novo aqui: o antigo deixa de funcionar."
           }
         },
         "vi" : {
@@ -239422,7 +239410,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Minutos de sono com sonhos: %@. Nenhum deles tinha enredo."
+            "value" : "Minutos de sono com sonhos: %@. Nada disso tinha enredo."
           }
         },
         "vi" : {
@@ -244156,7 +244144,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Em branco"
+            "value" : "Sem definir"
           }
         },
         "vi" : {
@@ -251191,7 +251179,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu diário, menstruação, intimidade, amigos e lugares nunca entram. %@ não fica sabendo o que você deixa de fora."
+            "value" : "Seu diário, sua menstruação, sua intimidade, seus amigos e seus lugares nunca entram. %@ não fica sabendo o que você deixa de fora."
           }
         },
         "vi" : {
@@ -251311,7 +251299,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fica desativado até você ativar"
+            "value" : "Só entra se você ativar"
           }
         },
         "vi" : {
@@ -252174,7 +252162,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu diário, menstruação, intimidade, amigos e lugares nunca podem entrar em um check-in."
+            "value" : "Seu diário, sua menstruação, sua intimidade, seus amigos e seus lugares nunca podem entrar em um check-in."
           }
         },
         "vi" : {
@@ -259387,7 +259375,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@, %2$@ por %3$lld lados"
+            "value" : "%1$@, %2$@ de %3$lld ângulos"
           }
         },
         "vi" : {
@@ -261307,7 +261295,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trocar por hoje"
+            "value" : "Trocar só hoje"
           }
         },
         "vi" : {
@@ -270313,7 +270301,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nunca: ver seu diário, menstruação, intimidade, amigos ou lugares"
+            "value" : "Nunca: ver seu diário, sua menstruação, sua intimidade, seus amigos ou seus lugares"
           }
         },
         "vi" : {
@@ -270673,7 +270661,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ nunca vê seu diário, menstruação, intimidade, amigos ou lugares."
+            "value" : "%@ nunca vê seu diário, sua menstruação, sua intimidade, seus amigos nem seus lugares."
           }
         },
         "vi" : {
@@ -274231,7 +274219,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escolher sobre o dia %lld"
+            "value" : "Escolher para o dia %lld"
           }
         },
         "vi" : {
@@ -274531,7 +274519,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um coach pode enviar planos e receitas a você. Nunca vê seu diário, menstruação, intimidade, amigos ou lugares."
+            "value" : "Um coach pode enviar planos e receitas a você. Nunca vê seu diário, sua menstruação, sua intimidade, seus amigos nem seus lugares."
           }
         },
         "vi" : {
@@ -276654,7 +276642,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Depois, pareie de novo. %@ recebe um novo número do coach quando vocês recomeçam."
+            "value" : "Depois, pareie de novo. %@ recebe um novo número do coach quando vocês recomeçarem."
           }
         },
         "vi" : {
@@ -279474,7 +279462,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ recebe um novo número do coach quando vocês recomeçam."
+            "value" : "%@ recebe um novo número do coach quando vocês recomeçarem."
           }
         },
         "vi" : {
@@ -279714,7 +279702,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ele está por perto, mas não conectou. Se você está com %@ e isso continuar acontecendo, pareie de novo."
+            "value" : "Ele está por perto, mas não conectou. Se você estiver com %@ e isso continuar acontecendo, pareie de novo."
           }
         },
         "vi" : {
@@ -283960,7 +283948,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A alimentação anda mais leve ultimamente. Uma refeição nutritiva já é suficiente."
+            "value" : "A alimentação anda mais leve ultimamente. Uma refeição nutritiva já basta."
           }
         },
         "vi" : {
@@ -284597,7 +284585,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enviar mensagem para %@"
+            "value" : "Enviar SMS para %@"
           }
         },
         "vi" : {
@@ -287057,7 +287045,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Folicular"
+            "value" : "Fase folicular"
           }
         },
         "vi" : {
@@ -287417,7 +287405,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lútea"
+            "value" : "Fase lútea"
           }
         },
         "vi" : {
@@ -287477,7 +287465,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Menstrual"
+            "value" : "Fase menstrual"
           }
         },
         "vi" : {
@@ -287537,7 +287525,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ovulatória"
+            "value" : "Fase ovulatória"
           }
         },
         "vi" : {
@@ -289121,7 +289109,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dados de menstruação / ciclo e dados de atividade íntima"
+            "value" : "Dados de menstruação / ciclo e dados de intimidade"
           }
         },
         "vi" : {
@@ -295049,7 +295037,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este iPhone não tem um dispositivo de recuperação configurado."
+            "value" : "Este iPhone não tem dispositivo de recuperação configurado."
           }
         },
         "vi" : {
@@ -296353,7 +296341,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ex.: Macarrão ao limão"
+            "value" : "ex.: Macarrão ao limão-siciliano"
           }
         },
         "vi" : {
@@ -298445,7 +298433,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhado por %@"
+            "value" : "Quem compartilhou: %@"
           }
         },
         "vi" : {
@@ -298505,7 +298493,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhado por alguém por perto"
+            "value" : "Quem compartilhou: alguém por perto"
           }
         },
         "vi" : {
@@ -298925,7 +298913,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não consegue verificar se há corações desde %@. Os seus continuam sendo enviados."
+            "value" : "Desde %@, o Fernlet não consegue verificar se chegaram corações. Os seus continuam sendo enviados."
           }
         },
         "vi" : {
@@ -300088,7 +300076,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buscar de novo"
+            "value" : "Procurar de novo"
           }
         },
         "vi" : {
@@ -300208,7 +300196,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Primeiro escolha o que guardar do seu último encontro."
+            "value" : "Primeiro escolha o que manter do seu último encontro."
           }
         },
         "vi" : {
@@ -300328,7 +300316,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Encoste os iPhones para conectar"
+            "value" : "Aproxime os iPhones para conectar"
           }
         },
         "vi" : {
@@ -300801,7 +300789,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Participar do encontro com %@"
+            "value" : "Entrar no encontro com %@"
           }
         },
         "vi" : {
@@ -304698,7 +304686,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Carregando alguma coisa? Você pode escrever e deixar a caixa de preocupações guardar por um tempo."
+            "value" : "Tem algo pesando? Você pode escrever e deixar a caixa de preocupações guardar por um tempo."
           }
         },
         "vi" : {
@@ -305203,13 +305191,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld tipo de cuidado guardado até agora, somando todo o tempo."
+                  "value" : "%lld tipo de cuidado guardado até agora, somando desde o começo."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld tipos de cuidado guardados até agora, somando todo o tempo."
+                  "value" : "%lld tipos de cuidado guardados até agora, somando desde o começo."
                 }
               }
             }
@@ -307588,7 +307576,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O outono passado foi uma fase de muitos treinos para você. Como quer que este outono seja, está tudo bem."
+            "value" : "O outono passado foi uma fase de muitos treinos para você. Seja como for este outono, está tudo bem."
           }
         },
         "vi" : {
@@ -307648,7 +307636,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A primavera passada foi uma fase de muitos treinos para você. Como quer que esta primavera seja, está tudo bem."
+            "value" : "A primavera passada foi uma fase de muitos treinos para você. Seja como for esta primavera, está tudo bem."
           }
         },
         "vi" : {
@@ -307708,7 +307696,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O verão passado foi uma fase de muitos treinos para você. Como quer que este verão seja, está tudo bem."
+            "value" : "O verão passado foi uma fase de muitos treinos para você. Seja como for este verão, está tudo bem."
           }
         },
         "vi" : {
@@ -307768,7 +307756,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O inverno passado foi uma fase de muitos treinos para você. Como quer que este inverno seja, está tudo bem."
+            "value" : "O inverno passado foi uma fase de muitos treinos para você. Seja como for este inverno, está tudo bem."
           }
         },
         "vi" : {
@@ -308368,7 +308356,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Já há algumas notas de cuidado comuns por aqui. Deixe o dia simples."
+            "value" : "Alguns registros de cuidado do dia a dia já estão aqui. Mantenha o dia simples."
           }
         },
         "vi" : {
@@ -308488,7 +308476,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ está bem e em sossego. Volte daqui a pouco."
+            "value" : "%@ está bem sossegado. Volte daqui a pouco."
           }
         },
         "vi" : {
@@ -310078,7 +310066,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cada casa revela o mapa em um raio de 1 km, e seu hotel, em 500 m; tudo fica criptografado só neste iPhone. Chegar em casa faz o check-out do hotel; o Fernlet lembra dos hotéis para receber você de volta."
+            "value" : "Cada casa revela o mapa em um raio de 1 km, e seu hotel, em 500 m; tudo fica criptografado só neste iPhone. Chegar em casa faz o check-out do hotel; o Fernlet se lembra dos hotéis para receber você de volta."
           }
         },
         "vi" : {
@@ -311210,7 +311198,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mantenha o código à vista do %@. O próximo passo vem sozinho."
+            "value" : "Mantenha o código à vista do %@. A próxima etapa vem sozinha."
           }
         },
         "vi" : {
@@ -312230,7 +312218,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abrir %@"
+            "value" : "Abrir o lar %@"
           }
         },
         "vi" : {
@@ -312350,7 +312338,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A sincronização com o iCloud está desativada neste %@"
+            "value" : "Sincronização com o iCloud desativada neste %@"
           }
         },
         "vi" : {
@@ -312410,7 +312398,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sua lista “Só você” e suas sobras “Minhas” ficam em cada dispositivo até que ela seja ativada."
+            "value" : "Sua lista “Só você” e suas sobras “Minhas” ficam em cada dispositivo até a sincronização ser ativada."
           }
         },
         "vi" : {
@@ -312650,7 +312638,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os dois dispositivos precisam de uma câmera que leia."
+            "value" : "Os dois dispositivos precisam de uma câmera que leia códigos."
           }
         },
         "vi" : {
@@ -314870,7 +314858,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld de %2$lld partes. Mantenha firme."
+            "value" : "%1$lld de %2$lld partes. Mantenha parado."
           }
         },
         "vi" : {
@@ -315050,7 +315038,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Passo %lld de 4"
+            "value" : "Etapa %lld de 4"
           }
         },
         "vi" : {
@@ -315110,7 +315098,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os quatro passos concluídos"
+            "value" : "As quatro etapas concluídas"
           }
         },
         "vi" : {
@@ -315830,7 +315818,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Informação nutricional"
+            "value" : "Nutrição"
           }
         },
         "vi" : {
@@ -316010,7 +315998,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sua versão é diferente, então fica."
+            "value" : "Sua versão é diferente, então fica como está."
           }
         },
         "vi" : {
@@ -316070,7 +316058,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sai para todos no lar %@, não só para você. As versões que outras pessoas fizeram ficam. As receitas que usam e as refeições já registradas também. O Fernlet não pode desfazer isso."
+            "value" : "É apagado para todos no lar %@, não só para você. As versões que outras pessoas fizeram ficam. As receitas que o usam e as refeições já registradas também ficam. O Fernlet não consegue desfazer isso."
           }
         },
         "vi" : {
@@ -316130,7 +316118,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sai dos seus alimentos. As receitas que usam mantêm os números dele, e as refeições já registradas ficam. O Fernlet não pode desfazer isso."
+            "value" : "Sai dos seus alimentos. As receitas que o usam mantêm os números dele, e as refeições já registradas ficam. O Fernlet não consegue desfazer isso."
           }
         },
         "vi" : {
@@ -317870,7 +317858,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os outros ainda veem por enquanto."
+            "value" : "Por enquanto, as outras pessoas ainda conseguem ver."
           }
         },
         "vi" : {
@@ -317930,7 +317918,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os outros veem até este %@ ficar online."
+            "value" : "As outras pessoas veem até este %@ ficar online."
           }
         },
         "vi" : {
@@ -317990,7 +317978,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os outros veem até o lar %@ sair da pausa."
+            "value" : "As outras pessoas veem até o lar %@ sair da pausa."
           }
         },
         "vi" : {
@@ -318050,7 +318038,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os outros veem até você iniciar sessão no iCloud."
+            "value" : "As outras pessoas veem até você iniciar sessão no iCloud."
           }
         },
         "vi" : {
@@ -318470,7 +318458,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sai para todos aqui e continua nos seus alimentos. As versões que outras pessoas fizeram ficam. As receitas que usam e as refeições já registradas também."
+            "value" : "Deixa de aparecer para todos aqui e continua nos seus alimentos. As versões que outras pessoas fizeram ficam. As receitas que o usam e as refeições já registradas também ficam."
           }
         },
         "vi" : {
@@ -321193,7 +321181,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os mais novos primeiro. Esvazia sozinha depois de 4 dias."
+            "value" : "Os mais novos primeiro. Cada pote sai sozinho depois de 4 dias."
           }
         },
         "vi" : {
@@ -322717,7 +322705,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ela esvazia para todos quando a lista inteira está marcada."
+            "value" : "Ela se esvazia para todos quando a lista inteira é marcada."
           }
         },
         "vi" : {
@@ -329771,7 +329759,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Marque o que há no local. Até lá, as sugestões aqui usam só o peso do corpo."
+            "value" : "Marque o que há no local. Até lá, as sugestões aqui usam só o peso corporal."
           }
         },
         "vi" : {
@@ -330791,7 +330779,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A máquina abdutora e adutora não está mais na academia em casa"
+            "value" : "A cadeira abdutora e adutora não está mais na academia em casa"
           }
         },
         "vi" : {
@@ -331691,7 +331679,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O peck deck não está mais na academia em casa"
+            "value" : "O voador não está mais na academia em casa"
           }
         },
         "vi" : {
@@ -340747,7 +340735,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cada pessoa diz sim no próprio dispositivo. O lar %@ começa com o primeiro sim. Você pode convidar de novo sempre que se encontrarem."
+            "value" : "Cada pessoa diz sim no próprio dispositivo. O lar %@ começa com o primeiro sim. Você pode convidar de novo sempre que vocês se encontrarem."
           }
         },
         "vi" : {
@@ -340807,7 +340795,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cada pessoa diz sim no próprio dispositivo. Você pode convidar de novo sempre que se encontrarem."
+            "value" : "Cada pessoa diz sim no próprio dispositivo. Você pode convidar de novo sempre que vocês se encontrarem."
           }
         },
         "vi" : {
@@ -340987,7 +340975,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ele já fez todas as alterações que podia em quem mora aqui. Qualquer outra pessoa daqui pode fazer isso."
+            "value" : "Ele já fez todas as alterações que pode em quem mora aqui. Qualquer outra pessoa daqui pode fazer isso."
           }
         },
         "vi" : {
@@ -342907,7 +342895,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ dentro da casa"
+            "value" : "%@ na casa"
           }
         },
         "vi" : {
@@ -347947,7 +347935,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ninguém fica sabendo. Você pode voltar sempre que se encontrarem."
+            "value" : "Ninguém fica sabendo. Você pode voltar sempre que vocês se encontrarem."
           }
         },
         "vi" : {
@@ -349087,7 +349075,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Para conhecer alguém é preciso banda ultralarga, e este %@ não tem. Por isso, ele ainda não pode criar um lar nem entrar em um."
+            "value" : "Para conhecer alguém é preciso ter Banda Ultralarga, e este %@ não tem. Por isso, ele ainda não pode criar um lar nem entrar em um."
           }
         },
         "vi" : {
@@ -349507,7 +349495,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Criar um lar ou entrar em um"
+            "value" : "Criar ou entrar em um lar"
           }
         },
         "vi" : {
@@ -349927,7 +349915,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verificar minha idade com a Apple"
+            "value" : "Verificar idade com a Apple"
           }
         },
         "vi" : {
@@ -352433,7 +352421,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Adicionar novo dispositivo de %@"
+            "value" : "Adicionar novo dispositivo para %@"
           }
         },
         "vi" : {
@@ -358419,7 +358407,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Crescimento completo"
+            "value" : "Crescida"
           }
         },
         "vi" : {
@@ -358539,7 +358527,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plantio recente"
+            "value" : "Recém-plantada"
           }
         },
         "vi" : {
@@ -360182,7 +360170,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A sua é diferente, então fica como está."
+            "value" : "Sua versão é diferente, então fica como está."
           }
         },
         "vi" : {
@@ -360482,7 +360470,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A sua não mudou."
+            "value" : "Sua versão não mudou."
           }
         },
         "vi" : {
@@ -364666,7 +364654,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Só você pode ver."
+            "value" : "Só você vê."
           }
         },
         "vi" : {
@@ -365326,7 +365314,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Em espera: o iCloud está sem espaço para isto no momento."
+            "value" : "Em espera: o iCloud está sem espaço para isto agora."
           }
         },
         "vi" : {
@@ -375257,7 +375245,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Qual é uma palavra para como você se sente agora? E uma para como gostaria de se sentir amanhã?"
+            "value" : "Uma palavra para como você se sente agora? E uma para como gostaria de se sentir amanhã?"
           }
         },
         "vi" : {
@@ -375977,7 +375965,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Que coisa você poderia se perdoar hoje, com carinho?"
+            "value" : "Pelo que você poderia se perdoar hoje, com carinho?"
           }
         },
         "vi" : {
@@ -376037,7 +376025,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se hoje foi demais, que coisa suave você pode se dar esta noite?"
+            "value" : "Se hoje foi demais, que pequeno agrado você pode se dar esta noite?"
           }
         },
         "vi" : {
@@ -384126,7 +384114,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você escreveu em um dia luminoso."
+            "value" : "Você escreveu em um dia radiante."
           }
         },
         "vi" : {
@@ -384366,7 +384354,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você escreveu em um dia tranquilo."
+            "value" : "Você escreveu em um dia quieto."
           }
         },
         "vi" : {
@@ -387966,7 +387954,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Isso deixaria poucos exercícios, então seu plano ficou como estava."
+            "value" : "Isso deixaria exercícios de menos, então seu plano ficou como estava."
           }
         },
         "vi" : {
@@ -395335,7 +395323,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abrir %@"
+            "value" : "Abrir o lar %@"
           }
         },
         "vi" : {
@@ -396640,7 +396628,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oba. Visual novo."
+            "value" : "Uau. Visual novo."
           }
         },
         "vi" : {
@@ -397960,7 +397948,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oba, guarde essa."
+            "value" : "Uau, guarde essa."
           }
         },
         "vi" : {
@@ -398380,7 +398368,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bocejo. Anotado."
+            "value" : "Uaaah. Anotado."
           }
         },
         "vi" : {
@@ -401139,13 +401127,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "O lugar sai de “Lugares aonde você volta” com a %lld visita dele, e as paradas nele saem dos últimos 30 dias. Tudo o que você registrou lá fica."
+                  "value" : "O lugar sai de “Lugares aonde você volta”, junto com %lld visita, e as paradas nele saem dos últimos 30 dias. Tudo o que você registrou lá fica."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "O lugar sai de “Lugares aonde você volta” com as %lld visitas dele, e as paradas nele saem dos últimos 30 dias. Tudo o que você registrou lá fica."
+                  "value" : "O lugar sai de “Lugares aonde você volta”, junto com %lld visitas, e as paradas nele saem dos últimos 30 dias. Tudo o que você registrou lá fica."
                 }
               }
             }
@@ -405569,7 +405557,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pressão ou cozimento lento: Alto"
+            "value" : "Pressão ou cozimento lento: Alta"
           }
         },
         "vi" : {
@@ -405629,7 +405617,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pressão ou cozimento lento: Baixo"
+            "value" : "Pressão ou cozimento lento: Baixa"
           }
         },
         "vi" : {
@@ -413129,7 +413117,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fluxo de ioga"
+            "value" : "Sequência de ioga"
           }
         },
         "vi" : {
@@ -414636,7 +414624,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O mapa e as fotos até aqui ficam."
+            "value" : "O mapa e as fotos feitos até aqui ficam com você."
           }
         },
         "vi" : {
@@ -415859,7 +415847,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Começar uma viagem de carro"
+            "value" : "Começar viagem de carro"
           }
         },
         "vi" : {
@@ -416122,7 +416110,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Novos blocos"
+            "value" : "Blocos novos"
           }
         },
         "vi" : {
@@ -416242,7 +416230,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 novo bloco"
+            "value" : "1 bloco novo"
           }
         },
         "vi" : {
@@ -416302,7 +416290,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ novos blocos"
+            "value" : "%@ blocos novos"
           }
         },
         "vi" : {
@@ -418336,7 +418324,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Outros"
+            "value" : "Outras"
           }
         },
         "vi" : {
@@ -426309,7 +426297,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lembrar lugares onde eu paro"
+            "value" : "Lembrar lugares onde paro"
           }
         },
         "vi" : {
@@ -426789,7 +426777,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar com um treinador"
+            "value" : "Compartilhar com treinador"
           }
         },
         "vi" : {
@@ -427389,7 +427377,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Diário de rastreamento"
+            "value" : "Diário do mapeamento"
           }
         },
         "vi" : {
@@ -428169,7 +428157,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%@” agora está no seu guarda-roupa."
+            "value" : "“%@” agora está no seu armário."
           }
         },
         "vi" : {
@@ -428229,7 +428217,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda faltam moedas para “%@”. Continue aparecendo!"
+            "value" : "Ainda faltam moedas para “%@”. Continue por aqui!"
           }
         },
         "vi" : {
@@ -430367,7 +430355,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A energia anda baixa ultimamente. Descansar conta como cuidado."
+            "value" : "A energia anda baixa ultimamente. Descansar também é cuidado."
           }
         },
         "vi" : {
@@ -430487,7 +430475,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alguns dias mais difíceis no período. Repare no que continua firme."
+            "value" : "Alguns dias mais difíceis neste período. Repare no que continua firme."
           }
         },
         "vi" : {
@@ -430547,7 +430535,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A tendência de humor vem subindo. Progresso silencioso."
+            "value" : "O humor vem melhorando. Progresso silencioso."
           }
         },
         "vi" : {
@@ -430607,7 +430595,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Os sinais sugerem que há espaço para puxar mais hoje, se você quiser."
+            "value" : "Os sinais sugerem que hoje há espaço para um esforço maior, se você quiser."
           }
         },
         "vi" : {
@@ -430667,7 +430655,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hoje parece um dia para se mover com calma e recuperar."
+            "value" : "Hoje parece um dia para se mover com calma e se recuperar."
           }
         },
         "vi" : {
@@ -434098,7 +434086,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet deduziu isto a partir de uma falha no GPS e dos dados de movimento do seu iPhone. Ele traça uma linha pontilhada reta entre o ponto em que o GPS parou e o ponto em que voltou."
+            "value" : "O Fernlet deduziu isto a partir de um trecho sem GPS e dos dados de movimento do seu iPhone. Ele traça uma linha pontilhada reta entre o ponto em que o GPS parou e o ponto em que voltou."
           }
         },
         "vi" : {
@@ -436408,7 +436396,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Parou de verificar: encontrou algo para seguir"
+            "value" : "Parou de verificar: encontrou algo para acompanhar"
           }
         },
         "vi" : {
@@ -437608,7 +437596,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma caminhada seguida: o sensor de movimento indicou veículo ou bicicleta"
+            "value" : "Nenhuma caminhada acompanhada: o sensor de movimento indicou veículo ou bicicleta"
           }
         },
         "vi" : {
@@ -437668,7 +437656,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma caminhada acompanhada: o Movimento não indicou caminhada, e as leituras sozinhas não davam certeza"
+            "value" : "Nenhuma caminhada acompanhada: o sensor de movimento não indicou caminhada, e as leituras por si sós não davam certeza"
           }
         },
         "vi" : {
@@ -437728,7 +437716,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma caminhada seguida: nenhuma leitura boa em ritmo de caminhada"
+            "value" : "Nenhuma caminhada acompanhada: nenhuma leitura boa em ritmo de caminhada"
           }
         },
         "vi" : {
@@ -437788,7 +437776,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma caminhada seguida: as leituras não foram longe o bastante"
+            "value" : "Nenhuma caminhada acompanhada: as leituras não foram longe o bastante"
           }
         },
         "vi" : {
@@ -437848,7 +437836,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma caminhada seguida: mais rápido que uma caminhada"
+            "value" : "Nenhuma caminhada acompanhada: mais rápido que uma caminhada"
           }
         },
         "vi" : {
@@ -437908,7 +437896,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma caminhada seguida: menos de 45 segundos em ritmo de caminhada"
+            "value" : "Nenhuma caminhada acompanhada: menos de 45 segundos em ritmo de caminhada"
           }
         },
         "vi" : {
@@ -437968,7 +437956,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma caminhada seguida: mais devagar que uma caminhada"
+            "value" : "Nenhuma caminhada acompanhada: mais devagar que uma caminhada"
           }
         },
         "vi" : {
@@ -438748,7 +438736,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dados de menstruação / ciclo e dados de atividade íntima"
+            "value" : "Dados de menstruação / ciclo e dados de intimidade"
           }
         },
         "vi" : {
@@ -440451,7 +440439,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda não há dias suficientes"
+            "value" : "Ainda faltam dias"
           }
         },
         "vi" : {
@@ -441223,7 +441211,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta sessão ficou aberta por mais de 3 horas, então foi registrada com 3. Edite a duração se você souber o tempo real."
+            "value" : "Esta sessão ficou aberta por mais de 3 horas, então foi registrada com 3 horas. Edite a duração se você souber o tempo real."
           }
         },
         "vi" : {
@@ -443485,7 +443473,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dez minutos no aeroporto bastaram para encontrá-lo. Ele está no passaporte de %@."
+            "value" : "Dez minutos no aeroporto bastaram para encontrá-lo. Está no passaporte de %@."
           }
         },
         "vi" : {
@@ -449681,7 +449669,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mudar"
+            "value" : "Alterar"
           }
         },
         "vi" : {
@@ -454271,7 +454259,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@! Viemos de tão longe."
+            "value" : "%@! Chegamos tão longe."
           }
         },
         "vi" : {
@@ -457151,7 +457139,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Florzinhas pequenas, e corajosas."
+            "value" : "Flores pequeninas, e corajosas."
           }
         },
         "vi" : {
@@ -461164,7 +461152,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escolhido para como você está hoje"
+            "value" : "Escolhido conforme você está hoje"
           }
         },
         "vi" : {
@@ -464351,13 +464339,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Da sua %lld refeição aqui"
+                  "value" : "Com base em %lld refeição aqui"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Das suas %lld refeições aqui"
+                  "value" : "Com base em %lld refeições aqui"
                 }
               }
             }
@@ -464877,13 +464865,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Nada planejado ainda. O Fernlet pode montar algo com o %lld item deste local."
+                  "value" : "Nada planejado ainda. O Fernlet pode montar algo com o que este local tem: %lld item."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Nada planejado ainda. O Fernlet pode montar algo com os %lld itens deste local."
+                  "value" : "Nada planejado ainda. O Fernlet pode montar algo com o que este local tem: %lld itens."
                 }
               }
             }
@@ -466072,7 +466060,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sugerir o treino de hoje"
+            "value" : "Sugerir treino de hoje"
           }
         },
         "vi" : {
@@ -466891,13 +466879,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Lojas de amigos, %lld aberta."
+                  "value" : "Lojas de amigos: %lld aberta."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Lojas de amigos, %lld abertas."
+                  "value" : "Lojas de amigos: %lld abertas."
                 }
               }
             }
@@ -469651,7 +469639,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Por cuidado, o Fernlet não deu nome a este ponto. Se você adicionar, ele entra nos seus lugares só neste iPhone, e você pode apagá-lo em “Por onde você andou”."
+            "value" : "Por precaução, o Fernlet não deu nome a este ponto. Se você adicionar, ele entra nos seus lugares só neste iPhone, e você pode apagá-lo em “Por onde você andou”."
           }
         },
         "vi" : {
@@ -469711,7 +469699,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fica só neste iPhone. Um restaurante que você lembra ganha o ícone dele no seu mapa na hora."
+            "value" : "Fica só neste iPhone. Um restaurante lembrado ganha o ícone dele no seu mapa na hora."
           }
         },
         "vi" : {
@@ -469891,7 +469879,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sem lugar, por cuidado"
+            "value" : "Sem lugar, por precaução"
           }
         },
         "vi" : {
@@ -470791,7 +470779,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ela termina por conta própria quando você chega em casa"
+            "value" : "Termina automaticamente quando você chega em casa"
           }
         },
         "vi" : {
@@ -476186,7 +476174,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Guardado como viagem de balsa."
+            "value" : "Ficou como viagem de balsa."
           }
         },
         "vi" : {
@@ -476246,7 +476234,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Guardado como viagem por estrada."
+            "value" : "Ficou como viagem por estrada."
           }
         },
         "vi" : {
@@ -476306,7 +476294,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Guardado como viagem de trem."
+            "value" : "Ficou como viagem de trem."
           }
         },
         "vi" : {
@@ -476846,7 +476834,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mudar"
+            "value" : "Alterar"
           }
         },
         "vi" : {
@@ -477949,7 +477937,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Foi uma balsa"
+            "value" : "Foi de balsa"
           }
         },
         "vi" : {
@@ -478009,7 +477997,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Foi um trem"
+            "value" : "Foi de trem"
           }
         },
         "vi" : {
@@ -478069,7 +478057,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Foi uma estrada"
+            "value" : "Foi por estrada"
           }
         },
         "vi" : {

@@ -344,7 +344,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu dispositivo de recuperação guarda a chave anterior a este bloqueio do app. Configure-o de novo antes de escolher isto."
+            "value" : "Seu dispositivo de recuperação guarda a chave de antes deste bloqueio do app. Configure-o de novo antes de escolher esta opção."
           }
         },
         "vi" : {

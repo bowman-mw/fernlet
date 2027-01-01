@@ -834,7 +834,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Adiciona uma garrafa de água ao diário de hoje do Fernlet."
+            "value" : "Adiciona uma garrafa de água ao registro de hoje no Fernlet."
           }
         },
         "vi" : {
@@ -1290,7 +1290,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Concluir drop"
+            "value" : "Drop feito"
           }
         },
         "vi" : {
@@ -2905,7 +2905,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descanso mais longo"
+            "value" : "Mais descanso"
           }
         },
         "vi" : {
@@ -3498,7 +3498,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda sem humor hoje"
+            "value" : "Nenhum humor hoje"
           }
         },
         "vi" : {
@@ -4459,7 +4459,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descanso pulado. Sua próxima série está na vez."
+            "value" : "Descanso pulado. Vamos à próxima série."
           }
         },
         "vi" : {
@@ -5158,7 +5158,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série feita. Seu próximo exercício está na vez."
+            "value" : "Série feita. Agora é a vez do próximo exercício."
           }
         },
         "vi" : {
@@ -5217,7 +5217,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descanso mais curto"
+            "value" : "Menos descanso"
           }
         },
         "vi" : {

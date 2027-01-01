@@ -464,7 +464,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quase sempre sentado, pouco exercício"
+            "value" : "Quase o dia todo em posição sentada, pouco exercício"
           }
         },
         "vi" : {
@@ -3824,7 +3824,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Luta"
+            "value" : "Luta livre"
           }
         },
         "vi" : {
@@ -5684,7 +5684,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Qualquer hora"
+            "value" : "A qualquer hora"
           }
         },
         "vi" : {
@@ -7387,7 +7387,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: descanso de %2$lld s, fora do intervalo 0-%3$lld; o valor será ajustado."
+            "value" : "%1$@: descanso de %2$lld s, fora do intervalo de 0 a %3$lld; o valor será ajustado."
           }
         },
         "vi" : {
@@ -7687,7 +7687,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: %2$@, fora do intervalo 1-%3$lld; o valor será ajustado."
+            "value" : "%1$@: %2$@, fora do intervalo de 1 a %3$lld; o valor será ajustado."
           }
         },
         "vi" : {
@@ -7807,7 +7807,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O condicionamento tem %1$lld caracteres. O Fernlet aceita até %2$lld."
+            "value" : "A descrição do condicionamento tem %1$lld caracteres. O Fernlet aceita até %2$lld."
           }
         },
         "vi" : {
@@ -8227,7 +8227,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As repetições têm %1$lld caracteres. O Fernlet aceita até %2$lld."
+            "value" : "O texto das repetições tem %1$lld caracteres. O Fernlet aceita até %2$lld."
           }
         },
         "vi" : {
@@ -8527,7 +8527,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tipo de alteração desconhecido: “%1$@”. Esperado um destes: %2$@"
+            "value" : "Tipo de alteração desconhecido: “%1$@”. Opções aceitas: %2$@"
           }
         },
         "vi" : {
@@ -8587,7 +8587,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Equipamento desconhecido: “%1$@”. Esperado um destes: %2$@"
+            "value" : "Equipamento desconhecido: “%1$@”. Opções aceitas: %2$@"
           }
         },
         "vi" : {
@@ -8647,7 +8647,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Padrão de movimento desconhecido: “%1$@”. Esperado um destes: %2$@"
+            "value" : "Padrão de movimento desconhecido: “%1$@”. Opções aceitas: %2$@"
           }
         },
         "vi" : {
@@ -8707,7 +8707,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Músculo desconhecido: “%1$@”. Esperado um destes: %2$@"
+            "value" : "Músculo desconhecido: “%1$@”. Opções aceitas: %2$@"
           }
         },
         "vi" : {
@@ -9427,7 +9427,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "carrega muito uma área que você está poupando: %@"
+            "value" : "exige muito de uma área que você está poupando: %@"
           }
         },
         "vi" : {
@@ -9547,7 +9547,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "carrega uma área que você está descansando: %@"
+            "value" : "exige de uma área que você está descansando: %@"
           }
         },
         "vi" : {
@@ -18469,7 +18469,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Saúde Canadá"
+            "value" : "Ministério da Saúde do Canadá"
           }
         },
         "vi" : {
@@ -19369,7 +19369,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ativa o calendário de dias em “Movimento”."
+            "value" : "Ativa o calendário diário em “Movimento”."
           }
         },
         "vi" : {
@@ -19549,7 +19549,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Construa de propósito, descanse de propósito."
+            "value" : "Ganhe massa com intenção, descanse com intenção."
           }
         },
         "vi" : {
@@ -21895,7 +21895,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Supino máquina"
+            "value" : "Máquina de supino"
           }
         },
         "vi" : {
@@ -22567,7 +22567,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Puxada alta"
+            "value" : "Puxada frontal"
           }
         },
         "vi" : {
@@ -22993,7 +22993,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Peck deck"
+            "value" : "Voador"
           }
         },
         "vi" : {
@@ -29106,7 +29106,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deltoide anterior"
+            "value" : "Deltoides anteriores"
           }
         },
         "vi" : {
@@ -29586,7 +29586,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deltoide posterior"
+            "value" : "Deltoides posteriores"
           }
         },
         "vi" : {
@@ -29646,7 +29646,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deltoide lateral"
+            "value" : "Deltoides laterais"
           }
         },
         "vi" : {
@@ -31650,7 +31650,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda falta: %@."
+            "value" : "Ainda falta preencher: %@."
           }
         },
         "vi" : {
@@ -35550,7 +35550,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "bagas"
+            "value" : "frutinhas"
           }
         },
         "vi" : {
@@ -35610,7 +35610,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "baga"
+            "value" : "frutinha"
           }
         },
         "vi" : {
@@ -36390,7 +36390,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "meios peitos"
+            "value" : "metades de peito"
           }
         },
         "vi" : {
@@ -36450,7 +36450,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "meio peito"
+            "value" : "metade de peito"
           }
         },
         "vi" : {
@@ -41850,7 +41850,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "sem o líquido"
+            "value" : "após escorrer"
           }
         },
         "vi" : {
@@ -42870,7 +42870,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "em fios"
+            "value" : "após desfiar ou ralar"
           }
         },
         "vi" : {
@@ -44010,7 +44010,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "nacos"
+            "value" : "pedaços"
           }
         },
         "vi" : {
@@ -44070,7 +44070,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "naco"
+            "value" : "pedaço"
           }
         },
         "vi" : {
@@ -59380,7 +59380,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cargas moderadas para mais repetições, de 6 a 15, com séries adicionadas ao longo do tempo."
+            "value" : "Cargas moderadas para mais repetições, cerca de 6 a 15, com séries adicionadas ao longo do tempo."
           }
         },
         "vi" : {
@@ -59500,7 +59500,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercícios principais mais pesados para menos repetições, de 3 a 5."
+            "value" : "Exercícios principais mais pesados para menos repetições, cerca de 3 a 5."
           }
         },
         "vi" : {
@@ -61480,7 +61480,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bloco mais pesado, semana %1$@ de %2$@: os exercícios principais são %3$@ de %4$@. Menos repetições com mais carga, depois de volta ao volume."
+            "value" : "Bloco mais pesado, semana %1$@ de %2$@: os exercícios principais têm %3$@ de %4$@. Menos repetições com mais carga, depois de volta ao volume."
           }
         },
         "vi" : {
@@ -61540,7 +61540,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bloco de volume, semana %1$@ de %2$@: os exercícios principais são %3$@ de %4$@. Mais trabalho com carga moderada, depois um bloco mais pesado."
+            "value" : "Bloco de volume, semana %1$@ de %2$@: os exercícios principais têm %3$@ de %4$@. Mais trabalho com carga moderada, depois um bloco mais pesado."
           }
         },
         "vi" : {
@@ -64211,7 +64211,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: %2$@ é a menor ajuda aqui, então vão mais repetições: %3$lld hoje."
+            "value" : "%1$@: %2$@ é a menor ajuda aqui, então o aumento vem nas repetições: %3$lld hoje."
           }
         },
         "vi" : {
@@ -64691,7 +64691,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ é o máximo que sua barra e suas anilhas montam"
+            "value" : "%@ é o máximo que dá para montar com sua barra e suas anilhas"
           }
         },
         "vi" : {
@@ -64931,7 +64931,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: a mesma carga hoje. A última vez veio depois de uma noite curta, o que pode tirar um pouco de uma sessão, então não conta como falha."
+            "value" : "%@: a mesma carga hoje. A última vez veio depois de uma noite curta, o que pode tirar um pouco do rendimento, então não conta como falha."
           }
         },
         "vi" : {
@@ -65591,7 +65591,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "a próxima carga que sua barra e suas anilhas montam é %@"
+            "value" : "a próxima carga que dá para montar com sua barra e suas anilhas é %@"
           }
         },
         "vi" : {
@@ -65891,7 +65891,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: a faixa agora se centra nas cargas que você vem escolhendo."
+            "value" : "%@: a faixa agora acompanha as cargas que você vem escolhendo."
           }
         },
         "vi" : {
@@ -66011,7 +66011,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: %2$@, então vão mais repetições: %3$lld hoje."
+            "value" : "%1$@: %2$@, então o aumento vem nas repetições: %3$lld hoje."
           }
         },
         "vi" : {
@@ -66251,7 +66251,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: aqui as repetições e as séries chegaram ao limite, e não há uma versão mais difícil para oferecer neste local. Daqui em diante fica estável, e esse é um bom lugar para estar."
+            "value" : "%@: aqui as repetições e as séries chegaram ao limite, e não há uma versão mais difícil para oferecer neste local. Daqui em diante fica estável, e está tudo bem assim."
           }
         },
         "vi" : {
@@ -67391,7 +67391,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ se mantém estável, e esse é um bom lugar para estar. Continue treinando do mesmo jeito ou mude quando quiser."
+            "value" : "%@ se mantém estável, e isso é bom. Continue treinando do mesmo jeito ou mude quando quiser."
           }
         },
         "vi" : {
@@ -67691,7 +67691,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das últimas %2$@, %1$@ em dia leve, o que pode tirar um pouco de uma sessão."
+            "value" : "Das últimas %2$@, %1$@ em dia leve, o que pode tirar um pouco do rendimento."
           }
         },
         "vi" : {
@@ -67943,7 +67943,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hoje %@ vem primeiro, com pelo menos 3 minutos de descanso entre as séries: um reteste justo."
+            "value" : "Hoje %@ vem primeiro, com pelo menos 3 minutos de descanso entre as séries: um novo teste justo."
           }
         },
         "vi" : {
@@ -68003,7 +68003,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ também ganha pelo menos 3 minutos de descanso entre as séries: um reteste justo."
+            "value" : "%@ também ganha pelo menos 3 minutos de descanso entre as séries: um novo teste justo."
           }
         },
         "vi" : {
@@ -68063,7 +68063,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das últimas %2$@, %1$@ depois de uma noite curta, o que pode tirar um pouco de uma sessão."
+            "value" : "Das últimas %2$@, %1$@ depois de uma noite curta, o que pode tirar um pouco do rendimento."
           }
         },
         "vi" : {
@@ -68303,7 +68303,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das últimas %2$@, %1$@ em dia de viagem, o que pode tirar um pouco de uma sessão."
+            "value" : "Das últimas %2$@, %1$@ em dia de viagem, o que pode tirar um pouco do rendimento."
           }
         },
         "vi" : {
@@ -71585,7 +71585,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Natação na piscina"
+            "value" : "Natação em piscina"
           }
         },
         "vi" : {
@@ -71825,7 +71825,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade sentada"
+            "value" : "Mobilidade em posição sentada"
           }
         },
         "vi" : {

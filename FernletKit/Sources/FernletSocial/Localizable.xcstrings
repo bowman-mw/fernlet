@@ -667,7 +667,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Já há carinho a caminho para %@. Um momento."
+            "value" : "Já há carinho a caminho para %@. Só um momento."
           }
         },
         "vi" : {
@@ -787,7 +787,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você acabou de mandar carinho para %@. Os corações descansam por alguns minutos."
+            "value" : "Você acabou de enviar carinho para %@. Os corações descansam por alguns minutos."
           }
         },
         "vi" : {
@@ -1087,7 +1087,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ative os corações por perto para mandar carinho para %@."
+            "value" : "Ative os corações por perto para enviar um pouco de carinho para %@."
           }
         },
         "vi" : {

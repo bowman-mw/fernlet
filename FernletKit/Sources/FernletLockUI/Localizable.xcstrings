@@ -2204,7 +2204,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este dispositivo não tem autenticação biométrica disponível."
+            "value" : "Não há autenticação biométrica disponível neste dispositivo."
           }
         },
         "vi" : {
@@ -2444,7 +2444,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu diário, seu histórico do ciclo e seus registros de intimidade salvos no Fernlet serão apagados para sempre. Tudo o que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado, restaure-o depois em “Privacidade e dados”, antes de adicionar novos registros."
+            "value" : "Seu diário, o histórico do ciclo e os registros de intimidade salvos no Fernlet serão apagados permanentemente. O que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado, restaure-o depois em “Privacidade e dados”, antes de adicionar novos registros."
           }
         },
         "vi" : {

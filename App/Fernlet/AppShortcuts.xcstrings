@@ -987,7 +987,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar um arquivo de receita do ${applicationName}"
+            "value" : "Compartilhar receita do ${applicationName}"
           }
         },
         "vi" : {
@@ -1046,7 +1046,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar um arquivo de plano de treino do ${applicationName}"
+            "value" : "Compartilhar plano de treino do ${applicationName}"
           }
         },
         "vi" : {

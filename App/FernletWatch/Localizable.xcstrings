@@ -4689,7 +4689,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe cinco coisas que você pode ver"
+            "value" : "Perceba cinco coisas que pode ver"
           }
         },
         "vi" : {
@@ -4741,7 +4741,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe quatro coisas que você pode tocar"
+            "value" : "Perceba quatro coisas que pode tocar"
           }
         },
         "vi" : {
@@ -4793,7 +4793,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe uma coisa que você pode saborear"
+            "value" : "Perceba uma coisa que pode saborear"
           }
         },
         "vi" : {
@@ -4845,7 +4845,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe três coisas que você pode ouvir"
+            "value" : "Perceba três coisas que pode ouvir"
           }
         },
         "vi" : {
@@ -4897,7 +4897,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Observe duas coisas que você pode cheirar"
+            "value" : "Perceba duas coisas que pode cheirar"
           }
         },
         "vi" : {
@@ -6729,7 +6729,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pular séries de aquecimento"
+            "value" : "Pular aquecimento"
           }
         },
         "vi" : {
@@ -8147,7 +8147,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Série de aquecimento %1$lld de %2$lld"
+            "value" : "Aquecimento %1$lld de %2$lld"
           }
         },
         "vi" : {
@@ -8523,7 +8523,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você continuou o treino no iPhone, então o que este Apple Watch gravou depois disso não é usado."
+            "value" : "Você continuou no iPhone, então o que este relógio registrou depois disso não é usado."
           }
         },
         "vi" : {
@@ -8681,7 +8681,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu iPhone tem uma versão mais nova. Atualize o Fernlet neste Apple Watch para continuar."
+            "value" : "Seu iPhone tem uma versão mais nova. Atualize o Fernlet neste relógio para continuar."
           }
         },
         "vi" : {

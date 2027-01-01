@@ -224,7 +224,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O timer terminou"
+            "value" : "Fim do timer"
           }
         },
         "vi" : {
@@ -284,7 +284,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seja como for o dia de hoje, um pequeno registro de cuidado ainda conta."
+            "value" : "Não importa como foi o dia: um pequeno registro de cuidado ainda conta."
           }
         },
         "vi" : {
@@ -524,7 +524,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dia cheio ou dia tranquilo, um check-in rapidinho já basta."
+            "value" : "Dia corrido ou tranquilo, um check-in rapidinho já basta."
           }
         },
         "vi" : {
@@ -584,7 +584,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uma linha sobre hoje é uma coisa boa de rever mais tarde."
+            "value" : "Uma linha sobre hoje é uma coisa gostosa de reler depois."
           }
         },
         "vi" : {
@@ -704,7 +704,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um check-in com calma"
+            "value" : "Um check-in leve"
           }
         },
         "vi" : {
@@ -764,7 +764,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Como está o dia hoje?"
+            "value" : "Como está sendo o dia?"
           }
         },
         "vi" : {
@@ -944,7 +944,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sigo aqui por você"
+            "value" : "Ainda aqui, com você"
           }
         },
         "vi" : {

@@ -164,7 +164,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A página não retornou um HTML legível."
+            "value" : "A página não retornou HTML legível."
           }
         },
         "vi" : {
