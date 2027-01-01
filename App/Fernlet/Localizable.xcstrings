@@ -107983,58 +107983,6 @@
         }
       }
     },
-    "Land heights: NOAA ETOPO 2022." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Geländehöhen: NOAA ETOPO 2022."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alturas del terreno: NOAA ETOPO 2022."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alturas del terreno: NOAA ETOPO 2022."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alturas del terreno: NOAA ETOPO 2022."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Altitude des terres : NOAA ETOPO 2022."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Altitudes do terreno: NOAA ETOPO 2022."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Độ cao đất liền: NOAA ETOPO 2022."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "陆地高程：NOAA ETOPO 2022。"
-          }
-        }
-      }
-    },
     "Landed. %@ hopped off the plane." : {
       "comment" : "World Home: VoiceOver, once, as the landing scene plays (the plane switches back to the map). The argument is the companion's name.",
       "localizations" : {
@@ -195526,6 +195474,58 @@
         }
       }
     },
+    "The highest peak of each state or province, with its name and height, comes from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL, and was checked against Wikidata. Fernlet changed the data: it kept one peak for each state or province and left out the states where it could not tell." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der höchste Gipfel jedes Bundesstaats oder jeder Provinz, mit Name und Höhe, stammt ebenfalls von OpenStreetMap, © OpenStreetMap-Mitwirkende, unter der ODbL, und wurde mit Wikidata abgeglichen. Fernlet hat die Daten verändert: Für jeden Bundesstaat oder jede Provinz wurde ein Gipfel behalten, und Staaten, bei denen es nicht sicher war, wurden weggelassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pico más alto de cada estado o provincia, con su nombre y su altura, también viene de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL, y se comprobó con Wikidata. Fernlet cambió los datos: conservó un pico por cada estado o provincia y dejó fuera los estados donde no pudo saberlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pico más alto de cada estado o provincia, con su nombre y su altura, también viene de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL, y se comprobó con Wikidata. Fernlet cambió los datos: conservó un pico por cada estado o provincia y dejó fuera los estados donde no pudo saberlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pico más alto de cada estado o provincia, con su nombre y su altura, también viene de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL, y se comprobó con Wikidata. Fernlet cambió los datos: conservó un pico por cada estado o provincia y dejó fuera los estados donde no pudo saberlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le plus haut sommet de chaque État ou province, avec son nom et son altitude, vient aussi d’OpenStreetMap, © les contributeurs d’OpenStreetMap, sous la licence ODbL, et a été vérifié avec Wikidata. Fernlet a modifié les données : il a gardé un sommet par État ou province et a laissé de côté les États où il ne pouvait pas le savoir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O pico mais alto de cada estado ou província, com seu nome e sua altitude, também vem do OpenStreetMap, © colaboradores do OpenStreetMap, sob a ODbL, e foi conferido com o Wikidata. O Fernlet alterou os dados: manteve um pico para cada estado ou província e deixou de fora os estados em que não foi possível saber."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đỉnh núi cao nhất của mỗi bang hoặc tỉnh, cùng tên và độ cao, cũng đến từ OpenStreetMap, © OpenStreetMap contributors, theo ODbL, và đã được đối chiếu với Wikidata. Fernlet đã thay đổi dữ liệu: giữ một đỉnh cho mỗi bang hoặc tỉnh và bỏ qua những bang không thể xác định."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每个州或省的最高峰及其名称和高度同样来自 OpenStreetMap，© OpenStreetMap contributors，依据 ODbL 使用，并已与 Wikidata 核对。Fernlet 修改了这些数据：每个州或省保留一座山峰，无法确定的州则不列出。"
+          }
+        }
+      }
+    },
     "The intimate log backup in iCloud is damaged and can't be opened." : {
       "comment" : "Privacy & Data: the intimate-log Sealed backup will not authenticate.",
       "localizations" : {
@@ -195838,6 +195838,58 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你另一部 iPhone 保存的日记备份仍保留在 iCloud 中。"
+          }
+        }
+      }
+    },
+    "The land heights that shade the World map come from ETOPO 2022, a model of the Earth's surface from the US National Oceanic and Atmospheric Administration (NOAA), which is in the public domain. Fernlet changed the data: it kept the land, reduced the heights to coarser grids and cut them into squares. A coarse copy travels inside the app; with Download maps on, finer heights come with the map regions." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Geländehöhen, die der Weltkarte ihr Relief geben, stammen aus ETOPO 2022, einem Modell der Erdoberfläche der US-Behörde National Oceanic and Atmospheric Administration (NOAA), das gemeinfrei ist. Fernlet hat die Daten verändert: Nur das Land wurde behalten, die Höhen wurden auf gröbere Raster reduziert und in Quadrate geschnitten. Eine grobe Kopie steckt in der App; wenn „Karten laden“ eingeschaltet ist, kommen feinere Höhen mit den Kartenregionen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alturas del terreno que dan relieve al mapa del Mundo vienen de ETOPO 2022, un modelo de la superficie de la Tierra de la Administración Nacional Oceánica y Atmosférica de Estados Unidos (NOAA), que es de dominio público. Fernlet cambió los datos: conservó la tierra, redujo las alturas a cuadrículas más generales y las cortó en cuadrados. Una copia general viaja dentro de la app; con Descargar mapas activado, las alturas más finas llegan con las regiones de mapa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alturas del terreno que dan relieve al mapa del Mundo vienen de ETOPO 2022, un modelo de la superficie de la Tierra de la Administración Nacional Oceánica y Atmosférica de Estados Unidos (NOAA), que es de dominio público. Fernlet cambió los datos: conservó la tierra, redujo las alturas a cuadrículas más generales y las cortó en cuadrados. Una copia general viaja dentro de la app; con Descargar mapas activado, las alturas más finas llegan con las regiones de mapa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alturas del terreno que dan relieve al mapa del Mundo vienen de ETOPO 2022, un modelo de la superficie de la Tierra de la Administración Nacional Oceánica y Atmosférica de Estados Unidos (NOAA), que es de dominio público. Fernlet cambió los datos: conservó la tierra, redujo las alturas a cuadrículas más generales y las cortó en cuadrados. Una copia general viaja dentro de la app; con Descargar mapas activado, las alturas más finas llegan con las regiones de mapa."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les altitudes qui donnent du relief à la carte du monde viennent d’ETOPO 2022, un modèle de la surface de la Terre de la National Oceanic and Atmospheric Administration (NOAA) des États-Unis, qui est du domaine public. Fernlet a modifié les données : il a gardé les terres, réduit les altitudes à des grilles plus grossières et les a découpées en carrés. Une copie grossière voyage dans l’app; quand Télécharger les cartes est activé, des altitudes plus fines arrivent avec les régions de carte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As altitudes do terreno que dão relevo ao mapa do Mundo vêm do ETOPO 2022, um modelo da superfície da Terra da National Oceanic and Atmospheric Administration (NOAA), dos Estados Unidos, que é de domínio público. O Fernlet alterou os dados: manteve a terra, reduziu as altitudes a grades mais grossas e cortou-as em quadrados. Uma cópia mais grossa vem dentro do app; com Baixar mapas ativado, altitudes mais finas chegam com as regiões do mapa."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Độ cao đất liền tạo bóng nổi cho bản đồ Thế giới đến từ ETOPO 2022, một mô hình bề mặt Trái Đất của Cơ quan Quản lý Khí quyển và Đại dương Quốc gia Hoa Kỳ (NOAA), thuộc phạm vi công cộng. Fernlet đã thay đổi dữ liệu: chỉ giữ phần đất liền, giảm độ cao về các lưới thô hơn và cắt thành các ô vuông. Một bản thô nằm sẵn trong ứng dụng; khi bật Tải bản đồ, độ cao chi tiết hơn đi kèm các vùng bản đồ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "为世界地图添上明暗起伏的陆地高程来自 ETOPO 2022，这是美国国家海洋和大气管理局（NOAA）的地球表面模型，属于公有领域。Fernlet 修改了这些数据：只保留陆地，把高程简化为更粗的网格，并切成方块。App 内自带一份粗略的副本；打开“下载地图”后，更精细的高程会随地图区域一起下载。"
           }
         }
       }
@@ -222749,54 +222801,54 @@
         }
       }
     },
-    "With Download maps on, Fernlet downloads map regions from maps.fernlet.com. Their land, water, rivers, small lakes, highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Fernlet changed the data: it picked out rivers, lakes and roads by kind and size, simplified them and cut them into squares. The app downloads encrypted files; the same regions, not encrypted, are free to download from the releases of Fernlet's source repository." : {
+    "With Download maps on, Fernlet downloads map regions from maps.fernlet.com. Their land, water, rivers, small lakes, highways, main roads, mountain peaks and park outlines come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Fernlet changed the data: it picked out rivers, lakes and roads by kind and size, simplified them and cut them into squares. The app downloads encrypted files; the same regions, not encrypted, are free to download from the releases of Fernlet's source repository." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wenn „Karten laden“ eingeschaltet ist, lädt Fernlet Kartenregionen von maps.fernlet.com. Auch deren Land, Wasser, Flüsse, kleine Seen, Autobahnen und Hauptstraßen stammen von OpenStreetMap, © OpenStreetMap-Mitwirkende, unter der ODbL. Fernlet hat die Daten verändert: Flüsse, Seen und Straßen wurden nach Art und Größe ausgewählt, vereinfacht und in Quadrate geschnitten. Die App lädt verschlüsselte Dateien; dieselben Regionen stehen unverschlüsselt und kostenlos bei den Releases in Fernlets Quellcode-Repository bereit."
+            "value" : "Wenn „Karten laden“ eingeschaltet ist, lädt Fernlet Kartenregionen von maps.fernlet.com. Auch deren Land, Wasser, Flüsse, kleine Seen, Autobahnen, Hauptstraßen, Berggipfel und Parkgrenzen stammen von OpenStreetMap, © OpenStreetMap-Mitwirkende, unter der ODbL. Fernlet hat die Daten verändert: Flüsse, Seen und Straßen wurden nach Art und Größe ausgewählt, vereinfacht und in Quadrate geschnitten. Die App lädt verschlüsselte Dateien; dieselben Regionen stehen unverschlüsselt und kostenlos bei den Releases in Fernlets Quellcode-Repository bereit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
+            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas, sus carreteras principales, sus picos y los contornos de sus parques también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
+            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas, sus carreteras principales, sus picos y los contornos de sus parques también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas y sus carreteras principales también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
+            "value" : "Con Descargar mapas activado, Fernlet descarga regiones de mapa de maps.fernlet.com. Su tierra, su agua, sus ríos, sus lagos pequeños, sus autopistas, sus carreteras principales, sus picos y los contornos de sus parques también vienen de OpenStreetMap, © OpenStreetMap contributors, bajo la ODbL. Fernlet cambió los datos: seleccionó los ríos, los lagos y las carreteras por tipo y tamaño, los simplificó y los cortó en cuadrados. La app descarga archivos cifrados; las mismas regiones, sin cifrar, se pueden descargar gratis desde las versiones publicadas (releases) del repositorio de código de Fernlet."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Quand « Télé­charger les cartes » est activé, Fernlet télécharge des régions de carte à partir de maps.fernlet.com. Leurs terres, eaux, rivières, petits lacs, autoroutes et routes principales viennent aussi d’OpenStreetMap, © les contributeurs d’OpenStreetMap, sous la licence ODbL. Fernlet a modifié les données : il a choisi les rivières, les lacs et les routes selon leur type et leur taille, les a simplifiés et les a découpés en carrés. L’app télécharge des fichiers chiffrés; les mêmes régions, non chiffrées, se téléchargent gratuitement dans les versions publiées du dépôt du code source de Fernlet."
+            "value" : "Quand « Télé­charger les cartes » est activé, Fernlet télécharge des régions de carte à partir de maps.fernlet.com. Leurs terres, eaux, rivières, petits lacs, autoroutes, routes principales, sommets et contours de parcs viennent aussi d’OpenStreetMap, © les contributeurs d’OpenStreetMap, sous la licence ODbL. Fernlet a modifié les données : il a choisi les rivières, les lacs et les routes selon leur type et leur taille, les a simplifiés et les a découpés en carrés. L’app télécharge des fichiers chiffrés; les mêmes régions, non chiffrées, se téléchargent gratuitement dans les versions publiées du dépôt du code source de Fernlet."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Com “Baixar mapas” ativado, o Fernlet baixa regiões do mapa de maps.fernlet.com. As terras, as águas, os rios, os pequenos lagos, as rodovias e as estradas principais dessas regiões também vêm do OpenStreetMap, © colaboradores do OpenStreetMap, sob a ODbL. O Fernlet alterou os dados: selecionou rios, lagos e estradas por tipo e tamanho, simplificou as formas e as cortou em quadrados. O app baixa arquivos criptografados; as mesmas regiões, sem criptografia, podem ser baixadas de graça nas versões publicadas no repositório de código-fonte do Fernlet."
+            "value" : "Com “Baixar mapas” ativado, o Fernlet baixa regiões do mapa de maps.fernlet.com. As terras, as águas, os rios, os pequenos lagos, as rodovias, as estradas principais, os picos e os contornos dos parques dessas regiões também vêm do OpenStreetMap, © colaboradores do OpenStreetMap, sob a ODbL. O Fernlet alterou os dados: selecionou rios, lagos e estradas por tipo e tamanho, simplificou as formas e as cortou em quadrados. O app baixa arquivos criptografados; as mesmas regiões, sem criptografia, podem ser baixadas de graça nas versões publicadas no repositório de código-fonte do Fernlet."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Khi bật tải bản đồ, Fernlet tải các vùng bản đồ từ maps.fernlet.com. Đất, nước, sông, hồ nhỏ, đường cao tốc và đường chính trong đó cũng đến từ OpenStreetMap, © OpenStreetMap contributors, theo ODbL. Fernlet đã sửa đổi dữ liệu: chọn sông, hồ và đường theo loại và cỡ, đơn giản hóa rồi cắt thành ô vuông. Ứng dụng tải tệp được mã hóa; các vùng tương tự, không mã hóa, có thể tải miễn phí từ các bản phát hành trong kho mã nguồn của Fernlet."
+            "value" : "Khi bật tải bản đồ, Fernlet tải các vùng bản đồ từ maps.fernlet.com. Đất, nước, sông, hồ nhỏ, đường cao tốc, đường chính, đỉnh núi và ranh giới công viên trong đó cũng đến từ OpenStreetMap, © OpenStreetMap contributors, theo ODbL. Fernlet đã sửa đổi dữ liệu: chọn sông, hồ và đường theo loại và cỡ, đơn giản hóa rồi cắt thành ô vuông. Ứng dụng tải tệp được mã hóa; các vùng tương tự, không mã hóa, có thể tải miễn phí từ các bản phát hành trong kho mã nguồn của Fernlet."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开“下载地图”后，Fernlet 会从 maps.fernlet.com 下载地图区域。其中的陆地、水域、河流、小湖泊、高速公路和主要道路同样来自 OpenStreetMap，© OpenStreetMap contributors，依据 ODbL 使用。Fernlet 对数据做了改动：按类型和大小挑选河流、湖泊和道路，加以简化并切分成方块。App 下载的是加密文件；相同区域的未加密版本可从 Fernlet 源代码仓库的发布页免费下载。"
+            "value" : "打开“下载地图”后，Fernlet 会从 maps.fernlet.com 下载地图区域。其中的陆地、水域、河流、小湖泊、高速公路、主要道路、山峰和公园轮廓同样来自 OpenStreetMap，© OpenStreetMap contributors，依据 ODbL 使用。Fernlet 对数据做了改动：按类型和大小挑选河流、湖泊和道路，加以简化并切分成方块。App 下载的是加密文件；相同区域的未加密版本可从 Fernlet 源代码仓库的发布页免费下载。"
           }
         }
       }

@@ -2,8 +2,8 @@ import Foundation
 import Testing
 
 /// The walls round the heights work (heights build plan, step 13, "Words and walls"): the passport reads no height,
-/// peak, park or trail; what draws trails and what reads high ground asks no host for anything; and the words the work
-/// added carry their approved Spanish in all three Spanish copies.
+/// peak, park or trail; what draws trails and what reads high ground asks no host for anything; and the VoiceOver
+/// phrases the work added carry their approved Spanish in all three Spanish copies.
 ///
 /// A grep wall, like `S3BoundaryTests`: it reads the sources and the string catalog from the repository, with a floor
 /// on what it found, so a moved file fails here instead of passing with nothing read.
@@ -54,10 +54,10 @@ struct WorldHeightsWallTests {
         return rest[..<end.lowerBound]
     }
 
-    /// The two VoiceOver phrases and the credit line carry the Spanish the owner approved, marked translated, in es,
-    /// es-MX and es-419. A peak's or a park's own name is data and is never a catalog string.
-    @Test(arguments: [("worldView.peak.spoken", "%@, montaña"), ("worldView.park.spoken", "%@, parque"),
-                      ("Land heights: NOAA ETOPO 2022.", "Alturas del terreno: NOAA ETOPO 2022.")])
+    /// The two VoiceOver phrases carry the Spanish the owner approved, marked translated, in es, es-MX and es-419
+    /// (`AcknowledgmentsTests` holds the credits' Spanish). A peak's or a park's own name is data and is never a
+    /// catalog string.
+    @Test(arguments: [("worldView.peak.spoken", "%@, montaña"), ("worldView.park.spoken", "%@, parque")])
     func theHeightsWordsCarryTheirApprovedSpanish(key: String, spanish: String) throws {
         let catalog = try RepoRoot.source("App/Fernlet/Localizable.xcstrings")
         let entry = try Self.entry(key, in: catalog)

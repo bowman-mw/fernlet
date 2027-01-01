@@ -328,27 +328,37 @@ struct AcknowledgmentsView: View {
     /// `Docs/World-Atlas-Pack.md`): Natural Earth, public domain, credited though it asks for none; and Beck et al.'s Köppen-Geiger maps under CC BY 4.0, whose
     /// licence asks for the credit, the licence's name and a note that Fernlet changed the data. The
     /// citation stays in English, as its authors wrote it; the licence's address is in NOTICE, not here.
-    /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022, in the public domain (CC0), which asks
-    /// for no credit; the short line is a courtesy (owner's pick 16, 2026-12-28), and NOTICE carries NOAA's citation.
+    /// The land heights, bundled in `WorldHeights.pack` and finer in the land files Download maps fetches, are NOAA's
+    /// ETOPO 2022, in the public domain (CC0), which asks for no credit; the paragraph and NOAA's own citation are a
+    /// courtesy (round 2's pick 22, with the owner's yes to its final wording on 2027-01-01). The highest peak of each
+    /// state or province (`WorldHighPoints.tsv`) is OpenStreetMap's, checked against Wikidata, and has its own
+    /// paragraph; the land files' peaks and park outlines are named with the regions.
     /// The topographic squares (the Apple Watch's map, and Home's trails) are credited by ``topoCredit``, only where
     /// they are switched on.
     private var mapDataSection: some View {
         FernletFramedSection(header: Text("Map data")) {
             paragraph(Text("The land, coasts, lakes and rivers on the World map and in the passport's land rules come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database License (ODbL). Fernlet changed the data: it turned the shapes into grids of land and water and left out small and seasonal water. That database and how it's made are public in Fernlet's source repository."))
-            paragraph(Text("With Download maps on, Fernlet downloads map regions from maps.fernlet.com. Their land, water, rivers, small lakes, highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Fernlet changed the data: it picked out rivers, lakes and roads by kind and size, simplified them and cut them into squares. The app downloads encrypted files; the same regions, not encrypted, are free to download from the releases of Fernlet's source repository."))
+            paragraph(Text("With Download maps on, Fernlet downloads map regions from maps.fernlet.com. Their land, water, rivers, small lakes, highways, main roads, mountain peaks and park outlines come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Fernlet changed the data: it picked out rivers, lakes and roads by kind and size, simplified them and cut them into squares. The app downloads encrypted files; the same regions, not encrypted, are free to download from the releases of Fernlet's source repository."))
             paragraph(Text("The water on the Apple Watch map comes from the same OpenStreetMap data."))
             WorldOpenStreetMapCredit()
-            paragraph(Text("Land heights: NOAA ETOPO 2022."))
+            paragraph(Text("The land heights that shade the World map come from ETOPO 2022, a model of the Earth's surface from the US National Oceanic and Atmospheric Administration (NOAA), which is in the public domain. Fernlet changed the data: it kept the land, reduced the heights to coarser grids and cut them into squares. A coarse copy travels inside the app; with Download maps on, finer heights come with the map regions."))
+            citation(Self.etopoCitation)
+            paragraph(Text("The highest peak of each state or province, with its name and height, comes from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL, and was checked against Wikidata. Fernlet changed the data: it kept one peak for each state or province and left out the states where it could not tell."))
             if WatchTopoFeature.isOn { topoCredit }
             paragraph(Text("The countries, states and provinces, seas, cities, railways and ferry routes, the major roads built into the app, and the coarser land and lakes the passport's rules start from, come from Natural Earth, which is in the public domain and asks for no credit. All of these travel inside the app."))
             paragraph(Text("The climate zones that pick the map's terrain and plants come from this work, under the Creative Commons Attribution 4.0 International license (CC BY 4.0). Fernlet changed the data: it reduced the map to cells a tenth of a degree wide and turned its climate classes into terrain."))
-            Text(verbatim: Self.koppenCitation)
-                .font(.fernlet(.body))
-                .italic()
-                .foregroundStyle(Color.bark)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
+            citation(Self.koppenCitation)
         }
+    }
+
+    /// A source's own citation or notice, word for word and never translated: italic, and selectable.
+    private func citation(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.fernlet(.body))
+            .italic()
+            .foregroundStyle(Color.bark)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
     }
 
     /// Where the airports come from (World-Airports-Spec §1.3): OurAirports, Wikidata and the tz database for the
@@ -396,14 +406,7 @@ struct AcknowledgmentsView: View {
     @ViewBuilder private var topoCredit: some View {
         paragraph(Text("The Apple Watch's topographic map and the hiking trails on the Home map come from map squares that Fernlet downloads when Download maps is on. Their trails, roads, water, woods, park edges and peaks come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL. Their heights come from the Copernicus DEM and, in the United States, from the US Geological Survey's 3D Elevation Program, which is in the public domain. Fernlet changed the data: it picked out the lines by kind, simplified them, kept a height every 30 or 90 meters and cut everything into squares."))
         // Bounded: the four notices.
-        ForEach(Self.topoNotices, id: \.self) { notice in
-            Text(verbatim: notice)
-                .font(.fernlet(.body))
-                .italic()
-                .foregroundStyle(Color.bark)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-        }
+        ForEach(Self.topoNotices, id: \.self) { notice in citation(notice) }
     }
 
     /// The notices the topographic squares' heights carry, as their sources word them (never translated): the
@@ -417,6 +420,9 @@ struct AcknowledgmentsView: View {
         "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90.",
         "Credit: U.S. Geological Survey",
     ]
+
+    /// NOAA's citation for ETOPO 2022, as the record asks to be cited (a notice, never translated).
+    static let etopoCitation = "NOAA National Centers for Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global Relief Model. NOAA National Centers for Environmental Information. https://doi.org/10.25921/fd45-gt74"
 
     /// Beck et al.'s citation, as the dataset asks to be cited (a notice, never translated).
     static let koppenCitation = "Beck, H. E., Zimmermann, N. E., McVicar, T. R., Vergopolan, N., Berg, A., & Wood, E. F. (2018). Present and future Köppen-Geiger climate classification maps at 1-km resolution. Scientific Data, 5, 180214."

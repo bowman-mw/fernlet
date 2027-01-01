@@ -412,7 +412,13 @@
      §6's "Downloaded maps" says what a region holds with its land file: "with rivers, lakes, coasts, land heights, named
      peaks and park outlines" in place of "with rivers, lakes and coasts". A land file is asked for at the same moments,
      for the same regions and in the same way as the region, so nothing else in the passage changes. The effective date
-     is unchanged here, as for the entry above. -->
+     is unchanged here, as for the entry above.
+     And 2027-01-01, the same day (approved by the owner: "Yes to all six drafts, put them in"): §6's "Location and the
+     map" gains two passages. On high ground the iPhone compares its altitude with the map's heights so Home can zoom
+     out farther; it is worked out on the iPhone, not kept for this and never sent (`HighGround`). Where the map shows
+     hiking trails, which ones were walked is worked out from the saved walk lines each time and not stored
+     (`WorldTrailSteps`; trails are behind `WorldTrailsFeature`, off in shipping builds until the topographic downloads
+     are on). Nothing new is kept, sent or shared, so the effective date is unchanged here too. -->
 
 **Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay
@@ -811,6 +817,7 @@ they were taken. Nothing goes through a server. The map itself is drawn by Apple
 which receives the area on your screen in order to send its map images, under Apple's privacy terms;
 it never receives your map history or the lines of your walks and workouts. When you open a workout's route, that area is the one the route covers. Location is never attached to your identity for
 us.
+On high ground, Fernlet compares your iPhone's altitude with the map's heights, so the Home map can zoom out farther. This is worked out on your iPhone. The altitude is not kept for it and is never sent. Where the map shows hiking trails, Fernlet works out which ones you have walked from the walk lines already saved on your iPhone. That count is worked out again each time and is not stored.
 
 With Where you've been in Private, Fernlet also keeps a rolling 30-day timeline of the places you
 stopped at, collected while Fernlet is open and, if you turn on background mapping, through the day.
