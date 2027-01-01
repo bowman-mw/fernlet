@@ -552,6 +552,8 @@ struct FernletApp: App {
                     ?? UITestSupport.householdScene,
                   householdSceneStandsAlone(scene) {
             householdSceneContent(scene: scene)
+        } else if let scene = UITestSupport.offlineMapsScene, offlineMapsSceneStandsAlone(scene) {
+            offlineMapsSceneContent(scene: scene)
         } else if shouldOpenPrivacyDataForUITest {
             privacyDataTestContent
         } else {
@@ -645,6 +647,26 @@ struct FernletApp: App {
             || HouseholdCodeTestScenes.requested == scene
         #else
         false
+        #endif
+    }
+
+    /// DEBUG-only: whether `scene` is one of the Offline maps page's test scenes (`FERNLET_UI_TEST_OFFLINE_MAPS`), drawn on its
+    /// own with no store load. Always false in Release.
+    private func offlineMapsSceneStandsAlone(_ scene: String) -> Bool {
+        #if DEBUG
+        OfflineMapsTestScenes.requested == scene
+        #else
+        false
+        #endif
+    }
+
+    /// DEBUG-only: the Offline maps test scene `offlineMapsSceneStandsAlone(_:)` said is drawn on its own.
+    @ViewBuilder
+    private func offlineMapsSceneContent(scene: String) -> some View {
+        #if DEBUG
+        OfflineMapsTestSceneHost(name: scene).worldDesignLanguage()
+        #else
+        EmptyView()
         #endif
     }
 

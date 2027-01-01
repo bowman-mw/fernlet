@@ -14,6 +14,10 @@ import WorldMapStore
 /// **Apart from the other maps.** It has its own edition, run and rest, and lets a World download under way finish before each
 /// fetch, so nothing here holds a region or a land file back. The files are on the same shelf, so they are hidden and
 /// deleted with the regions. Squares are megabytes, so none is held in memory: ``square(_:)`` opens one when it is wanted.
+///
+/// **What the Offline maps page reads.** ``state(now:)`` says whether a download is under way, how far its fetch is and
+/// why the last one rests, ``pending(of:)`` which squares are still to come, and ``onChanged`` runs whenever either may
+/// have changed. None of it asks for anything.
 @MainActor
 final class MapStoreTopoKeeper {
     /// How near a place a neighbouring square is asked for too, in metres: a hike may cross the edge.
@@ -27,6 +31,12 @@ final class MapStoreTopoKeeper {
     var choice: @MainActor () -> MapsChoice = { .notAsked }
     /// The World map's download under way, which goes first. ``MapStoreKeeper`` sets it.
     var worldDownload: @MainActor () -> Task<Void, Never>? = { nil }
+    /// Runs when a download starts, ends, rests or is stopped, when squares were kept or forgotten, and as a fetch's
+    /// files arrive: whenever ``state(now:)`` or ``pending(of:)`` may answer otherwise. ``MapStoreKeeper`` sets it.
+    var onChanged: (@MainActor () -> Void)?
+    /// Runs after a fetch's squares were kept, and is waited for, so the sizes are read before the download goes on.
+    /// ``MapStoreKeeper`` sets it.
+    var onKept: (@MainActor () async -> Void)?
 
     private let shelf: MapStoreShelf
     private let source: any MapEditionSource
@@ -45,6 +55,14 @@ final class MapStoreTopoKeeper {
     private var run = 0
     /// Until when a failed download is let be.
     private var restsUntil: Date?
+    /// Why the download rests: set where it rests, and nil again once a download starts or the rest is forgotten.
+    private(set) var lastFailure: MapStoreError?
+    /// The part of the fetch under way whose files arrived, 0 to 1.
+    private var part = 0.0
+    /// Which fetch ``part`` is of, so a file's late word of an earlier one is not counted.
+    private var fetches = 0
+    /// The bytes the edition says each waiting square is, as of the run's last look at the edition.
+    private var offered: [MapStoreSquare: Int] = [:]
     /// Whether this launch asked Apple for the newest edition.
     private var askedForNewest = false
 
@@ -78,16 +96,23 @@ final class MapStoreTopoKeeper {
     /// Asks for the squares round `places` (``MapStoreKeeper/want(_:now:)`` has checked them) that are not here yet.
     func want(_ places: [GeoPoint], now: Date = Date()) {
         guard mayAsk else { return }
-        // Bounded: MapStoreKeeper.maxPoints.
+        // Bounded: MapStoreKeeper.maxPoints and the added places, OfflinePlaceBook.maxPlaces.
         for place in places { wanted.formUnion(MapStoreSquare.topo(within: Self.neighbourMetres, of: place)) }
         wanted.subtract(settled)
-        guard task == nil, !wanted.isEmpty, restsUntil.map({ $0 <= now }) ?? true else { return }
+        guard task == nil, !wanted.isEmpty, restsUntil.map({ $0 <= now }) ?? true else {
+            // More may wait now than before.
+            onChanged?()
+            return
+        }
         run += 1
         let mine = run
+        lastFailure = nil
+        part = 0
         task = Task { [weak self] in
             await self?.bringWanted()
             self?.ended(mine)
         }
+        onChanged?()
     }
 
     /// The square kept for `square` (``WorldMapStore/MapStoreSquare/topo(containing:)``), opened off the main actor, or nil
@@ -104,6 +129,16 @@ final class MapStoreTopoKeeper {
     /// Whether `square` was asked for and is neither here nor known not to be on offer.
     func mayStillCome(_ square: MapStoreSquare) -> Bool { wanted.contains(square) }
 
+    /// Those of `squares` that were asked for and are neither here nor known not to be on offer.
+    func pending(of squares: Set<MapStoreSquare>) -> Set<MapStoreSquare> { squares.intersection(wanted) }
+
+    /// What the download is doing at `now`: resting while a failed one is let be, fetching while one is under way, else
+    /// idle. Asks for nothing.
+    func state(now: Date = Date()) -> OfflineRun {
+        if let restsUntil, restsUntil > now { return .resting(unreachable: lastFailure == .unreachable) }
+        return task == nil ? .idle : .fetching(part: part, offered: offered)
+    }
+
     // MARK: What the World's keeper tells it
 
     /// Stops the download and forgets what was waiting. The shelf's late writes are ``MapStoreKeeper``'s to refuse.
@@ -112,6 +147,8 @@ final class MapStoreTopoKeeper {
         task?.cancel()
         task = nil
         wanted = []
+        offered = [:]
+        onChanged?()
     }
 
     /// The maps were deleted: every square may be asked for again.
@@ -122,6 +159,16 @@ final class MapStoreTopoKeeper {
     /// The person answered anew: a failed download may start again at once.
     func forgetRest() {
         restsUntil = nil
+        lastFailure = nil
+        onChanged?()
+    }
+
+    /// An added place was deleted and `squares` with it: they wait no longer, and may be asked for again. One that a
+    /// fetch under way still brings is not kept.
+    func forget(_ squares: Set<MapStoreSquare>) {
+        settled.subtract(squares)
+        wanted.subtract(squares)
+        onChanged?()
     }
 
     // MARK: Downloading
@@ -129,6 +176,34 @@ final class MapStoreTopoKeeper {
     private func ended(_ mine: Int) {
         guard run == mine else { return }
         task = nil
+        onChanged?()
+    }
+
+    /// A fetch's word that `done` of its `files` arrived, on the main actor. Dropped when it is of an earlier fetch than
+    /// `fetch`, and never takes the part back.
+    private func progressed(_ done: Int, of files: Int, fetch: Int) {
+        guard fetch == fetches, task != nil, files > 0 else { return }
+        let next = min(max(Double(done) / Double(files), part), 1)
+        guard next != part else { return }
+        part = next
+        onChanged?()
+    }
+
+    /// Starts counting a new fetch's files, and hands back the listener its client tells of each: it hops to the main
+    /// actor, where ``progressed(_:of:fetch:)`` keeps the part.
+    private func countingFetch() -> @Sendable (Int, Int) -> Void {
+        fetches += 1
+        part = 0
+        let mine = fetches
+        return { [weak self] done, files in
+            Task { @MainActor [weak self] in self?.progressed(done, of: files, fetch: mine) }
+        }
+    }
+
+    /// Notes what the edition says each of the waiting squares weighs, for ``state(now:)``.
+    private func note(_ edition: MapStoreTopoEdition) {
+        offered = Dictionary(wanted.compactMap { square in edition.place(of: square).map { (square, $0.range.count) } },
+                             uniquingKeysWith: { first, _ in first })
     }
 
     /// Brings the waiting squares: from the edition here, or after asking Apple for the newest when there is none or the
@@ -147,23 +222,28 @@ final class MapStoreTopoKeeper {
             guard mayGoOn else { return }
             let opened = await openEdition()
             guard mayGoOn else { return }
-            guard let edition = opened else { return rest() }
+            // No edition: most often Apple could not be reached for it.
+            guard let edition = opened else { return rest(after: .unreachable) }
             let round = wanted
+            note(edition)
             let missing = await missing(of: round, in: edition)
             guard mayGoOn else { return }
-            settle(round.subtracting(missing))
+            // Only what still waits: a square forgotten meanwhile (``forget(_:)``) is neither settled nor kept.
+            settle(round.subtracting(missing).intersection(wanted))
             guard !missing.isEmpty else { return }
             guard let client = MapStoreClient(choice: choice(), topo: edition, transport: transport, pace: pace) else { return }
             let visit = shelf.visit
-            let fetch = await client.fetchTopo(Self.batch(of: missing, in: edition))
+            let fetch = await client.fetchTopo(Self.batch(of: missing, in: edition), progress: countingFetch())
             guard mayGoOn else { return }
-            await keep(fetch.squares, visit: visit)
+            let came = fetch.squares.filter { wanted.contains($0.key) }
+            await keep(came, visit: visit)
             guard mayGoOn else { return }
             // One the shelf could not keep is let be too: asking again would only download it again.
-            settle(Set(fetch.squares.keys))
+            settle(Set(came.keys).intersection(wanted))
+            onChanged?()
             guard let failure = fetch.failure else { continue }
             FernletAuditLog.log("worldMap.mapStore.topoFetchFailed", context: ["error": "\(failure)"])
-            guard failure == .retired, mayAskAgain else { return rest() }
+            guard failure == .retired, mayAskAgain else { return rest(after: failure) }
             mayAskAgain = false
             settled = []
             await askForNewest()
@@ -175,9 +255,11 @@ final class MapStoreTopoKeeper {
         wanted.subtract(squares)
     }
 
-    /// Lets a failed download be for ``MapStoreKeeper/restAfterFailure``. What was waiting still waits.
-    private func rest() {
+    /// Lets a download that failed with `failure` be for ``MapStoreKeeper/restAfterFailure``. What was waiting still waits.
+    private func rest(after failure: MapStoreError) {
         restsUntil = Date().addingTimeInterval(MapStoreKeeper.restAfterFailure)
+        lastFailure = failure
+        onChanged?()
     }
 
     /// Those of `squares` the edition has and this iPhone does not, or not as the edition has them. With the shelf full, only
@@ -242,6 +324,7 @@ final class MapStoreTopoKeeper {
                 shelf.keep(MapStoreShelf.Region(square: square, data: data), visit: visit)
             }
         }.value
+        await onKept?()
     }
 
     /// The square in `data`, or nil when it does not read or is another place's than `square`.

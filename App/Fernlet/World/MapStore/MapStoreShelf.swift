@@ -11,6 +11,10 @@ import WorldMapStore
 /// the Settings switch's "Delete maps", Delete map history and Delete everything (``remove()``). Every region can be
 /// downloaded again, so a file that is not one is simply removed.
 ///
+/// One file is no region: the places the person added for the watch's trail maps (``placesName``, `OfflinePlaceBook`). It
+/// is in the same folder, so it is protected, kept out of backups and deleted as the regions are: ``remove()`` takes the
+/// list with the maps. No list of the regions (``regions(of:)``, ``isEmpty``, ``isFull(_:)``, ``sizes()``) counts it.
+///
 /// Safe from any actor: one lock orders the reads, writes and deletes, and a write carries the ``visit`` it was meant
 /// for, so a download finishing after ``remove()`` or ``refuseLateWrites()`` leaves nothing behind.
 nonisolated final class MapStoreShelf: Sendable {
@@ -23,6 +27,10 @@ nonisolated final class MapStoreShelf: Sendable {
     static let maxRegions = 400
     /// The most files read: every layer full.
     static let maxFiles = maxRegions * MapStoreSquare.Layer.allCases.count
+    /// The name of the file that holds the added places (a frozen token). Never a region's name: those are UUIDs.
+    static let placesName = "places"
+    /// The bytes of a kept file before the region's data: the mark, the layer, the side and the corner.
+    static let headBytes = 10
 
     /// A kept region: its square and its data, as the edition's checksum covers it.
     struct Region: Sendable, Equatable {
@@ -94,6 +102,29 @@ nonisolated final class MapStoreShelf: Sendable {
         visits.withLock { _ in files().filter { Self.square(at: $0)?.layer == layer }.count >= Self.maxRegions }
     }
 
+    /// The bytes of every kept region's data by its square: the file's length less its ``headBytes``, so a topographic
+    /// square counts what the edition says it is. Read from each file's attributes and head, never the whole file.
+    func sizes() -> [MapStoreSquare: Int] {
+        visits.withLock { _ in
+            var sizes: [MapStoreSquare: Int] = [:]
+            // Bounded: maxFiles.
+            for url in files().prefix(Self.maxFiles) {
+                guard let square = Self.square(at: url), let length = Self.length(at: url) else { continue }
+                sizes[square] = max(length - Self.headBytes, 0)
+            }
+            return sizes
+        }
+    }
+
+    /// The length of the file at `url` in bytes, or nil when it is gone or can't be read now.
+    private static func length(at url: URL) -> Int? {
+        do {
+            return try url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+        } catch {
+            return nil
+        }
+    }
+
     /// Where the files of `squares` are now. Bounded: ``maxFiles``.
     private func places(of squares: Set<MapStoreSquare>) -> [MapStoreSquare: URL] {
         visits.withLock { _ in
@@ -127,10 +158,7 @@ nonisolated final class MapStoreShelf: Sendable {
             let sameLayer = kept.filter { $0.square == nil || $0.square?.layer == region.square.layer }
             guard sameLayer.count - old.count < Self.maxRegions else { return false }
             do {
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                var flagged = folder, values = URLResourceValues()
-                values.isExcludedFromBackup = true
-                try flagged.setResourceValues(values)
+                try makeFolder()
                 let new = folder.appendingPathComponent(UUID().uuidString, isDirectory: false)
                 try Self.bytes(of: region).write(to: new, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                 old.forEach(discard)
@@ -142,7 +170,72 @@ nonisolated final class MapStoreShelf: Sendable {
         }
     }
 
-    /// Deletes every region and refuses the writes under way; whether they are gone.
+    /// Makes the folder if it is not there, and keeps it out of backups.
+    private func makeFolder() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var flagged = folder, values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try flagged.setResourceValues(values)
+    }
+
+    /// Deletes the files kept for `squares` and no other, as after an added place was deleted; whether all of them are
+    /// gone. Writes under way are not refused: the keeper that asked for these squares forgets them itself.
+    @discardableResult
+    func remove(_ squares: Set<MapStoreSquare>) -> Bool {
+        visits.withLock { _ in
+            var isGone = true
+            // Bounded: maxFiles.
+            for url in files().prefix(Self.maxFiles) {
+                guard let square = Self.square(at: url), squares.contains(square) else { continue }
+                do {
+                    try FileManager.default.removeItem(at: url)
+                } catch {
+                    FernletAuditLog.log("worldMap.mapStore.removeSquareFailed")
+                    isGone = false
+                }
+            }
+            return isGone
+        }
+    }
+
+    // MARK: The added places
+
+    /// Where the added places are kept.
+    private var placesFile: URL { folder.appendingPathComponent(Self.placesName, isDirectory: false) }
+
+    /// The added places as they were last kept (`OfflinePlaceBook` reads them), or nil when none were or the file can't
+    /// be read now.
+    func placesData() -> Data? {
+        visits.withLock { _ in
+            let file = placesFile
+            guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+            do {
+                return try Data(contentsOf: file)
+            } catch {
+                FernletAuditLog.log("worldMap.mapStore.placesReadFailed")
+                return nil
+            }
+        }
+    }
+
+    /// Keeps the added places in place of the ones kept before; whether they were written. Refused when `visit` is past.
+    /// In the regions' folder, protected and out of backups as they are, and deleted with them by ``remove()``.
+    @discardableResult
+    func keepPlaces(_ data: Data, visit: Int) -> Bool {
+        visits.withLock { now in
+            guard now == visit else { return false }
+            do {
+                try makeFolder()
+                try data.write(to: placesFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                return true
+            } catch {
+                FernletAuditLog.log("worldMap.mapStore.keepPlacesFailed")
+                return false
+            }
+        }
+    }
+
+    /// Deletes every region and the added places, and refuses the writes under way; whether they are gone.
     @discardableResult
     func remove() -> Bool {
         visits.withLock { now in
@@ -160,10 +253,12 @@ nonisolated final class MapStoreShelf: Sendable {
 
     // MARK: Files
 
+    /// Every file that may be a region: all in the folder but the added places' (``placesName``).
     private func files() -> [URL] {
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         do {
             return try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+                .filter { $0.lastPathComponent != Self.placesName }
         } catch {
             FernletAuditLog.log("worldMap.mapStore.listFailed")
             return []
@@ -191,8 +286,8 @@ nonisolated final class MapStoreShelf: Sendable {
 
     /// The region in a file's `bytes`, or nil when they are not one.
     static func region(_ bytes: Data) -> Region? {
-        guard let square = square(inHead: bytes.prefix(10)) else { return nil }
-        return Region(square: square, data: Data(bytes.dropFirst(10)))
+        guard let square = square(inHead: bytes.prefix(headBytes)) else { return nil }
+        return Region(square: square, data: Data(bytes.dropFirst(headBytes)))
     }
 
     private static func square(inHead bytes: Data) -> MapStoreSquare? {
