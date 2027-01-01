@@ -23,6 +23,15 @@ nonisolated enum WornWaysStyle {
     /// The grass growing through an abandoned path (the fog's seam green).
     static let grass: UInt32 = 0x7FA762
 
+    // MARK: Hiking trails (stitches where not walked yet)
+
+    /// A trail's stitches, by day and at night (heights round 2, pick 17): the night one is drawn as it is.
+    static let stitch: UInt32 = 0x6E4B2A
+    static let stitchNight: UInt32 = 0xF3E3BD
+    /// The stitches under Increase Contrast.
+    static let stitchHighContrast: UInt32 = 0x4A2E1C
+    static let stitchNightHighContrast: UInt32 = 0xFFF1CF
+
     // MARK: Roads (lit with use)
 
     /// The road by level: abandoned, light, often, the most (the crossed roads' amber).
@@ -119,6 +128,50 @@ enum WornWaysPainter {
             guard !path.isEmpty else { continue }
             strokeFootpath(path, level: level, width: unit * 2, dark: dark, highContrast: highContrast, in: &context)
         }
+        drawGroundTrails(drawing.hiking, in: &context, size: size, projection: projection, unit: unit, reduced: reduced,
+                         dark: dark, highContrast: highContrast)
+    }
+
+    /// The hiking trails under the fog: the stitches of those not walked yet outside a park (zoomed out, long trails
+    /// alone), then the walked stretches as worn dirt. A trail walked once keeps its lightest level zoomed out too
+    /// (heights round 2, pick 20). Bounded: the four levels.
+    private static func drawGroundTrails(_ trails: WornHikingTrails, in context: inout GraphicsContext, size: CGSize,
+                                         projection: WorldRoadPainter.Projection, unit: CGFloat, reduced: Bool, dark: Bool,
+                                         highContrast: Bool) {
+        guard !trails.isEmpty else { return }
+        let stitches = WorldRoadPainter.path(reduced ? trails.longGroundStitches : trails.groundStitches, size: size,
+                                             projection: projection, joined: true)
+        if !stitches.isEmpty { strokeStitches(stitches, unit: unit, dark: dark, highContrast: highContrast, in: &context) }
+        for level in WornLevel.allCases {
+            let path = WorldRoadPainter.path(trails.walkedByLevel[level.rawValue], size: size, projection: projection)
+            guard !path.isEmpty else { continue }
+            strokeFootpath(path, level: level, width: unit * 2, dark: dark, highContrast: highContrast, in: &context)
+        }
+    }
+
+    /// The hiking trails over the fog: the stitches of those not walked yet inside a park (zoomed out, long trails
+    /// alone). Drawn in the Canvas of the walk being recorded, under it.
+    static func drawParkTrails(_ drawing: WornWaysDrawing, in context: inout GraphicsContext, size: CGSize, viewport: MapViewport,
+                               dark: Bool, highContrast: Bool) {
+        guard !drawing.hiking.parkStitches.isEmpty, WorldLayerGuard.accepts(viewport, in: size) else { return }
+        let projection = WorldRoadPainter.Projection(originX: viewport.minX, originY: viewport.minY,
+                                                     scale: Double(size.width) / viewport.width)
+        let reduced = WorldExploreSelection.isZoomedOut(viewport)
+        let pieces = reduced ? drawing.hiking.longParkStitches : drawing.hiking.parkStitches
+        let path = WorldRoadPainter.path(pieces, size: size, projection: projection, joined: true)
+        guard !path.isEmpty else { return }
+        strokeStitches(path, unit: WornWaysStyle.artPixel(viewport, in: size, reduced: reduced), dark: dark,
+                       highContrast: highContrast, in: &context)
+    }
+
+    /// A trail not walked yet along `path`: stitches, short thin dashes 3 art pixels long and 3 apart, 1.2 wide (1.6
+    /// and darker under Increase Contrast). Nothing else Home draws over the fog is a dash.
+    static func strokeStitches(_ path: Path, unit: CGFloat, dark: Bool, highContrast: Bool, in context: inout GraphicsContext) {
+        let ink = highContrast ? (dark ? WornWaysStyle.stitchNightHighContrast : WornWaysStyle.stitchHighContrast)
+            : (dark ? WornWaysStyle.stitchNight : WornWaysStyle.stitch)
+        context.stroke(path, with: .color(WorldPalette.rgb(ink)),
+                       style: StrokeStyle(lineWidth: unit * (highContrast ? 1.6 : 1.2), lineCap: .butt, lineJoin: .round,
+                                          dash: [3 * unit, 3 * unit]))
     }
 
     /// One level's footpath `path`, `width` wide.
