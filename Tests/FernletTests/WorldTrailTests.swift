@@ -43,7 +43,7 @@ struct WorldTrailTests {
         let net = WorldTrailNet(ways: [Self.way(Self.line(east: 1_040))])
         #expect(net.pieces.count == 11)
         for piece in net.pieces.dropLast() {
-            #expect(abs(WorldTrailNet.metres(along: piece.points) - 100) < 6)
+            #expect(abs(WorldTrailNet.metres(along: piece.points) - 100) < 0.1)
         }
         for (one, next) in zip(net.pieces, net.pieces.dropFirst()) { #expect(one.points.last == next.points.first) }
         #expect(abs(net.pieces.reduce(0) { $0 + WorldTrailNet.metres(along: $1.points) } - 1_040) < 1)
@@ -80,15 +80,24 @@ struct WorldTrailTests {
         }
         let net = WorldTrailNet(cells: cells)
         #expect(trails > 0 && Set(net.pieces.map { $0.way }).count == trails)
-        // Every piece lies in the cell it was read from.
-        let held = Set(cells.map(\.cell))
-        for piece in net.pieces { #expect(held.contains(WorldTrailNet.Cell(containing: piece.points[piece.points.count / 2]))) }
+        // Every piece lies in one of the cells read, its north and east edges counted in (a trail is cut at the edge,
+        // so its end point is on it).
+        for piece in net.pieces {
+            #expect(cells.contains { held in
+                piece.points.allSatisfy { point in
+                    let north = point.latitude * 10 - Double(held.cell.south), east = point.longitude * 10 - Double(held.cell.west)
+                    return (-0.0001...1.0001).contains(north) && (-0.0001...1.0001).contains(east)
+                }
+            })
+        }
     }
 
     @Test func aCellKnowsItsSquareSouthAndWestOfZero() {
         let cell = WorldTrailNet.Cell(containing: GeoPoint(-2.95, -71.05))
         #expect(cell == WorldTrailNet.Cell(south: -30, west: -711))
-        #expect(cell.square == (-3, -72) && cell.number == 98)
+        // The square's south row, its east column.
+        #expect(cell.square == (-3, -72) && cell.number == 99)
+        #expect(WorldTrailNet.Cell(south: -21, west: -720).number == 0)
         #expect(WorldTrailNet.Cell(containing: GeoPoint(34.7399, -83.9371)).number == 20)
     }
 
@@ -175,9 +184,9 @@ struct WorldTrailTests {
         let trail = Self.line(east: 600), walk = Self.line(east: 600, north: 8)
         let net = WorldTrailNet(ways: [Self.way(trail)])
         let walked = Self.index([walk], passes: 6)
-        // Without the trail the six walks wear a footpath, and the saved line is cut over it.
+        // Without the trail the six walks wear a footpath.
         let without = Self.drawing(.none, index: walked, saved: [walk])
-        #expect(!without.footpaths.isEmpty && without.trails.isEmpty)
+        #expect(!without.footpaths.isEmpty && without.hiking.isEmpty)
         let with = Self.drawing(net, index: walked, saved: [walk])
         #expect(with.footpaths.isEmpty && with.trails.isEmpty && with.zoomedOutTrails.isEmpty)
         #expect(!with.hiking.walkedByLevel[WornLevel.two.rawValue].isEmpty)

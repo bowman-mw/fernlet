@@ -123,26 +123,34 @@ public nonisolated struct WorldTrailNet: Sendable {
         zip(points, points.dropFirst()).reduce(0) { $0 + $1.0.distance(to: $1.1) }
     }
 
-    /// `points` cut into lines of about ``pieceMetres``, each starting where the one before ends. A longer stretch
-    /// between two points is cut too. Bounded: the points, and at most 64 cuts between two of them.
+    /// `points` cut into lines ``pieceMetres`` long, each starting where the one before ends; the last may be shorter.
+    /// A cut falls wherever the length is reached, between two points too. Bounded: the points, and at most
+    /// ``maxCutsPerStretch`` cuts between two of them.
     static func cut(_ points: [GeoPoint]) -> [[GeoPoint]] {
         guard var from = points.first, points.count >= 2 else { return [] }
-        var lines: [[GeoPoint]] = [], run = [from], length = 0.0
+        var lines: [[GeoPoint]] = [], run = [from], left = pieceMetres
         for to in points.dropFirst() {
-            let stretch = from.distance(to: to)
-            let parts = min(64, max(1, Int((stretch / pieceMetres).rounded(.up))))
-            for part in 1...parts {
-                run.append(part == parts ? to : from.lerp(to: to, Double(part) / Double(parts)))
-                length += stretch / Double(parts)
-                guard length >= pieceMetres, let last = run.last else { continue }
-                lines.append(run)
-                (run, length) = ([last], 0)
+            var stretch = from.distance(to: to)
+            for _ in 0..<maxCutsPerStretch where stretch - left > cutSlackMetres {
+                from = from.lerp(to: to, left / stretch)
+                lines.append(run + [from])
+                (run, stretch, left) = ([from], stretch - left, pieceMetres)
             }
+            run.append(to)
+            left -= stretch
             from = to
+            guard left <= cutSlackMetres else { continue }
+            lines.append(run)
+            (run, left) = ([to], pieceMetres)
         }
         if run.count >= 2 { lines.append(run) }
         return lines
     }
+
+    /// The most cuts between two points of a line: a cell is under 16 km from corner to corner.
+    static let maxCutsPerStretch = 256
+    /// How near a piece's full length a point must be for the cut to fall on it, in metres.
+    static let cutSlackMetres = 0.01
 }
 
 /// Where the person has walked, finely enough to tell a trail from the street beside it: how many saved walks, runs
