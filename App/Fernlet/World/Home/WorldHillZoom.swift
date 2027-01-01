@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 import WorldMapStore
 
-/// Whether the person stands on high ground, so Home's map may zoom out as far as at an airport (the owner, 2026-12-31;
-/// `HighGround` holds the rule and its numbers, ``WorldAirportZoom`` the distance).
+/// Whether the person stands on high ground, so Home's map may zoom out farther, as at an airport but only while the fog still
+/// draws (the owner, 2026-12-31; `HighGround` holds the rule and its numbers, ``WorldAirportZoom`` the distance).
 ///
 /// It asks the reading's own altitude and the land files on the phone (`WorldHeightField`), so with none it is never high
 /// ground, nor with ``WorldHeightsFeature`` off or in a decoy. It widens the zoom and does nothing else: no fog clears, and
@@ -20,7 +20,17 @@ final class WorldHillZoom {
 
     /// Whether the person stands on high ground.
     private(set) var isHigh = false
+    /// The latitude the distance is worked out at: the last reading's, to the next whole degree from the equator, so
+    /// walking about changes nothing.
+    private(set) var latitude = 0.0
+    /// The map's height on screen, in points; 0 until it is measured.
+    var mapHeight = 0.0
     @ObservationIgnored private var ground = HighGround()
+
+    /// How far out high ground lets the map zoom, in metres; nil off high ground.
+    var farthest: Double? {
+        isHigh ? WorldAirportZoom.highGround(latitude: latitude, mapHeight: mapHeight) : nil
+    }
 
     /// Weighs `reading` over `field`'s ground, averaged off the main actor; with no field (the feature off, a decoy) nothing
     /// is high ground. A reading a newer one has overtaken is dropped.
@@ -31,6 +41,8 @@ final class WorldHillZoom {
             mean = await Task.detached(priority: .utility) { field.meanHeight(around: reading.point, radius: HighGround.groundRadius) }.value
         }
         guard !Task.isCancelled else { return }
+        let degree = reading.point.latitude.rounded(.awayFromZero)
+        if latitude != degree, degree.isFinite { latitude = degree }
         ground.read(at: reading.point, altitude: reading.altitude, verticalAccuracy: reading.verticalAccuracy, meanGround: mean)
         show()
     }

@@ -13,7 +13,7 @@ struct PlainBaseMap: WorldBaseMap {
 
     /// Visible height per metre of camera distance, measured off Apple's map on an iPhone 17 (World
     /// Shell), so switching base maps keeps the same zoom (the Home also places the companion by it).
-    static let heightPerDistance = 0.57
+    nonisolated static let heightPerDistance = 0.57
 
     func makeBody(camera: Binding<WorldCamera>, darkStyle: Bool, bottomInset: CGFloat,
                   onViewport: @escaping (MapViewport) -> Void) -> some View {

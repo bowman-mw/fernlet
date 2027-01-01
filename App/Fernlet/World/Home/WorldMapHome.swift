@@ -367,6 +367,7 @@ struct WorldMapHome: View {
                 onMap(viewport: viewport, size: size, line: line, pastBedtime: pastBedtime)
             }, geometry: geometry, followGlide: glide)
             }
+            .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { hill.mapHeight = $0 }
             .ignoresSafeArea()
             .environment(\.worldMapCreditPlace, duo.creditPlace(barPlacement, hasCornerButton: hasCornerButton))
             // At an airport the map zooms out further, to watch the planes (owner 2026-12-16), and on high ground (2026-12-31).
@@ -634,7 +635,7 @@ struct WorldMapHome: View {
     private var mapFarthest: Double {
         let flights = store.worldLocation.flights
         return WorldAirportZoom.farthest(currentAirport: flights.currentAirport, layoverAirport: flights.layoverAirport,
-                                         onHighGround: hill.isHigh, isFlying: flights.isFlying, isDecoy: store.duressSessionActive)
+                                         highGround: hill.farthest, isFlying: flights.isFlying, isDecoy: store.duressSessionActive)
     }
 
     /// The blue button's distance off the physical bottom: above the item bar with the design's gap.

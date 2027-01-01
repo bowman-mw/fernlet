@@ -12,7 +12,7 @@ enum WorldExploreSelection {
     /// half their size, which is twice the height, 3,400 m. The step sits between the two (their geometric
     /// mean, about 2,400 m), so Home's own zoom never shows a marker and a pinch out of one step always does.
     /// Home's range stays `WorldCamera.distanceRange` (300…7,000 m): Home zooms only to your area, and out to
-    /// `WorldCamera.airportFarthest` while you are at an airport or on high ground (``WorldAirportZoom``).
+    /// `WorldCamera.airportFarthest` while you are at an airport, or farther from high ground (``WorldAirportZoom``).
     static let cityMarkerDistance = 2_400.0
     /// The most landmarks drawn at once (the nearest kept).
     static let maxLandmarks = 40

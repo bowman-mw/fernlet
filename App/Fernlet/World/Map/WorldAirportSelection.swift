@@ -217,13 +217,31 @@ final class WorldAirportMemo {
 /// planes easier"): out to `WorldCamera.airportFarthest` while the person stands inside an airport's grounds (the
 /// gate's current airport, or the one just landed at) and isn't flying; Home's own `WorldCamera.distanceRange`
 /// everywhere else. Leaving the grounds narrows it again, and the map zooms back in. High ground does the same, out to
-/// `WorldCamera.highGroundFarthest` (the owner, 2026-12-31; ``WorldHillZoom``). Nothing in a decoy.
+/// where the fog still draws (the owner, 2026-12-31: "While fog still draws"; ``highGround(latitude:mapHeight:)``,
+/// ``WorldHillZoom``). Nothing in a decoy.
 nonisolated enum WorldAirportZoom {
-    /// The farthest camera height, in metres, for a person at `currentAirport` / `layoverAirport` (gate tokens), or
-    /// `onHighGround`.
-    static func farthest(currentAirport: String?, layoverAirport: String?, onHighGround: Bool = false, isFlying: Bool, isDecoy: Bool) -> Double {
+    /// The smallest a fog hex may get on screen from high ground, centre to corner in points: a tenth over
+    /// `NatureFogScale.minimumRadius`, under which no fog, tree or ground draws at all. The tenth is for a map dragged
+    /// toward a pole, where the hexes shrink.
+    static let highGroundHexRadius = NatureFogScale.minimumRadius * 1.1
+
+    /// The farthest camera height, in metres, for a person at `currentAirport` / `layoverAirport` (gate tokens), or on high
+    /// ground that allows `highGround` metres (nil off it).
+    static func farthest(currentAirport: String?, layoverAirport: String?, highGround: Double? = nil, isFlying: Bool, isDecoy: Bool) -> Double {
         let usual = WorldCamera.distanceRange.upperBound, atAirport = currentAirport != nil || layoverAirport != nil
         guard !isFlying, !isDecoy else { return usual }
-        return max(atAirport ? WorldCamera.airportFarthest : usual, onHighGround ? WorldCamera.highGroundFarthest : usual)
+        return max(atAirport ? WorldCamera.airportFarthest : usual, highGround ?? usual)
+    }
+
+    /// How far out high ground at `latitude` lets a map `mapHeight` points tall zoom, in metres: until a fog hex is
+    /// ``highGroundHexRadius`` across the screen, never past `WorldCamera.highGroundFarthest` nor short of Home's own
+    /// range. The hexes are smaller on the ground toward the poles, so it is less there. A map not measured yet keeps
+    /// Home's own range.
+    static func highGround(latitude: Double, mapHeight: Double) -> Double {
+        let usual = WorldCamera.distanceRange.upperBound
+        guard latitude.isFinite, mapHeight.isFinite, mapHeight > 0 else { return usual }
+        let hexMetres = MercatorHexGrid.radius / WebMercator.unitsPerMetre(at: latitude)
+        let distance = hexMetres * mapHeight / (highGroundHexRadius * PlainBaseMap.heightPerDistance)
+        return min(max(distance, usual), WorldCamera.highGroundFarthest)
     }
 }
