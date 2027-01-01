@@ -36,7 +36,8 @@ import WorldMapStore
 /// crossed draw whole in amber where the map is uncovered, and over the fog in the city view (§2, `ex-roads`,
 /// ``WorldCrossedRoadsModel``: derived from the lifted fog, never stored). The paths walked and the roads driven most
 /// draw as worn dirt and lit roads under the fog, a saved trail giving way where a worn path runs (``WornWaysModel``,
-/// owner 2026-11-15; "Show worn paths" hides them).
+/// owner 2026-11-15; "Show worn paths" hides them). On a walk or hike, named mountains and the name of the park the
+/// map is in stand over the fog where a land file is on the phone (heights build plan, step 9, ``WorldPeakLayer``; off in shipping builds).
 ///
 /// **The companion** (``WorldMapCompanion``) is Home's: a tap or a hold opens Sprout's passport on page 1, the book
 /// rising from where Sprout stands (World-Passport-Spec §1); a new stamp's banner opens it on the stamp's page, and
@@ -137,12 +138,18 @@ struct WorldMapHome: View {
     @State private var terrain: NatureFogTerrain?
     /// Cities and landmarks (round 7, World-Exploration-Spec §2): the open cards, the viewport's memo, the art.
     @State private var explore = WorldExploreState()
+    /// Mountain peaks and park names (heights build plan, step 9): what stands near the view, and where Home's buttons are.
+    @State private var peaks = WorldPeakModel()
     /// The major roads the lifted fog has crossed (World-Exploration-Spec §2, `ex-roads`), derived, never stored.
     @State private var roads = WorldCrossedRoadsModel()
     /// The worn paths and frequent roads (owner 2026-11-15), worked out from the saved lines and the road counter,
     /// never stored; and which reading of ``savedLines`` they last cut.
     @State private var worn = WornWaysModel()
     @State private var savedLinesStamp = 0
+    /// The hiking trails round the view (heights build plan, step 12), read from the topographic squares on the
+    /// iPhone; and DEBUG `trails`' staged walks along them.
+    @State private var hiking = WorldTrailsModel()
+    @State private var trailScene: (drawing: WornWaysDrawing, cleared: Set<HexCell>)?
     /// Sprout's discovery lines and the new-stamp hook (round 7, World-Exploration-Spec §4): the one discovery reader.
     @State private var discoveries = WorldDiscoveryRouter()
     /// The airport banners (World-Airports-Spec §3, §6.3).
@@ -240,6 +247,11 @@ struct WorldMapHome: View {
         .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, roads: store.worldFog.atlas.drawnRoads) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.
         .onChange(of: store.worldFog.wornWays) { updateWorn() }
+        // Hiking trails: read again when the view reaches other cells, worn in again when they or the parks change.
+        .onChange(of: trailsSource, initial: true) {
+            hiking.show(trailCells, topo: store.worldMaps.topo, isDecoy: store.duressSessionActive)
+        }
+        .onChange(of: [hiking.trails.stamp, store.worldFog.atlas.mapLandChange]) { updateWorn() }
         // A subway hop changes no counter: the kept trips say when one came or went.
         .onChange(of: store.worldFog.wornTrips, initial: true) { updateSubwayHops() }
         .onChange(of: store.duressSessionActive) { updateWorn() }
@@ -381,7 +393,7 @@ struct WorldMapHome: View {
             duoWall.opacity(passport?.isPresented == true ? 0 : 1)
             plates(date: date).opacity(passport?.isPresented == true ? 0 : 1)
         }
-        .overlay { bottomControls.opacity(passport?.isPresented == true ? 0 : 1) }
+        .overlay { bottomControls.environment(peaks).opacity(passport?.isPresented == true ? 0 : 1) }
         // A new day: worn ways fade a level for every 30 days without a trip.
         .onChange(of: WornDay.number(for: date)) { updateWorn() }
         // Ferry and train build (owner's C2): a tap on a worn road, railway or ferry wake opens its sheet.
@@ -407,6 +419,11 @@ struct WorldMapHome: View {
             let tagged = WorldNameTagLayout.shown(shownMarkers.map { marker in
                 (marker.id, viewport.screenPoint(for: marker.point, in: size), store.worldShownName(of: marker))
             })
+            if WorldPeaksFeature.isOn {
+                WorldPeakLayer(store: store, explore: explore, model: peaks, viewport: viewport, size: size, companion: point,
+                               places: peakPlaces(viewport: viewport, size: size, companion: point, tagged: tagged),
+                               barPlacement: barPlacement)
+            }
             ForEach(shownMarkers) { marker in
                 WorldMapMarkerView(marker: marker, resolvedName: store.worldPlaces.eatingNames[marker.id], showsTag: tagged.contains(marker.id),
                                    onOpen: { open(marker) }, onCustomize: { customizing = marker })
@@ -435,6 +452,22 @@ struct WorldMapHome: View {
                 }
             }
         }
+    }
+
+    /// The room the homes, the kept places with their tags, the photo prints on the map and the friends beside Sprout take,
+    /// for ``WorldPeakLayer`` to keep clear of.
+    private func peakPlaces(viewport: MapViewport, size: CGSize, companion: CGPoint, tagged: Set<UUID>) -> [CGRect] {
+        let door = store.householdHouseHome
+        let homes = store.worldHomes.bases.map { place in
+            WorldPeakControls.home(at: viewport.screenPoint(for: place.point, in: size),
+                                   house: place.kind == .home ? WorldHomesLayer.house(for: place.id, door: door, household: "") : nil)
+        }
+        let kept = shownMarkers.flatMap { marker in
+            WorldPeakControls.place(at: viewport.screenPoint(for: marker.point, in: size),
+                                    tag: tagged.contains(marker.id) ? store.worldShownName(of: marker) : nil)
+        }
+        let prints = (shownPhotoPlaces + tripPhotoPlaces).map { WorldPeakControls.square(48, at: viewport.screenPoint(for: $0.point, in: size)) }
+        return homes + kept + prints + WorldPeakControls.friends(nearbyFriends.count, beside: companion)
     }
 
     /// Sprout at `point` (its body in `hop`'s pose) with its friends beside it, its extras and its travel look.
@@ -491,6 +524,7 @@ struct WorldMapHome: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
                 WorldStatusPlate(status: WorldStatus.current(store: store, date: date)) { onOpen(.today) }
+                    .worldPeaksKeepClear(.status, peaks)
                     .worldHomeGlide(.plate, in: homeGlideSpace)
                 Spacer(minLength: 0)
                 if showsPrints && duo.foldX == nil {
@@ -501,6 +535,7 @@ struct WorldMapHome: View {
                         .frame(width: duo.isOuter ? WorldPhotoPrints.size.width * 0.8 : nil,
                                height: duo.isOuter ? WorldPhotoPrints.size.height * 0.8 : nil, alignment: .topTrailing)
                         .padding(.trailing, duo.isOuter ? 0 : -2)
+                        .worldPeaksKeepClear(.prints, peaks)
                 }
             }
             HouseholdTableAskSlot(household: store.household, see: seeTable)
@@ -524,6 +559,7 @@ struct WorldMapHome: View {
             if airportHome.banner == nil { WorldLayoverPlate(store: store, date: date) }
             TapToConnectPlate()
         }
+        .worldPeaksKeepClear(.column, peaks)
         .modifier(RoadTripQuestionRefresh(store: store, isFrontmost: isFrontmost && scenePhase == .active))
         // Its end (`rt-end`, PR 4): a quiet trip ended and the numbers worked out, and the summary card shown once.
         .modifier(RoadTripSummaryPresenter(store: store, isFrontmost: isFrontmost && scenePhase == .active))
@@ -540,6 +576,7 @@ struct WorldMapHome: View {
             WorldPhotoPrints(store: store, arrangement: .wall(foldX: foldX, showsRight: !stampBannerShowing && airportHome.banner == nil),
                              onOpen: openPrint)
                 .worldHomeGlide(.prints, in: homeGlideSpace)
+                .worldPeaksKeepClear(.prints, peaks)
                 .padding(.top, 14)
                 .onAppear { store.makeRoomForDuoPrints() }
         }
@@ -587,6 +624,7 @@ struct WorldMapHome: View {
                     }
                 }
             }
+            .worldPeaksKeepClear(.buttons, peaks)
             .padding(controlsLead ? .leading : .trailing, duo.cornerTrailing)
             .padding(.bottom, duo.cornerLift)
             if let loggedWalk {
@@ -704,7 +742,7 @@ struct WorldMapHome: View {
         let ride = WorldRideLine.drawn(isCycling: isCycling, readings: rideReadings, isDecoy: store.duressSessionActive)
         let staged = WorldRideTestScenes.clearing(along: ride + (WorldRideTestScenes.keepsRide ? savedLines.flatMap { $0 } : []))
         let demo = WorldRoadTestScenes.isOn(decoy: store.duressSessionActive)
-        let wornScene = wornTestScene
+        let wornScene = wornTestScene ?? trailScene
         // A worn path replaces the saved trail where they overlap (owner's call 3); the walk's guide line and a ride
         // in progress stay whole. Zoomed out the trodden tier isn't drawn, so the trail isn't cut there either.
         let zoomedOut = geometry.viewport.map { WorldExploreSelection.isZoomedOut($0) } ?? false
@@ -747,8 +785,25 @@ struct WorldMapHome: View {
     /// Works the worn paths and frequent roads out again (off the main actor; "Show worn paths" is read here, so the
     /// switch takes effect when Home comes back to the front).
     private func updateWorn() {
-        worn.update(store.wornWaysRequest(trails: savedLines, trailStamp: savedLinesStamp), store: store)
+        var request = store.wornWaysRequest(trails: savedLines, trailStamp: savedLinesStamp)
+        request.hiking = hiking.trails
+        request.hiking.land = store.worldFog.atlas.mapLand
+        worn.update(request, store: store)
+        let here = UITestSupport.homeMapPlace ?? store.worldLocation.latest?.point ?? WorldPlacesTestScenes.laurelhurst
+        trailScene = WorldTrailTestScenes.scene(request.hiking, around: here, today: request.today, decoy: store.duressSessionActive)
         updateSubwayHops()
+    }
+
+    /// The topographic cells Home's view touches; none with ``WorldTrailsFeature`` off, when nothing is read.
+    private var trailCells: Set<WorldTrailNet.Cell> {
+        guard WorldTrailsFeature.isOn, let viewport = geometry.viewport else { return [] }
+        return WorldTrailsModel.cells(in: viewport)
+    }
+
+    /// What the hiking trails are read for: the view's cells, a decoy's start or end, and the downloads, since a
+    /// square may have come with them.
+    private var trailsSource: [Int] {
+        [trailCells.hashValue, store.duressSessionActive ? 1 : 0, store.worldFog.atlas.mapRegionsChange, isFrontmost ? 1 : 0]
     }
 
     /// Reads the kept subway hops again (owner 2026-11-21): none in a decoy, nor while "Show worn paths" is off.
