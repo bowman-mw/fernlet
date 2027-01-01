@@ -41,6 +41,12 @@
             "value" : "Argile"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Argila"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mousse"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Musgo"
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Prune"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ameixa"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mar"
           }
         },
         "vi" : {
@@ -257,6 +281,12 @@
             "value" : "Soleil"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sol"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bouleau"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bétula"
           }
         },
         "vi" : {
@@ -365,6 +401,12 @@
             "value" : "Cerisier"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerejeira"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -419,6 +461,12 @@
             "value" : "Chêne"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carvalho"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -471,6 +519,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noyer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nogueira"
           }
         },
         "vi" : {

@@ -41,6 +41,12 @@
             "value" : "Annuler"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cancelar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -95,6 +101,12 @@
             "value" : "Continuer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -144,6 +156,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "OK"
@@ -203,6 +221,12 @@
             "value" : "Réinitialiser le verrouil­lage"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redefinir bloqueio do app"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -255,6 +279,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Déverrouiller"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloquear"
           }
         },
         "vi" : {
@@ -311,6 +341,12 @@
             "value" : "Déverrouil­lage biométrique (facultatif)"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloqueio biométrico (opcional)"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -363,6 +399,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Biométrie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biometria"
           }
         },
         "vi" : {
@@ -419,6 +461,12 @@
             "value" : "Choisis un type de verrouil­lage"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha um tipo de bloqueio"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -471,6 +519,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Confirmer le NIP"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confirmar PIN"
           }
         },
         "vi" : {
@@ -527,6 +581,12 @@
             "value" : "Confirmer le mot de passe"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confirmar senha"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -579,6 +639,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Réessaie dans %1$lld h %2$lld min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tente de novo em %1$lld h %2$lld min"
           }
         },
         "vi" : {
@@ -635,6 +701,12 @@
             "value" : "Réessaie dans %1$lld min %2$lld s"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tente de novo em %1$lld min %2$lld s"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -687,6 +759,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Réessaie dans %lld s"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tente de novo em %lld s"
           }
         },
         "vi" : {
@@ -743,6 +821,12 @@
             "value" : "Créer un NIP"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Criar PIN"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -795,6 +879,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Créer un mot de passe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Criar senha"
           }
         },
         "vi" : {
@@ -851,6 +941,12 @@
             "value" : "code"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "código"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -903,6 +999,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "mot de passe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "senha"
           }
         },
         "vi" : {
@@ -959,6 +1061,12 @@
             "value" : "NIP à 4 chiffres"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN de 4 dígitos"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1011,6 +1119,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "NIP à 6 chiffres"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN de 6 dígitos"
           }
         },
         "vi" : {
@@ -1067,6 +1181,12 @@
             "value" : "J’ai compris : configurer le verrouil­lage"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entendi, configurar bloqueio"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1119,6 +1239,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "C’est aussi vrai si cet iPhone est effacé, si sa Secure Enclave est réinitialisée ou s’il est restauré sur un appareil de remplacement. La clé se trouve dans la Secure Enclave de cet appareil et ne la quitte jamais."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O mesmo vale se este iPhone for apagado, tiver o Secure Enclave redefinido ou for restaurado em um hardware de substituição. A chave fica dentro do Secure Enclave deste dispositivo e nunca sai dele."
           }
         },
         "vi" : {
@@ -1175,6 +1301,12 @@
             "value" : "Si tu oublies ton code, ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet ne pourront plus jamais être ouverts. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée dans « Confiden­tialité et données », elle garde une copie chiffrée que tu peux restaurer après une réinitialisation, avant d’ajouter de nouvelles entrées."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se você esquecer seu código, seu diário, seu histórico do ciclo e seus registros de intimidade salvos no Fernlet não poderão mais ser abertos. Tudo o que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado em “Privacidade e dados”, ele guarda uma cópia criptografada que você pode restaurar depois de uma redefinição, antes de adicionar novos registros."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1227,6 +1359,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Avant de définir un code"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Antes de definir um código"
           }
         },
         "vi" : {
@@ -1283,6 +1421,12 @@
             "value" : "Définis un code seulement si tu es ^[certain](inflect: true) de t’en souvenir."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Só defina um código se você estiver ^[seguro](inflect: true) de que vai se lembrar dele."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1335,6 +1479,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Active la sauvegarde scellée pour le journal, le cycle et le journal d’intimité dans « Confiden­tialité et données » pour garder une copie chiffrée qui survit. Les notes de la boîte à soucis ne sont jamais sauvegardées et sont toujours perdues."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ative o backup lacrado do diário, do ciclo e dos registros de intimidade em “Privacidade e dados” para manter uma cópia criptografada que sobrevive. As notas da caixa de preocupações nunca entram no backup e sempre se perdem."
           }
         },
         "vi" : {
@@ -1391,6 +1541,12 @@
             "value" : "Il n’existe aucun moyen de récupé­ration"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não há como recuperar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1443,6 +1599,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ peut encore ouvrir tes notes sur cet appareil et réparer sa clé. Essaie ça d’abord : la réinitialisation détruit cette copie qui reste."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ainda pode abrir suas notas neste dispositivo e reparar a chave. Tente isso primeiro: a redefinição destrói essa cópia que restou."
           }
         },
         "vi" : {
@@ -1499,6 +1661,12 @@
             "value" : "Ton code était correct. La clé de la Secure Enclave de cet appareil, la seule chose qui peut ouvrir tes notes scellées de journal, de cycle et d’intimité, a disparu. Réinitialiser le verrouil­lage de l’app ne ramène pas ces notes; ça efface le verrouil­lage pour que tu puisses utiliser Fernlet de nouveau."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu código estava correto. A chave do Secure Enclave deste dispositivo, a única coisa capaz de abrir suas notas lacradas do diário, do ciclo e de intimidade, não existe mais. Redefinir o bloqueio do app não traz essas notas de volta; só remove o bloqueio para você poder usar o Fernlet de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1551,6 +1719,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les données scellées ne peuvent pas être ouvertes sur cet appareil"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os dados lacrados não podem ser abertos neste dispositivo"
           }
         },
         "vi" : {
@@ -1607,6 +1781,12 @@
             "value" : "Déverrouiller avec %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloquear com %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1659,6 +1839,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Confirmer le mot de passe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confirmar senha"
           }
         },
         "vi" : {
@@ -1715,6 +1901,12 @@
             "value" : "Mot de passe"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Senha"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1767,6 +1959,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Configurer le verrouil­lage"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configurar bloqueio do app"
           }
         },
         "vi" : {
@@ -1823,6 +2021,12 @@
             "value" : "Fernlet a déplacé la clé de ton journal, de ton historique du cycle et de tes entrées d’intimité scellés dans la Secure Enclave de cet iPhone, d’où elle ne peut pas être copiée hors de l’appareil. Ces entrées sont maintenant perdues si cet iPhone est effacé, si sa Secure Enclave est réinitialisée ou s’il est restauré sur un appareil de remplacement, même avec le bon code. Active la sauvegarde scellée dans « Confiden­tialité et données » pour garder une copie chiffrée qui survit."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet moveu a chave do seu diário, do seu histórico do ciclo e dos seus registros de intimidade lacrados para o Secure Enclave deste iPhone, de onde ela não pode ser copiada para fora do dispositivo. Agora esses registros se perdem se este iPhone for apagado, tiver o Secure Enclave redefinido ou for restaurado em um hardware de substituição, mesmo com o código certo. Ative o backup lacrado em “Privacidade e dados” para manter uma cópia criptografada que sobrevive."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1875,6 +2079,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton code est maintenant lié à cet iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu código agora está vinculado a este iPhone"
           }
         },
         "vi" : {
@@ -1931,6 +2141,12 @@
             "value" : "Trop de tentatives échouées"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas tentativas incorretas"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1983,6 +2199,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucune authentification biométrique disponible sur cet appareil."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo não tem autenticação biométrica disponível."
           }
         },
         "vi" : {
@@ -2039,6 +2261,12 @@
             "value" : "Supprimer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apagar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2091,6 +2319,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld sur %2$lld chiffres entrés"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld de %2$lld dígitos inseridos"
           }
         },
         "vi" : {
@@ -2147,6 +2381,12 @@
             "value" : "Protège ton journal, ton cycle, tes notes d’intimité et ta boîte à soucis."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protege seu diário, seu ciclo, suas notas de intimidade e sua caixa de preocupações."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2199,6 +2439,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés définitivement. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée, restaure-la ensuite à partir de « Confiden­tialité et données », avant d’ajouter de nouvelles entrées."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu diário, seu histórico do ciclo e seus registros de intimidade salvos no Fernlet serão apagados para sempre. Tudo o que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado, restaure-o depois em “Privacidade e dados”, antes de adicionar novos registros."
           }
         },
         "vi" : {
@@ -2255,6 +2501,12 @@
             "value" : "Réinitialiser le verrouil­lage?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redefinir bloqueio do app?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2307,6 +2559,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ça supprime aussi les lieux que tu as visités."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Isso também apaga os lugares por onde você andou."
           }
         },
         "vi" : {
@@ -2363,6 +2621,12 @@
             "value" : "Ton verrouil­lage de l’app et ses notes ont été détruits, mais l’espace scellé n’a pas pu être recréé. Relance Fernlet."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O bloqueio do app e as notas dele foram destruídos, mas não foi possível recriar o armazenamento lacrado. Feche e abra o Fernlet de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2415,6 +2679,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Verrouil­lage réinitialisé"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloqueio do app redefinido"
           }
         },
         "vi" : {
@@ -2471,6 +2741,12 @@
             "value" : "Tu dois réinitialiser le verrouil­lage de l’app pour continuer. Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você precisa redefinir o bloqueio do app para continuar. Seu diário, seu histórico do ciclo e seus registros de intimidade salvos no Fernlet serão apagados."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2523,6 +2799,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Activer %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ativar %@"
           }
         },
         "vi" : {
@@ -2579,6 +2861,12 @@
             "value" : "%@ te permet de déverrouiller rapidement sans entrer ton code. Ton code reste requis pour modifier les réglages de verrouil­lage."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Com %@, você desbloqueia rápido, sem digitar o código. O código continua sendo exigido para alterar os ajustes de bloqueio."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2631,6 +2919,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entre-le de nouveau pour confirmer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digite de novo para confirmar."
           }
         },
         "vi" : {
@@ -2687,6 +2981,12 @@
             "value" : "C’est fait"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tudo certo"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2739,6 +3039,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Choisis un mot de passe (de 8 à 64 caractères)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha uma senha (8–64 caracteres)."
           }
         },
         "vi" : {
@@ -2795,6 +3101,12 @@
             "value" : "Entre ton NIP à %lld chiffres."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digite seu PIN de %lld dígitos."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2847,6 +3159,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Certaines entrées sur cet iPhone ne peuvent pas être ouvertes. Ouvre l’onglet « Privé » pour les vérifier, puis définis un code."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alguns registros neste iPhone não podem ser abertos. Abra a aba “Privado” para revisá-los e depois defina um código."
           }
         },
         "vi" : {
@@ -2903,6 +3221,12 @@
             "value" : "Ouvre l’onglet « Privé » une fois, puis définis un code. C’est là que Fernlet vérifie les entrées déjà sur cet iPhone."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abra a aba “Privado” uma vez e depois defina um código. É lá que o Fernlet verifica os registros que já estão neste iPhone."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2955,6 +3279,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les codes ne correspondent pas. Réessaie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os códigos não coincidem. Tente de novo."
           }
         },
         "vi" : {
@@ -3011,6 +3341,12 @@
             "value" : "Fernlet ne peut pas vérifier les entrées de cet iPhone pour l’instant, alors le code n’a pas été défini. Réessaie dans un instant."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não consegue verificar os registros deste iPhone agora, então o código não foi definido. Tente de novo daqui a pouco."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3063,6 +3399,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "8 caractères ou plus, sécurité maximale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 ou mais caracteres, segurança máxima"
           }
         },
         "vi" : {
@@ -3119,6 +3461,12 @@
             "value" : "Mot de passe"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Senha"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3171,6 +3519,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Rapide, sécurité plus faible"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rápido, menos seguro"
           }
         },
         "vi" : {
@@ -3227,6 +3581,12 @@
             "value" : "NIP à 4 chiffres"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN de 4 dígitos"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3279,6 +3639,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bon équilibre entre rapidité et sécurité"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bom equilíbrio entre rapidez e segurança"
           }
         },
         "vi" : {
@@ -3335,6 +3701,12 @@
             "value" : "NIP à 6 chiffres"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN de 6 dígitos"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3387,6 +3759,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "RECOMMANDÉ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RECOMENDADO"
           }
         },
         "vi" : {
@@ -3443,6 +3821,12 @@
             "value" : "Configurer le verrouil­lage"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configurar bloqueio do app"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3495,6 +3879,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Verrouil­lage configuré. %@ n’a pas pu être activé : tu peux l’activer dans « Réglages → Verrouil­lage de l’app »."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O bloqueio do app está configurado. Não foi possível ativar %@: você pode fazer isso em Ajustes → Bloqueio do app."
           }
         },
         "vi" : {
@@ -3551,6 +3941,12 @@
             "value" : "Verrouil­lage configuré."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O bloqueio do app está configurado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3603,6 +3999,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tes entrées de journal, de cycle et de soucis sont ici."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu diário, seu ciclo e suas preocupações estão aqui."
           }
         },
         "vi" : {
@@ -3659,6 +4061,12 @@
             "value" : "Tes entrées de journal et de soucis sont ici."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu diário e suas preocupações estão aqui."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3711,6 +4119,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Pas encore de code, alors toute personne qui tient ton iPhone déverrouillé peut ouvrir ceci. Ajoutes-en un dans « Réglages »."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda não há código, então qualquer pessoa com seu iPhone desbloqueado em mãos pode abrir isto. Adicione um em “Ajustes”."
           }
         },
         "vi" : {
@@ -3767,6 +4181,12 @@
             "value" : "Privé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privado"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3819,6 +4239,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet ne peut pas ouvrir ceci pour l’instant. Réessaie dans un instant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não consegue abrir isto agora. Tente de novo daqui a pouco."
           }
         },
         "vi" : {
@@ -3875,6 +4301,12 @@
             "value" : "Déverrouiller"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloquear"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3927,6 +4359,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvre tes entrées privées. Aucun code n’est nécessaire."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre seus registros privados. Não é preciso código."
           }
         },
         "vi" : {
@@ -3983,6 +4421,12 @@
             "value" : "La clé de cet iPhone pour tes entrées privées a disparu, alors elles ne peuvent pas être ouvertes ici. La réinitialisation vide « Privé » pour que tu puisses l’utiliser de nouveau. Elle ne ramène pas ces entrées, mais si la sauvegarde scellée est activée, tu peux la restaurer ensuite à partir de « Confiden­tialité et données », avant d’ajouter de nouvelles entrées."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A chave deste iPhone para seus registros privados não existe mais, então eles não podem ser abertos aqui. A redefinição limpa o “Privado” para você poder usá-lo de novo. Ela não traz esses registros de volta, mas, se o backup lacrado estiver ativado, você pode restaurá-lo depois em “Privacidade e dados”, antes de adicionar novos registros."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4019,6 +4463,12 @@
             "value" : "%1$@ %2$@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4050,6 +4500,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@ %2$@"
@@ -4180,6 +4636,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Resta %lld tentativa antes do bloqueio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Restam %lld tentativas antes do bloqueio"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4232,6 +4706,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vérifi­cation de ton code"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verificando seu código"
           }
         },
         "vi" : {
@@ -4288,6 +4768,12 @@
             "value" : "%@ est en pause après trop d’essais. Utilise ton code."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está em pausa depois de muitas tentativas. Use seu código."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4340,6 +4826,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La reconnaissance avec %@ a échoué. Essaie ton code."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ não reconheceu você. Tente seu código."
           }
         },
         "vi" : {
@@ -4396,6 +4888,12 @@
             "value" : "Ton code était correct, mais les données scellées ne peuvent plus être ouvertes sur cet appareil. Entre-le une fois de plus pour confirmer."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu código estava correto, mas os dados lacrados não podem mais ser abertos neste dispositivo. Digite-o mais uma vez para confirmar."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4448,6 +4946,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton code était correct, mais la clé de cet appareil pour les données scellées a disparu. Essaie %@ : ça peut encore les ouvrir et la réparer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu código estava correto, mas a chave deste dispositivo para os dados lacrados não existe mais. Tente %@: assim ainda é possível abrir e reparar a chave."
           }
         },
         "vi" : {
@@ -4504,6 +5008,12 @@
             "value" : "Réinitialisation requise."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redefinição necessária."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4556,6 +5066,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trop de tentatives. Une réinitialisation est requise."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas tentativas. É preciso redefinir."
           }
         },
         "vi" : {
@@ -4612,6 +5128,12 @@
             "value" : "Entre ton %@ pour continuer."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para continuar, digite: %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4664,6 +5186,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Verrouil­lage Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloqueio do Fernlet"
           }
         },
         "vi" : {
@@ -4720,6 +5248,12 @@
             "value" : "Ta sauvegarde scellée sera restaurée une fois que tu auras continué."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu backup lacrado será restaurado depois que você continuar."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4772,6 +5306,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Cet iPhone contient des entrées qui ont été chiffrées sur un autre iPhone, ou avant que cet iPhone soit effacé. La clé qui les ouvrait ne quitte jamais l’iPhone où elle a été créée, alors personne ne peut les ouvrir maintenant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone tem registros que foram criptografados em outro iPhone, ou antes de este iPhone ser apagado. A chave que os abria nunca sai do iPhone em que foi criada, então ninguém consegue abri-los agora."
           }
         },
         "vi" : {
@@ -4828,6 +5368,12 @@
             "value" : "Entrées du cycle : %lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registros do ciclo: %lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4880,6 +5426,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entrées d’intimité : %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registros de intimidade: %lld"
           }
         },
         "vi" : {
@@ -4936,6 +5488,12 @@
             "value" : "Entrées de journal : %lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registros do diário: %lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4988,6 +5546,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Autres entrées privées : %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Outros registros privados: %lld"
           }
         },
         "vi" : {
@@ -5044,6 +5608,12 @@
             "value" : "Entrées de la boîte à soucis : %lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registros da caixa de preocupações: %lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5096,6 +5666,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet a déplacé tes anciennes notes de cycle dans ton historique du cycle. Celles-ci ne peuvent pas être ouvertes sur cet iPhone, alors elles n’ont pas été déplacées. Personne ne peut les ouvrir maintenant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet moveu suas notas anteriores do ciclo para o histórico do ciclo. Estas não podem ser abertas neste iPhone, então ficaram para trás. Ninguém consegue abri-las agora."
           }
         },
         "vi" : {
@@ -5152,6 +5728,12 @@
             "value" : "Anciennes notes de cycle : %lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notas anteriores do ciclo: %lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5204,6 +5786,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les retirer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Removê-las"
           }
         },
         "vi" : {
@@ -5260,6 +5848,12 @@
             "value" : "Certaines anciennes notes de cycle ne peuvent pas être ouvertes ici"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algumas notas anteriores do ciclo não podem ser abertas aqui"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5312,6 +5906,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entrées enregistrées pendant que « Privé » était fermé"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registros salvos enquanto o “Privado” estava fechado"
           }
         },
         "vi" : {
@@ -5368,6 +5968,12 @@
             "value" : "Plus tard"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agora não"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5422,6 +6028,12 @@
             "value" : "Les retirer et ouvrir « Privé »"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remover e abrir “Privado”"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5474,6 +6086,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Certaines entrées ne peuvent pas être ouvertes ici"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alguns registros não podem ser abertos aqui"
           }
         },
         "vi" : {

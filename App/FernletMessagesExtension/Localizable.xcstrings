@@ -41,6 +41,12 @@
             "value" : "Parcourir ta bibliothèque"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ver sua biblioteca"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Parcourir tes recettes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ver suas receitas"
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Parcourir tes entraî­nements"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ver seus treinos"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vérifier dans Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar no Fernlet"
           }
         },
         "vi" : {
@@ -287,6 +311,12 @@
             "value" : "Partager"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartilhar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -371,6 +401,12 @@
             "value" : "Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -423,6 +459,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Notes incluses"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Com notas"
           }
         },
         "vi" : {
@@ -479,6 +521,12 @@
             "value" : "S’ouvre dans Fernlet sur iPhone"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre no Fernlet no iPhone"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -531,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Plan Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plano do Fernlet"
           }
         },
         "vi" : {
@@ -587,6 +641,12 @@
             "value" : "Recette Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receita do Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -639,6 +699,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Sélectionné"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selecionado"
           }
         },
         "vi" : {
@@ -695,6 +761,12 @@
             "value" : "Fernlet : %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet: %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -749,6 +821,12 @@
             "value" : "Recette Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receita do Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -801,6 +879,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entraî­nement Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Treino do Fernlet"
           }
         },
         "vi" : {
@@ -917,6 +1001,12 @@
             "value" : "Fernlet n’a pas pu ouvrir cette recette pour la vérifi­cation."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu abrir esta receita para revisão."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -969,6 +1059,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a pas pu ouvrir ce plan d’entraî­nement pour la vérifi­cation."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu abrir este plano de treino para revisão."
           }
         },
         "vi" : {
@@ -1025,6 +1121,12 @@
             "value" : "Fernlet n’a pas pu préparer cet élément pour la vérifi­cation."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu preparar este item para revisão."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1077,6 +1179,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a pas pu préparer cette recette pour la vérifi­cation."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu preparar esta receita para revisão."
           }
         },
         "vi" : {
@@ -1133,6 +1241,12 @@
             "value" : "Fernlet n’a pas pu préparer ce plan d’entraî­nement pour la vérifi­cation."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu preparar este plano de treino para revisão."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1185,6 +1299,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Affiche tout le catalogue limité de Fernlet pour Messages."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra todo o catálogo limitado do Fernlet para o Mensagens."
           }
         },
         "vi" : {
@@ -1241,6 +1361,12 @@
             "value" : "Ajoute l’élément Fernlet sélectionné à cette conversation Messages."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adiciona o item do Fernlet selecionado a esta conversa do Mensagens."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1293,6 +1419,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvre Fernlet pour vérifier cet élément avant de l’enregis­trer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre o Fernlet para revisar este item antes de salvar."
           }
         },
         "vi" : {
@@ -1349,6 +1481,12 @@
             "value" : "Aucun élément n’a été enregistré ni importé."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum item foi salvo nem importado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1401,6 +1539,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les données du message ne sont pas prises en charge ou sont invalides."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os dados da mensagem não são compatíveis ou são inválidos."
           }
         },
         "vi" : {
@@ -1457,6 +1601,12 @@
             "value" : "Impossible d’ouvrir cet élément Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não é possível abrir este item do Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1509,6 +1659,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Recettes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receitas"
           }
         },
         "vi" : {
@@ -1565,6 +1721,12 @@
             "value" : "Entraî­nements"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Treinos"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1617,6 +1779,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a pas pu lire la vérifi­cation du transport Messages."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu ler a verificação de transporte do Mensagens."
           }
         },
         "vi" : {
@@ -1673,6 +1841,12 @@
             "value" : "Fernlet n’a pas pu préparer la vérifi­cation du transport Messages."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu preparar a verificação de transporte do Mensagens."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1725,6 +1899,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La vérifi­cation du transport Messages est trop volumineuse."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A verificação de transporte do Mensagens é grande demais."
           }
         },
         "vi" : {
@@ -1781,6 +1961,12 @@
             "value" : "Choisis une date dans Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha uma data no Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1833,6 +2019,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Recette Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receita do Fernlet"
           }
         },
         "vi" : {
@@ -1889,6 +2081,12 @@
             "value" : "Recette Fernlet · note incluse"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receita do Fernlet · nota incluída"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1941,6 +2139,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Prévu : %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agendado para %@"
           }
         },
         "vi" : {
@@ -1997,6 +2201,12 @@
             "value" : "Plan d’entraî­nement Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plano de treino do Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2049,6 +2259,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Plan d’entraî­nement Fernlet · %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plano de treino do Fernlet · %@"
           }
         },
         "vi" : {
@@ -2176,6 +2392,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld ingrediente"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld ingredientes"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2228,6 +2462,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Note : %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nota: %@"
           }
         },
         "vi" : {
@@ -2284,6 +2524,12 @@
             "value" : "Parties : %1$@\n%2$@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partes: %1$@\n%2$@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2336,6 +2582,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ · Sans note de recette"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Sem nota da receita"
           }
         },
         "vi" : {
@@ -2458,6 +2710,24 @@
                 "stringUnit" : {
                   "state" : "needs_review",
                   "value" : "%lld portions"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld porção"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld porções"
                 }
               }
             }
@@ -2588,6 +2858,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld passo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld passos"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2640,6 +2928,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ · Note incluse"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Nota incluída"
           }
         },
         "vi" : {
@@ -2696,6 +2990,12 @@
             "value" : "Rechercher des recettes"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar receitas"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2748,6 +3048,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Rechercher un plan"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar planos de treino"
           }
         },
         "vi" : {
@@ -2804,6 +3110,12 @@
             "value" : "Fernlet n’a pas pu lire ton catalogue Messages. Ouvre Fernlet et réessaie."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu ler seu catálogo do Mensagens. Abra o Fernlet e tente de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2856,6 +3168,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Choisis une recette à partager."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha uma receita para compartilhar."
           }
         },
         "vi" : {
@@ -2912,6 +3230,12 @@
             "value" : "Choisis un plan d’entraî­nement à partager."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha um plano de treino para compartilhar."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2964,6 +3288,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvre Fernlet pour préparer des éléments pour Messages."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abra o Fernlet para preparar itens para o Mensagens."
           }
         },
         "vi" : {
@@ -3020,6 +3350,12 @@
             "value" : "Fernlet n’a pas pu insérer cet élément."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu inserir este item."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3072,6 +3408,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvre Fernlet pour vérifier cet élément."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abra o Fernlet para revisar este item."
           }
         },
         "vi" : {
@@ -3128,6 +3470,12 @@
             "value" : "Ouverture de Fernlet pour la vérifi­cation…"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrindo o Fernlet para revisão…"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3182,6 +3530,12 @@
             "value" : "Trop long pour une carte, donc joint comme fichier de recette Fernlet."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Longa demais para um cartão, então vai anexada como arquivo de receita do Fernlet."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3234,6 +3588,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Recette insérée."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receita inserida."
           }
         },
         "vi" : {
@@ -3320,6 +3680,12 @@
             "value" : "L’espace de stockage partagé de Fernlet n’est pas disponible."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O armazenamento compartilhado do Fernlet não está disponível."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3374,6 +3740,12 @@
             "value" : "Trop long pour une carte, donc joint comme fichier d’entraî­nement Fernlet."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Longo demais para um cartão, então vai anexado como arquivo de treino do Fernlet."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3426,6 +3798,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Plan d’entraî­nement inséré."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plano de treino inserido."
           }
         },
         "vi" : {
@@ -3512,6 +3890,12 @@
             "value" : "Partager une recette Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartilhar uma receita do Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3564,6 +3948,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Partager un entraî­nement Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartilhar um treino do Fernlet"
           }
         },
         "vi" : {
@@ -3620,6 +4010,12 @@
             "value" : "Partager une recette"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartilhar uma receita"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3672,6 +4068,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Partager un entraî­nement"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartilhar um treino"
           }
         },
         "vi" : {
@@ -3794,6 +4196,24 @@
                 "stringUnit" : {
                   "state" : "needs_review",
                   "value" : "%lld exercices"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercício"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercícios"
                 }
               }
             }
@@ -3924,6 +4344,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld treino"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld treinos"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3976,6 +4414,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ · Notes incluses"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Notas incluídas"
           }
         },
         "vi" : {
@@ -4032,6 +4476,12 @@
             "value" : "%@ · Charges incluses"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Pesos incluídos"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4084,6 +4534,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Terminés"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Concluídos"
           }
         },
         "vi" : {
@@ -4140,6 +4596,12 @@
             "value" : "Part sans les charges ni les notes. Pour inclure tes charges, partage-le à partir de « Bouger »."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vai sem pesos nem notas. Para incluir seus pesos, compartilhe em “Movimento”."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4192,6 +4654,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Part sans les charges, les notes ni les lignes que Fernlet ne reconnaît pas. Pour choisir ce qui part, partage-le à partir de « Bouger »."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vai sem pesos, sem notas e sem as linhas que o Fernlet não reconhece. Para escolher o que vai, compartilhe em “Movimento”."
           }
         },
         "vi" : {
@@ -4248,6 +4716,12 @@
             "value" : "Prévus"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planejados"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4300,6 +4774,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Part sans les charges."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vai sem pesos."
           }
         },
         "vi" : {
