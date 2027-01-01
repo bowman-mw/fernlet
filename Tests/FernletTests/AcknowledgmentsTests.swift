@@ -185,7 +185,7 @@ struct AcknowledgmentsTests {
     @Test func theMapDataSectionCreditsTheDownloadedRegions() throws {
         let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
         #expect(screen.contains("With Download maps on, Fernlet downloads map regions from maps.fernlet.com."))
-        #expect(screen.contains("highways and main roads come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL"))
+        #expect(screen.contains("highways, main roads, mountain peaks and park outlines come from OpenStreetMap too, © OpenStreetMap contributors, under the ODbL"))
         #expect(screen.contains("from the releases of Fernlet's source repository"))
         let notice = try RepoRoot.source("NOTICE").split(whereSeparator: \.isWhitespace).joined(separator: " ")
         #expect(notice.contains("the app downloads from maps.fernlet.com when Download maps is on"))
@@ -194,19 +194,72 @@ struct AcknowledgmentsTests {
         for text in [screen, notice] { #expect(!text.contains("never downloads map data")) }
     }
 
-    /// The land heights bundled in `WorldHeights.pack` are NOAA's ETOPO 2022: the screen carries the approved short
-    /// line in the Map data section, in English and both Spanish copies, and NOTICE carries NOAA's citation, the
-    /// public-domain dedication and what Fernlet changed. A person checks the wording and the licence before launch.
+    /// The topographic squares (the Apple Watch's map, Home's trails) carry OpenStreetMap's lines and heights that are
+    /// Copernicus's or the US Geological Survey's. The screen credits them only where the squares are switched on,
+    /// with the Copernicus DEM's two notices, its sentence on liability and the Survey's credit word for word; the
+    /// paragraph has Spanish in all three copies; NOTICE carries the same notices and names the public copy. The land
+    /// files' heights are NOAA's, which NOTICE says beside their OpenStreetMap peaks and parks. A person checks the
+    /// wording and the licences before launch.
+    @Test func theMapDataSectionCreditsTheTopographicSquaresWhereTheyAreOn() throws {
+        let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
+        let map = try #require(screen.range(of: "private var mapDataSection"))
+        let end = try #require(screen.range(of: "private var airportsSection"))
+        #expect(screen[map.lowerBound..<end.lowerBound].contains("if WatchTopoFeature.isOn { topoCredit }"))
+        let tail = "provided under COPERNICUS by the European Union and ESA; all rights reserved"
+        let holders = "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018"
+        let noLiability = "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus"
+        let liability = "\(noLiability) WorldDEM-30. \(noLiability) WorldDEM-90."
+        #expect(AcknowledgmentsView.topoNotices == [
+            "produced using Copernicus WorldDEM-30 \(holders) \(tail)",
+            "produced using Copernicus WorldDEM-90 \(holders) \(tail)",
+            liability,
+            "Credit: U.S. Geological Survey",
+        ])
+        let catalog = try RepoRoot.source("App/Fernlet/Localizable.xcstrings")
+        let entry = try #require(catalog.range(of: "\n    \"The Apple Watch's topographic map and the hiking trails on the Home map come from"))
+        let rest = catalog[entry.upperBound...]
+        let close = try #require(rest.range(of: "\n    },"))
+        let spanish = rest[..<close.lowerBound].components(separatedBy: "\"value\" : \"El mapa topográfico del Apple Watch y los senderos del mapa de inicio")
+        #expect(spanish.count == 4, "es, es-MX and es-419 each carry the Spanish paragraph")
+        let notice = try RepoRoot.source("NOTICE").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(notice.contains("Map data (the topographic squares the app downloads from maps.fernlet.com"))
+        #expect(notice.contains("produced using Copernicus WorldDEM-30 \(holders) \(tail)."))
+        #expect(notice.contains("produced using Copernicus WorldDEM-90 \(holders) \(tail)."))
+        #expect(notice.contains(liability) && notice.contains("https://github.com/bowman-mw/fernlet/releases/tag/world-topo-v1"))
+        #expect(notice.contains("Credit: U.S. Geological Survey") && notice.contains("Their heights are not OpenStreetMap's"))
+        #expect(notice.contains("Map data (the land files the app downloads from maps.fernlet.com when Download maps is on)"))
+        #expect(notice.contains("https://github.com/bowman-mw/fernlet/releases/tag/world-land-v1"))
+        #expect(notice.contains("Their heights are NOAA's ETOPO 2022") && notice.contains("Their named peaks and park outlines come from"))
+    }
+
+    /// The land heights, in `WorldHeights.pack` and finer in the land files, are NOAA's ETOPO 2022: the Map data section
+    /// carries the approved paragraph, NOAA's citation word for word, and the paragraph on each state's highest peak
+    /// (OpenStreetMap, checked against Wikidata), each with its Spanish in all three copies; NOTICE carries NOAA's
+    /// citation, the public-domain dedication and what Fernlet changed. A person checks the wording and the licence
+    /// before launch.
     @Test func theMapDataSectionCreditsTheLandHeights() throws {
         let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
         let map = try #require(screen.range(of: "private var mapDataSection"))
         let end = try #require(screen.range(of: "private var airportsSection"))
-        #expect(screen[map.lowerBound..<end.lowerBound].contains(#"paragraph(Text("Land heights: NOAA ETOPO 2022."))"#))
+        let section = screen[map.lowerBound..<end.lowerBound]
+        let heights = "The land heights that shade the World map come from ETOPO 2022, a model of the Earth's surface"
+        let peaks = "The highest peak of each state or province, with its name and height, comes from OpenStreetMap too"
+        #expect(section.contains("paragraph(Text(\"\(heights)") && section.contains("citation(Self.etopoCitation)"))
+        #expect(section.contains("it kept the land, reduced the heights to coarser grids and cut them into squares. A coarse copy travels inside the app; with Download maps on, finer heights come with the map regions."))
+        #expect(section.contains("paragraph(Text(\"\(peaks), © OpenStreetMap contributors, under the ODbL, and was checked against Wikidata."))
+        #expect(!screen.contains("Land heights: NOAA ETOPO 2022."), "the short line gave way to the paragraph")
+        #expect(AcknowledgmentsView.etopoCitation == "NOAA National Centers for Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global Relief Model. NOAA National Centers for Environmental Information. https://doi.org/10.25921/fd45-gt74")
         let catalog = try RepoRoot.source("App/Fernlet/Localizable.xcstrings")
-        let entry = try #require(catalog.range(of: #""Land heights: NOAA ETOPO 2022." : {"#))
-        let next = try #require(catalog.range(of: #""Landed. %@ hopped off the plane.""#))
-        let spanish = catalog[entry.upperBound..<next.lowerBound].components(separatedBy: "Alturas del terreno: NOAA ETOPO 2022.")
-        #expect(spanish.count == 4, "es, es-MX and es-419 each carry the approved Spanish line")
+        let spanish = [(heights, "Las alturas del terreno que dan relieve al mapa del Mundo vienen de ETOPO 2022"),
+                       (peaks, "El pico más alto de cada estado o provincia, con su nombre y su altura, también viene de OpenStreetMap")]
+        // Bounded: the two paragraphs.
+        for (english, start) in spanish {
+            let entry = try #require(catalog.range(of: "\n    \"\(english)"))
+            let rest = catalog[entry.upperBound...]
+            let close = try #require(rest.range(of: "\n    },"))
+            let copies = rest[..<close.lowerBound].components(separatedBy: "\"state\" : \"translated\",\n            \"value\" : \"\(start)")
+            #expect(copies.count == 4, "es, es-MX and es-419 each carry the approved Spanish of: \(english)")
+        }
         let notice = try RepoRoot.source("NOTICE").split(whereSeparator: \.isWhitespace).joined(separator: " ")
         #expect(notice.contains("Map data (the land heights, App/Fernlet/World/Atlas/WorldHeights.pack)"))
         #expect(notice.contains("ETOPO 2022 15 Arc-Second Global Relief Model") && notice.contains("https://doi.org/10.25921/fd45-gt74"))

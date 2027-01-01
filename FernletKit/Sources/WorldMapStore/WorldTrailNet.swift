@@ -3,10 +3,12 @@ import Foundation
 /// The hiking trails round a map's view, read from the topographic squares already on the iPhone (heights build plan,
 /// step 12) and cut into pieces of about ``pieceMetres``, so each piece can be worn by the walks along it.
 ///
-/// A trail here is OpenStreetMap's path, bridleway, steps or via ferrata (``WorldTopoMapLines/Kind/trail``), and a
-/// footway or a farm or forest road that a hiking route follows: much of the Appalachian Trail is mapped as a footway.
-/// No other footway or forest road, and no street. The squares store a trail cut at each cell's edge, so one trail on
-/// the ground may be several ``Way``s.
+/// A trail here is OpenStreetMap's path, bridleway, steps or via ferrata (``WorldTopoMapLines/Kind/trail``); a footway
+/// that has a name or that a hiking route follows (much of the Appalachian Trail is mapped as a footway, and many park
+/// trails are footways with a name and no route: the owner's decision, 2027-01-01); and a farm or forest road that a
+/// hiking route follows. The squares keep footways and cycleways as one kind, so a named cycleway or a named footpath
+/// in a town counts too. No footway with neither name nor route, no other forest road, and no street. The squares
+/// store a trail cut at each cell's edge, so one trail on the ground may be several ``Way``s.
 ///
 /// Public map data, the same on every phone. Nothing here is stored: it is read again whenever the map moves on.
 public nonisolated struct WorldTrailNet: Sendable {
@@ -100,11 +102,19 @@ public nonisolated struct WorldTrailNet: Sendable {
         self.init(ways: ways)
     }
 
-    /// Whether `way` is a hiking trail: a trail, or a footway or forest road with a hiking route on it.
+    /// Whether `way` is a hiking trail: a trail; a footway with a name or with a hiking route on it; or a forest road
+    /// with a hiking route on it.
     public static func isTrail(_ way: WorldTopoMapLines.Way) -> Bool {
-        switch way.kind {
+        isTrail(kind: way.kind, isNamed: way.name?.isEmpty == false, carriesRoute: !way.routes.isEmpty)
+    }
+
+    /// The rule of ``isTrail(_:)`` by itself: what a way of `kind` is, given whether it has a name and whether a hiking
+    /// route follows it.
+    public static func isTrail(kind: WorldTopoMapLines.Kind, isNamed: Bool, carriesRoute: Bool) -> Bool {
+        switch kind {
         case .trail: true
-        case .footway, .track: !way.routes.isEmpty
+        case .footway: isNamed || carriesRoute
+        case .track: carriesRoute
         default: false
         }
     }
