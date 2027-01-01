@@ -65,6 +65,16 @@ extension FernletStore {
         return logWorldWalk(walk, defaults: defaults)
     }
 
+    /// Drops the walk recording now, if any, logging nothing: its card (a "Walk done" one too), its hold on location and
+    /// its sealed file go. For a decoy opening or closing, and for Delete everything.
+    func dropWorldWalk() {
+        walkCard.remove()
+        guard worldWalk.isRecording else { return }
+        worldWalk.cancel()
+        worldLocation.stopWalk()
+        removeWorldWalkCheckpoint()
+    }
+
     /// Hands a reading to the walk recording now, and seals the walk so far when a checkpoint is due.
     func recordWorldWalk(_ fix: WorldFix) {
         guard worldWalk.isRecording else { return }
