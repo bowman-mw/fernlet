@@ -839,6 +839,43 @@ struct NoTrackingBoundaryTests {
         }
     }
 
+    /// Apple Maps' search by typed words (Docs/No-Tracking-Wall.md §4a, "Apple Maps (MapKit)", item 8; owner's pick 1,
+    /// 2027-01-01): the one request that sends Apple something the person typed, so it is pinned apart from the
+    /// points-of-interest lookups. Where it may be made, how often, and why.
+    private static let permittedAppleMapsSearches: [String: (count: Int, reasons: [String])] = [
+        "AppleMutedBaseMap.swift": (1, [
+            // ApplePlaceSearch: Settings › Home map › Offline maps › Add a place, on Return in its search field.
+            "Add a place: the words the person typed and submitted, with the area that screen's map shows; nothing of the answer is kept"
+        ])
+    ]
+
+    /// `MKLocalSearch.Request(` appears exactly where ``permittedAppleMapsSearches`` says, as many times, and no file
+    /// reaches Apple's other ways of searching or naming a point (search completions, geocoding).
+    @Test func appleMapsSearchesAreExactlyTheReviewedOnes() throws {
+        let repoRoot = Self.repoRoot()
+        var found: [String: Int] = [:], others: Set<String> = []
+        for root in Self.shippingSwiftRoots {
+            for url in Self.swiftFiles(under: root, repoRoot: repoRoot) {
+                let source = try String(contentsOf: url, encoding: .utf8)
+                let code = source.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+                let calls = code.reduce(0) { $0 + $1.components(separatedBy: "MKLocalSearch.Request(").count - 1 }
+                if calls > 0 { found[url.lastPathComponent] = calls }
+                // Bounded: the four spellings.
+                for spelling in ["MKLocalSearchCompleter", "MKGeocodingRequest", "MKReverseGeocodingRequest", "CLGeocoder"]
+                where code.contains(where: { $0.contains(spelling) }) {
+                    others.insert("\(url.lastPathComponent): \(spelling)")
+                }
+            }
+        }
+        let expected = Self.permittedAppleMapsSearches.mapValues(\.count)
+        #expect(found == expected,
+                "Apple Maps searches \(found) differ from the reviewed \(expected). A new search needs an entry here AND a line in Docs/No-Tracking-Wall.md §4a and the privacy policy, in the same commit.")
+        #expect(others.isEmpty, "\(others.sorted()): search completions send every keystroke to Apple, and geocoding sends it a point to name. Neither has a reviewed use.")
+        for (file, entry) in Self.permittedAppleMapsSearches {
+            #expect(entry.reasons.count == entry.count, "\(file): one reason per search")
+        }
+    }
+
     // MARK: - Shared iCloud, subscriptions and pushes (households)
 
     /// The one file that speaks CloudKit for households: sharing a zone, joining one, hearing of changes,

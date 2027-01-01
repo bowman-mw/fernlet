@@ -117,6 +117,29 @@ nonisolated enum OfflinePlaceStatus: Equatable, Sendable {
     case failed
 }
 
+/// What the topographic edition offers round a point, before anything downloads: the Add a place screen's question
+/// (``MapStoreKeeper/offer(round:)``).
+nonisolated enum OfflineOffer: Equatable, Sendable {
+    /// These squares exist round the point, each with the bytes the edition says it is. Never empty.
+    case squares([MapStoreSquare: Int])
+    /// The edition has no square round the point: there is no trail map to download.
+    case none
+    /// No edition could be read (none is here and Apple could not be asked, or did not answer), so nothing is known.
+    case unknown
+
+    /// The bytes of everything on offer; 0 when nothing is.
+    var bytes: Int {
+        guard case .squares(let squares) = self else { return 0 }
+        return squares.values.reduce(0) { $0 + max($1, 0) }
+    }
+
+    /// The squares on offer; none when nothing is.
+    var squares: Set<MapStoreSquare> {
+        guard case .squares(let squares) = self else { return [] }
+        return Set(squares.keys)
+    }
+}
+
 /// What the topographic download is doing now (``MapStoreTopoKeeper/state(now:)``).
 nonisolated enum OfflineRun: Equatable, Sendable {
     /// Nothing is under way.
@@ -141,6 +164,14 @@ nonisolated enum OfflinePlaceRules {
     static func squares(round point: GeoPoint) -> Set<MapStoreSquare> {
         guard point.isValid else { return [] }
         return MapStoreSquare.topo(within: MapStoreTopoKeeper.neighbourMetres, of: point)
+    }
+
+    /// What `edition` offers a place at `point`: those of its squares (``squares(round:)``) the edition has, with their
+    /// bytes, or ``OfflineOffer/none`` when it has none of them or the point is nowhere on the globe.
+    static func offer(round point: GeoPoint, in edition: MapStoreTopoEdition) -> OfflineOffer {
+        // Bounded: the squares round one point, at most seven degrees each way.
+        let pairs = squares(round: point).compactMap { square in edition.place(of: square).map { (square, $0.range.count) } }
+        return pairs.isEmpty ? .none : .squares(Dictionary(pairs, uniquingKeysWith: { first, _ in first }))
     }
 
     /// Sizes that add up: each place, in list order, takes the kept squares it needs that no earlier place took;

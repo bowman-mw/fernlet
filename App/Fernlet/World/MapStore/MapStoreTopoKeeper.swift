@@ -15,7 +15,7 @@ import WorldMapStore
 /// fetch, so nothing here holds a region or a land file back. The files are on the same shelf, so they are hidden and
 /// deleted with the regions. Squares are megabytes, so none is held in memory: ``square(_:)`` opens one when it is wanted.
 ///
-/// **What the Offline maps page reads.** ``state(now:)`` says whether a download is under way, how far its fetch is and
+/// **What the Offline maps page reads.** ``offer(round:)`` says what a place would bring before it is added, ``state(now:)`` says whether a download is under way, how far its fetch is and
 /// why the last one rests, ``pending(of:)`` which squares are still to come, and ``onChanged`` runs whenever either may
 /// have changed. None of it asks for anything.
 @MainActor
@@ -137,6 +137,25 @@ final class MapStoreTopoKeeper {
     func state(now: Date = Date()) -> OfflineRun {
         if let restsUntil, restsUntil > now { return .resting(unreachable: lastFailure == .unreachable) }
         return task == nil ? .idle : .fetching(part: part, offered: offered)
+    }
+
+    /// What the edition offers round `point`, for the Add a place screen before anything downloads. Reads the edition
+    /// that is here; Apple is asked for the newest only while ``mayAsk`` holds, once a launch as for a download, and
+    /// again when none is here. The map host is asked for nothing, and nothing is kept or waited for. Unknown where
+    /// the squares are off, in a decoy, and for a point nowhere on the globe.
+    func offer(round point: GeoPoint) async -> OfflineOffer {
+        guard isOn, !isDecoy(), point.isValid else { return .unknown }
+        if mayAsk, !askedForNewest {
+            askedForNewest = true
+            await askForNewest()
+        }
+        var edition = await openEdition()
+        if edition == nil, mayAsk, !Task.isCancelled {
+            await askForNewest()
+            edition = await openEdition()
+        }
+        guard let edition, !isDecoy(), !Task.isCancelled else { return .unknown }
+        return OfflinePlaceRules.offer(round: point, in: edition)
     }
 
     // MARK: What the World's keeper tells it

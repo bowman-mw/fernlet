@@ -281,6 +281,14 @@ final class MapStoreKeeper {
         return place
     }
 
+    /// What the topographic edition offers round `point`, before the person taps Download on the Add a place screen:
+    /// the squares and their bytes, none, or unknown. Unknown, with nobody asked, in a decoy and unless the person chose
+    /// "Download maps". It asks the map host for nothing and adds nothing (``MapStoreTopoKeeper/offer(round:)``).
+    func offer(round point: GeoPoint) async -> OfflineOffer {
+        guard choice == .download, !isDecoy() else { return .unknown }
+        return await topo.offer(round: point)
+    }
+
     /// Deletes the added place `id`: from the list, and from the shelf those of its squares that no other added place
     /// and none of `automatic` (`FernletStore.worldMapPoints()`) needs. Whether the place is off the list; a square that
     /// could not be deleted stays counted with the ones that came by themselves. Refused in a decoy.
