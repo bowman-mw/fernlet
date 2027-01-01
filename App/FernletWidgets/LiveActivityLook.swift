@@ -99,8 +99,8 @@ enum LiveActivityIslandLook {
 /// are the extension's own copies (`UIAppFonts`); a missing face falls back to the system's.
 enum LiveActivityFont {
     private static let fraunces = "Fraunces-72ptSemiBoldNonWonky"
-    private static let dmSans = "DMSans-14pt"
-    private static let dmSansBold = "DMSans-Bold"
+    private static let dmSans = BodyFace.regular
+    private static let dmSansBold = BodyFace.bold
 
     /// The exercise or "Rest" on the Lock Screen (`.laT`): Fraunces 19.
     static let title = Font.custom(fraunces, size: 19, relativeTo: .title3)

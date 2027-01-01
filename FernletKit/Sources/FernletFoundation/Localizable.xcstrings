@@ -41,6 +41,12 @@
             "value" : "L’authentification biométrique a échoué."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác thực sinh trắc học không thành công."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -87,6 +93,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "L’authentification biométrique n’est pas disponible."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không dùng được xác thực sinh trắc học."
           }
         },
         "zh-Hans" : {
@@ -137,6 +149,12 @@
             "value" : "Fernlet n’a pas pu joindre le matériel sécurisé de cet appareil. Assure-toi que l’iPhone est déverrouillé et réessaie."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không truy cập được phần cứng bảo mật của thiết bị này. Hãy đảm bảo iPhone đã mở khóa rồi thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -183,6 +201,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les données scellées ne peuvent plus être ouvertes sur cet appareil. Réinitialise le verrouil­lage de l’app pour continuer."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không còn mở được dữ liệu niêm phong trên thiết bị này. Đặt lại khóa ứng dụng để tiếp tục."
           }
         },
         "zh-Hans" : {
@@ -233,6 +257,12 @@
             "value" : "La clé enregistrée sur ce téléphone est dans un ancien format que Fernlet n’ouvre plus. Réinitialise le verrouil­lage de l’app pour continuer."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa đã lưu trên điện thoại này thuộc định dạng cũ mà Fernlet không còn mở. Đặt lại khóa ứng dụng để tiếp tục."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trop de tentatives. Réessaie dans %lld h."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử quá nhiều lần. Thử lại sau %lld giờ."
           }
         },
         "zh-Hans" : {
@@ -329,6 +365,12 @@
             "value" : "Trop de tentatives. Réessaie dans %lld min."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử quá nhiều lần. Thử lại sau %lld phút."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -375,6 +417,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trop de tentatives. Réessaie dans %lld s."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử quá nhiều lần. Thử lại sau %lld giây."
           }
         },
         "zh-Hans" : {
@@ -425,6 +473,12 @@
             "value" : "Fernlet ne peut pas ouvrir ceci pour l’instant. Réessaie dans un instant."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet chưa mở được mục này ngay bây giờ. Hãy thử lại sau giây lát."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -471,6 +525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "« Privé » n’est pas encore configuré sur cet iPhone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mục Riêng tư chưa được thiết lập trên iPhone này."
           }
         },
         "zh-Hans" : {
@@ -521,6 +581,12 @@
             "value" : "Erreur interne : %@"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lỗi nội bộ: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -567,6 +633,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Code incorrect."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật mã không đúng."
           }
         },
         "zh-Hans" : {
@@ -617,6 +689,12 @@
             "value" : "Échec de l’opération %1$@ du trousseau : %2$@ (%3$d)."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thao tác %1$@ trên chuỗi khóa thất bại: %2$@ (%3$d)."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -663,6 +741,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Échec de l’opération %1$@ du trousseau (état %2$d)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thao tác %1$@ trên chuỗi khóa thất bại với trạng thái %2$d."
           }
         },
         "zh-Hans" : {
@@ -713,6 +797,12 @@
             "value" : "Le trousseau n’est pas disponible. Définis un code pour l’appareil et réessaie."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không dùng được chuỗi khóa. Đặt mật mã cho thiết bị rồi thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -759,6 +849,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "L’app est verrouillée."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa ứng dụng đang khóa."
           }
         },
         "zh-Hans" : {
@@ -809,6 +905,12 @@
             "value" : "Le verrouil­lage de l’app n’est pas configuré."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa thiết lập khóa ứng dụng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -855,6 +957,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a pas pu confirmer que c’est toi, alors le code n’a pas été défini."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không xác nhận được đó là bạn, nên chưa đặt mật mã."
           }
         },
         "zh-Hans" : {
@@ -905,6 +1013,12 @@
             "value" : "Fernlet doit vérifier les entrées privées de cet iPhone avant de définir un code."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet cần kiểm tra các mục riêng tư trên iPhone này trước khi đặt mật mã."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -951,6 +1065,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Désactiver le code retirerait ton appareil de récupé­ration, et il détient la seule clé de tes entrées d’avant ce verrouil­lage de l’app. Pour continuer, retire d’abord l’appareil de récupé­ration."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tắt mật mã sẽ gỡ thiết bị khôi phục, mà thiết bị đó giữ chiếc khóa duy nhất của các mục có từ trước khóa ứng dụng này. Để tiếp tục, hãy gỡ thiết bị khôi phục trước."
           }
         },
         "zh-Hans" : {
@@ -1001,6 +1121,12 @@
             "value" : "Trop de tentatives échouées. Réinitialise le verrouil­lage de l’app."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử sai quá nhiều lần. Vui lòng đặt lại khóa ứng dụng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1047,6 +1173,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Confirme que c’est toi avant de définir un code."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác nhận đó là bạn trước khi đặt mật mã."
           }
         },
         "zh-Hans" : {

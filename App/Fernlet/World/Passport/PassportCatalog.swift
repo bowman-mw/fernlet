@@ -125,7 +125,8 @@ extension AtlasOcean {
 }
 
 /// A stamp's date as the passport prints it (World-Passport-Spec §6 and §10): "14 AUG 2026" / "14 AGO 2026" in its
-/// date box, and "2 September 2026" / "2 de septiembre de 2026" / "2. September 2026" / "2 septembre 2026" for VoiceOver. The month names are the spec's own
+/// date box, and "2 September 2026" / "2 de septiembre de 2026" / "2. September 2026" / "2 septembre 2026" /
+/// "2 tháng 9 năm 2026" for VoiceOver. The month names are the spec's own
 /// per-language tables (data like the atlas's names, so "SEP" never becomes ICU's "SEPT."), by `FernletLanguage`.
 nonisolated enum PassportDates {
     /// The months in capitals, January first.
@@ -137,6 +138,8 @@ nonisolated enum PassportDates {
         // As a Canadian passport prints its French months.
         case .french: ["JAN", "FÉV", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
         case .chinese: chineseMonths
+        case .vietnamese: ["THG 1", "THG 2", "THG 3", "THG 4", "THG 5", "THG 6", "THG 7", "THG 8", "THG 9", "THG 10",
+                           "THG 11", "THG 12"]
         }
     }
 
@@ -152,6 +155,8 @@ nonisolated enum PassportDates {
         case .french: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
                        "octobre", "novembre", "décembre"]
         case .chinese: chineseMonths
+        case .vietnamese: ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8",
+                           "tháng 9", "tháng 10", "tháng 11", "tháng 12"]
         }
     }
 
@@ -177,6 +182,7 @@ nonisolated enum PassportDates {
         case .german: return "\(day). \(months[month]) \(year)"
         case .french: return "\(frenchDay(day)) \(months[month]) \(year)"
         case .chinese: return "\(year)年\(months[month])\(day)日"
+        case .vietnamese: return "\(day) \(months[month]) năm \(year)"
         }
     }
 
@@ -197,6 +203,7 @@ nonisolated enum PassportNames {
         case .german: Locale(identifier: language.rawValue).localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         case .french: Locale(identifier: "fr_CA").localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         case .chinese: Locale(identifier: "zh-Hans").localizedString(forRegionCode: stamp.code) ?? stamp.englishName
+        case .vietnamese: Locale(identifier: language.rawValue).localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         }
     }
 

@@ -40,6 +40,12 @@
             "value" : "Ajouter de l’eau dans ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thêm nước vào ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -85,6 +91,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Modifier une étape de cuisson dans ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đổi bước nấu trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -134,6 +146,12 @@
             "value" : "Modifier mon entraînement dans ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đổi buổi tập của tôi trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -179,6 +197,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Contrôler la cuisson dans ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Điều khiển nấu ăn trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -228,6 +252,12 @@
             "value" : "Contrôler l’entraînement dans ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Điều khiển buổi tập trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -273,6 +303,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Exporter une recette de ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xuất công thức từ ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -322,6 +358,12 @@
             "value" : "Exporter un plan d’entraînement de ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xuất kế hoạch tập từ ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -367,6 +409,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Importer une recette dans ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập công thức vào ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -416,6 +464,12 @@
             "value" : "Importer un plan d’entraînement dans ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập kế hoạch tập vào ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -461,6 +515,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter une bouteille d’eau dans ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi một bình nước trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -510,6 +570,12 @@
             "value" : "Noter un repas dans ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi bữa ăn trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -555,6 +621,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter un repas dans ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi món ăn trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -604,6 +676,12 @@
             "value" : "Noter de l’eau dans ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi nước trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -649,6 +727,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvrir un fichier de recette dans ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở tệp công thức trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -698,6 +782,12 @@
             "value" : "Ouvrir un plan d’entraînement dans ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở tệp kế hoạch tập trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -743,6 +833,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvrir mon journal ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở nhật ký ${applicationName} của tôi"
           }
         },
         "zh-Hans" : {
@@ -792,6 +888,12 @@
             "value" : "Partager un fichier de recette depuis ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chia sẻ tệp công thức từ ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -839,6 +941,12 @@
             "value" : "Partager un plan d’entraînement depuis ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chia sẻ tệp kế hoạch tập từ ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -884,6 +992,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Écrire dans mon journal ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viết nhật ký ${applicationName}"
           }
         },
         "zh-Hans" : {

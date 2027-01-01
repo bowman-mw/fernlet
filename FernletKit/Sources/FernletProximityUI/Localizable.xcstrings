@@ -41,6 +41,12 @@
             "value" : "Aucune des photos sélectionnées n’a pu être enregistrée."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không lưu được ảnh nào đã chọn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -87,6 +93,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Terminé"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xong"
           }
         },
         "zh-Hans" : {
@@ -137,6 +149,12 @@
             "value" : "Les amis restent dans ta liste pour les bonnes ondes et les prochaines rencontres. C’est juste pour toi : personne n’est avisé, dans un cas comme dans l’autre."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn bè vẫn ở trong danh sách để gửi nhau điều tốt lành và hẹn gặp sau. Lựa chọn này chỉ riêng bạn biết, họ sẽ không được báo dù bạn chọn thế nào."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -183,6 +201,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Garder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giữ"
           }
         },
         "zh-Hans" : {
@@ -233,6 +257,12 @@
             "value" : "À garder"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang giữ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "rencontre faite en rapprochant les téléphones"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "quen nhau khi chạm điện thoại"
           }
         },
         "zh-Hans" : {
@@ -329,6 +365,12 @@
             "value" : "Garder comme amis?"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giữ làm bạn bè?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -375,6 +417,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Belle rencontre!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buổi gặp mặt thật vui!"
           }
         },
         "zh-Hans" : {
@@ -425,6 +473,12 @@
             "value" : "Enregis­trer aussi les photos gardées dans Photos"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lưu cả ảnh đã giữ vào Ảnh"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -471,6 +525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible d’enregis­trer ton choix. Rien n’a été perdu. Réessaie."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không lưu được lựa chọn. Không mất gì cả. Hãy thử lại."
           }
         },
         "zh-Hans" : {
@@ -580,6 +640,12 @@
             }
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xóa cả %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -628,6 +694,12 @@
             "value" : "Elles seront retirées de ce téléphone. Tes amis gardent leurs propres copies."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ảnh sẽ bị xóa khỏi điện thoại này. Bạn bè vẫn giữ bản sao của họ."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -674,6 +746,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Supprimer cette photo partagée?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xóa ảnh được chia sẻ này?"
           }
         },
         "zh-Hans" : {
@@ -795,6 +873,12 @@
             }
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xóa %lld ảnh được chia sẻ?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -841,6 +925,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La supprimer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xóa ảnh"
           }
         },
         "zh-Hans" : {
@@ -891,6 +981,12 @@
             "value" : "Fin de la rencontre…"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang kết thúc buổi gặp mặt…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -937,6 +1033,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Rien de cette rencontre n’est enregistré tant que tu n’as pas choisi. Les photos que tu ne gardes pas sont supprimées de ce téléphone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa lưu gì từ buổi gặp mặt này cho đến khi bạn chọn. Ảnh bạn không giữ sẽ bị xóa khỏi điện thoại này."
           }
         },
         "zh-Hans" : {
@@ -987,6 +1089,12 @@
             "value" : "Garder la sélection"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giữ ảnh đã chọn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1033,6 +1141,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de garder des photos pour l’instant, car tes photos enregistrées ne peuvent pas être lues. Tu peux supprimer celles-ci, ou choisir plus tard."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiện chưa giữ được ảnh vì không đọc được ảnh đã lưu. Bạn có thể xóa hoặc chọn sau."
           }
         },
         "zh-Hans" : {
@@ -1083,6 +1197,12 @@
             "value" : "Plus tard"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Để sau"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1129,6 +1249,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Signaler…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Báo cáo…"
           }
         },
         "zh-Hans" : {
@@ -1179,6 +1305,12 @@
             "value" : "Enregistrement dans Photos…"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang lưu vào Ảnh…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1225,6 +1357,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Photos masquées"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã ẩn ảnh"
           }
         },
         "zh-Hans" : {
@@ -1275,6 +1413,12 @@
             "value" : "Touche deux fois pour garder ou ne pas garder."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chạm hai lần để giữ hoặc không giữ."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1323,6 +1467,12 @@
             "value" : "Photo prise par %@"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ảnh từ %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1369,6 +1519,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vérifier les photos"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xem lại ảnh"
           }
         },
         "zh-Hans" : {
@@ -1490,6 +1646,12 @@
             }
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld ảnh không mở được và đã bị xóa."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1536,6 +1698,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucune des photos sélectionnées n’a pu être enregistrée. Elles sont peut-être corrompues : essaies-en d’autres."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không lưu được ảnh nào đã chọn. Ảnh có thể bị hỏng, hãy thử chọn ảnh khác."
           }
         },
         "zh-Hans" : {
@@ -1586,6 +1754,12 @@
             "value" : "Cette photo n’a pas pu être enregistrée. Elle est peut-être corrompue."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không lưu được ảnh này. Ảnh có thể bị hỏng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1634,6 +1808,12 @@
             "value" : "Impossible d’enregis­trer dans ta photothèque. Réessaie."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không lưu được vào thư viện ảnh. Vui lòng thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1677,6 +1857,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "OK"
@@ -1730,6 +1916,12 @@
             "value" : "Ouvrir Réglages"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở Cài đặt"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1776,6 +1968,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet a besoin d’accéder à ta photothèque pour enregis­trer des photos. Ouvre Réglages pour autoriser l’accès."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet cần quyền truy cập Thư viện ảnh để lưu ảnh. Mở Cài đặt để cấp quyền."
           }
         },
         "zh-Hans" : {

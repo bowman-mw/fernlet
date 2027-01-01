@@ -41,6 +41,12 @@
             "value" : "Déverrouiller Fernlet"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở khóa Fernlet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -87,6 +93,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le mot de passe doit compter de 8 à 64 caractères"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật khẩu phải dài 8-64 ký tự"
           }
         },
         "zh-Hans" : {
@@ -137,6 +149,12 @@
             "value" : "Le NIP doit compter exactement 4 chiffres"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN phải gồm đúng 4 chữ số"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -183,6 +201,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le NIP doit compter exactement 6 chiffres"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN phải gồm đúng 6 chữ số"
           }
         },
         "zh-Hans" : {
@@ -233,6 +257,12 @@
             "value" : "Configure un appareil de récupé­ration avant de choisir cette réponse."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hãy thiết lập thiết bị khôi phục trước khi chọn phản ứng này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton appareil de récupé­ration détient la clé d’avant ce verrouil­lage de l’app. Configure-le de nouveau avant de choisir ceci."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị khôi phục đang giữ khóa từ trước khóa ứng dụng này. Hãy thiết lập lại thiết bị đó trước khi chọn."
           }
         },
         "zh-Hans" : {
@@ -329,6 +365,12 @@
             "value" : "Ton code de contrainte doit être différent de ton code."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mã cưỡng ép phải khác mật mã của bạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -375,6 +417,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entre ton code de nouveau pour changer ceci."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập lại mật mã để thay đổi mục này."
           }
         },
         "zh-Hans" : {
@@ -425,6 +473,12 @@
             "value" : "Ton code de contrainte ne peut pas être tapé avec ce type de verrouil­lage. Retire ou change d’abord ton code de contrainte."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không thể nhập mã cưỡng ép trên loại khóa đó. Hãy gỡ hoặc đổi mã cưỡng ép trước."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -471,6 +525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Change ta réponse de contrainte avant de retirer ton appareil de récupé­ration."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hãy đổi phản ứng cưỡng ép trước khi gỡ thiết bị khôi phục."
           }
         },
         "zh-Hans" : {
@@ -521,6 +581,12 @@
             "value" : "Le code de cet appareil de récupé­ration n’était pas valide. Numérise-le de nouveau."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mã của thiết bị khôi phục đó không hợp lệ. Hãy quét lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -569,6 +635,12 @@
             "value" : "Cette clé ne correspond pas aux données scellées de ce téléphone, alors elle n’a pas été installée."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa đó không khớp với dữ liệu niêm phong trên điện thoại này nên không được cài."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -615,6 +687,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun appareil de récupé­ration n’est configuré pour ce téléphone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Điện thoại này chưa thiết lập thiết bị khôi phục."
           }
         },
         "zh-Hans" : {

@@ -196,7 +196,7 @@ nonisolated enum RecipeLineFoods {
         for _ in 0..<maxDrops {
             guard words.count > 1, !isWhole(words), let first = words.first.map(bare) else { break }
             if phrases.contains(where: { opens(words, with: $0) }), words.count > 2 { words.removeFirst(2); continue }
-            let leads = preparation.contains(first) || (joins.contains(first) && first != "extra" && first != "of" && first != "your" && first != "more")
+            let leads = preparation.contains(first) || (isJoin(words[0]) && first != "extra" && first != "of" && first != "your" && first != "more")
             guard leads, keepsAFood(Array(words.dropFirst())) else { break }
             words.removeFirst()
         }
@@ -205,7 +205,7 @@ nonisolated enum RecipeLineFoods {
             if phrases.contains(where: { ends(words, with: $0) }), words.count > 2 { words.removeLast(2); continue }
             // "onion chopped fine": how it is chopped.
             if words.count > 2, howFine.contains(last), preparation.contains(bare(words[words.count - 2])) { words.removeLast(2); continue }
-            guard preparation.contains(last) || joins.contains(last) || last == "optional" || last == "each" || last == "total" || last.isEmpty,
+            guard preparation.contains(last) || isJoin(words[words.count - 1]) || last == "optional" || last == "each" || last == "total" || last.isEmpty,
                   keepsAFood(Array(words.dropLast())), !(last == "minced" && meats.contains(bare(words[words.count - 2]))) else { break }
             words.removeLast()
         }
@@ -217,6 +217,11 @@ nonisolated enum RecipeLineFoods {
 
     private static func bare(_ word: String) -> String {
         LanguagePack.folded(word).trimmingCharacters(in: CharacterSet(charactersIn: ",.;:()*"))
+    }
+
+    /// Whether `word` is one of ``joins`` as it is spelled, accents kept: Vietnamese "ăn" (dầu ăn, cooking oil) is no "an".
+    private static func isJoin(_ word: String) -> Bool {
+        joins.contains(word.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ",.;:()*")))
     }
 
     private static func isWhole(_ words: [String]) -> Bool {
@@ -236,7 +241,7 @@ nonisolated enum RecipeLineFoods {
     private static func keepsAFood(_ words: [String]) -> Bool {
         words.contains { word in
             let plain = bare(word)
-            return plain.count > 1 && !preparation.contains(plain) && !joins.contains(plain) && !adverbs.contains(plain)
+            return plain.count > 1 && !preparation.contains(plain) && !isJoin(word) && !adverbs.contains(plain)
         }
     }
 

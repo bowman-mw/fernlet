@@ -41,6 +41,12 @@
             "value" : "Terminé"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xong"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -87,6 +93,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a trouvé ni lien de recette, ni texte, ni photo dans ce partage."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không tìm thấy liên kết công thức, văn bản hay ảnh nào trong nội dung chia sẻ này."
           }
         },
         "zh-Hans" : {
@@ -137,6 +149,12 @@
             "value" : "Fernlet n’a pas pu enregis­trer ce partage. Réessaie."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không lưu được nội dung chia sẻ này. Hãy thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -185,6 +203,12 @@
             "value" : "Enregistré. Ouvre Fernlet pour vérifier la recette."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã lưu. Mở Fernlet để kiểm tra công thức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -231,6 +255,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Enregistrement dans Fernlet…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang lưu vào Fernlet…"
           }
         },
         "zh-Hans" : {

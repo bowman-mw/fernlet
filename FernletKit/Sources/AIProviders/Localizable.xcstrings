@@ -41,6 +41,12 @@
             "value" : "L’assistant discret se repose pour aujourd’hui. Je réessaierai cette recette demain."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng hôm nay nghỉ rồi. Mai mình sẽ thử lại công thức này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -87,6 +93,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence est désactivée sur cet iPhone. Cette page ne peut donc pas être lue. Tu peux plutôt coller le texte de la recette."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence đang tắt trên iPhone này, nên không đọc được trang này. Bạn có thể dán văn bản công thức vào thay."
           }
         },
         "zh-Hans" : {
@@ -137,6 +149,12 @@
             "value" : "La page n’a pas renvoyé de HTML lisible."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trang không trả về HTML đọc được."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -183,6 +201,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de récupérer cette page de recette."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không tải được trang công thức đó."
           }
         },
         "zh-Hans" : {
@@ -233,6 +257,12 @@
             "value" : "Il manquait un nom ou des ingrédients à la recette extraite."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Công thức trích ra thiếu tên hoặc nguyên liệu."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le presse-papiers ne contient pas d’URL valide."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bộ nhớ tạm không chứa URL hợp lệ."
           }
         },
         "zh-Hans" : {
@@ -329,6 +365,12 @@
             "value" : "Apple Intelligence ne peut pas encore lire les recettes dans cette langue."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence chưa đọc được công thức bằng ngôn ngữ này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -375,6 +417,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence se prépare encore sur cet iPhone. Réessaie ce lien dans un petit moment."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence vẫn đang chuẩn bị trên iPhone này. Hãy thử lại liên kết này sau một lúc nữa."
           }
         },
         "zh-Hans" : {
@@ -425,6 +473,12 @@
             "value" : "L’extraction de recettes sur l’appareil n’est pas offerte sur cet appareil."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị này không hỗ trợ trích xuất công thức ngay trên máy."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -471,6 +525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucune recette n’a pu être extraite de cette page."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không trích xuất được công thức nào từ trang đó."
           }
         },
         "zh-Hans" : {
@@ -521,6 +581,12 @@
             "value" : "Cette page est trop longue pour être lue sur cet iPhone. Colle plutôt le texte de la recette."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trang này quá dài để đọc trên iPhone này. Thay vào đó, hãy dán phần chữ của công thức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -567,6 +633,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ça a pris trop de temps. Réessaie."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mất quá nhiều thời gian. Hãy thử lại."
           }
         },
         "zh-Hans" : {

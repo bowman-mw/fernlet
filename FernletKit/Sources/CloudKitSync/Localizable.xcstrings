@@ -41,6 +41,12 @@
             "value" : "Confirme la suppression en tapant SUPPRIMER ou en refaisant la vérifi­cation biométrique."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xác nhận xóa bằng cách gõ XÓA hoặc xác thực sinh trắc học lần nữa."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -87,6 +93,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Connecte-toi à iCloud pour vérifier ou supprimer les données de Fernlet dans le nuage."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đăng nhập iCloud để kiểm tra hoặc xóa dữ liệu đám mây của Fernlet."
           }
         },
         "zh-Hans" : {
@@ -137,6 +149,12 @@
             "value" : "Fernlet n’a pas pu terminer l’opération iCloud : %@"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không thể hoàn tất thao tác iCloud: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -183,6 +201,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "En ce moment, iCloud n’envoie pas à cet iPhone les changements de tes autres appareils. Tout ce qui est sur cet iPhone est en sécurité, et Fernlet continue d’essayer."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiện iCloud không gửi các thay đổi từ thiết bị khác của bạn đến iPhone này. Mọi thứ trên iPhone này vẫn an toàn và Fernlet sẽ tiếp tục thử."
           }
         },
         "zh-Hans" : {
@@ -233,6 +257,12 @@
             "value" : "iCloud n’a pas accepté les derniers changements de cet iPhone, alors pour l’instant ils sont seulement sur cet iPhone. Rien n’est perdu ici, et Fernlet continue d’essayer."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud không nhận các thay đổi mới nhất từ iPhone này, nên hiện chúng chỉ có trên iPhone này. Không mất gì ở đây, và Fernlet sẽ tiếp tục thử."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La synchro­nisation iCloud n’a pas pu démarrer sur cet iPhone, alors rien ne se synchronise en ce moment. Tes entrées sont en sécurité sur cet iPhone, et Fernlet continue d’essayer."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không thể khởi động đồng bộ iCloud trên iPhone này, nên hiện không có gì được đồng bộ. Các mục ghi của bạn vẫn an toàn trên iPhone này và Fernlet sẽ tiếp tục thử."
           }
         },
         "zh-Hans" : {
@@ -329,6 +365,12 @@
             "value" : "La synchro­nisation iCloud est activée, mais cet iPhone n’est pas connecté à iCloud, alors rien ne se synchronise encore. Tes entrées sont en sécurité sur cet iPhone et commenceront à se synchroniser dès que tu te connecteras à iCloud dans l’app Réglages."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đồng bộ iCloud đang bật, nhưng iPhone này chưa đăng nhập iCloud nên chưa có gì được đồng bộ. Các mục ghi của bạn vẫn an toàn trên iPhone này và sẽ bắt đầu đồng bộ khi bạn đăng nhập iCloud trong ứng dụng Cài đặt."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -375,6 +417,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a pas pu ouvrir tes données locales. Tes données n’ont pas été supprimées. Déverrouille ton appareil s’il vient de redémarrer, libère de l’espace au besoin, puis réessaie."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không mở được dữ liệu trên máy của bạn. Dữ liệu của bạn không bị xóa. Hãy mở khóa thiết bị nếu máy vừa khởi động lại, giải phóng dung lượng nếu cần, rồi thử lại."
           }
         },
         "zh-Hans" : {

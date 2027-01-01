@@ -138,6 +138,9 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .chinese:
             ["Use Simplified Chinese as written in mainland China, in short, plain, warm sentences.",
              "Address the person with 你, never 您."]
+        case .vietnamese:
+            ["Use standard Vietnamese in short, plain, warm sentences.",
+             "Address the person as bạn, never anh, chị, em, quý vị or quý khách."]
         }
     }
 
@@ -153,6 +156,8 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .french: true
         // 你 and a Chinese adjective carry no gender.
         case .chinese: false
+        // "bạn" carries no gender, and no Vietnamese word agrees with one.
+        case .vietnamese: false
         }
     }
 }

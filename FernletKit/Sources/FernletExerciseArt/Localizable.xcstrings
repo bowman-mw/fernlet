@@ -40,6 +40,12 @@
             "value" : "Démonstration"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minh họa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Démonstration : %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minh họa bài %@"
           }
         },
         "zh-Hans" : {
@@ -128,6 +140,12 @@
             "value" : "Pause"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạm dừng"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -173,6 +191,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "En pause"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã tạm dừng"
           }
         },
         "zh-Hans" : {
@@ -222,6 +246,12 @@
             "value" : "Lire"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Phát"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -267,6 +297,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "En lecture"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang phát"
           }
         },
         "zh-Hans" : {

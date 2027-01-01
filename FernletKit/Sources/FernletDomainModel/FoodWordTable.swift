@@ -33,6 +33,10 @@ public nonisolated struct FoodWordTable: Sendable {
     /// The region an app localization without one means (`es` is Spain's Spanish).
     public let defaultRegion: String
 
+    /// Readings that hold only for a word as it is spelled, lowercase with its marks: for a language where
+    /// folding makes two foods one (Vietnamese "bơ" butter, "bò" beef). They win over the folded tables.
+    public let marked: [String: String]
+
     /// ``common`` with each region's readings over it, merged once.
     private let merged: [String: [String: String]]
     /// The one-word keys of ``merged`` in order, for a word still being typed.
@@ -41,12 +45,13 @@ public nonisolated struct FoodWordTable: Sendable {
     /// A table; see the type's doc for the rules its words keep.
     public init(
         common: [String: String], regional: [String: [String: String]],
-        regionAliases: [String: String] = [:], defaultRegion: String
+        regionAliases: [String: String] = [:], defaultRegion: String, marked: [String: String] = [:]
     ) {
         self.common = common
         self.regional = regional
         self.regionAliases = regionAliases
         self.defaultRegion = defaultRegion
+        self.marked = marked
         var merged: [String: [String: String]] = [defaultRegion: common]
         // R2: bounded by the table's regions, a handful.
         for (region, words) in regional {

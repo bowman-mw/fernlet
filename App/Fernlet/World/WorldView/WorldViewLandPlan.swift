@@ -317,6 +317,8 @@ nonisolated extension WorldViewNames {
         case .german: name.local
         // No French name in the file either.
         case .french: name.local
+        // The file carries no Vietnamese name: the place's own is the one its signs show.
+        case .vietnamese: name.local
         }
     }
 }

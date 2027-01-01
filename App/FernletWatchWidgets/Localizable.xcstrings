@@ -34,6 +34,12 @@
             "value" : "%@ dort"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang ngủ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -73,6 +79,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ va bien"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang ổn"
           }
         },
         "zh-Hans" : {
@@ -116,6 +128,12 @@
             "value" : "%@ se repose"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang nghỉ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -155,6 +173,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ rayonne"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang tươi tắn"
           }
         },
         "zh-Hans" : {
@@ -198,6 +222,12 @@
             "value" : "%@ est fatigué"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang mệt"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -237,6 +267,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ ne se sent pas bien"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không được khỏe"
           }
         },
         "zh-Hans" : {
@@ -286,6 +322,12 @@
             "value" : "%1$lld sur %2$lld"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -325,6 +367,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Environ %lld min"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khoảng %lld phút"
           }
         },
         "zh-Hans" : {
@@ -368,6 +416,12 @@
             "value" : "Ajouter une bouteille d’eau"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thêm một bình nước"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -406,6 +460,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ajoute une bouteille d’eau au journal Fernlet d’aujourd’hui."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thêm một bình nước vào nhật ký Fernlet hôm nay."
           }
         },
         "zh-Hans" : {
@@ -449,6 +509,12 @@
             "value" : "Endormi"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang ngủ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -488,6 +554,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Respirer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thở"
           }
         },
         "zh-Hans" : {
@@ -531,6 +603,12 @@
             "value" : "Terminé aujourd’hui"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay xong rồi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -569,6 +647,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter une bouteille d’eau"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi một bình nước"
           }
         },
         "zh-Hans" : {
@@ -612,6 +696,12 @@
             "value" : "Prochain entraî­nement"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buổi tập tiếp theo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -651,6 +741,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun entraî­nement prêt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa có buổi tập"
           }
         },
         "zh-Hans" : {
@@ -694,6 +790,12 @@
             "value" : "Ça va"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ổn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -732,6 +834,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvre la respi­ration lente sur ta montre."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở bài thở chậm trên đồng hồ."
           }
         },
         "zh-Hans" : {
@@ -775,6 +883,12 @@
             "value" : "Jour de repos"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ngày nghỉ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -814,6 +928,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Au repos"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang nghỉ"
           }
         },
         "zh-Hans" : {
@@ -863,6 +983,12 @@
             "value" : "Série %1$lld sur %2$lld"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiệp %1$lld/%2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -902,6 +1028,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Malade"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ốm"
           }
         },
         "zh-Hans" : {
@@ -945,6 +1077,12 @@
             "value" : "En pleine forme"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tươi tắn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -984,6 +1122,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fatigué"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mệt"
           }
         },
         "zh-Hans" : {
@@ -1027,6 +1171,12 @@
             "value" : "Eau"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nước"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1068,6 +1218,12 @@
             "value" : "Détente du soir"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chuẩn bị ngủ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1107,6 +1263,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entraî­nement"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buổi tập"
           }
         },
         "zh-Hans" : {
@@ -1152,6 +1314,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
@@ -1334,6 +1502,12 @@
                 }
               }
             }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld bình"
           }
         },
         "zh-Hans" : {

@@ -41,6 +41,12 @@
             "value" : "Impossible de traiter l’image. Réessaie."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xử lý được ảnh. Vui lòng thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -87,6 +93,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun texte lisible sur cette image. Essaie une photo plus nette du tableau de la valeur nutritive."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không đọc được chữ nào trong ảnh đó. Hãy thử chụp nhãn dinh dưỡng rõ hơn."
           }
         },
         "zh-Hans" : {
@@ -137,6 +149,12 @@
             "value" : "Ta minuterie de cuisson est terminée. Touche « Suivant » quand tu es ^[prêt](inflect: true)."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hẹn giờ nấu ăn đã xong. Khi nào sẵn sàng thì chạm Tiếp."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -183,6 +201,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Minuterie terminée"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hết giờ rồi"
           }
         },
         "zh-Hans" : {
@@ -233,6 +257,12 @@
             "value" : "Peu importe comment s’est passée ta journée, une petite note de soin compte quand même."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay thế nào đi nữa, một chút chăm sóc nhỏ vẫn đáng quý."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Un mot, un repas, un verre d’eau : ce que tu notes suffit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một lời, một bữa ăn, một cốc nước: bạn ghi gì cũng là đủ."
           }
         },
         "zh-Hans" : {
@@ -329,6 +365,12 @@
             "value" : "Viens dire bonjour quand tu as une minute. Rien à rattraper."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khi nào rảnh một phút thì ghé chào nhé. Không cần ghi bù gì cả."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -375,6 +417,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Prends une respi­ration. Si ça te dit, note une chose de ta journée."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hít một hơi. Nếu muốn, hãy ghi lại một điều của hôm nay."
           }
         },
         "zh-Hans" : {
@@ -425,6 +473,12 @@
             "value" : "Journée chargée ou tranquille, un tout petit bilan suffit amplement."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ngày bận hay ngày yên, hỏi thăm một chút thôi là đủ."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -471,6 +525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Une ligne sur ta journée, c’est un beau souvenir à relire plus tard."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một dòng về hôm nay, sau này đọc lại sẽ thấy thật dễ thương."
           }
         },
         "zh-Hans" : {
@@ -521,6 +581,12 @@
             "value" : "De l’eau, du repos, un moment de douceur : chacun vaut la peine d’être noté."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uống nước, nghỉ ngơi, một phút tử tế: điều nào cũng đáng một cái chạm."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -567,6 +633,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Un bilan en douceur"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một lời hỏi thăm nhẹ nhàng"
           }
         },
         "zh-Hans" : {
@@ -617,6 +689,12 @@
             "value" : "Comment se passe ta journée?"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay bạn thấy sao?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -663,6 +741,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton compagnon te fait signe"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đồng hành đang vẫy tay"
           }
         },
         "zh-Hans" : {
@@ -713,6 +797,12 @@
             "value" : "Une petite pause"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dừng lại một chút"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -759,6 +849,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Toujours là pour toi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn ở đây cùng bạn"
           }
         },
         "zh-Hans" : {
@@ -809,6 +905,12 @@
             "value" : "De la place pour une note?"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi vài dòng nhé?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -855,6 +957,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les petites choses comptent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Điều nhỏ cũng đáng kể"
           }
         },
         "zh-Hans" : {
@@ -905,6 +1013,12 @@
             "value" : "Ouvre Fernlet pour répondre : les messages d’une rencontre disparaissent quand elle se termine."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở Fernlet để trả lời. Tin nhắn buổi gặp mặt sẽ biến mất khi buổi gặp kết thúc."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -951,6 +1065,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Message envoyé par %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tin nhắn mới từ %@"
           }
         },
         "zh-Hans" : {
@@ -1001,6 +1121,12 @@
             "value" : "un ami"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "một người bạn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1047,6 +1173,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Relâche doucement. La prochaine étape t’attend, à ton rythme."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Từ từ thả lỏng. Bước tiếp theo sẵn đó khi bạn sẵn sàng."
           }
         },
         "zh-Hans" : {
@@ -1097,6 +1229,12 @@
             "value" : "Maintien terminé"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã giữ đủ giờ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1143,6 +1281,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Commence ta prochaine série quand tu es ^[prêt](inflect: true)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bắt đầu hiệp tiếp theo khi bạn sẵn sàng."
           }
         },
         "zh-Hans" : {
@@ -1193,6 +1337,12 @@
             "value" : "Repos terminé"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hết giờ nghỉ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1239,6 +1389,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Change de rythme quand tu es ^[prêt](inflect: true). La prochaine partie commence quand tu ouvres Fernlet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đổi nhịp độ khi bạn sẵn sàng. Phần tiếp theo bắt đầu khi bạn mở Fernlet."
           }
         },
         "zh-Hans" : {
@@ -1289,6 +1445,12 @@
             "value" : "Cette partie est terminée"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hết giờ phần này"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1335,6 +1497,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le temps est gris dehors aujourd’hui. Traite-toi avec un peu plus de douceur : un petit geste réconfortant compte quand même."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thời tiết hôm nay thật nặng nề. Hãy dịu dàng với bản thân hơn một chút, một điều nhỏ ấm áp vẫn đáng quý."
           }
         },
         "zh-Hans" : {

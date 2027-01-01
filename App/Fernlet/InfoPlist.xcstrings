@@ -23,6 +23,12 @@
             "value" : "Fernlet"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -63,6 +69,12 @@
             "value" : "Recette Fernlet"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Công thức Fernlet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -101,6 +113,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Plan d’entraînement Fernlet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kế hoạch tập Fernlet"
           }
         },
         "zh-Hans" : {
@@ -150,6 +168,12 @@
             "value" : "Fernlet cherche les vols dans ton calendrier pour que leurs arcs et leurs billets se remplissent tout seuls. Il lit seulement la date, les aéroports et les heures des événements de vol, sur cet iPhone, et ne modifie jamais ton calendrier."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet xem lịch của bạn để tìm chuyến bay, nhờ đó đường bay và vé tự được điền. Fernlet chỉ đọc ngày, sân bay và giờ của sự kiện chuyến bay, ngay trên iPhone này, và không bao giờ thay đổi lịch của bạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -195,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet utilise ton appareil photo pour numériser les codes à barres et les tableaux de la valeur nutritive, photographier des repas, prendre des photos de progression et prendre des photos pendant les rencontres avec des amis."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet dùng camera để quét mã vạch và nhãn dinh dưỡng, chụp bữa ăn, chụp ảnh tiến độ và chụp ảnh trong các buổi gặp mặt với bạn bè."
           }
         },
         "zh-Hans" : {
@@ -244,6 +274,12 @@
             "value" : "Fernlet utilise Face ID pour déverrouiller tes données de santé privées."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet dùng Face ID để mở khóa dữ liệu sức khỏe riêng tư của bạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -289,6 +325,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet lit certaines données de Santé seulement quand tu l’actives, notamment les entraînements, les mesures corporelles, le sommeil, la récupération, la fréquence cardiaque pendant les entraînements guidés et (si tu le veux) les données du cycle, pour te donner un portrait complet de ton bien-être, sur l’appareil."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet chỉ đọc dữ liệu Sức khỏe đã chọn khi bạn bật, gồm buổi tập, số đo cơ thể, giấc ngủ, phục hồi, nhịp tim trong buổi tập có hướng dẫn và (tùy chọn) dữ liệu chu kỳ, để cho bạn bức tranh đầy đủ về sức khỏe của mình, ngay trên thiết bị."
           }
         },
         "zh-Hans" : {
@@ -338,6 +380,12 @@
             "value" : "Fernlet écrit dans Santé les entraînements et les observations de santé que tu notes explicitement, y compris la distance, le dénivelé et l’effort d’un entraînement, pour qu’ils apparaissent dans Forme et sur tous tes appareils."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet ghi vào Sức khỏe các buổi tập và ghi nhận sức khỏe mà bạn chủ động ghi, gồm quãng đường, độ leo và mức gắng sức của buổi tập, để chúng xuất hiện trong Thể dục và trên các thiết bị của bạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -383,6 +431,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet se connecte directement aux amis à proximité et aux personnes avec qui tu vis pour partager des recettes et des entraînements, les plats sur la table et les restes et, pendant une rencontre ou une virée que tu commences, des photos, des messages éphémères, des cœurs et la route que vous avez parcourue ensemble. Une rencontre peut se poursuivre en arrière-plan."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet kết nối trực tiếp với bạn bè ở gần và người sống cùng bạn để chia sẻ công thức và buổi tập, món trên bàn và đồ ăn thừa, và trong buổi gặp mặt hoặc chuyến đi đường dài do bạn bắt đầu, cả ảnh, tin nhắn tạm thời, tim và đoạn đường các bạn đã lái cùng nhau. Buổi gặp mặt có thể tiếp tục chạy nền."
           }
         },
         "zh-Hans" : {
@@ -432,6 +486,12 @@
             "value" : "Quand la cartographie en arrière-plan est activée, Fernlet dévoile la carte à partir des lieux que tu visites et des routes que tu parcours en auto ou à vélo. Elle reste sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khi bật vẽ bản đồ ở nền, Fernlet mở dần bản đồ từ những nơi bạn đến và những con đường bạn lái xe hoặc đạp xe. Bản đồ ở lại trên iPhone này, trừ phần bản đồ mà Apple Watch của bạn hiển thị."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -477,6 +537,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton compagnon vit sur une carte de l’endroit où tu te trouves. La carte se dévoile à mesure que tu avances, et Fernlet peut mesurer une marche, une course ou une sortie à vélo à l’extérieur. Ta carte et tes trajets restent sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đồng hành của bạn sống trên bản đồ nơi bạn đang ở. Bản đồ mở dần khi bạn đi, và Fernlet có thể đo buổi đi bộ, chạy bộ hoặc đạp xe ngoài trời. Bản đồ và lộ trình ở lại trên iPhone này, trừ phần bản đồ mà Apple Watch của bạn hiển thị."
           }
         },
         "zh-Hans" : {
@@ -526,6 +592,12 @@
             "value" : "Fernlet utilise le mouvement pour savoir quand tu marches, quand tu es en auto ou à vélo, pour que tes marches et tes trajets s’inscrivent bien sur la carte et que tes sorties à vélo soient notées. Ça reste sur cet iPhone."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet dùng chuyển động để biết khi nào bạn đang đi bộ, ngồi ô tô hay đi xe đạp, nhờ đó các lượt đi bộ và chuyến đi lên bản đồ đúng và chuyến đạp xe được ghi. Dữ liệu ở lại trên iPhone này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -571,6 +643,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet utilise la bande ultralarge pour mesurer la distance qui te sépare d’un ami à proximité pendant la connexion."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet dùng băng siêu rộng (Ultra Wideband) để đo khoảng cách đến bạn bè ở gần trong khi bạn kết nối."
           }
         },
         "zh-Hans" : {
@@ -620,6 +698,12 @@
             "value" : "Fernlet enregistre les photos partagées que tu choisis après une rencontre avec des amis."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet lưu những ảnh chung mà bạn chọn sau buổi gặp mặt với bạn bè."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -665,6 +749,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La position exacte trace la ligne de cette marche ou de cette course. La ligne reste sur cet iPhone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vị trí chính xác vẽ đường đi của buổi đi bộ hoặc chạy này. Đường vẽ ở lại trên iPhone này."
           }
         },
         "zh-Hans" : {

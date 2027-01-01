@@ -1292,6 +1292,7 @@ public struct SheetField<Content: View>: View {
             .font(.fernlet(.labelSmall))
             .foregroundStyle(color)
             .tracking(0.8)
+            .lineSpacing(FernletFontName.capitalLineSpacing)
             // Uppercasing moved off the string and into the environment so it runs *after* the
             // catalog lookup, on the translated caption rather than on the English key — the
             // only order that gets German ß → SS and accented French capitals right. See
