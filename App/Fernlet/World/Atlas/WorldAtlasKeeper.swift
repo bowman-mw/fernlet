@@ -318,9 +318,9 @@ final class WorldAtlasKeeper {
         return opened
     }
 
-    /// How high the ground is, for the maps and the fog: the land files in ``mapLand`` where there are any, the heights in
-    /// the app elsewhere, so a decoy has the second alone. Nil with neither. Your world's closest zooms and Home's
-    /// fog draw from it.
+    /// How high the ground is, for the maps alone: the land files in ``mapLand`` where there are any, the heights in the app
+    /// elsewhere, so a decoy has the second alone. Nil with neither. Your world's closest zooms and the look of Home's fog
+    /// draw from it, and ``WorldHillZoom`` asks it for the ground round the person. What the fog clears never reads it.
     var heightField: WorldHeightField? {
         let land = mapLand
         if let field { return field }
@@ -329,12 +329,6 @@ final class WorldAtlasKeeper {
         let made = WorldHeightField(overview: overview, regions: land)
         field = made
         return made
-    }
-
-    /// ``heightField`` for the fog keeper: heights alone, and only while a land file is on the phone and in use, since the fog
-    /// never goes by the overview. Nil in a decoy, whose ``mapLand`` is empty.
-    var fogHeights: WorldHeightField? {
-        mapLand.isEmpty ? nil : heightField
     }
 
     /// The shore mask in the app, which the passport and a trip's geography read, opened on first use like the

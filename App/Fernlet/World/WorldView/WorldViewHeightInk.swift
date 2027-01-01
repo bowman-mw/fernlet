@@ -2,13 +2,14 @@ import FernletFoundation
 import Foundation
 import WorldMapStore
 
-/// Whether Your world colours and shades its land by height, and shows the parks and peaks of the downloaded land files
+/// Whether Your world colours and shades its land by height, with park ground and the highest peak of each state
 /// (heights build plan, steps 4 and 7), and Home's fog takes the mountain's shape and the parks' (step 8).
 ///
 /// Off, both maps draw exactly as before: they are handed no heights and no land files, so nothing is read from
 /// `WorldHeights.pack` or a land file.
 /// It also decides whether land files are downloaded with the map regions (``MapStoreKeeper``, ``AppleHostedMapEdition``).
-/// How far the fog clears is not its question: that is ``WorldFogReachFeature``.
+/// The fog never asks: which ground clears does not depend on any height. Home's farther zoom from high ground
+/// (``WorldHillZoom``) needs it on too.
 ///
 /// The owner turned it on in shipping builds on 2026-12-30, for a field trial on a hike in Georgia, before the look and
 /// the speed had been checked on a real phone.
@@ -33,28 +34,24 @@ nonisolated enum WorldHeightsFeature {
     #endif
 }
 
-/// Whether the fog clears farther from high ground (heights build plan, section 7; `WorldFogKeeper+Reach.swift`).
-///
-/// Off, the fog keeper asks for no heights and uncovers exactly the cells it always did, land files or not. The owner asked
-/// for it off while ``WorldHeightsFeature`` is on trial (2026-12-30): a cell once cleared stays cleared.
-nonisolated enum WorldFogReachFeature {
-    /// What every shipping build does. This constant is the whole Release answer.
-    static let isOnInShippingBuilds = false
-
-    #if DEBUG
-    /// A test's own answer, for the task it is set in and no other.
-    @TaskLocal static var testOverride: Bool?
-
-    /// Whether high ground clears a wider circle here.
-    static var isOn: Bool { testOverride ?? isOnInShippingBuilds }
-    #else
-    /// Whether high ground clears a wider circle here.
-    static var isOn: Bool { isOnInShippingBuilds }
-    #endif
-}
-
-/// Opens the heights overview that ships in the app.
+/// Opens the heights overview and the list of high points that ship in the app.
 nonisolated enum WorldHeightShelf {
+    /// The bundled `WorldHighPoints.tsv`, or nil when it is missing or refused, or ``WorldHeightsFeature`` is off: Your world then
+    /// shows no peaks. It reads 90 KB, so call it off the main actor.
+    static func highPoints(in bundle: Bundle = .main) -> WorldHighPoints? {
+        guard WorldHeightsFeature.isOn else { return nil }
+        guard let url = bundle.url(forResource: "WorldHighPoints", withExtension: "tsv") else {
+            FernletAuditLog.log("worldMap.highPoints.fileMissing")
+            return nil
+        }
+        do {
+            return try WorldHighPoints(data: Data(contentsOf: url))
+        } catch {
+            FernletAuditLog.log("worldMap.highPoints.fileUnreadable")
+            return nil
+        }
+    }
+
     /// The bundled `WorldHeights.pack`, mapped (opening reads only its table), or nil when it is missing or refused:
     /// the map then draws with no heights.
     static func bundled(in bundle: Bundle = .main) -> WorldHeightOverview? {

@@ -30,8 +30,8 @@ import WorldMapStore
 /// - **Found airports** show their grounds as blue hexes, with their real runways from City in
 ///   (``WorldViewAirportTiles``).
 /// - **Heights, parks and peaks** (``WorldHeightsFeature``): the land's colour and shade by
-///   height; from City in, where a land file is on the phone, park green, a small mountain on each peak and, at the
-///   closest zooms, their names (``WorldViewLandLayer``).
+///   height; from City in, where a land file is on the phone, park green; and from State in the highest peak of each state
+///   or province, a small mountain with its name (``WorldViewLandLayer``).
 /// - **VoiceOver**: the land is decoration, each marker a button, each arc on screen a button
 ///   (``WorldFlightArcButtons``), the zoom level one adjustable element.
 struct WorldAtlasMapView: View {
@@ -90,6 +90,7 @@ struct WorldAtlasMapView: View {
         }
         .task {
             await model.prepare()
+            await model.preparePeaks()
             await model.prepareRivers()
             await model.prepareLand()
             settle()
@@ -118,8 +119,8 @@ struct WorldAtlasMapView: View {
             if !flights.arcs.isEmpty {
                 WorldFlightArcsLayer(camera: camera, arcs: flights.arcs, picked: flightPick.arc)
             }
-            if let land = model.land, let plan = land.plans[WorldViewLandPlan.step(of: camera.zoom)] {
-                WorldViewLandLayer(camera: camera, plan: plan, centrePark: model.centrePark, insets: chromeInsets)
+            if let plan = model.peakPlans[WorldViewLandPlan.step(of: camera.zoom)] {
+                WorldViewLandLayer(camera: camera, plan: plan)
             }
             WorldAtlasStateLabels(camera: camera, model: model, generation: model.placeGeneration,
                                   insets: chromeInsets)
@@ -301,7 +302,6 @@ struct WorldAtlasMapView: View {
     private func settle() {
         guard let camera else { return }
         centreDescription = model.content.atlas?.zoomDescription(level: camera.level, centre: camera.centre)
-        model.readCentrePark(camera)
         model.requestPlaces(for: camera.visibleHexes(margin: 3), at: camera.detail)
     }
 }

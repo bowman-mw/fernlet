@@ -104,7 +104,7 @@ nonisolated enum WorldViewCopy {
                                                            comment: "World view: VoiceOver name of a mountain drawn on the map: its name, then what it is"))
     }
 
-    /// A park's VoiceOver name: "Hixon Forest, park".
+    /// A park's VoiceOver name: "Hixon Forest, park". For Home's park plate: Your world names no park.
     static func parkSpoken(_ name: String) -> String {
         let name = AddressedCopy.argument(name)
         return AddressedCopy.plain(LocalizedStringResource("worldView.park.spoken", defaultValue: "\(name), park",

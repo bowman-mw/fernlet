@@ -277,24 +277,22 @@ struct WatchRouteReceivingTests {
         #expect(store.hasWorkoutRoute(planned.id) && store.watchLink.desk?.hasLine(run.sessionID) == true)
     }
 
-    /// The watch's own line, heights and all, sees farther from high ground when it reaches the iPhone (heights build plan,
-    /// pick 9), and not with the fog's switch for it off.
-    @Test func aWatchLineFromHighGroundClearsFarther() throws {
+    /// The watch's own line, heights and all, clears no farther from high ground than from level ground (the owner, 2026-12-31).
+    @Test func aWatchLineFromHighGroundClearsNoFarther() throws {
         // 10 m everywhere from 45 to 50 N and 125 to 120 W; the watch's readings are 50 to 60 m up.
         let tiles = [22: WorldLandTestFile.Tile(raw: WorldLandTestFile.level(1))]
         let land = try WorldLandRegion(data: WorldLandTestFile(south: 90, west: -250, tiles: tiles).build())
-        let beside = MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 75))
-        for reach in [true, false] {
-            try WorldFogReachFeature.$testOverride.withValue(reach) {
-                let (store, watch, _) = try linked()
-                store.worldFog.load()
-                store.worldFog.atlas.mapLand = [land]
-                _ = try runOutdoors(watch)
-                watch.handOverLines()
-                #expect(store.worldFog.visibleCells.contains(MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 0))))
-                #expect(store.worldFog.visibleCells.contains(beside) == reach)
-            }
+        let cleared = try [[land], []].map { held in
+            let (store, watch, _) = try linked()
+            store.worldFog.load()
+            store.worldFog.atlas.mapLand = held
+            _ = try runOutdoors(watch)
+            watch.handOverLines()
+            return store.worldFog.visibleCells
         }
+        #expect(cleared[0] == cleared[1])
+        #expect(cleared[0].contains(MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 0))))
+        #expect(!cleared[0].contains(MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 75))))
     }
 
     /// With "Save new routes" off the line still comes (E): the iPhone uncovers the map along it as a walk on the iPhone
