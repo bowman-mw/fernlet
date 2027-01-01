@@ -222,6 +222,8 @@
 				GuidedWorkoutRunState.swift,
 				GuidedWorkoutRunStateStore.swift,
 				LiveActivityRunReflecting.swift,
+				WalkActivityAttributes.swift,
+				WalkCardRules.swift,
 				WorkoutActivityAttributes.swift,
 				WorkoutActivityLoadText.swift,
 				WorkoutActivityZoneText.swift,
@@ -309,6 +311,9 @@
 				WatchShared.swift,
 				WatchSproutLook.swift,
 				WatchTempoCounter.swift,
+				"WatchTopoCut+Bytes.swift",
+				WatchTopoCut.swift,
+				WatchTopoKeeper.swift,
 				WatchWayBack.swift,
 			);
 			target = 6869C2E12FB8D39D0098A0F3 /* Fernlet */;
@@ -844,6 +849,7 @@
 				"es-MX",
 				fr,
 				"fr-CA",
+				"zh-Hans",
 			);
 			mainGroup = 6869C2D92FB8D39D0098A0F3;
 			minimizedProjectReferenceProxies = 1;

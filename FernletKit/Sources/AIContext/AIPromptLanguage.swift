@@ -135,6 +135,9 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
             ["Use Canadian French as written in Quebec, in short, plain, warm sentences.",
              "Address the person informally, with tu, never vous.",
              "Use Quebec's words: déjeuner, dîner and souper for the three meals, fin de semaine, courriel."]
+        case .chinese:
+            ["Use Simplified Chinese as written in mainland China, in short, plain, warm sentences.",
+             "Address the person with 你, never 您."]
         }
     }
 
@@ -148,6 +151,8 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .german: false
         // French agrees adjectives and participles with the person ("prêt" / "prête").
         case .french: true
+        // 你 and a Chinese adjective carry no gender.
+        case .chinese: false
         }
     }
 }

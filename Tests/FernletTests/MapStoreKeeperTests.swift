@@ -634,11 +634,12 @@ struct MapRegionChoiceTests {
         for case let file as URL in files where file.pathExtension == "swift" {
             let text = try String(contentsOf: file, encoding: .utf8)
             let code = text.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            guard code.contains(where: { $0.contains("wantWorldMaps") || $0.contains("worldMaps.want") || $0.contains("wantAhead(") })
+            guard code.contains(where: { $0.contains("wantWorldMaps") || $0.contains("worldMaps.want") || $0.contains("wantAhead(")
+                || $0.contains("topo.want(") })
             else { continue }
             asking.insert(file.lastPathComponent)
         }
-        #expect(asking == ["FernletStore.swift", "FernletStore+MapRegions.swift", "FernletStore+Watch.swift", "FernletStore+WorldHomes.swift",
+        #expect(asking == ["FernletStore.swift", "FernletStore+MapRegions.swift", "FernletStore+Watch.swift", "FernletStore+WatchTopo.swift", "FernletStore+WorldHomes.swift",
                            "FernletStore+WorldPlaces.swift", "FernletStore+WorldTrip.swift", "HomeMapSettingsView.swift",
                            "MapStoreKeeper.swift"])
     }

@@ -70,7 +70,7 @@ Every number, held ones too, is -45 to 900 steps.
 
 ## Peaks
 
-At most 3,000, highest first. Unpacked, per peak:
+At most 60,000, highest first. Unpacked, per peak:
 
     height: varint, twice a number, plus 1 when the height is worked out. The number is, for the first peak, its height in
             metres plus 1,000; for each later one, how far it is below the peak before (0 or more). -1,000 to 9,000 m
@@ -86,7 +86,7 @@ At most 3,000, highest first. Unpacked, per peak:
 
 ## Parks
 
-At most 20,000, with at most 400,000 points in all, largest first. Unpacked, per park:
+At most 40,000, with at most 1,000,000 points in all, largest first. Unpacked, per park:
 
     kind:  u8. 1 national park, 2 other protected area or nature reserve, 3 other park; plus 4 when this region holds
            the park's label
@@ -117,7 +117,7 @@ an xz stream that fails, ends early, has bytes after its end or is not the lengt
 bytes or over 32 bits; bytes left over. In a tile: a bit set in both masks, kind 2 with no land or with nothing but
 land, a step on a cell that is not land, a number outside -45 to 900. In peaks and parks: a height or an area below its
 range; a place outside the region; a name over 255 bytes or not UTF-8, or a peak without one; an unknown kind; a count
-the bytes left could not hold; no ring; a ring of fewer than three points; more than 400,000 points in all.
+the bytes left could not hold; no ring; a ring of fewer than three points; more than 1,000,000 points in all.
 
 ## The decoded sha256
 

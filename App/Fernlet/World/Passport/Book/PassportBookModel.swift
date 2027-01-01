@@ -202,6 +202,7 @@ nonisolated enum PassportBookDates {
         case .spanish: return "\(day) de \(months[month])"
         case .german: return "\(day). \(months[month])"
         case .french: return "\(PassportDates.frenchDay(day)) \(months[month])"
+        case .chinese: return "\(months[month])\(day)日"
         }
     }
 
@@ -209,6 +210,7 @@ nonisolated enum PassportBookDates {
     static func shortDay(_ date: Date, calendar: Calendar = .current, language: FernletLanguage = .app) -> String {
         let parts = calendar.dateComponents([.day, .month], from: date)
         let months = PassportDates.shortMonths(language), month = min(max((parts.month ?? 1) - 1, 0), 11)
+        if language == .chinese { return "\(months[month])\(parts.day ?? 1)日" }
         return "\(parts.day ?? 1) \(months[month])"
     }
 }

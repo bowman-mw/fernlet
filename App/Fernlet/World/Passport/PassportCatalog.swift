@@ -136,6 +136,7 @@ nonisolated enum PassportDates {
         case .german: ["JAN", "FEB", "MÄR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEZ"]
         // As a Canadian passport prints its French months.
         case .french: ["JAN", "FÉV", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
+        case .chinese: chineseMonths
         }
     }
 
@@ -150,13 +151,18 @@ nonisolated enum PassportDates {
                        "Oktober", "November", "Dezember"]
         case .french: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
                        "octobre", "novembre", "décembre"]
+        case .chinese: chineseMonths
         }
     }
+
+    /// Chinese months are numbers, the same in the date box and aloud: "3月".
+    private static let chineseMonths = (1...12).map { "\($0)月" }
 
     /// The date box's words: "14 AUG 2026".
     static func short(_ date: Date, calendar: Calendar = .current, language: FernletLanguage = .app) -> String {
         let parts = calendar.dateComponents([.day, .month, .year], from: date)
         let months = shortMonths(language), month = min(max((parts.month ?? 1) - 1, 0), months.count - 1)
+        if language == .chinese { return "\(parts.year ?? 0)年\(months[month])\(parts.day ?? 1)日" }
         return "\(parts.day ?? 1) \(months[month]) \(parts.year ?? 0)"
     }
 
@@ -170,6 +176,7 @@ nonisolated enum PassportDates {
         case .spanish: return "\(day) de \(months[month]) de \(year)"
         case .german: return "\(day). \(months[month]) \(year)"
         case .french: return "\(frenchDay(day)) \(months[month]) \(year)"
+        case .chinese: return "\(year)年\(months[month])\(day)日"
         }
     }
 
@@ -189,6 +196,7 @@ nonisolated enum PassportNames {
         case .spanish: stamp.spanishName
         case .german: Locale(identifier: language.rawValue).localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         case .french: Locale(identifier: "fr_CA").localizedString(forRegionCode: stamp.code) ?? stamp.englishName
+        case .chinese: Locale(identifier: "zh-Hans").localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         }
     }
 

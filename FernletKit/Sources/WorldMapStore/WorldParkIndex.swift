@@ -15,15 +15,16 @@ public nonisolated struct WorldParkIndex: Sendable {
 
     /// The land files.
     public let regions: [WorldLandRegion]
-    /// Every park, region by region, each region's largest first.
+    /// Every park asked for, region by region, each region's largest first.
     private let entries: [Entry]
 
-    /// The index of `regions`' parks. Bounded: the files' own limits, ``WorldLandRegion/maxPoints`` points each.
-    public init(regions: [WorldLandRegion]) {
+    /// The index of `regions`' parks, or only of those `isWanted` keeps. Bounded: the files' own limits,
+    /// ``WorldLandRegion/maxPoints`` points each.
+    public init(regions: [WorldLandRegion], isWanted: (WorldLandRegion.Park) -> Bool = { _ in true }) {
         self.regions = regions
         var entries: [Entry] = []
         for (number, region) in regions.enumerated() {
-            for (index, park) in region.parks.enumerated() {
+            for (index, park) in region.parks.enumerated() where isWanted(park) {
                 var box: (west: Int32, east: Int32, south: Int32, north: Int32) = (.max, .min, .max, .min)
                 for ring in park.rings {
                     for place in ring {

@@ -40,6 +40,12 @@
             "state" : "needs_review",
             "value" : "Impossible de créer l’activité."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法创建活动。"
+          }
         }
       }
     },
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Cette activité a expiré."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该活动已过期。"
           }
         }
       }
@@ -124,6 +136,12 @@
             "state" : "needs_review",
             "value" : "Cette activité est complète."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此活动人数已满。"
+          }
         }
       }
     },
@@ -165,6 +183,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible d’accepter la demande."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法批准加入。"
           }
         }
       }
@@ -279,6 +303,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你最多可发起 %lld 个活动。"
+          }
         }
       }
     },
@@ -320,6 +350,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Identité non disponible."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "身份不可用。"
           }
         }
       }
@@ -363,6 +399,12 @@
             "state" : "needs_review",
             "value" : "Cette invitation n’a pas pu être vérifiée."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法验证该邀请。"
+          }
         }
       }
     },
@@ -404,6 +446,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu participes déjà au nombre maximal d’activités."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你加入的活动数量已达上限。"
           }
         }
       }
@@ -447,6 +495,12 @@
             "state" : "needs_review",
             "value" : "Impossible de mettre à jour l’activité."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法更新活动。"
+          }
         }
       }
     },
@@ -488,6 +542,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Un peu de chaleur est déjà en route pour %@. Un instant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在给 %@ 送去温暖，请稍等。"
           }
         }
       }
@@ -531,6 +591,12 @@
             "state" : "needs_review",
             "value" : "La connexion a été coupée : aucun cœur n’a été envoyé."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连接中断，爱心未送出。"
+          }
         }
       }
     },
@@ -572,6 +638,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu viens d’envoyer un peu de chaleur à %@. Les cœurs se reposent quelques minutes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你刚给 %@ 送过温暖，爱心要过几分钟才能再送。"
           }
         }
       }
@@ -615,6 +687,12 @@
             "state" : "needs_review",
             "value" : "Impossible d’envoyer ce cœur pour l’instant."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "刚才没能送出爱心。"
+          }
         }
       }
     },
@@ -656,6 +734,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de vérifier que c’est bien %@ : aucun cœur n’a été envoyé."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法验证 %@，爱心未送出。"
           }
         }
       }
@@ -699,6 +783,12 @@
             "state" : "needs_review",
             "value" : "Impossible de vérifier que c’est bien ton ami : aucun cœur n’a été envoyé."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法验证这位好友，爱心未送出。"
+          }
         }
       }
     },
@@ -740,6 +830,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ n’a pas répondu. Réessaie dans un instant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 没有回应，请稍后重试。"
           }
         }
       }
@@ -783,6 +879,12 @@
             "state" : "needs_review",
             "value" : "Active les cœurs à proximité pour envoyer un peu de chaleur à %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开附近爱心，给 %@ 送去一点温暖。"
+          }
         }
       }
     },
@@ -824,6 +926,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun cœur n’a été envoyé : la connexion a été coupée."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "爱心未送出：连接中断。"
           }
         }
       }
@@ -867,6 +975,12 @@
             "state" : "needs_review",
             "value" : "%@ n’est pas à proximité, et le cœur n’a pas pu être mis de côté pour l’instant. Réessaie dans un instant."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 不在附近，爱心暂时也没能收好，请稍后重试。"
+          }
         }
       }
     },
@@ -909,6 +1023,12 @@
             "state" : "needs_review",
             "value" : "%@ n’est pas à proximité en ce moment. Pour l’instant, les cœurs voyagent en personne."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 现在不在附近，目前爱心只能当面送达。"
+          }
         }
       }
     },
@@ -950,6 +1070,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de garder cette photo. Réessaie."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法保留那张照片。请重试。"
           }
         }
       }
@@ -1064,6 +1190,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本次聚会你分享的照片已达上限（%lld 张）。"
+          }
         }
       }
     },
@@ -1105,6 +1237,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ami commun : %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的好友"
           }
         }
       }
@@ -1148,6 +1286,12 @@
             "state" : "needs_review",
             "value" : "Connexion à un autre Fernlet encore en cours. Le partage de recettes relie deux Fernlet à la fois."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍在连接另一个 Fernlet。食谱分享一次只能连接两个 Fernlet。"
+          }
         }
       }
     },
@@ -1189,6 +1333,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible d’établir une connexion sécurisée avec %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法与 %@ 建立安全连接。"
           }
         }
       }
@@ -1232,6 +1382,12 @@
             "state" : "needs_review",
             "value" : "Impossible d’envoyer cette recette."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法发送该食谱。"
+          }
         }
       }
     },
@@ -1273,6 +1429,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ ne répond pas. Ce Fernlet est peut-être en train de partager avec quelqu’un d’autre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 没有回应，那个 Fernlet 可能正忙着和别人分享。"
           }
         }
       }
@@ -1316,6 +1478,12 @@
             "state" : "needs_review",
             "value" : "Connexion établie avec %@. Le partage de recettes relie deux Fernlet à la fois."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已连接 %@。食谱分享一次只能连接两个 Fernlet。"
+          }
         }
       }
     },
@@ -1357,6 +1525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Partage encore en cours avec %@. Le partage de recettes relie deux Fernlet à la fois."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍在与 %@ 分享。食谱分享一次只能连接两个 Fernlet。"
           }
         }
       }
@@ -1400,6 +1574,12 @@
             "state" : "needs_review",
             "value" : "Ce Fernlet à proximité n’est plus disponible."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "附近的那个 Fernlet 已无法连接。"
+          }
         }
       }
     },
@@ -1441,6 +1621,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Connexion à un autre Fernlet encore en cours. Le partage relie deux Fernlet à la fois."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍在连接另一个 Fernlet。分享一次只能连接两个 Fernlet。"
           }
         }
       }
@@ -1484,6 +1670,12 @@
             "state" : "needs_review",
             "value" : "Impossible d’envoyer cet entraî­nement."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法发送该训练。"
+          }
         }
       }
     },
@@ -1526,6 +1718,12 @@
             "state" : "needs_review",
             "value" : "Connexion établie avec %@. Le partage relie deux Fernlet à la fois."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已连接 %@。分享一次只能连接两个 Fernlet。"
+          }
         }
       }
     },
@@ -1567,6 +1765,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Partage encore en cours avec %@. Le partage relie deux Fernlet à la fois."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍在与 %@ 分享。分享一次只能连接两个 Fernlet。"
           }
         }
       }

@@ -26,12 +26,12 @@ public nonisolated struct WorldLandRegion: Sendable {
     public static let tileCount = tilesAcross * tilesAcross
     /// The most bytes the peaks, or the parks, may unpack to.
     public static let maxPieceBytes = 8 << 20
-    /// The most peaks a region may hold.
-    public static let maxPeaks = 3_000
+    /// The most peaks a region may hold: more than the fullest has (the eastern Alps, 41,410 on 2026-12-27).
+    public static let maxPeaks = 60_000
     /// The most parks a region may hold.
-    public static let maxParks = 20_000
+    public static let maxParks = 40_000
     /// The most points a region's park outlines may hold together.
-    public static let maxPoints = 400_000
+    public static let maxPoints = 1_000_000
 
     /// A place in the region, counted from its south-west corner in steps of 0.00002 degree (2.2 m north to south).
     /// ``WorldLandRegion/point(of:)`` turns it into a point on the globe.
@@ -100,6 +100,13 @@ public nonisolated struct WorldLandRegion: Sendable {
         /// Its outline, holes and separate parts all together: a ring's last point joins its first. Cut at the
         /// region's edge, and then running along it.
         public let rings: [[Place]]
+
+        /// The largest protected area, in thousands of square metres (100 km²), that still clears a town's fog on Home.
+        public static let largestProtectedClearingTowns = 100_000
+
+        /// Whether Home's fog draws no town inside it: any park but a protected area so large that whole towns lie in it, as
+        /// Saint Paul does in the Mississippi's (the owner, 2026-12-30). A national park always does.
+        public var clearsTowns: Bool { kind != .protected || area <= Self.largestProtectedClearingTowns }
 
         /// Whether `place` is inside the park: a line from it crosses the rings an odd number of times. Bounded: the
         /// park's points.

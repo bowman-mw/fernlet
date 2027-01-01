@@ -278,7 +278,7 @@ struct WorldMapHome: View {
     private func makeTerrain() {
         let shore = store.worldFog.atlas.drawnShore, heights = NatureFogHeights.live(store.worldFog.atlas)
         guard terrain == nil || terrain?.shore !== shore || terrain?.heights != heights else { return }
-        terrain = NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: shore, heights: heights) ?? terrain
+        terrain = NatureFogTerrain.home(store.worldFog.atlas.openedAtlas, shore: shore, rivers: store.worldFog.atlas.drawnRivers, heights: heights) ?? terrain
     }
 
     /// Home at `date`: the plane's window in the air, the open scene with location off, else the map; and the

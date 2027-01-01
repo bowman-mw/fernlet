@@ -40,6 +40,12 @@
             "state" : "needs_review",
             "value" : "Argile"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "陶土色"
+          }
         }
       }
     },
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mousse"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "苔藓绿"
           }
         }
       }
@@ -124,6 +136,12 @@
             "state" : "needs_review",
             "value" : "Prune"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "梅子紫"
+          }
         }
       }
     },
@@ -165,6 +183,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "海蓝"
           }
         }
       }
@@ -208,6 +232,12 @@
             "state" : "needs_review",
             "value" : "Soleil"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "日光黄"
+          }
         }
       }
     },
@@ -249,6 +279,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bouleau"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "桦木"
           }
         }
       }
@@ -292,6 +328,12 @@
             "state" : "needs_review",
             "value" : "Cerisier"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "樱桃木"
+          }
         }
       }
     },
@@ -334,6 +376,12 @@
             "state" : "needs_review",
             "value" : "Chêne"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "橡木"
+          }
         }
       }
     },
@@ -375,6 +423,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noyer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "胡桃木"
           }
         }
       }

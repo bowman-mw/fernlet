@@ -266,6 +266,7 @@ let package = Package(
                 .copy("Resources/FoodNames-es.sqlite"),
                 .copy("Resources/FoodNames-de.sqlite"),
                 .copy("Resources/FoodNames-fr.sqlite"),
+                .copy("Resources/FoodNames-zh.sqlite"),
             ]
         ),
         // Layer 2.5 — shared sealed-storage substrate on the PROTECTED side of the

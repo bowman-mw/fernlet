@@ -206,6 +206,7 @@ extension FernletStore {
     func answerWatchMap(_ ask: WatchMapAsk) {
         guard mayAnswerWatchMap else { return }
         watchMap.take(ask, for: self)
+        answerWatchTopo(ask)
     }
 
     /// The map's history can be read again: an ask that waited for it is answered.
@@ -221,7 +222,8 @@ extension FernletStore {
         let markers = worldPlaceMarkers(near: nil).markers
         let clearing = NatureFogClearing(lifted: worldFog.visibleCells, uncovered: worldUncoveredCells(markers: markers),
                                          veils: veils.veils(for: self), driven: worldFog.drivenCells)
-        return WatchMapGround(clearing: clearing, terrain: .home(worldFog.atlas.openedAtlas, shore: worldFog.atlas.drawnShore))
+        return WatchMapGround(clearing: clearing, terrain: .home(worldFog.atlas.openedAtlas, shore: worldFog.atlas.drawnShore,
+                                                                      rivers: worldFog.atlas.drawnRivers))
     }
 
     /// The map history, or the saved lines its worn paths come from, was deleted here: the piece on the watch goes too, as
@@ -231,6 +233,7 @@ extension FernletStore {
     /// Delete Everything needs none of this: it starts a new pairing, at which the watch erases all it has.
     func forgetMapOnWatch() -> Bool {
         if watchMapStarted { watchMap.forget() }
+        forgetWatchTopo()
         // No line to a watch was ever opened: a store in a test or a preview.
         guard watchLink.transport != nil else { return true }
         guard watchLink.change({ $0.startNewMap(); return true }) else { return false }

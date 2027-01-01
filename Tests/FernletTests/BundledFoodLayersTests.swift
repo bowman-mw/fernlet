@@ -35,8 +35,9 @@ struct BundledFoodLayersTests {
     /// Rows `Scripts/food-catalog/generic_layers.py` wrote (FoodDataSource/FoodCatalogLayerManifest.json).
     static let surveyRowCount = 5_219
     static let canadianNutrientFileRowCount = 2_339
-    /// Rows `Scripts/food-catalog/regional_layer.py` wrote: Spain's 87 foods and 70 dishes (owner, 2026-12-02).
-    static let regionalRowCount = 157
+    /// Rows `Scripts/food-catalog/regional_layer.py` wrote: Spain's 87 foods and 70 dishes (owner,
+    /// 2026-12-02), and China's 121 dishes and 13 measured foods (owner, 2026-12-30).
+    static let regionalRowCount = 291
     /// The drinks each layer's build left out because their calories are all alcohol, which
     /// `BundledAlcohol` serves with the layer (2026-11-30): eleven FNDDS drinks ("Vodka", "Gin") and
     /// Health Canada's two.

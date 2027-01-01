@@ -22,6 +22,12 @@
             "state" : "needs_review",
             "value" : "Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
             "state" : "needs_review",
             "value" : "Recette Fernlet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 食谱"
+          }
         }
       }
     },
@@ -89,6 +101,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Plan d’entraînement Fernlet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 训练计划"
           }
         }
       }
@@ -131,6 +149,12 @@
             "state" : "needs_review",
             "value" : "Fernlet cherche les vols dans ton calendrier pour que leurs arcs et leurs billets se remplissent tout seuls. Il lit seulement la date, les aéroports et les heures des événements de vol, sur cet iPhone, et ne modifie jamais ton calendrier."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 会在你的日历中查找航班，让航线弧线和机票自动填好。它只在这部 iPhone 上读取航班日程的日期、机场和时间，绝不修改你的日历。"
+          }
         }
       }
     },
@@ -171,6 +195,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet utilise ton appareil photo pour numériser les codes à barres et les tableaux de la valeur nutritive, photographier des repas, prendre des photos de progression et prendre des photos pendant les rencontres avec des amis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 使用相机扫描条形码和营养成分表、拍摄餐食、拍摄进展照片，以及在和好友聚会时拍照。"
           }
         }
       }
@@ -213,6 +243,12 @@
             "state" : "needs_review",
             "value" : "Fernlet utilise Face ID pour déverrouiller tes données de santé privées."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 使用面容 ID 解锁你的私密健康数据。"
+          }
         }
       }
     },
@@ -253,6 +289,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet lit certaines données de Santé seulement quand tu l’actives, notamment les entraînements, les mesures corporelles, le sommeil, la récupération, la fréquence cardiaque pendant les entraînements guidés et (si tu le veux) les données du cycle, pour te donner un portrait complet de ton bien-être, sur l’appareil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅当你启用时，Fernlet 才读取你选定的“健康”数据，包括训练、身体指标、睡眠、恢复状况、跟练时的心率以及（可选）周期数据，以便在设备上为你呈现完整的身心状态。"
           }
         }
       }
@@ -295,6 +337,12 @@
             "state" : "needs_review",
             "value" : "Fernlet écrit dans Santé les entraînements et les observations de santé que tu notes explicitement, y compris la distance, le dénivelé et l’effort d’un entraînement, pour qu’ils apparaissent dans Forme et sur tous tes appareils."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 会把你明确记录的训练和健康观察写入“健康”App，包括训练的距离、爬升和用力程度，让它们显示在“健身”以及你的各台设备上。"
+          }
         }
       }
     },
@@ -335,6 +383,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet se connecte directement aux amis à proximité et aux personnes avec qui tu vis pour partager des recettes et des entraînements, les plats sur la table et les restes et, pendant une rencontre ou une virée que tu commences, des photos, des messages éphémères, des cœurs et la route que vous avez parcourue ensemble. Une rencontre peut se poursuivre en arrière-plan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 会与附近的好友和同住的人直接连接，分享食谱和训练、桌上的菜和剩菜；在你发起的聚会或自驾旅行期间，还会分享照片、短时消息、爱心以及你们一起开过的路。聚会可能会在后台继续。"
           }
         }
       }
@@ -377,6 +431,12 @@
             "state" : "needs_review",
             "value" : "Quand la cartographie en arrière-plan est activée, Fernlet dévoile la carte à partir des lieux que tu visites et des routes que tu parcours en auto ou à vélo. Elle reste sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开后台地图记录后，Fernlet 会根据你去过的地方以及驾车或骑行经过的道路探索地图。这些数据只保存在这部 iPhone 上，Apple Watch 显示的那部分地图除外。"
+          }
         }
       }
     },
@@ -417,6 +477,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton compagnon vit sur une carte de l’endroit où tu te trouves. La carte se dévoile à mesure que tu avances, et Fernlet peut mesurer une marche, une course ou une sortie à vélo à l’extérieur. Ta carte et tes trajets restent sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的伙伴生活在你所在位置的地图上。地图会随着你的行程逐步展开，Fernlet 还能测量户外步行、跑步或骑行。你的地图和路线只保存在这部 iPhone 上，Apple Watch 显示的那部分地图除外。"
           }
         }
       }
@@ -459,6 +525,12 @@
             "state" : "needs_review",
             "value" : "Fernlet utilise le mouvement pour savoir quand tu marches, quand tu es en auto ou à vélo, pour que tes marches et tes trajets s’inscrivent bien sur la carte et que tes sorties à vélo soient notées. Ça reste sur cet iPhone."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 使用运动数据判断你是在步行、乘车还是骑车，让步行和行程准确画到地图上，并记录骑行。这些数据只保存在这部 iPhone 上。"
+          }
         }
       }
     },
@@ -499,6 +571,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet utilise la bande ultralarge pour mesurer la distance qui te sépare d’un ami à proximité pendant la connexion."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连接时，Fernlet 使用超宽带测量你与附近好友之间的距离。"
           }
         }
       }
@@ -541,6 +619,12 @@
             "state" : "needs_review",
             "value" : "Fernlet enregistre les photos partagées que tu choisis après une rencontre avec des amis."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "和好友聚会后，Fernlet 会保存你选中的共享照片。"
+          }
         }
       }
     },
@@ -581,6 +665,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La position exacte trace la ligne de cette marche ou de cette course. La ligne reste sur cet iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "精确位置用来画出这次步行或跑步的路线。路线只保存在这部 iPhone 上。"
           }
         }
       }

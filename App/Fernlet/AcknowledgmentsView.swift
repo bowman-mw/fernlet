@@ -256,7 +256,7 @@ struct AcknowledgmentsView: View {
     }
 
     /// Where the food data comes from. Open Food Facts is also credited wherever its data appears, and
-    /// so are AESAN's foods (``aesanNotice``) and the Canadian Nutrient File (its Open Government Licence – Canada line, a notice kept in
+    /// so are AESAN's foods (``aesanNotice``), Taiwan's (``taiwanFDANotice``) and the Canadian Nutrient File (its Open Government Licence – Canada line, a notice kept in
     /// English here like the others, then a link to the licence, a "not fetched" row of
     /// `NoTrackingBoundaryTests.permittedDestinations`).
     private var foodDataSection: some View {
@@ -293,6 +293,13 @@ struct AcknowledgmentsView: View {
                 .foregroundStyle(Color.bark)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
+            paragraph(Text("Some Chinese foods come from the food composition data published by Taiwan's Food and Drug Administration. Fernlet changed the data: protein, carbohydrate and fat are rounded to whole grams, vitamin A is worked out from retinol and carotene, and hairtail is the average of two samples."))
+            Text(verbatim: Self.taiwanFDANotice)
+                .font(.fernlet(.body))
+                .italic()
+                .foregroundStyle(Color.bark)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
             paragraph(Text("Fernlet worked out the regional dishes itself, from a list of ingredients and USDA's values for each one. They are estimates. The food names in other languages are Fernlet's own translations."))
         }
     }
@@ -300,6 +307,10 @@ struct AcknowledgmentsView: View {
     /// AESAN's credit as its reuse notice asks, with the date the file was read (a notice, never translated
     /// here; food rows carry the localized `FoodItemSource.attributionLine`).
     static let aesanNotice = "Fuente: AESAN, Base de datos de alimentos y bebidas comercializados en España en 2022 (consultada el 2 de diciembre de 2026)."
+
+    /// The statement Taiwan's Open Government Data License, version 1.0, asks for: the publisher, the year, the
+    /// data set and the licence (a notice in the licence's own words, never translated here).
+    static let taiwanFDANotice = "衛生福利部食品藥物管理署 2026 食品營養成分資料集。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：data.gov.tw/license"
 
     /// The attribution the Open Government Licence – Canada asks for, as the licence words it (a notice,
     /// never translated here; food rows carry the localized `FoodItemSource.attributionLine`).

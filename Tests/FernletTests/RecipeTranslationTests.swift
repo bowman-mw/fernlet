@@ -359,7 +359,12 @@ struct RecipeTranslationTests {
         let page = SharedRecipePageReader.ingredientLine("Guanciale 150 g")
         #expect(page.quantity == 150 && page.unit == "g" && page.food == "Guanciale")
         #expect(RecipeAmountRange.lowEnd(of: "2 bis 3 Eier") == "2 Eier")
-        #expect(SharedRecipePageReader.otherIngredientHeadings == ["zutaten"])
+        // Chinese brings headings of its own. All of them are in Chinese characters, so none can match on a page in Latin
+        // letters, whose only heading beside "ingredient" stays "Zutaten".
+        let headings = SharedRecipePageReader.otherIngredientHeadings
+        let latin = headings.filter { $0.unicodeScalars.contains { !(0x4E00...0x9FFF).contains($0.value) } }
+        #expect(latin == ["zutaten"])
+        #expect(headings.contains("食材") && headings.contains("用料"))
     }
 
     // MARK: - Every reader quotes what was written

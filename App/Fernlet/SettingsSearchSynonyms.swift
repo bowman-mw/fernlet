@@ -31,6 +31,7 @@ nonisolated enum SettingsSearchSynonyms {
         case .spanish: spanish
         case .german: german
         case .french: french
+        case .chinese: chinese
         }
     }
 }

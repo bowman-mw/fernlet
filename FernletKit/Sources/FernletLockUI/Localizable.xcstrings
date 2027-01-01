@@ -40,6 +40,12 @@
             "state" : "needs_review",
             "value" : "Annuler"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Continuer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "继续"
           }
         }
       }
@@ -124,6 +136,12 @@
             "state" : "needs_review",
             "value" : "OK"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "好"
+          }
         }
       }
     },
@@ -165,6 +183,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Réinitialiser le verrouil­lage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重置应用锁"
           }
         }
       }
@@ -208,6 +232,12 @@
             "state" : "needs_review",
             "value" : "Déverrouiller"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解锁"
+          }
         }
       }
     },
@@ -249,6 +279,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Déverrouil­lage biométrique (facultatif)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "生物识别解锁（可选）"
           }
         }
       }
@@ -292,6 +328,12 @@
             "state" : "needs_review",
             "value" : "Biométrie"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "生物识别"
+          }
         }
       }
     },
@@ -333,6 +375,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Choisis un type de verrouil­lage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择锁的类型"
           }
         }
       }
@@ -376,6 +424,12 @@
             "state" : "needs_review",
             "value" : "Confirmer le NIP"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "确认 PIN 码"
+          }
         }
       }
     },
@@ -417,6 +471,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Confirmer le mot de passe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "确认密码"
           }
         }
       }
@@ -460,6 +520,12 @@
             "state" : "needs_review",
             "value" : "Réessaie dans %1$lld h %2$lld min"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请 %1$lld 小时 %2$lld 分钟后重试"
+          }
         }
       }
     },
@@ -501,6 +567,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Réessaie dans %1$lld min %2$lld s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请 %1$lld 分 %2$lld 秒后重试"
           }
         }
       }
@@ -544,6 +616,12 @@
             "state" : "needs_review",
             "value" : "Réessaie dans %lld s"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请 %lld 秒后重试"
+          }
         }
       }
     },
@@ -585,6 +663,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Créer un NIP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "创建 PIN 码"
           }
         }
       }
@@ -628,6 +712,12 @@
             "state" : "needs_review",
             "value" : "Créer un mot de passe"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "创建密码"
+          }
         }
       }
     },
@@ -669,6 +759,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码"
           }
         }
       }
@@ -712,6 +808,12 @@
             "state" : "needs_review",
             "value" : "mot de passe"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码"
+          }
         }
       }
     },
@@ -753,6 +855,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "NIP à 4 chiffres"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 位 PIN 码"
           }
         }
       }
@@ -796,6 +904,12 @@
             "state" : "needs_review",
             "value" : "NIP à 6 chiffres"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6 位 PIN 码"
+          }
         }
       }
     },
@@ -837,6 +951,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "J’ai compris : configurer le verrouil­lage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我已了解，设置应用锁"
           }
         }
       }
@@ -880,6 +1000,12 @@
             "state" : "needs_review",
             "value" : "C’est aussi vrai si cet iPhone est effacé, si sa Secure Enclave est réinitialisée ou s’il est restauré sur un appareil de remplacement. La clé se trouve dans la Secure Enclave de cet appareil et ne la quitte jamais."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "如果本 iPhone 被抹掉、安全隔区被重置，或数据恢复到更换的硬件上，结果也一样。密钥只存在于本设备的安全隔区中，永远不会离开它。"
+          }
         }
       }
     },
@@ -921,6 +1047,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Si tu oublies ton code, ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet ne pourront plus jamais être ouverts. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée dans « Confiden­tialité et données », elle garde une copie chiffrée que tu peux restaurer après une réinitialisation, avant d’ajouter de nouvelles entrées."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "如果忘记密码，你保存在 Fernlet 中的日记、周期历史和亲密记录将无法再打开。Fernlet 已复制到“健康”的内容仍保留在那里。如果在“隐私与数据”中打开了密封备份，它会保留一份加密副本，你可以在重置之后、添加新条目之前恢复。"
           }
         }
       }
@@ -964,6 +1096,12 @@
             "state" : "needs_review",
             "value" : "Avant de définir un code"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置密码之前"
+          }
         }
       }
     },
@@ -1005,6 +1143,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Définis un code seulement si tu es ^[certain](inflect: true) de t’en souvenir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "只有确信自己能记住时，才设置密码。"
           }
         }
       }
@@ -1048,6 +1192,12 @@
             "state" : "needs_review",
             "value" : "Active la sauvegarde scellée pour le journal, le cycle et le journal d’intimité dans « Confiden­tialité et données » pour garder une copie chiffrée qui survit. Les notes de la boîte à soucis ne sont jamais sauvegardées et sont toujours perdues."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在“隐私与数据”中为日记、周期和亲密记录打开密封备份，即可保留一份不会丢失的加密副本。烦恼盒中的内容从不备份，一定会丢失。"
+          }
         }
       }
     },
@@ -1089,6 +1239,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Il n’existe aucun moyen de récupé­ration"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有任何找回途径"
           }
         }
       }
@@ -1132,6 +1288,12 @@
             "state" : "needs_review",
             "value" : "%@ peut encore ouvrir tes notes sur cet appareil et réparer sa clé. Essaie ça d’abord : la réinitialisation détruit cette copie qui reste."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 仍能打开本设备上的笔记并修复密钥。请先试试它，重置会销毁这份仅存的副本。"
+          }
         }
       }
     },
@@ -1173,6 +1335,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton code était correct. La clé de la Secure Enclave de cet appareil, la seule chose qui peut ouvrir tes notes scellées de journal, de cycle et d’intimité, a disparu. Réinitialiser le verrouil­lage de l’app ne ramène pas ces notes; ça efface le verrouil­lage pour que tu puisses utiliser Fernlet de nouveau."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你输入的密码正确。本设备的安全隔区密钥已经丢失，而只有它能打开你密封的日记、周期和亲密笔记。重置应用锁不会找回这些笔记，只会清除锁，让你能继续使用 Fernlet。"
           }
         }
       }
@@ -1216,6 +1384,12 @@
             "state" : "needs_review",
             "value" : "Les données scellées ne peuvent pas être ouvertes sur cet appareil"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本设备无法打开密封数据"
+          }
         }
       }
     },
@@ -1257,6 +1431,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Déverrouiller avec %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用 %@ 解锁"
           }
         }
       }
@@ -1300,6 +1480,12 @@
             "state" : "needs_review",
             "value" : "Confirmer le mot de passe"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "确认密码"
+          }
         }
       }
     },
@@ -1341,6 +1527,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mot de passe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码"
           }
         }
       }
@@ -1384,6 +1576,12 @@
             "state" : "needs_review",
             "value" : "Configurer le verrouil­lage"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置应用锁"
+          }
         }
       }
     },
@@ -1425,6 +1623,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet a déplacé la clé de ton journal, de ton historique du cycle et de tes entrées d’intimité scellés dans la Secure Enclave de cet iPhone, d’où elle ne peut pas être copiée hors de l’appareil. Ces entrées sont maintenant perdues si cet iPhone est effacé, si sa Secure Enclave est réinitialisée ou s’il est restauré sur un appareil de remplacement, même avec le bon code. Active la sauvegarde scellée dans « Confiden­tialité et données » pour garder une copie chiffrée qui survit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 已将你的密封日记、周期历史和亲密记录的密钥移入本 iPhone 的安全隔区，密钥无法从设备上复制出去。现在，如果本 iPhone 被抹掉、安全隔区被重置，或数据恢复到更换的硬件上，即使密码正确，这些条目也会丢失。在“隐私与数据”中打开密封备份，即可保留一份不会丢失的加密副本。"
           }
         }
       }
@@ -1468,6 +1672,12 @@
             "state" : "needs_review",
             "value" : "Ton code est maintenant lié à cet iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的密码现在与本 iPhone 绑定"
+          }
         }
       }
     },
@@ -1509,6 +1719,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trop de tentatives échouées"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "失败次数过多"
           }
         }
       }
@@ -1552,6 +1768,12 @@
             "state" : "needs_review",
             "value" : "Aucune authentification biométrique disponible sur cet appareil."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备上没有可用的生物识别验证。"
+          }
         }
       }
     },
@@ -1593,6 +1815,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Supprimer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除"
           }
         }
       }
@@ -1636,6 +1864,12 @@
             "state" : "needs_review",
             "value" : "%1$lld sur %2$lld chiffres entrés"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已输入 %1$lld 位，共 %2$lld 位"
+          }
         }
       }
     },
@@ -1677,6 +1911,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Protège ton journal, ton cycle, tes notes d’intimité et ta boîte à soucis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保护你的日记、周期、亲密记录和烦恼盒。"
           }
         }
       }
@@ -1720,6 +1960,12 @@
             "state" : "needs_review",
             "value" : "Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés définitivement. Ce que Fernlet a copié dans Santé y reste. Si la sauvegarde scellée est activée, restaure-la ensuite à partir de « Confiden­tialité et données », avant d’ajouter de nouvelles entrées."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你保存在 Fernlet 中的日记、周期历史和亲密记录将被永久删除。Fernlet 已复制到“健康”的内容仍保留在那里。如果打开了密封备份，请在之后、添加新条目之前，从“隐私与数据”中恢复。"
+          }
         }
       }
     },
@@ -1761,6 +2007,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Réinitialiser le verrouil­lage?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重置应用锁？"
           }
         }
       }
@@ -1804,6 +2056,12 @@
             "state" : "needs_review",
             "value" : "Ça supprime aussi les lieux que tu as visités."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同时会删除你去过的地方。"
+          }
         }
       }
     },
@@ -1845,6 +2103,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton verrouil­lage de l’app et ses notes ont été détruits, mais l’espace scellé n’a pas pu être recréé. Relance Fernlet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "应用锁及其笔记已销毁，但无法重建密封存储。请重新启动 Fernlet。"
           }
         }
       }
@@ -1888,6 +2152,12 @@
             "state" : "needs_review",
             "value" : "Verrouil­lage réinitialisé"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "应用锁已重置"
+          }
         }
       }
     },
@@ -1929,6 +2199,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu dois réinitialiser le verrouil­lage de l’app pour continuer. Ton journal, ton historique du cycle et tes entrées d’intimité enregistrés dans Fernlet seront supprimés."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你必须重置应用锁才能继续。你保存在 Fernlet 中的日记、周期历史和亲密记录将被删除。"
           }
         }
       }
@@ -1972,6 +2248,12 @@
             "state" : "needs_review",
             "value" : "Activer %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "启用 %@"
+          }
         }
       }
     },
@@ -2013,6 +2295,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ te permet de déverrouiller rapidement sans entrer ton code. Ton code reste requis pour modifier les réglages de verrouil­lage."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用 %@ 可快速解锁，无需输入密码。更改锁的设置时仍需输入密码。"
           }
         }
       }
@@ -2056,6 +2344,12 @@
             "state" : "needs_review",
             "value" : "Entre-le de nouveau pour confirmer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请再次输入以确认。"
+          }
         }
       }
     },
@@ -2097,6 +2391,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "C’est fait"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置好了"
           }
         }
       }
@@ -2140,6 +2440,12 @@
             "state" : "needs_review",
             "value" : "Choisis un mot de passe (de 8 à 64 caractères)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置一个密码（8–64 个字符）。"
+          }
         }
       }
     },
@@ -2181,6 +2487,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entre ton NIP à %lld chiffres."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "输入你的 %lld 位 PIN 码。"
           }
         }
       }
@@ -2224,6 +2536,12 @@
             "state" : "needs_review",
             "value" : "Certaines entrées sur cet iPhone ne peuvent pas être ouvertes. Ouvre l’onglet « Privé » pour les vérifier, puis définis un code."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 iPhone 上有些条目无法打开。请打开“私密”标签页查看，然后再设置密码。"
+          }
         }
       }
     },
@@ -2265,6 +2583,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvre l’onglet « Privé » une fois, puis définis un code. C’est là que Fernlet vérifie les entrées déjà sur cet iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请先打开一次“私密”标签页，再设置密码。Fernlet 会在那里检查本 iPhone 上已有的条目。"
           }
         }
       }
@@ -2308,6 +2632,12 @@
             "state" : "needs_review",
             "value" : "Les codes ne correspondent pas. Réessaie."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两次输入的密码不一致。请重试。"
+          }
         }
       }
     },
@@ -2349,6 +2679,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet ne peut pas vérifier les entrées de cet iPhone pour l’instant, alors le code n’a pas été défini. Réessaie dans un instant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 现在无法检查本 iPhone 上的条目，因此未设置密码。请稍后重试。"
           }
         }
       }
@@ -2392,6 +2728,12 @@
             "state" : "needs_review",
             "value" : "8 caractères ou plus, sécurité maximale"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 位以上，安全性最高"
+          }
         }
       }
     },
@@ -2433,6 +2775,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mot de passe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码"
           }
         }
       }
@@ -2476,6 +2824,12 @@
             "state" : "needs_review",
             "value" : "Rapide, sécurité plus faible"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "快速，安全性较低"
+          }
         }
       }
     },
@@ -2517,6 +2871,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "NIP à 4 chiffres"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 位 PIN 码"
           }
         }
       }
@@ -2560,6 +2920,12 @@
             "state" : "needs_review",
             "value" : "Bon équilibre entre rapidité et sécurité"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "速度与安全兼顾"
+          }
         }
       }
     },
@@ -2601,6 +2967,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "NIP à 6 chiffres"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6 位 PIN 码"
           }
         }
       }
@@ -2644,6 +3016,12 @@
             "state" : "needs_review",
             "value" : "RECOMMANDÉ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "推荐"
+          }
         }
       }
     },
@@ -2685,6 +3063,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Configurer le verrouil­lage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置应用锁"
           }
         }
       }
@@ -2728,6 +3112,12 @@
             "state" : "needs_review",
             "value" : "Verrouil­lage configuré. %@ n’a pas pu être activé : tu peux l’activer dans « Réglages → Verrouil­lage de l’app »."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "应用锁已设置。%@ 未能打开，你可以在“设置 → 应用锁”中启用。"
+          }
         }
       }
     },
@@ -2769,6 +3159,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Verrouil­lage configuré."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "应用锁已设置。"
           }
         }
       }
@@ -2812,6 +3208,12 @@
             "state" : "needs_review",
             "value" : "Tes entrées de journal, de cycle et de soucis sont ici."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的日记、周期和烦恼记录都在这里。"
+          }
         }
       }
     },
@@ -2853,6 +3255,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tes entrées de journal et de soucis sont ici."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的日记和烦恼记录都在这里。"
           }
         }
       }
@@ -2896,6 +3304,12 @@
             "state" : "needs_review",
             "value" : "Pas encore de code, alors toute personne qui tient ton iPhone déverrouillé peut ouvrir ceci. Ajoutes-en un dans « Réglages »."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚未设置密码，任何拿到你已解锁的 iPhone 的人都能打开这里。请在设置中添加密码。"
+          }
         }
       }
     },
@@ -2937,6 +3351,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Privé"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "私密"
           }
         }
       }
@@ -2980,6 +3400,12 @@
             "state" : "needs_review",
             "value" : "Fernlet ne peut pas ouvrir ceci pour l’instant. Réessaie dans un instant."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 现在无法打开此内容。请稍后重试。"
+          }
         }
       }
     },
@@ -3021,6 +3447,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Déverrouiller"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解锁"
           }
         }
       }
@@ -3064,6 +3496,12 @@
             "state" : "needs_review",
             "value" : "Ouvre tes entrées privées. Aucun code n’est nécessaire."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开你的私密条目。无需密码。"
+          }
         }
       }
     },
@@ -3106,6 +3544,12 @@
             "state" : "needs_review",
             "value" : "La clé de cet iPhone pour tes entrées privées a disparu, alors elles ne peuvent pas être ouvertes ici. La réinitialisation vide « Privé » pour que tu puisses l’utiliser de nouveau. Elle ne ramène pas ces entrées, mais si la sauvegarde scellée est activée, tu peux la restaurer ensuite à partir de « Confiden­tialité et données », avant d’ajouter de nouvelles entrées."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 iPhone 用于私密条目的密钥已丢失，因此无法在此打开它们。重置会清空“私密”，让你能重新使用。重置不会找回这些条目，但如果打开了密封备份，你可以在之后、添加新条目之前，从“隐私与数据”中恢复。"
+          }
         }
       }
     },
@@ -3130,6 +3574,12 @@
             "state" : "needs_review",
             "value" : "%1$@ %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -3150,6 +3600,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@ %2$@"
@@ -3267,6 +3723,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还可尝试 %lld 次，之后将暂时锁定"
+          }
         }
       }
     },
@@ -3308,6 +3770,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vérifi­cation de ton code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在检查密码"
           }
         }
       }
@@ -3351,6 +3819,12 @@
             "state" : "needs_review",
             "value" : "%@ est en pause après trop d’essais. Utilise ton code."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多，%@ 已暂停。请使用密码。"
+          }
         }
       }
     },
@@ -3392,6 +3866,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La reconnaissance avec %@ a échoué. Essaie ton code."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 未能识别你。请尝试用密码。"
           }
         }
       }
@@ -3435,6 +3915,12 @@
             "state" : "needs_review",
             "value" : "Ton code était correct, mais les données scellées ne peuvent plus être ouvertes sur cet appareil. Entre-le une fois de plus pour confirmer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码正确，但本设备已无法打开密封数据。请再输入一次以确认。"
+          }
         }
       }
     },
@@ -3476,6 +3962,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton code était correct, mais la clé de cet appareil pour les données scellées a disparu. Essaie %@ : ça peut encore les ouvrir et la réparer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "密码正确，但本设备用于密封数据的密钥已丢失。试试 %@，它仍能打开并修复。"
           }
         }
       }
@@ -3519,6 +4011,12 @@
             "state" : "needs_review",
             "value" : "Réinitialisation requise."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "需要重置。"
+          }
         }
       }
     },
@@ -3560,6 +4058,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trop de tentatives. Une réinitialisation est requise."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多。需要重置。"
           }
         }
       }
@@ -3603,6 +4107,12 @@
             "state" : "needs_review",
             "value" : "Entre ton %@ pour continuer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要继续，请输入：%@"
+          }
         }
       }
     },
@@ -3644,6 +4154,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Verrouil­lage Fernlet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 锁"
           }
         }
       }
@@ -3687,6 +4203,12 @@
             "state" : "needs_review",
             "value" : "Ta sauvegarde scellée sera restaurée une fois que tu auras continué."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "继续后将恢复你的密封备份。"
+          }
         }
       }
     },
@@ -3728,6 +4250,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Cet iPhone contient des entrées qui ont été chiffrées sur un autre iPhone, ou avant que cet iPhone soit effacé. La clé qui les ouvrait ne quitte jamais l’iPhone où elle a été créée, alors personne ne peut les ouvrir maintenant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 iPhone 上有些条目是在另一部 iPhone 上加密的，或是在本 iPhone 被抹掉之前加密的。能打开它们的密钥从不离开生成它的那部 iPhone，因此现在没有人能打开它们。"
           }
         }
       }
@@ -3771,6 +4299,12 @@
             "state" : "needs_review",
             "value" : "Entrées du cycle : %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "周期条目：%lld"
+          }
         }
       }
     },
@@ -3812,6 +4346,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entrées d’intimité : %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "亲密条目：%lld"
           }
         }
       }
@@ -3855,6 +4395,12 @@
             "state" : "needs_review",
             "value" : "Entrées de journal : %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "日记条目：%lld"
+          }
         }
       }
     },
@@ -3896,6 +4442,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Autres entrées privées : %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其他私密条目：%lld"
           }
         }
       }
@@ -3939,6 +4491,12 @@
             "state" : "needs_review",
             "value" : "Entrées de la boîte à soucis : %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "烦恼盒条目：%lld"
+          }
         }
       }
     },
@@ -3980,6 +4538,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet a déplacé tes anciennes notes de cycle dans ton historique du cycle. Celles-ci ne peuvent pas être ouvertes sur cet iPhone, alors elles n’ont pas été déplacées. Personne ne peut les ouvrir maintenant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 已将你以前的周期笔记移入周期历史。下面这些在本 iPhone 上无法打开，所以没有移入。现在没有人能打开它们。"
           }
         }
       }
@@ -4023,6 +4587,12 @@
             "state" : "needs_review",
             "value" : "Anciennes notes de cycle : %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以前的周期笔记：%lld"
+          }
         }
       }
     },
@@ -4064,6 +4634,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les retirer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "移除这些笔记"
           }
         }
       }
@@ -4107,6 +4683,12 @@
             "state" : "needs_review",
             "value" : "Certaines anciennes notes de cycle ne peuvent pas être ouvertes ici"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "部分以前的周期笔记无法在此打开"
+          }
         }
       }
     },
@@ -4148,6 +4730,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entrées enregistrées pendant que « Privé » était fermé"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“私密”关闭期间保存的条目"
           }
         }
       }
@@ -4191,6 +4779,12 @@
             "state" : "needs_review",
             "value" : "Plus tard"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以后再说"
+          }
         }
       }
     },
@@ -4233,6 +4827,12 @@
             "state" : "needs_review",
             "value" : "Les retirer et ouvrir « Privé »"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "移除并打开“私密”"
+          }
         }
       }
     },
@@ -4274,6 +4874,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Certaines entrées ne peuvent pas être ouvertes ici"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "部分条目无法在此打开"
           }
         }
       }

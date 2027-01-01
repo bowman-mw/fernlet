@@ -1542,6 +1542,11 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
     /// (`FoodCatalogRegional.sqlite`, owner decision 2026-12-02): an estimate, so its rows say so and
     /// never read "USDA". A build that predates this case reads the token as `.manual`, parked.
     case fernletEstimate
+    /// A bundled Chinese food measured by Taiwan's Food and Drug Administration, from its open food
+    /// composition data set (`FoodCatalogRegional.sqlite`, owner decision 2026-12-30). Its Open Government
+    /// Data License asks for the source, so the row carries this token and ``attributionLine``. A build that
+    /// predates this case reads the token as `.manual`, parked.
+    case taiwanFDA
     /// A saved recipe's own stand-in food (recipes as building blocks, owner decision 2026-11-15): the
     /// food another recipe's line points at to use this recipe as an ingredient. Its id is the
     /// recipe's id and its numbers are the recipe's whole batch (``RecipeFood``). Never shown among the
@@ -1556,6 +1561,7 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
         case .openFoodFacts: Self.openFoodFactsAttribution
         case .canadianNutrientFile: Self.canadianNutrientFileAttribution
         case .aesan: Self.aesanAttribution
+        case .taiwanFDA: Self.taiwanFDAAttribution
         case .usda, .aiResolved, .manual, .recipe, .fernletEstimate: nil
         }
     }
@@ -1565,7 +1571,7 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
     /// foods, are read by reference naming, and declare no serving of their own.
     public var isBundledReference: Bool {
         switch self {
-        case .usda, .canadianNutrientFile, .aesan, .fernletEstimate: true
+        case .usda, .canadianNutrientFile, .aesan, .fernletEstimate, .taiwanFDA: true
         case .aiResolved, .manual, .openFoodFacts, .recipe: false
         }
     }
@@ -1573,7 +1579,7 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
     /// Whether a row of this source states a carbohydrate that includes its fibre, so the fibre it states
     /// counts 2 kcal per gram inside it (``Macros/fiber``).
     ///
-    /// True for USDA's rows and the Canadian Nutrient File's (carbohydrate by difference, or a US panel's
+    /// True for USDA's rows, the Canadian Nutrient File's and Taiwan's (carbohydrate by difference, or a US panel's
     /// total), the dishes worked out from them, and a person's own food (typed, or read off a label by a
     /// scanner that knows US wording only). An Open Food Facts product and a web page may be European
     /// labels, so their fibre is judged where the record is read
@@ -1581,7 +1587,7 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
     /// recipe's stand-in food carries the sum of its lines, each judged on its own.
     public var carbsIncludeFiber: Bool {
         switch self {
-        case .usda, .canadianNutrientFile, .fernletEstimate, .manual: true
+        case .usda, .canadianNutrientFile, .fernletEstimate, .taiwanFDA, .manual: true
         case .openFoodFacts, .aiResolved, .aesan, .recipe: false
         }
     }
@@ -1618,6 +1624,20 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
     public static var aesanLabel: String {
         String(localized: "foodItem.dataSource.aesan", defaultValue: "AESAN, Spain", bundle: .module,
                comment: "Food search row tag: a food whose values come from AESAN, Spain's food safety agency. Keep the acronym.")
+    }
+
+    /// The credit Taiwan's Open Government Data License asks for on a food from its table: who published it.
+    public static var taiwanFDAAttribution: String {
+        String(localized: "foodItemSource.taiwanFDA.attribution",
+               defaultValue: "Source: Taiwan Food and Drug Administration, food composition data, 2026 (Open Government Data License).",
+               bundle: .module,
+               comment: "Attribution shown wherever a food measured by Taiwan's Food and Drug Administration is displayed. 'Open Government Data License' is the licence's name.")
+    }
+
+    /// The short source tag of a food measured by Taiwan's Food and Drug Administration.
+    public static var taiwanFDALabel: String {
+        String(localized: "foodItem.dataSource.taiwanFDA", defaultValue: "Taiwan FDA", bundle: .module,
+               comment: "Food search row tag: a food whose values come from Taiwan's Food and Drug Administration.")
     }
 
     /// The short source tag of a regional dish Fernlet worked out itself.
@@ -1873,6 +1893,8 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
             return FoodItemSource.canadianNutrientFileLabel
         case .aesan:
             return FoodItemSource.aesanLabel
+        case .taiwanFDA:
+            return FoodItemSource.taiwanFDALabel
         case .fernletEstimate:
             return FoodItemSource.fernletEstimateLabel
         case .aiResolved:
@@ -2165,7 +2187,8 @@ public nonisolated enum MealItemSplitter {
     }
 
     public static func items(from description: String, languages: InputLanguages = .current) -> [String] {
-        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Chinese is typed without spaces: "鸡肉和米饭" is read as "鸡肉 和 米饭" (`ChineseTextSpacing`).
+        let trimmed = languages.spaced(description.trimmingCharacters(in: .whitespacesAndNewlines))
         guard trimmed.isEmpty == false else { return [] }
         let packs = languages.packs
         let normalized = splittingPackConnectors(protectingDishNames(in: trimmed, packs: packs), packs: packs)
@@ -2187,7 +2210,8 @@ public nonisolated enum MealItemSplitter {
                 $0.replacingOccurrences(of: protectedSpace, with: " ")
                     .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
             }
-            .filter { $0.count >= 3 }
+            // A Chinese food is often two characters ("米饭"), where an English one of two letters is noise.
+            .filter { $0.count >= 3 || ChineseTextSpacing.holdsHan($0) }
         return pieces.isEmpty ? [unmarked(trimmed)] : pieces
     }
 

@@ -39,6 +39,12 @@
             "state" : "needs_review",
             "value" : "Ajouter de l’eau dans ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中添加饮水"
+          }
         }
       }
     },
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Modifier une étape de cuisson dans ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中更改烹饪步骤"
           }
         }
       }
@@ -121,6 +133,12 @@
             "state" : "needs_review",
             "value" : "Modifier mon entraînement dans ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中更改我的训练"
+          }
         }
       }
     },
@@ -161,6 +179,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Contrôler la cuisson dans ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中控制烹饪"
           }
         }
       }
@@ -203,6 +227,12 @@
             "state" : "needs_review",
             "value" : "Contrôler l’entraînement dans ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中控制训练"
+          }
         }
       }
     },
@@ -243,6 +273,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Exporter une recette de ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 导出食谱"
           }
         }
       }
@@ -285,6 +321,12 @@
             "state" : "needs_review",
             "value" : "Exporter un plan d’entraînement de ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 导出训练计划"
+          }
         }
       }
     },
@@ -325,6 +367,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Importer une recette dans ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将食谱导入 ${applicationName}"
           }
         }
       }
@@ -367,6 +415,12 @@
             "state" : "needs_review",
             "value" : "Importer un plan d’entraînement dans ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将训练计划导入 ${applicationName}"
+          }
         }
       }
     },
@@ -407,6 +461,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter une bouteille d’eau dans ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录一瓶水"
           }
         }
       }
@@ -449,6 +509,12 @@
             "state" : "needs_review",
             "value" : "Noter un repas dans ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录一餐"
+          }
         }
       }
     },
@@ -489,6 +555,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter un repas dans ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录饮食"
           }
         }
       }
@@ -531,6 +603,12 @@
             "state" : "needs_review",
             "value" : "Noter de l’eau dans ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中记录饮水"
+          }
         }
       }
     },
@@ -571,6 +649,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvrir un fichier de recette dans ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中打开食谱文件"
           }
         }
       }
@@ -613,6 +697,12 @@
             "state" : "needs_review",
             "value" : "Ouvrir un plan d’entraînement dans ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 ${applicationName} 中打开训练计划文件"
+          }
         }
       }
     },
@@ -653,6 +743,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvrir mon journal ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开我的 ${applicationName} 日记"
           }
         }
       }
@@ -695,6 +791,12 @@
             "state" : "needs_review",
             "value" : "Partager un fichier de recette depuis ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 分享食谱文件"
+          }
         }
       }
     },
@@ -736,6 +838,12 @@
             "state" : "needs_review",
             "value" : "Partager un plan d’entraînement depuis ${applicationName}"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 ${applicationName} 分享训练计划文件"
+          }
         }
       }
     },
@@ -776,6 +884,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Écrire dans mon journal ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "写我的 ${applicationName} 日记"
           }
         }
       }

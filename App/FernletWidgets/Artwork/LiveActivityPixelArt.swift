@@ -52,6 +52,15 @@ enum LiveActivitySprites {
     /// The heart-rate line.
     static let heart = LiveActivitySprite(
         rows: [".kk.kk.", "kRRkRRk", "kRRRRRk", ".kRRRk.", "..kRk..", "...k..."], palette: ["k": ink, "R": 0xE5532F])
+    /// A walk: the header's hill, its snow cap left clear so the card shows through (hike Live Activity, 2026-12-30).
+    static let hill = LiveActivitySprite(
+        rows: ["......k....", ".....k.k...", "....kkkkk..", "..k.kkkkkk.", ".kkkkkkkkk.", "kkkkkkkkkkk"], palette: ["k": ink])
+    /// Climbed: beside the walk's metres up.
+    static let arrowUp = LiveActivitySprite(
+        rows: ["...k...", "..kkk..", ".kkkkk.", "kkkkkkk", "..kkk..", "..kkk..", "..kkk.."], palette: ["k": ink])
+    /// Gone down: beside the walk's metres down.
+    static let arrowDown = LiveActivitySprite(
+        rows: ["..kkk..", "..kkk..", "..kkk..", "kkkkkkk", ".kkkkk.", "..kkk..", "...k..."], palette: ["k": ink])
 }
 
 /// Draws a ``LiveActivitySprite`` crisply: each key one `scale`-point square, no smoothing.

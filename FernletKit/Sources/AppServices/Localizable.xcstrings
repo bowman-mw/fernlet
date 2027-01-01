@@ -40,6 +40,12 @@
             "state" : "needs_review",
             "value" : "Impossible de traiter l’image. Réessaie."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法处理这张图片。请重试。"
+          }
         }
       }
     },
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun texte lisible sur cette image. Essaie une photo plus nette du tableau de la valeur nutritive."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法从图片中读到文字。请换一张更清晰的营养成分表照片试试。"
           }
         }
       }
@@ -124,6 +136,12 @@
             "state" : "needs_review",
             "value" : "Ta minuterie de cuisson est terminée. Touche « Suivant » quand tu es ^[prêt](inflect: true)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "烹饪计时结束了。准备好后轻点“下一步”。"
+          }
         }
       }
     },
@@ -165,6 +183,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Minuterie terminée"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "时间到"
           }
         }
       }
@@ -208,6 +232,12 @@
             "state" : "needs_review",
             "value" : "Peu importe comment s’est passée ta journée, une petite note de soin compte quand même."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不管今天过得怎样，记下一点点照顾也算数。"
+          }
         }
       }
     },
@@ -249,6 +279,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Un mot, un repas, un verre d’eau : ce que tu notes suffit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一个词、一顿饭、一杯水，记什么都足够了。"
           }
         }
       }
@@ -292,6 +328,12 @@
             "state" : "needs_review",
             "value" : "Viens dire bonjour quand tu as une minute. Rien à rattraper."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有空时来打个招呼吧。不用补之前的。"
+          }
         }
       }
     },
@@ -333,6 +375,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Prends une respi­ration. Si ça te dit, note une chose de ta journée."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "深呼吸。愿意的话，记下今天的一件事。"
           }
         }
       }
@@ -376,6 +424,12 @@
             "state" : "needs_review",
             "value" : "Journée chargée ou tranquille, un tout petit bilan suffit amplement."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "忙也好，闲也好，简单打个卡就足够了。"
+          }
         }
       }
     },
@@ -417,6 +471,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Une ligne sur ta journée, c’est un beau souvenir à relire plus tard."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "为今天写一句话，日后回看会很美好。"
           }
         }
       }
@@ -460,6 +520,12 @@
             "state" : "needs_review",
             "value" : "De l’eau, du repos, un moment de douceur : chacun vaut la peine d’être noté."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "喝点水、歇一歇、善待自己一下，哪一样都值得点一点。"
+          }
         }
       }
     },
@@ -501,6 +567,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Un bilan en douceur"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻轻问候一下"
           }
         }
       }
@@ -544,6 +616,12 @@
             "state" : "needs_review",
             "value" : "Comment se passe ta journée?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天感觉如何？"
+          }
         }
       }
     },
@@ -585,6 +663,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton compagnon te fait signe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的伙伴在向你挥手"
           }
         }
       }
@@ -628,6 +712,12 @@
             "state" : "needs_review",
             "value" : "Une petite pause"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "小憩片刻"
+          }
         }
       }
     },
@@ -669,6 +759,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Toujours là pour toi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一直陪着你"
           }
         }
       }
@@ -712,6 +808,12 @@
             "state" : "needs_review",
             "value" : "De la place pour une note?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要记一笔吗？"
+          }
         }
       }
     },
@@ -753,6 +855,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Les petites choses comptent"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "小事也算数"
           }
         }
       }
@@ -796,6 +904,12 @@
             "state" : "needs_review",
             "value" : "Ouvre Fernlet pour répondre : les messages d’une rencontre disparaissent quand elle se termine."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开 Fernlet 回复。聚会结束后，消息就会消失。"
+          }
         }
       }
     },
@@ -837,6 +951,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Message envoyé par %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 发来新消息"
           }
         }
       }
@@ -880,6 +1000,12 @@
             "state" : "needs_review",
             "value" : "un ami"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一位好友"
+          }
         }
       }
     },
@@ -921,6 +1047,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Relâche doucement. La prochaine étape t’attend, à ton rythme."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "慢慢放松。准备好了再进入下一步。"
           }
         }
       }
@@ -964,6 +1096,12 @@
             "state" : "needs_review",
             "value" : "Maintien terminé"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保持时间到"
+          }
         }
       }
     },
@@ -1005,6 +1143,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Commence ta prochaine série quand tu es ^[prêt](inflect: true)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "准备好了就开始下一组。"
           }
         }
       }
@@ -1048,6 +1192,12 @@
             "state" : "needs_review",
             "value" : "Repos terminé"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "休息结束"
+          }
         }
       }
     },
@@ -1089,6 +1239,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Change de rythme quand tu es ^[prêt](inflect: true). La prochaine partie commence quand tu ouvres Fernlet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "准备好了就换个节奏。打开 Fernlet 后开始下一段。"
           }
         }
       }
@@ -1132,6 +1288,12 @@
             "state" : "needs_review",
             "value" : "Cette partie est terminée"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这一段时间到"
+          }
         }
       }
     },
@@ -1173,6 +1335,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le temps est gris dehors aujourd’hui. Traite-toi avec un peu plus de douceur : un petit geste réconfortant compte quand même."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天外面的天气有些沉闷。对自己温柔一点，做件温暖的小事也算数。"
           }
         }
       }

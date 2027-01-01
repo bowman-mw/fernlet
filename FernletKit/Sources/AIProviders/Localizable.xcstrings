@@ -40,6 +40,12 @@
             "state" : "needs_review",
             "value" : "L’assistant discret se repose pour aujourd’hui. Je réessaierai cette recette demain."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "安静小助手今天休息了。我明天会再试这个食谱。"
+          }
         }
       }
     },
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence est désactivée sur cet iPhone. Cette page ne peut donc pas être lue. Tu peux plutôt coller le texte de la recette."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这部 iPhone 的 Apple 智能已关闭，无法读取此网页。你可以改为粘贴食谱文字。"
           }
         }
       }
@@ -124,6 +136,12 @@
             "state" : "needs_review",
             "value" : "La page n’a pas renvoyé de HTML lisible."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "网页没有返回可读取的 HTML。"
+          }
         }
       }
     },
@@ -165,6 +183,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Impossible de récupérer cette page de recette."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法获取该食谱网页。"
           }
         }
       }
@@ -208,6 +232,12 @@
             "state" : "needs_review",
             "value" : "Il manquait un nom ou des ingrédients à la recette extraite."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "提取出的食谱缺少名称或食材。"
+          }
         }
       }
     },
@@ -249,6 +279,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le presse-papiers ne contient pas d’URL valide."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "剪贴板中没有有效的网址。"
           }
         }
       }
@@ -292,6 +328,12 @@
             "state" : "needs_review",
             "value" : "Apple Intelligence ne peut pas encore lire les recettes dans cette langue."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple 智能暂时还读不了这种语言的食谱。"
+          }
         }
       }
     },
@@ -333,6 +375,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Intelligence se prépare encore sur cet iPhone. Réessaie ce lien dans un petit moment."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这部 iPhone 上的 Apple 智能还在准备中。请过一会儿再试这个链接。"
           }
         }
       }
@@ -376,6 +424,12 @@
             "state" : "needs_review",
             "value" : "L’extraction de recettes sur l’appareil n’est pas offerte sur cet appareil."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备不支持在设备端提取食谱。"
+          }
         }
       }
     },
@@ -417,6 +471,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucune recette n’a pu être extraite de cette page."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法从该页面提取食谱。"
           }
         }
       }
@@ -460,6 +520,12 @@
             "state" : "needs_review",
             "value" : "Cette page est trop longue pour être lue sur cet iPhone. Colle plutôt le texte de la recette."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这个页面太长，这部 iPhone 读不了。请改为粘贴食谱文字。"
+          }
         }
       }
     },
@@ -501,6 +567,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ça a pris trop de temps. Réessaie."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "花的时间太长了。请重试。"
           }
         }
       }

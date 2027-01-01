@@ -73,6 +73,7 @@ public nonisolated struct LanguagePack: Sendable {
         case .spanish: .spanish
         case .german: .german
         case .french: .french
+        case .chinese: .chinese
         }
     }
 

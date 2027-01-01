@@ -40,6 +40,12 @@
             "state" : "needs_review",
             "value" : "Terminé"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a trouvé ni lien de recette, ni texte, ni photo dans ce partage."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 在分享的内容里没有找到食谱链接、文字或照片。"
           }
         }
       }
@@ -124,6 +136,12 @@
             "state" : "needs_review",
             "value" : "Fernlet n’a pas pu enregis­trer ce partage. Réessaie."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet 无法保存这次分享的内容。请重试。"
+          }
         }
       }
     },
@@ -166,6 +184,12 @@
             "state" : "needs_review",
             "value" : "Enregistré. Ouvre Fernlet pour vérifier la recette."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已保存。打开 Fernlet 核对食谱。"
+          }
         }
       }
     },
@@ -207,6 +231,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Enregistrement dans Fernlet…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在保存到 Fernlet…"
           }
         }
       }

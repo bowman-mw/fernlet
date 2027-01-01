@@ -1,6 +1,16 @@
 import Foundation
 import Synchronization
 
+/// What a shore says lies at a point.
+public nonisolated enum WorldShoreSurface: Sendable {
+    /// Land.
+    case land
+    /// A lake or a river, from the shore's water squares.
+    case inland
+    /// The sea, from its finer coast.
+    case sea
+}
+
 /// Something that says where land and water are, for drawing (N115, owner 2026-12-27).
 ///
 /// The bundled ``WorldShoreMask`` is one, and ``WorldDrawnShore`` another, which puts downloaded regions first. The
@@ -10,8 +20,20 @@ public nonisolated protocol WorldShoreReading: AnyObject, Sendable {
     func isLand(at point: GeoPoint) -> Bool
     /// How much of the half-degree cell under `point` is land, 0...1, opening no tile.
     func landShare(at point: GeoPoint) -> Double
+    /// What lies at `point`; ``WorldShoreSurface/land`` exactly where ``isLand(at:)``.
+    func surface(at point: GeoPoint) -> WorldShoreSurface
+    /// The side, in degrees, of the squares the lakes and rivers round `point` are kept in, counted from whole degrees;
+    /// nil where there are none.
+    func inlandSquare(at point: GeoPoint) -> Double?
     /// Lets every decoded tile go.
     func forgetTiles()
+}
+
+extension WorldShoreReading {
+    /// A shore that keeps no lakes of its own: all its water is sea.
+    public func surface(at point: GeoPoint) -> WorldShoreSurface { isLand(at: point) ? .land : .sea }
+    /// None.
+    public func inlandSquare(at point: GeoPoint) -> Double? { nil }
 }
 
 extension WorldShoreMask: WorldShoreReading {}
@@ -87,20 +109,28 @@ public nonisolated final class WorldDrawnShore: WorldShoreReading {
         self.tiles = tiles
     }
 
-    public func isLand(at point: GeoPoint) -> Bool {
-        guard point.isValid else { return false }
+    public func isLand(at point: GeoPoint) -> Bool { surface(at: point) == .land }
+
+    public func surface(at point: GeoPoint) -> WorldShoreSurface {
+        guard point.isValid else { return .sea }
         let place = WorldShoreMask.Place(point)
-        guard let (shore, number) = tiles[place.tile] else { return base.isLand(at: point) }
+        guard let (shore, number) = tiles[place.tile] else { return base.surface(at: point) }
         switch shore.coastKinds[number] {
-        case 0: return false
+        case 0: return .sea
         case 1: break
         default:
-            guard let coast = tile(place.tile, shore, number, water: false) else { return base.isLand(at: point) }
-            guard coast.isSet(north: place.north, east: place.east) else { return false }
+            guard let coast = tile(place.tile, shore, number, water: false) else { return base.surface(at: point) }
+            guard coast.isSet(north: place.north, east: place.east) else { return .sea }
         }
-        guard shore.waterCodes[number] != 0 else { return true }
-        guard let water = tile(place.tile, shore, number, water: true) else { return base.isLand(at: point) }
-        return !water.isSet(north: place.north, east: place.east)
+        guard shore.waterCodes[number] != 0 else { return .land }
+        guard let water = tile(place.tile, shore, number, water: true) else { return base.surface(at: point) }
+        return water.isSet(north: place.north, east: place.east) ? .inland : .land
+    }
+
+    public func inlandSquare(at point: GeoPoint) -> Double? {
+        guard point.isValid else { return nil }
+        guard let (shore, number) = tiles[WorldShoreMask.Place(point).tile] else { return base.inlandSquare(at: point) }
+        return WorldShoreMask.squareSide(waterCode: shore.waterCodes[number])
     }
 
     /// Read from `base` alone: from this far a region says nothing it does not.
