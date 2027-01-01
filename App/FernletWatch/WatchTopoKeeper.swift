@@ -26,6 +26,9 @@ import WorldMapStore
 final class WatchTopoKeeper {
     /// The ground held, opened.
     private(set) var cut: WatchTopoCut?
+    /// Whether the map revealed itself in the workout under way, and whether its mountain button is off (build step 9). In
+    /// memory alone: after a relaunch in a workout the map reveals itself again.
+    private(set) var choice = WatchTopoChoice()
     /// The map ``cut`` is of (``WatchTopoBody/mapID``).
     @ObservationIgnored private var mapID: UUID?
     /// Which map the iPhone last said it has; nil until a context came.
@@ -76,6 +79,8 @@ final class WatchTopoKeeper {
     /// Follows the workout: `session` is the one under way outdoors (`WatchMapHolder.session(of:)`), whose ground is kept in
     /// the file, and read back after a relaunch. With none the file goes, and unless `staysOpen` what is in memory too.
     func follow(_ session: UUID?, staysOpen: Bool) {
+        // Another workout, or none: the map reveals itself anew, switched on.
+        if self.session != session, choice != WatchTopoChoice() { choice = WatchTopoChoice() }
         self.session = session
         guard let session else {
             kept = nil
@@ -86,6 +91,14 @@ final class WatchTopoKeeper {
         if cut == nil, task == nil { restore(for: session) }
         keep()
     }
+
+    /// The map revealed itself in this workout (pick O).
+    func reveal() {
+        if !choice.isRevealed { choice.reveal() }
+    }
+
+    /// A tap on the mountain button (pick Q).
+    func flip() { choice.flip() }
 
     /// Fernlet left the screen outside a workout outdoors: the ground and the place asked about go from memory. One still on
     /// its way isn't taken in.

@@ -7735,6 +7735,53 @@
         }
       }
     },
+    "Topographic map" : {
+      "comment" : "Apple Watch map, during a workout outdoors: VoiceOver's name for the mountain button, a switch that shows the offline topographic map (contour lines, trails) or the forest map. VoiceOver says on or off after it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Topografische Karte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa topográfico"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa topográfico"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa topográfico"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carte topographique"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bản đồ địa hình"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "地形图"
+          }
+        }
+      }
+    },
     "Tough" : {
       "localizations" : {
         "de" : {

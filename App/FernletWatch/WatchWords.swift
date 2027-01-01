@@ -107,6 +107,10 @@ enum WatchWords {
         LocalizedStringResource("Map options", comment: "Apple Watch map, during a workout: VoiceOver's name for the ≡ button, which opens Pause, Back to start and End workout.")
     }
 
+    static var topoMap: LocalizedStringResource {
+        LocalizedStringResource("Topographic map", comment: "Apple Watch map, during a workout outdoors: VoiceOver's name for the mountain button, a switch that shows the offline topographic map (contour lines, trails) or the forest map. VoiceOver says on or off after it.")
+    }
+
     /// With no connection, in place of the scale bar for four seconds.
     static var noStreets: LocalizedStringResource {
         LocalizedStringResource("No street map here. Your line still works.", comment: "Apple Watch map, during a workout outdoors with no connection: Apple's streets can't load. 'Your line' is the way the person has come, drawn on the map; 'Back to start' follows it.")

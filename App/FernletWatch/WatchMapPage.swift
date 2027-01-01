@@ -21,10 +21,15 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
     @State private var lossSaid = 0
     /// This page, to the keeper.
     @State private var page = UUID()
-    /// How tall the plate along the bottom is.
+    /// How tall the plates under the clock and along the bottom are.
+    @State private var topPlate = 0.0
     @State private var plate = 0.0
-    /// Whether OpenStreetMap's credit stood its time on this map.
-    @State private var creditSeen = false
+    /// The credits that stood their time on this map: the forest's, and the topographic map's.
+    @State private var creditsSeen: Set<String> = []
+    /// The topographic map's pictures (step 10c); nothing in it without a cut from the iPhone.
+    @State private var topo = WatchTopoBook()
+    /// The change between the forest's map and the topographic one that is playing (build step 9).
+    @State private var change: WatchTopoChange?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -32,8 +37,11 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
             let safe = room.safeAreaInsets
             ZStack {
                 let across = room.size.width + safe.leading + safe.trailing
-                WatchMapGround(zoom: zoom, run: run, isConnected: connection.isConnected, credit: credit(across: across))
-                WatchMapTopCredit(isShown: showsCredit, top: safe.top)
+                WatchMapGround(zoom: zoom, run: run, isConnected: connection.isConnected, credit: credit(across: across), topo: topo,
+                               showsTopo: showsTopo, change: change,
+                               controls: WatchMapControls(top: safe.top, topPlate: topPlate, bottomPlate: plate, left: hasMountain ? 3 : 2,
+                                                          right: run == nil ? 0 : 2))
+                WatchMapTopCredit(isShown: showsCredit, words: creditWords, top: safe.top)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: showsCredit)
                 WatchMapSpoken(isWorkout: run != nil)
                 controls(across: across)
@@ -46,20 +54,66 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
         // A quick swipe away and back can end without a change to tell above, after `onDisappear` said the map had gone.
         .onAppear { keeper.showMap(readsLocation, on: page) }
         .onDisappear { keeper.showMap(false, on: page) }
-        .task(id: isInFront && !connection.isConnected) { await sayNoStreets() }
-        .task(id: showsCredit) { await countCredit() }
+        .task(id: isInFront && !connection.isConnected && !showsTopo) { await sayNoStreets() }
+        .task(id: showsCredit ? creditWords : nil) { await countCredit() }
+        .onChange(of: revealsTopo, initial: true) { if $1 { revealTopo() } }
+        .onChange(of: showsTopo) { fadeTopo(isComing: $1) }
+        .task(id: change) { await endChange() }
     }
 
-    /// Whether "© OpenStreetMap" stands under the name now: the forest and its water are drawn once both are known.
+    /// Whether the topographic map stands in for the streets and the forest (picks O and Q).
+    private var showsTopo: Bool {
+        WatchTopoRules.stands(isReady: topo.isReady, isWorkout: run != nil, keeper.topo.choice)
+    }
+
+    /// Whether it is to reveal itself now: the first time in a workout, while the map is in sight.
+    private var revealsTopo: Bool {
+        WatchTopoRules.reveals(isReady: topo.isReady, isWorkout: run != nil, isInSight: readsLocation, keeper.topo.choice)
+    }
+
+    /// Whether the mountain button stands under + and −.
+    private var hasMountain: Bool { WatchTopoRules.hasButton(isHere: topo.isHere, isWorkout: run != nil) }
+
+    /// The forest ripples open, or with Reduce Motion on fades, and the map stays until the workout ends.
+    private func revealTopo() {
+        change = WatchTopoChange(kind: reduceMotion ? .calm : .ripple, isComing: true, start: .now)
+        keeper.topo.reveal()
+    }
+
+    /// The map in sight became the other one: a quick fade, unless a change that way is playing already (the reveal).
+    private func fadeTopo(isComing: Bool) {
+        if change?.isComing != isComing { change = WatchTopoChange(kind: .fade, isComing: isComing, start: .now) }
+    }
+
+    /// The change has played: the map that went is let go.
+    private func endChange() async {
+        guard let playing = change else { return }
+        do { try await Task.sleep(for: .seconds(playing.seconds)) } catch { return }
+        if change == playing { change = nil }
+    }
+
+    /// A tap on the mountain button: a quick fade, also in the middle of the reveal.
+    private func flipTopo() {
+        let was = showsTopo
+        keeper.topo.flip()
+        if showsTopo != was { change = WatchTopoChange(kind: .fade, isComing: !was, start: .now) }
+    }
+
+    /// Whose map is drawn: OpenStreetMap's, and on the topographic map who measured the heights.
+    private var creditWords: String { (showsTopo ? topo.credit : nil) ?? WatchMapRules.credit }
+
+    /// Whether the credit stands under the name now: the forest and its water are drawn once both are known.
     private var showsCredit: Bool {
-        WatchMapRules.showsCredit(drawsPiece: keeper.mapArea != nil && keeper.position != nil, isInSight: readsLocation, wasSeen: creditSeen)
+        WatchMapRules.showsCredit(drawsPiece: (keeper.mapArea != nil && keeper.position != nil) || showsTopo, isInSight: readsLocation,
+                                  wasSeen: creditsSeen.contains(creditWords))
     }
 
     /// Takes the credit away once it has stood its time in one go.
     private func countCredit() async {
         guard showsCredit else { return }
+        let words = creditWords
         do { try await Task.sleep(for: .seconds(WatchMapRules.creditSeconds)) } catch { return }
-        creditSeen = true
+        creditsSeen.insert(words)
     }
 
     private var readsLocation: Bool {
@@ -73,20 +127,22 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
 
     private func controls(across: Double) -> some View {
         VStack(spacing: 0) {
-            top.frame(maxWidth: .infinity)
+            VStack(spacing: 0) { top }.frame(maxWidth: .infinity)
+                .onGeometryChange(for: Double.self) { $0.size.height } action: { topPlate = $0 }
             Spacer(minLength: 0)
             WatchMapFoot(zoom: zoom, across: across, saysNoStreets: saysNoStreets)
             VStack(spacing: 0) { bottom }.onGeometryChange(for: Double.self) { $0.size.height } action: { plate = $0 }
         }
         .padding(.horizontal, 12)
         .padding(.bottom, WatchMapPlaces.bottom)
-        .overlay { WatchMapEdges(zoom: $zoom) { right } }
+        .overlay { WatchMapEdges(zoom: $zoom, mountain: hasMountain ? WatchMapMountain(isOn: !keeper.topo.choice.isOff, flip: flipTopo) : nil) { right } }
         .ignoresSafeArea(.container, edges: [.bottom, .horizontal])
     }
 
-    /// "No street map here. Your line still works." for four seconds, once each time the streets go (pick H).
+    /// "No street map here. Your line still works." for four seconds, once each time the streets go (pick H). Not over the
+    /// topographic map, which needs no connection.
     private func sayNoStreets() async {
-        guard isInFront, WatchMapRules.saysNoStreets(isConnected: connection.isConnected, isWorkout: run != nil,
+        guard isInFront, !showsTopo, WatchMapRules.saysNoStreets(isConnected: connection.isConnected, isWorkout: run != nil,
                                                      losses: connection.losses, said: lossSaid) else {
             saysNoStreets = false
             return
@@ -143,11 +199,26 @@ enum WatchMapPlaces {
     static let edge = 6.0
 }
 
-/// The dark top of the map, and "© OpenStreetMap" under the name while it stands there (owner's pick B, 2026-12-28): over
-/// the plates and clear of Apple's "Legal", which is always near the bottom. It stops growing at the standard text size,
-/// as the scale bar does a little later: the plate under it does not move.
+/// What of the page's controls stands over the map, for the names on the topographic one to keep clear of.
+struct WatchMapControls: Hashable {
+    /// How much of the top the name and the clock take, in points.
+    let top: Double
+    /// How tall the plates under the clock and along the bottom are; 0 for none.
+    let topPlate: Double
+    let bottomPlate: Double
+    /// The round buttons on the left edge, + and − and with a topographic map the mountain, and on the right one.
+    var left = 2
+    let right: Int
+}
+
+/// The dark top of the map, and the credit under the name while it stands there (owner's pick B, 2026-12-28; the
+/// topographic map's names the source of its heights too, pick 13, 2026-12-29): over the plates and clear of Apple's
+/// "Legal", which is always near the bottom. It stops growing at the standard text size, as the scale bar does a little
+/// later: the plate under it does not move.
 struct WatchMapTopCredit: View {
     let isShown: Bool
+    /// "© OpenStreetMap", or "© OpenStreetMap · USGS".
+    let words: String
     /// How much of the top the name and the clock take, in points.
     let top: Double
 
@@ -156,13 +227,14 @@ struct WatchMapTopCredit: View {
             WatchMapShade(isDeep: false).opacity(isShown ? 0 : 1)
             WatchMapShade(isDeep: true).opacity(isShown ? 1 : 0)
             if isShown {
-                Text(verbatim: WatchMapRules.credit)
+                Text(verbatim: words)
                     .font(.custom(BodyFace.medium, size: 9.5, relativeTo: .caption2))
                     .dynamicTypeSize(...DynamicTypeSize.large)
                     .foregroundStyle(WatchLook.ink)
                     .lineLimit(1)
-                    .fixedSize()
-                    .padding(.leading, 14)
+                    // Two sources of heights are too long for the smallest watch.
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, 14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .offset(y: top - 13)
                     .ignoresSafeArea()
@@ -252,6 +324,8 @@ struct WatchScaleBarShape: Shape {
 /// The buttons on the two edges, in the middle of the screen's height. They keep their size and place at every text size.
 struct WatchMapEdges<Right: View>: View {
     @Binding var zoom: WatchMapZoom
+    /// The topographic map's switch, under + and − (pick Q); nil where there is no such map.
+    var mountain: WatchMapMountain?
     @ViewBuilder var right: Right
     @Environment(\.isLuminanceReduced) private var isWristDown
 
@@ -263,6 +337,7 @@ struct WatchMapEdges<Right: View>: View {
                         .accessibilityIdentifier("watch.map.zoomIn")
                     WatchMapButton(symbol: "minus", name: WatchWords.zoomOut, isOff: zoom.farther == nil) { zoom = zoom.farther ?? zoom }
                         .accessibilityIdentifier("watch.map.zoomOut")
+                    if let mountain { WatchMapMountainButton(mountain: mountain) }
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 0) { right }
@@ -272,6 +347,26 @@ struct WatchMapEdges<Right: View>: View {
             .offset(y: (room.safeAreaInsets.bottom - room.safeAreaInsets.top) / 2)
         }
         .opacity(isWristDown ? 0 : 1)
+    }
+}
+
+/// The topographic map's switch: whether it is on, and what a tap does.
+struct WatchMapMountain {
+    let isOn: Bool
+    let flip: () -> Void
+}
+
+/// The mountain button (pick Q): lit gold while the topographic map is on, one tap to switch. VoiceOver reads it as a
+/// switch, "Topographic map", on or off, in the system's own words.
+struct WatchMapMountainButton: View {
+    let mountain: WatchMapMountain
+
+    var body: some View {
+        WatchMapButton(symbol: "mountain.2.fill", name: WatchWords.topoMap, isLit: mountain.isOn, action: mountain.flip)
+            .accessibilityRepresentation {
+                Toggle(isOn: Binding(get: { mountain.isOn }, set: { if $0 != mountain.isOn { mountain.flip() } })) { Text(WatchWords.topoMap) }
+                    .accessibilityIdentifier("watch.map.topo")
+            }
     }
 }
 
