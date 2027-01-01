@@ -224,7 +224,7 @@ struct BrandedFoodPackTests {
             }
         }
         #expect(naming == ["BrandedFoodPack.swift", "DownloadedWorkoutPack.swift", "FoodPackDownloader.swift",
-                           "MapStoreEditionPack.swift"])
+                           "MapStoreEditionPack.swift", "WorldShorePack.swift"])
 
         let info = Bundle.main.infoDictionary ?? [:]
         #expect(info["BAAppGroupID"] as? String == "group.MBO.Fernlet")

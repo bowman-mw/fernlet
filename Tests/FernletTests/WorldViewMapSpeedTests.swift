@@ -46,11 +46,10 @@ struct WorldViewMapSpeedTests {
 
     private static func packs() throws -> Packs {
         let atlasURL = try #require(Bundle.main.url(forResource: "WorldAtlas", withExtension: "pack"))
-        let shoreURL = try #require(Bundle.main.url(forResource: "WorldShore", withExtension: "pack"))
         let heightsURL = try #require(Bundle.main.url(forResource: "WorldHeights", withExtension: "pack"))
         let heights = try WorldHeightOverview(data: Data(contentsOf: heightsURL, options: .mappedIfSafe))
         return Packs(atlas: try WorldAtlas(data: Data(contentsOf: atlasURL, options: .mappedIfSafe)),
-                     shore: try WorldShoreMask(data: Data(contentsOf: shoreURL, options: .mappedIfSafe)),
+                     shore: try WorldShoreMask(data: WorldShoreTestFiles.full()),
                      heights: heights, land: try land(heights))
     }
 

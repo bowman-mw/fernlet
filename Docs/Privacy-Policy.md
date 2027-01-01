@@ -407,7 +407,18 @@
      §12 says how long the maps stay. The in-app copy has no retention section, so there §12's paragraph follows the §6
      passage. On 2026-12-30 the owner approved a fuller list of when maps download, after a check against the code: a
      marked hotel, trips, flights found in the calendar, and the ground around a drive. It holds only while the bucket's request logs stay off. The effective date is unchanged here: it is reset
-     to the release day just before this merges. -->
+     to the release day just before this merges.
+     And 2027-01-01 (heights on the World map, step 13; the owner: "Wording should be fine for the credits and privacy"):
+     §6's "Downloaded maps" says what a region holds with its land file: "with rivers, lakes, coasts, land heights, named
+     peaks and park outlines" in place of "with rivers, lakes and coasts". A land file is asked for at the same moments,
+     for the same regions and in the same way as the region, so nothing else in the passage changes. The effective date
+     is unchanged here, as for the entry above.
+     And 2027-01-01, the same day (approved by the owner: "Yes to all six drafts, put them in"): §6's "Location and the
+     map" gains two passages. On high ground the iPhone compares its altitude with the map's heights so Home can zoom
+     out farther; it is worked out on the iPhone, not kept for this and never sent (`HighGround`). Where the map shows
+     hiking trails, which ones were walked is worked out from the saved walk lines each time and not stored
+     (`WorldTrailSteps`; trails are behind `WorldTrailsFeature`, off in shipping builds until the topographic downloads
+     are on). Nothing new is kept, sent or shared, so the effective date is unchanged here too. -->
 
 **Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay
@@ -806,6 +817,7 @@ they were taken. Nothing goes through a server. The map itself is drawn by Apple
 which receives the area on your screen in order to send its map images, under Apple's privacy terms;
 it never receives your map history or the lines of your walks and workouts. When you open a workout's route, that area is the one the route covers. Location is never attached to your identity for
 us.
+On high ground, Fernlet compares your iPhone's altitude with the map's heights, so the Home map can zoom out farther. This is worked out on your iPhone. The altitude is not kept for it and is never sent. Where the map shows hiking trails, Fernlet works out which ones you have walked from the walk lines already saved on your iPhone. That count is worked out again each time and is not stored.
 
 With Where you've been in Private, Fernlet also keeps a rolling 30-day timeline of the places you
 stopped at, collected while Fernlet is open and, if you turn on background mapping, through the day.
@@ -843,7 +855,7 @@ Sprout's memory can note which city you travelled to, so the AI on your iPhone c
 
 **Live planes nearby (off by default).** If you turn on Live planes nearby, then while the map is open Fernlet asks adsb.lol, a community flight tracker, for the planes in the area the map shows. adsb.lol receives that area, rounded to a fixed grid about 55 km across, and your internet address, under its own privacy policy; nothing else about you is sent. Fernlet asks at most once every 30 seconds and 400 times a day, only while the map is in front, keeps nothing about the planes, and never adds them to your passport.
 
-**Downloaded maps (off unless you choose them).** If you choose Download maps, in setup or in Settings, Fernlet downloads detailed map regions, with rivers, lakes and coasts, as you need them: around your home or a hotel you've marked, where your flights and trips are going, including flights found in your calendar, and around you and ahead of you on a drive. The map files come from storage we rent from Cloudflare. Your iPhone works out which regions it needs, and the request carries no name, account, device identifier or location. Cloudflare sees your internet address, the time and a meaningless file name. The files are encrypted, and Cloudflare isn't told which region you downloaded.
+**Downloaded maps (off unless you choose them).** If you choose Download maps, in setup or in Settings, Fernlet downloads detailed map regions, with rivers, lakes, coasts, land heights, named peaks and park outlines, as you need them: around your home or a hotel you've marked, where your flights and trips are going, including flights found in your calendar, and around you and ahead of you on a drive. The map files come from storage we rent from Cloudflare. Your iPhone works out which regions it needs, and the request carries no name, account, device identifier or location. Cloudflare sees your internet address, the time and a meaningless file name. The files are encrypted, and Cloudflare isn't told which region you downloaded.
 
 It could still be worked out. Every copy of Fernlet can read the maps, so someone who took the app apart and had Cloudflare's records could match a file to its region, an area about 550 km from north to south.
 

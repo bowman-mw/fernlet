@@ -1025,8 +1025,19 @@ final class FernletStore {
         worldMapsStarted = true
         keeper.onRegionsChanged = { [weak self] in self?.showWorldMapRegions() }
         keeper.onLandChanged = { [weak self] in self?.showWorldMapLand() }
+        // "Use standard maps" brings the full coast and water from Apple; "Download maps" asks for nothing here.
+        keeper.onChoice = { [weak self] answer in
+            guard answer == .standard, let self else { return }
+            Task { await self.worldShorePack.askIfNeeded() }
+        }
         return keeper
     }
+    /// Asks Apple for the full coast and water pack while the app is open, and swaps it in under the maps when it
+    /// arrives (`WorldShorePackRequest`). Public data, the same file for everyone, so a decoy asks and draws alike.
+    @ObservationIgnored private(set) lazy var worldShorePack = WorldShorePackRequest(
+        source: WorldShorePackFile.appSource(), choice: { WorldMapPreferences.mapsChoice() },
+        hasFull: { [weak self] in self?.worldFog.atlas.hasFullShore ?? true },
+        adopt: { [weak self] mask in self?.worldFog.atlas.adoptFullShore(mask) })
     /// Whether ``worldLocation`` exists yet. Observed, so a reader that must never start CoreLocation itself
     /// (Settings' Home map tile, which can draw under the launch screen) shows the permission once it does.
     private(set) var worldLocationStarted = false

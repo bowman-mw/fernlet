@@ -244,6 +244,16 @@ final class WorldViewModel {
         lookCache = lookCache.filter { $0.key.halfSteps < WorldViewLand.firstHalfSteps }
     }
 
+    /// Forgets the land and the looks kept per hex, so the next drawing reads them again: the full shore pack was
+    /// swapped in under ``WorldViewContent/shore`` (`WorldAtlasKeeper/shoreChange`). The far-out raster stays, since
+    /// both packs carry the same overview.
+    func forgetShoreLand() {
+        guard isLoaded else { return }
+        landCache = [:]
+        lookCache = [:]
+        landVersion += 1
+    }
+
     /// Ends the place lookups and lets the shore tiles the drawings decoded go (the page going away).
     func stop() {
         placeTask?.cancel()

@@ -175,6 +175,12 @@ enum UITestSupport {
     /// World app plan's step 1a screenshots. Consumed by `FernletApp`.
     static var shouldOpenWorldMapHarness: Bool { env["FERNLET_UI_TEST_WORLD_MAP_HARNESS"] == "1" }
 
+    /// `FERNLET_UI_TEST_FULL_SHORE=<path>` — the full shore pack's file on the Mac, standing in for the Apple-hosted
+    /// pack a simulator can never be sent (`WorldShorePackFile.appSource()`). Without it a UI test draws the basic
+    /// pack in the app, as a phone does before the pack arrives. A path with no file there yet is a pack that comes
+    /// later: put the file there and bring the app to the front again.
+    static var fullShorePath: String? { env["FERNLET_UI_TEST_FULL_SHORE"] }
+
     /// `FERNLET_UI_TEST_WORLD_GALLERY=rows|push|push2|controls|sheet|legacySheet|toolbarSheet|keyboard|focus`
     /// — render the World foundation gallery (`WorldFoundationGallery`) at that scene in place of the
     /// whole app: every framed primitive, no store load. Consumed by `FernletApp`.
@@ -413,6 +419,7 @@ enum UITestSupport {
     static var worldFoundationGallery: String? { nil }
     static var foodLaneScreen: String? { nil }
     static var worldMapHarnessPlain: Bool { false }
+    static var fullShorePath: String? { nil }
     static var worldMapHarnessPhase: CompanionDayPhase? { nil }
     static var worldHomeScenes: Set<String> { [] }
     static var initialWorldPanel: WorldPanel? { nil }

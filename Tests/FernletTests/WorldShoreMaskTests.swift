@@ -274,13 +274,13 @@ struct WorldShoreMaskLookupTests {
     }
 }
 
-/// The shipped `WorldShore.pack`: inside its cap, the very file the checksum pins, and right about real places. Anything
-/// that disagrees here is the map being wrong, so investigate it before changing an expectation.
+/// The full `WorldShore.pack`, which Apple hosts as a pack (`ShorePack/`): inside its cap, the very file the checksum
+/// pins, and right about real places. Anything that disagrees here is the map being wrong, so investigate it before
+/// changing an expectation. `WorldShoreBasicPackTests` has the basic pack that ships in the app.
 struct WorldShoreShippedPackTests {
-    /// The bundled pack's bytes, mapped.
+    /// The full pack's bytes, mapped.
     private static func shippedPack() throws -> Data {
-        let url = try #require(Bundle.main.url(forResource: "WorldShore", withExtension: "pack"))
-        return try Data(contentsOf: url, options: .mappedIfSafe)
+        try WorldShoreTestFiles.full()
     }
 
     /// The bundled pack's size, checksum and licence.
@@ -288,7 +288,9 @@ struct WorldShoreShippedPackTests {
         let data = try Self.shippedPack()
         #expect(data.count <= WorldShoreMask.maxPackBytes)
         #expect(WorldAtlasPack.sha256Hex(data) == WorldShoreMask.expectedSHA256)
+        #expect(data.count == WorldShoreMask.expectedByteCount, "the app takes a delivered pack by this length")
         let mask = try WorldShoreMask(data: data)
+        #expect(mask.isFull && mask.coastLevel == WorldShoreMask.coastLevel)
         let meta = mask.metaJSON ?? ""
         #expect(meta.contains("Open Database License 1.0") && meta.contains("OpenStreetMap contributors"),
                 "the licence and credit travel with the data (ODbL 4.2)")
@@ -299,7 +301,8 @@ struct WorldShoreShippedPackTests {
     @Test func theFetchScriptPinsTheSamePack() throws {
         let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let script = try String(contentsOf: repository.appendingPathComponent("Scripts/fetch-world-shore.sh"), encoding: .utf8)
-        #expect(script.contains("SHA256=\"\(WorldShoreMask.expectedSHA256)\""))
+        #expect(script.contains("FULL_SHA256=\"\(WorldShoreMask.expectedSHA256)\""))
+        #expect(script.contains("BASIC_SHA256=\"\(WorldShoreMask.basicExpectedSHA256)\""))
     }
 
     /// A place to check.
@@ -578,12 +581,13 @@ struct WorldShoreDrawingTests {
         }
     }
 
-    /// The real pack opens through the keeper's opener.
+    /// The real pack opens through the keeper's opener: the basic one, the only one in the app.
     @Test func theBundledPackOpensThroughTheKeepersOpener() {
-        guard case .opened = WorldAtlasKeeper.bundledShore()() else {
+        guard case .opened(let mask) = WorldAtlasKeeper.bundledShore()() else {
             Issue.record("expected the shipped pack to open")
             return
         }
+        #expect(!mask.isFull && mask.coastLevel == WorldShoreMask.basicCoastLevel)
     }
 }
 
