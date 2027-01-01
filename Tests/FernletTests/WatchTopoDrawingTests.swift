@@ -486,9 +486,136 @@ private nonisolated extension WatchTopoGroundFixture {
     /// Without a cut the page is the one it was, the pictures are drawn off the main actor, and the map takes no scrolling.
     @Test func thePageIsTodaysWithoutACut() throws {
         let ground = try RepoRoot.source("App/FernletWatch/WatchMapGround.swift"), view = try RepoRoot.source("App/FernletWatch/WatchTopoView.swift")
-        #expect(ground.contains("if topo.isShown {\n                        WatchTopoGroundView("))
-        #expect(ground.contains("} else {\n                        if isConnected { WatchStreetsView("))
+        #expect(ground.contains("if showsTopo {\n                        WatchTopoGroundView("))
+        #expect(ground.contains("if isUnder {\n                        if isConnected { WatchStreetsView("))
+        #expect(ground.contains("isUnder = !showsTopo || !isAlone"), "without a cut the streets and the forest are always there")
+        #expect(!WatchTopoRules.stands(isReady: false, isWorkout: true, WatchTopoChoice()))
         #expect(view.contains("@concurrent private nonisolated static func draw(") && !view.contains("Gesture"))
         #expect(!WatchTopoFeature.isOnInShippingBuilds)
+    }
+}
+
+/// Build step 9: the reveal (pick O) and the mountain button's switch (pick Q).
+@Suite struct WatchTopoRevealTests {
+    private typealias F = WatchTopoGroundFixture
+
+    /// The first time in a workout the map reveals itself, once somebody can see it. Then it stands until the workout ends.
+    @Test func itRevealsItselfOnceInAWorkout() {
+        var choice = WatchTopoChoice()
+        #expect(!WatchTopoRules.stands(isReady: true, isWorkout: true, choice), "the forest, until the ripple begins")
+        #expect(!WatchTopoRules.reveals(isReady: false, isWorkout: true, isInSight: true, choice), "no picture yet")
+        #expect(!WatchTopoRules.reveals(isReady: true, isWorkout: true, isInSight: false, choice), "the wrist is down: it waits")
+        #expect(WatchTopoRules.reveals(isReady: true, isWorkout: true, isInSight: true, choice))
+        choice.reveal()
+        #expect(WatchTopoRules.stands(isReady: true, isWorkout: true, choice))
+        #expect(!WatchTopoRules.reveals(isReady: true, isWorkout: true, isInSight: true, choice), "the ripple plays once")
+        #expect(!WatchTopoRules.stands(isReady: false, isWorkout: true, choice), "off the map's edge the forest is back")
+    }
+
+    /// Outside a workout there is no ripple and no switch: the map stands as soon as there is a picture.
+    @Test func theFirstScreenOnlyShowsIt() {
+        var off = WatchTopoChoice()
+        off.flip()
+        for choice in [WatchTopoChoice(), off] {
+            #expect(WatchTopoRules.stands(isReady: true, isWorkout: false, choice))
+            #expect(!WatchTopoRules.reveals(isReady: true, isWorkout: false, isInSight: true, choice))
+        }
+        #expect(!WatchTopoRules.hasButton(isHere: true, isWorkout: false))
+        #expect(WatchTopoRules.hasButton(isHere: true, isWorkout: true))
+        #expect(!WatchTopoRules.hasButton(isHere: false, isWorkout: true), "no map for this place: no button")
+    }
+
+    /// Pick Q: off stays off until the next tap, and after a tap the map comes with a fade, never the ripple.
+    @Test func theMountainButtonSwitchesIt() {
+        var choice = WatchTopoChoice()
+        choice.reveal()
+        choice.flip()
+        #expect(choice.isOff && !WatchTopoRules.stands(isReady: true, isWorkout: true, choice))
+        #expect(!WatchTopoRules.reveals(isReady: true, isWorkout: true, isInSight: true, choice))
+        choice.flip()
+        #expect(!choice.isOff && WatchTopoRules.stands(isReady: true, isWorkout: true, choice))
+        var early = WatchTopoChoice()
+        early.flip()
+        early.flip()
+        #expect(early.isRevealed && WatchTopoRules.stands(isReady: true, isWorkout: true, early), "switched before the reveal: no ripple later")
+        #expect(WatchTopoRules.fadeSeconds <= 0.3 && WatchTopoEntrance.fade.seconds == WatchTopoRules.calmSeconds)
+        #expect(WatchTopoEntrance.ripple(.distantPast).seconds == 2 && WatchTopoEntrance.fade.rippleStart == nil)
+    }
+
+    /// The choice lasts for one workout, and the next reveals the map again.
+    @Test @MainActor func theChoiceEndsWithTheWorkout() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("watch-topo-\(UUID().uuidString)", isDirectory: true)
+        let keeper = WatchTopoKeeper(directory: folder), first = UUID()
+        keeper.follow(first, staysOpen: true)
+        keeper.reveal()
+        keeper.flip()
+        keeper.follow(first, staysOpen: true)
+        #expect(keeper.choice.isOff && keeper.choice.isRevealed, "the same workout keeps it")
+        keeper.follow(nil, staysOpen: true)
+        #expect(keeper.choice == WatchTopoChoice())
+        keeper.flip()
+        keeper.follow(UUID(), staysOpen: true)
+        #expect(keeper.choice == WatchTopoChoice(), "a new workout starts switched on, not yet revealed")
+    }
+
+    /// The ripple runs from Sprout to the farthest corner in two seconds, the nearest hex first.
+    @Test func theRippleRunsOutwardFromSprout() {
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        #expect(WatchTopoRipple.progress(since: start, at: start) == 0 && WatchTopoRipple.progress(since: start, at: start + 1) == 0.5)
+        #expect(WatchTopoRipple.progress(since: start, at: start + 9) == 1 && WatchTopoRipple.progress(since: start, at: start - 1) == 0)
+        for screen in F.screens {
+            let camera = WatchMapCamera(centre: GeoPoint(38.02, -107.67), zoom: .near, width: screen.width, height: screen.height)
+            let begin = WatchTopoRipple(progress: 0, on: camera), half = WatchTopoRipple(progress: 0.5, on: camera), end = WatchTopoRipple(progress: 1, on: camera)
+            let corner = hypot(screen.width, screen.height) / 2
+            #expect(begin.gone(at: 0) == 0 && begin.gone(at: corner) == 0, "the forest is whole")
+            #expect(end.gone(at: 0) == 1 && end.gone(at: corner + WatchTopoRipple.hex(on: camera)) == 1, "the forest is gone, past the corners")
+            #expect(half.gone(at: 0) == 1 && half.gone(at: corner) == 0 && half.reach > corner)
+            let near = half.gone(at: half.front - half.width * 0.75), far = half.gone(at: half.front - half.width * 0.25)
+            #expect(near > far && far > 0 && near < 1, "nearest first")
+            #expect(half.ground.whole < half.ground.none && half.ground.none <= half.front + 1)
+            #expect(half.gone(at: half.ground.whole) >= 0.5 - 1e-9, "the contours are there behind a hex half gone")
+            #expect(WatchTopoRipple(progress: .nan, on: camera).progress == 1 && WatchTopoRipple(progress: -3, on: camera).progress == 0)
+        }
+    }
+
+    /// The forest's mask: the whole screen at the start, nothing at the end, and in between whole hexes ahead of the front
+    /// and smaller, fainter ones behind it. Hexes too small to tell apart fade as a ring.
+    @Test func theForestOpensHexByHex() throws {
+        let screen = F.screens[1], middle = CGPoint(x: screen.width / 2, y: screen.height / 2)
+        for zoom in [WatchMapZoom.near, .middle] {
+            let camera = WatchMapCamera(centre: GeoPoint(38.02, -107.67), zoom: zoom, width: screen.width, height: screen.height)
+            let begin = try #require(WatchTopoRipple(progress: 0, on: camera).forest(on: camera))
+            #expect(begin.contains { $0.hasHole && $0.opacity == 1 && $0.path.contains(CGPoint(x: 3, y: 3), using: .evenOdd) })
+            #expect(begin.contains { !$0.hasHole && $0.opacity == 1 && $0.path.contains(middle) }, "Sprout's own hex is still whole")
+            let end = try #require(WatchTopoRipple(progress: 1, on: camera).forest(on: camera))
+            #expect(end.isEmpty)
+            let half = WatchTopoRipple(progress: 0.5, on: camera), parts = try #require(half.forest(on: camera))
+            #expect(parts.count > 3 && parts.count <= WatchTopoRipple.steps + 2)
+            #expect(parts.allSatisfy { $0.opacity > 0 && $0.opacity <= 1 })
+            #expect(!parts.contains { $0.path.contains(middle, using: $0.hasHole ? .evenOdd : .winding) }, "gone round Sprout")
+            let corner = CGPoint(x: 1, y: 1)
+            #expect(parts.contains { $0.opacity == 1 && $0.path.contains(corner, using: $0.hasHole ? .evenOdd : .winding) }, "whole at the corner")
+        }
+        let wide = WatchMapCamera(centre: GeoPoint(38.02, -107.67), zoom: .far, width: screen.width, height: screen.height)
+        let ripple = WatchTopoRipple(progress: 0.5, on: wide)
+        #expect(WatchTopoRipple.hex(on: wide) < WatchTopoRipple.smallest, "hexes of two points")
+        #expect(ripple.forest(on: wide) == nil && ripple.ring.none < ripple.ring.whole)
+        #expect((1...WatchTopoRipple.steps).allSatisfy { WatchTopoRipple.size(at: $0) < WatchTopoRipple.size(at: $0 - 1) })
+        #expect((1...WatchTopoRipple.steps).allSatisfy { WatchTopoRipple.opacity(at: $0) < WatchTopoRipple.opacity(at: $0 - 1) })
+        #expect(WatchTopoRipple.size(at: WatchTopoRipple.steps) > 0.5, "a hex shrinks a little, not to nothing")
+    }
+
+    /// The mountain button is a third one on the left, names keep clear of it, VoiceOver reads a switch, and a switched-off
+    /// map draws nothing new.
+    @Test func theButtonIsOnThePage() throws {
+        let page = try RepoRoot.source("App/FernletWatch/WatchMapPage.swift"), view = try RepoRoot.source("App/FernletWatch/WatchTopoView.swift")
+        #expect(page.contains("left: hasMountain ? 3 : 2"))
+        #expect(page.contains("WatchMapButton(symbol: \"mountain.2.fill\", name: WatchWords.topoMap, isLit: mountain.isOn"))
+        #expect(page.contains(".accessibilityRepresentation {\n                Toggle(isOn:"))
+        #expect(page.contains("entrance = reduceMotion ? .fade : .ripple(.now)"))
+        #expect(view.contains("guard let need, let cut, isHere, !need.isOff else { return nil }"))
+        let two = F.room(F.screens[0], left: 2), three = F.room(F.screens[0], left: 3)
+        #expect(three.taken.count == two.taken.count + 1)
+        #expect(three.taken.contains { $0.minX == 0 && $0.maxY > F.screens[0].height / 2 + 40 }, "the third button is under + and −")
     }
 }

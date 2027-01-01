@@ -10,6 +10,8 @@ struct WatchTopoNeed: Hashable {
     let room: WatchTopoRoom
     let grow: Double
     let scale: Double
+    /// The mountain button is off: what is drawn stays, and nothing new is.
+    var isOff = false
 }
 
 /// The topographic map's pictures: the ground, one a zoom step, and the names on the one in sight.
@@ -19,8 +21,10 @@ struct WatchTopoNeed: Hashable {
 /// without it.
 @Observable
 final class WatchTopoBook {
-    /// Whether the topographic map stands in for the streets and the forest: there is a picture, and the person is on it.
-    private(set) var isShown = false
+    /// Whether the ground under the person has a topographic map: the mountain button shows by it.
+    private(set) var isHere = false
+    /// Whether there is a picture of it too, so it can stand in for the streets and the forest.
+    private(set) var isReady = false
     private(set) var pictures: [WatchMapZoom: WatchTopoPicture] = [:]
     private(set) var lettering: WatchTopoLettering?
     @ObservationIgnored private var cut: WatchTopoCut?
@@ -42,9 +46,9 @@ final class WatchTopoBook {
         case names(WatchTopoLettering)
     }
 
-    /// The credit for what is on the map: nil while the topographic map isn't.
+    /// The credit for the topographic map; nil while there is no picture of it.
     var credit: String? {
-        guard isShown, let sources = pictures.values.first?.sources else { return nil }
+        guard isReady, let sources = pictures.values.first?.sources else { return nil }
         return WatchTopoRules.credit(for: sources)
     }
 
@@ -66,21 +70,24 @@ final class WatchTopoBook {
         }
     }
 
-    /// Lets go of what the cut held now didn't make, and shows the map or takes it away.
+    /// Lets go of what the cut held now didn't make, and says whether there is a map here and a picture of it.
     private func settle() {
         guard let need, cut != nil else {
-            if isShown { isShown = false }
+            if isHere { isHere = false }
+            if isReady { isReady = false }
             if !pictures.isEmpty { pictures = [:] }
             if lettering != nil { lettering = nil }
             return
         }
-        let shows = !pictures.isEmpty && WatchTopoRules.shows(cut, at: need.here, wasShown: isShown)
-        if isShown != shows { isShown = shows }
+        let here = WatchTopoRules.shows(cut, at: need.here, wasShown: isHere)
+        if isHere != here { isHere = here }
+        let ready = here && !pictures.isEmpty
+        if isReady != ready { isReady = ready }
     }
 
-    /// The first thing missing for the newest need: the ground, then the names on it.
+    /// The first thing missing for the newest need: the ground, then the names on it. Nothing while the map is switched off.
     private func nextJob() -> Job? {
-        guard let need, let cut, WatchTopoRules.shows(cut, at: need.here, wasShown: isShown) else { return nil }
+        guard let need, let cut, isHere, !need.isOff else { return nil }
         let subject = WatchTopoPicture.Subject(cut: cut.mark, look: need.look, scale: need.scale)
         guard let picture = pictures[need.look.zoom], picture.fits(subject, need.camera) else {
             return .ground(cut, subject, WatchForestFrame(round: need.camera))
@@ -136,6 +143,52 @@ struct WatchTopoGroundView: View {
             }
             .clipped()
             .allowsHitTesting(false)
+    }
+}
+
+/// What shows of the topographic ground while the forest ripples open: a round patch that grows from Sprout, soft at its
+/// edge. Otherwise all of it.
+struct WatchTopoGroundMask: View {
+    /// When the ripple began; nil while none plays.
+    let start: Date?
+    let camera: WatchMapCamera
+
+    var body: some View {
+        if let start {
+            TimelineView(.animation) { time in
+                let ground = WatchTopoRipple(progress: WatchTopoRipple.progress(since: start, at: time.date), on: camera).ground
+                RadialGradient(colors: [.black, .clear], center: .center, startRadius: ground.whole, endRadius: ground.none)
+            }
+        } else {
+            Rectangle()
+        }
+    }
+}
+
+/// What shows of the forest while it ripples open (pick O): past the front all of it, and behind the front each hex smaller
+/// and fainter, the nearest to Sprout first. Otherwise all of it.
+struct WatchForestRippleMask: View {
+    /// When the ripple began; nil while none plays.
+    let start: Date?
+    let camera: WatchMapCamera
+
+    var body: some View {
+        if let start {
+            TimelineView(.animation) { time in
+                let ripple = WatchTopoRipple(progress: WatchTopoRipple.progress(since: start, at: time.date), on: camera)
+                if let parts = ripple.forest(on: camera) {
+                    Canvas { context, _ in
+                        for part in parts {
+                            context.fill(Path(part.path), with: .color(.black.opacity(part.opacity)), style: FillStyle(eoFill: part.hasHole))
+                        }
+                    }
+                } else {
+                    RadialGradient(colors: [.clear, .black], center: .center, startRadius: ripple.ring.none, endRadius: ripple.ring.whole)
+                }
+            }
+        } else {
+            Rectangle()
+        }
     }
 }
 
