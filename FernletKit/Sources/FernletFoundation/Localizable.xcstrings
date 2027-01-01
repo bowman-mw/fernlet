@@ -44,7 +44,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A autenticação biométrica falhou."
+            "value" : "A autenti­cação biométrica falhou."
           }
         },
         "vi" : {
@@ -104,7 +104,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A autenticação biométrica não está disponível."
+            "value" : "A autenti­cação biométrica não está disponível."
           }
         },
         "vi" : {
@@ -1184,7 +1184,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Desativar o código removeria seu dispositivo de recuperação, e ele guarda a única chave dos seus registros anteriores a este bloqueio do app. Para seguir, remova primeiro o dispositivo de recuperação."
+            "value" : "Desativar o código removeria seu dispositivo de recupe­ração, e ele guarda a única chave dos seus registros anteriores a este bloqueio do app. Para seguir, remova primeiro o dispositivo de recupe­ração."
           }
         },
         "vi" : {

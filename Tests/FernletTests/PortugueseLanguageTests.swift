@@ -32,7 +32,8 @@ struct PortugueseLanguageTests {
     @Test func aPortugueseRecipeLineReadsItsAmountUnitAndFood() throws {
         let cases: [(String, Double, String, String)] = [
             ("2 xícaras de farinha", 2, "cup", "farinha"), ("200 gramas de frango", 200, "g", "frango"),
-            ("3 fatias de pão", 3, "slice", "pão"), ("1 xícara de leite", 1, "cup", "leite")
+            ("3 fatias de pão", 3, "slice", "pão"), ("1 xícara de leite", 1, "cup", "leite"),
+            ("2 colheres de chá de açúcar", 2, "tsp", "açúcar")
         ]
         for (line, quantity, unit, name) in cases {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(line, languages: Self.portuguese), "\(line)")

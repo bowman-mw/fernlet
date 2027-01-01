@@ -1064,7 +1064,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Desaquecimento"
+            "value" : "Desaqueci­mento"
           }
         },
         "vi" : {
@@ -2504,7 +2504,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Preparação e recuperação"
+            "value" : "Prepa­ração e recupe­ração"
           }
         },
         "vi" : {
@@ -7567,7 +7567,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%@” não tem exercícios nem descrição de condicionamento."
+            "value" : "“%@” não tem exercícios nem descrição de condicio­namento."
           }
         },
         "vi" : {
@@ -7627,7 +7627,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Sessão do dia %lld” não tem exercícios nem descrição de condicionamento."
+            "value" : "“Sessão do dia %lld” não tem exercícios nem descrição de condicio­namento."
           }
         },
         "vi" : {
@@ -7807,7 +7807,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A descrição do condicionamento tem %1$lld caracteres. O Fernlet aceita até %2$lld."
+            "value" : "A descrição do condicio­namento tem %1$lld caracteres. O Fernlet aceita até %2$lld."
           }
         },
         "vi" : {
@@ -15829,7 +15829,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Menos carboidratos"
+            "value" : "Menos carboi­dratos"
           }
         },
         "vi" : {
@@ -16789,7 +16789,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recuperação"
+            "value" : "Recupe­ração"
           }
         },
         "vi" : {
@@ -17269,7 +17269,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade"
+            "value" : "Mobili­dade"
           }
         },
         "vi" : {
@@ -18949,7 +18949,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Contém informações licenciadas sob a Open Government Licence – Canada."
+            "value" : "Contém infor­mações licenciadas sob a Open Government Licence – Canada."
           }
         },
         "vi" : {
@@ -19069,7 +19069,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fonte: Administração de Alimentos e Medicamentos de Taiwan, dados de composição de alimentos, 2026 (Open Government Data License)."
+            "value" : "Fonte: Administração de Alimentos e Medica­mentos de Taiwan, dados de composição de alimentos, 2026 (Open Government Data License)."
           }
         },
         "vi" : {
@@ -19369,7 +19369,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ativa o calendário diário em “Movimento”."
+            "value" : "Ativa o calendário diário em “Mover”."
           }
         },
         "vi" : {
@@ -19969,7 +19969,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Movimento leve, cardio e momentos fixos de recuperação."
+            "value" : "Movimento leve, cardio e momentos fixos de recupe­ração."
           }
         },
         "vi" : {
@@ -20029,7 +20029,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recuperação"
+            "value" : "Recupe­ração"
           }
         },
         "vi" : {
@@ -20149,7 +20149,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descanso, hidratação e cuidado com calma."
+            "value" : "Descanso, hidra­tação e cuidado com calma."
           }
         },
         "vi" : {
@@ -20209,7 +20209,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Movimento com foco na recuperação e força leve opcional."
+            "value" : "Movimento com foco na recupe­ração e força leve opcional."
           }
         },
         "vi" : {
@@ -20269,7 +20269,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Preparação esportiva"
+            "value" : "Prepa­ração esportiva"
           }
         },
         "vi" : {
@@ -20449,7 +20449,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Treino específico do esporte, com força e condicionamento."
+            "value" : "Treino específico do esporte, com força e condicio­namento."
           }
         },
         "vi" : {
@@ -21109,7 +21109,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dias de força combinados com cardio e recuperação."
+            "value" : "Dias de força combinados com cardio e recupe­ração."
           }
         },
         "vi" : {
@@ -30006,7 +30006,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Carboidratos"
+            "value" : "Carboi­dratos"
           }
         },
         "vi" : {
@@ -30126,7 +30126,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gorduras"
+            "value" : "Gordu­ras"
           }
         },
         "vi" : {
@@ -30666,7 +30666,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Proteínas"
+            "value" : "Prote­ínas"
           }
         },
         "vi" : {
@@ -31410,7 +31410,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As calorias não batem com as proteínas, os carboidratos e as gorduras."
+            "value" : "As calorias não batem com as proteínas, os carboi­dratos e as gorduras."
           }
         },
         "vi" : {
@@ -31470,7 +31470,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fibras e açúcares somam mais que o total de carboidratos."
+            "value" : "Fibras e açúcares somam mais que o total de carboi­dratos."
           }
         },
         "vi" : {
@@ -32790,7 +32790,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Desaquecimento"
+            "value" : "Desaqueci­mento"
           }
         },
         "vi" : {
@@ -32970,7 +32970,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aquecimento"
+            "value" : "Aqueci­mento"
           }
         },
         "vi" : {
@@ -33390,7 +33390,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respiração lenta"
+            "value" : "Respi­ração lenta"
           }
         },
         "vi" : {
@@ -33750,7 +33750,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Registrar menstruação"
+            "value" : "Registrar menstru­ação"
           }
         },
         "vi" : {
@@ -33870,7 +33870,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Movimento"
+            "value" : "Mover"
           }
         },
         "vi" : {
@@ -34110,7 +34110,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Caixa de preocupações"
+            "value" : "Caixa de preocu­pações"
           }
         },
         "vi" : {
@@ -55230,7 +55230,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recuperação"
+            "value" : "Recupe­ração"
           }
         },
         "vi" : {
@@ -55950,7 +55950,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cardio de manhã, musculação à noite: para perder gordura e ganhar condicionamento."
+            "value" : "Cardio de manhã, musculação à noite: para perder gordura e ganhar condicio­namento."
           }
         },
         "vi" : {
@@ -56979,7 +56979,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seis dias de alta frequência, para bastante volume."
+            "value" : "Seis dias de alta frequên­cia, para bastante volume."
           }
         },
         "vi" : {
@@ -57159,7 +57159,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fluxo de recuperação"
+            "value" : "Fluxo de recupe­ração"
           }
         },
         "vi" : {
@@ -57219,7 +57219,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade e movimento leve para você se sentir melhor, não ^[acabado](inflect: true)."
+            "value" : "Mobili­dade e movimento leve para você se sentir melhor, não ^[acabado](inflect: true)."
           }
         },
         "vi" : {
@@ -57339,7 +57339,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Preparação esportiva"
+            "value" : "Prepa­ração esportiva"
           }
         },
         "vi" : {
@@ -57399,7 +57399,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Condicionamento específico do esporte combinado com treino de força."
+            "value" : "Condicio­namento específico do esporte combinado com treino de força."
           }
         },
         "vi" : {
@@ -58600,7 +58600,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fluxo de recuperação"
+            "value" : "Fluxo de recupe­ração"
           }
         },
         "vi" : {
@@ -59080,7 +59080,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recuperação do dia de viagem"
+            "value" : "Recupe­ração do dia de viagem"
           }
         },
         "vi" : {
@@ -60160,7 +60160,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade"
+            "value" : "Mobili­dade"
           }
         },
         "vi" : {
@@ -61300,7 +61300,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cardio e atividade"
+            "value" : "Cardio e ativi­dade"
           }
         },
         "vi" : {
@@ -61600,7 +61600,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "menos alongamentos no desaquecimento"
+            "value" : "menos alonga­mentos no desaqueci­mento"
           }
         },
         "vi" : {
@@ -61840,7 +61840,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "uma só série de aquecimento em %@"
+            "value" : "uma só série de aqueci­mento em %@"
           }
         },
         "vi" : {
@@ -62080,7 +62080,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "aquecimento mais curto"
+            "value" : "aqueci­mento mais curto"
           }
         },
         "vi" : {
@@ -62380,7 +62380,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade em posição sentada no lugar do cardio hoje, para respeitar seus limites."
+            "value" : "Mobili­dade em posição sentada no lugar do cardio hoje, para respeitar seus limites."
           }
         },
         "vi" : {
@@ -64091,7 +64091,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: um pouco mais de ajuda hoje (%2$@) para recuperar as repetições."
+            "value" : "%1$@: um pouco mais de ajuda hoje (%2$@) para recupe­rar as repetições."
           }
         },
         "vi" : {
@@ -65231,7 +65231,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: um pouco mais leve hoje para recuperar as repetições."
+            "value" : "%@: um pouco mais leve hoje para recupe­rar as repetições."
           }
         },
         "vi" : {
@@ -65291,7 +65291,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: um pouco mais leve hoje (%2$@) para recuperar as repetições."
+            "value" : "%1$@: um pouco mais leve hoje (%2$@) para recupe­rar as repetições."
           }
         },
         "vi" : {
@@ -66791,7 +66791,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poucos exercícios servem para o dia de %@ hoje, então aqui vai um fluxo de mobilidade."
+            "value" : "Poucos exercícios servem para o dia de %@ hoje, então aqui vai um fluxo de mobili­dade."
           }
         },
         "vi" : {
@@ -66851,7 +66851,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poucos exercícios servem para o dia de %@ hoje, então aqui vão um fluxo de mobilidade e uma caminhada leve."
+            "value" : "Poucos exercícios servem para o dia de %@ hoje, então aqui vão um fluxo de mobili­dade e uma caminhada leve."
           }
         },
         "vi" : {
@@ -66911,7 +66911,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Poucos exercícios servem para o dia de %@ hoje, então aqui vai um pouco de mobilidade em posição sentada."
+            "value" : "Poucos exercícios servem para o dia de %@ hoje, então aqui vai um pouco de mobili­dade em posição sentada."
           }
         },
         "vi" : {
@@ -68843,7 +68843,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade em posição sentada no lugar dos exercícios técnicos hoje, para respeitar seus limites."
+            "value" : "Mobili­dade em posição sentada no lugar dos exercícios técnicos hoje, para respeitar seus limites."
           }
         },
         "vi" : {
@@ -69143,7 +69143,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Intervalos de condicionamento - %lld min"
+            "value" : "Intervalos de condicio­namento - %lld min"
           }
         },
         "vi" : {
@@ -69203,7 +69203,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alongamentos de desaquecimento - %lld min"
+            "value" : "Alonga­mentos de desaqueci­mento - %lld min"
           }
         },
         "vi" : {
@@ -69383,7 +69383,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade leve + caminhada - %lld min"
+            "value" : "Mobili­dade leve + caminhada - %lld min"
           }
         },
         "vi" : {
@@ -69785,7 +69785,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fluxo de mobilidade - %lld min"
+            "value" : "Fluxo de mobili­dade - %lld min"
           }
         },
         "vi" : {
@@ -69965,7 +69965,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alongamento leve ou caminhada leve - %lld min"
+            "value" : "Alonga­mento leve ou caminhada leve - %lld min"
           }
         },
         "vi" : {
@@ -70025,7 +70025,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alongamento leve, em posição sentada - %lld min"
+            "value" : "Alonga­mento leve, em posição sentada - %lld min"
           }
         },
         "vi" : {
@@ -70085,7 +70085,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade em posição sentada - %lld min"
+            "value" : "Mobili­dade em posição sentada - %lld min"
           }
         },
         "vi" : {
@@ -70145,7 +70145,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: exercícios técnicos / condicionamento - %2$lld min"
+            "value" : "%1$@: exercícios técnicos / condicio­namento - %2$lld min"
           }
         },
         "vi" : {
@@ -70265,7 +70265,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fluxo de alongamento para aquecer - %lld min"
+            "value" : "Fluxo de alonga­mento para aquecer - %lld min"
           }
         },
         "vi" : {
@@ -71465,7 +71465,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade"
+            "value" : "Mobili­dade"
           }
         },
         "vi" : {
@@ -71525,7 +71525,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Movimento"
+            "value" : "Mover"
           }
         },
         "vi" : {
@@ -71825,7 +71825,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mobilidade em posição sentada"
+            "value" : "Mobili­dade em posição sentada"
           }
         },
         "vi" : {
@@ -72005,7 +72005,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Condicionamento esportivo"
+            "value" : "Condicio­namento esportivo"
           }
         },
         "vi" : {
@@ -72467,7 +72467,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sem limite"
+            "value" : "Livre"
           }
         },
         "vi" : {

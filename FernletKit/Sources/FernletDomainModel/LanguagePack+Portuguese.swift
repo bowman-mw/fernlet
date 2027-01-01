@@ -53,8 +53,22 @@ extension LanguagePack {
         clinicalStems: portugueseClinicalStems,
         clinicalWholeWords: portugueseClinicalWholeWords,
         blockedNameStems: portugueseBlockedNameStems,
-        blockedNameWholeWords: portugueseBlockedNameWholeWords
+        blockedNameWholeWords: portugueseBlockedNameWholeWords,
+        typedSpellings: portugueseTypedSpellings
     )
+
+    /// The folded unit, count and modifier words that carry an accent or a cedilla as people type them
+    /// ("xicara" is typed "xícara"): a recipe line is matched as typed, so both spellings must be looked for.
+    static let portugueseTypedSpellings: [String: [String]] = [
+        "xicara": ["xícara"], "xicaras": ["xícaras"], "xic": ["xíc"], "xic.": ["xíc."],
+        "chavena": ["chávena"], "chavenas": ["chávenas"],
+        "colher de cha": ["colher de chá"], "colheres de cha": ["colheres de chá"],
+        "c. cha": ["c. chá"], "c cha": ["c chá"], "col. cha": ["col. chá"], "col cha": ["col chá"],
+        "c. de cha": ["c. de chá"], "col. de cha": ["col. de chá"],
+        "onca": ["onça"], "oncas": ["onças"], "onca liquida": ["onça líquida"], "oncas liquidas": ["onças líquidas"],
+        "pedaco": ["pedaço"], "pedacos": ["pedaços"], "porcao": ["porção"], "porcoes": ["porções"],
+        "medio": ["médio"], "media": ["média"], "medios": ["médios"], "medias": ["médias"], "tres": ["três"]
+    ]
 
     /// Portuguese unit words and their abbreviations → the unit token each means. Matching inputs only:
     /// "2 xícaras" still stores `cup`.

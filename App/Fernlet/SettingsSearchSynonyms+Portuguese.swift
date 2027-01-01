@@ -177,7 +177,7 @@ extension SettingsSearchSynonyms {
                                  "amigos"],
         "Show my name to everyone": ["mostrar meu nome a todos", "nome", "meu nome", "mostrar nome", "todo mundo",
                                      "desconhecidos", "privacidade"],
-        "Clothing shops with friends": ["roupas", "loja", "lojas", "criações", "compartilhar roupas", "guarda-roupa",
+        "Clothing shops with friends": ["roupas", "loja", "lojas", "criações", "compartilhar roupas", "guarda-roupa", "armário",
                                         "amigos"],
         // Period-sensitive
         "Period tracking": ["monitoramento da menstruação", "menstruação", "ciclo", "período", "registro da menstruação",

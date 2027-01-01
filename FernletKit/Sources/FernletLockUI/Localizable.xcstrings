@@ -344,7 +344,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Desbloqueio biométrico (opcional)"
+            "value" : "Desblo­queio biométrico (opcional)"
           }
         },
         "vi" : {
@@ -1304,7 +1304,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se você esquecer seu código, seu diário, seu histórico do ciclo e seus registros de intimidade salvos no Fernlet não poderão mais ser abertos. Tudo o que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado em “Privacidade e dados”, ele guarda uma cópia criptografada que você pode restaurar depois de uma redefinição, antes de adicionar novos registros."
+            "value" : "Se você esquecer seu código, seu diário, seu histórico do ciclo e seus registros de intimidade salvos no Fernlet não poderão mais ser abertos. Tudo o que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado em “Privaci­dade e dados”, ele guarda uma cópia criptografada que você pode restaurar depois de uma redefinição, antes de adicionar novos registros."
           }
         },
         "vi" : {
@@ -1484,7 +1484,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ative o backup lacrado do diário, do ciclo e dos registros de intimidade em “Privacidade e dados” para manter uma cópia criptografada que sobrevive. As notas da caixa de preocupações nunca entram no backup e sempre se perdem."
+            "value" : "Ative o backup lacrado do diário, do ciclo e dos registros de intimidade em “Privaci­dade e dados” para manter uma cópia criptografada que sobrevive. As notas da caixa de preocu­pações nunca entram no backup e sempre se perdem."
           }
         },
         "vi" : {
@@ -1544,7 +1544,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não há como recuperar"
+            "value" : "Não há como recupe­rar"
           }
         },
         "vi" : {
@@ -2024,7 +2024,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet moveu a chave do seu diário, do seu histórico do ciclo e dos seus registros de intimidade lacrados para o Secure Enclave deste iPhone, de onde ela não pode ser copiada para fora do dispositivo. Agora esses registros se perdem se este iPhone for apagado, tiver o Secure Enclave redefinido ou for restaurado em um hardware de substituição, mesmo com o código certo. Ative o backup lacrado em “Privacidade e dados” para manter uma cópia criptografada que sobrevive."
+            "value" : "O Fernlet moveu a chave do seu diário, do seu histórico do ciclo e dos seus registros de intimidade lacrados para o Secure Enclave deste iPhone, de onde ela não pode ser copiada para fora do dispositivo. Agora esses registros se perdem se este iPhone for apagado, tiver o Secure Enclave redefinido ou for restaurado em um hardware de substituição, mesmo com o código certo. Ative o backup lacrado em “Privaci­dade e dados” para manter uma cópia criptografada que sobrevive."
           }
         },
         "vi" : {
@@ -2204,7 +2204,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não há autenticação biométrica disponível neste dispositivo."
+            "value" : "Não há autenti­cação biométrica disponível neste dispositivo."
           }
         },
         "vi" : {
@@ -2384,7 +2384,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Protege seu diário, seu ciclo, suas notas de intimidade e sua caixa de preocupações."
+            "value" : "Protege seu diário, seu ciclo, suas notas de intimidade e sua caixa de preocu­pações."
           }
         },
         "vi" : {
@@ -2444,7 +2444,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu diário, o histórico do ciclo e os registros de intimidade salvos no Fernlet serão apagados permanentemente. O que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado, restaure-o depois em “Privacidade e dados”, antes de adicionar novos registros."
+            "value" : "Seu diário, o histórico do ciclo e os registros de intimidade salvos no Fernlet serão apagados permanentemente. O que o Fernlet copiou para o Saúde continua lá. Se o backup lacrado estiver ativado, restaure-o depois em “Privaci­dade e dados”, antes de adicionar novos registros."
           }
         },
         "vi" : {
@@ -2624,7 +2624,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O bloqueio do app e as notas dele foram destruídos, mas não foi possível recriar o armazenamento lacrado. Feche e abra o Fernlet de novo."
+            "value" : "O bloqueio do app e as notas dele foram destruídos, mas não foi possível recriar o armaze­namento lacrado. Feche e abra o Fernlet de novo."
           }
         },
         "vi" : {
@@ -4004,7 +4004,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu diário, seu ciclo e suas preocupações estão aqui."
+            "value" : "Seu diário, seu ciclo e suas preocu­pações estão aqui."
           }
         },
         "vi" : {
@@ -4064,7 +4064,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu diário e suas preocupações estão aqui."
+            "value" : "Seu diário e suas preocu­pações estão aqui."
           }
         },
         "vi" : {
@@ -4424,7 +4424,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A chave deste iPhone para seus registros privados não existe mais, então eles não podem ser abertos aqui. A redefinição limpa o “Privado” para você poder usá-lo de novo. Ela não traz esses registros de volta, mas, se o backup lacrado estiver ativado, você pode restaurá-lo depois em “Privacidade e dados”, antes de adicionar novos registros."
+            "value" : "A chave deste iPhone para seus registros privados não existe mais, então eles não podem ser abertos aqui. A redefinição limpa o “Privado” para você poder usá-lo de novo. Ela não traz esses registros de volta, mas, se o backup lacrado estiver ativado, você pode restaurá-lo depois em “Privaci­dade e dados”, antes de adicionar novos registros."
           }
         },
         "vi" : {
@@ -5611,7 +5611,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Registros da caixa de preocupações: %lld"
+            "value" : "Registros da caixa de preocu­pações: %lld"
           }
         },
         "vi" : {

@@ -723,7 +723,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "15 segundos adicionados ao seu descanso."
+            "value" : "15 segundos adicio­nados ao seu descanso."
           }
         },
         "vi" : {
@@ -2427,7 +2427,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Frequência cardíaca %1$lld, meta de %2$lld a %3$lld, %4$@"
+            "value" : "Frequên­cia cardí­aca %1$lld, meta de %2$lld a %3$lld, %4$@"
           }
         },
         "vi" : {
@@ -6676,7 +6676,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aquecimento %1$lld de %2$lld"
+            "value" : "Aqueci­mento %1$lld de %2$lld"
           }
         },
         "vi" : {
@@ -6735,7 +6735,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aquecimento %1$lld de %2$lld · %3$@ reps"
+            "value" : "Aqueci­mento %1$lld de %2$lld · %3$@ reps"
           }
         },
         "vi" : {
@@ -10599,7 +10599,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Proteínas: %1$lld de %2$lld gramas; carboidratos: %3$lld de %4$lld; gorduras: %5$lld de %6$lld."
+            "value" : "Proteínas: %1$lld de %2$lld gramas; carboi­dratos: %3$lld de %4$lld; gorduras: %5$lld de %6$lld."
           }
         },
         "vi" : {

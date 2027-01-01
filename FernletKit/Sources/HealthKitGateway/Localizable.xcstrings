@@ -524,7 +524,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O compartilhamento com o Saúde está desativado no Fernlet, então nada foi salvo no Saúde. Você pode ativá-lo em Ajustes › Saúde."
+            "value" : "O comparti­lhamento com o Saúde está desativado no Fernlet, então nada foi salvo no Saúde. Você pode ativá-lo em Ajustes › Saúde."
           }
         },
         "vi" : {
@@ -980,7 +980,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@: atualização indisponível. Os registros manuais no app continuam disponíveis. %2$@"
+            "value" : "%1$@: atuali­zação indisponível. Os registros manuais no app continuam disponíveis. %2$@"
           }
         },
         "vi" : {
@@ -1280,7 +1280,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Para revogar o acesso (%@), abra Ajustes > Privacidade e Segurança > Saúde > Fernlet. O iOS não permite que os apps revoguem diretamente as permissões do Saúde."
+            "value" : "Para revogar o acesso (%@), abra Ajustes > Privaci­dade e Segurança > Saúde > Fernlet. O iOS não permite que os apps revoguem diretamente as permissões do Saúde."
           }
         },
         "vi" : {
@@ -1340,7 +1340,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "contexto de atividade"
+            "value" : "contexto de ativi­dade"
           }
         },
         "vi" : {
@@ -1400,7 +1400,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ler passos, energia ativa e minutos de exercício para dar contexto à atividade diária."
+            "value" : "Ler passos, energia ativa e minutos de exercício para dar contexto à ativi­dade diária."
           }
         },
         "vi" : {
@@ -1460,7 +1460,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Contexto de atividade"
+            "value" : "Contexto de ativi­dade"
           }
         },
         "vi" : {
@@ -1580,7 +1580,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ler sono, frequência cardíaca em repouso, variabilidade da frequência cardíaca, frequência respiratória e temperatura do pulso ao dormir, para dar ao companheiro um contexto que leva em conta a recuperação."
+            "value" : "Ler sono, frequên­cia cardí­aca em repouso, variabi­lidade da frequên­cia cardí­aca, frequên­cia respiratória e tempe­ratura do pulso ao dormir, para dar ao companheiro um contexto que leva em conta a recupe­ração."
           }
         },
         "vi" : {
@@ -1940,7 +1940,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ler e gravar observações do ciclo, como fluxo menstrual, temperatura corporal basal, muco cervical, sangramento intermenstrual e resultados de testes de ovulação."
+            "value" : "Ler e gravar observações do ciclo, como fluxo menstrual, tempe­ratura corporal basal, muco cervical, sangramento intermenstrual e resultados de testes de ovulação."
           }
         },
         "vi" : {
@@ -2120,7 +2120,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ler e gravar atividade sexual só quando isso for ativado explicitamente."
+            "value" : "Ler e gravar ativi­dade sexual só quando isso for ativado explicitamente."
           }
         },
         "vi" : {

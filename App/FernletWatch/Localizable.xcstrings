@@ -1049,7 +1049,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 minuto de descanso adicionado."
+            "value" : "1 minuto de descanso adicio­nado."
           }
         },
         "vi" : {
@@ -3303,7 +3303,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Frequência cardíaca %1$lld, meta de %2$lld a %3$lld, %4$@"
+            "value" : "Frequên­cia cardí­aca %1$lld, meta de %2$lld a %3$lld, %4$@"
           }
         },
         "vi" : {
@@ -3362,7 +3362,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Frequência cardíaca um pouco alta."
+            "value" : "Frequên­cia cardí­aca um pouco alta."
           }
         },
         "vi" : {
@@ -3421,7 +3421,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Frequência cardíaca um pouco baixa."
+            "value" : "Frequên­cia cardí­aca um pouco baixa."
           }
         },
         "vi" : {
@@ -3639,7 +3639,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Qual foi a intensidade do treino?"
+            "value" : "Qual foi a intensi­dade do treino?"
           }
         },
         "vi" : {
@@ -3900,7 +3900,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Localização desativada"
+            "value" : "Locali­zação desativada"
           }
         },
         "vi" : {
@@ -4268,7 +4268,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Perto ou longe: um zumbido nas paredes, um pássaro, a sua respiração."
+            "value" : "Perto ou longe: um zumbido nas paredes, um pássaro, a sua respi­ração."
           }
         },
         "vi" : {
@@ -5332,7 +5332,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Localização precisa desativada"
+            "value" : "Locali­zação precisa desativada"
           }
         },
         "vi" : {
@@ -6409,7 +6409,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pular desaquecimento"
+            "value" : "Pular desaqueci­mento"
           }
         },
         "vi" : {
@@ -6670,7 +6670,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pular aquecimento"
+            "value" : "Pular aqueci­mento"
           }
         },
         "vi" : {
@@ -6729,7 +6729,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pular aquecimento"
+            "value" : "Pular aqueci­mento"
           }
         },
         "vi" : {
@@ -6887,7 +6887,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Respiração lenta"
+            "value" : "Respi­ração lenta"
           }
         },
         "vi" : {
@@ -8147,7 +8147,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aquecimento %1$lld de %2$lld"
+            "value" : "Aqueci­mento %1$lld de %2$lld"
           }
         },
         "vi" : {
@@ -8628,7 +8628,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sua frequência cardíaca continua alta"
+            "value" : "Sua frequên­cia cardí­aca continua alta"
           }
         },
         "vi" : {
@@ -9327,7 +9327,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Guia de respiração"
+            "value" : "Guia de respi­ração"
           }
         },
         "vi" : {

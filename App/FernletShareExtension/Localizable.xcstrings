@@ -104,7 +104,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não encontrou link, texto nem foto de receita neste compartilhamento."
+            "value" : "O Fernlet não encontrou link, texto nem foto de receita neste comparti­lhamento."
           }
         },
         "vi" : {
@@ -164,7 +164,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não conseguiu salvar este compartilhamento. Tente de novo."
+            "value" : "O Fernlet não conseguiu salvar este comparti­lhamento. Tente de novo."
           }
         },
         "vi" : {

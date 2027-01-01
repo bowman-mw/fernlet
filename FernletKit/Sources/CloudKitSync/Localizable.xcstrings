@@ -44,7 +44,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Confirme a exclusão digitando APAGAR ou usando a verificação biométrica de novo."
+            "value" : "Confirme a exclusão digitando APAGAR ou usando a verifi­cação biométrica de novo."
           }
         },
         "vi" : {
@@ -344,7 +344,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A sincronização com o iCloud não conseguiu começar neste iPhone, então nada está sendo sincronizado agora. Seus registros estão seguros neste iPhone, e o Fernlet continua tentando."
+            "value" : "A sincro­nização com o iCloud não conseguiu começar neste iPhone, então nada está sendo sincronizado agora. Seus registros estão seguros neste iPhone, e o Fernlet continua tentando."
           }
         },
         "vi" : {
@@ -404,7 +404,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A sincronização com o iCloud está ativada, mas este iPhone não tem uma sessão iniciada no iCloud, então nada está sendo sincronizado ainda. Seus registros estão seguros neste iPhone e começam a sincronizar quando você iniciar a sessão no iCloud no app Ajustes."
+            "value" : "A sincro­nização com o iCloud está ativada, mas este iPhone não tem uma sessão iniciada no iCloud, então nada está sendo sincronizado ainda. Seus registros estão seguros neste iPhone e começam a sincro­nizar quando você iniciar a sessão no iCloud no app Ajustes."
           }
         },
         "vi" : {

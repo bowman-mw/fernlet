@@ -314,7 +314,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar"
+            "value" : "Comparti­lhar"
           }
         },
         "vi" : {
@@ -1784,7 +1784,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não conseguiu ler a verificação de transporte do Mensagens."
+            "value" : "O Fernlet não conseguiu ler a verifi­cação de transporte do Mensagens."
           }
         },
         "vi" : {
@@ -1844,7 +1844,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Fernlet não conseguiu preparar a verificação de transporte do Mensagens."
+            "value" : "O Fernlet não conseguiu preparar a verifi­cação de transporte do Mensagens."
           }
         },
         "vi" : {
@@ -1904,7 +1904,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A verificação de transporte do Mensagens é grande demais."
+            "value" : "A verifi­cação de transporte do Mensagens é grande demais."
           }
         },
         "vi" : {
@@ -2404,7 +2404,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld ingredientes"
+                  "value" : "%lld ingre­dientes"
                 }
               }
             }
@@ -3233,7 +3233,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escolha um plano de treino para compartilhar."
+            "value" : "Escolha um plano de treino para comparti­lhar."
           }
         },
         "vi" : {
@@ -3683,7 +3683,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O armazenamento compartilhado do Fernlet não está disponível."
+            "value" : "O armaze­namento compartilhado do Fernlet não está disponível."
           }
         },
         "vi" : {
@@ -3893,7 +3893,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar uma receita do Fernlet"
+            "value" : "Comparti­lhar uma receita do Fernlet"
           }
         },
         "vi" : {
@@ -3953,7 +3953,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar um treino do Fernlet"
+            "value" : "Comparti­lhar um treino do Fernlet"
           }
         },
         "vi" : {
@@ -4013,7 +4013,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar uma receita"
+            "value" : "Comparti­lhar uma receita"
           }
         },
         "vi" : {
@@ -4073,7 +4073,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Compartilhar um treino"
+            "value" : "Comparti­lhar um treino"
           }
         },
         "vi" : {
@@ -4599,7 +4599,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vai sem pesos nem notas. Para incluir seus pesos, compartilhe em “Movimento”."
+            "value" : "Vai sem pesos nem notas. Para incluir seus pesos, compartilhe em “Mover”."
           }
         },
         "vi" : {
@@ -4659,7 +4659,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vai sem pesos, sem notas e sem as linhas que o Fernlet não reconhece. Para escolher o que vai, compartilhe em “Movimento”."
+            "value" : "Vai sem pesos, sem notas e sem as linhas que o Fernlet não reconhece. Para escolher o que vai, compartilhe em “Mover”."
           }
         },
         "vi" : {

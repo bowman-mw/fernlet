@@ -44,7 +44,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não foi possível criar a atividade."
+            "value" : "Não foi possível criar a ativi­dade."
           }
         },
         "vi" : {
@@ -104,7 +104,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Essa atividade expirou."
+            "value" : "Essa ativi­dade expirou."
           }
         },
         "vi" : {
@@ -164,7 +164,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta atividade está cheia."
+            "value" : "Esta ativi­dade está cheia."
           }
         },
         "vi" : {
@@ -358,13 +358,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Você pode organizar até %lld atividade."
+                  "value" : "Você pode organizar até %lld ativi­dade."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Você pode organizar até %lld atividades."
+                  "value" : "Você pode organizar até %lld ativi­dades."
                 }
               }
             }
@@ -547,7 +547,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você já entrou no número máximo de atividades."
+            "value" : "Você já entrou no número máximo de ativi­dades."
           }
         },
         "vi" : {
@@ -607,7 +607,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não foi possível atualizar a atividade."
+            "value" : "Não foi possível atualizar a ativi­dade."
           }
         },
         "vi" : {
@@ -1590,7 +1590,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda conectando a outro Fernlet. O compartilhamento de receitas liga dois Fernlets por vez."
+            "value" : "Ainda conectando a outro Fernlet. O comparti­lhamento de receitas liga dois Fernlets por vez."
           }
         },
         "vi" : {
@@ -1830,7 +1830,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Conexão ativa com %@. O compartilhamento de receitas liga dois Fernlets por vez."
+            "value" : "Conexão ativa com %@. O comparti­lhamento de receitas liga dois Fernlets por vez."
           }
         },
         "vi" : {
@@ -1890,7 +1890,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda compartilhando com %@. O compartilhamento de receitas liga dois Fernlets por vez."
+            "value" : "Ainda compartilhando com %@. O comparti­lhamento de receitas liga dois Fernlets por vez."
           }
         },
         "vi" : {
@@ -2010,7 +2010,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda conectando a outro Fernlet. O compartilhamento liga dois Fernlets por vez."
+            "value" : "Ainda conectando a outro Fernlet. O comparti­lhamento liga dois Fernlets por vez."
           }
         },
         "vi" : {
@@ -2130,7 +2130,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Conexão ativa com %@. O compartilhamento liga dois Fernlets por vez."
+            "value" : "Conexão ativa com %@. O comparti­lhamento liga dois Fernlets por vez."
           }
         },
         "vi" : {
@@ -2190,7 +2190,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ainda compartilhando com %@. O compartilhamento liga dois Fernlets por vez."
+            "value" : "Ainda compartilhando com %@. O comparti­lhamento liga dois Fernlets por vez."
           }
         },
         "vi" : {
