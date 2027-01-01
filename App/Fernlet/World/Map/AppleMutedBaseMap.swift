@@ -67,7 +67,7 @@ private struct AppleMutedMapView: UIViewRepresentable {
         map.showsCompass = false
         map.showsScale = false
         map.showsUserLocation = false
-        map.cameraZoomRange = Self.zoomRange(farthest: farthest)
+        map.cameraZoomRange = AppleMapGeometry.zoomRange(farthest: Self.farthestDistance(farthest))
         map.insetsLayoutMarginsFromSafeArea = false
         let coordinator = context.coordinator
         coordinator.view = self
@@ -104,9 +104,8 @@ private struct AppleMutedMapView: UIViewRepresentable {
         let margins = AppleMapGeometry.margins(bottomInset: bottomInset, leading: creditPlace.leading)
         if map.layoutMargins != margins { map.layoutMargins = margins }
         // Leaving an airport narrows the range again: MapKit then brings a camera beyond it back in.
-        if map.cameraZoomRange?.maxCenterCoordinateDistance != Self.farthestDistance(farthest) {
-            map.setCameraZoomRange(Self.zoomRange(farthest: farthest), animated: !reduceMotion)
-        }
+        coordinator.follows = camera.follows
+        coordinator.keepRange(on: map, farthest: Self.farthestDistance(farthest), animated: !reduceMotion)
         let requested = camera.revision != coordinator.revision
         let move = AppleMapGeometry.cameraMove(for: camera, applied: coordinator.revision, showing: map.camera)
         coordinator.revision = camera.revision
@@ -119,12 +118,6 @@ private struct AppleMutedMapView: UIViewRepresentable {
         guard let move else { return }
         // Only Home's map follows a glide; a map with none (a place sheet's) glides to its own requests as ever.
         map.setCamera(move, animated: !reduceMotion && !(camera.follows && followGlide != nil))
-    }
-
-    /// MapKit's zoom range: `WorldCamera.distanceRange`'s nearest out to ``farthestDistance(_:)``.
-    static func zoomRange(farthest: Double) -> MKMapView.CameraZoomRange? {
-        MKMapView.CameraZoomRange(minCenterCoordinateDistance: WorldCamera.distanceRange.lowerBound,
-                                  maxCenterCoordinateDistance: farthestDistance(farthest))
     }
 
     /// `farthest` kept between `WorldCamera.distanceRange`'s own farthest and `WorldCamera.farthestEver`.
@@ -162,6 +155,25 @@ enum AppleMapGeometry {
     static let panDistance: CGFloat = 24
     /// How much the camera distance must change, as a share, for a move to count as a zoom.
     static let zoomShare = 0.02
+
+    /// How far, in degrees of latitude, a map that follows the person may stand from where its zoom range was set before
+    /// the range is set again.
+    static let rangeDrift = 0.5
+
+    /// MapKit's zoom range: `WorldCamera.distanceRange`'s nearest out to `farthest` metres.
+    static func zoomRange(farthest: Double) -> MKMapView.CameraZoomRange? {
+        MKMapView.CameraZoomRange(minCenterCoordinateDistance: WorldCamera.distanceRange.lowerBound, maxCenterCoordinateDistance: farthest)
+    }
+
+    /// Whether a zoom range set with the map's centre at latitude `setAt` (nil before the map had a size) must be set again
+    /// now it is at `centre`. MapKit turns the range's metres into a zoom level where the map stands at that moment, and
+    /// keeps the level: set at launch, before the map reaches the person, 16.0 km came out as 18.7 in Honolulu and 12.0 as
+    /// 10.6 in Portland. Only while the map follows: on a map dragged away the kept level is the right one, since the
+    /// fog's hexes keep their size in it.
+    static func isRangeStale(setAt: Double?, centre: Double, follows: Bool) -> Bool {
+        guard follows, centre.isFinite else { return false }
+        return setAt.map { abs($0 - centre) > rangeDrift } ?? true
+    }
 
     /// What a move by the person was (W-10).
     enum PersonMove: Equatable {
@@ -454,8 +466,28 @@ private final class AppleMutedMapCoordinator: NSObject, MKMapViewDelegate {
     private var startCentre = CLLocationCoordinate2D()
     private var startDistance = 0.0
 
+    /// Whether Fernlet's camera follows the person, and the farthest it may zoom out in metres, as last updated.
+    var follows = false
+    private var farthest: Double?
+    /// The latitude the map stood at when its zoom range was last set; nil before it had a size.
+    private var rangeLatitude: Double?
+
     /// Whether the person is moving the map: a finger on it, or the glide a pan or a pinch leaves behind.
     var isPersonMoving: Bool { personMove.isMoving }
+
+    /// Keeps the zoom range at `farthest` metres where the map stands (``AppleMapGeometry/isRangeStale(setAt:centre:follows:)``).
+    /// MapKit passes by a range equal to the one it has, so setting the same one again goes through one a metre farther.
+    func keepRange(on map: MKMapView, farthest: Double, animated: Bool) {
+        self.farthest = farthest
+        let isNew = map.cameraZoomRange?.maxCenterCoordinateDistance != farthest
+        let centre = map.centerCoordinate.latitude, hasSize = map.bounds.height > 0
+        let isStale = hasSize && !isPersonMoving && AppleMapGeometry.isRangeStale(setAt: rangeLatitude, centre: centre, follows: follows)
+        guard isNew || isStale else { return }
+        // First, since MapKit may answer the change at once.
+        rangeLatitude = hasSize ? centre : nil
+        if !isNew { map.cameraZoomRange = AppleMapGeometry.zoomRange(farthest: farthest + 1) }
+        map.setCameraZoomRange(AppleMapGeometry.zoomRange(farthest: farthest), animated: animated)
+    }
 
     func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
         guard personMove.willChange(touched: Self.isTouched(mapView), ownFrame: follow.isSettingCamera) else { return }
@@ -469,6 +501,7 @@ private final class AppleMutedMapCoordinator: NSObject, MKMapViewDelegate {
 
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
         report(mapView)
+        defer { if let farthest { keepRange(on: mapView, farthest: farthest, animated: false) } }
         guard personMove.didChange(ownFrame: follow.isSettingCamera) else { return }
         let then = mapView.convert(startCentre, toPointTo: mapView)
         let now = mapView.convert(mapView.centerCoordinate, toPointTo: mapView)

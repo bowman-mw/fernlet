@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import MapKit
 import Testing
 import WorldMapStore
 @testable import Fernlet
@@ -130,6 +131,19 @@ struct WorldMapGeometryTests {
         #expect(farthest() == home && farthest(at: "PDX", flying: true) == home && farthest(at: "PDX", decoy: true) == home)
         #expect(WorldCamera.airportFarthest > home)
         #expect(WorldCamera(center: Self.places[0], distance: 1_000_000).distance == WorldCamera.airportFarthest)
+    }
+
+    /// MapKit keeps the zoom level a range came to where the map stood when it was set, so a map that has since reached the
+    /// person sets it again; one the person dragged away does not.
+    @MainActor @Test func theZoomRangeIsSetAgainWhereTheMapArrives() {
+        #expect(AppleMapGeometry.isRangeStale(setAt: nil, centre: 21.3, follows: true), "set before the map had a size")
+        #expect(AppleMapGeometry.isRangeStale(setAt: 37.4, centre: 21.3, follows: true))
+        #expect(AppleMapGeometry.isRangeStale(setAt: -1, centre: 1, follows: true))
+        #expect(!AppleMapGeometry.isRangeStale(setAt: 21.3, centre: 21.6, follows: true), "a walk or a short drive")
+        #expect(!AppleMapGeometry.isRangeStale(setAt: 37.4, centre: 21.3, follows: false), "dragged away")
+        #expect(!AppleMapGeometry.isRangeStale(setAt: nil, centre: .nan, follows: true))
+        let range = AppleMapGeometry.zoomRange(farthest: 12_000)
+        #expect(range?.maxCenterCoordinateDistance == 12_000 && range?.minCenterCoordinateDistance == WorldCamera.distanceRange.lowerBound)
     }
 
     @Test func theCameraClampsItsHeightAndCountsItsOwnMoves() {
