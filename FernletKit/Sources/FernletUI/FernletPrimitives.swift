@@ -162,6 +162,7 @@ public struct SectionLabel: View {
         label
             .font(.fernlet(.labelSmall))
             .tracking(0.8)
+            .lineSpacing(FernletFontName.capitalLineSpacing)
             .foregroundStyle(color)
             // `.textCase` rather than `String.uppercased()`: the transform now runs *after* the
             // lookup, on the translated string, which is the only locale-correct order. German ß

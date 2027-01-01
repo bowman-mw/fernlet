@@ -65,13 +65,24 @@ public nonisolated struct LanguagePack: Sendable {
     public let blockedNameStems: [String]
     /// Blocked item-name words matched only as a whole word ("puta" sits inside "reputation").
     public let blockedNameWholeWords: Set<String>
+    /// Folded words of this pack → the other spellings a person types for them, marks and all ("coc" →
+    /// "cốc"), for the engines that match typed text in place instead of folding it: the meal splitter and
+    /// the recipe line reader's unit pattern. Empty where typed text already matches the folded keys.
+    public var typedSpellings: [String: [String]] = [:]
+    /// The fewest characters a piece of a split meal may hold and still be read as a food. The smallest
+    /// across the active packs holds.
+    public var shortestMealItem = 3
 
     /// The pack for `language`, or nil for English (whose words are the engines' own tables).
     public static func pack(for language: FernletLanguage) -> LanguagePack? {
         switch language {
         case .english: nil
         case .spanish: .spanish
+        case .german: .german
+        case .french: .french
         case .chinese: .chinese
+        case .vietnamese: .vietnamese
+        case .portuguese: .portuguese
         }
     }
 
@@ -91,7 +102,13 @@ public nonisolated struct LanguagePack: Sendable {
         return forms
     }
 
-    /// `text` lowercased and diacritic-folded with the locale-independent rules, whitespace runs
+    /// `words` with each one's ``typedSpellings`` after it: what a match against unfolded text looks for.
+    public func asTyped(_ words: [String]) -> [String] {
+        words.flatMap { [$0] + (typedSpellings[$0] ?? []) }
+    }
+
+    /// `text` lowercased and diacritic-folded with the locale-independent rules (and đ as d, which
+    /// Unicode folding leaves alone), whitespace runs
     /// collapsed to one space and trimmed — the form every pack key is written in.
     ///
     /// `locale: nil` for the reason `FoodItemSearch.normalized` gives: a matching key must fold the
@@ -99,6 +116,7 @@ public nonisolated struct LanguagePack: Sendable {
     public static func folded(_ text: String) -> String {
         text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
             .lowercased()
+            .replacingOccurrences(of: "đ", with: "d")
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
     }

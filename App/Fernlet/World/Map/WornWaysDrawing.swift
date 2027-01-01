@@ -53,6 +53,8 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     /// A hash of what is drawn (each drawn cell and its level), the same however it was worked out: the map
     /// widget's stamp moves with it.
     let contentHash: Int
+    /// The hiking trails: worn where walked, stitches where not (heights build plan, step 12).
+    let hiking: WornHikingTrails
 
     /// The footpaths', roads', railways' and wakes' lines by level (`WornLevel/rawValue`), so a frame strokes each
     /// level once.
@@ -65,8 +67,9 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     /// A drawing of these pieces and cut trails (`zoomedOutRoads` nil: the roads draw the same at every zoom).
     init(generation: Int, footpaths: [WornPiece], roads: [WornPiece], zoomedOutRoads: [WornPiece]? = nil,
          rails: [WornPiece] = [], ferries: [WornPiece] = [], trails: [[GeoPoint]],
-         zoomedOutTrails: [[GeoPoint]]? = nil, trailStamp: Int, contentHash: Int) {
+         zoomedOutTrails: [[GeoPoint]]? = nil, trailStamp: Int, contentHash: Int, hiking: WornHikingTrails = .none) {
         self.generation = generation
+        self.hiking = hiking
         self.footpaths = footpaths
         self.roads = roads
         self.zoomedOutRoads = zoomedOutRoads ?? roads
@@ -94,7 +97,7 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     }
 
     /// Whether nothing worn draws.
-    var isEmpty: Bool { footpaths.isEmpty && roads.isEmpty && rails.isEmpty && ferries.isEmpty }
+    var isEmpty: Bool { footpaths.isEmpty && roads.isEmpty && rails.isEmpty && ferries.isEmpty && hiking.isEmpty }
 
     static func == (lhs: WornWaysDrawing, rhs: WornWaysDrawing) -> Bool { lhs.generation == rhs.generation }
 
@@ -110,15 +113,19 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
 nonisolated enum WornWaysBuilder {
     /// The drawing of `index`'s footpaths and `ways`' roads, railways and ferry wakes on `today` (each kind's cells
     /// pooled and its spine smoothed, ``WornWaysSmoothing``), with `trails` cut where they run on a worn footpath.
+    /// Where a walk wore one of `hiking`'s trails in, the trail shows it: no footpath is drawn beside it there, and a
+    /// saved line is cut there too.
     static func make(index: WornFootpathIndex, ways: [WornWayKey: WornTally], today: UInt16, trails: [[GeoPoint]],
-                     trailStamp: Int, generation: Int) -> WornWaysDrawing {
-        let paths = footpathLevels(index.tallies, today: today)
+                     trailStamp: Int, generation: Int, hiking: WornTrailsRequest = .none) -> WornWaysDrawing {
+        let hikingTrails = WornHikingTrailsBuilder.make(hiking, steps: index.steps)
+        let onTrail = hikingTrails.walkedCells
+        let paths = footpathLevels(index.tallies, today: today).filter { !onTrail.contains($0.key) }
         let roads = WornWaysSmoothing.pooledLevels(ways, kind: .road, today: today)
         let rails = WornWaysSmoothing.pooledLevels(ways, kind: .rail, today: today)
         let ferries = WornWaysSmoothing.pooledLevels(ways, kind: .ferry, today: today)
         let roadLines = WornWaysSmoothing.smoothedLines(roads, weights: WornWaysSmoothing.weights(ways, kind: .road))
-        let worn = Set(paths.compactMap { $0.value >= .one ? $0.key : nil })
-        let wornPastTrodden = Set(paths.compactMap { $0.value >= .two ? $0.key : nil })
+        let worn = Set(paths.compactMap { $0.value >= .one ? $0.key : nil }).union(onTrail)
+        let wornPastTrodden = Set(paths.compactMap { $0.value >= .two ? $0.key : nil }).union(onTrail)
         return WornWaysDrawing(generation: generation, footpaths: footpathPieces(index, levels: paths),
                                roads: WornWaysSmoothing.pieces(of: roadLines),
                                zoomedOutRoads: WornWaysSmoothing.pieces(of: WornWaysSmoothing.zoomedOutLines(roadLines)),
@@ -126,7 +133,9 @@ nonisolated enum WornWaysBuilder {
                                ferries: WornWaysSmoothing.smoothedPieces(ferries, weights: WornWaysSmoothing.weights(ways, kind: .ferry)),
                                trails: split(trails, over: worn), zoomedOutTrails: split(trails, over: wornPastTrodden),
                                trailStamp: trailStamp,
-                               contentHash: hash(paths, salt: 1) &+ hash(roads, salt: 2) &+ hash(rails, salt: 3) &+ hash(ferries, salt: 4))
+                               contentHash: hash(paths, salt: 1) &+ hash(roads, salt: 2) &+ hash(rails, salt: 3) &+ hash(ferries, salt: 4)
+                                   &+ hikingTrails.contentHash,
+                               hiking: hikingTrails)
     }
 
     /// The footpath level on `today` of each cell that reached level 1. Bounded: the tallies.

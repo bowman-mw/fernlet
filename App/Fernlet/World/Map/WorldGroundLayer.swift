@@ -114,6 +114,8 @@ struct WorldGroundLayer: View {
     /// The dotted footsteps of lines in progress, over the fog.
     private var traces: some View {
         Canvas { context, size in
+            WornWaysPainter.drawParkTrails(ground.worn, in: &context, size: size, viewport: viewport, dark: darkStyle,
+                                           highContrast: contrast == .increased)
             for trace in ground.traces {
                 let line = path(for: trace, size: size)
                 context.stroke(line, with: .color(WorldPalette.gameCream.opacity(0.9)),

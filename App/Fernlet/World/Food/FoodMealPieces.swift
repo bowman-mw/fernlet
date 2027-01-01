@@ -368,24 +368,47 @@ struct FoodProductMacroPill: View {
 
     var body: some View {
         FernletCard {
-            HStack(spacing: 8) {
-                if let kind {
-                    kind.colour
-                        .frame(width: 12, height: 12)
-                        .overlay(Rectangle().strokeBorder(look?.ink ?? Color.bark, lineWidth: 2))
-                        .accessibilityHidden(true)
+            // The name beside its number while both fit; a longer name ("Kohlenhydrate") takes the width, the number under it.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    swatch
+                    titleText
+                    Spacer(minLength: 4)
+                    valueText
                 }
-                Text(title)
-                    .font(FoodFont.rowName)
-                    .foregroundStyle(look?.text ?? Color.bark)
-                Spacer(minLength: 4)
-                Text(value)
-                    .font(FoodFont.rowNameBold)
-                    .foregroundStyle(look?.text ?? Color.bark)
-                    .monospacedDigit()
+                VStack(alignment: .leading, spacing: 4) {
+                    titleText
+                    HStack(spacing: 8) {
+                        swatch
+                        valueText
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var swatch: some View {
+        if let kind {
+            kind.colour
+                .frame(width: 12, height: 12)
+                .overlay(Rectangle().strokeBorder(look?.ink ?? Color.bark, lineWidth: 2))
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(FoodFont.rowName)
+            .foregroundStyle(look?.text ?? Color.bark)
+    }
+
+    private var valueText: some View {
+        Text(value)
+            .font(FoodFont.rowNameBold)
+            .foregroundStyle(look?.text ?? Color.bark)
+            .monospacedDigit()
     }
 }
 

@@ -131,6 +131,7 @@ public nonisolated enum ItemNameModeration {
     nonisolated private static func folded(_ value: String) -> String {
         let compatible = value.precomposedStringWithCompatibilityMapping
         let folded = compatible.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil)
-        return String(folded.lowercased().map { leetMap[$0] ?? $0 })
+        // đ is a letter of its own to Unicode, so no diacritic fold turns it into d.
+        return String(folded.lowercased().map { $0 == "đ" ? "d" : leetMap[$0] ?? $0 })
     }
 }

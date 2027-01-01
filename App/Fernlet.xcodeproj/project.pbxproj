@@ -275,6 +275,8 @@
 				"Fonts/DMSans-Bold.ttf",
 				"Fonts/DMSans-Medium.ttf",
 				"Fonts/Fraunces-SemiBold.ttf",
+				"Fonts/PlusJakartaSans-Bold.ttf",
+				"Fonts/PlusJakartaSans-Medium.ttf",
 				GuidedRunAuthority.swift,
 				"GuidedWorkoutRunState+Easing.swift",
 				"GuidedWorkoutRunState+Supersets.swift",
@@ -311,9 +313,15 @@
 				WatchShared.swift,
 				WatchSproutLook.swift,
 				WatchTempoCounter.swift,
+				WatchTopoContours.swift,
 				"WatchTopoCut+Bytes.swift",
 				WatchTopoCut.swift,
 				WatchTopoKeeper.swift,
+				WatchTopoPainter.swift,
+				WatchTopoPlane.swift,
+				WatchTopoRules.swift,
+				WatchTopoScene.swift,
+				WatchTopoWords.swift,
 				WatchWayBack.swift,
 			);
 			target = 6869C2E12FB8D39D0098A0F3 /* Fernlet */;
@@ -353,6 +361,8 @@
 				Artwork/WidgetPixelArt.swift,
 				"Fonts/DMSans-Bold.ttf",
 				"Fonts/DMSans-Medium.ttf",
+				"Fonts/PlusJakartaSans-Bold.ttf",
+				"Fonts/PlusJakartaSans-Medium.ttf",
 				WidgetPixelCompanion.swift,
 			);
 			target = A7C400000000000000000043 /* FernletWatchWidgets */;
@@ -848,6 +858,9 @@
 				"es-419",
 				"es-MX",
 				fr,
+				"fr-CA",
+				"pt-BR",
+				vi,
 				"zh-Hans",
 			);
 			mainGroup = 6869C2D92FB8D39D0098A0F3;

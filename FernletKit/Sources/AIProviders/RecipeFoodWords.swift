@@ -252,7 +252,7 @@ nonisolated enum RecipeFoodWords {
     /// Category words of sweets that are named by their flavour ("Candy, mint").
     static let candyCategories: [String] = ["candy not containing chocolate", "gelatins ices sorbets"]
     /// Category words of regional foods, which answer a recipe only where nothing else does.
-    static let regionalCategories: [String] = ["spain", "mexico", "american indian"]
+    static let regionalCategories: [String] = ["spain", "mexico", "china", "vietnam", "american indian"]
     /// Category words of vegetables and fruit.
     static let produceCategories: [String] = [
         "vegetable", "fruit", "tomatoes", "carrots", "onions", "corn", "cabbage", "broccoli", "spinach", "lettuce", "string beans",

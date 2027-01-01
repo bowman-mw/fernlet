@@ -5,6 +5,12 @@
       "comment" : "Shown when a captured image could not be converted for Vision. 'Please try again' is literal — a retry usually works.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Bild konnte nicht verarbeitet werden. Bitte versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,24 @@
             "value" : "Fernlet no pudo procesar la imagen. Inténtalo de nuevo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de traiter l’image. Réessaie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível processar a imagem. Tente de novo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xử lý được ảnh. Vui lòng thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -41,6 +65,12 @@
       "comment" : "Shown when OCR found no text on a nutrition-label photo. The second sentence is the recovery and must stay actionable.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auf diesem Bild war kein Text zu erkennen. Versuch es mit einem schärferen Foto der Nährwertangaben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +95,24 @@
             "value" : "Fernlet no pudo leer ningún texto en esa imagen. Prueba con una foto más nítida de la información nutricional."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun texte lisible sur cette image. Essaie une photo plus nette du tableau de la valeur nutritive."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível ler nenhum texto nessa imagem. Tente uma foto mais nítida da tabela nutricional."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không đọc được chữ nào trong ảnh đó. Hãy thử chụp nhãn dinh dưỡng rõ hơn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -77,6 +125,12 @@
       "comment" : "Body of the cooking timer notification. Calm, never a hurry: nothing moves on until the person taps Next.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Koch-Timer ist abgelaufen. Tippe auf „Weiter“, wenn du so weit bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -101,6 +155,24 @@
             "value" : "Tu temporizador de cocina terminó. Toca Siguiente cuando estés ^[listo](inflect: true)."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta minuterie de cuisson est terminée. Touche « Suivant » quand tu es ^[prêt](inflect: true)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O timer de cozinha terminou. Toque em “Seguinte” quando estiver ^[pronto](inflect: true)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hẹn giờ nấu ăn đã xong. Khi nào sẵn sàng thì chạm Tiếp."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -113,6 +185,12 @@
       "comment" : "Title of the notification delivered when a cooking step's timer reaches zero while Fernlet is in the background or the phone is locked. Names no recipe.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Timer abgelaufen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -137,6 +215,24 @@
             "value" : "Se acabó el tiempo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minuterie terminée"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fim do timer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hết giờ rồi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -149,6 +245,12 @@
       "comment" : "Body of the once-a-day reminder notification. Must stay unconditional — care counts regardless of how the day went.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wie auch immer der Tag war: Ein bisschen Fürsorge zählt trotzdem."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -173,6 +275,24 @@
             "value" : "Como haya ido el día, una pequeña nota de cuidado también cuenta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Peu importe comment s’est passée ta journée, une petite note de soin compte quand même."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não importa como foi o dia: um pequeno registro de cuidado ainda conta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay thế nào đi nữa, một chút chăm sóc nhỏ vẫn đáng quý."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -185,6 +305,12 @@
       "comment" : "Body of the once-a-day reminder notification (one of seven). Unconditional: anything counts.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein Wort, eine Mahlzeit, ein Glas Wasser: Was du auch einträgst, es ist genug."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -209,6 +335,24 @@
             "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un mot, un repas, un verre d’eau : ce que tu notes suffit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma palavra, uma refeição, um copo de água: o que você registrar já é suficiente."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một lời, một bữa ăn, một cốc nước: bạn ghi gì cũng là đủ."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -221,6 +365,12 @@
       "comment" : "Body of the once-a-day reminder notification (one of seven). Explicitly no catching up on missed days.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sag kurz Hallo, wenn du eine Minute hast. Du musst nichts nachholen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +395,24 @@
             "value" : "Pasa a saludar cuando tengas un minuto. No hace falta ponerse al día."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viens dire bonjour quand tu as une minute. Rien à rattraper."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passe para dar um oi quando tiver um minuto. Não precisa pôr nada em dia."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khi nào rảnh một phút thì ghé chào nhé. Không cần ghi bù gì cả."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -257,6 +425,12 @@
       "comment" : "Body of the once-a-day reminder notification (one of seven). Optional, never an instruction.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atme einmal durch. Wenn du magst, notier eine Sache von heute."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -281,6 +455,24 @@
             "value" : "Respira. Si quieres, anota algo de hoy."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une respi­ration. Si ça te dit, note une chose de ta journée."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respire fundo. Se quiser, anote uma coisa de hoje."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hít một hơi. Nếu muốn, hãy ghi lại một điều của hôm nay."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -293,6 +485,12 @@
       "comment" : "Body of the once-a-day reminder notification (one of seven). Unconditional.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voller Tag oder ruhiger Tag, ein kleiner Check-in reicht völlig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -317,6 +515,24 @@
             "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Journée chargée ou tranquille, un tout petit bilan suffit amplement."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dia corrido ou tranquilo, um check-in rapidinho já basta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ngày bận hay ngày yên, hỏi thăm một chút thôi là đủ."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -329,6 +545,12 @@
       "comment" : "Body of the once-a-day reminder notification (one of seven). Warm, no pressure.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine Zeile über heute ist etwas Schönes zum Zurückblicken."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -353,6 +575,24 @@
             "value" : "Una línea sobre hoy es algo bonito para releer después."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une ligne sur ta journée, c’est un beau souvenir à relire plus tard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma linha sobre hoje é uma coisa gostosa de reler depois."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một dòng về hôm nay, sau này đọc lại sẽ thấy thật dễ thương."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -365,6 +605,12 @@
       "comment" : "Body of the once-a-day reminder notification (one of seven). Anything counts.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wasser, Ruhe, ein lieber Moment: Alles davon ist einen Tipp wert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -389,6 +635,24 @@
             "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De l’eau, du repos, un moment de douceur : chacun vaut la peine d’être noté."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Água, descanso, um momento de carinho: qualquer um deles vale um toque."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uống nước, nghỉ ngơi, một phút tử tế: điều nào cũng đáng một cái chạm."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -401,6 +665,12 @@
       "comment" : "Title of the once-a-day reminder notification. An invitation, never a streak warning or a nag.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein sanfter Check-in"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -425,6 +695,24 @@
             "value" : "Un momento para ti"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un bilan en douceur"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um check-in leve"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một lời hỏi thăm nhẹ nhàng"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -437,6 +725,12 @@
       "comment" : "Title of the once-a-day reminder notification (one of seven, a different one each weekday). An invitation, never a streak warning or a nag.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wie fühlt sich heute an?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -461,6 +755,24 @@
             "value" : "¿Cómo te sientes hoy?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comment se passe ta journée?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como está sendo o dia?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay bạn thấy sao?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -473,6 +785,12 @@
       "comment" : "Title of the once-a-day reminder notification (one of seven): the person's pixel companion says hello. Never guilt.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Begleiter winkt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -497,6 +815,24 @@
             "value" : "Tu compañero te saluda"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton compagnon te fait signe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu companheiro está acenando"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đồng hành đang vẫy tay"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -509,6 +845,12 @@
       "comment" : "Title of the once-a-day reminder notification (one of seven). Calm, an invitation.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine kleine Pause"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -533,6 +875,24 @@
             "value" : "Una pequeña pausa"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une petite pause"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma pequena pausa"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dừng lại một chút"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -545,6 +905,12 @@
       "comment" : "Title of the once-a-day reminder notification (one of seven). Warm, never a nag.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Weiter für dich da"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -569,6 +935,24 @@
             "value" : "Seguimos aquí para ti"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toujours là pour toi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda aqui, com você"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn ở đây cùng bạn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -581,6 +965,12 @@
       "comment" : "Title of the once-a-day reminder notification (one of seven). A gentle question.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Platz für eine Notiz?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -605,6 +995,24 @@
             "value" : "¿Espacio para una nota?"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De la place pour une note?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cabe uma anotação?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi vài dòng nhé?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -617,6 +1025,12 @@
       "comment" : "Title of the once-a-day reminder notification (one of seven). Encouraging, never a streak.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kleine Dinge zählen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -641,6 +1055,24 @@
             "value" : "Lo pequeño también cuenta"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les petites choses comptent"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As pequenas coisas contam"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Điều nhỏ cũng đáng kể"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -653,6 +1085,12 @@
       "comment" : "Body of the session-message notification. The disappearance is the important half: session chat is not stored anywhere after the session.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffne Fernlet, um zu antworten. Nachrichten aus einem Treffen verschwinden, wenn das Treffen endet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -677,6 +1115,24 @@
             "value" : "Abre Fernlet para responder: los mensajes del convivio desaparecen cuando termina el convivio."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre Fernlet pour répondre : les messages d’une rencontre disparaissent quand elle se termine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abra o Fernlet para responder. As mensagens do encontro somem quando ele termina."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở Fernlet để trả lời. Tin nhắn buổi gặp mặt sẽ biến mất khi buổi gặp kết thúc."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -689,6 +1145,12 @@
       "comment" : "Title of the notification for a mesh session message that arrived while the app was backgrounded. The argument is the sender's sanitized display name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Neue Nachricht von %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -713,6 +1175,24 @@
             "value" : "Nuevo mensaje de %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Message envoyé par %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nova mensagem de %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tin nhắn mới từ %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -725,6 +1205,12 @@
       "comment" : "Stands in for a session peer whose name sanitized away to nothing. Reads inside the sentence 'New message from …', so it is lower-case.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "jemandem aus deinem Freundeskreis"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -749,6 +1235,24 @@
             "value" : "un amigo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "un ami"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "um amigo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "một người bạn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -761,6 +1265,12 @@
       "comment" : "Body of the hold-ended workout cue. Calm wording; the run moves on when the person opens Fernlet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Löse die Position langsam. Der nächste Schritt ist bereit, wenn du es bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -785,6 +1295,24 @@
             "value" : "Suelta con calma. El siguiente paso te espera cuando quieras."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Relâche doucement. La prochaine étape t’attend, à ton rythme."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saia da posição devagar. O próximo passo espera por você."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Từ từ thả lỏng. Bước tiếp theo sẵn đó khi bạn sẵn sàng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -797,6 +1325,12 @@
       "comment" : "Title of the in-session cue delivered when a timed hold (a stretch, a plank, a carry) runs out while Fernlet is in the background.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halten geschafft"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -821,6 +1355,24 @@
             "value" : "Ya puedes soltar"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maintien terminé"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Isometria concluída"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã giữ đủ giờ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -833,6 +1385,12 @@
       "comment" : "Body of the rest-ended workout cue. An invitation, never a command or a hurry.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starte deinen nächsten Satz, wenn du bereit bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -857,6 +1415,24 @@
             "value" : "Empieza la siguiente serie cuando estés ^[listo](inflect: true)."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commence ta prochaine série quand tu es ^[prêt](inflect: true)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comece a próxima série quando estiver ^[pronto](inflect: true)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bắt đầu hiệp tiếp theo khi bạn sẵn sàng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -869,6 +1445,12 @@
       "comment" : "Title of the in-session cue delivered when a guided workout's rest timer reaches zero while Fernlet is in the background. Gentle: the rest waits for the person; this only says the timer ran out.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pause vorbei"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -893,6 +1475,24 @@
             "value" : "Se acabó el descanso"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Repos terminé"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fim do descanso"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hết giờ nghỉ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -905,6 +1505,12 @@
       "comment" : "Body of the cardio segment-ended workout cue. Calm, never a hurry; the guided run waits on that part until the person opens Fernlet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wechsle dein Tempo, wenn du bereit bist. Der nächste Teil beginnt, wenn du Fernlet öffnest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -929,6 +1535,24 @@
             "value" : "Cambia el ritmo cuando estés ^[listo](inflect: true). La siguiente parte empieza cuando abras Fernlet."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Change de rythme quand tu es ^[prêt](inflect: true). La prochaine partie commence quand tu ouvres Fernlet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mude o ritmo quando estiver ^[pronto](inflect: true). A próxima parte começa quando você abrir o Fernlet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đổi nhịp độ khi bạn sẵn sàng. Phần tiếp theo bắt đầu khi bạn mở Fernlet."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -941,6 +1565,12 @@
       "comment" : "Title of the in-session cue delivered when one timed part of a guided cardio session (an interval's hard or easy part, or a steady stretch of cardio) runs out while Fernlet is in the background.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Teil ist vorbei"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -965,6 +1595,24 @@
             "value" : "Se acabó el tiempo de esta parte"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette partie est terminée"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fim do tempo desta parte"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hết giờ phần này"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -977,6 +1625,12 @@
       "comment" : "Home card on a heavy, gloomy weather day (rain, snow, fog, cloud). An invitation to self-kindness, never an instruction; 'a small, warm thing' is any small act of care.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Draußen ist das Wetter heute ziemlich trüb. Sei etwas sanfter mit dir. Auch etwas Kleines, Warmes zählt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -999,6 +1653,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy el clima está pesado. Sé un poco más amable contigo: algo pequeño y cálido también cuenta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le temps est gris dehors aujourd’hui. Traite-toi avec un peu plus de douceur : un petit geste réconfortant compte quand même."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O tempo lá fora está pesado hoje. Pegue um pouco mais leve com você: uma coisa pequena e aconchegante ainda conta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thời tiết hôm nay thật nặng nề. Hãy dịu dàng với bản thân hơn một chút, một điều nhỏ ấm áp vẫn đáng quý."
           }
         },
         "zh-Hans" : {

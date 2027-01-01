@@ -17,6 +17,8 @@ nonisolated struct WornWaysRequest: Sendable {
     var trails: [[GeoPoint]]
     /// Which reading of Home's trails these are.
     var trailStamp: Int
+    /// The hiking trails round Home's view (heights build plan, step 12); none where Home draws none.
+    var hiking = WornTrailsRequest.none
 }
 
 /// Home's worn paths, frequent roads, railways and ferry wakes, worked out off the main actor as ``WorldCrossedRoadsModel`` does: nothing is
@@ -85,10 +87,14 @@ final class WornWaysModel {
     private func work(_ request: WornWaysRequest) async {
         let started = ContinuousClock.now
         guard request.shows else {
-            box.index = WornFootpathIndex()
+            box.index = WornFootpathIndex(keepsSteps: WorldTrailsFeature.isOn)
             orphans = []
-            drawing = WornWaysDrawing(generation: drawing.generation &+ 1, footpaths: [], roads: [], trails: request.trails,
-                                      trailStamp: request.trailStamp, contentHash: 0)
+            // "Show worn paths" is off: nothing is worn in, and a trail still shows as not walked yet.
+            let generation = drawing.generation &+ 1
+            drawing = await Task.detached(priority: .utility) {
+                WornWaysBuilder.make(index: WornFootpathIndex(), ways: [:], today: request.today, trails: request.trails,
+                                     trailStamp: request.trailStamp, generation: generation, hiking: request.hiking)
+            }.value
             return
         }
         let mainTime = await fold(request.routeIDs)
@@ -96,7 +102,7 @@ final class WornWaysModel {
         let box = self.box, generation = drawing.generation &+ 1
         let made = await Task.detached(priority: .utility) {
             WornWaysBuilder.make(index: box.index, ways: request.roads, today: request.today, trails: request.trails,
-                                 trailStamp: request.trailStamp, generation: generation)
+                                 trailStamp: request.trailStamp, generation: generation, hiking: request.hiking)
         }.value
         guard !Task.isCancelled else { return }
         drawing = made
@@ -111,13 +117,13 @@ final class WornWaysModel {
         guard let store else { return mainTime }
         var clock = ContinuousClock.now
         if !box.index.days.keys.allSatisfy(ids.contains) {
-            box.index = WornFootpathIndex()
+            box.index = WornFootpathIndex(keepsSteps: WorldTrailsFeature.isOn)
             orphans = []
         }
         var missing = ids.subtracting(box.index.days.keys).subtracting(orphans)
         var days = store.wornRouteDays(for: missing)
         if let oldest = days.values.min(), !box.index.takesInOrder(oldest) {
-            box.index = WornFootpathIndex()
+            box.index = WornFootpathIndex(keepsSteps: WorldTrailsFeature.isOn)
             missing = ids.subtracting(orphans)
             days = store.wornRouteDays(for: missing)
         }

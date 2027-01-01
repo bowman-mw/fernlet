@@ -37,6 +37,15 @@ nonisolated struct WornFootpathIndex: Sendable {
     private(set) var latestDay: UInt16 = 0
     /// The next line's order.
     private var nextOrder: Int32 = 0
+    /// Where the lines ran, finely enough to wear a hiking trail in (``WorldTrailWear``); empty unless ``keepsSteps``.
+    private(set) var steps = WorldTrailSteps()
+    /// Whether ``steps`` is kept: only while Home draws trails (``WorldTrailsFeature``).
+    let keepsSteps: Bool
+
+    /// An empty index.
+    init(keepsSteps: Bool = false) {
+        self.keepsSteps = keepsSteps
+    }
 
     /// Whether a line from `day` can be folded in now without replaying the others (it is no older than the newest).
     func takesInOrder(_ day: UInt16) -> Bool {
@@ -52,6 +61,7 @@ nonisolated struct WornFootpathIndex: Sendable {
         let order = nextOrder
         nextOrder &+= 1
         guard line.count >= 2 else { return }
+        if keepsSteps { steps.add(line) }
         // Bounded: the line's cells (WornFootpaths.cells caps the points and the samples per segment).
         for cell in WornFootpaths.cells(along: line) {
             if var tally = tallies[cell] {
@@ -137,5 +147,5 @@ nonisolated struct WornFootpathIndex: Sendable {
 /// updates one after another and reads it only between them.
 nonisolated final class WornFootpathIndexBox: @unchecked Sendable {
     /// The index.
-    var index = WornFootpathIndex()
+    var index = WornFootpathIndex(keepsSteps: WorldTrailsFeature.isOn)
 }

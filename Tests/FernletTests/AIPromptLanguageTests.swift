@@ -26,15 +26,24 @@ struct AIPromptLanguageTests {
         #expect(FernletLanguage(identifier: "es") == .spanish)
         #expect(FernletLanguage(identifier: "es-MX") == .spanish)
         #expect(FernletLanguage(identifier: "es_419") == .spanish)
+        #expect(FernletLanguage(identifier: "de") == .german)
+        #expect(FernletLanguage(identifier: "de-AT") == .german)
+        #expect(FernletLanguage(identifier: "vi") == .vietnamese)
+        #expect(FernletLanguage(identifier: "vi-VN") == .vietnamese)
         #expect(FernletLanguage(identifier: "en-GB") == .english)
-        #expect(FernletLanguage(identifier: "fr") == nil)
+        #expect(FernletLanguage(identifier: "fr-CA") == .french)
+        #expect(FernletLanguage(identifier: "fr") == .french)
+        #expect(FernletLanguage(identifier: "pt-BR") == .portuguese)
+        #expect(FernletLanguage(identifier: "pt-PT") == .portuguese)
+        #expect(FernletLanguage(identifier: "pt") == .portuguese)
+        #expect(FernletLanguage(identifier: "it") == nil)
         #expect(FernletLanguage(identifier: "Base") == nil)
         #expect(FernletLanguage(identifier: "  ") == nil)
     }
 
     @Test func theAppLanguageIsTheFirstShippedLocalizationFernletKnows() {
-        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["fr", "es", "en"]) == .spanish)
-        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["fr"]) == .english)
+        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["it", "es", "en"]) == .spanish)
+        #expect(FernletLanguage.appLanguage(preferredLocalizations: ["it"]) == .english)
         #expect(FernletLanguage.appLanguage(preferredLocalizations: []) == .english)
         // The test host ships English alone, so the process constant is English, and so is every prompt.
         #expect(FernletLanguage.app == .english)
@@ -44,8 +53,9 @@ struct AIPromptLanguageTests {
     @Test func promptNamesAreFrozenEnglish() {
         #expect(FernletLanguage(identifier: "zh-Hans") == .chinese)
         #expect(FernletLanguage(identifier: "zh-Hans-CN") == .chinese)
-        #expect(FernletLanguage.allCases.map(\.rawValue) == ["en", "es", "zh"])
-        #expect(FernletLanguage.allCases.map(\.promptName) == ["English", "Spanish", "Simplified Chinese"])
+        #expect(FernletLanguage.allCases.map(\.rawValue) == ["en", "es", "de", "fr", "zh", "vi", "pt"])
+        #expect(FernletLanguage.allCases.map(\.promptName) == ["English", "Spanish", "German", "French", "Simplified Chinese", "Vietnamese",
+                                                           "Brazilian Portuguese"])
     }
 
     // MARK: - The gate

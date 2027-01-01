@@ -5,6 +5,12 @@
       "comment" : "Shown when today's on-device AI budget is spent. Deliberately gentle and first-person: this clears at midnight and the import retries itself, so it is a reassurance rather than a failure.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der stille Helfer ruht sich für heute aus. Ich versuche es morgen noch einmal mit diesem Rezept."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,24 @@
             "value" : "El ayudante silencioso descansa por hoy. Mañana vuelvo a intentarlo con esta receta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’assistant discret se repose pour aujourd’hui. Je réessaierai cette recette demain."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O ajudante discreto está descansando por hoje. Amanhã eu tento esta receita de novo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng hôm nay nghỉ rồi. Mai mình sẽ thử lại công thức này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -41,6 +65,12 @@
       "comment" : "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but iOS reports it as off. iOS 27 has no switch for it, so the line names no setting. 'Paste the recipe's text' means copying the recipe from the page and pasting it into Fernlet's recipe text field.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence ist auf diesem iPhone aus, deshalb kann diese Seite nicht gelesen werden. Du kannst stattdessen den Text des Rezepts einsetzen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +95,24 @@
             "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Mejor pega el texto de la receta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence est désactivée sur cet iPhone. Cette page ne peut donc pas être lue. Tu peux plutôt coller le texte de la recette."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Apple Intelligence está desativada neste iPhone, então não dá para ler esta página. Você pode colar o texto da receita."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence đang tắt trên iPhone này, nên không đọc được trang này. Bạn có thể dán văn bản công thức vào thay."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -77,6 +125,12 @@
       "comment" : "Shown when a recipe page loaded but its body decoded to empty or whitespace-only text.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Seite hat kein lesbares HTML geliefert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -101,6 +155,24 @@
             "value" : "La página no devolvió HTML legible."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La page n’a pas renvoyé de HTML lisible."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A página não retornou HTML legível."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trang không trả về HTML đọc được."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -113,6 +185,12 @@
       "comment" : "Shown when the network fetch of a recipe page failed, returned a non-2xx status, or was not HTML.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Rezeptseite konnte nicht geladen werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -137,6 +215,24 @@
             "value" : "Fernlet no pudo cargar esa página de receta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de récupérer cette page de recette."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível carregar a página dessa receita."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không tải được trang công thức đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -149,6 +245,12 @@
       "comment" : "Shown when on-device extraction returned something, but without a name or any ingredients.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beim ausgelesenen Rezept fehlten der Name oder die Zutaten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -173,6 +275,24 @@
             "value" : "A la receta extraída le faltaba el nombre o los ingredientes."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il manquait un nom ou des ingrédients à la recette extraite."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A receita extraída veio sem nome ou sem ingre­dientes."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Công thức trích ra thiếu tên hoặc nguyên liệu."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -185,6 +305,12 @@
       "comment" : "Shown when a pasted recipe link is not https, has no host, or resolves to a private address.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Zwischenablage enthält keine gültige URL."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -209,6 +335,24 @@
             "value" : "El portapapeles no contiene una URL válida."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le presse-papiers ne contient pas d’URL valide."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A área de transferência não contém um URL válido."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bộ nhớ tạm không chứa URL hợp lệ."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -221,6 +365,12 @@
       "comment" : "Shown when a recipe page needs on-device AI to read and Apple Intelligence does not support the language Fernlet is running in.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence kann Rezepte in dieser Sprache noch nicht lesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +395,24 @@
             "value" : "Apple Intelligence todavía no puede leer recetas en este idioma."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence ne peut pas encore lire les recettes dans cette langue."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Apple Intelligence ainda não lê receitas neste idioma."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence chưa đọc được công thức bằng ngôn ngữ này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -257,6 +425,12 @@
       "comment" : "Shown when a recipe page needs on-device AI to read and Apple Intelligence is on but its model is still downloading.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence wird auf diesem iPhone noch vorbereitet. Versuch es in einer Weile noch einmal mit diesem Link."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -281,6 +455,24 @@
             "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a intentar con este enlace en un rato."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence se prépare encore sur cet iPhone. Réessaie ce lien dans un petit moment."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Apple Intelligence ainda está sendo preparada neste iPhone. Tente este link de novo daqui a pouco."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence vẫn đang chuẩn bị trên iPhone này. Hãy thử lại liên kết này sau một lúc nữa."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -293,6 +485,12 @@
       "comment" : "Shown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezepte lassen sich auf diesem Gerät nicht direkt auslesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -317,6 +515,24 @@
             "value" : "La extracción de recetas en el dispositivo no está disponible aquí."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’extraction de recettes sur l’appareil n’est pas offerte sur cet appareil."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A extração de receitas no dispositivo não está disponível neste aparelho."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị này không hỗ trợ trích xuất công thức ngay trên máy."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -329,6 +545,12 @@
       "comment" : "Shown when a page carried no structured recipe and on-device extraction was disabled or found nothing.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aus dieser Seite konnte kein Rezept ausgelesen werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -353,6 +575,24 @@
             "value" : "Fernlet no pudo extraer ninguna receta de esa página."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune recette n’a pu être extraite de cette page."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível extrair uma receita dessa página."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không trích xuất được công thức nào từ trang đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -365,6 +605,12 @@
       "comment" : "Shown when a recipe page's text does not fit the on-device model even after it was cut to the part around its ingredients. 'Paste the recipe's text' means copying the recipe from the page and pasting it into Fernlet's recipe text field.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Seite ist zu lang, um sie auf diesem iPhone zu lesen. Setz stattdessen den Text des Rezepts ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -389,6 +635,24 @@
             "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor pega el texto de la receta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette page est trop longue pour être lue sur cet iPhone. Colle plutôt le texte de la recette."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página é longa demais para ser lida neste iPhone. Cole o texto da receita."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trang này quá dài để đọc trên iPhone này. Thay vào đó, hãy dán phần chữ của công thức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -401,6 +665,12 @@
       "comment" : "Shown when on-device AI took too long to read a recipe page and Fernlet stopped waiting for it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das hat zu lange gedauert. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -423,6 +693,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tardó demasiado. Inténtalo de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ça a pris trop de temps. Réessaie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demorou demais. Tente de novo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mất quá nhiều thời gian. Hãy thử lại."
           }
         },
         "zh-Hans" : {

@@ -1,0 +1,1726 @@
+# The highest named peak of each state or province. (c) OpenStreetMap contributors, ODbL 1.0. Built by
+# Scripts/map-store/build_high_points.py. token, metres, latitude, longitude, name, English, Spanish
+AD-04	2943	42.59180	1.44366	Pic de Comapedrosa		
+AE-AZ	1108	24.05796	55.78086	جبل حفيت	Jabal Hafit	Jabal Hafit
+AE-UQ	102	25.34494	55.84254	حصن حلف الشمال		
+AF-BAL	1735	36.55026	67.11046	علی کوه	`Ali Koh	
+AF-BDG	1989	34.91474	64.17304	کوه بند شور	Koh-e Band-e Shor	
+AF-BGL	4665	35.47068	69.35368	کوکزار	Kukzar	
+AF-FRA	3273	32.96618	63.58746	سنگ آسمان	Sang-e Asman	
+AF-GHA	4750	33.66126	67.62624	کوه جلگه بهادر	Julga Bahador Mountain	
+AF-HEL	2622	32.97838	65.07466	لوی غر	Loy Ghar	
+AF-HER	2155	34.06574	62.48074	کوه شنغر	Kuh-e Shanghar	
+AF-KAN	2484	32.29428	66.12324	افغانی غر	Afghani Ghar	
+AF-KAP	3445	34.85812	69.85416	کوه پشپوټوپی	Kohe Pespotopi	
+AF-KDZ	1308	36.71154	68.60662	کوه کورتاو	Kuh-e Kurtab	
+AF-KNR	3301	34.82970	70.80380	چلس غر	Chalas Ghar	
+AF-LAG	3303	34.90778	69.96818	کوه کماشان	Kohe Kamasan	
+AF-NIM	966	31.43504	62.75864	کوه خاش		
+AF-PAR	5662	35.58624	70.16424	میرسمیر	Kuh-e Mir Samir	
+AF-PIA	3510	33.13740	69.17354	خنگړی غر	Khangiri Ghar	
+AF-SAR	2312	35.49154	66.51572	سنگ بریده	Sang-e Buridah	
+AF-URU	3606	33.53858	65.81906	کوه کرد	Kuh-e Kurd	
+AF-ZAB	2405	32.31272	67.27022	كوهٔ لالا شهيد	Lalashakhid	
+AG-05	402	17.04442	-61.86134	Boggy Peak		
+AG-06	211	17.03018	-61.77514	Monks Hill		
+AG-11	137	16.93408	-62.34608	Matthew's Mound		
+AL-01	2416	40.70696	20.14336	Maja e Partizanit		
+AL-05	2482	40.12406	20.43256	Maja e Drites		
+AL-11	1642	41.37222	20.03388	Micekut te Shemerise		
+AM-SU	3870	39.15918	46.00278	Qapıcıq - Կապուտջուղ	Kaputjugh	
+AO-BGO	770	-8.28594	14.13390	Pedra Verde		
+AO-BGU	2554	-12.21408	14.89660	Lupangue		
+AO-CAB	196	-4.64228	12.41540	Mont Penzi		
+AO-CCU	1505	-14.58980	17.82992	Molundo		
+AO-CNN	1361	-16.71896	13.20660	Chifiue		
+AO-CNO	1246	-8.04294	15.70020	Chiquita		
+AO-CUS	2061	-11.65138	14.95640	Utubdi		
+AO-HUA	2620	-12.46286	15.17356	Monte Morro de Moco		
+AO-HUI	2360	-14.32202	13.89180	Tchivira		
+AO-MAL	1263	-8.48386	15.75480	Chita		
+AO-NAM	2350	-13.77778	13.19948	Serra da Neve		
+AO-UIG	1177	-8.10634	15.97304	Luco		
+AR-A	6739	-24.71996	-68.53680	Volcán Llullaillaco		
+AR-B	1239	-38.15804	-61.95242	Cerro Tres Picos		
+AR-F	6795	-27.75518	-68.79922	Monte Pissis		
+AR-H	66	-27.81852	-60.40998	TEMP REF		
+AR-J	6720	-31.97926	-70.11310	Cerro Mercedario		
+AR-K	6891	-27.10954	-68.54148	Nevado Ojos del Salado	Ojos del Salado	
+AR-L	1120	-36.14652	-68.18784	Cerro Negro		
+AR-M	6961	-32.65314	-70.01196	Cerro Aconcagua	Aconcagua	Aconcagua
+AR-N	790	-26.33644	-53.72984	Cerro Tigre		
+AR-Q	4709	-36.63660	-70.43126	Volcán Domuyo		
+AR-R	3478	-41.16090	-71.88816	Cerro Tronador	Tronador	
+AR-S	97	-30.67796	-61.80572	TEMP REF		
+AR-T	5550	-27.21310	-66.09382	Cerro del Bolsón		
+AR-U	2515	-42.43978	-71.92734	Cerro Dos Picos		
+AR-V	1326	-54.75106	-68.17402	Monte Olivia		
+AR-W	179	-29.10942	-56.93180	Cerro Nazareno		
+AR-X	2790	-31.98740	-64.93618	Cerro Champaqui		
+AR-Y	5896	-24.06270	-65.74620	Cerro Nevado de Chañi		
+AR-Z	3706	-47.59184	-72.31102	Monte San Lorenzo		
+AT-3	2076	47.76706	15.80450	Klosterwappen		
+AT-8	3312	46.84412	10.11888	Piz Buin		
+AT-9	544	48.27072	16.29456	Hermannskogel		
+AU-ACT	1913	-35.65932	148.79056	Bimberi Peak		
+AU-NSW	2228	-36.45584	148.26352	Mount Kościuszko		
+AU-NT	1531	-23.40110	132.39480	Mount Zeil		
+AU-QLD	1622	-17.39926	145.81842	Mount Bartle Frere (South Peak)		
+AU-SA	1435	-26.31778	131.74468	Mount Woodroffe		
+AU-TAS	1617	-41.87072	146.03296	Mount Ossa		
+AU-VIC	1986	-36.73238	147.30582	Mount Bogong		
+AU-WA	1250	-22.98056	118.58752	Mount Meharry		
+AZ-AGA	301	41.15730	45.52878	Ağ Təpə Ağstafa		
+AZ-AGU	1104	40.72958	48.45306	Sayad dağı		
+AZ-AST	890	38.48146	48.63060	Ballıqaya		
+AZ-CUL	2412	39.13104	45.71372	Ilandagh		
+AZ-GAD	3318	40.37790	45.70890	Qocadağ		
+AZ-GYG	3462	40.31110	46.23202	Koroğludağ		
+AZ-HAC	303	40.20884	48.85082	Axtarma Paşalı palçıq vulkanı		
+AZ-IMI	6	39.74332	48.05248	Qızıltəpə		
+AZ-QBA	4191	41.16242	47.99186	Tufandağ 4187.4 metr		
+AZ-SUS	2724	39.64666	46.74746	Böyük Kirs	Great Kirs	
+AZ-XCI	2843	39.87916	46.51740	Qızqala dağı		
+AZ-XVD	2478	39.52628	46.85608	Ziyarət		
+AZ-ZAN	2270	38.96148	46.50792	Բարդութաղք/Bartaz		
+BD-A	3	22.57844	90.10544	mollarhat bajar		
+BD-B	985	21.94988	92.51452	কেওক্রাডং	Keokradong	
+BD-G	335	24.40920	92.07960	কালা পাহাড়	Kala Pahar	
+BE-BRU	102	50.81666	4.33650	Flotsenberg		
+BE-WAL	694	50.50158	6.09256	Signal de Botrange		
+BF-01	417	13.19632	-2.95594	Nanga		
+BF-04	374	11.78504	-0.55432	Mont Boulgou		
+BF-07	447	11.07204	-1.08616	Pic de Nahouri		
+BF-08	321	12.09622	0.34142	Nalambou	Sacred hill	
+BF-09	542	11.48874	-4.55526	Kantolo		
+BF-10	549	12.73956	-2.27188	Tantyengé		
+BF-12	448	14.57106	-0.45898	Koèl		
+BF-13	286	10.92440	-2.91376	TEMP REF		
+BG-01	2914	41.76734	23.39884	Вихрен	Vihren	Vihren
+BG-09	1459	41.75920	25.07556	Чиляка		
+BG-18	159	43.82454	25.95764	Левента		
+BG-21	2191	41.60272	24.57448	Голям Перелик	Golyam Perelik	
+BG-22	2290	42.56310	23.27934	Черни връх	Cherni vrah	
+BG-23	2926	42.17920	23.58528	Мусала	Musala	
+BG-26	859	41.89978	25.29584	Аида		
+BH-14	134	26.03894	50.54136	جبل الدخان	Jabal ad Dukhan	
+BI-BL	2670	-3.60346	29.49950	umusozi Heha	Mount Heha	
+BI-BR	2145	-3.90462	29.85250	Gikizi		
+BJ-AK	355	10.16306	1.14044	Le pic		
+BJ-AL	309	11.42398	3.22258	Gbessa		
+BJ-BO	620	9.13834	2.15844	Soubakpérou		
+BJ-CO	423	8.23150	2.69216	Okouta Ala		
+BN-BE	412	4.30574	114.43498	Bukit Teraja		
+BN-BM	84	4.90294	114.86574	Bukit Menanti		
+BO-B	299	-13.09106	-63.39976	Cerro San Antonio		
+BO-C	5060	-17.21340	-66.39928	Cerro Pirhuata		
+BO-H	4472	-20.06592	-64.75082	Kunturiri		
+BO-L	6462	-16.65500	-67.78366	Illimani		
+BO-O	6542	-18.10812	-68.88304	Nevado Sajama		
+BO-P	6008	-22.26436	-67.18692	Uturuncu		
+BO-S	2364	-18.09692	-63.87864	Cerro La Mina		
+BR-AL	844	-9.13056	-37.76694	Serra Santa Cruz		
+BR-AM	2995	0.80000	-66.00750	Pico da Neblina		
+BR-BA	2033	-13.29634	-41.90744	Pico do Barbado		
+BR-DF	1341	-15.59150	-48.12152	Pico do Roncador		
+BR-ES	2897	-20.43492	-41.79582	Pico da Bandeira		
+BR-GO	1691	-13.99166	-47.48694	Pico Howaru		
+BR-MA	256	-5.54718	-43.20454	Morro do Pico		
+BR-MG	2897	-20.43492	-41.79582	Pico da Bandeira		
+BR-MS	1065	-19.20190	-57.59238	Maciço do Urucum		
+BR-MT	1070	-15.04110	-60.08504	Alto da Huanchaca		
+BR-PA	589	-6.02438	-49.84644	Morro		
+BR-PB	1208	-7.25282	-37.38398	Pico do Jabre		
+BR-PE	1260	-7.82274	-38.05604	Pico do Papagaio		
+BR-PI	840	-4.38612	-41.42564	Serra dos Matões (840 m)		
+BR-PR	1877	-25.25274	-48.80878	Pico Paraná		
+BR-RJ	2792	-22.38024	-44.66154	Pico das Agulhas Negras		
+BR-RN	1802	-3.84876	-32.44228	Morro Dois Irmãos	Two Brothers Rock	
+BR-RO	1126	-10.83148	-63.57706	Pico do Tracuá		
+BR-RS	1410	-28.61866	-49.80048	Pico do Monte Negro		
+BR-SC	1823	-27.90958	-49.32154	Morro da Boa Vista		
+BR-SP	2798	-22.42824	-44.84298	Pedra da Mina		
+BS-CI	63	24.29574	-75.40786	Mount Alvernia		
+BS-CK	15	22.76666	-74.21652	Colonel Hill		
+BS-IN	33	21.18040	-73.12340	East Hill		
+BT-13	5600	27.54382	89.11590	穷堆康日	Khungdugang	
+BT-32	4412	27.38684	90.32328	Chupuri		
+BT-43	1919	26.94144	91.38576	Jagartala		
+BT-45	2201	26.94666	92.02124	Bhaibahini Parbat		
+BW-CE	1272	-22.64342	27.51214	Tswapong Hills		
+BW-KW	1100	-24.66444	25.53948	Thamaga Hill		
+BW-NW	1390	-18.77200	21.75316	Male Hill		
+BY-BR	242	53.32432	25.89858	Татарʼя		
+BY-HO	205	52.03246	29.25282	Шайтан-гара		
+BY-HR	324	53.60198	25.77342	Замкавая		
+BY-MA	239	54.09012	31.28548	Найвышэйшы пункт Магілёўскай вобласці		
+BY-MI	345	53.84868	27.06552	Дзяржынская	Dzyarzhynskaya	
+BY-VI	296	55.16316	30.79032	Гаршэва		
+BZ-BZ	150	17.15242	-88.35162	Sugar Valley Hill		
+BZ-OW	130	17.68218	-89.04868	Santa Rosa Hill		
+BZ-SC	1119	16.81252	-88.62020	Victoria Peak		
+CA-AB	3741	52.14712	-117.44164	Mount Columbia		
+CA-BC	4671	58.90638	-137.52612	Mount Fairweather		
+CA-MB	832	51.47024	-100.72048	Baldy Mountain		
+CA-NB	820	47.37800	-66.87590	Mount Carleton		
+CA-NL	1652	58.88728	-63.71276	Mount Caubvick / Mont D'Iberville	Mount Caubvick	
+CA-NS	535	46.70328	-60.59930	White Hill		
+CA-NT	2773	61.87400	-127.68042	Mount Nirvana		
+CA-NU	2616	81.92668	-74.98670	Barbeau Peak		
+CA-ON	693	47.31696	-80.74936	Ishpatina Ridge		
+CA-PE	87	46.20336	-62.99834	Jones Hill		
+CA-QC	1652	58.88728	-63.71276	Mount Caubvick / Mont D'Iberville	Mount Caubvick	
+CA-YT	5959	60.56784	-140.40570	Mount Logan		
+CD-KA	2470	-7.50424	29.98674	Marungu Highlands HP		
+CD-KE	994	-7.30104	23.62606	Mont Mulundu		
+CD-KN	718	-4.43748	15.52388	Mont Mangengenge		
+CD-OR	1780	2.34200	30.92132	Ribbe Hill		
+CD-SK	3475	-2.95340	28.78812	Mont Mohi		
+CF-HS	723	4.57806	14.90142	Mont Toko		
+CF-NM	964	5.23546	14.65804	Mont Sangongo		
+CG-11	385	-4.17710	12.95598	Mont Belo		
+CG-12	612	-2.90556	15.71446	Mont Okouloumpou		
+CG-13	1020	1.84396	13.99004	Mont Nabemba		
+CG-14	675	-2.52290	15.34538	Nkoum		
+CG-15	673	-0.97550	14.42246	Mont Ngoungou		
+CG-2	394	-3.64148	12.88344	Monts du Kiangi		
+CG-9	823	-4.26482	12.58660	Mont Mousitou		
+CG-BZV	520	-4.11898	15.47298	Mont Gara		
+CH-AG	908	47.42290	7.96476	Geissfluegrat		
+CH-AI	2502	47.24944	9.34324	Säntis		
+CH-AR	2502	47.24944	9.34324	Säntis		
+CH-BE	4274	46.53734	8.12612	Finsteraarhorn		
+CH-BL	1169	47.37258	7.71084	Hinteri Egg		
+CH-BS	522	47.57302	7.68018	St. Chrischona		
+CH-FR	2389	46.52850	7.14836	Vanil Noir		
+CH-GL	3614	46.81116	8.91486	Tödi		
+CH-GR	4049	46.38242	9.90806	Piz Bernina		
+CH-JU	1302	47.30716	7.42872	Mont Raimeux		
+CH-LU	2348	46.78710	8.04686	Brienzer Rothorn		
+CH-NE	1553	47.12188	7.03532	Chasseral Ouest		
+CH-NW	2901	46.77762	8.42568	Rotstöckli		
+CH-OW	3238	46.77204	8.43782	Titlis		
+CH-SG	3247	46.89834	9.34306	Ringelspitz		
+CH-SH	912	47.77480	8.56766	Hagen		
+CH-SO	1445	47.24218	7.45098	Hasenmatt		
+CH-SZ	2802	46.96712	8.94566	Bös Fulen		
+CH-TG	996	47.38566	8.96636	Groot		
+CH-TI	3402	46.49376	9.04020	Adula - Rheinwaldhorn		
+CH-UR	3630	46.64346	8.42110	Dammastock		
+CH-VD	3210	46.30442	7.19036	Sommet des Diablerets		
+CH-VS	4634	45.93692	7.86676	Dufourspitze	Monte Rosa	
+CH-ZG	1580	47.08450	8.57760	Wildspitz		
+CH-ZH	1291	47.32564	8.97960	Schnebelhorn		
+CI-02	323	7.62574	-6.55294	Gouréti Hourou		
+CI-03	813	9.59504	-6.75026	Borné Dakélé		
+CI-04	670	8.02706	-4.70768	Akowa		
+CI-07	550	6.36396	-4.88556	Mont Orumbo-Boka		
+CI-08	780	8.19812	-2.91788	Mont Bowé de Kiendi		
+CI-09	396	5.43082	-7.17688	Mont Niénokoué		
+CI-10	913	9.48384	-7.15048	Mont Tyouri		
+CI-13	224	5.69226	-3.15480	Mont Boba Kpri		
+CI-14	727	8.17862	-6.99618	Mont Kô		
+CI-19	717	6.73038	-7.77854	Mont Douan		
+CL-AI	4058	-46.59572	-73.34514	Monte San Valentín	Monte San Valentin	
+CL-AR	3776	-39.63722	-71.50306	Volcán Lanín	Lanín	
+CL-BI	3585	-37.46432	-71.42664	Sierra Velluda		
+CL-LR	2422	-39.92996	-72.02776	Volcán Mocho		
+CL-MA	3393	-49.32080	-73.41658	Cerro Francisco Moreno / Cerro Hernán Merino Correa		
+CL-NB	3212	-36.82880	-71.40842	Nevado de Chillán		
+CM-AD	1890	7.36286	13.99272	Ngao-Ha		
+CM-CE	1295	3.95970	11.39318	Mbam Minkom		
+CM-EN	1494	10.88764	13.78090	Mont Oupay		
+CM-ES	842	4.33940	14.96736	Mont Kanguéssé		
+CM-LT	2411	5.02176	9.84238	Mont Manengouba	Mount Manenguba	
+CM-NO	1825	8.57148	12.59144	Alantika Mountains		
+CM-NW	3011	6.19946	10.51802	Mount Oku		
+CM-OU	2740	5.63506	10.08150	Mont Meleta		
+CM-SU	766	2.71726	11.26556	Mba		
+CM-SW	4095	4.21802	9.17336	Mont Cameroun	Mount Cameroon	Monte Camerún
+CN-AH	1865	30.12712	118.16524	莲花峰	Lotus Peak	
+CN-CQ	2797	31.48238	109.93536	阴条岭		
+CN-FJ	2161	27.86042	117.78362	黄岗山	Mount Huanggang	
+CN-GD	1902	24.92780	112.99090	石坑崆	Shikengkong	
+CN-GS	5798	39.25102	93.69702	阿尔金山	Altun shan	
+CN-GX	2142	25.86640	110.41270	猫儿山	Kitten Mountain	
+CN-GZ	2901	26.85248	104.69328	韭菜坪	Jiucai Ping	
+CN-HA	2414	34.41896	110.47912	老鸦岔垴		
+CN-HB	3105	31.43998	110.30722	神农顶	Shennong Mountaın	
+CN-HE	2882	39.94130	115.04294	东台		
+CN-HI	1867	18.89940	109.70480	五指山二峰	Wuzhi Shan II	
+CN-HL	1690	44.51396	128.25032	大禿頂子山		
+CN-JL	2750	41.99340	128.07830	장군봉	Changgun Peak	
+CN-JS	624	34.65428	119.28874	玉女峰		
+CN-JX	2161	27.86042	117.78362	黄岗山	Mount Huanggang	
+CN-LN	1336	41.11644	125.03806	花脖山		
+CN-NM	3556	38.83432	105.94932	敖包疙瘩		
+CN-NX	3556	38.83432	105.94932	敖包疙瘩		
+CN-QH	6860	36.02494	90.86676	布喀达坂峰	Bukadaban Feng	
+CN-SC	7509	29.59586	101.87906	贡嘎山	Mount Gongga	
+CN-SD	1533	36.25700	117.10326	玉皇顶	Jade Emperor Peak	
+CN-SH	105	30.69174	121.42080	大金山	Dajinshan Hill	
+CN-SN	3767	33.95512	107.76528	拔仙台	Taibai Shan	
+CN-SX	3061	39.07986	113.56714	北台顶/叶斗峰	Wutai Shan North Terrace	
+CN-TJ	1079	40.22592	117.49832	九山顶	Jiushanding	
+CN-XJ	8611	35.88166	76.51346	乔戈里峰 کے ٹو	K2	K2
+CN-XZ	8849	27.98806	86.92520	珠穆朗玛峰 ཇོ་མོ་གླང་མ། सगरमाथा	Mount Everest	Monte Everest
+CN-YN	6740	28.43940	98.68438	卡瓦格博峰	Kawagarbo	
+CN-ZJ	1929	27.89334	119.18668	黄茅尖	Huangmaojian Peak	
+CO-ANT	4080	6.45676	-76.12224	Alto Campana		
+CO-ATL	383	10.54824	-75.17452	Cerro El Caballo		
+CO-BOL	2250	8.11218	-74.27206	Cerro San Lucas		
+CO-BOY	5410	6.49456	-72.29644	Ritacuba Blanco		
+CO-CAQ	3605	2.91316	-74.85048	Cerro El Triunfo		
+CO-CAU	5390	2.92920	-76.02804	Nevado del Huila		
+CO-COR	1883	7.41030	-75.89242	Cerro Chimurro		
+CO-GUA	923	2.20862	-68.22306	Monachí		
+CO-GUV	762	1.55504	-72.96662	Cerro Chiribiquete		
+CO-MAG	5685	10.83894	-73.68658	Pico Cristóbal Colón		
+CO-MET	4310	3.93536	-74.11052	Nevado del Sumapaz		
+CO-NAR	4764	0.95568	-77.88672	Volcán Cumbal		
+CO-SAP	343	13.34988	-81.36816	Pan de Azúcar		
+CO-VID	345	3.03032	-70.35634	Cerro Viejita		
+CR-A	2708	10.19766	-84.23084	Poás		
+CR-H	2906	10.13398	-84.10550	Volcán Barva		
+CU-01	700	22.78730	-83.36840	Pan de Guajaibón		
+CU-05	900	22.00964	-80.02896	Pico Tuerto		
+CU-06	1156	21.98842	-80.14852	Pico San Juan		
+CU-07	931	21.88586	-79.99968	Pico del Potrerillo		
+CU-08	443	22.15958	-78.96222	Pico Bandera		
+CU-09	330	21.58684	-77.74818	Cerro Tuabaquey		
+CU-10	129	21.26242	-76.96424	Loma Dumañuecos		
+CU-12	1730	20.04612	-76.58832	Pico La Bayamesa		
+CU-13	1974	19.98970	-76.83584	Pico Turquino		
+CU-14	1176	20.15806	-74.63794	Pico El Gato		
+CU-99	303	21.71104	-82.90170	Loma la Cañada		
+CV-BR	976	14.85144	-24.70472	Fontainhas		
+CV-BV	390	16.04590	-22.75658	Monte Estância		
+CV-MA	436	15.22782	-23.13008	Monte Penoso		
+CV-PN	1979	17.03320	-25.29486	Topo da Coroa		
+CV-SD	724	15.03400	-23.53682	Monte Chaminé		
+CV-SL	406	16.82062	-22.90936	Monte Grande		
+CV-SV	750	16.86956	-24.93408	Monte Verde		
+CY-04	170	35.00432	34.02990	Κορυφή Λόφου Φανού	Fanos Hill Peak	
+CZ-JC	1379	48.77128	13.85730	Plöckenstein / Plechý		
+CZ-MO	1491	50.08324	17.23086	Praděd		
+CZ-OL	1423	50.17094	17.11644	Keprník		
+CZ-ST	865	49.70448	13.87680	Tok		
+CZ-VY	837	49.22100	15.33952	Javořice		
+DE-BB	201	51.36492	13.72668	Kutschenberg		
+DE-BE	122	52.63816	13.40480	Arkenberge		
+DE-BW	1494	47.87400	8.00468	Feldberg		
+DE-BY	2962	47.42122	10.98630	Zugspitze		
+DE-HE	950	50.49764	9.93628	Wasserkuppe		
+DE-HH	116	53.43028	9.86398	Hasselbrack		
+DE-MV	179	53.48666	13.60916	Helpter Berg		
+DE-NI	971	51.75652	10.61820	Wurmberg		
+DE-NW	844	51.27636	8.55838	Langenberg		
+DE-RP	816	49.72948	7.08900	Erbeskopf		
+DE-SH	168	54.20970	10.72530	Bungsberg		
+DE-SL	695	49.63142	7.01752	Dollberg		
+DE-SN	1215	50.42914	12.95472	Fichtelberg		
+DE-ST	1141	51.79912	10.61564	Brocken		
+DE-TH	983	50.65846	10.74340	Großer Beerberg		
+DJ-AR	1059	11.42306	42.53556	Oummoûna		
+DJ-AS	1286	11.08978	42.72504	Mont Arrey		
+DJ-DI	1317	11.65362	42.11500	Sasak le Bagou		
+DK-81	136	57.19496	10.29216	Knøsen		
+DK-82	171	55.99250	9.79582	Yding Skovhøj		
+DK-84	162	55.11170	14.88934	Rytterknægten		
+DK-85	134	54.96526	12.50778	Kongsbjerg		
+DO-04	1670	18.16698	-71.28170	Loma La Jo		
+DO-06	942	19.35696	-70.14778	Pico Quita Espuela		
+DO-07	1990	19.20974	-71.48022	Loma Nalga de Maco		
+DO-08	233	18.98218	-68.91602	Loma Redonda		
+DO-13	2856	18.81228	-70.62656	Alto Bandera		
+DO-14	518	19.31668	-69.99202	Loma Guaconejo, Pico Occidental		
+DO-15	237	19.89366	-71.64534	El Morro		
+DO-20	61	19.31564	-69.50252	Loma Coco Loba		
+DO-21	1291	18.63786	-70.26952	Loma La Humeadora		
+DO-32	285	18.64482	-70.00618	Loma Endurera		
+DZ-01	589	26.19256	-3.85122	Guelb Dahmani		
+DZ-02	1157	36.45028	1.47206	Djebel Bissa		
+DZ-03	1258	34.44590	2.05088	جبل العلق		
+DZ-04	1729	36.01140	6.68702	Djebel Guerioun		
+DZ-08	1953	31.94154	-1.93220	جبل عنتر ⴰⴷⵔⴰⵔ ⵏ ⵄⵏⵜⴻⵔ		
+DZ-09	1629	36.40302	2.83736	Koudiat Sidi Abdelkader		
+DZ-10	2308	36.44756	4.22836	Tamguṭ	Lalla Khedidja	
+DZ-11	2918	23.28878	5.53660	تاهات	Tahat	Tahat
+DZ-12	1560	35.33448	8.07906	Djebel Anoual		
+DZ-13	1577	34.79458	-1.31500	Jebel Terni		
+DZ-14	1490	35.09260	1.57320	Djebel Ben Nsour		
+DZ-20	1359	34.75912	-0.17930	Djebel Tenfeld		
+DZ-22	1378	34.66598	-0.25346	Djebel Tazenaga		
+DZ-23	1025	36.89442	7.64510	Kef Seba		
+DZ-29	927	35.47424	0.16138	Chareb Errih		
+DZ-30	208	31.96376	5.15682	Larmah		
+DZ-31	630	35.86324	-0.42200	Djebel Ourous		
+DZ-32	1872	33.62724	1.06504	جبل بودرقة ⴰⴷⵔⴰⵔ ⵏ ⴱⵓⴷⴻⵔⴳⴰ		
+DZ-33	2158	25.20324	8.12284	Adrar Afao		
+DZ-34	1862	36.03028	4.44344	Djebel Mansoura		
+DZ-35	996	36.60102	3.44692	Djebel Bouzegza		
+DZ-38	1985	35.87430	1.63212	Kef Sidi Amar		
+DZ-42	905	36.60664	2.37252	Mont Chenoua		
+DZ-45	2236	32.91182	-0.46756	Djebel Aïssa	Mount Issa	
+DZ-47	440	30.57466	2.89440	Gharet tin Bozid		
+DZ-48	770	36.14152	0.72340	Sidi Saïd		
+EC-A	4510	-2.74976	-79.26610	Quitahuaycu		
+EC-C	4756	0.81696	-77.93726	Volcán Chiles		
+EC-H	6268	-1.46908	-78.81594	Chimborazo		
+EC-I	4944	0.36048	-78.34872	Cotacachi		
+EC-M	747	-1.60000	-80.70000	Cerro La Naranja		
+EC-N	5753	-0.48450	-78.14230	Antisana		
+EC-P	5790	0.02516	-77.98896	Cayambe		
+EC-SE	238	-2.35000	-80.53334	Cerro Alto		
+EC-T	5753	-0.48450	-78.14230	Antisana		
+EC-U	3955	0.55124	-77.58236	Soche		
+EC-W	1707	0.04226	-91.33370	Volcán Wolf		
+EC-X	5897	-0.68056	-78.43778	Cotopaxi		
+EC-Y	1048	-1.63334	-77.83334	El Sigüín		
+EE-49	123	58.88414	26.56690	Reastvere Kalevipoja säng		
+EE-65	71	57.84546	27.64248	Säitsmemägi		
+EE-82	217	58.02858	26.32746	Kuutsemägi		
+EE-86	317	57.71400	27.05996	Suur Munamägi		
+EG-BA	2187	26.97754	33.48980	جبل شائب البنات	Gebel al Sheyib	
+EG-BH	178	30.36666	29.80000	قور الزبادة	Qor al Zebada	
+EG-BNS	248	28.94936	30.01790	العلو الأحمر القبلى	Al Ilw al Ahmar al Qibli	
+EG-C	485	29.93378	31.63606	جبل يهموم الأسمر	Gebel Yahmum al Asmar	
+EG-DT	2	31.52738	31.84384	Ras El Bar Summit		
+EG-GZ	452	29.73334	31.56666	جبل المسخرة	Gebel al Maskara	
+EG-JS	2629	28.50944	33.95536	جبل كاترينا	Mount Catherine	Monte Catalina
+EG-KFS	3	31.31678	30.72108	تل كفري	Tall Kafri	
+EG-MN	237	28.71666	30.20000	قور عسعس	Qur Asas	
+EG-MT	220	30.44480	28.84668	Ruweisat		
+EG-SHG	316	26.78334	31.58334	جبل الحريدي	Gebel al Haridi	
+EG-SIN	1050	30.35034	33.52350	رأس أبو قرون	Ras Abu Qurun	
+EG-WAD	1062	22.61898	25.01376	جبل بابين	Gebel Babein	
+ER-AN	2264	15.18740	39.01350	Mont Addi Qwālqwāl		
+ER-DU	2651	14.88106	39.61458	Barāulo Mount		
+ER-GB	1188	15.72520	37.79414	Mont Bagar		
+ER-MA	3018	14.75698	39.52340	Emba Soira		
+ER-SK	2615	15.74242	38.72386	Mont Saül		
+ES-AN	3479	37.05338	-3.31156	Pico de Mulhacén		
+ES-AR	3404	42.63114	0.65666	Tuca d'Aneto / Maladeta de Corones	Aneto	Pico Aneto
+ES-AS	2649	43.19776	-4.85286	Torre Cerredo		
+ES-CB	2614	43.17404	-4.81010	Peña Vieja		
+ES-CE	352	35.88526	-5.38930	Hafa Aabid el Mensah		Háfa Aabid el Mensah
+ES-CL	2649	43.19776	-4.85286	Torre Cerredo		
+ES-CM	2274	41.18322	-3.46626	Pico del Lobo		
+ES-CN	3715	28.27270	-16.64228	Teide		
+ES-CT	3143	42.66696	1.39790	Pica d'Estats / Pique d'Estats		Pica d'Estats
+ES-EX	2399	40.29214	-5.74084	Calvitero		
+ES-GA	2127	42.24236	-6.79606	Pena Trevinca		
+ES-IB	1436	39.80720	2.79410	Puig Major		
+ES-MC	2014	38.06808	-2.26256	Obispo		
+ES-MD	2428	40.85004	-3.95606	Peñalara		
+ES-NC	2446	42.91938	-0.72750	Hiru Erregeen Mahaia		Mesa de los Tres Reyes
+ES-PV	1549	42.95878	-2.32994	Aketegi		
+ES-RI	2271	42.24258	-2.97260	Monte San Lorenzo		
+ES-VC	1838	40.07734	-1.09068	Alto de las Barracas		
+ET-AF	2145	10.08422	40.70290	Ayalu		
+ET-AM	4553	13.23642	38.36846	Ras Dashen		
+ET-BE	2595	11.41668	36.17730	Mount Negusawi Dawit		
+ET-GA	405	8.05410	33.36606	Small hill		
+ET-OR	4377	6.82642	39.81902	Tullu Dimtu		
+ET-SN	3568	6.20368	37.38878	Mount Guge		
+ET-TI	3930	12.85900	39.49784	Tigray HP		
+FI-02	172	61.48726	29.21690	Haukkavuori		
+FI-03	240	62.76304	24.39026	Raitamäki		
+FI-05	387	64.78474	28.23280	Iso Tuomivaara		
+FI-06	186	61.04174	24.13022	Taulumaanvuori		
+FI-09	160	61.10622	26.97542	Tornimäki		
+FI-11	232	61.87772	24.60530	Venäläisvuori		
+FI-13	347	63.09440	29.80886	Ukko-Koli		
+FI-14	500	66.16556	29.15150	Ruka		
+FI-15	314	63.28282	27.99380	Välimäki		
+FI-16	223	61.00670	25.52522	Tiirismaa		
+FI-17	185	61.77536	22.72438	Soininharju		
+FI-18	174	60.54998	24.10872	Loukkumäki		
+FJ-E	838	-19.11764	177.98226	Buke Levu		
+FJ-N	1241	-16.89976	179.98730	Uluigalau		
+FM-KSA	559	5.31124	162.99156	Finol Finkol		
+FM-PNI	767	6.87470	158.22944	Nanalaud		
+FM-TRK	448	7.34054	151.62360	Winipot		
+FM-YAP	170	9.52928	138.11018	K'abul		
+FR-ARA	4806	45.83270	6.86518	Mont Blanc / Monte Bianco		Mont Blanc
+FR-BFC	1495	46.41374	6.02214	Le Crêt Pela		
+FR-BRE	385	48.41668	-3.88030	Roc’h Ruz		
+FR-COR	2706	42.37970	8.94570	Monte Cinto		
+FR-GES	1424	47.90084	7.09840	Grand Ballon		
+FR-GF	851	3.54124	-53.57356	Bellevue de l'Inini		Monte Bellevue de l'Inini
+FR-GP	1467	16.04494	-61.66378	La Découverte		
+FR-HDF	239	49.46880	1.94314	Signal de Courcelles		
+FR-IDF	231	48.78848	1.96824	Colline d'Élancourt		
+FR-MQ	1397	14.81092	-61.16638	Montagne Pelée		
+FR-NAQ	2974	42.84942	-0.31328	Pic Palas		
+FR-NOR	413	48.54990	0.03418	Signal d'Ecouves		
+FR-OCC	3298	42.77394	-0.14734	Vignemale		
+FR-PAC	4102	44.92216	6.35954	Barre des Écrins		
+FR-PDL	416	48.45062	-0.14438	Mont des Avaloirs		
+GA-1	305	0.31666	10.51670	Monts Koumiki		
+GA-3	664	-0.08592	10.91636	Ababé		
+GA-4	1035	-1.67650	12.01864	Mont Iboundji		
+GA-6	1070	0.95550	13.68564	Mont Bengoué		
+GA-8	667	-2.23376	10.38364	Mont Pangou		
+GA-9	936	1.90662	13.12204	Mont Misséké		
+GB-ENG	978	54.45426	-3.21166	Scafell Pike		
+GB-NIR	849	54.18022	-5.92096	Slieve Donard		
+GB-SCT	1345	56.79686	-5.00352	Ben Nevis		
+GB-WLS	1085	53.06848	-4.07624	Yr Wyddfa	Snowdon	
+GD-06	139	12.21616	-61.62080	Levera Hill		
+GD-10	291	12.50768	-61.44056	High North		
+GE-AJ	2995	41.44450	42.52418	Kanli / ყანლისმთა	Kanli	
+GE-MM	5054	42.69694	44.51812	მყინვარწვერი - Казбек	Kazbegi	Monte Kazbek
+GE-SJ	3300	41.43694	43.64584	დიდი აბული	Didi Abuli	
+GH-AA	113	5.85524	0.05230	Mampong Hill		
+GH-AH	748	7.13096	-1.88980	Kwamisa Mountain		
+GH-BA	644	6.64098	-2.68650	Bosambepo		
+GH-CP	152	5.54026	-0.50022	Apra Hill		
+GH-EP	788	6.44794	-0.42460	Akwawa Hill		
+GH-TV	821	7.22150	0.36978	Mlabo		
+GH-UE	334	10.89450	-0.79738	Aposaga		
+GH-UW	373	10.18122	-2.50108	Ombo Mountain		
+GL-KU	2488	60.88250	-43.75062	Patuersuoq		
+GL-QA	2248	71.40102	-51.83606	Perserajooq		
+GL-QE	2190	66.03930	-52.25462	Naparutaq	Mount Atter	
+GL-SM	3694	68.91854	-29.89772	Gunnbjørn Fjeld		Monte Gunnbjørn
+GL-UO	3238	72.46666	-37.10000	Greenland Icesheet High Point		
+GM-M	41	13.47686	-14.57416	Arse Hill		
+GN-B	505	12.46416	-13.38858	Badiar		
+GN-D	1115	10.07252	-12.90020	Gangan		
+GN-F	1045	10.47498	-11.14444	Oualla		
+GN-L	1515	12.11208	-12.25950	Mont Loura	Mount Loura	
+GN-M	1372	10.71574	-12.25220	Mont Tinka		
+GQ-AN	613	-1.45444	5.63970	Macizo Santa Mina		
+GR-69	2033	40.15842	24.32726	Άθως	Athos	
+GR-A	2232	41.29364	24.09412	Προφήτης Ηλίας	Profitis Ilias	
+GR-A1	1413	38.17468	23.71734	Καραβόλα		
+GR-F	1628	38.14000	20.65776	Μεγάλος Σωρός		
+GR-G	2355	37.97202	22.20076	Αροάνια	Psili Korifi	
+GR-H	2508	38.64712	22.25234	Πυραμίδα		
+GR-J	2405	36.95306	22.35034	Προφήτης Ηλίας	Profitis Ilias	
+GR-K	1443	37.72638	26.62206	Κέρκης	Kerkis	
+GR-L	1215	35.58958	27.12532	Καλή Λίμνη	Kali Limni	
+GR-M	2456	35.22632	24.77080	Ψηλορείτης	Psiloritis	Ida cretense
+GT-AV	2629	15.33864	-90.27526	Cerro Xukaneb'		
+GT-HU	3835	15.51856	-91.54478	Cerro de Los Cuervos		
+GT-IZ	995	15.27504	-88.87732	Cerro Juyama		
+GT-JA	2182	14.69414	-89.99244	Volcán Jumay		
+GT-JU	2046	14.39684	-89.77642	Volcan Suchitán		Volcan Suchitan
+GT-PE	642	16.29796	-89.42232	Cerro Pyramide		
+GT-QZ	3810	14.75706	-91.55214	Volcán Santa María		
+GT-SM	4220	15.04310	-91.90360	Tajumulco		
+GT-SR	1815	14.16146	-90.41942	Cerro La Soledad		
+GY-MA	257	1.82944	-57.51996	Acarai Mountains		
+GY-UD	1067	3.20660	-59.57930	Kanuku Mountains		
+HN-CH	1685	13.31248	-86.82270	Cerro El Alto del Cedro		
+HN-CL	1326	15.32234	-85.16970	Batalla		
+HN-CM	2047	14.81590	-87.88584	Pico del Cerro		
+HN-CP	2285	15.10920	-88.91848	Cerro Azul		
+HN-CR	1678	15.61316	-88.09252	Cerro Mogote (Quiebra Botija)		
+HN-IB	415	16.47550	-85.88954	Michaels Peak		
+HN-IN	2110	14.30550	-88.21766	Cerro El Pelón		
+HN-LE	2743	14.53364	-88.68008	Cerro Las Minas		
+HN-LP	1763	13.98644	-87.99922	Cerro El Brincadero		
+HN-SB	2744	14.91542	-88.13120	Montaña Santa Bárbara		
+HN-VA	732	13.27332	-87.63774	Cerro Tigre		
+HR-03	617	45.20390	16.29804	Piramida		
+HR-15	1831	44.06248	16.38290	Dinara		
+HR-20	345	46.45612	16.35784	Cimermanov breg		
+HT-AR	1788	19.07278	-72.25026	Station Bonhamme		
+HT-CE	1162	18.83010	-71.99664	Morne Tonnerre		
+HT-ND	970	19.57298	-72.24338	Pic Lafferière		
+HT-NE	214	19.59616	-71.91578	Morne Ogé		
+HT-OU	2680	18.36032	-71.97666	Pic la Selle		Pico la Selle
+HU-BA	682	46.17998	18.37732	Zengő		
+HU-BE	142	46.99166	21.05964	Kunhalom		
+HU-BK	173	46.26210	19.08902	Ólom-hegy		
+HU-DE	156	47.60802	21.53742	Csegei-halom		
+HU-GS	709	47.29444	17.75450	Kőris-hegy		
+HU-GY	150	47.61946	17.61164	Világosvár		
+HU-HE	1014	47.87260	20.00798	Kékes		
+HU-JN	104	47.48998	20.89120	Bürök-halom		
+HU-KM	168	46.91154	19.66452	Vízmű-domb		
+HU-PE	938	47.94910	18.94854	Csóványos		
+HU-PS	611	46.10916	18.20256	Tubes		
+HU-SH	234	47.23472	16.59160	Felső-hegy		
+HU-SO	316	46.77214	17.88116	Alman-tető		
+HU-VE	709	47.29444	17.75450	Kőris-hegy		
+HU-ZA	338	46.53678	16.88226	Vár-hegy		
+ID-AC	3466	3.74146	97.15514	Gunung Leuser		
+ID-BA	3031	-8.34150	115.50326	Gunung Agung	Mount Agung	
+ID-BB	654	-2.61086	106.55764	Bukit Bebuluh		
+ID-BT	1778	-6.27320	106.04680	Gunung Karang	Mount Karang	
+ID-JA	2935	-2.50254	101.85808	Gunung Masurai		
+ID-JB	3078	-6.89288	108.40682	Gunung Cereme		
+ID-JI	3676	-8.10784	112.92248	Gunung Semeru	Mount Semeru	
+ID-JT	3428	-7.24146	109.21496	Gunung Slamet	Slamet	
+ID-KR	1035	3.96610	108.34302	Gunung Ranai		
+ID-KS	1901	-2.71064	115.62592	Gunung Halau-halau	Mount Halau-halau	
+ID-LA	1859	-5.01666	104.56666	Tangkit Tebak		
+ID-MA	3027	-3.17318	129.45450	Gunung Binaiya	Mount Binaiya	
+ID-MU	2111	-0.73702	127.52436	Buku Sibela		
+ID-NB	3726	-8.41172	116.45810	Rinjani		
+ID-NT	2417	-9.56052	124.22756	Mutis	Mount Mutis	
+ID-PA	4884	-4.07860	137.15862	Puncak Jaya		
+ID-PB	2955	-1.15694	133.97888	Arfak	Mount Arfak	
+ID-SA	1995	1.45304	125.03122	Gunung Klabat	Mount Klabat	
+ID-SB	3805	-1.69718	101.26466	Gunung Kerinci	Mount Kerinci	
+ID-SG	2650	-3.66492	121.23654	Menkongga		
+ID-SN	3478	-3.38488	120.02424	Buntu Rantemario		
+ID-SR	3074	-2.74200	119.37810	Tanete Gandangdewata		
+ID-ST	2856	0.57730	120.20544	Fuyul Sojol		
+IE-C	814	53.63726	-9.83038	Mweelrea		
+IE-L	925	52.96716	-6.46462	Lugnaquilla		
+IE-M	1039	51.99944	-9.74270	Carrauntoohil		
+IE-U	751	55.03432	-8.11304	An Earagail	Errigal	
+IL-D	1035	30.50226	34.63580	הר רמון	Har Ramon	
+IL-HA	546	32.73030	35.05006	רום כרמל	Rom Carmel	
+IL-TA	84	32.07214	34.81606	גבעת קוזלובסקי	Kozlovsky Hill	
+IN-AN	732	13.15878	93.00544	Saddle Peak		
+IN-AP	1680	18.22798	82.72276	Arma Konda		
+IN-BR	700	24.84064	87.03604	Mandar Parvat		
+IN-CT	1230	18.61504	81.23100	Bailadila Range		
+IN-DL	227	28.61524	77.13194	Lucky Hills		
+IN-GJ	1117	21.52818	70.52674	Ambaji Peak (Girnar)		
+IN-JH	1365	23.96362	86.12858	Parasnath Hills	Parasnath	
+IN-KA	1930	13.39092	75.72140	Mullayyanagiri		
+IN-KL	2695	10.17002	77.06166	Anamudi		
+IN-LA	7672	34.86650	77.75228	Saser Kangri I		
+IN-MH	1646	19.60032	73.71096	Kalsubai	Kalasubai peak	
+IN-ML	1964	25.53076	91.84952	Shillong		
+IN-MP	1352	22.44992	78.37376	Dhupgarh		
+IN-MZ	2157	22.61772	93.04746	Phawngpui Peak		
+IN-NL	3015	25.59758	94.06660	Japfii		
+IN-OR	1672	18.67512	82.98208	Devmali		
+IN-RJ	1690	24.64994	72.77634	Guru Shikhar, Abu		
+IN-SK	8586	27.70302	88.14748	Kangchenjunga		
+IN-TN	2637	11.40070	76.73568	Doddabetta		
+IN-UT	7816	30.37608	79.97012	Nanda Devi		
+IN-WB	3636	27.10444	88.00048	Sandakphu		
+IQ-AN	928	32.20000	39.30000	جبل عنازة	Jabal Unayzah	
+IQ-BA	119	30.12602	47.62640	جبل سنام	Mount Sanam	
+IQ-BB	50	32.52222	44.42698	جبـل بابلون BABYLONE		
+IQ-DQ	28	30.59194	46.77750	ضليعة ذولة	Dulayat Dhulah	
+IQ-KA	41	32.75998	43.89516	تل كريلة اثري		
+IQ-MA	56	32.21336	47.45570	جبال فوقي		
+IQ-MU	800	29.73986	45.71168	خب الرضم		
+IQ-NI	1930	36.96706	43.83972	Serê Hilora		
+IQ-QA	36	31.48388	44.60138	قارة الجربية	Qarat al Jarbiya	
+IQ-TS	732	35.78558	44.44514	چیای خاڵخاڵان	Jabal Khal Khal	
+IR-02	3623	38.55398	44.57372	اورین	Evrin	
+IR-03	4811	38.26716	47.83694	سبلان	Sabalan	Sabalan
+IR-04	4413	30.95118	51.43592	دنا	Dena	
+IR-05	2807	33.39322	46.78102	کان صیفی	Kan Seifi	
+IR-06	1966	28.72046	51.46768	بیرمی	beirami	
+IR-08	4213	32.36458	50.07734	زردکوه	Zard Kuh	
+IR-10	3747	32.56732	49.56408	کینو	Keyno	
+IR-11	3330	36.66880	47.29842	بلقیس شمالی		
+IR-12	3894	36.57620	54.76372	شاهوار		
+IR-13	3927	28.60056	61.13372	تفتان	Taftan	
+IR-15	4501	29.51172	57.27108	هزار	Hezar	
+IR-17	3404	34.41836	47.24382	پراو	Paraw	
+IR-19	3703	36.84142	50.38394	سماموس	Somamoos	
+IR-20	4081	33.34024	49.30444	اشترانکوه	Oshtoran Kuh	
+IR-21	5609	35.95436	52.11034	دماوند	Damavand	Damavand
+IR-22	3358	34.11542	50.90500	ولیجا		
+IR-23	3250	27.88692	56.34676	قله تشگر(هماگ)	Hemag	
+IR-24	3586	34.66436	48.48636	یخچال شرقی (کوبری)		
+IR-25	4054	31.60560	54.06772	شیرکوه	Shir Kuh	
+IR-26	3210	34.19794	50.87956	برف انبار	Barf Anbar	
+IR-27	3828	36.52356	54.45620	گاوکشان	Gavkoshan	
+IR-29	2840	33.22020	60.24744	میرزا عرب	Mirza Arab	
+IR-30	3316	36.28068	59.04928	شیرباد	Shirbad	
+IR-31	3067	37.03272	57.90032	شاه جهان	Shah Jahan	
+IS-0	914	64.24500	-21.65686	Esja		
+IS-2	621	63.96044	-21.79416	Hvirfill		
+IS-3	1672	64.77232	-20.39888	Eiríksjökull		
+IS-7	2110	64.01416	-16.67696	Hvannadalshnúkur		
+IT-32	3905	46.50910	10.54494	Ortler - Ortles		
+IT-36	2781	46.60732	12.88320	Monte Cogliàns / Hohe Warte		
+IT-45	2165	44.19378	10.69888	Monte Cimone		
+IT-57	2476	42.82442	13.27498	Monte Vettore		
+IT-65	2912	42.46938	13.56506	Corno Grande - Vetta Occidentale		
+IT-75	1151	41.36210	15.15640	Monte Cornacchia		
+IT-78	2267	39.89436	16.21576	Serra Dolcedorme		
+IT-82	3403	37.75102	14.99404	Etna		
+IT-88	1833	39.98786	9.32460	Perda Cràpias/Punta La Marmora		
+JM-06	586	18.37020	-77.12364	Governors Hill		
+JM-07	914	18.22690	-77.50646	Mount Ayr		
+JM-09	551	18.38634	-78.09676	Birchs Hill		
+JM-10	695	18.18400	-78.01616	Buddles Mountain		
+JM-11	649	18.17042	-77.89108	Blackwood Hill		
+JM-12	815	17.92486	-77.52376	Rose Hill		
+JM-13	829	18.16694	-77.45004	Mount Atlas		
+JM-14	836	18.08686	-77.14704	Juan de Bolas		
+JO-AJ	1218	32.31666	35.80000	جبل أم الدرج	Jabal Um al Daraj	
+JO-AQ	1854	29.30746	35.43294	جبل أم الدامي	Jabal Um Ad-dami	
+JO-AT	1566	30.66666	35.65000	بير العطاعطة	Al Atate	
+JO-KA	1266	31.05000	35.70000	شق الحائط	Shaqq al Hait	
+JO-MA	1162	32.31666	36.86666	تل رماح	Tell Rumah	
+JO-MN	1713	30.38334	35.50000	جبال المراجم	Jibal al Marajim	
+JP-01	2291	43.66358	142.85410	旭岳	Mount Asahi-dake	
+JP-02	1625	40.65590	140.30306	岩木山	Mt. Iwaki	
+JP-03	2038	39.85016	141.00210	岩手山	Mt. Iwate	
+JP-04	1825	38.09572	140.47618	屏風岳	Mt. Byobu	
+JP-05	2236	39.09924	140.05034	鳥海山	Mount Chōkai	
+JP-06	2236	39.09924	140.05034	鳥海山	Mount Chōkai	
+JP-07	2356	36.95296	139.28726	燧ヶ岳	Mt. Hiuchigatake	
+JP-08	1022	36.93016	140.27298	八溝山	Mount Yamizo	
+JP-09	2578	36.79862	139.37592	日光白根山	Mount Nikko-Shirane	
+JP-10	2578	36.79862	139.37592	日光白根山	Mount Nikko-Shirane	
+JP-11	2484	35.91762	138.72782	三宝山	Mt. Sanpo	
+JP-12	408	35.11486	139.98678	愛宕山	Atago Yama	
+JP-13	2017	35.85554	138.94392	雲取山	Mt. Kumotori	
+JP-14	1673	35.48624	139.13880	蛭ヶ岳	Mt. Hirugatake	
+JP-15	2751	36.76616	137.76244	三国境	Mt. Mikunisakai	
+JP-16	3015	36.57600	137.61990	立山	Mt. Tate	
+JP-18	2128	36.08892	136.75444	三ノ峰	San Peak	
+JP-19	3776	35.36068	138.72736	剣ヶ峰	Kengamine	
+JP-20	3190	36.28920	137.64798	奥穂高岳	Mount Okuhotaka	
+JP-21	3190	36.28920	137.64798	奥穂高岳	Mount Okuhotaka	
+JP-22	3776	35.36068	138.72736	剣ヶ峰	Kengamine	
+JP-23	1416	35.22756	137.65560	茶臼山	Mt. Chausu	
+JP-25	1377	35.41778	136.40626	伊吹山	Mt. Ibuki	
+JP-26	971	35.20216	135.83518	皆子山	Mt. Minago	
+JP-27	1125	34.41944	135.67294	金剛山	Mt. Kongo	
+JP-28	1510	35.35394	134.51386	氷ノ山	Mount Hyonosen	
+JP-29	1915	34.17358	135.90754	八経ヶ岳	Mount Hakkyō	
+JP-30	1382	34.05888	135.57456	龍神岳	Mt. Ryujin	
+JP-31	1729	35.37126	133.54636	剣ヶ峰	Kengamine (Mount Daisen)	
+JP-32	1346	34.59548	132.12964	恐羅漢山	Mt. Osorakan	
+JP-33	1344	35.18686	134.41124	後山	Mt. Ushiro	
+JP-34	1346	34.59548	132.12964	恐羅漢山	Mt. Osorakan	
+JP-35	1337	34.46736	132.05440	寂地山	Mt. Jakuchi	
+JP-36	1955	33.85358	134.09428	剣山	Mt. Tsurugi	
+JP-37	1060	34.11554	134.04816	竜王山	Mt. Ryuo	
+JP-38	1982	33.76778	133.11510	石鎚山	Mt. Ishizuchi	Monte Ishizuchi
+JP-39	1894	33.83940	133.98768	三嶺	Mt. Miune (Sanrei)	
+JP-40	1231	33.18750	130.88916	釈迦岳		
+JP-42	1486	32.76190	130.29164	雲仙岳	Mt. Unzen	
+JP-43	1739	32.54708	131.01842	国見岳	Mt. Kunimi	
+JP-44	1791	33.08600	131.24906	中岳	Mount Nakadake	
+JP-45	1756	32.82816	131.34706	祖母山	Mt. Sobosan	
+JP-46	1936	30.33612	130.50420	宮之浦岳	Mount Miyanoura	
+KE-300	2220	-3.32104	38.45434	Mbololo		
+KE-500	631	2.55202	40.22148	Mansa Hill		
+KE-600	2124	-0.64422	35.00544	Kipkebe Top		
+KG-B	5621	39.62084	70.71920	Скалистый		
+KG-C	4895	42.52088	74.57154	пик Семёнова-Тянь-Шаньского		
+KG-N	5982	41.06018	77.68580	Данков чокусу	Pik Dankova	
+KG-T	4484	42.32190	71.02148	Манас		
+KH-10	110	12.28218	105.83470	ភ្នំសុពណ៌កាលី		
+KH-11	789	12.47262	107.18734	Phnom Dokramon		
+KH-13	515	14.38624	104.60430	Chuor Phnom Dangrek		
+KH-14	92	11.25584	105.38850	Phnom Chheu Kach		
+KH-15	1717	12.15500	103.04326	Phnom Samkos		
+KH-17	487	13.62028	104.11660	Phnom Kulen		
+KH-18	138	10.52452	103.72974	Lingam Peak		
+KH-2	164	13.01624	103.09708	Phnom Kdong		
+KH-23	292	10.51956	104.31290	ភ្នំធំ	Phnom Thum	
+KH-3	87	12.03012	105.42190	ភ្នំស្រី	Phnom Srei	
+KH-4	331	12.31556	104.71448	ភ្នំនាងកង្រី	Phnom Kong Rei	
+KH-5	1813	12.03248	104.17088	Phnom Aural		
+KH-7	1081	10.61864	104.03040	Phnom Bokor		
+KH-8	122	11.66558	104.74864	ភ្នំប្រសិទ្ធិខាងជើង	Phnom Baset (north)	
+KM-A	1595	-12.21480	44.42466	Ntringui نترينجوي		
+KM-G	2361	-11.75854	43.36562	Mont Karthala جبل القرطالة	Mount Karthala	
+KN-03	319	17.24374	-62.63030	St. Anthony's Peak		
+KP-05	954	38.50032	125.26424	구월산	Guwolsan Mountain	
+KP-07	1639	38.65686	128.10498	금강산 비로봉	Biro Peak, Geumgang Mountain	
+KP-09	2540	41.70498	129.24064	관모봉	Kwanmo Peak	
+KP-10	2750	41.99340	128.07830	장군봉	Changgun Peak	
+KP-13	405	42.33936	130.42836	웅기산	Unggi Mountain	
+KR-31	1209	35.53942	129.05410	신불산	Sinbool-san	
+KR-41	1252	37.94148	127.43214	명지산		
+KR-42	1708	38.11918	128.46530	대청봉	Daecheongbong	
+KR-43	1440	36.95750	128.48490	소백산 비로봉	Sobaeksan	
+KR-47	1433	35.82256	128.12294	가야산칠불봉	Gayasan Chilbulbong	
+KR-48	1918	35.33696	127.73060	천왕봉	Cheonwangbong	
+KR-49	1947	33.36144	126.52942	한라산	Hallasan	
+KW-JA	126	29.40896	47.66530	Silsilat Tilāl al Muţlā‘	Mutla Ridge	
+KZ-AKM	947	53.08014	70.18880	Көкшетау	Kokshetau	
+KZ-AKT	657	48.46850	58.48802	Үлкен Боқтыбай		
+KZ-ATY	95	47.31954	54.42438	Аккерегешын		
+KZ-KAR	1566	48.42376	75.47130	Ақсораң	Aqsoran	
+KZ-KUS	382	51.69138	60.43184	Домбар		
+KZ-KZY	272	44.82086	66.94238	Даут		
+KZ-MAN	533	44.19160	51.88836	Отпан	Otpan	
+KZ-PAV	1055	50.39130	76.19220	Әулиетас		
+KZ-SEV	654	52.87568	68.75308	Жыланды		
+KZ-YUZ	4238	42.13780	70.48066	Сайрам	Sairam	
+LA-AT	1196	15.10722	107.42466	Nong Fa		
+LA-BL	1776	18.79626	104.12630	Phou Lep		
+LA-CH	1422	15.16648	106.26400	Phou Thevada		
+LA-KH	2286	18.15776	105.41266	Núi Rào Cỏ	Rao Co Mountain	
+LA-LP	2212	19.71376	102.33858	Phou Pha Banh		
+LA-OU	1841	20.62672	102.10108	Phou Houaynamkat		
+LA-PH	1698	21.20174	102.02194	Phou Namban		
+LA-SL	638	15.56666	106.36666	ພູໂຂງ	Phou Kong	
+LA-SV	1312	16.90712	106.26808	Phou Pasang		
+LA-XA	2120	17.73016	101.00738	ภูสอยดาว	Phu Soi Dao	
+LB-AS	3088	34.30128	36.11514	القرنة السوداء	Qurnet Al Sawda	
+LB-JL	2628	33.95016	35.87858	جبل صنين‎	Mount Sannine	
+LI-09	2599	47.05274	9.58128	Vorder Grauspitz		
+LK-1	285	6.60178	80.19628	Thunkadulla		
+LK-2	2524	7.00096	80.77366	Pidurutalagala		
+LK-3	772	6.21978	80.62356	Rammale Mountain		
+LK-7	766	8.10902	80.65684	Ritigala		
+LR-BG	472	7.24556	-9.16666	Gar		
+LR-LO	1425	8.14542	-9.92648	Mount Wuteve		
+LS-A	3096	-29.73038	27.92090	Thaba-Putsoa (Range)		
+LS-B	3355	-28.85802	28.80564	Baneising		
+LS-G	3035	-30.43012	28.10828	Quthing District High Point		
+LS-J	3482	-29.46818	29.26918	Thabana Ntlenyana		
+LT-AL	186	54.23264	23.76548	Kivakalnis		
+LT-TA	235	55.62896	22.38892	Medvėgalis		
+LT-UT	289	55.28838	26.27848	Nevaišių kalnas		
+LT-VL	294	54.54264	25.48464	Kruopynės kalnas	Kruopynė Hill	
+LU-D	560	50.15774	6.03710	Kneiff		
+LV-006	79	56.96326	21.63146	Redeļkalns		
+LV-007	272	57.54236	26.94344	Dēliņkalns		
+LV-011	28	57.10486	24.44558	Franču kurgāns		
+LV-017	92	57.52586	25.64896	Jēņu kalns		
+LV-018	138	56.76088	22.69884	Saulītes kalns		
+LV-020	23	57.13424	24.24130	Langas kāpa		
+LV-027	26	57.67500	22.31862	Dižkalns		
+LV-035	61	56.84388	24.57508	Bākas kalns		
+LV-043	153	56.85528	22.74924	Smiltiņkalns		
+LV-047	221	55.95976	27.10640	Romuļu kalns		
+LV-049	160	56.55176	26.07780	Podkalni		
+LV-059	312	56.87004	25.95936	Gaiziņkalns		
+LV-066	37	56.32700	20.98794	Pūsēnu kāpa		
+LV-067	153	56.88028	25.29058	Lakstenes kalns		
+LV-068	10	56.78186	23.91818	Ziemas kalns		
+LV-069	5	56.70910	23.78668	Muzikantu kalniņš		
+LV-072	208	56.74596	25.76406	Birznieku kalns		
+LV-075	110	57.38424	25.42908	Raibaču kalns		
+LV-086	158	56.58412	25.69186	Taborkalns		
+LV-094	120	57.42436	25.89682	Jāņu kalns		
+LV-097	175	57.21442	22.64378	Kamparkalns		
+LV-100	190	56.48672	21.78176	Krievukalns		
+LV-107	116	56.38054	25.48836	Āmuru kalns		
+LV-108	132	57.23114	27.64800	Mitrakkalns		
+LV-JKB	114	56.29194	25.97332	Cukurkalniņš		
+LV-REZ	289	56.27082	27.65438	Lielais Liepukalns		
+LV-RIX	35	56.94810	24.21110	Dreiliņkalns		
+LV-VEN	58	57.37302	21.54652	Lemberga Hūte	Lembergs Trilby	
+LY-GT	1428	25.04936	10.32304	جبال أكاكوس		
+LY-JI	261	32.41228	12.86722	رأس قليب عزيز		
+LY-JU	931	27.13898	17.47272	الهوا في هروج		
+LY-KF	2286	22.00368	19.20660	Bikku Bitti		
+LY-MI	441	29.62618	16.49806	جبال الرواغة	alrowaga montain	
+LY-MQ	2350	21.98176	19.14484	Pic Bikkuitti قمة بتة		
+LY-MZ	965	31.97542	13.31970	Dakhret-Musba		
+LY-QB	171	31.79512	22.86528	قارة مريم		
+LY-SB	480	26.90034	14.12822	جبل		
+LY-TN	502	32.36598	13.26468	رأس المنبه		
+LY-WS	1067	28.21980	13.94972	جبل الحساونة فقظ	Jabal al-Hasawna al-Asham	
+MA-01	2159	35.13222	-5.14684	Jebel Lakraa		
+MA-06	3757	32.47660	-4.92724	Jbel Ayachi		
+MA-15	186	25.47686	-13.46246	اغيولن		
+MD-BR	273	48.21450	27.09014	La Movilă		
+MD-CT	278	46.36152	28.39458	Dealui Nedeiu		
+MD-CU	162	47.04606	28.88102	Colina Ciocana		
+MD-FA	388	47.49026	27.88450	Movila Măgura		
+MD-NI	429	47.21692	28.08334	Dealul Bălănești	Bălănești Hill	
+MD-OR	106	47.37520	28.88870	Stânca Mâgla		
+MD-SD	286	47.79596	28.60324	Dealul Golgota		
+ME-02	1594	42.10318	19.18860	Rumija		
+ME-03	2139	42.86664	19.69812	Crna Glava		
+ME-06	1748	42.39916	18.81844	Štirovnik		
+MG-A	1275	-16.83076	48.69352	Vohitrambo		
+MG-T	2643	-19.34928	47.24336	Ambatondrangahy		
+MK-03	1748	41.54080	22.87478	Огражденец	Ograzhdenets	
+MK-04	2601	41.00266	21.18320	Пелистер	Pelister	
+MK-14	1754	41.78052	22.50692	Лисец	Lisec	
+MK-23	1538	41.90408	22.73504	Чавка		
+MK-47	758	41.98610	21.79822	Голик		
+MK-69	861	41.89890	21.83634	Градиште (861)		
+MK-76	2747	41.99202	20.79824	Титов Врв		
+MK-82	1653	42.19140	21.44514	Рамно (1653)		
+ML-2	647	12.32316	-8.93320	Mont Fouyen		
+ML-3	622	10.36726	-6.96936	Mougourikourou		
+ML-5	1153	15.25702	-1.66736	Hombori Tondo		
+ML-8	735	19.87976	2.84150	Adrar Ti-n-Zaouâtene		
+MM-01	3841	25.73988	95.03750	Saramati	Mount Saramati	
+MM-02	133	18.76894	95.27492	မှန်ပြတောင်		
+MM-03	1493	19.86888	94.41098	Nat Yae Kan Mountain		
+MM-04	2030	22.94658	96.56372	ကြေးနီကြေးနီတောင် ၆၇၃၃ ပေ		
+MM-05	2071	13.46622	98.80520	မြင်းမိုရ်လက်ခတ်တောင်	Myin mo let kat Taung	
+MM-11	5881	28.32796	97.53498	ခါကာဘိုရာဇီ	Hkakabo Razi	
+MM-13	1367	19.07632	96.68654	New Year Mountain နှစ်သစ်ကူးတောင်	New Year Mountain	
+MM-14	3053	21.23386	93.90256	နတ်မတောင	Nat Ma Taung	Nat Ma Taung
+MM-16	1669	19.92332	94.29848	Pauksa Mountain		
+MM-17	2651	22.64230	98.07444	လွိုင်လန်း 莱良山	Loi Leng	
+MN-039	2362	48.76202	109.01084	Бурхан Халдун	Burkhan Khaldun	
+MN-043	4090	46.61754	93.59424	Сутай хайрхан уул	Sutai Mountain	
+MN-046	3633	49.69874	91.35686	deglii tsagaan munh tsast uul		
+MN-047	2799	48.46576	107.41278	Асралт хайрхан		
+MN-049	2200	48.65724	107.33062	Чин чулуу уул, 2233.1м		
+MN-051	1778	45.47238	114.58902	Shiliin Bogd		
+MN-053	2825	43.63446	103.77900	Dund Saikhany Nuruu	Middle Beauty	
+MN-055	3600	44.89448	101.57896	Мянган ямаат		
+MN-057	4008	47.60834	97.55250	Отгонтэнгэр		
+MN-059	1247	45.72852	107.75818	Хар тэвшийн уул		
+MN-063	1695	46.25550	108.77430	Оцол уул		
+MN-065	3802	44.79916	95.23994	Аж богд уул	Aj Bogd	
+MN-067	2139	48.16520	103.21950	Mogod Uul		
+MN-073	3179	47.05622	101.36570	Suvarga Khayrkhan Uul		
+MN-1	2256	47.80838	107.00270	Цэцээ Гүн	Tsetsee Gun	
+MO-M	171	22.12066	113.56130	疊石塘山 Alto de Coloane	Coloane Alto	
+MR-01	411	16.50780	-7.13850	Ṭarf Issîl		
+MR-02	415	16.30380	-10.52390	Gleïb el Ghabra		
+MR-03	606	16.96388	-11.75142	Taghâdet Irîji		
+MR-04	168	16.04654	-12.36142	Tarf Toukôbra		
+MR-06	117	18.36238	-13.01810	Agoueïda Dbech		
+MR-07	718	20.61092	-12.75196	Teniaggoûri		
+MR-08	188	21.25246	-14.54090	Guelb Tâkoûst	Guelb Takoust	
+MR-11	915	22.65100	-12.57442	Kedia d'Idjil فدية الجيل	Kediet ej Jill	
+MR-12	257	20.82606	-14.48372	Aboulaï		
+MR-NKC	4	18.11700	-15.97974	Nibrech نيبرش	Nibrech	
+MS-A	915	16.70938	-62.17900	Soufrière Hills		
+MU-BL	828	-20.40880	57.40770	Piton de la Petite Rivière Noire	Black River Peak	
+MU-RO	389	-19.70656	63.44662	Mont Limon		
+MV-01	5	-0.68808	73.18842	Mount Villingili		
+MW-C	2134	-14.33832	34.33118	Dedza Mountain		
+MW-N	2506	-10.43822	33.87754	Nganda Peak		
+MW-S	3002	-15.94944	35.59290	Sapitwa		
+MX-AGU	2978	22.27422	-102.60730	Cerro de La Ardilla		
+MX-BCN	3096	30.99268	-115.37506	Picacho del Diablo		
+MX-BCS	2077	23.53910	-109.95482	Sierra de la Laguna		
+MX-CHH	3300	25.95600	-107.04744	Cerro Mohinora		
+MX-CHP	4060	15.13248	-92.10842	Tacaná		
+MX-COL	2550	19.39462	-103.90588	Cerro Grande		
+MX-DIF	3930	19.20728	-99.25808	Ajusco		
+MX-DUR	3355	23.20432	-104.94536	Cerro Gordo		
+MX-GRO	3550	17.46896	-100.13716	Cerro Teotepec		
+MX-GUA	3340	20.93340	-100.18028	El Zamorano		
+MX-HID	3380	19.77134	-98.24752	Cerro La Peñuela		
+MX-JAL	4330	19.56334	-103.60830	Nevado de Colima		
+MX-MEX	5452	19.02340	-98.62344	Popocatépetl		
+MX-MIC	3840	19.41662	-102.31894	Pico de Tancítaro		
+MX-MOR	5452	19.02340	-98.62344	Popocatépetl		
+MX-NAY	2340	21.44320	-104.73216	Volcán de Sangangüey		
+MX-NLE	3721	24.87406	-100.23374	Cerro El Potosi		
+MX-OAX	3720	16.21162	-96.19514	Cerro Nube Flane		
+MX-PUE	5636	19.03032	-97.26982	Pico de Orizaba		
+MX-QUE	3225	19.97386	-100.13074	Cerro de Altamirano		
+MX-SLP	3180	23.66670	-100.88718	Cerro Grande		
+MX-TAB	259	17.68562	-92.57684	Cerro del Tortuguero		
+MX-TLA	4420	19.23096	-98.03216	Malinche		
+MX-VER	5636	19.03032	-97.26982	Pico de Orizaba		
+MX-ZAC	3091	24.57634	-101.10458	Cerro El Refugio		
+MY-01	1276	2.37322	102.60788	Gunung Ledang	Mount Ophir	
+MY-07	833	5.42710	100.25238	Western Hill		
+MY-08	2183	4.68972	101.29724	Gunung Korbu		
+MY-11	1519	5.42458	102.58912	Gunung Lawit		
+MY-12	4095	6.07506	116.55870	Gunung Kinabalu	Mount Kinabalu	
+MY-13	2420	3.90526	115.48860	Mount Murud		
+MZ-A	1470	-13.30292	35.34538	Matama		
+MZ-B	2436	-19.77622	33.06256	Monte Binga		
+MZ-G	474	-23.44400	31.54702	Shilowa		
+MZ-L	472	-26.52688	32.13492	Monte Alto		
+MZ-N	633	-15.97700	38.99166	Monte Muti		
+MZ-Q	2419	-15.35682	37.05978	Monte Namuli	Mount Namuli	
+MZ-S	1863	-18.40502	34.10590	Gogogo		
+MZ-T	1430	-14.91438	33.59328	Monte Furancungo		
+NA-CA	935	-18.07586	24.01870	Poqwer pole		
+NA-ER	2573	-21.14854	14.57758	Königstein		
+NA-HA	2202	-27.18048	18.72886	Schroffenstein		
+NA-KA	2202	-27.18048	18.72886	Schroffenstein		
+NA-KH	2479	-22.65062	17.17910	Moltkeblick		
+NA-KU	2065	-17.19964	13.02056	Omavanda		
+NA-OD	2286	-21.20318	16.71190	Omatako Mountain (North)		
+NA-OH	1746	-22.23674	18.10428	Ozombaheberg		
+NA-OS	1416	-18.87708	14.50418	Mount Starkberg		
+NA-OT	1875	-19.44220	17.71084	Zamst		
+NE-1	2022	17.83910	8.72058	Idoûkâl-n-Taghès		
+NE-4	487	13.27580	7.61722	Kobadié		
+NE-5	672	15.48630	5.77380	I-n-Touhount		
+NE-6	329	14.17972	0.94694	Loa		
+NE-7	624	14.92310	8.72640	Karkarno		
+NE-8	255	13.49560	2.06028	Les 3 Soeurs de Harobanda		
+NG-AD	2042	8.40000	11.78332	Mount Dimlang		
+NG-AN	382	6.02460	7.05114	Anambra State Highest Point		
+NG-BA	1422	10.12476	9.22152	Ziem Peak		
+NG-BE	732	6.78334	9.65000	Tyankper		
+NG-BO	833	10.54196	12.14328	Kwa-Tila Hill		
+NG-ED	305	7.13774	6.57044	Ivianopodi Hill		
+NG-EK	506	7.45972	5.21636	Olosunta Hill		
+NG-EN	592	6.58958	7.40794	Hilltop (Enugu State Highest Point)		
+NG-FC	936	9.08332	7.53414	Aso Rock		
+NG-GO	1294	9.74270	11.29692	Tangale Peak		
+NG-KD	1196	9.25166	8.54952	Ningishi Hill		
+NG-KN	534	12.00930	8.50698	Dala Hill		
+NG-KO	598	7.54660	6.47220	Eganyi Hill		
+NG-KW	324	8.51078	4.59474	Ori Oke Basin, Basin Road, Ilorin, Nigeria		
+NG-NA	940	8.80000	8.40000	Dutsin Wana		
+NG-NI	325	10.19186	6.29064	Tsaunin Kadunduru		
+NG-ON	914	7.09978	5.08258	Idanre Hill		
+NG-OY	473	8.66666	3.41664	Iganne Hill		
+NG-PL	1759	9.92314	9.05944	Shere Hills (Jos Plateau Highest Point)		
+NG-SO	337	13.13336	5.73334	Metsin Kai Hill		
+NG-TA	2419	7.03574	11.71474	Chappal Waddi (Nigeria's Highest Point)		
+NI-AS	713	11.31920	-84.08008	Cerro Chiripa		
+NI-CA	614	11.65460	-86.15874	Cerro La Pitilla		
+NI-CI	1745	12.70352	-87.00622	Volcán San Cristóbal	San Cristóbal Volcano	
+NI-CO	972	12.25550	-85.30352	Cerros Margarita		
+NI-GR	1325	11.82732	-85.95994	Volcán Mombacho		
+NI-JI	1715	13.58178	-85.69314	Cerro Kilambé		
+NI-RI	1610	11.53900	-85.62258	Volcán Concepción		
+NI-SJ	626	11.08104	-84.11484	Cerro La Guinea		
+NL-BQ1	241	12.27388	-68.39934	Mount Brandaris		
+NL-BQ2	870	17.63406	-63.23696	Mount Scenery		
+NL-BQ3	600	17.47660	-62.95994	Mazinga		
+NL-DR	63	52.78564	6.52192	Dak van Drenthe		
+NL-FR	45	53.29592	5.05684	Vuurboetsduin		
+NL-GE	110	52.03806	5.99898	Signaal Imbosch		
+NL-GR	32	53.24010	6.59328	Kardingebult		
+NL-LI	323	50.75348	6.02126	Vaalserberg		
+NL-NB	60	51.45042	5.57514	Dak van Brabant	Roof of Brabant	
+NL-NH	55	52.71174	4.67958	Catrijper Nok		
+NL-OV	85	52.32336	6.95584	Tankenberg		
+NL-UT	69	52.00806	5.48294	Amerongse Berg		
+NL-ZE	38	51.69592	3.69700	Theunessehil		
+NL-ZH	37	52.19266	4.40298	Vlaggeduin		
+NO-01	331	59.70822	11.35730	Viktjernhøgda		
+NO-02	825	60.48020	10.91244	Bjønnåsen		
+NO-05	2469	61.63648	8.31244	Galdhøpiggen		
+NO-06	1933	60.60742	7.78254	Folarskardnuten		
+NO-08	1883	59.85420	8.64926	Gaustatoppen		
+NO-14	2405	61.46122	7.87196	Storen		
+NO-15	1999	62.21472	7.69436	Pyttegga		
+NO-16	1862	62.36854	9.39628	Namnlauskollen		
+NO-18	2277	71.08220	-8.17776	Beerenberg		
+NO-19	1834	69.46920	19.87872	Jiehkkevárri		
+NO-20	1191	70.17944	22.06306	Oksfjordjoekelen		
+NO-21	1713	79.01056	17.49092	Newtontoppen		
+NP-BA	7227	28.25636	85.51666	लाङटाङ लिरुङ	Langtang Lirung	
+NP-DH	8167	28.69760	83.48948	Dhaulagiri		
+NP-GA	8163	28.54998	84.55972	मनास्लु	Manaslu	
+NP-MA	7132	30.00580	80.92916	Api		
+NR-12	70	-0.53046	166.91692	Command Ridge		
+NZ-AUK	722	-36.19704	175.07874	Mount Hauturu		
+NZ-CIT	294	-44.05254	-176.54676	Maungatere Hill		
+NZ-GIS	1752	-37.91892	178.06074	Hikurangi		
+NZ-HKB	1724	-39.28280	176.37932	Kaweka		
+NZ-MWT	2797	-39.28944	175.56264	Tahurangi		
+NZ-NTL	781	-35.52520	173.51094	Te Raupua		
+NZ-STL	2723	-44.59456	168.01246	Mount Tūtoko		
+NZ-TAS	2340	-42.05152	172.68774	Mount Franklin		
+NZ-TKI	2518	-39.29608	174.06390	Taranaki Maunga		Monte Taranaki
+NZ-WGN	1571	-40.79814	175.45774	Pukeamoamo / Mitre		
+OM-BA	1490	23.63000	56.90000	قرن حرملي	Qarn Harmali	
+OM-BJ	2344	23.27256	57.78752	قرن الحمام	Qarn al Hammam	
+OM-BU	1295	24.42918	56.12380	Jabal Ghashnah جبل غشنة	Jabal Ghashnah	Jabal Ghashnah
+OM-DA	3009	23.23738	57.26380	جبل شمس	Jabal Shams	Dschabal Shams
+OM-MA	1963	23.17358	58.67662	Jabal Serin		
+OM-MU	2087	25.97632	56.23224	جبل الحريم	Jabal al Harim	Jabal Harim
+OM-SS	2211	22.60932	59.19198	Jebel Khadar		
+OM-WU	161	20.61000	56.59000	قرن السحمة	Qarn as Sahmah	
+OM-ZA	1426	23.59350	56.41794	Al Jabal al Abyad		
+OM-ZU	1405	17.12474	54.73958	Jabal Samhan		
+PA-1	3335	9.11622	-82.87442	Cerro Fábrega		
+PA-2	1185	8.60450	-80.12760	El Valle		
+PA-4	3474	8.80894	-82.54240	Volcán Barú	Baru Volcano	
+PA-6	939	7.72698	-80.84830	Loma El Montuoso		
+PA-7	845	7.56192	-80.51340	Cerro Quema		
+PA-9	1466	8.50458	-81.31536	Cerro Frionera		
+PE-AMA	4329	-6.85174	-77.87958	Cerro Tingo Chico		
+PE-ANC	6768	-9.10174	-77.62122	Huascarán Norte		
+PE-ARE	6425	-15.54644	-72.66180	Volcán Coropuna		
+PE-AYA	5505	-15.32358	-73.45030	Sara Sara		
+PE-CAJ	4100	-6.37376	-79.23714	Cerro Mishahuanga		
+PE-CAL	393	-12.07430	-77.23366	Cerro La Mina	La Mina Hill	
+PE-CUS	6384	-13.78908	-71.22990	Ausangate		
+PE-HUC	6635	-10.26862	-76.90556	Yerupajá		
+PE-ICA	2080	-14.86748	-74.83286	Cerro Blanco		
+PE-JUN	5750	-11.99284	-75.99332	Paryaqaqa		Nevado Pariacaca
+PE-LAL	3945	-8.44864	-77.30734	Garhuash		
+PE-LIM	5897	-12.25918	-75.95898	Nevado Ticlla		
+PE-MOQ	5672	-16.34886	-70.90202	Volcán Ubinas		
+PE-PAS	5721	-10.53056	-75.93234	Waqurunchu		
+PE-PIU	3601	-5.30670	-79.56330	Salumpite		
+PE-PUN	5852	-14.61324	-69.37994	Nevado Ananea Grande		
+PE-SAM	4262	-6.95280	-77.74368	Cerro Huayambamba		
+PG-EBR	2316	-5.18646	151.83502	Nakanai Mountains		
+PG-EHG	3615	-6.40500	145.31482	Mount Michael		
+PG-EPW	3852	-5.50774	143.04826	Mount Kumbepara		
+PG-ESW	1860	-4.93186	142.59220	Scharfe Mountain		
+PG-GPK	1584	-6.96792	144.67878	Mount Faveng		
+PG-MPL	4121	-6.31078	147.09024	Mount Sarawaget		
+PG-MRL	640	-2.14778	146.94132	Mount Dremsel		
+PG-NCD	176	-9.45584	147.16340	Burns Peak		
+PG-NIK	2340	-4.40040	152.93840	HP New Ireland		
+PG-NSB	2712	-5.90482	154.99510	Balbi		
+PG-SAN	3960	-4.99580	141.08246	Capella		
+PG-SHM	4368	-6.04318	143.88616	Mount Giluwe		
+PG-WBK	2334	-5.05096	151.33134	Ulawun		
+PH-00	28	14.68328	121.00002	Telero Hill		
+PH-03	2034	15.48102	120.12130	Mount Tapulao		
+PH-05	2460	13.25580	123.68582	Mount Mayon		
+PH-08	1346	11.65000	124.46180	Mount Naliwatan (Tres Marias Peak 3)		
+PH-09	1532	7.97458	123.22952	Mount Pinukis		
+PH-10	2938	8.11704	124.92388	Mount Dulang-Dulang		
+PH-13	1920	9.09646	125.70528	Mount Hilong-Hilong		
+PH-40	2169	14.06754	121.49232	Mount Banahaw		
+PH-41	2616	13.26238	120.99560	Mount Halcon		Monte Halcón
+PK-BA	3575	30.26666	67.30018	لوي سرنيکان	Loe sar Nekan	
+PK-KP	7708	36.25786	71.85046	ترچ میر	Tirich Mir	
+PK-PB	2153	33.85668	73.48200	Patriata		
+PK-SD	259	24.34050	70.73296	Karoonjhar Mountains		
+PL-KP	171	53.51506	17.71740	Wzgórze Wilhelma		
+PL-LD	406	51.20784	19.43430	Góra Kamieńska		
+PL-LU	386	50.47612	23.26810	Wapielnia		
+PL-MZ	408	51.17644	20.75532	Altana		
+PL-PK	1346	49.07478	22.72632	Tarnica		
+PL-PM	329	54.22398	18.12308	Wieżyca		
+PL-SK	614	50.88908	20.90594	Agata		
+PL-WN	312	53.55050	19.93990	Dylewska Góra		
+PL-WP	284	51.35396	17.88244	Kobyla Góra		
+PL-ZP	245	53.92288	16.79478	Pomorska Góra Piasku		
+PS-WBK	1020	31.56654	35.10298	הר חלחול	Mount Nabi Yunis	
+PT-07	653	38.73950	-7.58398	Ossa		
+PT-08	902	37.31560	-8.59644	Fóia		
+PT-11	666	39.17336	-9.04860	Montejunto		
+PT-12	1027	39.31350	-7.36054	São Mamede		
+PT-14	678	39.53580	-8.63664	Aire		
+PT-15	501	38.48080	-9.00058	Formosinho		
+PT-16	1416	41.92944	-8.29188	Serra do Soajo		
+PT-18	1381	40.97394	-7.98778	Montemuro		
+PT-20	2351	38.46872	-28.39928	Montanha do Pico	Mount Pico	Montaña del Pico
+PT-30	1862	32.75888	-16.94276	Ruivo		
+PW-010	32	6.91050	134.12922	Lighthouse Hill		
+PW-150	180	7.25914	134.44974	Ngeremdiu		
+PW-218	120	7.72442	134.61974	Cheleos		
+PW-350	75	7.01186	134.23534	Rois Kar		
+PY-10	456	-24.75268	-55.05496	Punto más alto del Departamento de Alto Paraná		
+PY-13	760	-22.77832	-56.20044	Cumbre del Cerro Sarambí "Punto más alto del Departamento de Amambay"		
+PY-14	475	-24.45688	-54.71744	Punto más alto del Departamento de Canindeyú		
+PY-2	426	-23.50398	-56.19400	Monte Aguaraymi "Punto más alto del Departamento de San Pedro"		
+PY-4	842	-25.90244	-56.15946	Cerro Tres Kandú		
+PY-5	424	-25.00120	-56.07032	Cumbre de la Serranía de San Joaquín "Punto más alto del Departamento de Caaguazú"		
+PY-6	407	-26.14258	-55.53088	Cerro Tupãsy		
+PY-7	463	-26.33700	-55.50598	Cumbre de la Cordillera de San Rafael "Punto más alto de los Departamentos de Caazapá e Itapúa"		
+PY-8	293	-26.90314	-56.78292	Cerro Santa Rosa "Punto más alto del Departamento de Misiones"		
+PY-9	574	-25.88694	-57.18720	Punto más alto del Departamento de Paraguarí		
+QA-RA	103	24.71998	51.04616	Qurayn Abu al Bawl		
+QA-WA	18	24.60696	51.35480	Lookout Hill		
+RO-AB	2130	45.54968	23.53672	Vârfu lui Pătru	Pătru's Peak	
+RO-B	88	44.43226	26.06248	Dealul Cotrocenilor		
+RO-BC	1664	46.63840	26.15770	Grindușul		
+RO-BN	2279	47.52590	24.88360	Ineu		
+RO-BT	596	47.49290	26.69748	Dealul Mare - Tudora		
+RO-BZ	1772	45.60274	26.41688	Penteleu		
+RO-CJ	1836	46.75920	22.79390	Vlădeasa		
+RO-IF	85	44.62028	26.25636	La Meriseanca		
+RO-IS	552	47.43534	26.75362	D Berezlogi		
+RO-MH	1466	45.02320	22.59806	Vârful lui Stan		
+RO-MM	2303	47.59720	24.63378	Pietrosul Rodnei		
+RO-NT	1907	46.95268	25.94674	Ocolașu Mare		
+RO-SJ	996	47.00774	22.90996	Magura Priei		
+RO-SV	2100	47.12504	25.18558	Pietrosul Călimani		
+RO-TL	467	45.20504	28.26336	Țuțuiatu		
+RO-TM	1382	45.66236	22.32186	Padeș		
+RO-TR	49	43.77814	24.82914	Magura Rusca Turcului		
+RO-VS	485	46.60442	27.44920	Dealul Mângăralei		
+RS-00	626	44.46574	20.56408	Космај	Kosmaj	
+RS-04	641	45.13724	21.41252	Гудурички врх	Gudurički vrh	
+RS-05	90	45.80546	19.09560	Вешала		
+RS-09	1346	44.13050	19.74018	Мали Повлен	Mali Povlen	
+RS-10	297	44.28756	20.98508	Караула		
+RS-11	1339	44.11162	21.69952	Бељаница	Beljanica	
+RS-16	1733	43.27694	19.83352	Катунић	Katunić	
+RS-17	1833	43.33930	20.27656	Јанков камен	Jankov kamen	
+RS-24	1922	42.52950	22.23050	Бесна кобила	Besna kobila	
+RU-AD	3238	43.79742	40.20972	Чугуш		
+RU-ALT	2490	50.77712	84.53452	Маяк Шангина		
+RU-AMU	2298	52.95172	134.65752	Город-Макит		
+RU-ARK	1549	75.17578	57.82596	Крузенштерна	Kruzenshtern	
+RU-AST	144	48.14270	46.85546	Большое Богдо		
+RU-BA	1640	54.25490	58.10402	Ямантау	Mount Yamantau	Yamantau
+RU-BEL	179	50.61612	36.60478	Гора Меловая		
+RU-BRY	187	53.24548	34.37362	Покровская гора		
+RU-BU	3491	51.71884	100.59706	Мунку-Сардык		
+RU-CE	4494	42.57396	45.31468	თებულოსმთა / Туьлой-Лам	Tebulosmta	
+RU-CHE	1406	54.82010	59.14870	Большой Нургуш	Bol'shoy Nurgush	
+RU-CHU	1887	67.81620	178.29476	Исходная		
+RU-CU	195	56.12128	47.73968	Государева гора		
+RU-IN	4452	42.67602	44.75628	Шан / შანი	Shan	
+RU-KAM	4835	56.05642	160.64230	Ключевская Сопка	Klyuchevskaya Sopka	Kliuchevskói
+RU-KB	5642	43.35242	42.43784	Эльбрус Западный	Mount Elbrus (West Summit)	
+RU-KC	5642	43.35242	42.43784	Эльбрус Западный	Mount Elbrus (West Summit)	
+RU-KDA	3346	43.67230	40.57722	Цахвоа		
+RU-KEM	2178	53.83918	89.23532	Верхний Зуб		
+RU-KGD	222	54.42240	22.54722	гора Дозор		
+RU-KHA	2934	62.39704	141.32736	Берилл		
+RU-KHM	1895	65.03498	60.11410	Народная	Mount Narodnaya	Monte Narodnaya
+RU-KIR	337	58.67386	53.48160	Краснояр		
+RU-KK	2930	51.73136	89.40604	Карагош		
+RU-KL	222	45.64428	44.57726	Шаред		
+RU-KLU	263	54.97868	35.27258	Шатринская гора		
+RU-KO	1803	65.06474	60.19226	Карпинского		
+RU-KOS	284	58.83448	42.09676	Шарья		
+RU-KR	577	66.14308	30.24412	Нуорунен		
+RU-KRS	208	50.97876	35.39758	Юрова Гора		
+RU-KYA	2891	53.89264	96.01162	Грандиозный		
+RU-LEN	292	60.47978	35.17580	Гапсельга		
+RU-MAG	2293	62.18732	149.20888	пик Билибина		
+RU-MO	147	54.30548	43.85638	Ошка-панда		
+RU-MOS	310	55.48876	35.48960	Замри-гора		
+RU-MOW	310	55.48876	35.48960	Замри-гора		
+RU-MUR	1201	67.72500	33.47500	Юдычвумчорр		
+RU-NEN	423	69.42798	62.20814	Мореиз		
+RU-NGR	288	57.57836	32.91048	Ореховна		
+RU-NIZ	157	56.45178	43.04830	Хрящевая		
+RU-NVS	494	54.71392	84.34120	Пихтовый гребень	Pikhtovy greben (Fir crest)	
+RU-OMS	175	56.66772	74.92732	Local H.P. (175)		
+RU-ORE	596	52.44132	56.26948	Ямантау		
+RU-PER	1445	61.13172	58.93052	Тулымский камень (главная вершина)	Tulymsky stone (main peak)	
+RU-PRI	1932	47.26094	137.02730	г. Аник		
+RU-PSK	339	56.85066	29.38330	Липницкая		
+RU-ROS	262	48.05524	40.29434	Курган Савельев	Kurgan Savel'yev	
+RU-RYA	210	53.78056	39.47642	Зелёная гора		
+RU-SA	3003	65.17736	146.01092	Победа	Peak Pobeda	
+RU-SAK	2339	50.85772	155.55738	Алаид	Alaid	Alaid
+RU-SAM	381	53.43834	49.83470	Наблюдатель		
+RU-SE	5015	42.69634	44.51186	დასავლეთ მყინვარწვერი	Western Kazbegi	
+RU-SMO	256	54.80458	32.06926	Печерская гора		
+RU-SPE	176	59.69788	30.13358	Ореховая гора	Hazel Hill	
+RU-STA	1598	43.81804	42.66446	Университетская		
+RU-SVE	1569	59.63190	59.13468	Конжаковский Камень		
+RU-TA	325	54.86208	52.59484	Бишмунча		
+RU-TAM	131	52.72676	41.53800	Вшивая горка		
+RU-TOM	139	59.78904	76.81128	Local H.P. (139)		
+RU-TUL	293	53.44354	37.46568	Высшая точка Среднерусской возвышенности	Central Russian Highland high point	
+RU-TVE	346	57.28660	33.94920	Макушка Валдая	Makushka Valdaya	
+RU-TY	3970	50.27964	90.11968	Монгун-Тайга		
+RU-TYU	1895	65.03498	60.11410	Народная	Mount Narodnaya	Monte Narodnaya
+RU-UD	298	57.14332	52.70742	Эрестемский Мыс		
+RU-ULY	364	53.92282	46.74280	Local H.P. (364)		
+RU-VGG	358	50.57080	45.14498	Серпокрыловская		
+RU-VOR	174	50.46520	40.94618	гора Протасова		
+RU-YAN	1472	66.72000	64.39166	Пайер		
+RU-YAR	292	57.09444	38.59390	Тархов холм		
+RU-YEV	1013	48.45850	131.55252	Царь		
+RU-ZAB	3073	56.86424	117.57692	пик БАМ	Pik BAM	
+RW-01	2041	-1.88534	30.01612	Mount Jali		
+RW-02	1581	-2.23274	30.41786	Sake		
+RW-03	4507	-1.50614	29.45036	Mount Karisimbi		
+SA-01	1400	24.63444	42.71784	جبل القطار		
+SA-02	2611	20.77962	40.79810	خشم الحمار		
+SA-03	2318	23.97666	39.28244	جبال ورقان	Jibal Wirqan	
+SA-05	1400	24.72916	42.68656	جبل شعبا		
+SA-07	2580	28.65470	35.30522	جبل اللوز	Jabal al Lawz	
+SA-08	1070	31.22494	38.53248	جبل لس	Jabal Liss	
+SA-09	2500	17.45692	43.06072	جبل الصليل	Mount Al-Salil	
+SA-11	2399	20.06186	41.41090	ضليع الخربه		
+SA-12	1653	29.16618	35.46054	الظهر		
+SA-14	3015	18.27530	42.36706	Soudah		
+SB-GU	2335	-9.70372	160.06070	Mount Popomanaseu		
+SB-ML	323	-9.54900	161.47968	Eupwei Mountain(Small Malaita Highest Mountain)		
+SB-TE	923	-11.64538	166.88552	Mount Banie		
+SC-15	725	-4.48270	55.22208	Mont Dauban		
+SD-DE	3042	12.93824	24.23562	Marrah		
+SD-DN	2351	13.83224	24.31412	Jebel Gurgei	Jabal Gurgei	
+SD-DW	1204	14.00236	23.44580	Jabal ‘Utash	Jabal `Utash	
+SD-GD	906	12.95000	36.01666	Ḩajar Tugula	Hajar Tugula	
+SD-GZ	537	14.82204	33.74388	جبل اللبيتور	Jabal al Lebaitor	
+SD-KH	594	16.25540	32.61324	Jabal ar Rawyān	Jabal er Rawyan	
+SD-KN	1451	12.45334	30.67898	جبل الداير	Jebel Dair	
+SD-KS	1457	11.99494	31.06444	Jabal Tōrai	Jabal Torai	
+SD-NB	1313	9.58334	34.05000	Jabal Shafa		
+SD-NR	812	20.62166	33.06222	Jabal Abū Siha	Jabal Abu Siha	
+SD-NW	476	14.16720	32.10860	جبل العرشكول	Jabal al `Arashkol	
+SD-RS	2780	17.55600	38.00670	جبل هامويت	Jabal Hamoyet	
+SE-AB	111	59.13698	18.01602	Tornberget		
+SE-AC	1768	65.89232	15.26938	Norra Sytertoppen		
+SE-BD	2097	67.90488	18.52870	Kebnekaise nordtoppen		
+SE-E	328	57.76822	15.24206	Stenabohöjden		
+SE-F	377	57.50038	14.46990	Tomtabacken		
+SE-I	70	57.68364	18.65116	Klintskog		
+SE-O	361	57.78430	13.55044	Galtåsen		
+SE-S	701	60.89740	12.74204	Granberget		
+SE-W	1204	62.12072	12.45130	Storvätteshågna		
+SE-X	711	61.63738	14.62560	Stora Korpmägg		
+SE-Y	594	63.80654	17.63598	Solbergsliden		
+SE-Z	1796	62.90416	12.45262	Helagsfjället		
+SG-04	45	1.38396	103.98358	Temple Hill		
+SH-AC	859	-7.95144	-14.34286	The Peak	Green Mountain	
+SH-HL	1986	-15.90660	-5.70058	Sugar Loaf		
+SH-TA	2060	-37.11170	-12.28870	Queen Mary's Peak		
+SI-046	2244	46.26628	13.65892	Krn		
+SI-061	794	46.05198	14.71042	Janški hrib		
+SI-129	1220	46.08834	15.07416	Kum		
+SI-178	985	46.59888	15.47558	Kolarjev vrh		
+SK-BC	2046	48.93640	19.64026	Ďumbier		
+SK-BL	759	48.41696	17.21860	Vysoká		
+SK-KI	1477	48.77366	20.20676	Stolica		
+SK-NI	943	48.71208	18.01310	Panská javorina		
+SK-PV	2655	49.16404	20.13406	Gerlachovský štít		
+SK-TA	767	48.52346	17.39270	Záruby		
+SK-TC	1346	48.62468	18.63482	Vtáčnik		
+SK-ZI	2494	49.16284	20.00004	Kriváň		
+SL-E	1155	8.56182	-10.77702	Kerekonko		
+SL-N	1950	9.22710	-11.11568	Loma Mansa		
+SL-S	827	8.46540	-11.62834	Kangari		
+SL-W	735	8.42276	-13.23106	Sugar Loaf		
+SN-DB	18	14.72426	-16.57640	ROUTES		
+SN-FK	10	13.91866	-16.68116	Amas coquiller de Falia		
+SN-KE	436	12.72876	-12.36100	Boisso Konko		
+SN-MT	72	15.50758	-13.23044	Hairé Gana		
+SN-TC	96	14.84536	-12.50362	Aire Badi		
+SN-TH	12	14.15650	-16.82596	Amas coquiller de Fadiouth		
+SO-BK	442	4.04744	43.35112	Buur Cadooy		
+SO-BR	2048	11.34770	49.72802	Karkoor		
+SO-BY	631	2.36000	42.95426	Juqalan		
+SO-GE	908	2.76748	41.87114	Lafa Gari		
+SO-HI	318	4.73334	45.81666	Buuraha Daba Labi		
+SO-JH	51	-0.74600	42.19230	Tangaashe		
+SO-MU	170	7.40996	49.29512	Galxagar		
+SO-NU	798	8.15836	48.12838	Buur Libaax		
+SO-SD	245	2.99550	46.03010	Gees Cad		
+SR-SI	1230	3.68260	-56.53544	Julianatop		Juliana Top
+SS-BN	789	8.95346	26.15126	Velele		
+SS-BW	1110	8.63560	24.56168	Gabir		
+SS-EC	1446	3.89950	30.90434	Karakodo		
+SS-EE	3187	3.94612	32.91028	Mount Kinyeti		Kinyeti
+SS-JG	910	6.22120	33.96108	Maruwa		
+ST-P	948	1.57938	7.38202	Pico do Príncipe		
+ST-S	2024	0.26902	6.54130	Pico de São Tomé		Pico Santo Tomé
+SV-CA	850	13.87248	-88.61578	Cerro el Cutuco		
+SV-SM	2129	13.43202	-88.27174	Chaparrastique		
+SV-UN	1449	13.28030	-87.82926	Volcán de Conchagua		
+SV-US	1640	13.46756	-88.42698	El Tigre		
+SY-DI	1151	33.53342	36.27330	قمة قاسيون	Mount Kassioun	
+SY-DR	1127	33.06286	35.99196	تل الحارة	Tell al-Hara	
+SY-DY	630	36.21636	39.97794	البيضاء	Al Bayda'	
+SY-HA	869	36.43078	40.35234	جبل السوسة	Jabal as Susah	
+SY-ID	900	35.73136	36.48142	تل النبي أيوب	Tall an Nabi Ayyub	
+SY-RA	809	35.33392	39.22108	جبل تلتة وات غربي	Jabal Tlete Ouate Gharbi	
+SY-SU	1793	32.66752	36.71918	تل قينية	Tall Qieneia	
+SY-TA	1147	35.10700	36.17620	قمة جبل المولى حسن	Mulla Hasan	
+SZ-MA	1147	-26.65330	31.29420	Makungutsha Summit		
+SZ-SH	1001	-27.00910	31.56390	Nguteni		
+TD-BG	316	13.16958	16.64898	Hadjer Sayal		
+TD-BO	3445	19.79222	18.54644	إيمي كوسي Emi Koussi	Emi Koussi HP	
+TD-CB	312	11.28590	15.50938	Gué		
+TD-GR	1613	11.90272	18.19156	Mont Guéra		
+TD-KA	360	15.11378	13.98590	Féré		
+TD-LR	1035	7.59480	15.87990	Mont Koumbala		
+TD-MC	607	10.31610	17.91040	Dar		
+TD-ME	533	9.86410	15.11540	Monts Daoua		
+TD-MO	480	8.88400	14.91106	Goueylaou		
+TD-OD	1039	13.90428	21.85832	Hadjer Aouno		
+TD-SA	860	11.47110	19.16960	Hadjer Apgouroun		
+TD-TI	3296	21.04032	16.47352	Toussidé		
+TD-WF	1259	14.34554	21.65630	Hadjer Niéré		
+TG-C	412	9.06538	1.04122	Hodei		
+TG-P	987	6.87216	0.74818	Mont Agou		
+TG-S	515	10.66428	0.01994	Mont Bikoro		
+TH-16	644	14.96170	100.71032	ยอดเขาวงพระจันทร์	Wong Prachan Mountain	
+TH-18	130	15.20686	100.14684	เขาพลอง		
+TH-20	305	13.18944	100.95024	เขาฉลาก	Khao Chalak	
+TH-22	1369	13.06122	102.15518	เขาสอยดาวเหนือ	Khao Soi Dao Nuea	
+TH-23	744	12.02294	102.34010	เขาสลักเพชร	Khao Salak Phet	
+TH-24	192	13.61830	101.35828	เขาดงยาง	Dong Yang	
+TH-27	366	13.91214	102.65542	เขาอีด่าง		
+TH-30	1351	14.38804	101.42504	เขาร่ม	Khao Rom	
+TH-31	366	14.53158	102.93944	เขาพนมรุ้ง		
+TH-33	291	14.64290	104.49264	เขาภูฝ้าย	Khao Phu Fai	
+TH-34	220	15.63614	105.27686	ภูหล่น		
+TH-36	1260	16.64422	101.68232	ภูผาจิต	Phu Pha Chit	
+TH-38	396	18.19520	103.83578	Phu Tok Yai		
+TH-46	434	16.72076	103.96500	Phu Pha Lot		
+TH-47	433	17.21724	103.90092	ภูถ้ำขาม	Phu Tham Kham	
+TH-50	2565	18.58848	98.48746	ดอยอินทนนท์, Doi Inthanon	Doi Inthanon	
+TH-55	1980	19.12826	101.05990	ดอยภูคา	Doi Phu Kha	
+TH-58	1996	19.37064	98.33092	ดอยจิกจ้อง	Doi Chikchong	
+TH-60	375	15.32288	100.40148	เขาชอนเดื่อ	Khao Chon Duea	
+TH-61	628	15.01754	99.47588	เขาวง	Khao Wong	
+TH-64	1244	16.87018	99.66318	ยอดภูกา	Khao Phu Ka - Sunset Viewpoint	
+TH-66	180	16.28486	100.55950	เขาเจ็ดลูก	Khao Chet Luk	
+TH-70	1116	13.59846	99.17344	ခေါက်ဟွမ်နွိုင်း	Khao hwan noi	
+TH-71	1671	15.09236	98.66340	เขาใหญ่	Khao Yai	
+TH-72	1123	15.00042	99.30340	เทวดา	Thewada	
+TH-76	1455	12.82484	99.21066	ပလန်းတောင်	Pa lan Taung	
+TH-77	1345	12.43150	99.42602	ခေါက်ရိုင်တောင်	Khao yai Taung	
+TH-80	1800	8.49444	99.74060	เขาหลวง	Khao Luang	
+TH-81	1380	8.27936	98.93378	เขาพนมเบ็ญจา	Khao Phanom Bencha	
+TH-82	514	8.44354	98.51328	เขาช้าง	Khao Chang	
+TH-83	274	7.89892	98.39550	เขาโต๊ะแซะ	Khao To Sae	
+TH-84	1540	8.83326	99.49436	Khao Nong		
+TH-96	793	5.81204	101.65850	Gunung Ulu Kaho		
+TJ-GB	7495	38.94302	72.01558	Қуллаи Исмоили Сомонӣ	Ismoil Somoni	
+TL-BA	2372	-8.64152	126.59656	Monte Matebean Mane	Mount Matebean Mane	
+TL-BO	1736	-9.06666	125.25000	Lakus		
+TL-CO	1663	-9.21306	125.14528	Foho Taroman		
+TL-DI	633	-8.27778	125.55612	Pulau Atauro		
+TL-LA	873	-8.55706	126.80480	Knua Libahira		
+TL-MT	1378	-8.73174	125.90700	Mt Maubere		
+TL-VI	18	-8.94444	126.39562	Raitahu Mud Volcano		
+TM-L	1695	37.99332	66.55520	Gyzylgaradepe		
+TN-11	57	36.78084	10.18554	جبل الخروبة		
+TN-13	795	36.60580	10.33612	جبل الرصاص		
+TN-14	244	36.87420	10.05926	جبل عمار		
+TN-21	602	36.48548	10.37698	Djebel Merlia		
+TN-22	1295	36.35192	10.11216	Djebel Zaghouan		
+TN-23	511	37.12464	9.65322	جبل إشكل	Jabal Ishkul	
+TN-32	1150	36.52150	8.31272	استاتير		
+TN-33	1271	35.74388	8.38020	مائدة يوغرطة	Jugurtha Tableland	
+TN-34	1268	36.05958	9.60850	جبل برقو		
+TN-41	971	35.56296	9.59746	trozza mountain		
+TN-42	1544	35.20666	8.68322	جبل الشعانبي		
+TN-71	1163	34.66220	8.25484	Djebel Zerga		
+TN-72	240	34.07710	8.48538	Jabal al Murrah		
+TN-73	266	32.81396	9.43486	الميدة		
+TN-83	575	32.93234	10.25794	Djebel Telila		
+TO-01	305	-21.42128	-174.91090	Hehu		
+TO-02	370	-19.73172	-175.07110	Lofi'a		
+TO-03	169	-15.58346	-175.62514	Makotu		
+TO-04	25	-21.15610	-175.23938	Mata ki 'Eua		
+TO-05	540	-18.80388	-174.64824	Late		
+TR-02	2535	38.12518	38.47104	Türkdağı Tepesi		
+TR-04	5137	39.70194	44.29840	Ağrı Dağı	Mount Ararat	Monte Ararat
+TR-05	2055	40.81534	35.87678	Akdağ		
+TR-07	3069	36.60542	30.12068	Kızlarsivrisi Dağı		
+TR-08	3931	40.83548	41.16132	Kaçkar Dağı		
+TR-09	2302	37.73236	28.87792	Babadağ		
+TR-10	1810	39.36262	28.40116	Çaldoğrusu Tepesi		
+TR-11	1750	39.79778	29.81102	Kaletepe		
+TR-12	2926	39.44508	40.98366	Kanatlı Dağı		
+TR-13	4058	38.92654	42.82770	Süphan Dağı	Mount Suphan	
+TR-14	2355	40.51524	31.87100	Köroğlu Dağları		
+TR-15	2304	37.46780	30.32450	Kestel Dağı		
+TR-16	2543	40.07052	29.22200	Uludağ		
+TR-19	2061	41.00240	34.40442	Kös Dağı		
+TR-20	2527	37.67848	29.28486	Honaz Dağı	Mount Honaz	Monte Honaz
+TR-21	2783	38.59708	41.27522	Andok Tepesi		
+TR-22	518	41.90890	26.82922	Yelcik Tepe		
+TR-23	2611	38.63758	40.14760	Akdağ		
+TR-24	3439	39.53594	39.54056	Akbaba Tepesi		
+TR-26	1833	39.43132	30.38646	Türkmendağı		
+TR-30	4135	37.48568	44.00454	Uludoruk Dağı		
+TR-31	2199	36.81424	36.37504	Harmankaya Tepe		
+TR-32	2986	37.65624	31.29292	Dedegöl Dağı		
+TR-34	537	40.93152	29.25454	Aydos Dağı		
+TR-35	2154	38.32330	28.10192	Bozdağ		
+TR-36	3255	40.02480	43.19928	Aşıkdede Tepesi		
+TR-37	2587	41.09988	33.86328	Ilgaz Dağı		
+TR-38	3917	38.53196	35.44896	Erciyes Dağı		
+TR-39	1031	41.78306	27.62000	Mahya Dağı		
+TR-40	1795	39.27462	33.95950	Kalkanlı Dağı		
+TR-41	1601	40.64258	30.10132	Kartepe		
+TR-42	3433	37.34536	34.35932	Aydos Dağı		
+TR-43	2312	38.93304	29.70974	Murat Dağı		
+TR-46	3071	38.02762	37.48464	Nurhak Dağı		
+TR-47	1400	37.56972	41.78246	Akça Dağ		
+TR-48	2421	36.86930	29.31042	Karkın Dağı		
+TR-49	3185	39.35970	41.38232	Dağkale Tepesi		
+TR-50	1982	38.45290	34.62826	Erdaş Dağı		
+TR-54	1449	40.55884	30.53346	Göktepe		
+TR-56	3634	38.06004	42.95314	Kepçe Dağı		
+TR-59	903	40.78560	27.29676	Uçaktaşı Tepe		
+TR-63	1957	37.71142	39.82904	Karacadağ		
+TR-65	3664	38.20270	43.64462	Başet Tepesi		
+TR-67	1020	41.26330	32.10908	Gerensivri Tepesi		
+TR-68	3256	38.12652	34.16512	Hasan Dağı		Monte Hasan
+TR-69	3355	40.51932	40.46088	Demirkapı Tepesi		
+TR-70	2690	37.17466	34.04300	Bolkardede Tepe		
+TR-71	1740	39.79746	33.72772	Dinek Dağı		
+TR-72	2974	38.38256	41.54260	Mereto Dağı		
+TR-73	3318	37.40392	43.31786	Gönherç Dağı		
+TR-76	5137	39.70194	44.29840	Ağrı Dağı	Mount Ararat	Monte Ararat
+TR-77	950	40.54426	28.91838	Taz Dağı		
+TR-78	1993	41.08814	32.45386	Kel Tepe		
+TR-80	2448	37.34848	36.51560	Düldül Dağı		
+TT-CTT	278	10.38342	-61.37300	Maharabe Hill		
+TT-DMN	565	10.74310	-61.51416	Mal d'Estomac		
+TT-ETO	469	11.30570	-60.54868	Pigeon Peak		
+TT-PED	130	10.08872	-61.46484	Morne Diablo Mud Volcano		
+TT-SIP	56	10.06526	-61.61588	Erin Bouffe Mud Volcano		
+TT-TUP	940	10.72956	-61.24356	El Cerro del Aripo		
+TW-KIN	253	24.46164	118.41768	太武山	Taiwushan	
+TW-PEN	58	23.56694	119.47704	外垵山		
+TW-TPE	1118	25.17070	121.55344	七星山	Qixingshan	
+TW-TXG	3886	24.38340	121.23180	雪山主峰	Xueshan	Xueshan
+TZ-01	4562	-3.24344	36.74978	Mount Meru		
+TZ-04	1905	-7.75074	35.62598	Unnamed		
+TZ-05	1468	-1.74750	30.99958	octavian's home		
+TZ-09	5895	-3.07640	37.35400	Uhuru Peak		
+TZ-12	699	-10.05022	39.11664	Tendaguru		
+TZ-13	1684	-1.84870	33.80956	Kihuzu Hill		
+TZ-14	2961	-9.11762	33.66454	Rungwe		
+TZ-16	2656	-7.09082	37.62090	Lukwangule peak		
+TZ-21	1448	-10.91806	35.29652	Mount Mara		
+TZ-23	1475	-5.41528	34.73694	Issuna		
+TZ-24	1207	-5.63168	32.75680	Kidugalo hill Sikonge		
+TZ-25	2290	-4.73074	38.23312	Sungwi		
+TZ-26	3420	-4.43376	35.40168	Mt Hanang		
+TZ-28	1090	-6.47468	30.87600	Kabwaga Hill		
+TZ-29	2312	-9.41176	34.23008	Ihobwela		
+TZ-30	1747	-2.83308	34.99792	Naabi Hill		
+UA-09	367	48.26310	38.88100	Могила Мечетна	Mohyla Mechetna	Moguila Mechetna
+UA-12	122	48.59252	35.06206	Спаська гора		
+UA-14	287	48.07708	37.85460	Відвали металургійних заводів		
+UA-18	208	50.56418	29.01686	Химина гора		
+UA-23	324	47.32024	36.59570	Бельмак-Могила		
+UA-30	198	50.43780	30.55436	Спаський бастіон		
+UA-32	226	49.36646	30.79444	Тотоха		
+UA-35	202	48.70358	31.47518	Курган Могила-Близнюки		
+UA-40	1012	44.43372	33.91998	Тез-Баир		
+UA-43	1545	44.61280	34.24282	Роман-Кош	Roman Kosh	
+UA-51	237	47.56768	29.59610	Марієнберг		
+UA-53	204	48.97712	33.43644	Деївська		
+UA-56	361	50.34430	25.47256	Колиха	Kolykha	
+UA-59	181	51.00140	34.92076	Дуровська		
+UA-63	235	50.32374	35.78476	Точка тріангуляції «Лютівка» 236,5 м		
+UA-71	224	49.71994	31.52668	Мар'їна гора	Maryina	
+UA-74	177	50.78706	32.82240	"Кудлата" гірка		
+UA-77	1587	47.79350	25.02976	Яровиця	Yarovytsia	
+UG-C	1575	0.57420	31.37748	Mubende Hill		
+UG-E	4321	1.11834	34.52666	Mount Elgon		
+UG-N	3083	2.52500	34.77250	Mount Moroto		
+UM-76	76	18.39614	-75.01088	Sommet de Navasse / Navassa Island high point		Punto más levado de Navaza
+US-AK	6190	63.06912	-151.00624	Denali		Monte Denali
+US-AL	733	33.48562	-85.80878	Cheaha Mountain		
+US-AR	837	35.16732	-93.64464	Magazine Mountain		
+US-AZ	3851	35.34638	-111.67796	Humphreys Peak		
+US-CA	4420	36.57860	-118.29214	Mount Whitney		
+US-CO	4401	39.11776	-106.44538	Mount Elbert		
+US-CT	747	42.05126	-73.48200	Mount Frissell		
+US-DC	123	38.95194	-77.07612	Point Reno		
+US-DE	137	39.83608	-75.51908	Ebright Azimuth		
+US-FL	105	30.98640	-86.28152	Britton Hill		
+US-GA	1458	34.87436	-83.81104	Brasstown Bald		
+US-HI	4205	19.82066	-155.46808	Mauna Kea		
+US-IA	509	43.46016	-95.70898	Hawkeye Point		
+US-ID	3861	44.13738	-113.78108	Borah Peak		
+US-IL	374	42.50412	-90.23984	Charles Mound		
+US-IN	383	40.00120	-84.84876	Hoosier Hill		
+US-KS	1230	39.02192	-102.03726	Mount Sunflower		
+US-KY	1259	36.91430	-82.89378	Black Mountain		
+US-LA	163	32.42482	-92.89662	Driskill Mountain		
+US-MA	1063	42.63726	-73.16600	Mount Greylock		
+US-MD	1027	39.23752	-79.48538	Hoye-Crest		
+US-ME	1605	45.90436	-68.92128	Baxter Peak		
+US-MI	601	46.75582	-88.15532	Mount Arvon		
+US-MN	701	47.89742	-90.56034	Eagle Mountain		
+US-MO	538	37.57118	-90.72922	Taum Sauk Mountain		
+US-MS	245	34.78786	-88.24170	Woodall Mountain		
+US-MT	3904	45.16342	-109.80754	Granite Peak		
+US-NC	2038	35.76496	-82.26512	Mount Mitchell		
+US-ND	1069	46.38702	-103.30258	White Butte		
+US-NE	1655	41.00780	-104.03160	Panorama Point		
+US-NH	1917	44.27050	-71.30330	Mount Washington		
+US-NJ	551	41.32092	-74.66154	High Point		
+US-NM	4011	36.55690	-105.41680	Wheeler Peak		
+US-NV	4007	37.84610	-118.35132	Boundary Peak		
+US-NY	1629	44.11278	-73.92370	Mount Marcy		
+US-OH	469	40.37016	-83.72008	Campbell Hill		
+US-OR	3429	45.37352	-121.69588	Mount Hood		Monte Hood
+US-PA	979	39.78598	-79.17676	Mount Davis		
+US-PR	1328	18.17224	-66.59172	Cerro de Punta		
+US-RI	256	41.84922	-71.77924	Jerimoth Hill		
+US-SC	1087	35.06516	-82.77722	Sassafras Mountain		
+US-SD	2207	43.86600	-103.53102	Black Elk Peak		
+US-TN	2025	35.56286	-83.49838	Kuwohi		
+US-TX	2657	31.89146	-104.86068	Guadalupe Peak		
+US-UT	4123	40.77624	-110.37280	Kings Peak		
+US-VA	1744	36.65984	-81.54456	Mount Rogers		
+US-VT	1340	44.54394	-72.81432	Mount Mansfield		
+US-WA	4392	46.85220	-121.75752	Mount Rainier		Monte Rainier
+US-WI	595	45.45082	-90.19512	Timms Hill		
+US-WV	1482	38.69984	-79.53282	Spruce Knob		
+US-WY	4206	43.18440	-109.65404	Gannett Peak		
+UY-AR	320	-30.90930	-56.11900	Cerro de Mauricio		
+UY-CA	125	-34.72824	-55.57326	Cerro Piedras de Afilar		
+UY-CL	384	-31.88688	-54.37782	Cerro Grande de Aceguá		
+UY-CO	180	-34.10864	-57.02374	Cerros Negros		
+UY-DU	216	-33.05844	-55.31924	Cerro Dos Hermanos		
+UY-FS	208	-33.70828	-57.08012	Cerros de Ojosmín		
+UY-LA	389	-34.49456	-55.24290	Cerro Arroyo Pico		
+UY-MA	513	-34.38288	-54.67412	Cerro Catedral		
+UY-MO	132	-34.88826	-56.26024	Cerro de Montevideo		
+UY-RV	360	-31.23828	-56.03824	Cerro del Fondo		
+UY-SA	340	-31.39346	-56.35424	Cerro Picazo		
+UY-SO	80	-33.21946	-57.23894	Cerro del Tigre		
+UZ-BU	711	40.79310	64.02566	Boshgujumdi		
+UZ-NW	1993	40.39600	65.95218	Taxku	Takhku	
+UZ-QA	4350	39.02140	67.55532	Kabanchik Peak		
+UZ-QR	485	42.06770	60.57796	Sultan wayıs tawı	Sultanuizdag	
+UZ-TK	512	41.36196	69.31304	Актепа Юнусабад	Aktepa Yunusabad	
+VC-06	305	12.59580	-61.44264	Mount Taboi		
+VE-G	1977	10.36182	-67.93770	Cerro Cobalonga		
+VE-H	1727	9.97776	-68.60592	Cerro Azul (Tucuragua)		
+VE-I	1212	11.15476	-69.90224	Cerro Sinaíto		
+VE-J	1929	9.87088	-67.51542	Cerro Platillón	Cerro Platillón Natural Monument	
+VE-L	4978	8.54114	-71.04828	Pico Bolívar		
+VE-O	960	10.99736	-63.91266	Cerro El Copey		
+VE-S	3942	8.07214	-71.92230	Pico El Pulpito		
+VE-U	1869	10.40440	-68.80028	Pico El Tigre		
+VE-Y	554	8.36288	-62.22720	Cerro Imataca		
+VN-03	2428	22.80188	104.80626	Núi Tây Côn Lĩnh	Tsi Con Ling	
+VN-04	1977	22.72758	105.59076	Núi Phja Dạ		
+VN-09	1541	21.83612	106.96068	Núi Phia Pò		
+VN-13	1507	21.56642	107.61114	Núi Quảng Nam Châu		
+VN-21	1667	20.47764	105.08780	Núi Pu Pha Phong		
+VN-22	2711	19.19782	104.18164	Núi Phu Xai Lai Leng		
+VN-23	1357	18.52908	105.19590	Núi Ba Mu		
+VN-24	1942	17.81332	105.68000	phou Kopi		
+VN-25	1701	16.76936	106.71298	Núi Voi Mẹp		
+VN-26	1774	16.34678	107.22492	Núi Động Ngại		
+VN-27	1953	15.89286	107.36434	Arung		
+VN-28	2598	15.06904	107.97494	Núi Ngok Linh		
+VN-29	1442	15.23958	108.38766	Núi Tà Cút		
+VN-30	1748	14.32100	108.39758	Núi Kon Ka Kinh		
+VN-31	1122	13.68472	108.97334	Núi Am		
+VN-32	1063	12.87500	108.81514	Núi Chư Hler		
+VN-33	2420	12.40614	108.42430	Núi Chư Yang Sin		
+VN-35	2287	12.09122	108.66238	Núi Bi Doup	Bi Doup Mountain	
+VN-37	986	11.38238	106.17022	Núi Bà Đen	Ba Den Mountain	
+VN-39	837	10.94112	107.37938	Núi Chứa Chan		
+VN-44	705	10.49720	104.97930	Vồ Bồ Hong		
+VN-47	565	10.37772	104.03880	Núi Chúa		
+VN-52	577	8.66698	106.57904	Núi Thánh Giá		
+VN-53	1560	22.35376	105.75754	Núi Phja Bjoóc		
+VN-56	127	21.11338	106.00824	Núi Chè		
+VN-57	284	11.38696	106.39196	Núi Ông		
+VN-67	64	20.32876	106.07638	Núi Gôi		
+VN-71	2179	21.63550	103.14190	Núi Pu Huổi Long		
+VN-72	1982	11.85798	108.03568	Núi Tà Đùng		
+VN-DN	1528	16.19368	107.96880	Núi Hòng Chan		
+VN-HN	1296	21.05800	105.36734	Đỉnh Vua		
+VN-HP	143	20.83970	106.56778	Núi Voi		
+VU-MAP	1430	-16.51032	168.34532	Lopevi		
+VU-PAM	1496	-15.40474	167.83970	Lombenben - Manaro Voui		
+VU-SAM	1879	-15.36304	166.75612	Mount Tabwemasana		
+VU-SEE	833	-16.72904	168.29138	Kutali		
+VU-TAE	1084	-19.57708	169.38778	Mount Tukosmera		
+VU-TOB	958	-13.87872	167.52416	Tōw Lav		
+WF-UV	151	-13.27484	-176.20658	Mont Lulu Fakahega		
+WS-AA	149	-13.82866	-171.89306	Mound Peak		
+WS-AT	281	-14.03938	-171.46654	Lua O Fafine Crater		
+WS-TU	1113	-13.94266	-171.69454	Mount Fito		
+WS-VS	319	-13.53872	-172.69990	Mauga Sāma'au		
+YE-AB	2341	14.12862	46.31634	العيذ	Al Aidh	
+YE-AD	405	12.76950	45.01214	جبل شمسان	Mount Shamsan	Monte Shamsan
+YE-AM	3123	15.58666	43.80138	جبل مصانعة	Jabal Masana`ah	
+YE-DH	2978	14.61760	44.55878	جبل ظركام	Jabal Zurkam	
+YE-HD	1890	14.76528	48.70944	جبل ظهرة	Jabal Zuhrah	
+YE-HJ	2869	15.70000	43.78334	جبل أشمور	Jabal Ashmur	
+YE-IB	3176	14.31170	44.28752	جبل القلة	Jabal al Qullah	
+YE-LA	2430	13.87346	45.22580	جبل ثمر	Jabal Thamar	
+YE-MA	2210	14.59418	45.34052	جبال خرفان	Jibal Kharfan	
+YE-MR	1328	16.75392	52.66912	جبل جفيف	Jabal Jafif	
+YE-MW	3045	15.47932	43.79840	كولة ترية	Kawlat Tiriyah	
+YE-RA	2868	14.57372	43.64018	جبل برد	Jabal Barad	
+YE-SD	2871	17.15964	43.44452	جبل الأسود	Jabal al Aswad	
+YE-SN	3666	15.28030	43.97784	جبل حضور النبي شعيب	Jabal An-Nabi Shu'ayb	
+YE-TA	2980	13.51676	44.05164	جبل العروس	Jabal al Arus	
+ZA-EC	3019	-30.46656	28.15588	Kwaduma		
+ZA-FS	3258	-28.77074	28.80730	Namahadi Peak / Thabana Moholi		
+ZA-LP	2126	-23.99918	29.94598	Iron Crown Peak		
+ZA-MP	2331	-25.20968	30.15022	Die Berg		
+ZA-NC	2089	-31.06992	25.13340	Oppermanskop		
+ZA-WC	2325	-33.39824	21.36772	Seweweekspoortpiek		
+ZM-03	1504	-13.82374	32.81310	Mkoma Hill		
+ZM-04	1382	-8.52094	29.24112	Tambwamweru Hill		
+ZM-05	2008	-9.04740	31.50844	Mount Sunzu		
+ZM-06	1686	-12.01452	26.43166	Chafukuma		
+ZM-07	1434	-16.28620	28.18160	Namwana		
+ZM-08	1293	-13.51742	27.48618	Mitumba Hill		
+ZM-09	1490	-15.23560	29.48592	Chilaunga		
+ZW-MA	2593	-18.30136	32.84192	Mount Nyangani		
+ZW-MC	1544	-17.44938	31.27918	Murigabveni		
+ZW-ME	1653	-17.56156	31.23966	Ngomakurira		
+ZW-MI	1627	-20.63440	30.31568	Buchwa	Bunwa	
+ZW-MN	1417	-19.66426	28.89092	Ndumba mountains		
+ZW-MS	1491	-20.63800	28.58910	Silozwe		
+ZW-MV	748	-20.20706	32.10182	Chanunwe		
+ZW-MW	1214	-15.90014	30.00688	Mashambanzou Hill		
+ne:1159307839	2107	-17.61404	-149.46420	Pitohiti		
+ne:1159307943	13	1.81774	-157.31236	Joe’s Hill		
+ne:1159308537	142	46.24350	63.30594	г. Кызган		
+ne:1159309477	2522	42.66308	20.13436	Guri i Kuq		
+ne:1159309729	1618	-21.87996	166.42262	Mont Humboldt		
+ne:1159309799	1629	-20.58866	164.77028	Mont Panié		
+ne:1159309817	2876	-14.02258	48.96766	Maromokotro		
+ne:1159309821	2658	-22.19464	46.88524	Imarivolanitra		
+ne:1159309825	1175	-24.23768	45.76210	Andrambola		
+ne:1159311169	59	-35.14042	150.75986	Murrays Hill		
+ne:1159312515	2112	43.95664	17.71662	Nadkrstac		
+ne:1159312517	2228	43.59934	17.56472	Pločno		
+ne:1159313105	880	62.29672	-7.01320	Slættaratindur		
+ne:1159313269	777	-31.56602	159.08362	Mount Lidgbird		
+ne:1159313303	361	-10.48340	105.58234	Murray Hill		
+ne:1159314609	1328	44.30204	18.54604	Konjuh		
+ne:1159314611	1472	44.12856	18.28698	Karasanovina		
+ne:1159314619	915	44.62830	18.23314	Ostravica		
+ne:1159314977	1770	-7.95136	157.07622	Kolombangara		
+ne:1159314981	973	-7.08500	157.00612	Mount Maetambe		
+ne:1159315183	2820	18.98076	103.15160	ພູເບຍ	Phou Bia	
+ne:1159315467	2934	-54.44978	-36.52526	Mount Paget		
+ne:1159315471	705	-51.69168	-58.83428	Mount Usborne		Cerro Alberdi
+ne:1159315475	621	54.26324	-4.46166	Snaefell		
+ne:1159315483	516	-29.26744	-177.90796	Moumoukai		
+ne:1159315485	347	-25.06826	-130.11304	Pawala Valley Ridge		
+ne:1159315489	169	-21.92800	-157.92346	Rangimotia		
+ne:1159315491	69	-18.96756	-169.83662	Highest Point		
+ne:1159315525	2460	10.73470	47.24660	Shimbiris		
+ne:1159315529	372	12.33662	-69.12314	Sint-Christoffelberg	Mount Saint Christoffel	
+ne:1159315531	188	12.48740	-69.94048	Sero Jamanota		
+ne:1159315535	406	13.33786	144.66674	Mount Lamlam		
+ne:1159315541	476	14.14490	145.18728	Sabana		
+ne:1159315557	521	18.40982	-64.65578	Mount Sage		
+ne:1159315559	474	18.35708	-64.97298	Crown Mountain		
+ne:1159315563	43	19.73656	-79.75106	The Bluff		
+ne:1159315593	143	49.24810	-2.10508	Les Platons		
+ne:1159315595	114	49.43120	-2.36236	Le Moulin		
+ne:1159315603	433	-54.70862	158.82752	Mount Hamilton		
+ne:1159315607	2745	-53.10424	73.51666	Mawson Peak		
+ne:1159315609	1850	-49.59156	69.49384	Mont Ross		
+ne:1159315615	319	-29.01124	167.93990	Mount Bates		
+ne:1159315649	286	17.89916	-62.80642	Morne de Vitet		
+ne:1159315651	424	18.07746	-63.04990	Pic Paradis		
+ne:1159315673	207	46.80088	-56.18196	Le Trépied		
+ne:1159315737	71	60.17016	19.94228	Ingbyberget		
+ne:1159315789	1023	35.31920	33.16210	Selvili Tepe		
+ne:1159315827	1536	44.06342	19.02960	Veliki Žep		
+ne:1159315845	10	59.98860	20.35900	Tunnbergen		
+ne:1159315853	57	60.05882	20.08596	Kasberget		
+ne:1159315861	15	60.12520	20.65872	Högbötet		
+ne:1159315961	240	47.04338	-56.30344	Morne de la Grande Montagne		
+ne:1159315963	377	18.33418	-64.72874	Bordeaux Mountain		
+ne:1159315967	334	17.76080	-64.81154	Mount Eagle		
+ne:1159316103	181	14.95454	145.65086	Kastiyu		
+ne:1159316105	474	15.18620	145.74374	Mount Tapochau		
+ne:1159316107	965	18.77784	145.68066	Mount Agrihan		
+ne:1159316125	652	-21.23548	-159.76374	Te Manga		
+ne:1159316137	124	-18.83856	-159.78026	Maungapu		
+ne:1159316149	1017	-16.83168	-151.45284	Tefatua Iti		
+ne:1159316151	441	-23.12902	-134.97372	Duff		
+ne:1159316153	600	-27.63040	-144.34840	Pukumaru		
+ne:1159316155	1266	-9.80966	-139.06852	Temetiu		
+ne:1159316221	954	-14.23304	-169.45244	Lata Mountain		
+ne:1159316225	48	21.78742	-72.24828	Blue Mountain		
+ne:1159316543	583	22.38828	113.95332	青山 Castle Peak	Castle Peak	
+ne:1159316551	934	22.24930	113.91994	鳳峰 Lantau Peak	Lantau Peak	
+ne:1159317109	360	-49.68452	178.78108	Mount Galloway		
+ne:1159317111	569	-52.57104	169.16578	Mount Honey		
+ne:1159317113	705	-50.89624	166.02160	Mount Dick		
+ne:1159317115	78	-48.01586	166.60476	Penguin Slope		
+ne:1159317313	1189	17.20064	23.17456	Hagar Murnu		
+ne:1159317841	892	12.77324	25.42082	Jebal Kadunga	Jabal Kadunga	
+ne:1159317843	1332	-22.63204	44.16406	Mitsinjoriaka		
+ne:1159317845	1161	-18.34900	45.47616	Ampitolava		
+ne:1159317847	1848	-24.56258	46.72246	Trafonaomby		
+ne:1159317857	1950	-22.50832	46.95670	Pic d'Ivohibe		
+ne:1159317859	2037	-20.18482	47.17422	Vorondolo		
+ne:1159317861	1257	-21.12120	47.52756	Vohidratiana		
+ne:1159317867	1513	-17.86856	47.79640	Vatoloha		
+ne:1159317877	2132	-14.44918	49.73242	Marojejy		
+ne:1159317925	2656	42.53294	20.14056	Gjeravicë	Gjeravica	
+ne:1159317931	1042	42.44598	20.62218	Maja e Zatriqit		
+ne:1159317943	881	-37.84888	77.55046	Mont de la Dives		

@@ -38,8 +38,7 @@ struct WorldViewMapSpeedTests {
         let regions = try names.map { try WorldLandRegion(data: Data(contentsOf: URL(filePath: folder).appending(path: $0))) }
         var land: WorldViewLand?
         let took = milliseconds {
-            land = WorldViewLand(field: WorldHeightField(overview: heights, regions: regions), parks: WorldParkIndex(regions: regions),
-                                 plans: WorldViewLandPlan.all(regions: regions, cities: [:], flights: .none))
+            land = WorldViewLand(field: WorldHeightField(overview: heights, regions: regions), parks: WorldParkIndex(regions: regions))
         }
         print(String(format: "YW-SPEED land files %d prepared off the main actor in %.1f ms", regions.count, took))
         return land

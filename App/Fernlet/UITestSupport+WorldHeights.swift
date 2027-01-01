@@ -12,6 +12,7 @@ import WorldMapStore
 // phone in a folder of the app's own (no leading slash, such as `tmp/land`), as if the phone had downloaded them (step 7).
 // Home's map reads the same files (step 8), and with no `FERNLET_UI_TEST_WORLD_VIEW` it is Home that `..._WORLD_AT` moves:
 // its map goes to that place and stays, wherever the phone is (`FERNLET_UI_TEST_EXPLORE_DISTANCE` sets how far out).
+// `FERNLET_UI_TEST_WORLD_ALTITUDE=<metres>` with it is how high the person stands there, for the farther zoom from high ground.
 // Nothing is fetched. The launch argument `-worldHeightsOn` turns the look itself on, and `-worldPeaksOn` Home's
 // peaks and park names (step 9). In memory only, never written.
 // Absent in Release.
@@ -20,8 +21,12 @@ extension UITestSupport {
     #if DEBUG
     /// Where Home's map goes and stays (`FERNLET_UI_TEST_WORLD_AT` with no hooked world view); nil to follow the person.
     static var homeMapPlace: GeoPoint? { worldViewScreen == nil ? worldViewPlace : nil }
+    /// How high the person stands there, in metres above the sea (`FERNLET_UI_TEST_WORLD_ALTITUDE`), for Home's zoom from
+    /// high ground; nil for the phone's own reading.
+    static var homeAltitude: Double? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_WORLD_ALTITUDE"].flatMap { Double($0) } }
     #else
     static var homeMapPlace: GeoPoint? { nil }
+    static var homeAltitude: Double? { nil }
     #endif
 }
 

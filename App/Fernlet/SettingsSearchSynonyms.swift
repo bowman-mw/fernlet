@@ -29,7 +29,11 @@ nonisolated enum SettingsSearchSynonyms {
         switch language {
         case .english: [:]
         case .spanish: spanish
+        case .german: german
+        case .french: french
         case .chinese: chinese
+        case .vietnamese: vietnamese
+        case .portuguese: portuguese
         }
     }
 }

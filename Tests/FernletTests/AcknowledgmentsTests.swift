@@ -97,14 +97,14 @@ struct AcknowledgmentsTests {
     // MARK: - Fonts
 
     /// The screen lists exactly the OFL files FernletUI's bundle carries, each with a copyright paragraph
-    /// of its own, and there are four of them, as the screen's copy says.
+    /// of its own, and there are five of them: the screen's copy must say five.
     @Test func everyBundledFontLicenseIsListedWithItsCopyright() throws {
         let bundledOFL = Set((FernletFonts.bundle.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? [])
             .map { $0.deletingPathExtension().lastPathComponent }
             .filter { $0.hasSuffix("-OFL") })
         let listed = AcknowledgmentNotices.fontFamilies.map(\.licenseResource)
         #expect(Set(listed) == bundledOFL, "the bundle's OFL files \(bundledOFL.sorted()) and the screen's \(listed) disagree")
-        #expect(listed.count == 4, "the screen's copy says four font families; it lists \(listed.count) — reword it")
+        #expect(listed.count == 5, "the screen's copy names a count of font families; it lists \(listed.count) — reword it")
         // R2: bounded by the family table.
         for family in AcknowledgmentNotices.fontFamilies {
             let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: FernletFonts.bundle))

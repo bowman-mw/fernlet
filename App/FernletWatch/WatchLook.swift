@@ -1,5 +1,16 @@
 import SwiftUI
 
+/// The body face's PostScript names on the watch. DM Sans lacks most Vietnamese letters, so in
+/// Vietnamese they resolve to Plus Jakarta Sans of the same weight.
+enum BodyFace {
+    /// Whether the watch app's interface runs in Vietnamese.
+    private static let isVietnamese = Bundle.main.preferredLocalizations.first?.hasPrefix("vi") == true
+    /// The medium weight.
+    static let medium = isVietnamese ? "PlusJakartaSans-Medium" : "DMSans-14ptMedium"
+    /// The bold weight.
+    static let bold = isVietnamese ? "PlusJakartaSans-Bold" : "DMSans-Bold"
+}
+
 /// The watch's colours and letters (approved 2026-12-19): cream on black, moss for what to press, Fraunces for names
 /// and numbers. Always dark, as the watch is.
 enum WatchLook {
@@ -17,19 +28,19 @@ enum WatchLook {
     static let endingLine = Color(red: 0.545, green: 0.298, blue: 0.227)
 
     static func title(size: CGFloat) -> Font { Font.custom("Fraunces-72ptSemiBoldNonWonky", size: size, relativeTo: .title3) }
-    static let name = Font.custom("DMSans-Bold", size: 15, relativeTo: .footnote)
+    static let name = Font.custom(BodyFace.bold, size: 15, relativeTo: .footnote)
     static let number = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 25, relativeTo: .title2)
     static let dial = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 40, relativeTo: .title)
     static let count = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 46, relativeTo: .largeTitle).monospacedDigit()
     static let tempoWord = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 38, relativeTo: .largeTitle)
     static let tempoSeconds = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 45, relativeTo: .largeTitle).monospacedDigit()
     static let breath = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 16, relativeTo: .footnote)
-    static let button = Font.custom("DMSans-Bold", size: 16, relativeTo: .body)
-    static let line = Font.custom("DMSans-14ptMedium", size: 14.5, relativeTo: .footnote)
-    static let lineBold = Font.custom("DMSans-Bold", size: 14.5, relativeTo: .footnote)
-    static let lineBoldSmall = Font.custom("DMSans-Bold", size: 11.5, relativeTo: .footnote)
-    static let tag = Font.custom("DMSans-Bold", size: 13, relativeTo: .caption2)
-    static let small = Font.custom("DMSans-14ptMedium", size: 12, relativeTo: .caption2)
+    static let button = Font.custom(BodyFace.bold, size: 16, relativeTo: .body)
+    static let line = Font.custom(BodyFace.medium, size: 14.5, relativeTo: .footnote)
+    static let lineBold = Font.custom(BodyFace.bold, size: 14.5, relativeTo: .footnote)
+    static let lineBoldSmall = Font.custom(BodyFace.bold, size: 11.5, relativeTo: .footnote)
+    static let tag = Font.custom(BodyFace.bold, size: 13, relativeTo: .caption2)
+    static let small = Font.custom(BodyFace.medium, size: 12, relativeTo: .caption2)
 }
 
 /// A framed button: moss for the one thing to do, quiet for the rest, red for an ending.
