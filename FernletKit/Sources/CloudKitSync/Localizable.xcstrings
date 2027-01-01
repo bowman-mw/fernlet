@@ -5,6 +5,12 @@
       "comment" : "Shown when a destructive iCloud deletion was requested without its confirmation step. DELETE is the word the user types; keep it uppercase and match whatever the confirmation field accepts in this language.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bestätige das Löschen, indem du LÖSCHEN eintippst oder dich noch einmal biometrisch ausweist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,12 @@
             "value" : "Confirma el borrado escribiendo BORRAR o usando de nuevo la verificación biométrica."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confirme la suppression en tapant SUPPRIMER ou en refaisant la vérifi­cation biométrique."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -47,6 +59,12 @@
       "comment" : "Shown when an iCloud data check or deletion is attempted with no iCloud account signed in.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melde dich bei iCloud an, um Fernlet-Daten in iCloud zu prüfen oder zu löschen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -71,6 +89,12 @@
             "value" : "Inicia sesión en iCloud para revisar o borrar los datos de Fernlet en la nube."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connecte-toi à iCloud pour vérifier ou supprimer les données de Fernlet dans le nuage."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -89,6 +113,12 @@
       "comment" : "Wraps an underlying CloudKit failure so callers show one consistent alert. The argument is Apple's own error message, already localized by the system.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte den iCloud-Vorgang nicht abschließen: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -113,6 +143,12 @@
             "value" : "Fernlet no pudo terminar la operación de iCloud: %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu terminer l’opération iCloud : %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -131,6 +167,12 @@
       "comment" : "Privacy & Data, multiple-devices note: iCloud sync is on and signed in, but iCloud refused to send other devices' changes down to this device and will keep refusing until something changes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud sendet gerade keine Änderungen von deinen anderen Geräten an dieses iPhone. Alles auf diesem iPhone ist sicher, und Fernlet versucht es weiter."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +197,12 @@
             "value" : "En este momento iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En ce moment, iCloud n’envoie pas à cet iPhone les changements de tes autres appareils. Tout ce qui est sur cet iPhone est en sécurité, et Fernlet continue d’essayer."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -173,6 +221,12 @@
       "comment" : "Privacy & Data, multiple-devices note: iCloud sync is on and signed in, but iCloud refused to save this device's recent changes and will keep refusing until something changes on Apple's side or in the account.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud hat die letzten Änderungen von diesem iPhone nicht angenommen, sie sind deshalb vorerst nur auf diesem iPhone. Hier ist nichts verloren, und Fernlet versucht es weiter."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -197,6 +251,12 @@
             "value" : "iCloud no aceptó los últimos cambios de este iPhone, así que por ahora solo están en este iPhone. Aquí no se perdió nada, y Fernlet lo sigue intentando."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud n’a pas accepté les derniers changements de cet iPhone, alors pour l’instant ils sont seulement sur cet iPhone. Rien n’est perdu ici, et Fernlet continue d’essayer."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -215,6 +275,12 @@
       "comment" : "Privacy & Data, multiple-devices note: iCloud sync is on and signed in, but iCloud refused to set sync up on this device and will keep refusing until something changes on Apple's side or in the account.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die iCloud-Synchronisierung konnte auf diesem iPhone nicht starten, deshalb wird gerade nichts synchronisiert. Deine Einträge sind auf diesem iPhone sicher, und Fernlet versucht es weiter."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -239,6 +305,12 @@
             "value" : "La sincronización con iCloud no pudo iniciar en este iPhone, así que por ahora no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La synchro­nisation iCloud n’a pas pu démarrer sur cet iPhone, alors rien ne se synchronise en ce moment. Tes entrées sont en sécurité sur cet iPhone, et Fernlet continue d’essayer."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -257,6 +329,12 @@
       "comment" : "Privacy & Data, multiple-devices note: the user chose iCloud sync but no iCloud account is signed in on this device.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die iCloud-Synchronisierung ist an, aber dieses iPhone ist nicht bei iCloud angemeldet, deshalb wird noch nichts synchronisiert. Deine Einträge sind auf diesem iPhone sicher und werden synchronisiert, sobald du dich in der App „Einstellungen“ bei iCloud anmeldest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -281,6 +359,12 @@
             "value" : "La sincronización con iCloud está activada, pero este iPhone no tiene una sesión de iCloud iniciada, así que todavía no se sincroniza nada. Tus registros están a salvo en este iPhone y empiezan a sincronizarse cuando inicies sesión en iCloud en la app Configuración."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La synchro­nisation iCloud est activée, mais cet iPhone n’est pas connecté à iCloud, alors rien ne se synchronise encore. Tes entrées sont en sécurité sur cet iPhone et commenceront à se synchroniser dès que tu te connecteras à iCloud dans l’app Réglages."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -299,6 +383,12 @@
       "comment" : "Shown at startup when the local Core Data store will not open. The second sentence is the reassurance and is the most important half — keep it early and unambiguous; the third lists the two usual causes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte deine lokalen Einträge nicht öffnen. Deine Daten wurden nicht gelöscht. Entsperre dein Gerät, falls es gerade neu gestartet wurde, gib bei Bedarf Speicherplatz frei und versuch es dann noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -321,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo abrir tus registros locales. Tus datos no se eliminaron. Desbloquea tu dispositivo si acabas de reiniciarlo, libera espacio si hace falta e inténtalo de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu ouvrir tes données locales. Tes données n’ont pas été supprimées. Déverrouille ton appareil s’il vient de redémarrer, libère de l’espace au besoin, puis réessaie."
           }
         },
         "vi" : {

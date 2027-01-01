@@ -44,8 +44,14 @@ struct WatchMapCredit: Hashable {
     var foot = 0.0
     /// How far in from the left edge.
     var lead = 0.0
-    /// How wide watchOS writes it, with a little to spare: "Aviso legal" in Spanish.
-    static let words = Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? 53.0 : 30.0
+    /// How wide watchOS writes it, with a little to spare: "Aviso legal" in Spanish, "Rechtl. Informationen" in German,
+    /// "Mentions légales" in French.
+    static let words: Double = switch Bundle.main.preferredLocalizations.first?.prefix(2) {
+    case "es": 53
+    case "de": 100
+    case "fr": 80
+    default: 30
+    }
     /// The room the words take, with the edges' own.
     static let room = words + 13
 }

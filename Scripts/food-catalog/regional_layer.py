@@ -4,16 +4,18 @@
 Owner decisions of 2026-12-02: Spain's everyday foods, each the middle value (median) of its labels in
 AESAN's 2022 database of foods sold in Spain, and regional dishes (mostly Mexico's) worked out from USDA
 foods and an ingredient list in grams. Decision of 2026-12-30: 121 Chinese dishes,
-worked out the same way, and 13 Chinese foods measured by Taiwan's Food and Drug Administration. The definitions, every number and where it came from are
+worked out the same way, and 13 Chinese foods measured by Taiwan's Food and Drug Administration; and 109 Vietnamese dishes, worked out the same way (no
+Vietnamese food table allows reuse). The definitions, every number and where it came from are
 FoodDataSource/RegionalFoods.json, which the owner reviewed row by row; this script only turns it into the
 layers' own schema (generic_layers.write_layer), so it needs no download and no network.
 
 Rules:
   * names are English first with the food's own name in them ("Serrano ham (jamón serrano)"), because the
     catalog's identity is English; the Spanish name a person sees is FoodNames-es.json's;
-  * a Chinese dish or food keeps its Simplified Chinese name beside it in the JSON (`chinese`), which no app file reads yet;
+  * a Chinese dish or food keeps its Simplified Chinese name beside it in the JSON (`chinese`), which no app file reads yet, and a
+    Vietnamese dish its Vietnamese one (`vietnamese`);
   * ids are `00000000-0000-5000-8003-<id>` for AESAN's foods and `…-8004-<id>` for the dishes, never reused
-    and `…-8005-<id>` for Taiwan's measured foods (Mexico's and Spain's dishes 1 to 70, China's from 1001, Vietnam's kept free from 2001);
+    and `…-8005-<id>` for Taiwan's measured foods (Mexico's and Spain's dishes 1 to 70, China's from 1001, Vietnam's from 2001);
   * per 100 g (100 ml for drinks and carton soups, as their labels state), macros rounded half-up to whole
     grams like the other layers; AESAN gives saturates, sugars and salt (sodium = salt / 2.5) and no vitamins;
   * a drink's alcohol is `RegionalFoods.alcoholGrams` in the app (the runtime schema has no column for it);
@@ -37,7 +39,9 @@ AESAN_PREFIX, DISH_PREFIX = "00000000-0000-5000-8003-", "00000000-0000-5000-8004
 TAIWAN_PREFIX = "00000000-0000-5000-8005-"
 MAX_FOODS = 1_000
 # A dish's region -> the word its category starts with, and the tag the app reads its region from.
-DISH_REGIONS = {"MX": ("Mexico", "mexico"), "ES": ("Spain", "spain"), "CN": ("China", "china")}
+DISH_REGIONS = {"MX": ("Mexico", "mexico"), "ES": ("Spain", "spain"), "CN": ("China", "china"),
+                "VN": ("Vietnam", "vietnam")}
+VIETNAM_IDS = range(2_001, 3_000)
 MACRO_TOLERANCE = 1.0    # grams per 100 g, a dish against its own ingredients
 
 
@@ -62,6 +66,8 @@ def aesan_row(food):
 
 
 def dish_row(food, catalog):
+    if (food["region"] == "VN") != (food["id"] in VIETNAM_IDS):
+        sys.exit(f"{food['name']}: id {food['id']} does not go with region {food['region']}")
     totals = {"protein": 0.0, "carbs": 0.0, "fat": 0.0}
     for item in food["ingredients"]:
         found = catalog.get(item["id"])

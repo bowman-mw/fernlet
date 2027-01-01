@@ -5,6 +5,12 @@
       "comment" : "Button on the share card that closes it once the share is saved or has failed.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fertig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,12 @@
             "value" : "OK"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -47,6 +59,12 @@
       "comment" : "Status on the share card, and the error given to the share sheet, when the share held nothing Fernlet can read a recipe from.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte hier keinen Rezeptlink, keinen Text und kein Foto finden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -71,6 +89,12 @@
             "value" : "Fernlet no encontró ningún enlace, texto ni foto de receta en lo que compartiste."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a trouvé ni lien de recette, ni texte, ni photo dans ce partage."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -89,6 +113,12 @@
       "comment" : "Status on the share card, and the error given to the share sheet, when the share could not be saved.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte das Geteilte nicht sichern. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -113,6 +143,12 @@
             "value" : "Fernlet no pudo guardar lo que compartiste. Inténtalo de nuevo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu enregis­trer ce partage. Réessaie."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -131,6 +167,12 @@
       "comment" : "Status on the share card when the share was saved but Fernlet could not be opened from the share sheet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gesichert. Öffne Fernlet, um das Rezept zu prüfen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +197,12 @@
             "value" : "Guardado. Abre Fernlet para revisar la receta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistré. Ouvre Fernlet pour vérifier la recette."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -173,6 +221,12 @@
       "comment" : "Status on the share card while what was shared is being saved for Fernlet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wird in Fernlet gesichert …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -195,6 +249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardando en Fernlet…"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrement dans Fernlet…"
           }
         },
         "vi" : {

@@ -159,9 +159,9 @@ LEADING_AMOUNT = re.compile(r"^(\d+(?:\.\d+)?(?:/\d+)?)\s+(\S.*)$")
 
 
 def normalized(text):
-    """FoodItemSearch.normalized: fold diacritics and case, letters/digits kept, runs of anything else
+    """FoodItemSearch.normalized: fold diacritics and case, "đ" to "d", letters/digits kept, runs of anything else
     one space. Validated against every base row's stored normalized_name in `check_normalizer`."""
-    folded = "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn").lower()
+    folded = "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn").lower().replace("đ", "d")
     spaced = "".join(c if c.isalpha() or c.isnumeric() else " " for c in folded)
     return " ".join(spaced.split())
 

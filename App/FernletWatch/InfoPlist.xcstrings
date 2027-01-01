@@ -4,6 +4,12 @@
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet zeigt während eines geführten Trainings deine Herzfrequenz auf der Uhr."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28,6 +34,12 @@
             "value" : "Fernlet muestra tu frecuencia cardiaca en tu reloj durante un entrenamiento guiado."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet affiche ta fréquence cardiaque sur ta montre pendant un entraînement guidé."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -45,6 +57,12 @@
     "NSHealthUpdateUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Apple Watch braucht das, damit Fernlet ein Training an deinem Handgelenk ausführen kann. Dein iPhone sichert das beendete Training."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +87,12 @@
             "value" : "El Apple Watch lo necesita para que Fernlet pueda dirigir un entrenamiento en tu muñeca. Tu iPhone guarda el entrenamiento terminado."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’Apple Watch en a besoin pour que Fernlet puisse mener un entraînement à ton poignet. Ton iPhone enregistre l’entraînement terminé."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -86,6 +110,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet zeigt, wo du auf deiner Karte bist, und misst Strecke und Anstieg, wenn du auf dieser Uhr draußen einen Lauf, einen Spaziergang oder eine Radtour startest. Sobald dein iPhone alles hat, bleibt nichts auf der Uhr."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -108,6 +138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet montre où tu es sur ta carte, et mesure la distance et le dénivelé d’une course, d’une marche ou d’une sortie à vélo à l’extérieur que tu commences sur cette montre. Rien ne reste sur la montre une fois que ton iPhone l’a reçu."
           }
         },
         "vi" : {

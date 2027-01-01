@@ -173,6 +173,8 @@ struct FlightImportPlanTests {
         #expect(PassportFlightsText.kilometres(880_400, separator: ",") == "880 km")
         #expect(FernletLanguage.thousandsSeparator(localization: "en") == ",")
         #expect(FernletLanguage.thousandsSeparator(localization: "es") == ".")
+        #expect(FernletLanguage.thousandsSeparator(localization: "de") == ".")
+        #expect(FernletLanguage.thousandsSeparator(localization: "fr-CA") == "\u{00A0}")
         #expect(FernletLanguage.thousandsSeparator(localization: "vi") == ".")
         #expect(FernletLanguage.thousandsSeparator(localization: "es-MX") == ",")
         #expect(FernletLanguage.thousandsSeparator(localization: "es-419") == ",")

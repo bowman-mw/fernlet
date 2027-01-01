@@ -264,6 +264,8 @@ let package = Package(
                 // The built-in foods' names in each language beyond English, drawn by FoodNames and never an
                 // identity. Built only by Scripts/food-catalog/food_names.py from FoodDataSource/FoodNames-*.json.
                 .copy("Resources/FoodNames-es.sqlite"),
+                .copy("Resources/FoodNames-de.sqlite"),
+                .copy("Resources/FoodNames-fr.sqlite"),
                 .copy("Resources/FoodNames-zh.sqlite"),
                 .copy("Resources/FoodNames-vi.sqlite"),
             ]

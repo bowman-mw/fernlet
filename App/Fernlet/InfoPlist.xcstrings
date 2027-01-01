@@ -5,9 +5,21 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Fernlet"
           }
         },
@@ -27,6 +39,12 @@
     },
     "Fernlet Recipe" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Rezept"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receta de Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recette Fernlet"
           }
         },
         "vi" : {
@@ -61,6 +85,12 @@
     },
     "Fernlet Workout Plan" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet-Trainingsplan"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de entrenamiento de Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan d’entraînement Fernlet"
           }
         },
         "vi" : {
@@ -96,6 +132,12 @@
     "NSCalendarsFullAccessUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet sucht in deinem Kalender nach Flügen, damit sich ihre Bögen und Tickets von selbst ausfüllen. Es liest nur Datum, Flughäfen und Zeiten von Flugereignissen, auf diesem iPhone, und ändert deinen Kalender nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -120,6 +162,12 @@
             "value" : "Fernlet busca vuelos en tu calendario para que sus arcos y boletos se completen solos. Solo lee la fecha, los aeropuertos y las horas de los vuelos, en este iPhone, y nunca cambia tu calendario."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet cherche les vols dans ton calendrier pour que leurs arcs et leurs billets se remplissent tout seuls. Il lit seulement la date, les aéroports et les heures des événements de vol, sur cet iPhone, et ne modifie jamais ton calendrier."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -137,6 +185,12 @@
     "NSCameraUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt deine Kamera, um Barcodes und Nährwertangaben zu scannen, Mahlzeiten zu fotografieren, Fortschrittsfotos zu machen und bei Treffen mit Freunden Fotos aufzunehmen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +215,12 @@
             "value" : "Fernlet usa la cámara para escanear códigos de barras e información nutricional, fotografiar comidas, tomar fotos de progreso y tomar fotos en convivios con amigos."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet utilise ton appareil photo pour numériser les codes à barres et les tableaux de la valeur nutritive, photographier des repas, prendre des photos de progression et prendre des photos pendant les rencontres avec des amis."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -178,6 +238,12 @@
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt Face ID, um deine privaten Gesundheitsdaten zu entsperren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -202,6 +268,12 @@
             "value" : "Fernlet usa Face ID para desbloquear tus datos privados de salud."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet utilise Face ID pour déverrouiller tes données de santé privées."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -219,6 +291,12 @@
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet liest ausgewählte Health-Daten nur, wenn du es einschaltest, darunter Trainings, Körpermaße, Schlaf, Erholung, die Herzfrequenz bei geführten Trainings und (optional) Zyklusdaten. So bekommst du auf dem Gerät ein vollständiges Bild deines Wohlbefindens."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +321,12 @@
             "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante los entrenamientos guiados y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet lit certaines données de Santé seulement quand tu l’actives, notamment les entraînements, les mesures corporelles, le sommeil, la récupération, la fréquence cardiaque pendant les entraînements guidés et (si tu le veux) les données du cycle, pour te donner un portrait complet de ton bien-être, sur l’appareil."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -260,6 +344,12 @@
     "NSHealthUpdateUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet schreibt die Trainings und Gesundheitswerte, die du ausdrücklich einträgst, in Health, auch Distanz, Anstieg und Anstrengung eines Trainings. So erscheinen sie in Fitness und auf all deinen Geräten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -284,6 +374,12 @@
             "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, incluidos la distancia, la subida y el esfuerzo de un entrenamiento, para que aparezcan en Fitness y en todos tus dispositivos."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet écrit dans Santé les entraînements et les observations de santé que tu notes explicitement, y compris la distance, le dénivelé et l’effort d’un entraînement, pour qu’ils apparaissent dans Forme et sur tous tes appareils."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -301,6 +397,12 @@
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet verbindet sich direkt mit Freunden in der Nähe und den Menschen, mit denen du zusammenwohnst, um Rezepte und Trainings, Gerichte auf dem Tisch und Reste zu teilen. Bei einem Treffen oder einem Roadtrip, den du startest, kommen Fotos, kurzlebige Nachrichten, Herzen und die gemeinsam gefahrene Straße dazu. Ein Treffen kann im Hintergrund weiterlaufen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +427,12 @@
             "value" : "Fernlet se conecta directamente con amigos cerca y con las personas con las que vives para compartir recetas y entrenamientos, platillos en la mesa y sobras y, durante un convivio o un viaje en carro que empiezas tú, fotos, mensajes que duran poco, corazones y el camino que manejaron juntos. Un convivio puede seguir en segundo plano."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet se connecte directement aux amis à proximité et aux personnes avec qui tu vis pour partager des recettes et des entraînements, les plats sur la table et les restes et, pendant une rencontre ou une virée que tu commences, des photos, des messages éphémères, des cœurs et la route que vous avez parcourue ensemble. Une rencontre peut se poursuivre en arrière-plan."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -342,6 +450,12 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ist die Karte im Hintergrund eingeschaltet, deckt Fernlet sie anhand der Orte auf, die du besuchst, und der Straßen, auf denen du fährst. Sie bleibt auf diesem iPhone, bis auf den Teil der Karte, den deine Apple Watch zeigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -366,6 +480,12 @@
             "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quand la cartographie en arrière-plan est activée, Fernlet dévoile la carte à partir des lieux que tu visites et des routes que tu parcours en auto ou à vélo. Elle reste sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -383,6 +503,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Begleiter lebt auf einer Karte deiner Umgebung. Die Karte deckt sich unterwegs auf, und Fernlet kann einen Spaziergang, einen Lauf oder eine Radtour im Freien messen. Deine Karte und deine Routen bleiben auf diesem iPhone, bis auf den Teil der Karte, den deine Apple Watch zeigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -407,6 +533,12 @@
             "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton compagnon vit sur une carte de l’endroit où tu te trouves. La carte se dévoile à mesure que tu avances, et Fernlet peut mesurer une marche, une course ou une sortie à vélo à l’extérieur. Ta carte et tes trajets restent sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -424,6 +556,12 @@
     "NSMotionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt Bewegungsdaten, um zu erkennen, ob du zu Fuß, im Auto oder auf dem Rad unterwegs bist. So werden deine Wege und Fahrten richtig auf der Karte gezeichnet und Radtouren eingetragen. Das bleibt auf diesem iPhone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -448,6 +586,12 @@
             "value" : "Fernlet usa el movimiento para saber cuándo caminas o vas en carro o en bici, para que tus caminatas y trayectos queden bien en el mapa y se registren tus salidas en bici. Todo se queda en este iPhone."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet utilise le mouvement pour savoir quand tu marches, quand tu es en auto ou à vélo, pour que tes marches et tes trajets s’inscrivent bien sur la carte et que tes sorties à vélo soient notées. Ça reste sur cet iPhone."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -465,6 +609,12 @@
     "NSNearbyInteractionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet nutzt Ultrabreitband, um beim Verbinden den Abstand zu Freunden in der Nähe zu messen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +639,12 @@
             "value" : "Fernlet usa la banda ultraancha para medir la distancia a un amigo que está cerca mientras se conectan."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet utilise la bande ultralarge pour mesurer la distance qui te sépare d’un ami à proximité pendant la connexion."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -506,6 +662,12 @@
     "NSPhotoLibraryAddUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet sichert die geteilten Bilder, die du nach einem Treffen mit Freunden auswählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -530,6 +692,12 @@
             "value" : "Fernlet guarda las fotos compartidas que elijas después de un convivio con amigos."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet enregistre les photos partagées que tu choisis après une rencontre avec des amis."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -547,6 +715,12 @@
     "WorldWalk" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der genaue Standort zeichnet die Linie dieses Spaziergangs oder Laufs. Die Linie bleibt auf diesem iPhone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ubicación exacta dibuja la línea de esta caminata o carrera. La línea se queda en este iPhone."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La position exacte trace la ligne de cette marche ou de cette course. La ligne reste sur cet iPhone."
           }
         },
         "vi" : {

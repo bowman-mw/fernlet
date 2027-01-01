@@ -7,7 +7,7 @@ import FernletDomainModel
 
 /// Spain's everyday foods and the regional dishes (owner, 2026-12-02): the layer is what the reviewed
 /// definitions say, carries its own credit, is found by its own names in either language, leads a typed
-/// search only in Spain (China's dishes only in mainland China), and never changes a search that does not ask for it.
+/// search only in Spain (China's dishes only in mainland China, Vietnam's only in Vietnam), and never changes a search that does not ask for it.
 struct RegionalFoodsTests {
     private static let spain = InputLanguages([.spanish], localization: "es")
     private static let mexico = InputLanguages([.spanish], localization: "es-MX")
@@ -19,9 +19,11 @@ struct RegionalFoodsTests {
             struct Per: Decodable { let protein, carbs, fat, alcohol: Double }
             let id: Int
             let name: String
-            /// The dish's name in its own language: Mexico's and Spain's dishes hold `spanish`, China's `chinese`.
+            /// The dish's name in its own language: Mexico's and Spain's dishes hold `spanish`, China's `chinese`,
+            /// Vietnam's `vietnamese` beside `spanish`.
             let spanish: String?
             let chinese: String?
+            let vietnamese: String?
             let region: String
             let per100g: Per
         }
@@ -144,11 +146,13 @@ struct RegionalFoodsTests {
     }
 
     @Test func anEnglishSearchIsUnchangedOutsideSpain() {
-        let with = FoodCatalog.bundled(homeRegion: "US")
-        InputLanguages.$testOverride.withValue(.englishOnly) {
-            for query in ["chicken breast", "rice", "bread", "taco", "ham", "cheese", "tofu", "noodles", "dumplings", "egg"] {
-                let rows = with.results(for: query, context: .userTyped)
-                #expect(!rows.isEmpty && !rows.contains { RegionalFoods.isRegional($0) }, "\(query): \(rows.map(\.name))")
+        for region in ["US", "VN"] {
+            let with = FoodCatalog.bundled(homeRegion: region)
+            InputLanguages.$testOverride.withValue(.englishOnly) {
+                for query in ["chicken breast", "rice", "bread", "taco", "ham", "cheese", "tofu", "noodles", "dumplings", "egg"] {
+                    let rows = with.results(for: query, context: .userTyped)
+                    #expect(!rows.isEmpty && !rows.contains { RegionalFoods.isRegional($0) }, "\(region) \(query): \(rows.map(\.name))")
+                }
             }
         }
     }
@@ -160,7 +164,7 @@ struct RegionalFoodsTests {
     @Test func chinasDishesAreNumberedNamedAndTagged() throws {
         let dishes = try Self.definitions().dishes
         let chinese = dishes.filter { $0.region == "CN" }
-        #expect(chinese.count == 121 && dishes.count - chinese.count == 70)
+        #expect(chinese.count == 121 && dishes.count { $0.region != "CN" && $0.region != "VN" } == 70)
         #expect(chinese.map(\.id) == (1001...1122).filter { $0 != 1012 }, "1012 was youtiao, now a measured food")
         #expect(dishes.allSatisfy { ($0.region == "CN") == ($0.chinese != nil) && ($0.region == "CN") == ($0.spanish == nil) })
         #expect(Set(chinese.compactMap(\.chinese)).count == chinese.count)
@@ -232,6 +236,97 @@ struct RegionalFoodsTests {
         }
     }
 
+    // MARK: - Vietnam's dishes
+
+    /// Every Vietnamese dish carries its own name inside its English one, has the tag the app reads as Vietnam's,
+    /// and is the first row for that name on a device in Vietnam, typed with its marks or without them.
+    @Test func everyVietnameseDishLeadsByItsNameInVietnam() throws {
+        let dishes = try Self.definitions().dishes.filter { $0.region == "VN" }
+        #expect(dishes.count == 109)
+        let catalog = FoodCatalog.bundled(homeRegion: "VN")
+        try InputLanguages.$testOverride.withValue(.englishOnly) {
+            for dish in dishes {
+                let name = try #require(dish.vietnamese, "\(dish.name)")
+                let row = try #require(Self.id(RegionalFoods.dishIDPrefix, dish.id).flatMap { catalog.item(id: $0) }, "\(dish.name)")
+                #expect(row.tags.contains("vietnam") && row.category.hasPrefix("Vietnam - "), "\(dish.name)")
+                let plain = FoodItemSearch.normalized(name)
+                #expect(plain.allSatisfy { $0.isASCII }, "\(name) folds to \(plain)")
+                for typed in [name, plain] {
+                    let rows = catalog.results(for: typed, context: .userTyped)
+                    #expect(rows.first.map { $0.tags.contains("vietnam") && RegionalFoods.isNamed($0, by: typed) } == true,
+                            "\(typed): \(rows.map(\.name))")
+                }
+            }
+        }
+    }
+
+    @Test func aVietnameseDishLeadsOnlyInVietnamAndOnlyWhenNamedWhole() throws {
+        let pho = try #require(Self.id(RegionalFoods.dishIDPrefix, 2_001).flatMap { FoodCatalog.bundled().item(id: $0) })
+        for (query, region, leads) in [
+            ("phở bò", "VN", true), ("pho bo", "VN", true), ("beef pho", "VN", true),
+            ("phở", "VN", true), ("beef", "VN", false), ("phở bò", "US", false), ("phở bò", "ES", false),
+            ("phở bò", "CN", false)
+        ] {
+            #expect(RegionalFoods.leads(pho, query: query, inRegion: region) == leads, "\(query) in \(region)")
+        }
+        // The words of a dish's English name are common foods: they still find the food itself first.
+        let catalog = FoodCatalog.bundled(homeRegion: "VN")
+        InputLanguages.$testOverride.withValue(.englishOnly) {
+            for query in ["rice noodles", "beef stew", "fried tofu"] {
+                let first = catalog.results(for: query, context: .userTyped).first
+                #expect(first?.tags.contains("vietnam") == false, "\(query): \(first?.name ?? "nothing")")
+            }
+        }
+    }
+
+    /// In a Vietnamese app a search is read in English word by word ("phở bò" as "beef"), which loses a dish's
+    /// name, so a dish named whole answers first, wherever the device is. A plain food's word still finds the food.
+    @Test func aDishNamedWholeLeadsInAVietnameseApp() throws {
+        let dishes = try Self.definitions().dishes.filter { $0.region == "VN" }
+        for region in ["VN", "US"] {
+            let catalog = FoodCatalog.bundled(homeRegion: region)
+            try InputLanguages.$testOverride.withValue(InputLanguages([.vietnamese])) {
+                for dish in dishes {
+                    let name = try #require(dish.vietnamese, "\(dish.name)")
+                    for typed in [name, FoodItemSearch.normalized(name)] {
+                        let first = catalog.results(for: typed, context: .userTyped).first
+                        #expect(first.map { $0.tags.contains("vietnam") && RegionalFoods.isNamed($0, by: typed) } == true,
+                                "\(typed) in \(region): \(first?.name ?? "nothing")")
+                    }
+                }
+                for plain in ["cơm", "gà", "thịt bò", "trứng", "cà phê", "bún"] {
+                    let first = catalog.results(for: plain, context: .userTyped).first
+                    #expect(first.map { !RegionalFoods.isRegional($0) } == true, "\(plain): \(first?.name ?? "nothing")")
+                }
+            }
+        }
+    }
+
+    /// The Vietnamese app draws each dish under its own name, and the Chinese app has a name for each.
+    @Test func everyVietnameseDishHasItsNameInTheOtherLanguages() throws {
+        let vietnamese = try #require(FoodNames(localization: "vi")), chinese = try #require(FoodNames(localization: "zh-Hans"))
+        for dish in try Self.definitions().dishes where dish.region == "VN" {
+            #expect(vietnamese.name(for: dish.name) == dish.vietnamese, "\(dish.name)")
+            #expect(chinese.name(for: dish.name) != dish.name, "\(dish.name) has no Chinese name")
+        }
+    }
+
+    /// The other countries' dishes are numbered below Vietnam's and are never taken for them.
+    @Test func otherDishesAreNotVietnams() throws {
+        let catalog = FoodCatalog.bundled()
+        for dish in try Self.definitions().dishes where dish.region != "VN" {
+            let row = try #require(Self.id(RegionalFoods.dishIDPrefix, dish.id).flatMap { catalog.item(id: $0) }, "\(dish.name)")
+            #expect(dish.id <= 2_000 && !row.tags.contains("vietnam"), "\(dish.name)")
+        }
+    }
+
+    /// "đ" is a letter of its own to Unicode, not a marked "d" (owner, 2026-12-30).
+    @Test func theVietnameseDFoldsToAPlainD() {
+        #expect(FoodItemSearch.normalized("Bún đậu mắm tôm") == "bun dau mam tom")
+        #expect(FoodItemSearch.normalized("ĐỒ CHUA") == "do chua")
+        #expect(FoodItemSearch.normalized("Phở bò, cơm tấm sườn") == "pho bo com tam suon")
+    }
+
     // MARK: - Credits
 
     @Test func theSourceIsCreditedInTheAppAndInNotice() throws {
@@ -243,9 +338,10 @@ struct RegionalFoodsTests {
         // The bundled names cover every built-in food, the regional ones included.
         let names = try #require(FoodNames(localization: "es"))
         for food in try Self.definitions().spain { #expect(names.name(for: food.name) == food.spanish) }
+        for dish in try Self.definitions().dishes where dish.spanish != nil { #expect(names.name(for: dish.name) == dish.spanish) }
         let mexico = try #require(FoodNames(localization: "es-MX"))
         #expect(names.name(for: "Potatoes, raw, skin") != mexico.name(for: "Potatoes, raw, skin")
                 || names.name(for: "Orange juice, raw") != mexico.name(for: "Orange juice, raw"))
-        #expect(FoodNames(localization: "en") == nil && FoodNames(localization: "fr") == nil)
+        #expect(FoodNames(localization: "en") == nil && FoodNames(localization: "it") == nil)
     }
 }
