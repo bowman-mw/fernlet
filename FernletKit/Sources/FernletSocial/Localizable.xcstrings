@@ -5,6 +5,12 @@
       "comment" : "Group Activities error when a new activity could not be set up",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Aktivität konnte nicht erstellt werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,18 @@
             "value" : "Fernlet no pudo crear la actividad."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de créer l’activité."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không tạo được hoạt động."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -41,6 +59,12 @@
       "comment" : "Group Activities error when asking to join an activity whose time is up",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Aktivität ist abgelaufen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +89,18 @@
             "value" : "Esa actividad ya venció."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette activité a expiré."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoạt động đó đã hết hạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -77,6 +113,12 @@
       "comment" : "Group Activities error shown to the host when allowing one more person would go over the member limit",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Aktivität ist voll."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -101,6 +143,18 @@
             "value" : "Esta actividad ya está completa."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette activité est complète."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoạt động này đã đủ người."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -113,6 +167,12 @@
       "comment" : "Group Activities error shown to the host when letting a person join failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Beitritt konnte nicht erlaubt werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -137,6 +197,18 @@
             "value" : "Fernlet no pudo aceptar la solicitud para unirse."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’accepter la demande."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không cho tham gia được."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -148,6 +220,24 @@
     "activities.error.hostLimit" : {
       "comment" : "Group Activities error when starting one more activity than a phone may host. %lld is the limit.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du kannst höchstens %lld Aktivität ausrichten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du kannst höchstens %lld Aktivitäten ausrichten."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -220,6 +310,30 @@
             }
           }
         },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu peux organiser jusqu’à %lld activité."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu peux organiser jusqu’à %lld activités."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn có thể tổ chức tối đa %lld hoạt động."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -232,6 +346,12 @@
       "comment" : "Group Activities error when this phone's secure identity is not available to start or join an activity",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Identität nicht verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -256,6 +376,18 @@
             "value" : "La identidad de este teléfono no está disponible."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Identité non disponible."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không dùng được danh tính."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -268,6 +400,12 @@
       "comment" : "Group Activities error when the host's answer to a join request could not be verified, so the join did not happen",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Einladung konnte nicht überprüft werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -292,6 +430,18 @@
             "value" : "Fernlet no pudo verificar esa invitación."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette invitation n’a pas pu être vérifiée."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xác minh được lời mời đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -304,6 +454,12 @@
       "comment" : "Group Activities error when asking to join one more activity than a phone may be in",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du bist schon bei der Höchstzahl an Aktivitäten dabei."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -328,6 +484,18 @@
             "value" : "Ya te uniste al máximo de actividades."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu participes déjà au nombre maximal d’activités."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đã tham gia số hoạt động tối đa."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -340,6 +508,12 @@
       "comment" : "Group Activities error when the member list could not be updated after someone joined, left or was removed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Aktivität konnte nicht aktualisiert werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -364,6 +538,18 @@
             "value" : "Fernlet no pudo actualizar la actividad."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de mettre à jour l’activité."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không cập nhật được hoạt động."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -376,6 +562,12 @@
       "comment" : "Heart status line when a heart to this friend is already on its way. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Etwas Wärme ist schon unterwegs zu %@. Einen Moment."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -400,6 +592,18 @@
             "value" : "Ya le estás enviando cariño a %@; un momento."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un peu de chaleur est déjà en route pour %@. Un instant."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang gửi %@ chút ấm áp rồi, đợi một lát nhé."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -412,6 +616,12 @@
       "comment" : "Heart status line when the friend's phone disconnected before the heart was sent",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Verbindung ist abgebrochen. Es wurde kein Herz gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -436,6 +646,18 @@
             "value" : "Se cortó la conexión; no se envió ningún corazón."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La connexion a été coupée : aucun cœur n’a été envoyé."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mất kết nối, chưa gửi tim nào."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -448,6 +670,12 @@
       "comment" : "Heart status line when a heart was sent to this friend minutes ago. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du hast %@ gerade etwas Wärme geschickt. Herzen brauchen danach ein paar Minuten Ruhe."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -472,6 +700,18 @@
             "value" : "Acabas de enviarle cariño a %@. Los corazones hacen una pausa de unos minutos."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu viens d’envoyer un peu de chaleur à %@. Les cœurs se reposent quelques minutes."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn vừa gửi %@ chút ấm áp, tim cần vài phút để lắng lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -484,6 +724,12 @@
       "comment" : "Heart status line when sending the heart failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Herz konnte gerade nicht gesendet werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -508,6 +754,18 @@
             "value" : "Fernlet no pudo enviar ese corazón en este momento."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’envoyer ce cœur pour l’instant."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiện chưa gửi được tim đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -520,6 +778,12 @@
       "comment" : "Heart status line when the nearby phone could not be confirmed as this friend, so nothing was sent. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ konnte nicht überprüft werden. Es wurde kein Herz gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -544,6 +808,18 @@
             "value" : "Fernlet no pudo verificar a %@; no se envió ningún corazón."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de vérifier que c’est bien %@ : aucun cœur n’a été envoyé."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xác minh được %@, chưa gửi tim nào."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -556,6 +832,12 @@
       "comment" : "Heart status line when the nearby phone could not be confirmed as the friend, so nothing was sent",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Person konnte nicht überprüft werden. Es wurde kein Herz gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -580,6 +862,18 @@
             "value" : "Fernlet no pudo verificar a esta persona; no se envió ningún corazón."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de vérifier que c’est bien ton ami : aucun cœur n’a été envoyé."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xác minh được người bạn này, chưa gửi tim nào."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -592,6 +886,12 @@
       "comment" : "Heart status line when the friend's phone did not answer. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hat nicht geantwortet. Versuch es gleich noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -616,6 +916,18 @@
             "value" : "%@ no respondió; inténtalo de nuevo en un momento."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ n’a pas répondu. Réessaie dans un instant."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ chưa phản hồi, hãy thử lại sau giây lát."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -628,6 +940,12 @@
       "comment" : "Heart status line when nearby hearts are turned off. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schalte Herzen in der Nähe ein, um %@ etwas Wärme zu schicken."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -652,6 +970,18 @@
             "value" : "Activa Corazones cerca para enviarle cariño a %@."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Active les cœurs à proximité pour envoyer un peu de chaleur à %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bật tim ở gần để gửi %@ chút ấm áp."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -664,6 +994,12 @@
       "comment" : "Heart status line when the connection to the friend's phone failed before the heart was sent",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es wurde kein Herz gesendet. Die Verbindung ist abgebrochen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -688,6 +1024,18 @@
             "value" : "No se envió ningún corazón: se cortó la conexión."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun cœur n’a été envoyé : la connexion a été coupée."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa gửi tim nào, kết nối đã mất."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -700,6 +1048,12 @@
       "comment" : "Heart status line when the friend is not nearby and saving the heart for later delivery also failed. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist nicht in der Nähe, und das Herz konnte gerade nicht aufgehoben werden. Versuch es gleich noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -724,6 +1078,18 @@
             "value" : "%@ no está cerca y Fernlet no pudo guardar el corazón ahora; inténtalo de nuevo en un momento."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ n’est pas à proximité, et le cœur n’a pas pu être mis de côté pour l’instant. Réessaie dans un instant."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không ở gần, và chưa cất được tim để gửi sau. Hãy thử lại sau giây lát."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -736,6 +1102,12 @@
       "comment" : "Heart status line when the friend is not nearby and hearts are only sent in person. %@ is the friend's first name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist gerade nicht in der Nähe. Herzen werden vorerst persönlich übergeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -760,6 +1132,18 @@
             "value" : "%@ no está cerca en este momento; por ahora, los corazones viajan en persona."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ n’est pas à proximité en ce moment. Pour l’instant, les cœurs voyagent en personne."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hiện không ở gần. Lúc này tim chỉ gửi được khi gặp trực tiếp."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -772,6 +1156,12 @@
       "comment" : "Alert on the in-person camera when a photo just taken could not be saved securely on this phone. No film was used and nothing was shared.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Foto konnte nicht behalten werden. Versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -796,6 +1186,18 @@
             "value" : "Fernlet no pudo conservar esa foto. Inténtalo de nuevo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de garder cette photo. Réessaie."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không giữ được ảnh đó. Hãy thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -807,6 +1209,24 @@
     "proximity.camera.photoLimitReached" : {
       "comment" : "Alert on the in-person camera when this phone has shared as many photos as one session allows. %lld is that number.",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du hast in diesem Treffen schon die Höchstzahl von %lld Foto geteilt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Du hast in diesem Treffen schon die Höchstzahl von %lld Fotos geteilt."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -879,6 +1299,30 @@
             }
           }
         },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu as partagé le maximum de %lld photo pour cette rencontre."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu as partagé le maximum de %lld photos pour cette rencontre."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đã chia sẻ tối đa %lld ảnh trong buổi gặp mặt này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -891,6 +1335,12 @@
       "comment" : "Under a person in the in-person session's list: one of your friends trusts them. %@ is that friend's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aus dem Freundeskreis von %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -915,6 +1365,18 @@
             "value" : "Amigo de %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ami commun : %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn của %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -927,6 +1389,12 @@
       "comment" : "Recipe share status when this phone is still connecting to a different nearby phone",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbindung zu einem anderen Fernlet läuft noch. Beim Teilen von Rezepten sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -951,6 +1419,18 @@
             "value" : "Todavía se está conectando con otro Fernlet; compartir recetas enlaza solo dos Fernlet a la vez."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion à un autre Fernlet encore en cours. Le partage de recettes relie deux Fernlet à la fois."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang kết nối với một Fernlet khác, chia sẻ công thức chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -963,6 +1443,12 @@
       "comment" : "Recipe share status when a secure connection to the nearby phone could not be made. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit %@ konnte keine sichere Verbindung hergestellt werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -987,6 +1473,18 @@
             "value" : "Fernlet no pudo conectarse de forma segura con %@."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’établir une connexion sécurisée avec %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không kết nối an toàn được với %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -999,6 +1497,12 @@
       "comment" : "Recipe share status when sending the recipe failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Rezept konnte nicht gesendet werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1023,6 +1527,18 @@
             "value" : "Fernlet no pudo enviar esa receta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’envoyer cette recette."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không gửi được công thức đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1035,6 +1551,12 @@
       "comment" : "Recipe share status when the chosen nearby phone did not answer. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine Antwort von %@. Dieses Fernlet teilt vielleicht gerade mit jemand anderem."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1059,6 +1581,18 @@
             "value" : "%@ no responde; puede que ese Fernlet esté ocupado compartiendo con otra persona."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ne répond pas. Ce Fernlet est peut-être en train de partager avec quelqu’un d’autre."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không phản hồi, có thể Fernlet đó đang chia sẻ với người khác."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1071,6 +1605,12 @@
       "comment" : "Recipe share status when this phone is already linked to another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbunden mit %@. Beim Teilen von Rezepten sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1095,6 +1635,18 @@
             "value" : "Este teléfono ya está conectado con %@; compartir recetas enlaza solo dos Fernlet a la vez."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion établie avec %@. Le partage de recettes relie deux Fernlet à la fois."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã kết nối với %@, chia sẻ công thức chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1107,6 +1659,12 @@
       "comment" : "Recipe share status when this phone is still sharing with another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teilen mit %@ läuft noch. Beim Teilen von Rezepten sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1131,6 +1689,18 @@
             "value" : "Todavía estás compartiendo con %@; compartir recetas enlaza solo dos Fernlet a la vez."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partage encore en cours avec %@. Le partage de recettes relie deux Fernlet à la fois."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang chia sẻ với %@, chia sẻ công thức chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1143,6 +1713,12 @@
       "comment" : "Recipe share status when the chosen nearby phone is gone",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Fernlet in der Nähe ist nicht mehr verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1167,6 +1743,18 @@
             "value" : "Ese Fernlet cercano ya no está disponible."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce Fernlet à proximité n’est plus disponible."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet ở gần đó không còn khả dụng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1179,6 +1767,12 @@
       "comment" : "Workout share status when this phone is still connecting to a different nearby phone",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbindung zu einem anderen Fernlet läuft noch. Beim Teilen sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1203,6 +1797,18 @@
             "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion à un autre Fernlet encore en cours. Le partage relie deux Fernlet à la fois."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang kết nối với một Fernlet khác, chia sẻ chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1215,6 +1821,12 @@
       "comment" : "Workout share status when sending the workout failed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Training konnte nicht gesendet werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1239,6 +1851,18 @@
             "value" : "Fernlet no pudo enviar ese entrenamiento."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’envoyer cet entraî­nement."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không gửi được buổi tập đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1251,6 +1875,12 @@
       "comment" : "Workout share status when this phone is already linked to another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbunden mit %@. Beim Teilen sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1275,6 +1905,18 @@
             "value" : "Este teléfono ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion établie avec %@. Le partage relie deux Fernlet à la fois."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã kết nối với %@, chia sẻ chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1287,6 +1929,12 @@
       "comment" : "Workout share status when this phone is still sharing with another nearby phone. %@ is that phone's name.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teilen mit %@ läuft noch. Beim Teilen sind immer nur zwei Fernlets verbunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1309,6 +1957,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partage encore en cours avec %@. Le partage relie deux Fernlet à la fois."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang chia sẻ với %@, chia sẻ chỉ nối hai Fernlet mỗi lần."
           }
         },
         "zh-Hans" : {

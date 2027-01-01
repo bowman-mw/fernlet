@@ -49,10 +49,12 @@ nonisolated enum FernletMessagesPalette {
 nonisolated enum FernletMessagesFontName {
     /// Fraunces SemiBold: titles.
     static let fraunces = "Fraunces-72ptSemiBoldNonWonky"
-    /// DM Sans Regular: body text.
-    static let dmSans = "DMSans-14pt"
-    /// DM Sans Medium: the bold weight the design draws labels, tags and buttons in.
-    static let dmSansMedium = "DMSans-14ptMedium"
+    /// Whether the process drawing the card runs in Vietnamese, whose letters DM Sans mostly lacks.
+    private static let isVietnamese = Bundle.main.preferredLocalizations.first?.hasPrefix("vi") == true
+    /// DM Sans Regular: body text. Plus Jakarta Sans Regular in Vietnamese.
+    static let dmSans = isVietnamese ? "PlusJakartaSans-Regular" : "DMSans-14pt"
+    /// DM Sans Medium: the bold weight the design draws labels, tags and buttons in. Plus Jakarta Sans Medium in Vietnamese.
+    static let dmSansMedium = isVietnamese ? "PlusJakartaSans-Medium" : "DMSans-14ptMedium"
 }
 
 /// One piece of the World's pixel art, drawn by UIKit: rows of palette keys (`.` is clear), each key

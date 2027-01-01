@@ -16,6 +16,8 @@
     "es-419",
     "es-MX",
     "fr",
+    "fr-CA",
+    "vi",
     "zh-Hans"
   ],
   "names": [
@@ -1361,8 +1363,8 @@
     },
     {
       "path": "Text-v1/de.json",
-      "bytes": 150350,
-      "sha256": "2ee9cb4e8a47a264c3aa20283c19db815cda477af85794c8d9c3276d10062f34"
+      "bytes": 150757,
+      "sha256": "2cbeb1e74303fb4b789cb2e59425e73233095bdbff57bec4eae9195f6dd9ff40"
     },
     {
       "path": "Text-v1/en.json",
@@ -1385,9 +1387,19 @@
       "sha256": "10c15624ec3202e7f9adff4f1671fe3acc6ca54855203d8a4775058cede017a1"
     },
     {
+      "path": "Text-v1/fr-CA.json",
+      "bytes": 152660,
+      "sha256": "f976cff42e14dc2f35c69311eb2d3b780c8d800e2e3e0dfb94f161eec1924e94"
+    },
+    {
       "path": "Text-v1/fr.json",
       "bytes": 151385,
       "sha256": "ac6fbfe488af09f53d464ec79c59efb2534e5e4676c9c00263c4adbe46929cdc"
+    },
+    {
+      "path": "Text-v1/vi.json",
+      "bytes": 145003,
+      "sha256": "19cea66fcf57f6f4c61443db2325a609aef1dd23c952500cba8b71c37543fdf5"
     },
     {
       "path": "Text-v1/zh-Hans.json",

@@ -38,7 +38,7 @@ struct WorldFriendsHomeTests {
     /// Privacy & Data leads with the switch, under its approved words, bound through the store's one setter.
     @Test func privacyAndDataLeadsWithTheTapSwitch() throws {
         let page = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/PrivacyDataSettingsView.swift"))
-        let controls = try #require(MeshRoutedSourceScan.bracedBody(after: "private var privacyControls: some View", in: page))
+        let controls = try #require(MeshRoutedSourceScan.bracedBody(after: "private var privacyControlsStack: some View", in: page))
         let tap = try #require(controls.range(of: "connectByTappingSection"))
         let photo = try #require(controls.range(of: "photoProtectionCard"))
         #expect(tap.lowerBound < photo.lowerBound, "Connect by tapping phones is the page's first control")

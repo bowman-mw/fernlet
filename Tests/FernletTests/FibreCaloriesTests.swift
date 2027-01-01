@@ -116,7 +116,7 @@ struct FibreCaloriesTests {
     // MARK: - (3) Foods, meals and recipes
 
     @Test func aFoodRowCountsTheFibreItStates() {
-        let wholeCarbs: [FoodItemSource] = [.usda, .canadianNutrientFile, .fernletEstimate, .manual]
+        let wholeCarbs: [FoodItemSource] = [.usda, .canadianNutrientFile, .fernletEstimate, .taiwanFDA, .manual]
         for source in wholeCarbs + [.openFoodFacts, .aiResolved, .aesan, .recipe] {
             let item = Self.cocoa(source: source)
             #expect(item.calories == (wholeCarbs.contains(source) ? 364 : 438), "\(source)")

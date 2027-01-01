@@ -5,6 +5,12 @@
       "comment" : "Settings, AI section: today's on-device AI budget is used up; it resets at midnight",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der stille Helfer ruht sich für heute aus. Bis morgen nutzt Fernlet die lokale Fürsorge."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,18 @@
             "value" : "El ayudante silencioso descansa por hoy. Hasta mañana, Fernlet usará sus alternativas locales."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’assistant discret se repose pour aujourd’hui. Fernlet utilisera le soin local jusqu’à demain."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng đang nghỉ hôm nay. Fernlet sẽ chăm sóc ngay trên máy đến ngày mai."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -41,6 +59,12 @@
       "comment" : "Settings, AI section: the on-device AI ('the quiet helper') is switched off",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der stille Helfer ist gerade aus, deshalb nutzt Fernlet einfachere Wege auf dem Gerät."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +89,18 @@
             "value" : "El ayudante silencioso está desactivado por ahora, así que Fernlet usará alternativas locales."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’assistant discret est désactivé pour l’instant, alors Fernlet utilisera des solutions locales."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng đang tắt, nên Fernlet sẽ dùng phương án dự phòng trên máy."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -77,6 +113,12 @@
       "comment" : "The companion speaking, when a journal entry is saved but the on-device AI ('the helper') is unavailable",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Tagebuch ist gesichert. Ich suche nach Mustern, wenn der Helfer wieder wach ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -101,6 +143,18 @@
             "value" : "Tu diario está guardado. Buscaré patrones cuando el ayudante vuelva a despertar."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton journal est enregistré. Je chercherai des tendances quand l’assistant sera de nouveau réveillé."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhật ký của bạn đã được lưu. Mình sẽ tìm quy luật khi trợ lý thức lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -113,6 +167,12 @@
       "comment" : "The companion speaking, after the on-device AI could not analyze a logged meal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ich habe das mit einer lokalen Schätzung gesichert. Wir können es uns später noch einmal ansehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -137,6 +197,18 @@
             "value" : "Lo guardé con una estimación local. Podemos volver a revisarlo más tarde."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "J’ai enregistré ceci avec une estimation locale. On pourra y jeter un autre coup d’œil plus tard."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mình đã lưu với ước tính trên máy. Sau này mình xem lại nhé."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -149,6 +221,12 @@
       "comment" : "Food log banner: some meals were saved with a local estimate and can be looked at again",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein paar gesicherte Notizen kannst du dir noch einmal ansehen, wenn du so weit bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -173,6 +251,18 @@
             "value" : "Puedes volver a revisar algunas notas guardadas cuando estés ^[listo](inflect: true)."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu pourras revoir quelques notes enregistrées quand tu seras ^[prêt](inflect: true)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Có vài ghi chú đã lưu, bạn có thể xem lại khi sẵn sàng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -185,6 +275,12 @@
       "comment" : "The companion speaking, when it suggested a workout without the on-device AI",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ich habe für heute etwas Einfaches direkt auf dem Gerät zusammengestellt. Lass es sanft und nützlich bleiben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -209,6 +305,18 @@
             "value" : "Preparé una opción local sencilla para hoy. Tómala con calma y que te sirva."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "J’ai préparé une option locale toute simple pour aujourd’hui. Vas-y en douceur, et que ce soit utile."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mình đã soạn một gợi ý đơn giản trên máy cho hôm nay. Cứ nhẹ nhàng và thiết thực."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -221,6 +329,12 @@
       "comment" : "How a starter fitness goal is measured",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 regelmäßige Wochen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +359,18 @@
             "value" : "10 semanas constantes"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 semaines régulières"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 tuần đều đặn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -257,6 +383,12 @@
       "comment" : "Timeframe of a starter fitness goal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 Wochen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -281,6 +413,18 @@
             "value" : "4 semanas"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 semaines"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 tuần"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -293,6 +437,12 @@
       "comment" : "Timeframe of a starter fitness goal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 Woche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -317,6 +467,18 @@
             "value" : "1 semana"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 semaine"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 tuần"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -329,6 +491,12 @@
       "comment" : "A starter fitness goal Fernlet wrote. Argument: the person's interests in their own words, e.g. 'running, mobility'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einen wiederholbaren Rhythmus aufbauen: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -353,6 +521,18 @@
             "value" : "Crear un ritmo de %@ que puedas mantener"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bâtir un rythme qui se répète : %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo nhịp %@ đều đặn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -365,6 +545,12 @@
       "comment" : "A starter fitness goal Fernlet wrote, for someone who named no interests",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einen wiederholbaren Rhythmus für allgemeine Kraft aufbauen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -389,6 +575,18 @@
             "value" : "Crear un ritmo de fuerza general que puedas mantener"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bâtir un rythme de force générale qui se répète"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo nhịp tập sức mạnh tổng quát đều đặn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -401,6 +599,12 @@
       "comment" : "How a starter fitness goal is measured: rate of perceived exertion mostly between 6 and 8 out of 10",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE meist 6-8"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -425,6 +629,18 @@
             "value" : "RPE casi siempre entre 6 y 8"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Effort perçu (RPE) surtout de 6 à 8"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE chủ yếu 6-8"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -437,6 +653,12 @@
       "comment" : "A starter fitness goal Fernlet wrote. Argument: the person's interests in their own words, e.g. 'running, mobility'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In einer Woche 3 Einheiten schaffen: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -461,6 +683,18 @@
             "value" : "Completar 3 sesiones de %@ en una semana"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faire 3 séances en une semaine : %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoàn thành 3 buổi %@ trong một tuần"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -473,6 +707,12 @@
       "comment" : "How a starter fitness goal is measured, shown after its timeframe ('1 week - sessions completed')",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "geschaffte Einheiten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -497,6 +737,18 @@
             "value" : "sesiones completadas"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "séances faites"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "buổi đã hoàn thành"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -509,6 +761,12 @@
       "comment" : "A starter fitness goal Fernlet wrote, for someone who named no interests",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In einer Woche 3 allgemeine Krafteinheiten schaffen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -533,6 +791,18 @@
             "value" : "Completar 3 sesiones de fuerza general en una semana"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faire 3 séances de force générale en une semaine"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoàn thành 3 buổi tập sức mạnh tổng quát trong một tuần"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -545,6 +815,12 @@
       "comment" : "A starter fitness goal Fernlet wrote",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die meisten Einheiten mit einer Anstrengung machen, die du durchhalten kannst"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -569,6 +845,18 @@
             "value" : "Mantener la mayoría de las sesiones a un esfuerzo sostenible"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garder la plupart des séances à un effort soutenable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giữ hầu hết các buổi ở mức gắng sức bền được"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -581,6 +869,12 @@
       "comment" : "Timeframe of a starter fitness goal",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 Monate"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -605,6 +899,18 @@
             "value" : "3 meses"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 mois"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 tháng"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -617,6 +923,12 @@
       "comment" : "A milestone of a starter fitness goal: adjust the plan in week 8",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anpassen in Woche 8"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -641,6 +953,18 @@
             "value" : "ajuste en la semana 8"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ajustement à la semaine 8"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "điều chỉnh ở tuần 8"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -653,6 +977,12 @@
       "comment" : "A milestone of a starter fitness goal: look at how it is going in week 4",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Check-in in Woche 4"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -677,6 +1007,18 @@
             "value" : "revisión en la semana 4"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bilan à la semaine 4"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "hỏi thăm ở tuần 4"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -689,6 +1031,12 @@
       "comment" : "Weekly structure of a starter fitness goal Fernlet wrote",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drei flexible Einheiten mit einem leichteren Tag zwischen den anstrengenderen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -713,6 +1061,18 @@
             "value" : "Tres sesiones flexibles, con un día más suave entre los esfuerzos más intensos."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trois séances flexibles, avec une journée plus facile entre les efforts plus intenses."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ba buổi linh hoạt, xen một ngày nhẹ hơn giữa các ngày gắng sức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -725,6 +1085,12 @@
       "comment" : "Weekly structure of a starter fitness goal Fernlet wrote. Argument: the person's own constraints, e.g. 'shoulder issues, hotel gyms only'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drei flexible Einheiten, abgestimmt auf: %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -749,6 +1115,18 @@
             "value" : "Tres sesiones flexibles adaptadas a: %@."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trois séances flexibles, adaptées à ceci : %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ba buổi linh hoạt, điều chỉnh theo: %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -761,6 +1139,12 @@
       "comment" : "Note on the suggested workout 'Balanced Strength Circuit'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Genug Bewegung, um dich geerdet zu fühlen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -785,6 +1169,18 @@
             "value" : "Lo justo de movimiento para sentirte ^[centrado](inflect: true)."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Assez de mouvement pour te sentir ^[ancré](inflect: true)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động vừa đủ để thấy vững vàng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -797,6 +1193,12 @@
       "comment" : "Note on a workout suggested without AI. Argument: the person's fitness goal, e.g. 'complete 3 running sessions in a week'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Darauf ausgerichtet: %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -821,6 +1223,18 @@
             "value" : "Pensado en torno a tu objetivo: %@."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conçu autour de ceci : %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xây dựng quanh mục tiêu: %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -833,6 +1247,12 @@
       "comment" : "Note on a workout suggested without AI. Arguments: the person's fitness goal, then what they said about today in their own words.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Darauf ausgerichtet: %1$@. Mit dabei: %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -857,6 +1277,18 @@
             "value" : "Pensado en torno a tu objetivo (%1$@), teniendo en cuenta: %2$@."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conçu autour de ceci : %1$@. Avec : %2$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xây dựng quanh mục tiêu %1$@ với: %2$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -869,6 +1301,12 @@
       "comment" : "Note on the suggested workout 'Curious Challenge'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein überschaubares Experiment für einen Tag mit viel Energie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -893,6 +1331,18 @@
             "value" : "Un experimento acotado para un día con mucha energía."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une expérience bien délimitée pour une journée pleine d’énergie."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một thử nghiệm có chừng mực cho ngày dồi dào năng lượng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -905,6 +1355,12 @@
       "comment" : "Note on the suggested workout 'Hard Strength Day'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nur, wenn die Energie wirklich da ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -929,6 +1385,18 @@
             "value" : "Úsalo solo si de verdad tienes energía."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À utiliser seulement si l’énergie est vraiment là."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chỉ dùng khi bạn thật sự còn sức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -941,6 +1409,12 @@
       "comment" : "Note on the suggested workout 'Low Friction Walk'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gleichmäßige Bewegung ohne Optimierungsdruck."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -965,6 +1439,18 @@
             "value" : "Movimiento constante, sin presión por optimizar."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du mouvement régulier, sans pression d’optimiser."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động đều, không áp lực tối ưu."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -977,6 +1463,12 @@
       "comment" : "Note on the suggested workout 'Mood Reset'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fang locker an und lass es zählen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1001,6 +1493,18 @@
             "value" : "Empieza suave; todo cuenta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commence doucement, et ça compte."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bắt đầu nhẹ nhàng, vậy cũng đáng tính rồi."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1013,6 +1517,12 @@
       "comment" : "Note on the suggested workout 'Move And Strength'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine praktische gemischte Einheit."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1037,6 +1547,18 @@
             "value" : "Una sesión mixta y práctica."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une séance mixte et pratique."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một buổi kết hợp thiết thực."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1049,6 +1571,12 @@
       "comment" : "Note on the suggested workout 'Recovery Flow'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auch Erholung zählt als Fürsorge."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1073,6 +1601,18 @@
             "value" : "Recuperarte también es cuidarte."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La récupé­ration compte aussi comme un soin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hồi phục cũng là chăm sóc."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1085,6 +1625,12 @@
       "comment" : "Note on the suggested workout 'Soft Rebuild'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Häng die Latte heute niedrig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1109,6 +1655,18 @@
             "value" : "Hoy, mantén la intensidad baja."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garde le plafond bas aujourd’hui."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay đừng cố quá sức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1121,6 +1679,12 @@
       "comment" : "Note on the suggested workout 'Steady Care Walk'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine einfache Alternative vom Gerät für einen ausgewogenen Tag."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1145,6 +1709,18 @@
             "value" : "Una alternativa local sencilla para un día equilibrado."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une solution locale simple pour une journée équilibrée."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Phương án dự phòng đơn giản cho một ngày cân bằng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1157,6 +1733,12 @@
       "comment" : "Note on the suggested workout 'Steady Mind Circuit'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorhersehbare Bewegung, wenig zu entscheiden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1181,6 +1763,18 @@
             "value" : "Movimiento predecible, pocas decisiones."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Du mouvement prévisible, peu de décisions à prendre."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động quen thuộc, ít phải quyết định."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1193,6 +1787,12 @@
       "comment" : "Note on the suggested workout 'Strength Base'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine wiederholbare Kraftvorlage."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1217,6 +1817,18 @@
             "value" : "Una plantilla de fuerza fácil de repetir."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un modèle de force qui se répète."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mẫu tập sức mạnh dễ lặp lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1229,6 +1841,12 @@
       "comment" : "The one reason line under the workout Fernlet suggests on a travel day (a flight's date, or the day after an overnight flight)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute viel gesessen: ein leichter Spaziergang und ein paar Dehnübungen für Beine, Hüfte und Rücken."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1253,6 +1871,18 @@
             "value" : "Hoy hay muchas horas de asiento: una caminata tranquila y unos estiramientos para piernas, caderas y espalda."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beaucoup de temps en position assise aujourd’hui : une marche facile et quelques étirements pour les jambes, les hanches et le dos."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay ngồi nhiều: đi bộ nhẹ và giãn cơ chân, hông và lưng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1265,6 +1895,12 @@
       "comment" : "The reason line under the travel-day workout when an ankle, knee or hip injury rules out its walk: stretches done sitting or lying down instead",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heute viel gesessen: ein paar Dehnübungen im Sitzen, passend zu deinen Einschränkungen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1289,6 +1925,18 @@
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beaucoup de temps en position assise aujourd’hui : quelques étirements assis, adaptés à tes limites."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay ngồi nhiều: vài động tác giãn cơ khi ngồi, tránh các giới hạn của bạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1301,6 +1949,12 @@
       "comment" : "Note on the suggested workout 'Try Something Small'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sammle Erfahrungen, nicht Perfektion."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1323,6 +1977,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca información, no perfección."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cherche l’infor­mation, pas la perfection."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thu thập thông tin, không cần hoàn hảo."
           }
         },
         "zh-Hans" : {

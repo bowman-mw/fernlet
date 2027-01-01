@@ -5,6 +5,12 @@
       "comment" : "Shown by iOS in the Touch ID prompt, and its passcode fallback, when biometrics unlock Fernlet's app lock.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet entsperren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,18 @@
             "value" : "Desbloquear Fernlet"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déverrouiller Fernlet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở khóa Fernlet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -41,6 +59,12 @@
       "comment" : "App lock: a password was shorter than 8 or longer than 64 characters.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Passwort muss 8 bis 64 Zeichen haben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -65,6 +89,18 @@
             "value" : "La contraseña debe tener entre 8 y 64 caracteres"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le mot de passe doit compter de 8 à 64 caractères"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mật khẩu phải dài 8-64 ký tự"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -77,6 +113,12 @@
       "comment" : "App lock: a 4-digit PIN was entered with the wrong number of digits, or with something other than digits.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die PIN muss genau 4 Ziffern haben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -101,6 +143,18 @@
             "value" : "El PIN debe tener exactamente 4 dígitos"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le NIP doit compter exactement 4 chiffres"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN phải gồm đúng 4 chữ số"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -113,6 +167,12 @@
       "comment" : "App lock: a 6-digit PIN was entered with the wrong number of digits, or with something other than digits.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die PIN muss genau 6 Ziffern haben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -137,6 +197,18 @@
             "value" : "El PIN debe tener exactamente 6 dígitos"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le NIP doit compter exactement 6 chiffres"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PIN phải gồm đúng 6 chữ số"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -149,6 +221,12 @@
       "comment" : "Duress code refused: the 'lock it away on your recovery device' response needs a recovery device (another phone) set up first.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Richte ein Wiederherstellungs­gerät ein, bevor du diese Reaktion wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -173,6 +251,18 @@
             "value" : "Configura un dispositivo de recuperación antes de elegir esta respuesta."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configure un appareil de récupé­ration avant de choisir cette réponse."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hãy thiết lập thiết bị khôi phục trước khi chọn phản ứng này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -185,6 +275,12 @@
       "comment" : "Duress code refused: the recovery device was set up before the current app lock, so it holds an older key.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Wiederherstellungs­gerät hat den Schlüssel aus der Zeit vor dieser App-Sperre. Richte es neu ein, bevor du das wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -209,6 +305,18 @@
             "value" : "Tu dispositivo de recuperación tiene la clave de antes de este bloqueo de la app. Vuelve a configurarlo antes de elegir esta opción."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton appareil de récupé­ration détient la clé d’avant ce verrouil­lage de l’app. Configure-le de nouveau avant de choisir ceci."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị khôi phục đang giữ khóa từ trước khóa ứng dụng này. Hãy thiết lập lại thiết bị đó trước khi chọn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -221,6 +329,12 @@
       "comment" : "Duress code refused: it is the same as the real passcode (or the passcode is being changed to the duress code).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Zwangscode muss sich von deinem Code unterscheiden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -245,6 +359,18 @@
             "value" : "Tu código de coacción tiene que ser distinto de tu código."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton code de contrainte doit être différent de ton code."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mã cưỡng ép phải khác mật mã của bạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -257,6 +383,12 @@
       "comment" : "Shown when an app-lock setting is changed during a duress session. Deliberately generic: it must never mention a duress code, because whoever holds the phone may read it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gib deinen Code noch einmal ein, um das zu ändern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -281,6 +413,18 @@
             "value" : "Vuelve a ingresar tu código para cambiar esto."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entre ton code de nouveau pour changer ceci."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhập lại mật mã để thay đổi mục này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -293,6 +437,12 @@
       "comment" : "Changing the passcode type refused: the configured duress code could not be typed on the new kind of lock.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Zwangscode lässt sich bei dieser Art von Sperre nicht eintippen. Entferne oder ändere zuerst deinen Zwangscode."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -317,6 +467,18 @@
             "value" : "Tu código de coacción no se puede ingresar con ese tipo de bloqueo. Primero quita o cambia tu código de coacción."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton code de contrainte ne peut pas être tapé avec ce type de verrouil­lage. Retire ou change d’abord ton code de contrainte."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không thể nhập mã cưỡng ép trên loại khóa đó. Hãy gỡ hoặc đổi mã cưỡng ép trước."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -329,6 +491,12 @@
       "comment" : "Removing the recovery device refused: the armed duress response depends on it.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ändere zuerst die Reaktion auf deinen Zwangscode, bevor du dein Wiederherstellungs­gerät entfernst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -353,6 +521,18 @@
             "value" : "Cambia la respuesta de tu código de coacción antes de quitar tu dispositivo de recuperación."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Change ta réponse de contrainte avant de retirer ton appareil de récupé­ration."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hãy đổi phản ứng cưỡng ép trước khi gỡ thiết bị khôi phục."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -365,6 +545,12 @@
       "comment" : "Setting up a recovery device: the other phone's scanned code carried keys of the wrong shape.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Code dieses Wiederherstellungs­geräts war nicht gültig. Scanne ihn noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -389,6 +575,18 @@
             "value" : "El código de ese dispositivo de recuperación no era válido. Escanéalo de nuevo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le code de cet appareil de récupé­ration n’était pas valide. Numérise-le de nouveau."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mã của thiết bị khôi phục đó không hợp lệ. Hãy quét lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -401,6 +599,12 @@
       "comment" : "Recovering this phone: the key the recovery device sent back does not open this phone's sealed data, so it was refused.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Schlüssel passt nicht zu den versiegelten Daten dieses iPhone und wurde deshalb nicht installiert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -425,6 +629,18 @@
             "value" : "Esa clave no coincide con los datos sellados de este teléfono, así que no se instaló."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette clé ne correspond pas aux données scellées de ce téléphone, alors elle n’a pas été installée."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khóa đó không khớp với dữ liệu niêm phong trên điện thoại này nên không được cài."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -437,6 +653,12 @@
       "comment" : "Recovering this phone refused: no recovery device was set up, or its material is gone.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für dieses iPhone ist kein Wiederherstellungs­gerät eingerichtet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -459,6 +681,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este teléfono no tiene un dispositivo de recuperación configurado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun appareil de récupé­ration n’est configuré pour ce téléphone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Điện thoại này chưa thiết lập thiết bị khôi phục."
           }
         },
         "zh-Hans" : {

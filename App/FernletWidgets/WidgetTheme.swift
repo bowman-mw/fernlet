@@ -98,6 +98,22 @@ extension View {
     }
 }
 
+/// The body face's PostScript names in this extension, and the serif the companion speaks in. DM Sans
+/// and Instrument Serif lack most Vietnamese letters, so in Vietnamese they resolve to Plus Jakarta
+/// Sans of the same weight and to Fraunces.
+enum BodyFace {
+    /// Whether the extension's interface runs in Vietnamese.
+    private static let isVietnamese = Bundle.main.preferredLocalizations.first?.hasPrefix("vi") == true
+    /// The regular weight.
+    static let regular = isVietnamese ? "PlusJakartaSans-Regular" : "DMSans-14pt"
+    /// The medium weight.
+    static let medium = isVietnamese ? "PlusJakartaSans-Medium" : "DMSans-14ptMedium"
+    /// The bold weight.
+    static let bold = isVietnamese ? "PlusJakartaSans-Bold" : "DMSans-Bold"
+    /// The italic serif, Fraunces in Vietnamese.
+    static let serifItalic = isVietnamese ? "Fraunces-72ptSemiBoldNonWonky" : "InstrumentSerif-Italic"
+}
+
 /// The app's bundled faces, by PostScript name — the twins of `FernletFontName` in FernletUI. The
 /// files are copied into this extension (an extension cannot read the app's fonts) and registered by
 /// its Info.plist `UIAppFonts`. A missing font falls back to the system face, never a blank.
@@ -109,23 +125,23 @@ enum WidgetFont {
 
     /// DM Sans Medium: labels, the companion's name, the speech bubble.
     static func label(_ size: CGFloat) -> Font {
-        .custom("DMSans-14ptMedium", size: size, relativeTo: .caption)
+        .custom(BodyFace.medium, size: size, relativeTo: .caption)
     }
 
     /// DM Sans regular: the line under a number.
     static func body(_ size: CGFloat) -> Font {
-        .custom("DMSans-14pt", size: size, relativeTo: .caption)
+        .custom(BodyFace.regular, size: size, relativeTo: .caption)
     }
 
     /// DM Sans Bold: a ribbon or a label the design draws bold (a weight asked of the Medium face
     /// would draw Medium).
     static func bold(_ size: CGFloat) -> Font {
-        .custom("DMSans-Bold", size: size, relativeTo: .caption)
+        .custom(BodyFace.bold, size: size, relativeTo: .caption)
     }
 
     /// Instrument Serif italic: the companion's voice.
     static func thought(_ size: CGFloat) -> Font {
-        .custom("InstrumentSerif-Italic", size: size, relativeTo: .body)
+        .custom(BodyFace.serifItalic, size: size, relativeTo: .body)
     }
 }
 

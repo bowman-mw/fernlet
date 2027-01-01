@@ -97,7 +97,8 @@ nonisolated enum WorldViewNames {
     static func pick(_ names: AtlasCityNames, in language: FernletLanguage = language) -> String {
         switch language {
         case .spanish: names.spanish.isEmpty ? names.english : names.spanish
-        case .english, .chinese: names.english
+        case .french: names.french.isEmpty ? names.english : names.french
+        case .english, .german, .chinese, .vietnamese: names.english
         }
     }
 

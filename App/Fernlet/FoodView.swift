@@ -3349,6 +3349,7 @@ private struct LockedMacroSummary: View {
         case .usda: "USDA macros"
         case .canadianNutrientFile: "Health Canada macros"
         case .aesan: "AESAN macros"
+        case .taiwanFDA: "Taiwan FDA macros"
         case .fernletEstimate: "Fernlet's estimated macros"
         case .aiResolved: "AI-estimated macros"
         }

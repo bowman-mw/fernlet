@@ -323,7 +323,9 @@ private struct MacroTargetRow: View {
             Text(unit)
                 .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.rowValue)
                 .foregroundStyle(look?.dim ?? Color.slate)
-                .frame(width: 26, alignment: .leading)
+                // At least the column's width: "kcal" (German, Spanish) is wider than "cal" and stays on one line.
+                .fixedSize()
+                .frame(minWidth: 26, alignment: .leading)
         }
     }
 

@@ -4,6 +4,12 @@
     "%@ is asleep" : {
       "comment" : "Watch face: it is past bedtime. Says nothing about the day. The variable is the companion's name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ schläft"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20,6 +26,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está durmiendo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ dort"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang ngủ"
           }
         },
         "zh-Hans" : {
@@ -33,6 +51,12 @@
     "%@ is doing okay" : {
       "comment" : "Watch face: how the companion is today, second of five. The variable is its name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ geht es ganz gut"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49,6 +73,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está bien"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ va bien"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang ổn"
           }
         },
         "zh-Hans" : {
@@ -62,6 +98,12 @@
     "%@ is resting" : {
       "comment" : "Watch face: how the companion is today, fourth of five. The variable is its name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ruht sich aus"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78,6 +120,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está descansando"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ se repose"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang nghỉ"
           }
         },
         "zh-Hans" : {
@@ -91,6 +145,12 @@
     "%@ is thriving" : {
       "comment" : "Watch face: how the companion is today, best of five. The variable is its name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ blüht auf"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -107,6 +167,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está radiante"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ rayonne"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang tươi tắn"
           }
         },
         "zh-Hans" : {
@@ -120,6 +192,12 @@
     "%@ is tired" : {
       "comment" : "Watch face: how the companion is today, third of five. The variable is its name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist müde"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +214,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está cansado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ est fatigué"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ đang mệt"
           }
         },
         "zh-Hans" : {
@@ -149,6 +239,12 @@
     "%@ isn’t feeling well" : {
       "comment" : "Watch face: how the companion is today, last of five. The variable is its name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ geht es nicht gut"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +263,18 @@
             "value" : "%@ no se siente bien"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ne se sent pas bien"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không được khỏe"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -178,6 +286,12 @@
     "%lld of %lld" : {
       "comment" : "Today's bottles of water against the day's target, on Apple Watch where there is little room.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -202,6 +316,18 @@
             "value" : "%1$lld de %2$lld"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld sur %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -213,6 +339,12 @@
     "About %lld min" : {
       "comment" : "Apple Watch: roughly how long the next workout takes, in minutes.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Etwa %lld min"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -231,6 +363,18 @@
             "value" : "Unos %lld min"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Environ %lld min"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khoảng %lld phút"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -242,6 +386,12 @@
     "Add a bottle of water" : {
       "comment" : "Spoken by VoiceOver: the + on the water card on Apple Watch.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine Flasche Wasser hinzufügen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -260,6 +410,18 @@
             "value" : "Agregar una botella de agua"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajouter une bouteille d’eau"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thêm một bình nước"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -270,6 +432,12 @@
     },
     "Adds one bottle of water to today's Fernlet diary." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fügt dem heutigen Fernlet-Tagebuch eine Flasche Wasser hinzu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -288,6 +456,18 @@
             "value" : "Agrega una botella de agua al registro de hoy en Fernlet."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajoute une bouteille d’eau au journal Fernlet d’aujourd’hui."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thêm một bình nước vào nhật ký Fernlet hôm nay."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -299,6 +479,12 @@
     "Asleep" : {
       "comment" : "Watch face, one word in a corner: it is past bedtime.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schläft"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +501,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dormido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Endormi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang ngủ"
           }
         },
         "zh-Hans" : {
@@ -328,6 +526,12 @@
     "Breathe" : {
       "comment" : "Slow breathing: the piece, card and control on Apple Watch.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atmen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344,6 +548,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respirar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respirer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thở"
           }
         },
         "zh-Hans" : {
@@ -357,6 +573,12 @@
     "Done for today" : {
       "comment" : "Apple Watch, under a workout's name: it was finished today.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für heute fertig"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +595,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hecho por hoy"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé aujourd’hui"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay xong rồi"
           }
         },
         "zh-Hans" : {
@@ -385,6 +619,12 @@
     },
     "Log a bottle of water" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine Flasche Wasser eintragen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +641,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar una botella de agua"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noter une bouteille d’eau"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi một bình nước"
           }
         },
         "zh-Hans" : {
@@ -414,6 +666,12 @@
     "Next workout" : {
       "comment" : "The next-workout piece and card on Apple Watch.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nächstes Training"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -430,6 +688,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente entrenamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prochain entraî­nement"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buổi tập tiếp theo"
           }
         },
         "zh-Hans" : {
@@ -443,6 +713,12 @@
     "No workout ready" : {
       "comment" : "Apple Watch, under 'Next workout': there is no workout to start.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein Training bereit"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +735,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay entrenamiento listo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun entraî­nement prêt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa có buổi tập"
           }
         },
         "zh-Hans" : {
@@ -472,6 +760,12 @@
     "Okay" : {
       "comment" : "Watch face, one word in a corner: how the companion is today, second of five.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Okay"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -488,6 +782,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bien"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ça va"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ổn"
           }
         },
         "zh-Hans" : {
@@ -500,6 +806,12 @@
     },
     "Opens slow breathing on your watch." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet langsames Atmen auf deiner Apple Watch."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,6 +828,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre la respiración lenta en tu reloj."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre la respi­ration lente sur ta montre."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mở bài thở chậm trên đồng hồ."
           }
         },
         "zh-Hans" : {
@@ -529,6 +853,12 @@
     "Rest day" : {
       "comment" : "Apple Watch, under 'Next workout': today is a rest day.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ruhetag"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +875,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Día de descanso"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jour de repos"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ngày nghỉ"
           }
         },
         "zh-Hans" : {
@@ -558,6 +900,12 @@
     "Resting" : {
       "comment" : "Watch face, one word in a corner: how the companion is today, fourth of five.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ruht"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -576,6 +924,18 @@
             "value" : "Descansando"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Au repos"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang nghỉ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -587,6 +947,12 @@
     "Set %lld of %lld" : {
       "comment" : "Apple Watch: which set of the exercise is next or under way.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Satz %1$lld von %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -611,6 +977,18 @@
             "value" : "Serie %1$lld de %2$lld"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série %1$lld sur %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiệp %1$lld/%2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -622,6 +1000,12 @@
     "Sick" : {
       "comment" : "Watch face, one word in a corner: how the companion is today, last of five.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Krank"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -638,6 +1022,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enfermo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Malade"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ốm"
           }
         },
         "zh-Hans" : {
@@ -651,6 +1047,12 @@
     "Thriving" : {
       "comment" : "Watch face, one word in a corner: how the companion is today, best of five.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Blüht auf"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -667,6 +1069,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radiante"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En pleine forme"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tươi tắn"
           }
         },
         "zh-Hans" : {
@@ -680,6 +1094,12 @@
     "Tired" : {
       "comment" : "Watch face, one word in a corner: how the companion is today, third of five.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Müde"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -696,6 +1116,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cansado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fatigué"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mệt"
           }
         },
         "zh-Hans" : {
@@ -709,6 +1141,12 @@
     "Water" : {
       "comment" : "The water piece, card and control on Apple Watch.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wasser"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +1165,18 @@
             "value" : "Agua"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eau"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nước"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -735,10 +1185,110 @@
         }
       }
     },
+    "Winding down" : {
+      "comment" : "Under 'Breathe' on Apple Watch, in the half hour before bedtime.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur Ruhe kommen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajando el ritmo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Détente du soir"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chuẩn bị ngủ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "准备入睡"
+          }
+        }
+      }
+    },
+    "Workout" : {
+      "comment" : "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entraî­nement"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buổi tập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练"
+          }
+        }
+      }
+    },
     "widget.water.fraction" : {
       "comment" : "Today's bottles of water over the day's target, beside one water drop on Apple Watch. Example: '9 / 12'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -763,6 +1313,18 @@
             "value" : "%1$lld / %2$lld"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -774,6 +1336,34 @@
     "widget.water.progress" : {
       "comment" : "Today's water against the day's target, on Apple Watch. The noun follows the TARGET ('1 of 1 bottle', '2 of 4 bottles')",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld von %#@count1@"
+          },
+          "substitutions" : {
+            "count1" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg Flasche"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg Flaschen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -886,68 +1476,44 @@
             }
           }
         },
-        "zh-Hans" : {
+        "fr-CA" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld/%2$lld 瓶"
-          }
-        }
-      }
-    },
-    "Winding down" : {
-      "comment" : "Under 'Breathe' on Apple Watch, in the half hour before bedtime.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
+            "value" : "%1$lld sur %#@count1@"
+          },
+          "substitutions" : {
+            "count1" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg bouteille"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg bouteilles"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajando el ritmo"
-          }
-        },
-        "zh-Hans" : {
+        "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "准备入睡"
-          }
-        }
-      }
-    },
-    "Workout" : {
-      "comment" : "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrenamiento"
+            "value" : "%1$lld/%2$lld bình"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "训练"
+            "value" : "%1$lld/%2$lld 瓶"
           }
         }
       }
