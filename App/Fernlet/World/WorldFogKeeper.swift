@@ -78,10 +78,6 @@ import WorldMapStore
 /// app keeps it. An unsure guess becomes ``transitQuestion``, at most once a day. Fog lifting is unchanged: a train or
 /// a ferry still lifts the see-through driven lane.
 ///
-/// **Seeing farther from high ground** (heights build plan, section 7, picks 7 to 9; behind ``WorldFogReachFeature``,
-/// off in shipping builds). On foot the circle grows with how far the person stands above the ground around them (`FogReach`), up to 150 m
-/// (`WorldFogKeeper+Reach.swift`). This is the one thing the fog reads from a downloaded file, and it reads heights alone.
-///
 /// **A locked phone.** The store's key works only while the phone is unlocked, so readings that
 /// arrive while it is locked (a walk with the screen off, Always mode's visits) go into the
 /// locked-phone buffer and are merged on the next ``load()``. A drive buffers only its new tiles (those the history
@@ -89,8 +85,8 @@ import WorldMapStore
 @MainActor
 @Observable
 final class WorldFogKeeper {
-    /// How far around a precise reading the fog lifts, in metres; further from high ground (``reach(of:)``).
-    static let liftRadius = FogReach.usual
+    /// How far around a precise reading the fog lifts, in metres.
+    static let liftRadius = 50.0
     /// How far either side of the road a drive lifts, in metres (owner 2026-10-30: "~50–60 m", option B; the
     /// one cell under each reading was too small).
     static let driveRadius = 25.0
@@ -372,7 +368,7 @@ final class WorldFogKeeper {
         } else {
             laneFrom = nil
             endTrip()
-            added = lift(fix, cells: Self.circle(around: fix.point, reach: reach(of: fix)), driving: false)
+            added = lift(fix, cells: MercatorHexGrid.cells(around: fix.point, within: Self.liftRadius), driving: false)
         }
         if accepted { roadTrip.record(fix, saveNow: saveNow) }
         if saveNow, added > 0 { flush() }
@@ -506,12 +502,11 @@ final class WorldFogKeeper {
     /// ride or the drive widget; a walked cell can reach the week's corner. With the run's `span` each point goes to the
     /// passport as an accepted reading does, dated evenly by distance from the run's start to its finish (owner,
     /// 2026-12-21: stamps need only the day and the order), fast stretches too, as a drive's readings stamp. Written at
-    /// once. How many cells were new. `reaches` is each point's own circle (``reaches(ofReceived:isAtAirport:)``), by its
-    /// place in `points`; ``liftRadius`` where it has none.
+    /// once. How many cells were new.
     @discardableResult
-    func liftReceivedWalk(_ points: [GeoPoint], fast: Set<Int>, span: ClosedRange<Date>? = nil, reaches: [Double] = []) -> Int {
+    func liftReceivedWalk(_ points: [GeoPoint], fast: Set<Int>, span: ClosedRange<Date>? = nil) -> Int {
         guard !isDecoy, WorldMapPreferences.uncoverAsYouGo(in: defaults), !points.isEmpty else { return 0 }
-        let cells = Self.receivedWalk(points, fast: fast, reaches: reaches)
+        let cells = Self.receivedWalk(points, fast: fast)
         guard !cells.walked.isEmpty || !cells.driven.isEmpty else { return 0 }
         guard isProtectedDataAvailable(), store.isLoaded else {
             bufferWhileLocked(cells.walked, driving: false)
@@ -561,24 +556,19 @@ final class WorldFogKeeper {
 
     /// The cells a line from the watch lifts (``liftReceivedWalk(_:fast:)``): walked around each stretch reached on foot
     /// or by bike, the drive's lane along each reached faster than a car (`fast`), joined to the point before when it is
-    /// within ``maxJoin``. A cell on both is walked. Bounded by the codec's own bound. Each point walked to lifts its own
-    /// circle (`reaches`, by place in `points`), and the stretch to it the smaller of its two ends'.
-    static func receivedWalk(_ points: [GeoPoint], fast: Set<Int>, reaches: [Double] = []) -> (walked: [HexCell], driven: [HexCell]) {
+    /// within ``maxJoin``. A cell on both is walked. Bounded by the codec's own bound.
+    static func receivedWalk(_ points: [GeoPoint], fast: Set<Int>) -> (walked: [HexCell], driven: [HexCell]) {
         var walked = Set<HexCell>(), lane = Set<HexCell>()
         var from: GeoPoint?
-        var reachBefore = liftRadius
         for (index, point) in points.prefix(WorldRouteCodec.maxPoints).enumerated() where point.isValid {
-            let isFast = fast.contains(index), reach = isFast || !reaches.indices.contains(index) ? liftRadius : reaches[index]
             for piece in Self.receivedPieces(from: from, to: point) {
-                if isFast {
+                if fast.contains(index) {
                     lane.formUnion(Self.lane(from: piece.from, to: piece.to))
                 } else {
-                    walked.formUnion(Self.walkedStretch(from: piece.from, to: piece.to, reach: min(reachBefore, reach)))
+                    walked.formUnion(Self.walkedStretch(from: piece.from, to: piece.to))
                 }
             }
-            if reach > liftRadius { walked.formUnion(Self.circle(around: point, reach: reach)) }
             from = point
-            reachBefore = reach
         }
         return (walked.sorted(), lane.subtracting(walked).sorted())
     }
@@ -601,16 +591,16 @@ final class WorldFogKeeper {
         }
     }
 
-    /// The cells within `reach` (``liftRadius`` by default) of `point` and of the points every ``joinStep`` back to `from`
-    /// when that is within ``maxJoin``: the walked circle as readings on foot would lift it along a straight stretch of a thinned line.
-    static func walkedStretch(from: GeoPoint?, to point: GeoPoint, reach: Double = FogReach.usual) -> [HexCell] {
+    /// The cells within ``liftRadius`` of `point` and of the points every ``joinStep`` back to `from` when that is within
+    /// ``maxJoin``: the walked circle as readings on foot would lift it along a straight stretch of a thinned line.
+    static func walkedStretch(from: GeoPoint?, to point: GeoPoint) -> [HexCell] {
         guard let from, from.distance(to: point) <= maxJoin else {
-            return circle(around: point, reach: reach)
+            return MercatorHexGrid.cells(around: point, within: liftRadius)
         }
         let steps = max(1, min(maxJoinSteps, Int((from.distance(to: point) / joinStep).rounded(.up))))
         var cells = Set<HexCell>()
         for step in 1...steps {
-            cells.formUnion(circle(around: from.lerp(to: point, Double(step) / Double(steps)), reach: reach))
+            cells.formUnion(MercatorHexGrid.cells(around: from.lerp(to: point, Double(step) / Double(steps)), within: liftRadius))
         }
         return cells.sorted()
     }
