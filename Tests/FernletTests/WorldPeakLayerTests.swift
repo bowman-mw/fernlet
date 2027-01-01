@@ -150,7 +150,10 @@ struct WorldPeakLayerTests {
         let start = Data(File.peak.prefix(4))
         for (bytes, names) in [([1, 65, 1, 66, 1, 67] as [UInt8], ["B", "C", "A"]), ([1, 65, 0, 0], ["A", "A", "A"])] {
             let region = try WorldLandRegion(data: File(peaks: start + bytes, peakCount: 1).build()), at = region.point(of: region.peaks[0].place)
-            #expect(try FernletLanguage.allCases.map { try Self.read([region], round: at, language: $0).peaks.first?.name } == names)
+            for language in FernletLanguage.allCases {
+                let name = try Self.read([region], round: at, language: language).peaks.first?.name
+                #expect(name == (language == .english ? names[0] : language == .spanish ? names[1] : names[2]), "\(language)")
+            }
         }
     }
 
