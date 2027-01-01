@@ -50,7 +50,7 @@ nonisolated enum OfflineMapsCopy {
     /// Keeps it.
     static let keepMap = LocalizedStringResource("offlineMaps.delete.keep", defaultValue: "Keep map",
                                                  comment: "Offline maps: the button that keeps one place's trail map")
-    /// Not yet approved by the owner: what "Delete maps" on this page takes.
+    /// Approved by the owner 2027-01-01: what "Delete maps" on this page takes.
     static let deleteAllDetail = LocalizedStringResource(
         "offlineMaps.deleteAll.detail",
         defaultValue: "This deletes the maps on this iPhone and the places you added. With Download maps on, maps come again as you need them.",
@@ -68,13 +68,13 @@ nonisolated enum OfflineMapsCopy {
                                 comment: "Offline maps: asks before deleting one place's trail map. The name is the place's")
     }
 
-    /// Not yet approved by the owner: VoiceOver's name for a place's delete button.
+    /// Approved by the owner 2027-01-01: VoiceOver's name for a place's delete button.
     static func deleteLabel(_ name: String) -> LocalizedStringResource {
         LocalizedStringResource("offlineMaps.delete.label", defaultValue: "Delete the trail map for \(name)",
                                 comment: "Offline maps, VoiceOver: the button that deletes one place's trail map. The name is the place's")
     }
 
-    /// Not yet approved by the owner: VoiceOver's name for the row that shows all the maps' size, "Offline maps, 26.3 MB".
+    /// Approved by the owner 2027-01-01: VoiceOver's name for the row that shows all the maps' size, "Offline maps, 26.3 MB".
     static func rowValue(_ size: String) -> LocalizedStringResource {
         LocalizedStringResource("offlineMaps.row.value", defaultValue: "\(size) on this iPhone",
                                 comment: "Home map, VoiceOver: the value of the Offline maps row, the room all downloaded maps take: '26.3 MB on this iPhone'")
