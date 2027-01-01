@@ -313,6 +313,8 @@ nonisolated extension WorldViewNames {
         case .english: name.english ?? name.local
         // The file carries no German name: the place's own is the one its signs show.
         case .german: name.local
+        // No French name in the file either.
+        case .french: name.local
         }
     }
 }

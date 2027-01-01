@@ -131,6 +131,10 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
             ["Use the German of Germany, in short, plain, warm sentences.",
              "Address the person informally, with du in lower case, never Sie.",
              "Never name the person with a gendered noun, a gender star or a colon."]
+        case .french:
+            ["Use Canadian French as written in Quebec, in short, plain, warm sentences.",
+             "Address the person informally, with tu, never vous.",
+             "Use Quebec's words: déjeuner, dîner and souper for the three meals, fin de semaine, courriel."]
         }
     }
 
@@ -142,6 +146,8 @@ public nonisolated struct AIPromptLanguage: Sendable, Equatable {
         case .spanish: true
         // A German predicate adjective never changes ("du bist bereit"), and the style notes keep nouns out.
         case .german: false
+        // French agrees adjectives and participles with the person ("prêt" / "prête").
+        case .french: true
         }
     }
 }

@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no encontró ningún enlace, texto ni foto de receta en lo que compartiste."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a trouvé ni lien de recette, ni texte, ni photo dans ce partage."
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo guardar lo que compartiste. Inténtalo de nuevo."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu enregis­trer ce partage. Réessaie."
+          }
         }
       }
     },
@@ -142,6 +160,12 @@
             "state" : "translated",
             "value" : "Guardado. Abre Fernlet para revisar la receta."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistré. Ouvre Fernlet pour vérifier la recette."
+          }
         }
       }
     },
@@ -177,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardando en Fernlet…"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrement dans Fernlet…"
           }
         }
       }

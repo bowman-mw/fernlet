@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "Agrega agua en ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajouter de l’eau dans ${applicationName}"
+          }
         }
       }
     },
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia un paso de la receta en ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modifier une étape de cuisson dans ${applicationName}"
           }
         }
       }
@@ -103,6 +115,12 @@
             "state" : "translated",
             "value" : "Cambia mi entrenamiento en ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modifier mon entraînement dans ${applicationName}"
+          }
         }
       }
     },
@@ -137,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controla la cocina en ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contrôler la cuisson dans ${applicationName}"
           }
         }
       }
@@ -173,6 +197,12 @@
             "state" : "translated",
             "value" : "Controla el entrenamiento en ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contrôler l’entraînement dans ${applicationName}"
+          }
         }
       }
     },
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporta una receta de ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exporter une recette de ${applicationName}"
           }
         }
       }
@@ -243,6 +279,12 @@
             "state" : "translated",
             "value" : "Exporta un plan de entrenamiento de ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exporter un plan d’entraînement de ${applicationName}"
+          }
         }
       }
     },
@@ -277,6 +319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importa una receta a ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Importer une recette dans ${applicationName}"
           }
         }
       }
@@ -313,6 +361,12 @@
             "state" : "translated",
             "value" : "Importa un plan de entrenamiento a ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Importer un plan d’entraînement dans ${applicationName}"
+          }
         }
       }
     },
@@ -347,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra una botella de agua en ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noter une bouteille d’eau dans ${applicationName}"
           }
         }
       }
@@ -383,6 +443,12 @@
             "state" : "translated",
             "value" : "Registra una comida en ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noter un repas dans ${applicationName}"
+          }
         }
       }
     },
@@ -417,6 +483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra comida en ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noter un repas dans ${applicationName}"
           }
         }
       }
@@ -453,6 +525,12 @@
             "state" : "translated",
             "value" : "Registra agua en ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noter de l’eau dans ${applicationName}"
+          }
         }
       }
     },
@@ -487,6 +565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre un archivo de receta en ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrir un fichier de recette dans ${applicationName}"
           }
         }
       }
@@ -523,6 +607,12 @@
             "state" : "translated",
             "value" : "Abre un archivo de plan de entrenamiento en ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrir un plan d’entraînement dans ${applicationName}"
+          }
         }
       }
     },
@@ -557,6 +647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre mi diario de ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrir mon journal ${applicationName}"
           }
         }
       }
@@ -593,6 +689,12 @@
             "state" : "translated",
             "value" : "Comparte un archivo de receta de ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partager un fichier de recette depuis ${applicationName}"
+          }
         }
       }
     },
@@ -628,6 +730,12 @@
             "state" : "translated",
             "value" : "Comparte un archivo de plan de entrenamiento de ${applicationName}"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partager un plan d’entraînement depuis ${applicationName}"
+          }
         }
       }
     },
@@ -662,6 +770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe en mi diario de ${applicationName}"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Écrire dans mon journal ${applicationName}"
           }
         }
       }

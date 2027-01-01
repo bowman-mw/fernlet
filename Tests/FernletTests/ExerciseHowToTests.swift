@@ -399,7 +399,8 @@ struct ExerciseHowToTests {
     /// holds the two equal, so it shows nothing `es-MX` does not already show.
     /// German (`de`) joined on 2026-12-30 on the held branch that carries its whole translation: every app-target
     /// catalog has it, so the branch draws German, and `main` does not until the owner says German ships.
-    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419", "de"]
+    /// Canadian French (`fr-CA`) joined on 2026-12-31 the same way, on its own held branch cut from German's.
+    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419", "de", "fr-CA"]
 
     /// The domain catalog carries Spanish, French and German drafts of every exercise string. Only a
     /// language the APP is switched on in can show: a package's resource bundle resolves to the

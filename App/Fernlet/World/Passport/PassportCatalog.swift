@@ -125,7 +125,7 @@ extension AtlasOcean {
 }
 
 /// A stamp's date as the passport prints it (World-Passport-Spec §6 and §10): "14 AUG 2026" / "14 AGO 2026" in its
-/// date box, and "2 September 2026" / "2 de septiembre de 2026" / "2. September 2026" for VoiceOver. The month names are the spec's own
+/// date box, and "2 September 2026" / "2 de septiembre de 2026" / "2. September 2026" / "2 septembre 2026" for VoiceOver. The month names are the spec's own
 /// per-language tables (data like the atlas's names, so "SEP" never becomes ICU's "SEPT."), by `FernletLanguage`.
 nonisolated enum PassportDates {
     /// The months in capitals, January first.
@@ -134,6 +134,8 @@ nonisolated enum PassportDates {
         case .english: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
         case .spanish: ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
         case .german: ["JAN", "FEB", "MÄR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEZ"]
+        // As a Canadian passport prints its French months.
+        case .french: ["JAN", "FÉV", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
         }
     }
 
@@ -146,6 +148,8 @@ nonisolated enum PassportDates {
                         "octubre", "noviembre", "diciembre"]
         case .german: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September",
                        "Oktober", "November", "Dezember"]
+        case .french: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
+                       "octobre", "novembre", "décembre"]
         }
     }
 
@@ -165,7 +169,13 @@ nonisolated enum PassportDates {
         case .english: return "\(day) \(months[month]) \(year)"
         case .spanish: return "\(day) de \(months[month]) de \(year)"
         case .german: return "\(day). \(months[month]) \(year)"
+        case .french: return "\(frenchDay(day)) \(months[month]) \(year)"
         }
+    }
+
+    /// A day of the month as French writes it in a date: "1er" for the first, the number for the rest.
+    static func frenchDay(_ day: Int) -> String {
+        day == 1 ? "1er" : "\(day)"
     }
 }
 
@@ -178,6 +188,7 @@ nonisolated enum PassportNames {
         case .english: stamp.englishName
         case .spanish: stamp.spanishName
         case .german: Locale(identifier: language.rawValue).localizedString(forRegionCode: stamp.code) ?? stamp.englishName
+        case .french: Locale(identifier: "fr_CA").localizedString(forRegionCode: stamp.code) ?? stamp.englishName
         }
     }
 

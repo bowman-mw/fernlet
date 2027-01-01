@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo crear la actividad."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de créer l’activité."
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esa actividad ya venció."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette activité a expiré."
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Esta actividad ya está completa."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette activité est complète."
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo aceptar la solicitud para unirse."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’accepter la demande."
           }
         }
       }
@@ -237,6 +261,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu peux organiser jusqu’à %lld activité."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu peux organiser jusqu’à %lld activités."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -272,6 +314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La identidad de este teléfono no está disponible."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Identité non disponible."
           }
         }
       }
@@ -309,6 +357,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo verificar esa invitación."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette invitation n’a pas pu être vérifiée."
+          }
         }
       }
     },
@@ -344,6 +398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya te uniste al máximo de actividades."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu participes déjà au nombre maximal d’activités."
           }
         }
       }
@@ -381,6 +441,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo actualizar la actividad."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de mettre à jour l’activité."
+          }
         }
       }
     },
@@ -416,6 +482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya le estás enviando cariño a %@; un momento."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un peu de chaleur est déjà en route pour %@. Un instant."
           }
         }
       }
@@ -453,6 +525,12 @@
             "state" : "translated",
             "value" : "Se cortó la conexión; no se envió ningún corazón."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La connexion a été coupée : aucun cœur n’a été envoyé."
+          }
         }
       }
     },
@@ -488,6 +566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acabas de enviarle cariño a %@. Los corazones hacen una pausa de unos minutos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu viens d’envoyer un peu de chaleur à %@. Les cœurs se reposent quelques minutes."
           }
         }
       }
@@ -525,6 +609,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo enviar ese corazón en este momento."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’envoyer ce cœur pour l’instant."
+          }
         }
       }
     },
@@ -560,6 +650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo verificar a %@; no se envió ningún corazón."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de vérifier que c’est bien %@ : aucun cœur n’a été envoyé."
           }
         }
       }
@@ -597,6 +693,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo verificar a esta persona; no se envió ningún corazón."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de vérifier que c’est bien ton ami : aucun cœur n’a été envoyé."
+          }
         }
       }
     },
@@ -632,6 +734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no respondió; inténtalo de nuevo en un momento."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ n’a pas répondu. Réessaie dans un instant."
           }
         }
       }
@@ -669,6 +777,12 @@
             "state" : "translated",
             "value" : "Activa Corazones cerca para enviarle cariño a %@."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Active les cœurs à proximité pour envoyer un peu de chaleur à %@."
+          }
         }
       }
     },
@@ -704,6 +818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se envió ningún corazón: se cortó la conexión."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun cœur n’a été envoyé : la connexion a été coupée."
           }
         }
       }
@@ -741,6 +861,12 @@
             "state" : "translated",
             "value" : "%@ no está cerca y Fernlet no pudo guardar el corazón ahora; inténtalo de nuevo en un momento."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ n’est pas à proximité, et le cœur n’a pas pu être mis de côté pour l’instant. Réessaie dans un instant."
+          }
         }
       }
     },
@@ -777,6 +903,12 @@
             "state" : "translated",
             "value" : "%@ no está cerca en este momento; por ahora, los corazones viajan en persona."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ n’est pas à proximité en ce moment. Pour l’instant, les cœurs voyagent en personne."
+          }
         }
       }
     },
@@ -812,6 +944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo conservar esa foto. Inténtalo de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de garder cette photo. Réessaie."
           }
         }
       }
@@ -908,6 +1046,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu as partagé le maximum de %lld photo pour cette rencontre."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tu as partagé le maximum de %lld photos pour cette rencontre."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -943,6 +1099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amigo de %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ami commun : %@"
           }
         }
       }
@@ -980,6 +1142,12 @@
             "state" : "translated",
             "value" : "Todavía se está conectando con otro Fernlet; compartir recetas enlaza solo dos Fernlet a la vez."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion à un autre Fernlet encore en cours. Le partage de recettes relie deux Fernlet à la fois."
+          }
         }
       }
     },
@@ -1015,6 +1183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo conectarse de forma segura con %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’établir une connexion sécurisée avec %@."
           }
         }
       }
@@ -1052,6 +1226,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo enviar esa receta."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’envoyer cette recette."
+          }
         }
       }
     },
@@ -1087,6 +1267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no responde; puede que ese Fernlet esté ocupado compartiendo con otra persona."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ne répond pas. Ce Fernlet est peut-être en train de partager avec quelqu’un d’autre."
           }
         }
       }
@@ -1124,6 +1310,12 @@
             "state" : "translated",
             "value" : "Este teléfono ya está conectado con %@; compartir recetas enlaza solo dos Fernlet a la vez."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion établie avec %@. Le partage de recettes relie deux Fernlet à la fois."
+          }
         }
       }
     },
@@ -1159,6 +1351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; compartir recetas enlaza solo dos Fernlet a la vez."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partage encore en cours avec %@. Le partage de recettes relie deux Fernlet à la fois."
           }
         }
       }
@@ -1196,6 +1394,12 @@
             "state" : "translated",
             "value" : "Ese Fernlet cercano ya no está disponible."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce Fernlet à proximité n’est plus disponible."
+          }
         }
       }
     },
@@ -1231,6 +1435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion à un autre Fernlet encore en cours. Le partage relie deux Fernlet à la fois."
           }
         }
       }
@@ -1268,6 +1478,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo enviar ese entrenamiento."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’envoyer cet entraî­nement."
+          }
         }
       }
     },
@@ -1304,6 +1520,12 @@
             "state" : "translated",
             "value" : "Este teléfono ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connexion établie avec %@. Le partage relie deux Fernlet à la fois."
+          }
         }
       }
     },
@@ -1339,6 +1561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partage encore en cours avec %@. Le partage relie deux Fernlet à la fois."
           }
         }
       }

@@ -30,6 +30,7 @@ nonisolated enum SettingsSearchSynonyms {
         case .english: [:]
         case .spanish: spanish
         case .german: german
+        case .french: french
         }
     }
 }

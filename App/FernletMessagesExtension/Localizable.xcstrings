@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Explorar tu biblioteca"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parcourir ta bibliothèque"
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explorar tus recetas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parcourir tes recettes"
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Explorar tus entrenamientos"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parcourir tes entraî­nements"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisar en Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vérifier dans Fernlet"
           }
         }
       }
@@ -208,6 +232,12 @@
             "state" : "translated",
             "value" : "Compartir"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partager"
+          }
         }
       }
     },
@@ -274,6 +304,12 @@
             "state" : "translated",
             "value" : "Fernlet"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
         }
       }
     },
@@ -309,6 +345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incluye notas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notes incluses"
           }
         }
       }
@@ -346,6 +388,12 @@
             "state" : "translated",
             "value" : "Se abre en Fernlet para iPhone"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S’ouvre dans Fernlet sur iPhone"
+          }
         }
       }
     },
@@ -381,6 +429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan Fernlet"
           }
         }
       }
@@ -418,6 +472,12 @@
             "state" : "translated",
             "value" : "Receta de Fernlet"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recette Fernlet"
+          }
         }
       }
     },
@@ -453,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seleccionado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sélectionné"
           }
         }
       }
@@ -490,6 +556,12 @@
             "state" : "translated",
             "value" : "Fernlet: %@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet : %@"
+          }
         }
       }
     },
@@ -526,6 +598,12 @@
             "state" : "translated",
             "value" : "Receta de Fernlet"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recette Fernlet"
+          }
         }
       }
     },
@@ -561,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento de Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entraî­nement Fernlet"
           }
         }
       }
@@ -658,6 +742,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo abrir esta receta para revisarla."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu ouvrir cette recette pour la vérifi­cation."
+          }
         }
       }
     },
@@ -693,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo abrir este plan de entrenamiento para revisarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu ouvrir ce plan d’entraî­nement pour la vérifi­cation."
           }
         }
       }
@@ -730,6 +826,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo preparar este elemento para revisarlo."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu préparer cet élément pour la vérifi­cation."
+          }
         }
       }
     },
@@ -765,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo preparar esta receta para revisarla."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu préparer cette recette pour la vérifi­cation."
           }
         }
       }
@@ -802,6 +910,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo preparar este plan de entrenamiento para revisarlo."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu préparer ce plan d’entraî­nement pour la vérifi­cation."
+          }
         }
       }
     },
@@ -837,6 +951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra todo el catálogo limitado de Fernlet para Mensajes."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Affiche tout le catalogue limité de Fernlet pour Messages."
           }
         }
       }
@@ -874,6 +994,12 @@
             "state" : "translated",
             "value" : "Agrega el elemento de Fernlet seleccionado a esta conversación de Mensajes."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajoute l’élément Fernlet sélectionné à cette conversation Messages."
+          }
         }
       }
     },
@@ -909,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Fernlet para revisar este elemento antes de guardarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre Fernlet pour vérifier cet élément avant de l’enregis­trer."
           }
         }
       }
@@ -946,6 +1078,12 @@
             "state" : "translated",
             "value" : "No se guardó ni se importó nada."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun élément n’a été enregistré ni importé."
+          }
         }
       }
     },
@@ -981,6 +1119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos del mensaje no son compatibles o no son válidos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les données du message ne sont pas prises en charge ou sont invalides."
           }
         }
       }
@@ -1018,6 +1162,12 @@
             "state" : "translated",
             "value" : "Este elemento de Fernlet no se puede abrir"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’ouvrir cet élément Fernlet"
+          }
         }
       }
     },
@@ -1053,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recetas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recettes"
           }
         }
       }
@@ -1090,6 +1246,12 @@
             "state" : "translated",
             "value" : "Entrenamientos"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entraî­nements"
+          }
         }
       }
     },
@@ -1125,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo leer la prueba de transporte de Mensajes."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu lire la vérifi­cation du transport Messages."
           }
         }
       }
@@ -1162,6 +1330,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo preparar la prueba de transporte de Mensajes."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu préparer la vérifi­cation du transport Messages."
+          }
         }
       }
     },
@@ -1197,6 +1371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La prueba de transporte de Mensajes es demasiado grande."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La vérifi­cation du transport Messages est trop volumineuse."
           }
         }
       }
@@ -1234,6 +1414,12 @@
             "state" : "translated",
             "value" : "Elige una fecha en Fernlet"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisis une date dans Fernlet"
+          }
         }
       }
     },
@@ -1269,6 +1455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receta de Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recette Fernlet"
           }
         }
       }
@@ -1306,6 +1498,12 @@
             "state" : "translated",
             "value" : "Receta de Fernlet · incluye nota"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recette Fernlet · note incluse"
+          }
         }
       }
     },
@@ -1341,6 +1539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programado para el %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prévu : %@"
           }
         }
       }
@@ -1378,6 +1582,12 @@
             "state" : "translated",
             "value" : "Plan de entrenamiento de Fernlet"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan d’entraî­nement Fernlet"
+          }
         }
       }
     },
@@ -1413,6 +1623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de entrenamiento de Fernlet · %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan d’entraî­nement Fernlet · %@"
           }
         }
       }
@@ -1509,6 +1725,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld ingrédient"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld ingrédients"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1544,6 +1778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota: %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Note : %@"
           }
         }
       }
@@ -1581,6 +1821,12 @@
             "state" : "translated",
             "value" : "Partes: %1$@\n%2$@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parties : %1$@\n%2$@"
+          }
         }
       }
     },
@@ -1616,6 +1862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Sin nota de la receta"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Sans note de recette"
           }
         }
       }
@@ -1708,6 +1960,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld porciones"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld portion"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld portions"
                 }
               }
             }
@@ -1807,6 +2077,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld étape"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld étapes"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1842,6 +2130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Incluye nota"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Note incluse"
           }
         }
       }
@@ -1879,6 +2173,12 @@
             "state" : "translated",
             "value" : "Buscar recetas"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rechercher des recettes"
+          }
         }
       }
     },
@@ -1914,6 +2214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar planes de entrenamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rechercher un plan"
           }
         }
       }
@@ -1951,6 +2257,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo leer tu catálogo de Mensajes. Abre Fernlet e inténtalo de nuevo."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu lire ton catalogue Messages. Ouvre Fernlet et réessaie."
+          }
         }
       }
     },
@@ -1986,6 +2298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una receta para compartir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisis une recette à partager."
           }
         }
       }
@@ -2023,6 +2341,12 @@
             "state" : "translated",
             "value" : "Elige un plan de entrenamiento para compartir."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisis un plan d’entraî­nement à partager."
+          }
         }
       }
     },
@@ -2058,6 +2382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Fernlet para preparar elementos para Mensajes."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre Fernlet pour préparer des éléments pour Messages."
           }
         }
       }
@@ -2095,6 +2425,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo insertar este elemento."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu insérer cet élément."
+          }
         }
       }
     },
@@ -2130,6 +2466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Fernlet para revisar este elemento."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre Fernlet pour vérifier cet élément."
           }
         }
       }
@@ -2167,6 +2509,12 @@
             "state" : "translated",
             "value" : "Abriendo Fernlet para revisar…"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouverture de Fernlet pour la vérifi­cation…"
+          }
         }
       }
     },
@@ -2203,6 +2551,12 @@
             "state" : "translated",
             "value" : "Es demasiado larga para una tarjeta, así que va adjunta como archivo de receta de Fernlet."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trop long pour une carte, donc joint comme fichier de recette Fernlet."
+          }
         }
       }
     },
@@ -2238,6 +2592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receta insertada."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recette insérée."
           }
         }
       }
@@ -2305,6 +2665,12 @@
             "state" : "translated",
             "value" : "El almacenamiento compartido de Fernlet no está disponible."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’espace de stockage partagé de Fernlet n’est pas disponible."
+          }
         }
       }
     },
@@ -2341,6 +2707,12 @@
             "state" : "translated",
             "value" : "Es demasiado largo para una tarjeta, así que va adjunto como archivo de entrenamiento de Fernlet."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trop long pour une carte, donc joint comme fichier d’entraî­nement Fernlet."
+          }
         }
       }
     },
@@ -2376,6 +2748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de entrenamiento insertado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan d’entraî­nement inséré."
           }
         }
       }
@@ -2443,6 +2821,12 @@
             "state" : "translated",
             "value" : "Compartir una receta de Fernlet"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partager une recette Fernlet"
+          }
         }
       }
     },
@@ -2478,6 +2862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartir un entrenamiento de Fernlet"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partager un entraî­nement Fernlet"
           }
         }
       }
@@ -2515,6 +2905,12 @@
             "state" : "translated",
             "value" : "Compartir una receta"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partager une recette"
+          }
         }
       }
     },
@@ -2550,6 +2946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartir un entrenamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partager un entraî­nement"
           }
         }
       }
@@ -2642,6 +3044,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ejercicios"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercice"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercices"
                 }
               }
             }
@@ -2741,6 +3161,24 @@
               }
             }
           }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld entraî­nement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld entraî­nements"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2776,6 +3214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Incluye notas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Notes incluses"
           }
         }
       }
@@ -2813,6 +3257,12 @@
             "state" : "translated",
             "value" : "%@ · Con pesos"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Charges incluses"
+          }
         }
       }
     },
@@ -2848,6 +3298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminados"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminés"
           }
         }
       }
@@ -2885,6 +3341,12 @@
             "state" : "translated",
             "value" : "Se envía sin pesos ni notas. Para incluir tus pesos, compártelo desde Moverse."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Part sans les charges ni les notes. Pour inclure tes charges, partage-le à partir de « Bouger »."
+          }
         }
       }
     },
@@ -2920,6 +3382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se envía sin pesos, sin notas y sin las líneas que Fernlet no reconoce. Para elegir qué se envía, compártelo desde Moverse."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Part sans les charges, les notes ni les lignes que Fernlet ne reconnaît pas. Pour choisir ce qui part, partage-le à partir de « Bouger »."
           }
         }
       }
@@ -2957,6 +3425,12 @@
             "state" : "translated",
             "value" : "Programados"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prévus"
+          }
         }
       }
     },
@@ -2992,6 +3466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se envía sin pesos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Part sans les charges."
           }
         }
       }

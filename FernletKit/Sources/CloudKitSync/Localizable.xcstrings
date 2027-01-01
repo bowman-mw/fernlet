@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Confirma el borrado escribiendo BORRAR o usando de nuevo la verificación biométrica."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confirme la suppression en tapant SUPPRIMER ou en refaisant la vérifi­cation biométrique."
+          }
         }
       }
     },
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia sesión en iCloud para revisar o borrar los datos de Fernlet en la nube."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connecte-toi à iCloud pour vérifier ou supprimer les données de Fernlet dans le nuage."
           }
         }
       }
@@ -106,6 +118,12 @@
             "state" : "translated",
             "value" : "Fernlet no pudo terminar la operación de iCloud: %@"
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu terminer l’opération iCloud : %@"
+          }
         }
       }
     },
@@ -141,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En este momento iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En ce moment, iCloud n’envoie pas à cet iPhone les changements de tes autres appareils. Tout ce qui est sur cet iPhone est en sécurité, et Fernlet continue d’essayer."
           }
         }
       }
@@ -178,6 +202,12 @@
             "state" : "translated",
             "value" : "iCloud no aceptó los últimos cambios de este iPhone, así que por ahora solo están en este iPhone. Aquí no se perdió nada, y Fernlet lo sigue intentando."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud n’a pas accepté les derniers changements de cet iPhone, alors pour l’instant ils sont seulement sur cet iPhone. Rien n’est perdu ici, et Fernlet continue d’essayer."
+          }
         }
       }
     },
@@ -213,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La sincronización con iCloud no pudo iniciar en este iPhone, así que por ahora no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La synchro­nisation iCloud n’a pas pu démarrer sur cet iPhone, alors rien ne se synchronise en ce moment. Tes entrées sont en sécurité sur cet iPhone, et Fernlet continue d’essayer."
           }
         }
       }
@@ -250,6 +286,12 @@
             "state" : "translated",
             "value" : "La sincronización con iCloud está activada, pero este iPhone no tiene una sesión de iCloud iniciada, así que todavía no se sincroniza nada. Tus registros están a salvo en este iPhone y empiezan a sincronizarse cuando inicies sesión en iCloud en la app Configuración."
           }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La synchro­nisation iCloud est activée, mais cet iPhone n’est pas connecté à iCloud, alors rien ne se synchronise encore. Tes entrées sont en sécurité sur cet iPhone et commenceront à se synchroniser dès que tu te connecteras à iCloud dans l’app Réglages."
+          }
         }
       }
     },
@@ -285,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo abrir tus registros locales. Tus datos no se eliminaron. Desbloquea tu dispositivo si acabas de reiniciarlo, libera espacio si hace falta e inténtalo de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu ouvrir tes données locales. Tes données n’ont pas été supprimées. Déverrouille ton appareil s’il vient de redémarrer, libère de l’espace au besoin, puis réessaie."
           }
         }
       }
