@@ -107,7 +107,7 @@ private struct WorldAtlasMapHook: ViewModifier {
                 screen = wanted
             }
             .fullScreenCover(item: $screen) { wanted in
-                let shore = store.worldFog.atlas.openedShore.map { WorldDrawnShore(base: $0, regions: UITestSupport.worldViewRivers) }
+                let shore = store.worldFog.atlas.layeredShore.map { WorldDrawnShore(base: $0, regions: UITestSupport.worldViewRivers) }
                 let source: WorldAtlasMapView.Source = UITestSupport.shouldSeedDemoContent
                     ? .content(wanted == .flights ? WorldAtlasMapDemo.flightContent(atlas: store.worldFog.atlas.openedAtlas,
                                                                                     airports: store.worldLocation.flights.airportsShelf.pack(),

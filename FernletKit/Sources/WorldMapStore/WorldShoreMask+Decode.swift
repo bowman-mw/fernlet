@@ -10,7 +10,7 @@ public nonisolated enum WorldShoreMaskError: Error, Equatable, Sendable {
     case badMagic
     /// The version is not ``WorldShoreMask/version``.
     case badVersion
-    /// `coastLevel` is not ``WorldShoreMask/coastLevel``.
+    /// `coastLevel` is neither ``WorldShoreMask/coastLevel`` nor ``WorldShoreMask/basicCoastLevel``.
     case badCoastLevel
     /// The table is not raw DEFLATE, or inflates to any length but its `tableRaw`.
     case badTable
@@ -33,8 +33,10 @@ nonisolated struct WorldShoreIndex: Sendable {
 
     /// Each tile's coast kind: 0 all water, 1 all land, 2 stored.
     let coastKinds: [UInt8]
-    /// Each tile's water code: 0 none, 1 stored at level 32, 2 stored at level 64.
+    /// Each tile's water code: 0 none, 1 stored at a quarter of ``coastLevel``, 2 stored at half of it.
     let waterCodes: [UInt8]
+    /// The coast's bits a side of a 0.1° cell: the full pack's or the basic pack's.
+    let coastLevel: Int
     /// Where each stored tile starts, counted from ``bodiesStart`` (coast tiles first, then water), and at the end
     /// the bodies' whole length.
     let bodyOffsets: [UInt32]
@@ -57,7 +59,11 @@ nonisolated struct WorldShoreIndex: Sendable {
         let header = [UInt8](data.prefix(Self.headerBytes))
         guard Array(header[0..<4]) == WorldShoreMask.magic else { throw WorldShoreMaskError.badMagic }
         guard Self.u16(header, at: 4) == WorldShoreMask.version else { throw WorldShoreMaskError.badVersion }
-        guard Int(Self.u16(header, at: 6)) == WorldShoreMask.coastLevel else { throw WorldShoreMaskError.badCoastLevel }
+        let level = Int(Self.u16(header, at: 6))
+        guard level == WorldShoreMask.coastLevel || level == WorldShoreMask.basicCoastLevel else {
+            throw WorldShoreMaskError.badCoastLevel
+        }
+        coastLevel = level
         let tableStored = Self.u32(header, at: 8), tableRaw = Self.u32(header, at: 12)
         let overStored = Self.u32(header, at: 16), metaLength = Self.u32(header, at: 20)
         let overStart = Self.headerBytes + tableStored, metaStart = overStart + overStored
@@ -133,7 +139,7 @@ nonisolated final class WorldShoreTile: Sendable {
     /// Bytes of the leading per-cell states.
     static let stateBytes = 100
 
-    /// Masks a side of the tile's cells hold: 128 for coast, 32 or 64 for water.
+    /// Masks a side of the tile's cells hold: in the full pack 128 for coast, 32 or 64 for water.
     let level: Int
     /// The states, then the mixed cells' masks.
     private let bytes: [UInt8]

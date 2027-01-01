@@ -322,10 +322,11 @@ struct NoTrackingBoundaryTests {
             reason: """
             Not fetched. OpenStreetMap's copyright page, which the OSMF's attribution guideline asks a map \
             credit to link. A `Link` hands it to Safari when the user taps the small "© OpenStreetMap" on a \
-            map drawing the bundled WorldShore.pack or a downloaded map region; the app sends it nothing and \
+            map drawing a shore pack or a downloaded map region; the app sends it nothing and \
             holds no client for it \
-            (Fernlet/World/Map/WorldOpenStreetMapCredit.swift). The pack ships inside the app and is never \
-            fetched (Docs/World-Shore-Pack.md); the regions come from maps.fernlet.com.
+            (Fernlet/World/Map/WorldOpenStreetMapCredit.swift). The basic shore pack ships inside the app and is \
+            never fetched; the full one is an Apple-hosted asset pack that iOS itself brings \
+            (Docs/World-Shore-Pack.md); the regions come from maps.fernlet.com.
             """
         ),
         PermittedDestination(

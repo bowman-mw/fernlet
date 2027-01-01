@@ -45,6 +45,8 @@ final class MapStoreKeeper {
     @ObservationIgnored var onRegionsChanged: (@MainActor () -> Void)?
     /// Runs after ``land`` changed.
     @ObservationIgnored var onLandChanged: (@MainActor () -> Void)?
+    /// Runs after the person answered ``choose(_:)``, with the answer.
+    @ObservationIgnored var onChoice: (@MainActor (MapsChoice) -> Void)?
 
     @ObservationIgnored private let shelf: MapStoreShelf
     @ObservationIgnored private let source: any MapEditionSource
@@ -174,6 +176,7 @@ final class MapStoreKeeper {
     func choose(_ answer: MapsChoice) {
         choice = answer
         WorldMapPreferences.setMapsChoice(answer, in: defaults)
+        onChoice?(answer)
         resting = [:]
         topo.forgetRest()
         guard answer != .download else { return }

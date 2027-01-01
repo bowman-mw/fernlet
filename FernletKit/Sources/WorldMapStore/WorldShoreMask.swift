@@ -1,8 +1,12 @@
 import Foundation
 import Synchronization
 
-/// The bundled shore pack, opened: the fog's and Your world's land and water, far finer than the atlas's `LAND`
+/// A shore pack, opened: the fog's and Your world's land and water, far finer than the atlas's `LAND`
 /// (Docs/World-Shore-Pack.md). The passport's land rules read it too, and only ever add (`WorldAtlasShore.swift`).
+///
+/// **Two files share this layout.** The basic pack ships in the app (``basicCoastLevel``, ``basicExpectedSHA256``); the
+/// full pack comes later as an Apple-hosted pack (``coastLevel``, ``expectedSHA256``). ``WorldLayeredShore`` puts the
+/// full one over the basic one for drawing. The passport reads the basic one alone, on every iPhone.
 ///
 /// **Opening** reads the header, the table and the half-degree overview, and refuses (``WorldShoreMaskError``, never a
 /// trap) what the doc's list refuses. Hand it mapped bytes: the tiles are read only when a lookup needs one. It
@@ -27,13 +31,20 @@ public nonisolated final class WorldShoreMask: Sendable {
     public static let magic: [UInt8] = Array("FWS1".utf8)
     /// The one format version this reader knows.
     public static let version: UInt16 = 1
-    /// The coast's bits a side of a 0.1° cell.
+    /// The full pack's coast bits a side of a 0.1° cell. A downloaded region's tiles are at this level too.
     public static let coastLevel = 128
+    /// The basic pack's coast bits a side of a 0.1° cell (about 350 m).
+    public static let basicCoastLevel = 32
     /// The whole file's cap: 30 MiB (owner, 2026-11-02). The generator refuses to write more, the tests fail more.
     public static let maxPackBytes = 30 * 1_048_576
-    /// The shipped `WorldShore.pack`'s SHA-256, in lowercase hex. Regenerating the pack changes it on purpose, in the
+    /// The full `WorldShore.pack`'s SHA-256, in lowercase hex. Regenerating the pack changes it on purpose, in the
     /// same commit.
     public static let expectedSHA256 = "1b6bbe3954541ab9c3169e02eb5005c4d4ebc18035f65f1ccf0bddb42c0e4a60"
+    /// The full pack's length in bytes.
+    public static let expectedByteCount = 29_960_467
+    /// The shipped `WorldShoreBasic.pack`'s SHA-256, in lowercase hex (`Scripts/world-atlas/build_world_shore_basic.py`
+    /// makes it from the full pack).
+    public static let basicExpectedSHA256 = "6aef6e394f557bd37087046508586dd58383ecb34c5577c6cb8eb5fe7956e6c5"
     /// The most decoded tiles held at once (see "Memory" above).
     public static let maxCachedTiles = 256
     /// The most bytes those tiles hold: 32 MiB.
@@ -67,6 +78,12 @@ public nonisolated final class WorldShoreMask: Sendable {
         self.data = data
     }
 
+    /// The coast's bits a side of a 0.1° cell in this file: ``coastLevel`` or ``basicCoastLevel``.
+    public var coastLevel: Int { index.coastLevel }
+
+    /// Whether this is the full pack's detail.
+    public var isFull: Bool { index.coastLevel == Self.coastLevel }
+
     /// The generator's provenance JSON (`META`: licence, sources, plan), when it is text.
     public var metaJSON: String? {
         String(bytes: WorldShoreIndex.slice(data, index.metaRange), encoding: .utf8)
@@ -89,12 +106,18 @@ public nonisolated final class WorldShoreMask: Sendable {
 
     /// The side in degrees of the water squares in `point`'s tile, or nil when it has none.
     public func inlandSquare(at point: GeoPoint) -> Double? {
-        point.isValid ? Self.squareSide(waterCode: index.waterCodes[Place(point).tile]) : nil
+        point.isValid ? Self.squareSide(waterCode: index.waterCodes[Place(point).tile], coastLevel: index.coastLevel) : nil
+    }
+
+    /// The water's bits a side of a 0.1° cell under `code` (1 or 2) in a file whose coast is at `coastLevel`: a quarter
+    /// of the coast's, or half. So 32 and 64 in the full pack, and 8 and 16 in the basic one.
+    static func waterLevel(code: UInt8, coastLevel: Int = WorldShoreMask.coastLevel) -> Int {
+        code == 1 ? coastLevel / 4 : coastLevel / 2
     }
 
     /// The side in degrees of a tile's water squares, from its water code; nil for no water.
-    static func squareSide(waterCode code: UInt8) -> Double? {
-        code == 0 ? nil : 1 / Double(cellsPerTileSide * (code == 1 ? 32 : 64))
+    static func squareSide(waterCode code: UInt8, coastLevel: Int = WorldShoreMask.coastLevel) -> Double? {
+        code == 0 ? nil : 1 / Double(cellsPerTileSide * waterLevel(code: code, coastLevel: coastLevel))
     }
 
     /// How much of the half-degree cell under `point` is land, 0...1, water taken out (0 for an invalid point). No
@@ -147,7 +170,7 @@ public nonisolated final class WorldShoreMask: Sendable {
         case 0: return false
         case 1: return true
         default:
-            guard let tile = tile(place.tile, in: .coast, level: Self.coastLevel) else {
+            guard let tile = tile(place.tile, in: .coast, level: index.coastLevel) else {
                 return landShare(at: point) >= Self.landShareThreshold
             }
             return tile.isSet(north: place.north, east: place.east)
@@ -156,7 +179,8 @@ public nonisolated final class WorldShoreMask: Sendable {
 
     private func waterSaysWater(_ place: Place) -> Bool {
         let code = index.waterCodes[place.tile]
-        guard code != 0, let tile = tile(place.tile, in: .water, level: code == 1 ? 32 : 64) else { return false }
+        let level = Self.waterLevel(code: code, coastLevel: index.coastLevel)
+        guard code != 0, let tile = tile(place.tile, in: .water, level: level) else { return false }
         return tile.isSet(north: place.north, east: place.east)
     }
 

@@ -159,8 +159,7 @@ struct NatureFogWaterTests {
 
     /// The real shore: what the rounding reads agrees with `isLand`, which the passport reads.
     @Test func theSurfaceIsLandExactlyWhereTheShoreSaysSo() throws {
-        let url = try #require(Bundle.main.url(forResource: "WorldShore", withExtension: "pack"))
-        let shore = try WorldShoreMask(data: Data(contentsOf: url, options: .mappedIfSafe))
+        let shore = try WorldShoreMask(data: WorldShoreTestFiles.full())
         var seen: Set<String> = []
         for (south, west) in [(34.1, -84.1), (47.5, -122.5), (45.9, 9.0)] {
             for step in 0..<3_600 {

@@ -3,7 +3,7 @@ import FernletUI
 import SwiftUI
 
 /// Fernlet's own map credits on one line, "© OpenStreetMap · adsb.lol" (owner's option 4, 2026-11-19): OpenStreetMap
-/// while the map draws `WorldShore.pack`'s land and water, adsb.lol while live planes are on (both ODbL). Each name is
+/// while the map draws a shore pack's land and water, adsb.lol while live planes are on (both ODbL). Each name is
 /// its own link, to the page its source asks a credit to link, and its own VoiceOver element; the dot between them is
 /// silent. With only live planes, the adsb.lol credit stands alone in full ("© adsb.lol contributors").
 ///

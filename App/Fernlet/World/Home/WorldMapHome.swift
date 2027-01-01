@@ -36,7 +36,8 @@ import WorldMapStore
 /// crossed draw whole in amber where the map is uncovered, and over the fog in the city view (§2, `ex-roads`,
 /// ``WorldCrossedRoadsModel``: derived from the lifted fog, never stored). The paths walked and the roads driven most
 /// draw as worn dirt and lit roads under the fog, a saved trail giving way where a worn path runs (``WornWaysModel``,
-/// owner 2026-11-15; "Show worn paths" hides them).
+/// owner 2026-11-15; "Show worn paths" hides them). On a walk or hike, named mountains and the name of the park the
+/// map is in stand over the fog where a land file is on the phone (heights build plan, step 9, ``WorldPeakLayer``; off in shipping builds).
 ///
 /// **The companion** (``WorldMapCompanion``) is Home's: a tap or a hold opens Sprout's passport on page 1, the book
 /// rising from where Sprout stands (World-Passport-Spec §1); a new stamp's banner opens it on the stamp's page, and
@@ -137,6 +138,8 @@ struct WorldMapHome: View {
     @State private var terrain: NatureFogTerrain?
     /// Cities and landmarks (round 7, World-Exploration-Spec §2): the open cards, the viewport's memo, the art.
     @State private var explore = WorldExploreState()
+    /// Mountain peaks and park names (heights build plan, step 9): what stands near the view, and where Home's buttons are.
+    @State private var peaks = WorldPeakModel()
     /// The major roads the lifted fog has crossed (World-Exploration-Spec §2, `ex-roads`), derived, never stored.
     @State private var roads = WorldCrossedRoadsModel()
     /// The worn paths and frequent roads (owner 2026-11-15), worked out from the saved lines and the road counter,
@@ -237,9 +240,9 @@ struct WorldMapHome: View {
         .task(id: cornerLine) { await letCornerLineStand() }
         .environment(\.worldTileStatus, tiles)
         .task { await applyTestScenes() }
-        // Again once the atlas, opening off the main actor at launch, is open, and when the downloaded regions or land
-        // files change.
-        .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange,
+        // Again once the atlas, opening off the main actor at launch, is open, when the downloaded regions or land
+        // files change, and when the full shore pack is swapped in.
+        .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange, store.worldFog.atlas.shoreChange,
                    WorldHeightsFeature.isOn ? store.worldFog.atlas.mapLandChange : 0]) { makeTerrain() }
         .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, roads: store.worldFog.atlas.drawnRoads) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.
@@ -390,7 +393,7 @@ struct WorldMapHome: View {
             duoWall.opacity(passport?.isPresented == true ? 0 : 1)
             plates(date: date).opacity(passport?.isPresented == true ? 0 : 1)
         }
-        .overlay { bottomControls.opacity(passport?.isPresented == true ? 0 : 1) }
+        .overlay { bottomControls.environment(peaks).opacity(passport?.isPresented == true ? 0 : 1) }
         // A new day: worn ways fade a level for every 30 days without a trip.
         .onChange(of: WornDay.number(for: date)) { updateWorn() }
         // Ferry and train build (owner's C2): a tap on a worn road, railway or ferry wake opens its sheet.
@@ -416,6 +419,11 @@ struct WorldMapHome: View {
             let tagged = WorldNameTagLayout.shown(shownMarkers.map { marker in
                 (marker.id, viewport.screenPoint(for: marker.point, in: size), store.worldShownName(of: marker))
             })
+            if WorldPeaksFeature.isOn {
+                WorldPeakLayer(store: store, explore: explore, model: peaks, viewport: viewport, size: size, companion: point,
+                               places: peakPlaces(viewport: viewport, size: size, companion: point, tagged: tagged),
+                               barPlacement: barPlacement)
+            }
             ForEach(shownMarkers) { marker in
                 WorldMapMarkerView(marker: marker, resolvedName: store.worldPlaces.eatingNames[marker.id], showsTag: tagged.contains(marker.id),
                                    onOpen: { open(marker) }, onCustomize: { customizing = marker })
@@ -444,6 +452,22 @@ struct WorldMapHome: View {
                 }
             }
         }
+    }
+
+    /// The room the homes, the kept places with their tags, the photo prints on the map and the friends beside Sprout take,
+    /// for ``WorldPeakLayer`` to keep clear of.
+    private func peakPlaces(viewport: MapViewport, size: CGSize, companion: CGPoint, tagged: Set<UUID>) -> [CGRect] {
+        let door = store.householdHouseHome
+        let homes = store.worldHomes.bases.map { place in
+            WorldPeakControls.home(at: viewport.screenPoint(for: place.point, in: size),
+                                   house: place.kind == .home ? WorldHomesLayer.house(for: place.id, door: door, household: "") : nil)
+        }
+        let kept = shownMarkers.flatMap { marker in
+            WorldPeakControls.place(at: viewport.screenPoint(for: marker.point, in: size),
+                                    tag: tagged.contains(marker.id) ? store.worldShownName(of: marker) : nil)
+        }
+        let prints = (shownPhotoPlaces + tripPhotoPlaces).map { WorldPeakControls.square(48, at: viewport.screenPoint(for: $0.point, in: size)) }
+        return homes + kept + prints + WorldPeakControls.friends(nearbyFriends.count, beside: companion)
     }
 
     /// Sprout at `point` (its body in `hop`'s pose) with its friends beside it, its extras and its travel look.
@@ -500,6 +524,7 @@ struct WorldMapHome: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
                 WorldStatusPlate(status: WorldStatus.current(store: store, date: date)) { onOpen(.today) }
+                    .worldPeaksKeepClear(.status, peaks)
                     .worldHomeGlide(.plate, in: homeGlideSpace)
                 Spacer(minLength: 0)
                 if showsPrints && duo.foldX == nil {
@@ -510,6 +535,7 @@ struct WorldMapHome: View {
                         .frame(width: duo.isOuter ? WorldPhotoPrints.size.width * 0.8 : nil,
                                height: duo.isOuter ? WorldPhotoPrints.size.height * 0.8 : nil, alignment: .topTrailing)
                         .padding(.trailing, duo.isOuter ? 0 : -2)
+                        .worldPeaksKeepClear(.prints, peaks)
                 }
             }
             HouseholdTableAskSlot(household: store.household, see: seeTable)
@@ -533,6 +559,7 @@ struct WorldMapHome: View {
             if airportHome.banner == nil { WorldLayoverPlate(store: store, date: date) }
             TapToConnectPlate()
         }
+        .worldPeaksKeepClear(.column, peaks)
         .modifier(RoadTripQuestionRefresh(store: store, isFrontmost: isFrontmost && scenePhase == .active))
         // Its end (`rt-end`, PR 4): a quiet trip ended and the numbers worked out, and the summary card shown once.
         .modifier(RoadTripSummaryPresenter(store: store, isFrontmost: isFrontmost && scenePhase == .active))
@@ -549,6 +576,7 @@ struct WorldMapHome: View {
             WorldPhotoPrints(store: store, arrangement: .wall(foldX: foldX, showsRight: !stampBannerShowing && airportHome.banner == nil),
                              onOpen: openPrint)
                 .worldHomeGlide(.prints, in: homeGlideSpace)
+                .worldPeaksKeepClear(.prints, peaks)
                 .padding(.top, 14)
                 .onAppear { store.makeRoomForDuoPrints() }
         }
@@ -596,6 +624,7 @@ struct WorldMapHome: View {
                     }
                 }
             }
+            .worldPeaksKeepClear(.buttons, peaks)
             .padding(controlsLead ? .leading : .trailing, duo.cornerTrailing)
             .padding(.bottom, duo.cornerLift)
             if let loggedWalk {

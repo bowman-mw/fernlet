@@ -100,6 +100,10 @@ struct WorldAtlasMapView: View {
             await model.follow(WorldViewLandFiles.live(store.worldFog.atlas))
             settle()
         }
+        .onChange(of: shoreChange) {
+            model.forgetShoreLand()
+            settle()
+        }
         .onDisappear {
             glide?.cancel()
             model.stop()
@@ -210,6 +214,12 @@ struct WorldAtlasMapView: View {
     private var landChange: Int {
         guard case .store(let store) = source, WorldHeightsFeature.isOn else { return 0 }
         return store.worldFog.atlas.mapLandChange
+    }
+
+    /// How often the full shore pack was swapped in while the app ran (once at most); 0 for fixed content.
+    private var shoreChange: Int {
+        guard case .store(let store) = source else { return 0 }
+        return store.worldFog.atlas.shoreChange
     }
 
     /// The zoom level's spoken value.
