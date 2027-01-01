@@ -6400,6 +6400,8 @@ final class FernletStore {
         guard let live = guidedRunState, !live.isDone else {
             // No run to go on with, so no line of one either: an earlier launch's sealed copy goes.
             guidedOutdoor.drop()
+            // A debug launch's canned card has no run behind it and is left up to be photographed.
+            guard !LiveActivityDemoHarness.keepsCannedCards else { return }
             syncActivity { await GuidedWorkoutActivityBridge.end() }
             return
         }

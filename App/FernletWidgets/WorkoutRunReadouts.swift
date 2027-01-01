@@ -99,3 +99,19 @@ nonisolated struct WorkoutRunLoad: Codable, Hashable {
         weight == nil && rangeLow == nil && rangeHigh == nil && lastSets == nil && lastWeight == nil
     }
 }
+
+/// How far a guided workout outdoors has gone and climbed, beside its current part (hike Live Activity step 6).
+///
+/// Numbers only, never a place or a piece of the line. Every field is optional, so a payload missing one, or
+/// the whole `outdoor` key, still decodes. The widget words them as the walk card does (``WalkCardText``).
+nonisolated struct WorkoutRunOutdoor: Codable, Hashable {
+    /// The metres covered so far; nil before the first good reading.
+    var metres: Double?
+    /// The metres climbed; nil until the heights can be trusted (never a guess).
+    var up: Double?
+    /// Whether the card reads miles and feet (the app's locale rule), else kilometres and metres.
+    var imperial: Bool?
+
+    /// Whether there is a distance to draw.
+    var isDrawn: Bool { metres != nil }
+}

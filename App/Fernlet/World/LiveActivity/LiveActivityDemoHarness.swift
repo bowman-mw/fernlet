@@ -25,6 +25,9 @@ import Foundation
 @MainActor
 enum LiveActivityDemoHarness {
     #if DEBUG
+    /// Whether this launch was asked for a canned scene: its workout card is then not retired for having no run.
+    static var keepsCannedCards: Bool { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_LIVE_ACTIVITY"] != nil }
+
     /// Request the scene the launch environment names, if any. Call once the app is in the foreground
     /// (ActivityKit refuses a request from the background).
     ///
@@ -72,7 +75,9 @@ enum LiveActivityDemoHarness {
                 await markStale()
             }
         }
-        if scene.hasPrefix("walk") {
+        if scene.hasPrefix("outdoor") {
+            requestOutdoor(scene, now: now)
+        } else if scene.hasPrefix("walk") {
             requestWalk(scene, now: now, stale: stale)
         } else if scene == "both" {
             // A rest and a timed step at once: the island shows one compact and the other minimal.
@@ -168,6 +173,31 @@ enum LiveActivityDemoHarness {
                      zone: State.Zone(target: 2, bpm: 118, low: 110, high: 125))
     }
 
+    /// A guided workout outdoors (hike Live Activity step 6): `outdoor-run` an easy round with 1.2 mi and 310 ft,
+    /// `outdoor-metric` the same in kilometres, `outdoor-first` before a climb, `outdoor-steady` a walk with nothing
+    /// counting down, `outdoor-resume` paused by the person, `outdoor-both` beside a cooking step.
+    private static func requestOutdoor(_ scene: String, now: Date) {
+        typealias State = WorkoutActivityAttributes.ContentState
+        var state = cardioState(now: now)
+        state.outdoor = State.Outdoor(metres: 1_931, up: 94.5, imperial: scene != "outdoor-metric")
+        var title = "Easy run-walk"
+        if scene == "outdoor-first" {
+            state.outdoor = State.Outdoor(metres: 322, up: nil, imperial: true)
+        } else if scene == "outdoor-steady" {
+            title = "Hill walk"
+            state = State(exerciseName: "Brisk walk", setNumber: 1, totalSets: 1, reps: "", phase: .working,
+                          restStartedAt: nil, restEndsAt: nil, exerciseIndex: 1, totalExercises: 3,
+                          outdoor: State.Outdoor(metres: 3_862, up: 256, imperial: true))
+        } else if scene == "outdoor-resume" {
+            state.isPaused = true
+            state.pausedSecondsLeft = 84
+        }
+        request(WorkoutActivityAttributes(workoutTitle: title), state, stale: nil)
+        if scene == "outdoor-both" {
+            request(CookingActivityAttributes(recipeName: "Chicken rice bowl"), cookingState("cook-step", now: now), stale: nil)
+        }
+    }
+
     /// The cooking scene's snapshot: the approved pages' chicken rice bowl.
     private static func cookingState(_ scene: String, now: Date) -> CookingActivityAttributes.ContentState {
         guard scene != "cook-last" else {
@@ -208,6 +238,9 @@ enum LiveActivityDemoHarness {
         }
     }
     #else
+    /// Release: never.
+    static var keepsCannedCards: Bool { false }
+
     /// Release: no hook, nothing to request.
     static func install() {}
     #endif

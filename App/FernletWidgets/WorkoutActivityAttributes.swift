@@ -117,6 +117,9 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         var nextName: String? = nil
         /// Whether finishing this set finishes the workout. Nil in an older payload, where the counts say it.
         var isLastSet: Bool? = nil
+        /// A workout outdoors that this iPhone measures: how far it has gone and climbed. Nil indoors, before the
+        /// first good reading, for a run the Apple Watch carries, and in a payload from before the card showed them.
+        var outdoor: Outdoor? = nil
 
         /// The warm-up position when both halves are present and in order, else nil.
         var warmUp: (index: Int, count: Int)? {
@@ -127,6 +130,9 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         /// The heart-rate cue's numbers. A type of its own, outside ActivityKit, so the Apple Watch app can
         /// read the same ones; the payload's keys are unchanged.
         typealias Zone = WorkoutRunZone
+
+        /// The distance and climb of a workout outdoors, outside ActivityKit for the same reason as ``Zone``.
+        typealias Outdoor = WorkoutRunOutdoor
 
         /// The load line's numbers, outside ActivityKit for the same reason as ``Zone``.
         typealias Load = WorkoutRunLoad

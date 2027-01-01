@@ -82,9 +82,7 @@ struct WorkoutLiveActivity: Widget {
             } compactLeading: {
                 // Compact slots carry no text, so the icon's label is the only word saying WHICH
                 // activity is running.
-                LiveActivitySpriteView(sprite: LiveActivitySprites.dumbbell, scale: 2, tint: LiveActivityIslandLook.leaf,
-                                       label: Text("Workout"))
-                    .opacity(isStale ? 0.5 : 1)
+                WorkoutIslandCompactLeading(state: state, isStale: isStale)
             } compactTrailing: {
                 WorkoutIslandCompactTrailing(state: state, isStale: isStale)
             } minimal: {
@@ -161,11 +159,19 @@ private struct WorkoutIslandCenter: View {
                 .lineLimit(1)
         } else if state.phase == .working || state.isPaused == true {
             // While resting, "Rest" sits beside the countdown instead (WorkoutIslandBottom).
-            Text(verbatim: state.exerciseName)
-                .font(.headline)
-                .foregroundStyle(LiveActivityIslandLook.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: state.exerciseName)
+                    .font(.headline)
+                    .foregroundStyle(LiveActivityIslandLook.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 8)
+                if let outdoor = state.outdoor {
+                    WorkoutOutdoorLine(outdoor: outdoor, ink: LiveActivityIslandLook.text, climb: LiveActivityIslandLook.leaf,
+                                       tintsClimb: true)
+                        .padding(.trailing, 8)
+                }
+            }
         }
     }
 }
@@ -270,6 +276,7 @@ private struct WorkoutIslandBottom: View {
 private struct WorkoutIslandCompactTrailing: View {
     let state: WorkoutActivityAttributes.ContentState
     let isStale: Bool
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if isStale || state.isPaused == true {
@@ -297,6 +304,20 @@ private struct WorkoutIslandCompactTrailing: View {
                 .foregroundStyle(LiveActivityIslandLook.text)
                 // "3/5" is read as "three slash five"; the expanded slot's own wording, spoken.
                 .accessibilityLabel(Text("Set \(state.setNumber) of \(state.totalSets)"))
+        } else if let outdoor = state.outdoor, let up = WorkoutOutdoorText.up(outdoor, locale),
+                  let spoken = WorkoutOutdoorText.spokenClimb(outdoor, locale) {
+            // A steady part with nothing counting down: the climb, as the walk card's compact island has it.
+            HStack(spacing: 5) {
+                LiveActivitySpriteView(sprite: LiveActivitySprites.arrowUp, scale: 2, tint: LiveActivityIslandLook.leaf)
+                Text(verbatim: up)
+                    .font(LiveActivityFont.walkUnit)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(LiveActivityIslandLook.leaf)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
         } else {
             LiveActivitySpriteView(sprite: LiveActivitySprites.runner, scale: 2, tint: LiveActivityIslandLook.leaf,
                                    label: Text("In progress"))
@@ -309,6 +330,7 @@ private struct WorkoutIslandCompactTrailing: View {
 private struct WorkoutIslandMinimal: View {
     let state: WorkoutActivityAttributes.ContentState
     let isStale: Bool
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if isStale || state.isPaused == true {
@@ -323,9 +345,42 @@ private struct WorkoutIslandMinimal: View {
         } else if holdWindow(state) != nil {
             HoldCountdownText(state: state, font: compactIslandFont,
                               color: LiveActivityIslandLook.text, maxWidth: 34)
+        } else if let outdoor = state.outdoor, let far = WorkoutOutdoorText.distance(outdoor, locale) {
+            // Nothing counting down: the distance's number alone, as the walk card's smallest island.
+            Text(verbatim: WalkCardText.parts(far).number)
+                .font(LiveActivityFont.walkUnit)
+                .monospacedDigit()
+                .foregroundStyle(LiveActivityIslandLook.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityLabel(Text(verbatim: WorkoutOutdoorText.distance(outdoor, locale, wide: true) ?? far))
         } else {
             LiveActivitySpriteView(sprite: LiveActivitySprites.dumbbell, scale: 2, tint: LiveActivityIslandLook.leaf,
                                    label: Text("Workout"))
+        }
+    }
+}
+
+/// Compact-Island leading slot: the distance of a workout outdoors once there is one, else the pixel dumbbell.
+private struct WorkoutIslandCompactLeading: View {
+    let state: WorkoutActivityAttributes.ContentState
+    let isStale: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if !isStale, let outdoor = state.outdoor, let far = WorkoutOutdoorText.distance(outdoor, locale) {
+            Text(verbatim: far)
+                .font(LiveActivityFont.walkUnit)
+                .monospacedDigit()
+                .foregroundStyle(LiveActivityIslandLook.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityLabel(Text(verbatim: WorkoutOutdoorText.distance(outdoor, locale, wide: true) ?? far))
+        } else {
+            // Compact slots carry no text here, so the icon's label is the only word saying WHICH activity is running.
+            LiveActivitySpriteView(sprite: LiveActivitySprites.dumbbell, scale: 2, tint: LiveActivityIslandLook.leaf,
+                                   label: Text("Workout"))
+                .opacity(isStale ? 0.5 : 1)
         }
     }
 }
@@ -561,7 +616,7 @@ private struct WorkoutLockScreenView: View {
             HStack(alignment: .center, spacing: 10) {
                 leadingColumn
                 Spacer(minLength: 8)
-                trailingColumn
+                trailingStack
                     // The countdown is the card's point: it takes its width first and never truncates,
                     // however large the text beside it grows.
                     .layoutPriority(1)
@@ -637,6 +692,29 @@ private struct WorkoutLockScreenView: View {
                     WorkoutZoneLine(zone: zone, color: look.soft)
                 }
             }
+        }
+    }
+
+    /// Whether the part shows a countdown, a weight or "Paused" on the right.
+    private var hasTrailing: Bool {
+        if state.isPaused == true || state.phase == .resting || holdWindow(state) != nil { return true }
+        return state.load.map(WorkoutActivityLoadText.drawsWeight) ?? false
+    }
+
+    /// The right side: the countdown (or weight, or "Paused") with a workout outdoors' distance and climb under it,
+    /// or those two alone, one over the other, on a part with nothing else there.
+    @ViewBuilder private var trailingStack: some View {
+        if let outdoor = state.outdoor, outdoor.isDrawn {
+            if hasTrailing {
+                VStack(alignment: .trailing, spacing: 1) {
+                    trailingColumn
+                    WorkoutOutdoorLine(outdoor: outdoor, ink: look.ink, climb: look.moss, tintsClimb: false)
+                }
+            } else {
+                WorkoutOutdoorStack(outdoor: outdoor, ink: look.ink, climb: look.moss)
+            }
+        } else {
+            trailingColumn
         }
     }
 
@@ -881,6 +959,103 @@ private struct WorkoutZoneLine: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: WorkoutActivityZoneText.spoken(zone) ?? line))
+        }
+    }
+}
+
+// MARK: - Outdoors (display only)
+
+/// The words for a workout outdoors' distance and climb, in the walk card's forms (``WalkCardText``).
+private enum WorkoutOutdoorText {
+    /// "1.2 mi"; nil before there is a distance.
+    static func distance(_ outdoor: WorkoutRunOutdoor, _ locale: Locale, wide: Bool = false) -> String? {
+        guard let metres = outdoor.metres else { return nil }
+        return WalkCardText.distance(metres: metres, imperial: outdoor.imperial ?? false, locale: locale, wide: wide)
+    }
+
+    /// "310 ft"; nil before the heights can be trusted.
+    static func up(_ outdoor: WorkoutRunOutdoor, _ locale: Locale, wide: Bool = false) -> String? {
+        WalkCardText.height(metres: outdoor.up, imperial: outdoor.imperial ?? false, locale: locale, wide: wide)
+    }
+
+    /// What VoiceOver says for both: "1.2 miles, up 310 feet", or the distance alone before there is a climb.
+    static func spoken(_ outdoor: WorkoutRunOutdoor, _ locale: Locale) -> Text {
+        let far = distance(outdoor, locale, wide: true) ?? ""
+        guard let higher = up(outdoor, locale, wide: true) else { return Text(verbatim: far) }
+        return Text("\(far), up \(higher)",
+                    comment: "VoiceOver, a guided workout outdoors on its Live Activity, as in '1.2 miles, up 310 feet'. The arguments are the distance and the climb, each with its unit spelled out.")
+    }
+
+    /// What VoiceOver says for the climb alone: "up 310 feet".
+    static func spokenClimb(_ outdoor: WorkoutRunOutdoor, _ locale: Locale) -> Text? {
+        guard let higher = up(outdoor, locale, wide: true) else { return nil }
+        return Text("up \(higher)")
+    }
+}
+
+/// A workout outdoors' distance and climb on one line: "1.2 mi", the up arrow, "310 ft". One VoiceOver element.
+private struct WorkoutOutdoorLine: View {
+    let outdoor: WorkoutRunOutdoor
+    /// The distance's colour, and the climb's number's unless ``tintsClimb``.
+    var ink: Color
+    /// The arrow's colour.
+    var climb: Color
+    /// Whether the climb's number takes the arrow's colour (the island).
+    var tintsClimb: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let far = WorkoutOutdoorText.distance(outdoor, locale) {
+            HStack(spacing: 7) {
+                Text(verbatim: far).foregroundStyle(ink)
+                if let up = WorkoutOutdoorText.up(outdoor, locale) {
+                    HStack(spacing: 4) {
+                        LiveActivitySpriteView(sprite: LiveActivitySprites.arrowUp, scale: 2, tint: climb)
+                        Text(verbatim: up).foregroundStyle(tintsClimb ? climb : ink)
+                    }
+                }
+            }
+            .font(LiveActivityFont.weight)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(WorkoutOutdoorText.spoken(outdoor, locale))
+        }
+    }
+}
+
+/// The distance over the climb, on a part with no countdown: the walk card's two numbers, smaller.
+private struct WorkoutOutdoorStack: View {
+    let outdoor: WorkoutRunOutdoor
+    var ink: Color
+    var climb: Color
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let far = WorkoutOutdoorText.distance(outdoor, locale) {
+            VStack(alignment: .trailing, spacing: 0) {
+                number(far)
+                if let up = WorkoutOutdoorText.up(outdoor, locale) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        LiveActivitySpriteView(sprite: LiveActivitySprites.arrowUp, scale: 2, tint: climb)
+                        number(up)
+                    }
+                }
+            }
+            .foregroundStyle(ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(WorkoutOutdoorText.spoken(outdoor, locale))
+        }
+    }
+
+    /// "2.4" in Fraunces with its unit small beside it.
+    private func number(_ text: String) -> some View {
+        let parts = WalkCardText.parts(text)
+        return HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(verbatim: parts.number).font(LiveActivityFont.title)
+            Text(verbatim: parts.unit).font(LiveActivityFont.detailBold)
         }
     }
 }
