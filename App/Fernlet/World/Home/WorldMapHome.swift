@@ -240,9 +240,9 @@ struct WorldMapHome: View {
         .task(id: cornerLine) { await letCornerLineStand() }
         .environment(\.worldTileStatus, tiles)
         .task { await applyTestScenes() }
-        // Again once the atlas, opening off the main actor at launch, is open, and when the downloaded regions or land
-        // files change.
-        .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange,
+        // Again once the atlas, opening off the main actor at launch, is open, when the downloaded regions or land
+        // files change, and when the full shore pack is swapped in.
+        .task(id: [store.worldFog.atlas.isOpeningAtlas ? 1 : 0, store.worldFog.atlas.mapRegionsChange, store.worldFog.atlas.shoreChange,
                    WorldHeightsFeature.isOn ? store.worldFog.atlas.mapLandChange : 0]) { makeTerrain() }
         .onChange(of: roadsSource, initial: true) { roads.update(cells: store.worldRoadCells, roads: store.worldFog.atlas.drawnRoads) }
         // The road counter changes at most once a trip or an unlock; a decoy's start or end changes it too.

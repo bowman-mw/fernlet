@@ -725,7 +725,7 @@ struct PowerOfTenBoundaryTests {
         // The two lines left out, each named in full.
         for notice in [
             #"APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata extraction skipped, no AppIntents\.framework dependency found$'"#,
-            #"SHORE_NOTICE='^warning: App/Fernlet/World/Atlas/WorldShore\.pack is absent, so the map uses the atlas.s coarser land\.'"#,
+            #"SHORE_NOTICE='^warning: App/Fernlet/World/Atlas/WorldShoreBasic\.pack is absent, so the map uses the atlas.s coarser land\.'"#,
         ] {
             #expect(lines.contains(notice), "\(path) leaves out other warnings than its two notices")
         }

@@ -7,6 +7,8 @@ no-tracking wall gains no destination.
 
 The fog's and Your world's finer land and water are a second pack, `WorldShore.pack`, with its own generator and
 sources: `build_world_shore.py` and `fetch-shore-sources.sh` (see [Docs/World-Shore-Pack.md](../../Docs/World-Shore-Pack.md)).
+It no longer ships in the app: Apple hosts it as an asset pack (`ShorePack/`). The app ships the basic pack,
+`WorldShoreBasic.pack`, which `build_world_shore_basic.py` makes from the full one and nothing else.
 
 ## 1. Fetch the sources (once, with the owner's OK)
 
