@@ -46,6 +46,9 @@ final class WatchTopoBook {
         case names(WatchTopoLettering)
     }
 
+    /// Whether anything of the topographic map is drawn, also of ground the person has left.
+    var hasPictures: Bool { !pictures.isEmpty }
+
     /// The credit for the topographic map; nil while there is no picture of it.
     var credit: String? {
         guard isReady, let sources = pictures.values.first?.sources else { return nil }
@@ -146,18 +149,22 @@ struct WatchTopoGroundView: View {
     }
 }
 
-/// What shows of the topographic ground while the forest ripples open: a round patch that grows from Sprout, soft at its
-/// edge. Otherwise all of it.
+/// What shows of the topographic ground while the map changes: in the ripple a round patch that grows from Sprout, soft at
+/// its edge; in a fade more or less of all of it. Otherwise all of it.
 struct WatchTopoGroundMask: View {
-    /// When the ripple began; nil while none plays.
-    let start: Date?
+    /// The change under way; nil for none.
+    let change: WatchTopoChange?
     let camera: WatchMapCamera
 
     var body: some View {
-        if let start {
+        if let change {
             TimelineView(.animation) { time in
-                let ground = WatchTopoRipple(progress: WatchTopoRipple.progress(since: start, at: time.date), on: camera).ground
-                RadialGradient(colors: [.black, .clear], center: .center, startRadius: ground.whole, endRadius: ground.none)
+                if change.isRipple {
+                    let ground = WatchTopoRipple(progress: change.progress(at: time.date), on: camera).ground
+                    RadialGradient(colors: [.black, .clear], center: .center, startRadius: ground.whole, endRadius: ground.none)
+                } else {
+                    Color.black.opacity(change.amount(at: time.date))
+                }
             }
         } else {
             Rectangle()
@@ -165,27 +172,45 @@ struct WatchTopoGroundMask: View {
     }
 }
 
-/// What shows of the forest while it ripples open (pick O): past the front all of it, and behind the front each hex smaller
-/// and fainter, the nearest to Sprout first. Otherwise all of it.
-struct WatchForestRippleMask: View {
-    /// When the ripple began; nil while none plays.
-    let start: Date?
+/// What shows of the forest while the map changes. In the ripple (pick O): past the front all of it, and behind the front
+/// each hex smaller and fainter, the nearest to Sprout first. In a fade what the topographic map leaves. Otherwise all of it.
+struct WatchForestChangeMask: View {
+    /// The change under way; nil for none.
+    let change: WatchTopoChange?
     let camera: WatchMapCamera
 
     var body: some View {
-        if let start {
+        if let change {
             TimelineView(.animation) { time in
-                let ripple = WatchTopoRipple(progress: WatchTopoRipple.progress(since: start, at: time.date), on: camera)
-                if let parts = ripple.forest(on: camera) {
-                    Canvas { context, _ in
-                        for part in parts {
-                            context.fill(Path(part.path), with: .color(.black.opacity(part.opacity)), style: FillStyle(eoFill: part.hasHole))
+                if change.isRipple {
+                    let ripple = WatchTopoRipple(progress: change.progress(at: time.date), on: camera)
+                    if let parts = ripple.forest(on: camera) {
+                        Canvas { context, _ in
+                            for part in parts {
+                                context.fill(Path(part.path), with: .color(.black.opacity(part.opacity)), style: FillStyle(eoFill: part.hasHole))
+                            }
                         }
+                    } else {
+                        RadialGradient(colors: [.clear, .black], center: .center, startRadius: ripple.ring.none, endRadius: ripple.ring.whole)
                     }
                 } else {
-                    RadialGradient(colors: [.clear, .black], center: .center, startRadius: ripple.ring.none, endRadius: ripple.ring.whole)
+                    Color.black.opacity(1 - change.amount(at: time.date))
                 }
             }
+        } else {
+            Rectangle()
+        }
+    }
+}
+
+/// What shows of the names while the map changes: they come with the ground in a fade, and at the end of the ripple.
+struct WatchTopoNamesMask: View {
+    /// The change under way; nil for none.
+    let change: WatchTopoChange?
+
+    var body: some View {
+        if let change {
+            TimelineView(.animation) { time in Color.black.opacity(change.names(at: time.date)) }
         } else {
             Rectangle()
         }

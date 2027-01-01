@@ -195,25 +195,55 @@ nonisolated struct WatchTopoChoice: Hashable, Sendable {
     }
 }
 
-/// How the topographic map comes in when it reveals itself.
-nonisolated enum WatchTopoEntrance: Hashable, Sendable {
-    /// The forest ripples open from Sprout outward, from this moment on.
-    case ripple(Date)
-    /// With Reduce Motion on it fades.
-    case fade
+/// One change of the map in sight between the forest's and the topographic one. It is drawn by the clock, not by an
+/// animation of the system's: how much of each map shows is worked out for the moment a frame is drawn.
+nonisolated struct WatchTopoChange: Hashable, Sendable {
+    /// How it looks.
+    enum Kind: Hashable, Sendable {
+        /// The forest ripples open from Sprout outward (pick O): the first time in a workout.
+        case ripple
+        /// The same moment with Reduce Motion on: a fade.
+        case calm
+        /// A quick fade: the mountain button, the first screen, the map's edge.
+        case fade
+    }
+
+    let kind: Kind
+    /// Whether the topographic map comes; else it goes, and the forest comes back.
+    let isComing: Bool
+    /// When it began.
+    let start: Date
 
     /// How long it takes, in seconds.
     var seconds: Double {
-        switch self {
+        switch kind {
         case .ripple: WatchTopoRipple.seconds
-        case .fade: WatchTopoRules.calmSeconds
+        case .calm: WatchTopoRules.calmSeconds
+        case .fade: WatchTopoRules.fadeSeconds
         }
     }
 
-    /// When the ripple began; nil for a fade.
-    var rippleStart: Date? {
-        if case .ripple(let start) = self { start } else { nil }
+    /// Whether the forest opens hex by hex; else the two maps fade into each other.
+    var isRipple: Bool { kind == .ripple && isComing }
+
+    /// How far through it is at `now`: 0 to 1.
+    func progress(at now: Date) -> Double {
+        let through = now.timeIntervalSince(start) / seconds
+        return through.isFinite ? min(1, max(0, through)) : 1
     }
+
+    /// How much of the topographic map shows at `now` in a fade, 0 to 1, slow at both ends. The forest shows the rest.
+    func amount(at now: Date) -> Double {
+        let through = progress(at: now), eased = through * through * (3 - 2 * through)
+        return isComing ? eased : 1 - eased
+    }
+
+    /// How much of the names shows at `now`: with the ground in a fade, and once the ripple is nearly out.
+    func names(at now: Date) -> Double {
+        isRipple ? min(1, max(0, (progress(at: now) - Self.namesFrom) / (1 - Self.namesFrom))) : amount(at: now)
+    }
+    /// How far through the ripple the names begin to show.
+    static let namesFrom = 0.85
 }
 
 /// One moment of the ripple that opens the forest (pick O): a front runs from Sprout to the screen's farthest corner, and
@@ -247,11 +277,6 @@ nonisolated struct WatchTopoRipple: Hashable, Sendable {
 
     /// A hex on `camera`'s screen, from its middle to a corner, in points.
     static func hex(on camera: WatchMapCamera) -> Double { MercatorHexGrid.radius * camera.perUnit }
-
-    /// How far the ripple is at `now`, begun at `start`: 0 to 1.
-    static func progress(since start: Date, at now: Date) -> Double {
-        min(1, max(0, now.timeIntervalSince(start) / seconds))
-    }
 
     /// How far out the front is, in points. At the end it is past the farthest corner by the band's width.
     var front: Double { progress * (1 + Self.band) * reach }

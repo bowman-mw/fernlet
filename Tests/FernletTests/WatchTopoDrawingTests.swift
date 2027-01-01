@@ -486,9 +486,10 @@ private nonisolated extension WatchTopoGroundFixture {
     /// Without a cut the page is the one it was, the pictures are drawn off the main actor, and the map takes no scrolling.
     @Test func thePageIsTodaysWithoutACut() throws {
         let ground = try RepoRoot.source("App/FernletWatch/WatchMapGround.swift"), view = try RepoRoot.source("App/FernletWatch/WatchTopoView.swift")
-        #expect(ground.contains("if showsTopo {\n                        WatchTopoGroundView("))
+        #expect(ground.contains("if hasTopo {\n                        WatchTopoGroundView("))
         #expect(ground.contains("if isUnder {\n                        if isConnected { WatchStreetsView("))
-        #expect(ground.contains("isUnder = !showsTopo || !isAlone"), "without a cut the streets and the forest are always there")
+        #expect(ground.contains("hasTopo = (showsTopo || change != nil) && topo.hasPictures, isUnder = !showsTopo || change != nil"))
+        #expect(!ground.contains(".animation(") && !ground.contains(".transition("), "the clock draws a change, not the system")
         #expect(!WatchTopoRules.stands(isReady: false, isWorkout: true, WatchTopoChoice()))
         #expect(view.contains("@concurrent private nonisolated static func draw(") && !view.contains("Gesture"))
         #expect(!WatchTopoFeature.isOnInShippingBuilds)
@@ -538,8 +539,25 @@ private nonisolated extension WatchTopoGroundFixture {
         early.flip()
         early.flip()
         #expect(early.isRevealed && WatchTopoRules.stands(isReady: true, isWorkout: true, early), "switched before the reveal: no ripple later")
-        #expect(WatchTopoRules.fadeSeconds <= 0.3 && WatchTopoEntrance.fade.seconds == WatchTopoRules.calmSeconds)
-        #expect(WatchTopoEntrance.ripple(.distantPast).seconds == 2 && WatchTopoEntrance.fade.rippleStart == nil)
+    }
+
+    /// A change is drawn by the clock: the ripple takes two seconds and brings the names at its end; a fade is quick, slow
+    /// at both ends, and runs either way; with Reduce Motion the reveal is a longer fade.
+    @Test func aChangeIsDrawnByTheClock() {
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        let ripple = WatchTopoChange(kind: .ripple, isComing: true, start: start)
+        #expect(ripple.seconds == 2 && ripple.isRipple)
+        #expect(ripple.progress(at: start) == 0 && ripple.progress(at: start + 1) == 0.5 && ripple.progress(at: start + 9) == 1)
+        #expect(ripple.progress(at: start - 1) == 0)
+        #expect(ripple.names(at: start + 1.6) == 0 && ripple.names(at: start + 1.9) > 0 && ripple.names(at: start + 2) == 1)
+        let coming = WatchTopoChange(kind: .fade, isComing: true, start: start), going = WatchTopoChange(kind: .fade, isComing: false, start: start)
+        #expect(coming.seconds == WatchTopoRules.fadeSeconds && coming.seconds <= 0.3 && !coming.isRipple && !going.isRipple)
+        #expect(coming.amount(at: start) == 0 && coming.amount(at: start + 1) == 1 && going.amount(at: start) == 1 && going.amount(at: start + 1) == 0)
+        let half = start + WatchTopoRules.fadeSeconds / 2, early = start + WatchTopoRules.fadeSeconds / 10
+        #expect(abs(coming.amount(at: half) - 0.5) < 1e-9 && abs(coming.amount(at: half) + going.amount(at: half) - 1) < 1e-9)
+        #expect(coming.amount(at: early) < 0.1 && coming.names(at: half) == coming.amount(at: half))
+        let calm = WatchTopoChange(kind: .calm, isComing: true, start: start)
+        #expect(calm.seconds == WatchTopoRules.calmSeconds && !calm.isRipple && calm.seconds > coming.seconds)
     }
 
     /// The choice lasts for one workout, and the next reveals the map again.
@@ -560,9 +578,6 @@ private nonisolated extension WatchTopoGroundFixture {
 
     /// The ripple runs from Sprout to the farthest corner in two seconds, the nearest hex first.
     @Test func theRippleRunsOutwardFromSprout() {
-        let start = Date(timeIntervalSinceReferenceDate: 1_000)
-        #expect(WatchTopoRipple.progress(since: start, at: start) == 0 && WatchTopoRipple.progress(since: start, at: start + 1) == 0.5)
-        #expect(WatchTopoRipple.progress(since: start, at: start + 9) == 1 && WatchTopoRipple.progress(since: start, at: start - 1) == 0)
         for screen in F.screens {
             let camera = WatchMapCamera(centre: GeoPoint(38.02, -107.67), zoom: .near, width: screen.width, height: screen.height)
             let begin = WatchTopoRipple(progress: 0, on: camera), half = WatchTopoRipple(progress: 0.5, on: camera), end = WatchTopoRipple(progress: 1, on: camera)
@@ -612,7 +627,7 @@ private nonisolated extension WatchTopoGroundFixture {
         #expect(page.contains("left: hasMountain ? 3 : 2"))
         #expect(page.contains("WatchMapButton(symbol: \"mountain.2.fill\", name: WatchWords.topoMap, isLit: mountain.isOn"))
         #expect(page.contains(".accessibilityRepresentation {\n                Toggle(isOn:"))
-        #expect(page.contains("entrance = reduceMotion ? .fade : .ripple(.now)"))
+        #expect(page.contains("change = WatchTopoChange(kind: reduceMotion ? .calm : .ripple, isComing: true, start: .now)"))
         #expect(view.contains("guard let need, let cut, isHere, !need.isOff else { return nil }"))
         let two = F.room(F.screens[0], left: 2), three = F.room(F.screens[0], left: 3)
         #expect(three.taken.count == two.taken.count + 1)

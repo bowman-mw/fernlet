@@ -28,8 +28,8 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
     @State private var creditsSeen: Set<String> = []
     /// The topographic map's pictures (step 10c); nothing in it without a cut from the iPhone.
     @State private var topo = WatchTopoBook()
-    /// How the topographic map is coming in, while it reveals itself (build step 9).
-    @State private var entrance: WatchTopoEntrance?
+    /// The change between the forest's map and the topographic one that is playing (build step 9).
+    @State private var change: WatchTopoChange?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -38,7 +38,7 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
             ZStack {
                 let across = room.size.width + safe.leading + safe.trailing
                 WatchMapGround(zoom: zoom, run: run, isConnected: connection.isConnected, credit: credit(across: across), topo: topo,
-                               showsTopo: showsTopo, entrance: entrance,
+                               showsTopo: showsTopo, change: change,
                                controls: WatchMapControls(top: safe.top, topPlate: topPlate, bottomPlate: plate, left: hasMountain ? 3 : 2,
                                                           right: run == nil ? 0 : 2))
                 WatchMapTopCredit(isShown: showsCredit, words: creditWords, top: safe.top)
@@ -57,7 +57,8 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
         .task(id: isInFront && !connection.isConnected && !showsTopo) { await sayNoStreets() }
         .task(id: showsCredit ? creditWords : nil) { await countCredit() }
         .onChange(of: revealsTopo, initial: true) { if $1 { revealTopo() } }
-        .task(id: entrance) { await endEntrance() }
+        .onChange(of: showsTopo) { fadeTopo(isComing: $1) }
+        .task(id: change) { await endChange() }
     }
 
     /// Whether the topographic map stands in for the streets and the forest (picks O and Q).
@@ -75,21 +76,27 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
 
     /// The forest ripples open, or with Reduce Motion on fades, and the map stays until the workout ends.
     private func revealTopo() {
-        entrance = reduceMotion ? .fade : .ripple(.now)
+        change = WatchTopoChange(kind: reduceMotion ? .calm : .ripple, isComing: true, start: .now)
         keeper.topo.reveal()
     }
 
-    /// The reveal has played.
-    private func endEntrance() async {
-        guard let playing = entrance else { return }
+    /// The map in sight became the other one: a quick fade, unless a change that way is playing already (the reveal).
+    private func fadeTopo(isComing: Bool) {
+        if change?.isComing != isComing { change = WatchTopoChange(kind: .fade, isComing: isComing, start: .now) }
+    }
+
+    /// The change has played: the map that went is let go.
+    private func endChange() async {
+        guard let playing = change else { return }
         do { try await Task.sleep(for: .seconds(playing.seconds)) } catch { return }
-        if entrance == playing { entrance = nil }
+        if change == playing { change = nil }
     }
 
     /// A tap on the mountain button: a quick fade, also in the middle of the reveal.
     private func flipTopo() {
-        entrance = nil
+        let was = showsTopo
         keeper.topo.flip()
+        if showsTopo != was { change = WatchTopoChange(kind: .fade, isComing: !was, start: .now) }
     }
 
     /// Whose map is drawn: OpenStreetMap's, and on the topographic map who measured the heights.

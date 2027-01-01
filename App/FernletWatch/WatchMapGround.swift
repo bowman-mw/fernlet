@@ -18,7 +18,8 @@ enum WatchMapLook {
 ///
 /// With a cut of the topographic map for the ground here (step 10c) that is drawn instead: the streets, the worn paths and
 /// the forest step aside (pick 1), and its names stand over the line. It comes with the ripple the first time in a workout
-/// (pick O) and with a quick fade otherwise; while either plays, both maps are here.
+/// (pick O) and with a quick fade otherwise. While one of them plays both maps are here, and each shows as much of itself
+/// as the clock says: the system animates nothing.
 struct WatchMapGround: View {
     let zoom: WatchMapZoom
     /// The run whose line is drawn; nil on the first screen.
@@ -26,9 +27,9 @@ struct WatchMapGround: View {
     let isConnected: Bool
     let credit: WatchMapCredit
     let topo: WatchTopoBook
-    /// Whether the topographic map stands in now, and how it comes while it reveals itself.
+    /// Whether the topographic map stands in now, and the change to or from it that is playing.
     let showsTopo: Bool
-    var entrance: WatchTopoEntrance?
+    var change: WatchTopoChange?
     let controls: WatchMapControls
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.isLuminanceReduced) private var isWristDown
@@ -38,46 +39,33 @@ struct WatchMapGround: View {
     @ScaledMetric(relativeTo: .caption2) private var grow = 1.0
     /// The forest's pictures, kept while the topographic map hides it, so the mountain button brings it back at once.
     @State private var forest = WatchForestBook()
-    /// The topographic map has come in whole: the streets and the forest under it are let go.
-    @State private var isAlone = false
-
-    /// What says whether the maps under the topographic one may go.
-    private struct Settling: Hashable {
-        let showsTopo: Bool
-        let entrance: WatchTopoEntrance?
-    }
 
     var body: some View {
         GeometryReader { room in
             if let here = keeper.position, room.size.width > 0 {
                 let camera = WatchMapCamera(centre: here, zoom: zoom, width: room.size.width, height: room.size.height)
-                let ripple = showsTopo ? entrance?.rippleStart : nil, isUnder = !showsTopo || !isAlone
+                // Without a cut neither is ever so: the streets and the forest are always there, as they were.
+                let hasTopo = (showsTopo || change != nil) && topo.hasPictures, isUnder = !showsTopo || change != nil
                 ZStack {
                     if isUnder {
                         if isConnected { WatchStreetsView(camera: camera, credit: credit) } else { WatchMapLook.plain }
                     }
-                    if showsTopo {
+                    if hasTopo {
                         WatchTopoGroundView(book: topo, camera: camera, zoom: zoom)
-                            .mask { WatchTopoGroundMask(start: ripple, camera: camera) }
-                            .transition(.opacity)
+                            .mask { WatchTopoGroundMask(change: change, camera: camera) }
                     }
                     if isUnder {
                         WatchForestView(book: forest, area: keeper.mapArea, camera: camera, zoom: zoom)
                             .mask { WatchCreditClearance(credit: credit, isOn: isConnected) }
-                            .mask { WatchForestRippleMask(start: ripple, camera: camera) }
-                            .opacity(showsTopo && ripple == nil ? 0 : 1)
-                            .transition(.opacity)
+                            .mask { WatchForestChangeMask(change: change, camera: camera) }
                     }
                     if let run { WatchLineView(run: run, camera: camera) }
-                    if showsTopo, ripple == nil { WatchTopoLetteringView(book: topo, camera: camera).transition(.opacity) }
+                    if hasTopo { WatchTopoLetteringView(book: topo, camera: camera).mask { WatchTopoNamesMask(change: change) } }
                     // The wrist is down: the map stays, dark enough for the always-on screen.
                     if isWristDown { Color.black.opacity(0.55) }
                     WatchSproutView(look: keeper.mapArea?.look)
                     WatchSproutPointer()
                 }
-                // The ripple draws the change itself; a switch, or the reveal with Reduce Motion on, fades.
-                .animation(ripple == nil ? .easeInOut(duration: entrance?.seconds ?? WatchTopoRules.fadeSeconds) : nil, value: showsTopo)
-                .animation(.easeInOut(duration: WatchTopoRules.fadeSeconds), value: ripple == nil)
                 .task(id: need(at: here, camera)) { await topo.follow(need(at: here, camera), of: keeper.topo.cut) }
             } else {
                 WatchMapLook.plain.overlay { if isWristDown { Color.black.opacity(0.55) } }
@@ -85,18 +73,6 @@ struct WatchMapGround: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
-        .task(id: Settling(showsTopo: showsTopo, entrance: entrance)) { await settle() }
-    }
-
-    /// Lets the streets and the forest go once the topographic map has come in, and has them back under it before it goes.
-    private func settle() async {
-        guard showsTopo else {
-            isAlone = false
-            return
-        }
-        guard entrance == nil else { return }
-        do { try await Task.sleep(for: .seconds(WatchTopoRules.fadeSeconds + 0.1)) } catch { return }
-        isAlone = true
     }
 
     /// What the topographic map is to show with the person at `here`.
