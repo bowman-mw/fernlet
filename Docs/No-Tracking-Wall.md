@@ -591,7 +591,7 @@ A privacy claim that overstates itself is worse than none. Specifically:
   edition, so anybody, Cloudflare included, can take it from there. A new key with each edition stops an
   old copied key, not a new one. A topographic square (switched off in shipping builds) would say more: it is about 110 km
   across where a region is about 550, and that it was asked for says there is a Fernlet watch app. The owner accepted the
-  regions' part of this on 2026-12-27; a relay at a second company
+  regions' part of this on 2026-12-27, and the squares' part with the privacy policy's wording for it on 2027-01-01; a relay at a second company
   would be the real fix. So copy says the host "isn't told" which area it is, never that nobody can know.
 - **Live planes tell adsb.lol roughly where the map is.** With the switch on, each fetch sends the
   centre of a 0.5° grid cell (about 55 km) under the map's centre, next to the device's IP address, which

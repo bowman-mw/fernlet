@@ -245,8 +245,8 @@ struct WatchTopoWallTests {
 
     /// The switch is off in every shipping build, and it cannot go on before the words do: the privacy policy's three
     /// copies say a region is about 550 km from north to south, and a topographic square is about 110 km (watch plan,
-    /// section 4). Turning the switch on while a copy does not say "110 km" fails here. The sentence the owner approved
-    /// on 2027-01-01 for Add a place's search is in all three copies already and stays.
+    /// section 4). Turning the switch on while a copy does not say "110 km" fails here. Since 2027-01-01 all three
+    /// copies say it, with the sentence the owner approved for Add a place's search, and both stay.
     @Test func theSwitchWaitsForThePrivacyPolicy() throws {
         let feature = try RepoRoot.source("App/Fernlet/World/MapStore/WatchTopoFeature.swift")
         #expect(feature.contains("static var isOn: Bool { isOnInShippingBuilds }"), "a Release build no longer reads the one constant")
