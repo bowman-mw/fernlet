@@ -277,6 +277,47 @@ struct WalkLiveActivityControllerTests {
         rig.store.duressSessionActive = false
     }
 
+    @Test("the flag mirrored again with no decoy edge (Private opened or closed) keeps the walk and its card",
+          arguments: [false, true])
+    func mirroredFlagKeepsTheWalk(inDecoy: Bool) throws {
+        let rig = Rig()
+        rig.store.duressSessionActive = inDecoy
+        let before = rig.sink.calls.count
+        rig.store.startWorldWalk(at: rig.start)
+        rig.walk(0...10)
+        // Private opens, then locks again: each lock-state change writes the flag as it already was.
+        for _ in 0..<2 { rig.store.duressSessionActive = inDecoy }
+        #expect(rig.store.worldWalk.isRecording && rig.store.worldLocation.isWalking)
+        #expect(rig.store.worldWalk.points.count == 11)
+        #expect(!rig.sink.calls.dropFirst(before).contains(.removeAll))
+        // A decoy's walk is never sealed; the person's own stays sealed.
+        #expect((try rig.store.worldMapVault.read(FernletStore.walkCheckpointFile) != nil) == !inDecoy)
+        let updates = rig.updates
+        rig.walk(11...20)
+        #expect(rig.updates > updates, "the card goes on")
+        let note = try #require(rig.store.endWorldWalk(at: rig.clock.now))
+        #expect(abs(note.metres - 280) < 2 && note.isKept == !inDecoy && rig.finishes == 1)
+        rig.store.duressSessionActive = false
+    }
+
+    @Test("a walk recording on either real decoy edge is dropped with its card, and neither side keeps it",
+          arguments: [true, false])
+    func decoyEdgeDropsTheWalk(opening: Bool) throws {
+        let rig = Rig()
+        rig.store.duressSessionActive = !opening
+        rig.store.startWorldWalk(at: rig.start)
+        rig.walk(0...10)
+        rig.store.duressSessionActive = opening
+        #expect(!rig.store.worldWalk.isRecording && !rig.store.worldLocation.isWalking)
+        #expect(rig.sink.calls.last == .removeAll && rig.finishes == 0)
+        #expect(try rig.store.worldMapVault.read(FernletStore.walkCheckpointFile) == nil)
+        rig.store.duressSessionActive = false
+        rig.walk(11...20)
+        #expect(rig.store.endWorldWalk(at: rig.clock.now) == nil)
+        rig.store.restoreWorldWalkCheckpoint()
+        #expect(rig.store.worldWalkEndedBySelf == nil && rig.store.day.workouts.isEmpty)
+    }
+
     // MARK: Delete everything, and a launch
 
     @Test("delete everything takes the card down, and no later reading or end shows one again")
@@ -290,6 +331,24 @@ struct WalkLiveActivityControllerTests {
         rig.walk(11...20)
         _ = rig.store.endWorldWalk(at: rig.clock.now)
         #expect(rig.sink.calls.count == count)
+    }
+
+    @Test("delete everything mid-walk stops the walk: nothing records, is sealed or is logged later")
+    func wipeStopsTheWalk() throws {
+        let rig = Rig()
+        rig.store.startWorldWalk(at: rig.start)
+        rig.walk(0...10)
+        #expect(try rig.store.worldMapVault.read(FernletStore.walkCheckpointFile) != nil)
+        _ = rig.store.resetAll()
+        #expect(!rig.store.worldWalk.isRecording && !rig.store.worldLocation.isWalking)
+        #expect(rig.store.worldWalk.points.isEmpty)
+        // Past the next checkpoint's minute.
+        rig.walk(11...30)
+        #expect(rig.store.worldWalk.points.isEmpty)
+        #expect(try rig.store.worldMapVault.read(FernletStore.walkCheckpointFile) == nil)
+        #expect(rig.store.endWorldWalk(at: rig.clock.now) == nil)
+        rig.store.restoreWorldWalkCheckpoint()
+        #expect(rig.store.worldWalkEndedBySelf == nil && rig.store.day.workouts.isEmpty)
     }
 
     @Test("a launch takes down a card left recording, but never the card of a walk under way")

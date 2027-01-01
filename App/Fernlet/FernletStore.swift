@@ -340,14 +340,9 @@ final class FernletStore {
                 scheduleDecoySignalRebuild()
             }
             worryBoxDecoyHook?(duressSessionActive)
-            // The walk card goes at once on either edge, a "Walk done" one too, and whenever its walk is dropped below.
-            if oldValue != duressSessionActive || worldWalk.isRecording { walkCard.remove() }
-            // A walk recording when the decoy opens or closes is dropped: neither side keeps the other's.
-            if worldWalk.isRecording {
-                worldWalk.cancel()
-                worldLocation.stopWalk()
-                removeWorldWalkCheckpoint()
-            }
+            // A walk recording when the decoy opens or closes is dropped with its card, a "Walk done" one too: neither side
+            // keeps the other's. Only on a real edge: opening or closing Private mirrors the flag again, and the walk goes on.
+            if oldValue != duressSessionActive { dropWorldWalk() }
         }
     }
     /// The duress decoy's journal: entries written while ``duressSessionActive`` is set, in memory
@@ -8856,6 +8851,8 @@ final class FernletStore {
         // The World map's sealed location history (fog cells, its locked-phone buffer, the saved walk
         // lines, the workout-space pins, Where you've been's log and device side, and the solo photos'
         // places, one folder) and both of its device keys, plus its device-only settings. World build only.
+        // A walk recording now is a live writer: stopped before its vault goes, so nothing is sealed or logged after.
+        dropWorldWalk()
         // The downloaded maps and the answer to them first: clearing the passport must not ask for them again.
         if !worldMaps.forgetEverything() { incompleteStores.append("your downloaded maps") }
         if !worldFog.clearAll() { incompleteStores.append("your map history") }
@@ -8954,7 +8951,6 @@ final class FernletStore {
         cookingRunState = nil
         if !cookingRunStateStore.clear() { incompleteStores.append("widget data") }
         syncActivity { await CookingActivityBridge.end() }
-        walkCard.remove()
         // The device-local facts and the settings backup (split out for the 60-line rule, R4).
         incompleteStores += clearDeviceFactsAndSettingsBackupForWipe()
         // LAST, and after every sealed-row delete in BOTH wipe legs — the funnel's `periodData`/
