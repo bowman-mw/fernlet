@@ -29,6 +29,12 @@
             "value" : "El ayudante silencioso descansa por hoy. Hasta mañana, Fernlet usará sus alternativas locales."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng đang nghỉ hôm nay. Fernlet sẽ chăm sóc ngay trên máy đến ngày mai."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -63,6 +69,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El ayudante silencioso está desactivado por ahora, así que Fernlet usará alternativas locales."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng đang tắt, nên Fernlet sẽ dùng phương án dự phòng trên máy."
           }
         },
         "zh-Hans" : {
@@ -101,6 +113,12 @@
             "value" : "Tu diario está guardado. Buscaré patrones cuando el ayudante vuelva a despertar."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nhật ký của bạn đã được lưu. Mình sẽ tìm quy luật khi trợ lý thức lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -135,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo guardé con una estimación local. Podemos volver a revisarlo más tarde."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mình đã lưu với ước tính trên máy. Sau này mình xem lại nhé."
           }
         },
         "zh-Hans" : {
@@ -173,6 +197,12 @@
             "value" : "Puedes volver a revisar algunas notas guardadas cuando estés ^[listo](inflect: true)."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Có vài ghi chú đã lưu, bạn có thể xem lại khi sẵn sàng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparé una opción local sencilla para hoy. Tómala con calma y que te sirva."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mình đã soạn một gợi ý đơn giản trên máy cho hôm nay. Cứ nhẹ nhàng và thiết thực."
           }
         },
         "zh-Hans" : {
@@ -245,6 +281,12 @@
             "value" : "10 semanas constantes"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 tuần đều đặn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 semanas"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 tuần"
           }
         },
         "zh-Hans" : {
@@ -317,6 +365,12 @@
             "value" : "1 semana"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 tuần"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -351,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear un ritmo de %@ que puedas mantener"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo nhịp %@ đều đặn"
           }
         },
         "zh-Hans" : {
@@ -389,6 +449,12 @@
             "value" : "Crear un ritmo de fuerza general que puedas mantener"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tạo nhịp tập sức mạnh tổng quát đều đặn"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -423,6 +489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RPE casi siempre entre 6 y 8"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE chủ yếu 6-8"
           }
         },
         "zh-Hans" : {
@@ -461,6 +533,12 @@
             "value" : "Completar 3 sesiones de %@ en una semana"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoàn thành 3 buổi %@ trong một tuần"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -495,6 +573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sesiones completadas"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "buổi đã hoàn thành"
           }
         },
         "zh-Hans" : {
@@ -533,6 +617,12 @@
             "value" : "Completar 3 sesiones de fuerza general en una semana"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoàn thành 3 buổi tập sức mạnh tổng quát trong một tuần"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -567,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener la mayoría de las sesiones a un esfuerzo sostenible"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giữ hầu hết các buổi ở mức gắng sức bền được"
           }
         },
         "zh-Hans" : {
@@ -605,6 +701,12 @@
             "value" : "3 meses"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 tháng"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -639,6 +741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ajuste en la semana 8"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "điều chỉnh ở tuần 8"
           }
         },
         "zh-Hans" : {
@@ -677,6 +785,12 @@
             "value" : "revisión en la semana 4"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "hỏi thăm ở tuần 4"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -711,6 +825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tres sesiones flexibles, con un día más suave entre los esfuerzos más intensos."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ba buổi linh hoạt, xen một ngày nhẹ hơn giữa các ngày gắng sức."
           }
         },
         "zh-Hans" : {
@@ -749,6 +869,12 @@
             "value" : "Tres sesiones flexibles adaptadas a: %@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ba buổi linh hoạt, điều chỉnh theo: %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -783,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo justo de movimiento para sentirte ^[centrado](inflect: true)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động vừa đủ để thấy vững vàng."
           }
         },
         "zh-Hans" : {
@@ -821,6 +953,12 @@
             "value" : "Pensado en torno a tu objetivo: %@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xây dựng quanh mục tiêu: %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -855,6 +993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pensado en torno a tu objetivo (%1$@), teniendo en cuenta: %2$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xây dựng quanh mục tiêu %1$@ với: %2$@."
           }
         },
         "zh-Hans" : {
@@ -893,6 +1037,12 @@
             "value" : "Un experimento acotado para un día con mucha energía."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một thử nghiệm có chừng mực cho ngày dồi dào năng lượng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -927,6 +1077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Úsalo solo si de verdad tienes energía."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chỉ dùng khi bạn thật sự còn sức."
           }
         },
         "zh-Hans" : {
@@ -965,6 +1121,12 @@
             "value" : "Movimiento constante, sin presión por optimizar."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động đều, không áp lực tối ưu."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -999,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza suave; todo cuenta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bắt đầu nhẹ nhàng, vậy cũng đáng tính rồi."
           }
         },
         "zh-Hans" : {
@@ -1037,6 +1205,12 @@
             "value" : "Una sesión mixta y práctica."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Một buổi kết hợp thiết thực."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1071,6 +1245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperarte también es cuidarte."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hồi phục cũng là chăm sóc."
           }
         },
         "zh-Hans" : {
@@ -1109,6 +1289,12 @@
             "value" : "Hoy, mantén la intensidad baja."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay đừng cố quá sức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1143,6 +1329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una alternativa local sencilla para un día equilibrado."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Phương án dự phòng đơn giản cho một ngày cân bằng."
           }
         },
         "zh-Hans" : {
@@ -1181,6 +1373,12 @@
             "value" : "Movimiento predecible, pocas decisiones."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vận động quen thuộc, ít phải quyết định."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1215,6 +1413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una plantilla de fuerza fácil de repetir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mẫu tập sức mạnh dễ lặp lại."
           }
         },
         "zh-Hans" : {
@@ -1253,6 +1457,12 @@
             "value" : "Hoy hay muchas horas de asiento: una caminata tranquila y unos estiramientos para piernas, caderas y espalda."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay ngồi nhiều: đi bộ nhẹ và giãn cơ chân, hông và lưng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1289,6 +1499,12 @@
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hôm nay ngồi nhiều: vài động tác giãn cơ khi ngồi, tránh các giới hạn của bạn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1323,6 +1539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca información, no perfección."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thu thập thông tin, không cần hoàn hảo."
           }
         },
         "zh-Hans" : {

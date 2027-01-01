@@ -29,6 +29,12 @@
             "value" : "edad"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tuổi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -63,6 +69,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "altura"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "chiều cao"
           }
         },
         "zh-Hans" : {
@@ -101,6 +113,12 @@
             "value" : "sexo"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "giới tính"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -135,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "peso"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "cân nặng"
           }
         },
         "zh-Hans" : {
@@ -173,6 +197,12 @@
             "value" : "Fernlet no pudo borrar los valores de Salud que guardó en caché, así que no desactivó la integración con Salud. Inténtalo de nuevo."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không xóa được giá trị HealthKit lưu đệm, nên chưa tắt HealthKit. Vui lòng thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị này không có dữ liệu sức khỏe."
           }
         },
         "zh-Hans" : {
@@ -245,6 +281,12 @@
             "value" : "Esos valores de estatura y peso no parecen correctos, así que Fernlet no los guardó en Salud."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giá trị chiều cao và cân nặng đó có vẻ không đúng, nên Fernlet không lưu vào Sức khỏe."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo crear el tipo de HealthKit para %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không tạo được loại HealthKit cho %@."
           }
         },
         "zh-Hans" : {
@@ -317,6 +365,12 @@
             "value" : "Fernlet tiene desactivado compartir con Salud, así que no guardó nada ahí. Puedes activarlo en Configuración › Salud."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chia sẻ với Sức khỏe đang tắt trong Fernlet, nên chưa lưu gì vào Sức khỏe. Bạn có thể bật trong Cài đặt › Sức khỏe."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -351,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se actualizó el acceso a Salud (%@)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã cập nhật quyền truy cập Sức khỏe cho %@."
           }
         },
         "zh-Hans" : {
@@ -389,6 +449,12 @@
             "value" : "Salud no tenía datos del perfil corporal. Se usarán los valores que ingresaste a mano."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sức khỏe không có dữ liệu hồ sơ cơ thể. Sẽ dùng cài đặt thủ công."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -423,6 +489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo actualizar el perfil desde Salud. Se usarán los valores que ingresaste a mano. %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không cập nhật được hồ sơ sức khỏe. Sẽ dùng cài đặt thủ công. %@"
           }
         },
         "zh-Hans" : {
@@ -461,6 +533,12 @@
             "value" : "Se importó el perfil corporal desde Salud."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã nhập hồ sơ cơ thể từ Sức khỏe."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -495,6 +573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet actualizó ^[%1$lld dato](inflect: true) desde Salud. Para %2$@ se mantienen los valores que ingresaste a mano."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã cập nhật %1$lld trường từ Sức khỏe. Vẫn dùng cài đặt thủ công cho %2$@."
           }
         },
         "zh-Hans" : {
@@ -533,6 +617,12 @@
             "value" : "Se actualizó el perfil corporal desde Salud."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã cập nhật hồ sơ cơ thể từ Sức khỏe."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -567,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: la actualización no estuvo disponible. Lo que registras a mano en la app sigue disponible. %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: không cập nhật được. Bạn vẫn nhập thủ công trong ứng dụng được. %2$@"
           }
         },
         "zh-Hans" : {
@@ -605,6 +701,12 @@
             "value" : "Se actualizaron los datos de %@ desde Salud."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã cập nhật dữ liệu %@ từ Sức khỏe."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -639,6 +741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị này không có dữ liệu sức khỏe."
           }
         },
         "zh-Hans" : {
@@ -677,6 +785,12 @@
             "value" : "El registro íntimo está disponible a partir de los 16 años. Fernlet verifica tu rango de edad con Apple: consulta Configuración › Intimidad."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi thân mật dành cho người từ 16 tuổi. Fernlet kiểm tra độ tuổi của bạn với Apple, xem Cài đặt › Thân mật."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -711,6 +825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo actualizar la altura o el peso en Salud. %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không cập nhật được chiều cao hoặc cân nặng trong Sức khỏe. %@"
           }
         },
         "zh-Hans" : {
@@ -749,6 +869,12 @@
             "value" : "Para revocar este acceso (%@), abre Configuración > Privacidad y seguridad > Salud > Fernlet. iOS no permite que las apps revoquen los permisos de Salud directamente."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Để thu hồi quyền truy cập %@, mở Cài đặt > Quyền riêng tư & Bảo mật > Sức khỏe > Fernlet. iOS không cho ứng dụng tự thu hồi quyền Sức khỏe."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -783,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "contexto de actividad"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bối cảnh hoạt động"
           }
         },
         "zh-Hans" : {
@@ -821,6 +953,12 @@
             "value" : "Lee los pasos, la energía activa y los minutos de ejercicio, como contexto de tu actividad diaria."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đọc số bước, năng lượng hoạt động và số phút tập để biết hoạt động hằng ngày."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -855,6 +993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contexto de actividad"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bối cảnh hoạt động"
           }
         },
         "zh-Hans" : {
@@ -893,6 +1037,12 @@
             "value" : "contexto del cuerpo"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bối cảnh cơ thể"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -927,6 +1077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee el sueño, la frecuencia cardiaca en reposo, la variabilidad de la frecuencia cardiaca, la frecuencia respiratoria y la temperatura de la muñeca mientras duermes, para que tu compañero tenga en cuenta tu recuperación."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đọc giấc ngủ, nhịp tim nghỉ, biến thiên nhịp tim, nhịp thở và nhiệt độ cổ tay khi ngủ để bạn đồng hành hiểu mức hồi phục."
           }
         },
         "zh-Hans" : {
@@ -965,6 +1121,12 @@
             "value" : "Contexto del cuerpo"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bối cảnh cơ thể"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -999,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "perfil corporal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "hồ sơ cơ thể"
           }
         },
         "zh-Hans" : {
@@ -1037,6 +1205,12 @@
             "value" : "Lee tu edad, sexo biológico, altura y peso de Salud. Fernlet puede guardar en Salud los cambios de altura y peso cuando el acceso a Salud lo permite."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đọc tuổi, giới tính sinh học, chiều cao và cân nặng từ Sức khỏe. Fernlet có thể ghi lại thay đổi chiều cao, cân nặng khi quyền Sức khỏe cho phép."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1071,6 +1245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perfil corporal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hồ sơ cơ thể"
           }
         },
         "zh-Hans" : {
@@ -1109,6 +1289,12 @@
             "value" : "seguimiento del ciclo"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "theo dõi chu kỳ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1143,6 +1329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee y escribe observaciones del ciclo, como el flujo menstrual, la temperatura corporal basal, el moco cervical, el sangrado intermenstrual y los resultados de las pruebas de ovulación."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đọc và ghi các quan sát chu kỳ như lượng kinh, thân nhiệt cơ bản, dịch nhầy cổ tử cung, ra máu giữa kỳ và kết quả thử rụng trứng."
           }
         },
         "zh-Hans" : {
@@ -1181,6 +1373,12 @@
             "value" : "Seguimiento del ciclo"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Theo dõi chu kỳ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1215,6 +1413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "registro íntimo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ghi thân mật"
           }
         },
         "zh-Hans" : {
@@ -1253,6 +1457,12 @@
             "value" : "Lee y escribe la actividad sexual solo cuando se activa expresamente."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chỉ đọc và ghi hoạt động tình dục khi được bật rõ ràng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1287,6 +1497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro íntimo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi thân mật"
           }
         },
         "zh-Hans" : {
@@ -1325,6 +1541,12 @@
             "value" : "mindfulness"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "chánh niệm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1359,6 +1581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guarda en Salud las sesiones de mindfulness que completas en Fernlet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi các buổi chánh niệm hoàn thành trong Fernlet vào Sức khỏe."
           }
         },
         "zh-Hans" : {
@@ -1397,6 +1625,12 @@
             "value" : "Mindfulness"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chánh niệm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1431,6 +1665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "registro de entrenamientos"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ghi buổi tập"
           }
         },
         "zh-Hans" : {
@@ -1469,6 +1709,12 @@
             "value" : "Lee y guarda entrenamientos en Salud para que Fernlet y Fitness estén sincronizados."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đọc và ghi buổi tập trong Sức khỏe để Fernlet và Thể dục đồng bộ."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1503,6 +1749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro de entrenamientos"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ghi buổi tập"
           }
         },
         "zh-Hans" : {

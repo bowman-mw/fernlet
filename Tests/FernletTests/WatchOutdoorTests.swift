@@ -137,7 +137,11 @@ enum WatchOutdoorFixture {
         #expect(line["es-MX"] == "Actívala para Fernlet en Configuración de este reloj. Este entrenamiento no tendrá distancia.")
         #expect(try Self.values(of: "Location is off", in: catalog)["es"] == "La ubicación está desactivada")
         #expect(try Self.values(of: "Precise location is off", in: catalog)["es-MX"] == "La ubicación exacta está desactivada")
-        #expect(try Self.values(of: "guidedOutdoor.pick.inside", in: catalog) == ["en": "Inside", "es": "Dentro", "es-MX": "Adentro", "es-419": "Adentro"])
+        let inside = try Self.values(of: "guidedOutdoor.pick.inside", in: catalog)
+        let approved = ["en": "Inside", "es": "Dentro", "es-MX": "Adentro", "es-419": "Adentro"]
+        #expect(inside.filter { approved.keys.contains($0.key) } == approved)
+        // A language beside the approved ones has its own word, not the English one left over.
+        for (language, word) in inside where !approved.keys.contains(language) { #expect(!word.isEmpty && word != "Inside", "\(language)") }
         #expect(try Self.values(of: "guidedOutdoor.question", in: catalog)["es-MX"] == "¿Vas a salir?")
     }
 

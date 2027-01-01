@@ -37,6 +37,8 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
     /// language, as a locale reports it for "zh-Hans" and "zh-Hans-CN"; no Traditional copy exists, and a bundle
     /// without one never resolves to it.
     case chinese = "zh"
+    /// Vietnamese, one standard written form for every region.
+    case vietnamese = "vi"
 
     /// The language's English name, as prompt vocabulary ("Write your reply in Spanish."). Frozen
     /// English: the on-device model reads it inside English instructions, and no screen draws it.
@@ -45,6 +47,7 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
         case .english: "English"
         case .spanish: "Spanish"
         case .chinese: "Simplified Chinese"
+        case .vietnamese: "Vietnamese"
         }
     }
 
@@ -80,12 +83,14 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
     public static let app: FernletLanguage = appLanguage(preferredLocalizations: Bundle.main.preferredLocalizations)
 
     /// What Fernlet's hand-grouped numbers ("24,850 km") put between thousands in a localization: "." in
-    /// Spain's Spanish (`es`), "," in English, Mexico's (`es-MX`) and Latin America's (`es-419`). `es-419` is
+    /// Spain's Spanish (`es`) and Vietnamese (`vi`), "," in English, Mexico's (`es-MX`) and Latin America's (`es-419`). `es-419` is
     /// Mexico's copy (the owner's call, 2026-11-13), so it groups as Mexico does (the owner's call, 2026-12-01).
     ///
     /// - Parameter localization: A bundle localization identifier ("en", "es", "es-MX", "es-419").
     public static func thousandsSeparator(localization: String) -> String {
-        guard FernletLanguage(identifier: localization) == .spanish else { return "," }
+        let language = FernletLanguage(identifier: localization)
+        if language == .vietnamese { return "." }
+        guard language == .spanish else { return "," }
         let region = Locale(identifier: localization).region?.identifier
         return region == "MX" || region == "419" ? "," : "."
     }

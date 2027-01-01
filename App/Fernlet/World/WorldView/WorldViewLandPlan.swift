@@ -202,6 +202,8 @@ nonisolated extension WorldViewNames {
         // The file carries no Chinese name: the place's own is the one its signs show.
         case .chinese: name.local
         case .english: name.english ?? name.local
+        // The file carries no Vietnamese name: the place's own is the one its signs show.
+        case .vietnamese: name.local
         }
     }
 }

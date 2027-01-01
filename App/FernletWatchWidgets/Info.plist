@@ -8,6 +8,8 @@
 	<array>
 		<string>DMSans-Bold.ttf</string>
 		<string>DMSans-Medium.ttf</string>
+		<string>PlusJakartaSans-Bold.ttf</string>
+		<string>PlusJakartaSans-Medium.ttf</string>
 	</array>
 	<key>NSExtension</key>
 	<dict>

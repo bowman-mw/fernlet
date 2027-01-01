@@ -307,7 +307,8 @@ struct SleepSheet: View {
                                 // A decimal pad, not the full alphabetic keyboard: "7.5" is the
                                 // expected value and there are no letters in it.
                                 .keyboardType(.decimalPad)
-                                .sheetTextInput(font: .fernlet(.label))
+                                // The Vietnamese face is shorter at this size, too short a target: it takes the note's.
+                                .sheetTextInput(font: FernletLanguage.app == .vietnamese ? nil : .fernlet(.label))
                         }
                         SheetField("Note (optional)") {
                             TextField("woke up twice...", text: $note, prompt: .fieldPrompt("woke up twice..."))

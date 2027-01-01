@@ -102,5 +102,6 @@ public nonisolated enum DiagnosticLanguage {
     /// Lowercase and diacritic-folded with `locale: nil`, so the screen reads the same on every device.
     private static func folded(_ value: String) -> String {
         value.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+            .replacingOccurrences(of: "đ", with: "d")
     }
 }
