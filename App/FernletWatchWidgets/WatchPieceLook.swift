@@ -1,6 +1,17 @@
 import SwiftUI
 import WidgetKit
 
+/// The body face's PostScript names in the watch's widgets. DM Sans lacks most Vietnamese letters, so
+/// in Vietnamese they resolve to Plus Jakarta Sans of the same weight.
+enum BodyFace {
+    /// Whether the widgets' interface runs in Vietnamese.
+    private static let isVietnamese = Bundle.main.preferredLocalizations.first?.hasPrefix("vi") == true
+    /// The medium weight.
+    static let medium = isVietnamese ? "PlusJakartaSans-Medium" : "DMSans-14ptMedium"
+    /// The bold weight.
+    static let bold = isVietnamese ? "PlusJakartaSans-Bold" : "DMSans-Bold"
+}
+
 /// The pieces' and cards' colours and letters: the watch app's (`WatchLook`) where the two share one, and its DM Sans.
 enum WatchPieceLook {
     static let ink = Color(widgetRGB: 0xFBF1DE)
@@ -10,8 +21,8 @@ enum WatchPieceLook {
     static let moss = Color(widgetRGB: 0x4C7A40)
     static let mossLine = Color(widgetRGB: 0x86B673)
 
-    static let title = Font.custom("DMSans-Bold", size: 16, relativeTo: .headline)
-    static let line = Font.custom("DMSans-14ptMedium", size: 13.5, relativeTo: .footnote)
+    static let title = Font.custom(BodyFace.bold, size: 16, relativeTo: .headline)
+    static let line = Font.custom(BodyFace.medium, size: 13.5, relativeTo: .footnote)
 }
 
 extension WidgetRenderingMode {

@@ -1392,10 +1392,14 @@ public enum RecipeWebImporter {
     /// abbreviations "tbsps"/"tsps" had a fold table of their own (fix round 1, u3-L-U3-3); both now
     /// come from `RecipeUnit.englishSpellings`.
     nonisolated static func unitAlternatives(languages: InputLanguages = .current) -> [String] {
-        let words = Set(RecipeUnit.spellings(languages: languages).keys)
+        let folded = Set(RecipeUnit.spellings(languages: languages).keys)
             .union(countWords)
             .union(bottleWords)
             .union(languages.packs.flatMap(\.countWords))
+        // The line is matched as typed, so a pack's marked spellings stand beside its folded keys.
+        let words = folded.union(languages.packs.flatMap { pack in
+            pack.asTyped(Array(pack.unitSpellings.keys) + Array(pack.countWords))
+        })
         return words
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
             .map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }

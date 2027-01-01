@@ -29,6 +29,12 @@
             "value" : "OK"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xong"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -65,46 +71,16 @@
             "value" : "Fernlet no encontró ningún enlace, texto ni foto de receta en lo que compartiste."
           }
         },
-        "zh-Hans" : {
+        "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fernlet 在分享的内容里没有找到食谱链接、文字或照片。"
-          }
-        }
-      }
-    },
-    "share.status.saved" : {
-      "comment" : "Status on the share card when the share was saved but Fernlet could not be opened from the share sheet.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Saved. Open Fernlet to check the recipe."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Abre Fernlet para revisar la receta."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Abre Fernlet para revisar la receta."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Abre Fernlet para revisar la receta."
+            "value" : "Fernlet không tìm thấy liên kết công thức, văn bản hay ảnh nào trong nội dung chia sẻ này."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已保存。打开 Fernlet 核对食谱。"
+            "value" : "Fernlet 在分享的内容里没有找到食谱链接、文字或照片。"
           }
         }
       }
@@ -137,10 +113,58 @@
             "value" : "Fernlet no pudo guardar lo que compartiste. Inténtalo de nuevo."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet không lưu được nội dung chia sẻ này. Hãy thử lại."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet 无法保存这次分享的内容。请重试。"
+          }
+        }
+      }
+    },
+    "share.status.saved" : {
+      "comment" : "Status on the share card when the share was saved but Fernlet could not be opened from the share sheet.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved. Open Fernlet to check the recipe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã lưu. Mở Fernlet để kiểm tra công thức."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已保存。打开 Fernlet 核对食谱。"
           }
         }
       }
@@ -171,6 +195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardando en Fernlet…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang lưu vào Fernlet…"
           }
         },
         "zh-Hans" : {

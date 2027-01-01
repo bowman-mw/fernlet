@@ -2204,6 +2204,7 @@ public nonisolated enum MealItemSplitter {
                 with: " and ",
                 options: [.regularExpression, .caseInsensitive]
             )
+        let shortest = packs.map(\.shortestMealItem).min() ?? 3
         let pieces = normalized
             .components(separatedBy: " and ")
             .map {
@@ -2211,7 +2212,7 @@ public nonisolated enum MealItemSplitter {
                     .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
             }
             // A Chinese food is often two characters ("米饭"), where an English one of two letters is noise.
-            .filter { $0.count >= 3 || ChineseTextSpacing.holdsHan($0) }
+            .filter { $0.count >= shortest || ChineseTextSpacing.holdsHan($0) }
         return pieces.isEmpty ? [unmarked(trimmed)] : pieces
     }
 
@@ -2245,9 +2246,9 @@ public nonisolated enum MealItemSplitter {
         var split = text
         // R2: bounded by the active packs.
         for pack in packs {
-            let joiners = pack.mealJoiners.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
-            let companions = pack.mealCompanions.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
-            let modifiers = pack.companionModifiers.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+            let joiners = pack.asTyped(pack.mealJoiners).map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+            let companions = pack.asTyped(pack.mealCompanions).map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+            let modifiers = pack.asTyped(pack.companionModifiers).map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
             if !joiners.isEmpty {
                 split = split.replacingOccurrences(
                     of: #"\s+(?:"# + joiners + #")\s+"#, with: " and ", options: [.regularExpression, .caseInsensitive]

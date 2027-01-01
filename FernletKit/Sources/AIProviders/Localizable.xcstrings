@@ -29,6 +29,12 @@
             "value" : "El ayudante silencioso descansa por hoy. Mañana vuelvo a intentarlo con esta receta."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trợ lý thầm lặng hôm nay nghỉ rồi. Mai mình sẽ thử lại công thức này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -63,6 +69,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Mejor pega el texto de la receta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence đang tắt trên iPhone này, nên không đọc được trang này. Bạn có thể dán văn bản công thức vào thay."
           }
         },
         "zh-Hans" : {
@@ -101,6 +113,12 @@
             "value" : "La página no devolvió HTML legible."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trang không trả về HTML đọc được."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -135,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo cargar esa página de receta."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không tải được trang công thức đó."
           }
         },
         "zh-Hans" : {
@@ -173,6 +197,12 @@
             "value" : "A la receta extraída le faltaba el nombre o los ingredientes."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Công thức trích ra thiếu tên hoặc nguyên liệu."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El portapapeles no contiene una URL válida."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bộ nhớ tạm không chứa URL hợp lệ."
           }
         },
         "zh-Hans" : {
@@ -245,6 +281,12 @@
             "value" : "Apple Intelligence todavía no puede leer recetas en este idioma."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence chưa đọc được công thức bằng ngôn ngữ này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a intentar con este enlace en un rato."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence vẫn đang chuẩn bị trên iPhone này. Hãy thử lại liên kết này sau một lúc nữa."
           }
         },
         "zh-Hans" : {
@@ -317,6 +365,12 @@
             "value" : "La extracción de recetas en el dispositivo no está disponible aquí."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thiết bị này không hỗ trợ trích xuất công thức ngay trên máy."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -351,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo extraer ninguna receta de esa página."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không trích xuất được công thức nào từ trang đó."
           }
         },
         "zh-Hans" : {
@@ -389,6 +449,12 @@
             "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor pega el texto de la receta."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trang này quá dài để đọc trên iPhone này. Thay vào đó, hãy dán phần chữ của công thức."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -423,6 +489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tardó demasiado. Inténtalo de nuevo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mất quá nhiều thời gian. Hãy thử lại."
           }
         },
         "zh-Hans" : {

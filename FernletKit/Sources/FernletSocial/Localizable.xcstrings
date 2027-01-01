@@ -29,6 +29,12 @@
             "value" : "Fernlet no pudo crear la actividad."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không tạo được hoạt động."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -63,6 +69,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esa actividad ya venció."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoạt động đó đã hết hạn."
           }
         },
         "zh-Hans" : {
@@ -101,6 +113,12 @@
             "value" : "Esta actividad ya está completa."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoạt động này đã đủ người."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -135,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo aceptar la solicitud para unirse."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không cho tham gia được."
           }
         },
         "zh-Hans" : {
@@ -220,6 +244,12 @@
             }
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn có thể tổ chức tối đa %lld hoạt động."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -254,6 +284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La identidad de este teléfono no está disponible."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không dùng được danh tính."
           }
         },
         "zh-Hans" : {
@@ -292,6 +328,12 @@
             "value" : "Fernlet no pudo verificar esa invitación."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xác minh được lời mời đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -326,6 +368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya te uniste al máximo de actividades."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đã tham gia số hoạt động tối đa."
           }
         },
         "zh-Hans" : {
@@ -364,6 +412,12 @@
             "value" : "Fernlet no pudo actualizar la actividad."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không cập nhật được hoạt động."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -398,6 +452,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya le estás enviando cariño a %@; un momento."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đang gửi %@ chút ấm áp rồi, đợi một lát nhé."
           }
         },
         "zh-Hans" : {
@@ -436,6 +496,12 @@
             "value" : "Se cortó la conexión; no se envió ningún corazón."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mất kết nối, chưa gửi tim nào."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -470,6 +536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acabas de enviarle cariño a %@. Los corazones hacen una pausa de unos minutos."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn vừa gửi %@ chút ấm áp, tim cần vài phút để lắng lại."
           }
         },
         "zh-Hans" : {
@@ -508,6 +580,12 @@
             "value" : "Fernlet no pudo enviar ese corazón en este momento."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiện chưa gửi được tim đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -542,6 +620,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo verificar a %@; no se envió ningún corazón."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xác minh được %@, chưa gửi tim nào."
           }
         },
         "zh-Hans" : {
@@ -580,6 +664,12 @@
             "value" : "Fernlet no pudo verificar a esta persona; no se envió ningún corazón."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không xác minh được người bạn này, chưa gửi tim nào."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -614,6 +704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no respondió; inténtalo de nuevo en un momento."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ chưa phản hồi, hãy thử lại sau giây lát."
           }
         },
         "zh-Hans" : {
@@ -652,6 +748,12 @@
             "value" : "Activa Corazones cerca para enviarle cariño a %@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bật tim ở gần để gửi %@ chút ấm áp."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -686,6 +788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se envió ningún corazón: se cortó la conexión."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chưa gửi tim nào, kết nối đã mất."
           }
         },
         "zh-Hans" : {
@@ -724,6 +832,12 @@
             "value" : "%@ no está cerca y Fernlet no pudo guardar el corazón ahora; inténtalo de nuevo en un momento."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không ở gần, và chưa cất được tim để gửi sau. Hãy thử lại sau giây lát."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -760,6 +874,12 @@
             "value" : "%@ no está cerca en este momento; por ahora, los corazones viajan en persona."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hiện không ở gần. Lúc này tim chỉ gửi được khi gặp trực tiếp."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -794,6 +914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo conservar esa foto. Inténtalo de nuevo."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không giữ được ảnh đó. Hãy thử lại."
           }
         },
         "zh-Hans" : {
@@ -879,6 +1005,12 @@
             }
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn đã chia sẻ tối đa %lld ảnh trong buổi gặp mặt này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -913,6 +1045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amigo de %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bạn của %@"
           }
         },
         "zh-Hans" : {
@@ -951,6 +1089,12 @@
             "value" : "Todavía se está conectando con otro Fernlet; compartir recetas enlaza solo dos Fernlet a la vez."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang kết nối với một Fernlet khác, chia sẻ công thức chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -985,6 +1129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo conectarse de forma segura con %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không kết nối an toàn được với %@."
           }
         },
         "zh-Hans" : {
@@ -1023,6 +1173,12 @@
             "value" : "Fernlet no pudo enviar esa receta."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không gửi được công thức đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1057,6 +1213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no responde; puede que ese Fernlet esté ocupado compartiendo con otra persona."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ không phản hồi, có thể Fernlet đó đang chia sẻ với người khác."
           }
         },
         "zh-Hans" : {
@@ -1095,6 +1257,12 @@
             "value" : "Este teléfono ya está conectado con %@; compartir recetas enlaza solo dos Fernlet a la vez."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã kết nối với %@, chia sẻ công thức chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1129,6 +1297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; compartir recetas enlaza solo dos Fernlet a la vez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang chia sẻ với %@, chia sẻ công thức chỉ nối hai Fernlet mỗi lần."
           }
         },
         "zh-Hans" : {
@@ -1167,6 +1341,12 @@
             "value" : "Ese Fernlet cercano ya no está disponible."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet ở gần đó không còn khả dụng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1201,6 +1381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang kết nối với một Fernlet khác, chia sẻ chỉ nối hai Fernlet mỗi lần."
           }
         },
         "zh-Hans" : {
@@ -1239,6 +1425,12 @@
             "value" : "Fernlet no pudo enviar ese entrenamiento."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không gửi được buổi tập đó."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1275,6 +1467,12 @@
             "value" : "Este teléfono ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Đã kết nối với %@, chia sẻ chỉ nối hai Fernlet mỗi lần."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1309,6 +1507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vẫn đang chia sẻ với %@, chia sẻ chỉ nối hai Fernlet mỗi lần."
           }
         },
         "zh-Hans" : {

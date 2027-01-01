@@ -1,3 +1,4 @@
+import FernletDomainModel
 import SwiftUI
 
 // MARK: - Fernlet Design System (2026-07-08 redesign foundation)
@@ -6,7 +7,7 @@ import SwiftUI
 // two-system serif/sans type scale, the warm token palette (adds lichen, midnight, and the state +
 // journal palettes), the 8pt spacing grid, corner radii, warm bark-tinted shadow, and motion tokens.
 //
-// The bundled fonts (Fraunces / DM Serif Display / Instrument Serif / DM Sans)
+// The bundled fonts (Fraunces / DM Serif Display / Instrument Serif / DM Sans / Plus Jakarta Sans)
 // live in this module's `Resources/Fonts`, are registered by the host app's `FernletFonts.register()` at
 // launch, and are referenced here by their exact PostScript names. `FernletFontRegistrationTests` asserts every name resolves so a
 // wrong filename or PostScript name fails the build's test run rather than silently falling back
@@ -28,6 +29,8 @@ import SwiftUI
 /// **World build (branch `world-ui`):** two typefaces only (the approved design language, `b1-language`):
 /// Fraunces for titles, DM Sans for everything else. The DM Serif Display headers and the Instrument Serif
 /// body and bubble faces are retired; their roles now resolve to Fraunces and DM Sans.
+///
+/// In Vietnamese every DM Sans role draws Plus Jakarta Sans of the same weight (``FernletFontName``).
 nonisolated public enum FernletTextRole: CaseIterable {
     case display         // Fraunces SemiBold 36 — avatar state / hero
     case displayMedium   // Fraunces SemiBold 28 — section display
@@ -89,19 +92,38 @@ nonisolated public extension Font {
 /// same test checks — adding a font means adding its family's license in the same commit.
 nonisolated public enum FernletFontName {
     public static let frauncesSemiBold      = "Fraunces-72ptSemiBoldNonWonky"
-    public static let dmSerifDisplay        = "DMSerifDisplay-Regular"
-    public static let instrumentSerif       = "InstrumentSerif-Regular"
-    public static let instrumentSerifItalic = "InstrumentSerif-Italic"
-    public static let dmSans                = "DMSans-14pt"
-    public static let dmSansMedium          = "DMSans-14ptMedium"
+    public static let dmSerifDisplay        = face("DMSerifDisplay-Regular", vietnamese: frauncesSemiBold)
+    public static let instrumentSerif       = face("InstrumentSerif-Regular", vietnamese: frauncesSemiBold)
+    public static let instrumentSerifItalic = face("InstrumentSerif-Italic", vietnamese: frauncesSemiBold)
+    public static let dmSans                = face("DMSans-14pt", vietnamese: "PlusJakartaSans-Regular")
+    public static let dmSansMedium          = face("DMSans-14ptMedium", vietnamese: "PlusJakartaSans-Medium")
     /// DM Sans Bold (owner, 2026-10-24, question 18): every DM Sans text that asks for bold or
     /// semibold names this face, since a weight asked of the Medium face renders Medium.
-    public static let dmSansBold            = "DMSans-Bold"
+    public static let dmSansBold            = face("DMSans-Bold", vietnamese: "PlusJakartaSans-Bold")
 
-    /// Every bundled PostScript name — consumed by the registration self-check test.
+    /// The face a role draws in for an app language. DM Sans and the retired serifs lack most
+    /// Vietnamese letters, so Vietnamese names a stand-in (Plus Jakarta Sans for DM Sans, Fraunces
+    /// for the serifs); every other language keeps the face asked for.
+    ///
+    /// - Parameters:
+    ///   - name: The PostScript name every other language draws.
+    ///   - vietnamese: The PostScript name Vietnamese draws instead.
+    ///   - language: The language to resolve for; the app's own unless a test says otherwise.
+    public static func face(_ name: String, vietnamese: String, in language: FernletLanguage = .app) -> String {
+        language == .vietnamese ? vietnamese : name
+    }
+
+    /// The space a capital label puts between its lines. Vietnamese capitals carry marks above and below
+    /// (Ế, Ộ) that touch the next line without it; every other language keeps the face's own spacing.
+    public static let capitalLineSpacing: CGFloat = FernletLanguage.app == .vietnamese ? 4 : 0
+
+    /// Every bundled PostScript name, whatever the app's language, consumed by the registration
+    /// self-check test.
     public static let all = [
-        frauncesSemiBold, dmSerifDisplay,
-        instrumentSerif, instrumentSerifItalic, dmSans, dmSansMedium, dmSansBold,
+        frauncesSemiBold, "DMSerifDisplay-Regular",
+        "InstrumentSerif-Regular", "InstrumentSerif-Italic",
+        "DMSans-14pt", "DMSans-14ptMedium", "DMSans-Bold",
+        "PlusJakartaSans-Regular", "PlusJakartaSans-Medium", "PlusJakartaSans-Bold",
     ]
 }
 

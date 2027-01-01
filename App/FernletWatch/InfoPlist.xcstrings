@@ -28,6 +28,12 @@
             "value" : "Fernlet muestra tu frecuencia cardiaca en tu reloj durante un entrenamiento guiado."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet hiển thị nhịp tim trên đồng hồ trong buổi tập có hướng dẫn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -63,6 +69,12 @@
             "value" : "El Apple Watch lo necesita para que Fernlet pueda dirigir un entrenamiento en tu muñeca. Tu iPhone guarda el entrenamiento terminado."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Watch cần quyền này để Fernlet chạy buổi tập trên cổ tay bạn. iPhone lưu buổi tập đã xong."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -96,6 +108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet hiển thị vị trí của bạn trên bản đồ, và đo quãng đường cùng độ cao leo của buổi chạy, đi bộ hoặc đạp xe ngoài trời mà bạn bắt đầu trên đồng hồ này. Không còn gì ở lại trên đồng hồ khi iPhone đã nhận."
           }
         },
         "zh-Hans" : {
