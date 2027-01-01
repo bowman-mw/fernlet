@@ -340,6 +340,16 @@ struct NoTrackingBoundaryTests {
             """
         ),
         PermittedDestination(
+            host: "doi.org",
+            reason: """
+            Not fetched, and not a link. The address at the end of NOAA's citation for ETOPO 2022, the source \
+            of the land heights, shown word for word as selectable text under Map data on Settings → Privacy & \
+            data → Acknowledgments (`etopoCitation`, Fernlet/AcknowledgmentsView.swift). Nothing opens it and \
+            the app holds no client for it. The heights ship inside the app (WorldHeights.pack) or come in \
+            land files from maps.fernlet.com.
+            """
+        ),
+        PermittedDestination(
             host: "example.com",
             reason: """
             RFC 2606 reserved documentation domain. Appears as UI placeholder TEXT in the product-import \
