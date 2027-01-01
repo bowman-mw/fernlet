@@ -12,8 +12,8 @@ final class WorldPeakModel {
     /// One of Home's own things that a peak keeps clear of.
     enum Control: Hashable {
         /// The status plate with its Today tab, the photo prints, everything down the left column, and the buttons at the
-        /// bottom with an open card.
-        case status, prints, column, buttons
+        /// bottom with an open card; and the word that slides out beside the blue button, while it is out.
+        case status, prints, column, buttons, buttonWord
     }
 
     /// What stands near the view.
@@ -133,7 +133,7 @@ struct WorldPeakLayer: View {
         let controls = model.controls.mapValues { $0.offsetBy(dx: duo.mapLead, dy: 0) }
         let top = max(controls[.status]?.maxY ?? 0, controls[.prints]?.maxY ?? 0)
         var standing = WorldPeakStanding(taken: places + landmarks + cities, feet: companion)
-        standing.taken += [controls[.status], controls[.prints], controls[.buttons]].compactMap { $0 }
+        standing.taken += [controls[.status], controls[.prints], controls[.buttons], controls[.buttonWord]].compactMap { $0 }
         standing.taken += WorldPeakControls.bars(duo, placement: barPlacement, size: size)
         // The column is as wide as the screen, so it counts only where something (the walk bar, a notice) hangs below the plates.
         if let column = controls[.column], column.maxY > top + WorldPeakControls.columnSlack {
@@ -143,6 +143,9 @@ struct WorldPeakLayer: View {
         let width = duo.foldX ?? (duo.isPhone ? size.width : duo.size.width - DuoLayout.railWidth - DuoLayout.railTrailingGap)
         standing.pin = CGPoint(x: duo.mapLead + width / 2, y: max(top, controls[.column]?.maxY ?? 0) + 8)
         standing.width = controls.isEmpty ? 0 : width - 24
+        if duo.foldX != nil {
+            standing.fold = (duo.mapLead + duo.leadingHalf.upperBound)...(duo.mapLead + duo.trailingHalf.lowerBound)
+        }
         return standing
     }
 

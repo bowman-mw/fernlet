@@ -382,7 +382,7 @@ struct WorldMapHome: View {
             duoWall.opacity(passport?.isPresented == true ? 0 : 1)
             plates(date: date).opacity(passport?.isPresented == true ? 0 : 1)
         }
-        .overlay { bottomControls.opacity(passport?.isPresented == true ? 0 : 1) }
+        .overlay { bottomControls.environment(peaks).opacity(passport?.isPresented == true ? 0 : 1) }
         // A new day: worn ways fade a level for every 30 days without a trip.
         .onChange(of: WornDay.number(for: date)) { updateWorn() }
         // Ferry and train build (owner's C2): a tap on a worn road, railway or ferry wake opens its sheet.

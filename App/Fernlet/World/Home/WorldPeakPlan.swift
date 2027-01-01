@@ -172,6 +172,8 @@ nonisolated struct WorldPeakStanding {
     var pin = CGPoint.zero
     /// The widest a park's name may be.
     var width: CGFloat = 0
+    /// The open iPhone Duo's fold with its margins, from left to right: no name lies across it. Nil on any other screen.
+    var fold: ClosedRange<CGFloat>?
 }
 
 /// Where the peaks and the park's name stand on one screen (pure, so the tests drive it; the owner's picks 7 to 16 of
@@ -179,8 +181,9 @@ nonisolated struct WorldPeakStanding {
 ///
 /// - **Peaks**, highest first, at most ``maxPeaks``: one shows when its mountain and its plate are clear of everything
 ///   standing, of Home's buttons and of every higher peak. One right behind Sprout shows its name alone, under Sprout's feet.
+///   A plate across the open iPhone Duo's fold moves to its mountain's side of it.
 /// - **The park's name**, one at a time: at its label, when the whole plate is on screen and clear of all of that, peaks
-///   too; else at ``WorldPeakStanding/pin``, where it counts as a button and the peaks under it give way.
+///   and the fold too; else at ``WorldPeakStanding/pin``, where it counts as a button and the peaks under it give way.
 nonisolated struct WorldPeakLayout {
     /// One peak on screen.
     struct Peak: Identifiable {
@@ -233,7 +236,7 @@ nonisolated struct WorldPeakLayout {
             let point = viewport.screenPoint(x: label.x, y: label.y, in: size)
             let rect = CGRect(x: point.x - plate.width / 2, y: point.y - plate.height / 2, width: plate.width, height: plate.height)
             let screen = CGRect(origin: .zero, size: size).insetBy(dx: Self.edge, dy: Self.edge)
-            if screen.contains(rect), !Self.meets(rect, standing.taken + sprout + free.taken) {
+            if screen.contains(rect), !Self.crosses(rect, standing.fold), !Self.meets(rect, standing.taken + sprout + free.taken) {
                 peaks = free.shown
                 self.park = Park(name: park.name, lines: lines, plate: CGPoint(x: rect.midX, y: rect.minY), isPinned: false)
                 return
@@ -261,14 +264,14 @@ nonisolated struct WorldPeakLayout {
             if let feet = standing.feet, let sprout, sprout.contains(point) {
                 // On a summit: the name alone, just under Sprout's shadow, as a found landmark's.
                 let top = feet.y + WorldLandmarkPlateRule.shadowDrop + WorldLandmarkPlateRule.gapBelow
-                let rect = held(plate, middle: point.x, top: top, width: size.width)
+                let rect = held(plate, middle: point.x, top: top, width: size.width, fold: standing.fold)
                 guard !meets(rect, standing.taken + taken) else { continue }
                 taken.append(rect)
                 shown.append(Peak(peak: peak, foot: nil, plate: CGPoint(x: rect.midX, y: top)))
                 continue
             }
             let art = CGRect(x: point.x - mountain.half, y: point.y - mountain.up, width: mountain.half * 2, height: mountain.up + mountain.down)
-            let rect = held(plate, middle: point.x, top: point.y + plateDrop, width: size.width)
+            let rect = held(plate, middle: point.x, top: point.y + plateDrop, width: size.width, fold: standing.fold)
             let others = standing.taken + taken + (sprout.map { [$0] } ?? [])
             guard !meets(art, others), !meets(rect, others) else { continue }
             taken += [art, rect]
@@ -282,9 +285,19 @@ nonisolated struct WorldPeakLayout {
         CGRect(x: feet.x - 30, y: feet.y - 66, width: 60, height: 66 + WorldLandmarkPlateRule.shadowDrop)
     }
 
-    /// A plate of `size` round `middle`, moved in from the screen's sides.
-    private static func held(_ size: CGSize, middle: CGFloat, top: CGFloat, width: CGFloat) -> CGRect {
-        CGRect(x: max(min(middle - size.width / 2, width - edge - size.width), edge), y: top, width: size.width, height: size.height)
+    /// A plate of `size` round `middle`, moved in from the screen's sides, and off the `fold` to the side `middle` is on.
+    private static func held(_ size: CGSize, middle: CGFloat, top: CGFloat, width: CGFloat, fold: ClosedRange<CGFloat>?) -> CGRect {
+        var rect = CGRect(x: max(min(middle - size.width / 2, width - edge - size.width), edge), y: top, width: size.width, height: size.height)
+        if let fold, crosses(rect, fold) {
+            rect.origin.x = middle < (fold.lowerBound + fold.upperBound) / 2 ? fold.lowerBound - size.width : fold.upperBound
+        }
+        return rect
+    }
+
+    /// Whether `rect` lies on the `fold` or its margins.
+    private static func crosses(_ rect: CGRect, _ fold: ClosedRange<CGFloat>?) -> Bool {
+        guard let fold else { return false }
+        return rect.minX < fold.upperBound && rect.maxX > fold.lowerBound
     }
 
     /// Whether `rect` lies over any of `others` by more than ``WorldNameTagLayout/tolerance``.

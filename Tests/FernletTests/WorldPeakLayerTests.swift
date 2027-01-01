@@ -241,6 +241,42 @@ struct WorldPeakLayerTests {
         #expect(Self.layout([Self.peak("Off", 4_050, -40, 400)]).peaks.isEmpty)
     }
 
+    /// On the open iPhone Duo no name lies across the fold: a plate moves to its mountain's side, and one clear of it stays.
+    @Test func noNameLiesAcrossTheFold() throws {
+        var open = Self.standing()
+        open.fold = 181...221
+        let name = "Chiefs Head Peak", half = WorldPeakLayout.plateSize(name, scale: 1).width / 2
+        for (x, middle) in [(190.0, 181 - half), (210.0, 221 + half), (90.0, 90)] {
+            let shown = try #require(Self.layout([Self.peak(name, 4_000, x, 400)], open).peaks.first)
+            #expect(abs(shown.plate.x - middle) < 0.01 && abs((shown.foot?.x ?? 0) - x) < 0.01)
+        }
+        let blocked = CGRect(x: 60, y: 405, width: 20, height: 20)
+        open.taken = [blocked]
+        #expect(Self.layout([Self.peak(name, 4_000, 190, 400)], open).peaks.isEmpty, "the moved plate still gives way")
+        open.taken = []
+        open.feet = CGPoint(x: 195, y: 507)
+        let summit = try #require(Self.layout([Self.peak(name, 4_000, 195, 500)], open).peaks.first)
+        #expect(summit.foot == nil && abs(summit.plate.x - (181 - half)) < 0.01)
+        open.feet = nil
+        #expect(Self.layout([], park: Self.park("Hixon Forest", at: CGPoint(x: 200, y: 420)), open).park?.isPinned == true)
+    }
+
+    /// The word beside the blue button ("Camera") is one of the things a name keeps clear of, for as long as it is out.
+    @Test func theWordBesideTheBlueButtonTakesItsRoom() throws {
+        let model = WorldPeakModel(), word = CGRect(x: 230, y: 680, width: 110, height: 60)
+        WorldPeaksFeature.$testOverride.withValue(true) {
+            model.note(.buttonWord, at: word)
+            #expect(model.controls[.buttonWord] == word)
+            model.note(.buttonWord, at: nil)
+            #expect(model.controls.isEmpty)
+        }
+        #expect(Self.layout([Self.peak("Longs Peak", 4_346, 200, 700)], Self.standing([word])).peaks.isEmpty)
+        let label = try String(contentsOf: RepoRoot.url("App/Fernlet/World/QuickStart/WorldQuickStartLabel.swift"), encoding: .utf8)
+        #expect(label.contains("onChange(of: isOut ? room : nil)"))
+        #expect(try Self.code("WorldPeakLayer.swift").contains("controls[.buttonWord]"))
+        #expect(try Self.code("WorldMapHome.swift").contains("bottomControls.environment(peaks)"))
+    }
+
     // MARK: The park's name
 
     /// At its label where there is room; at the top when the label is off screen, not in the file, or taken.
