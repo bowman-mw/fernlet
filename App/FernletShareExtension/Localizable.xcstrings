@@ -41,6 +41,12 @@
             "value" : "Terminé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet n’a trouvé ni lien de recette, ni texte, ni photo dans ce partage."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não encontrou link, texto nem foto de receita neste comparti­lhamento."
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Fernlet n’a pas pu enregis­trer ce partage. Réessaie."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet não conseguiu salvar este comparti­lhamento. Tente de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -203,6 +221,12 @@
             "value" : "Enregistré. Ouvre Fernlet pour vérifier la recette."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvo. Abra o Fernlet para conferir a receita."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -255,6 +279,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Enregistrement dans Fernlet…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvando no Fernlet…"
           }
         },
         "vi" : {

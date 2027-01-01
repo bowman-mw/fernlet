@@ -40,6 +40,12 @@
             "value" : "Démonstration"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demonstração"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -85,6 +91,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Démonstration : %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demonstração: %@"
           }
         },
         "vi" : {
@@ -140,6 +152,12 @@
             "value" : "Pause"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pausar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -191,6 +209,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "En pause"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Em pausa"
           }
         },
         "vi" : {
@@ -246,6 +270,12 @@
             "value" : "Lire"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reproduzir"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "En lecture"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reproduzindo"
           }
         },
         "vi" : {

@@ -404,7 +404,9 @@ struct ExerciseHowToTests {
     /// (the owner's go to merge, the same day): a phone set to Simplified Chinese draws Chinese.
     /// Vietnamese (`vi`) joined on 2026-12-31 on the held branch that carries its whole translation: every app-target
     /// catalog has it, so the branch draws Vietnamese, and `main` does not until the owner says Vietnamese ships.
-    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419", "de", "fr-CA", "zh-Hans", "vi"]
+    /// Brazilian Portuguese (`pt-BR`) joined on 2027-01-01 the same way, with its whole translation in every
+    /// app-target catalog; there is no Portugal copy, so a phone set to any Portuguese draws Brazil's.
+    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419", "de", "fr-CA", "zh-Hans", "vi", "pt-BR"]
 
     /// The domain catalog carries Spanish, French and German drafts of every exercise string. Only a
     /// language the APP is switched on in can show: a package's resource bundle resolves to the

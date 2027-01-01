@@ -40,6 +40,12 @@
             "value" : "Ajouter de l’eau dans ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adicionar água ao ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -91,6 +97,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Modifier une étape de cuisson dans ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alterar um passo do preparo no ${applicationName}"
           }
         },
         "vi" : {
@@ -146,6 +158,12 @@
             "value" : "Modifier mon entraînement dans ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alterar meu treino no ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -197,6 +215,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Contrôler la cuisson dans ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Controlar o preparo no ${applicationName}"
           }
         },
         "vi" : {
@@ -252,6 +276,12 @@
             "value" : "Contrôler l’entraînement dans ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Controlar treino no ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -303,6 +333,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Exporter une recette de ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exportar uma receita do ${applicationName}"
           }
         },
         "vi" : {
@@ -358,6 +394,12 @@
             "value" : "Exporter un plan d’entraînement de ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exportar um plano de treino do ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -409,6 +451,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Importer une recette dans ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Importar uma receita para o ${applicationName}"
           }
         },
         "vi" : {
@@ -464,6 +512,12 @@
             "value" : "Importer un plan d’entraînement dans ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Importar um plano de treino para o ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -515,6 +569,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter une bouteille d’eau dans ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar uma garrafa de água no ${applicationName}"
           }
         },
         "vi" : {
@@ -570,6 +630,12 @@
             "value" : "Noter un repas dans ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar refeição no ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -621,6 +687,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter un repas dans ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar comida no ${applicationName}"
           }
         },
         "vi" : {
@@ -676,6 +748,12 @@
             "value" : "Noter de l’eau dans ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar água no ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -727,6 +805,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvrir un fichier de recette dans ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir um arquivo de receita no ${applicationName}"
           }
         },
         "vi" : {
@@ -782,6 +866,12 @@
             "value" : "Ouvrir un plan d’entraînement dans ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir um arquivo de plano de treino no ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -833,6 +923,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvrir mon journal ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir meu diário do ${applicationName}"
           }
         },
         "vi" : {
@@ -888,6 +984,12 @@
             "value" : "Partager un fichier de recette depuis ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartilhar receita do ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -941,6 +1043,12 @@
             "value" : "Partager un plan d’entraînement depuis ${applicationName}"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartilhar plano de treino do ${applicationName}"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -992,6 +1100,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Écrire dans mon journal ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escrever no meu diário do ${applicationName}"
           }
         },
         "vi" : {

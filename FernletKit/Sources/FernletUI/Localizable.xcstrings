@@ -41,6 +41,12 @@
             "value" : "Retour"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voltar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Retour : %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voltar para %@"
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Annuler"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cancelar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fermer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fechar"
           }
         },
         "vi" : {
@@ -257,6 +281,12 @@
             "value" : "Terminé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Enregis­trer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvar"
           }
         },
         "vi" : {
@@ -365,6 +401,12 @@
             "value" : "Masqué pendant l’enregis­trement de ton écran"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oculto enquanto sua tela está sendo gravada"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -417,6 +459,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Masqué"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oculto"
           }
         },
         "vi" : {
@@ -473,6 +521,12 @@
             "value" : "Une capture d’écran sort de la protection de Fernlet."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma captura de tela fica fora da proteção do Fernlet."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -525,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ce sont tes données privées : c’est sur ton appareil qu’elles sont le plus en sécurité."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estes são seus dados privados: eles ficam mais seguros no seu dispositivo."
           }
         },
         "vi" : {
@@ -652,6 +712,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld moeda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld moedas"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -704,6 +782,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Abandonner"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descartar"
           }
         },
         "vi" : {
@@ -760,6 +844,12 @@
             "value" : "Continuer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuar editando"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -812,6 +902,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ce que tu as tapé ici ne sera pas enregistré."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O que você digitou aqui não será salvo."
           }
         },
         "vi" : {
@@ -868,6 +964,12 @@
             "value" : "Abandonner tes modifications?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descartar suas alterações?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -920,6 +1022,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Chargement"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carregando"
           }
         },
         "vi" : {
@@ -976,6 +1084,12 @@
             "value" : "Fermer le menu"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fechar menu"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1028,6 +1142,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Annuler"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desfazer"
           }
         },
         "vi" : {

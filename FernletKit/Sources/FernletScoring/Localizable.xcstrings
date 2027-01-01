@@ -41,6 +41,12 @@
             "value" : "L’assistant discret se repose pour aujourd’hui. Fernlet utilisera le soin local jusqu’à demain."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O ajudante discreto está descansando por hoje. O Fernlet vai usar o cuidado local até amanhã."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "L’assistant discret est désactivé pour l’instant, alors Fernlet utilisera des solutions locales."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O ajudante discreto está desativado agora, então o Fernlet vai usar alternativas locais."
           }
         },
         "vi" : {
@@ -149,6 +161,12 @@
             "value" : "Ton journal est enregistré. Je chercherai des tendances quand l’assistant sera de nouveau réveillé."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu diário está salvo. Vou procurar padrões quando o ajudante acordar de novo."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "J’ai enregistré ceci avec une estimation locale. On pourra y jeter un autre coup d’œil plus tard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvei isto com uma estimativa local. Podemos olhar de novo depois."
           }
         },
         "vi" : {
@@ -257,6 +281,12 @@
             "value" : "Tu pourras revoir quelques notes enregistrées quand tu seras ^[prêt](inflect: true)."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você pode rever algumas notas salvas quando estiver ^[pronto](inflect: true)."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "J’ai préparé une option locale toute simple pour aujourd’hui. Vas-y en douceur, et que ce soit utile."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Montei uma opção local simples para hoje. Pegue leve e fique com o que for útil."
           }
         },
         "vi" : {
@@ -365,6 +401,12 @@
             "value" : "10 semaines régulières"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 semanas de constância"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -417,6 +459,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "4 semaines"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 semanas"
           }
         },
         "vi" : {
@@ -473,6 +521,12 @@
             "value" : "1 semaine"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 semana"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -525,6 +579,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bâtir un rythme qui se répète : %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Criar um ritmo que dê para repetir: %@"
           }
         },
         "vi" : {
@@ -581,6 +641,12 @@
             "value" : "Bâtir un rythme de force générale qui se répète"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Criar um ritmo de força geral que dê para repetir"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -633,6 +699,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Effort perçu (RPE) surtout de 6 à 8"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RPE quase sempre entre 6 e 8"
           }
         },
         "vi" : {
@@ -689,6 +761,12 @@
             "value" : "Faire 3 séances en une semaine : %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Concluir 3 sessões em uma semana: %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -741,6 +819,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "séances faites"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sessões concluídas"
           }
         },
         "vi" : {
@@ -797,6 +881,12 @@
             "value" : "Faire 3 séances de force générale en une semaine"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Concluir 3 sessões de força geral em uma semana"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -849,6 +939,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Garder la plupart des séances à un effort soutenable"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Manter a maioria das sessões em um esforço sustentável"
           }
         },
         "vi" : {
@@ -905,6 +1001,12 @@
             "value" : "3 mois"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 meses"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -957,6 +1059,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "ajustement à la semaine 8"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ajuste na semana 8"
           }
         },
         "vi" : {
@@ -1013,6 +1121,12 @@
             "value" : "bilan à la semaine 4"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "check-in na semana 4"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1065,6 +1179,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Trois séances flexibles, avec une journée plus facile entre les efforts plus intenses."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Três sessões flexíveis, com um dia mais leve entre os esforços mais intensos."
           }
         },
         "vi" : {
@@ -1121,6 +1241,12 @@
             "value" : "Trois séances flexibles, adaptées à ceci : %@."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Três sessões flexíveis, pensadas em torno de: %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1173,6 +1299,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Assez de mouvement pour te sentir ^[ancré](inflect: true)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movimento suficiente para você se sentir ^[centrado](inflect: true)."
           }
         },
         "vi" : {
@@ -1229,6 +1361,12 @@
             "value" : "Conçu autour de ceci : %@."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Montado em torno de: %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1281,6 +1419,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Conçu autour de ceci : %1$@. Avec : %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Montado em torno de: %1$@, com: %2$@."
           }
         },
         "vi" : {
@@ -1337,6 +1481,12 @@
             "value" : "Une expérience bien délimitée pour une journée pleine d’énergie."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um experimento contido para um dia de muita energia."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1389,6 +1539,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "À utiliser seulement si l’énergie est vraiment là."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Use só se você estiver mesmo com energia."
           }
         },
         "vi" : {
@@ -1445,6 +1601,12 @@
             "value" : "Du mouvement régulier, sans pression d’optimiser."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movimento constante, sem pressão para otimizar."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1497,6 +1659,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Commence doucement, et ça compte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comece leve. Já conta."
           }
         },
         "vi" : {
@@ -1553,6 +1721,12 @@
             "value" : "Une séance mixte et pratique."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma sessão mista e prática."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1605,6 +1779,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La récupé­ration compte aussi comme un soin."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recupe­ração também conta como cuidado."
           }
         },
         "vi" : {
@@ -1661,6 +1841,12 @@
             "value" : "Garde le plafond bas aujourd’hui."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoje, nada de ir ao limite."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1713,6 +1899,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Une solution locale simple pour une journée équilibrée."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma alternativa local simples para um dia equilibrado."
           }
         },
         "vi" : {
@@ -1769,6 +1961,12 @@
             "value" : "Du mouvement prévisible, peu de décisions à prendre."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movimento previsível, poucas decisões."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1821,6 +2019,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Un modèle de force qui se répète."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um modelo de força que dá para repetir."
           }
         },
         "vi" : {
@@ -1877,6 +2081,12 @@
             "value" : "Beaucoup de temps en position assise aujourd’hui : une marche facile et quelques étirements pour les jambes, les hanches et le dos."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas horas de poltrona hoje: uma caminhada leve e alguns alonga­mentos para pernas, quadril e costas."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1931,6 +2141,12 @@
             "value" : "Beaucoup de temps en position assise aujourd’hui : quelques étirements assis, adaptés à tes limites."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muitas horas de poltrona hoje: alguns alonga­mentos na posição sentada, respeitando seus limites."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1983,6 +2199,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Cherche l’infor­mation, pas la perfection."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Busque informação, não perfeição."
           }
         },
         "vi" : {
