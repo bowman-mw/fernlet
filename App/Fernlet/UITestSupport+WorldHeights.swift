@@ -13,7 +13,8 @@ import WorldMapStore
 // Home's map reads the same files (step 8), and with no `FERNLET_UI_TEST_WORLD_VIEW` it is Home that `..._WORLD_AT` moves:
 // its map goes to that place and stays, wherever the phone is (`FERNLET_UI_TEST_EXPLORE_DISTANCE` sets how far out).
 // `FERNLET_UI_TEST_WORLD_ALTITUDE=<metres>` with it is how high the person stands there, for the farther zoom from high ground.
-// Nothing is fetched. The launch argument `-worldHeightsOn` turns the look itself on. In memory only, never written.
+// Nothing is fetched. The launch argument `-worldHeightsOn` turns the look itself on, and `-worldPeaksOn` Home's
+// peaks and park names (step 9). In memory only, never written.
 // Absent in Release.
 
 extension UITestSupport {

@@ -322,10 +322,11 @@ struct NoTrackingBoundaryTests {
             reason: """
             Not fetched. OpenStreetMap's copyright page, which the OSMF's attribution guideline asks a map \
             credit to link. A `Link` hands it to Safari when the user taps the small "© OpenStreetMap" on a \
-            map drawing the bundled WorldShore.pack or a downloaded map region; the app sends it nothing and \
+            map drawing a shore pack or a downloaded map region; the app sends it nothing and \
             holds no client for it \
-            (Fernlet/World/Map/WorldOpenStreetMapCredit.swift). The pack ships inside the app and is never \
-            fetched (Docs/World-Shore-Pack.md); the regions come from maps.fernlet.com.
+            (Fernlet/World/Map/WorldOpenStreetMapCredit.swift). The basic shore pack ships inside the app and is \
+            never fetched; the full one is an Apple-hosted asset pack that iOS itself brings \
+            (Docs/World-Shore-Pack.md); the regions come from maps.fernlet.com.
             """
         ),
         PermittedDestination(
@@ -336,6 +337,16 @@ struct NoTrackingBoundaryTests {
             licence's name under Food data on Settings → Privacy & data → Acknowledgments; the app sends \
             it nothing and holds no client for it (Fernlet/AcknowledgmentsView.swift). The CNF foods ship \
             inside the app (FoodCatalogCNF.sqlite) and are never fetched.
+            """
+        ),
+        PermittedDestination(
+            host: "doi.org",
+            reason: """
+            Not fetched, and not a link. The address at the end of NOAA's citation for ETOPO 2022, the source \
+            of the land heights, shown word for word as selectable text under Map data on Settings → Privacy & \
+            data → Acknowledgments (`etopoCitation`, Fernlet/AcknowledgmentsView.swift). Nothing opens it and \
+            the app holds no client for it. The heights ship inside the app (WorldHeights.pack) or come in \
+            land files from maps.fernlet.com.
             """
         ),
         PermittedDestination(

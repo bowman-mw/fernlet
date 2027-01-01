@@ -36,7 +36,7 @@ struct NatureFogTileSpeedTests {
     /// has them (`FERNLET_LAND_SAMPLES`); the land with its lakes square, and with the rivers of a World region (`FERNLET_RIVER_SAMPLE`,
     /// the finished file for 30 to 35 N, 85 to 80 W).
     private static func terrains() throws -> [(label: String, terrain: NatureFogTerrain)] {
-        let atlas = try WorldAtlas(data: pack("WorldAtlas")), shore = try WorldShoreMask(data: pack("WorldShore"))
+        let atlas = try WorldAtlas(data: pack("WorldAtlas")), shore = try WorldShoreMask(data: WorldShoreTestFiles.full())
         let day = Date(timeIntervalSince1970: 1_784_000_000), calendar = Calendar(identifier: .gregorian)
         var made = [("no heights", NatureFogTerrain(atlas: atlas, shore: shore, date: day, calendar: calendar))]
         made.append(("square lakes", NatureFogTerrain(atlas: atlas, shore: PlainShore(shore), date: day, calendar: calendar)))

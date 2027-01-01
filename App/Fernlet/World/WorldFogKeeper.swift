@@ -236,7 +236,8 @@ final class WorldFogKeeper {
         self.atlas = WorldAtlasKeeper(vault: vault, openAtlas: WorldAtlasKeeper.bundledPack { try WorldAtlas(data: $0) },
                                       openAtlasOffMain: WorldAtlasKeeper.bundledPackOffMain { try WorldAtlas(data: $0) },
                                       openLandmarks: WorldAtlasKeeper.bundledLandmarks(),
-                                      openShore: WorldAtlasKeeper.bundledShore())
+                                      openShore: WorldAtlasKeeper.bundledShore(),
+                                      openFullShore: WorldShorePackFile.appSource().map(WorldShorePackFile.opener(for:)))
         self.cornerNudge = WorldCornerNudgeKeeper(vault: vault)
         self.roadTrip = RoadTripKeeper(vault: vault)
         self.defaults = defaults

@@ -132,6 +132,10 @@ struct WorldQuickStartLabelModifier: ViewModifier {
     @State private var showing: Text?
     @State private var isOut = false
     @State private var showID = 0
+    /// Where the label stands in the window once it is out.
+    @State private var room: CGRect?
+    /// Home's peaks, whose names keep clear of the label while it is out.
+    @Environment(WorldPeakModel.self) private var peaks: WorldPeakModel?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
@@ -141,9 +145,13 @@ struct WorldQuickStartLabelModifier: ViewModifier {
                     WorldQuickStartLabelPill(title: showing)
                         .scaleEffect(x: isOut || reduceMotion ? 1 : 0.01, y: 1, anchor: .trailing)
                         .opacity(isOut ? 1 : 0)
+                        // Outside the slide's scale, so it is the whole label's room from the start.
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { room = $0 }
                         .offset(x: -56)
                 }
             }
+            .onChange(of: isOut ? room : nil) { _, room in peaks?.note(.buttonWord, at: room) }
+            .onDisappear { peaks?.note(.buttonWord, at: nil) }
             .onAppear(perform: start)
             .onChange(of: glyph) { _, next in
                 switch rule.observe(next) {

@@ -104,17 +104,20 @@ This product includes software developed by the "Marcin Krzyzanowski"
   - This notice may not be removed or altered from any source or binary distribution.
   - Redistributions of any form whatsoever must retain the following acknowledgment: 'This product includes software developed by the "Marcin Krzyzanowski" (http://krzyzanowskim.com/).'
 
-Map data (the land and water drawn on the World map, App/Fernlet/World/Atlas/WorldShore.pack)
+Map data (the land and water drawn on the World map: WorldShoreBasic.pack in the app, at
+App/Fernlet/World/Atlas, and the full WorldShore.pack, which the app receives as an Apple-hosted asset pack)
 
 © OpenStreetMap contributors. The pack is a database built from OpenStreetMap data and is available under the
 Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/,
 https://www.openstreetmap.org/copyright). It comes from OpenStreetMap land polygons
 (https://osmdata.openstreetmap.de/data/land-polygons.html, data of 2026-10-31) and OpenStreetMap water through
 Overture Maps Foundation (https://overturemaps.org, base/water release 2026-10-21.0). Fernlet changed the data: the
-polygons were turned into grids of land and water, and small and seasonal water left out. The generator,
-Scripts/world-atlas/build_world_shore.py, is in this repository, and the pack is free to download from its releases
-(https://github.com/bowman-mw/fernlet/releases/tag/world-shore-v1); see Docs/World-Shore-Pack.md and
-App/Fernlet/World/Atlas/WorldShore.LICENSE.txt. Only that pack and notice are under the ODbL.
+polygons were turned into grids of land and water, and small and seasonal water left out; the basic pack is the full
+one at a quarter of its detail. The generators, Scripts/world-atlas/build_world_shore.py and
+build_world_shore_basic.py, are in this repository, and both packs are free to download from its releases
+(https://github.com/bowman-mw/fernlet/releases/tag/world-shore-v1 and
+https://github.com/bowman-mw/fernlet/releases/tag/world-shore-basic-v1); see Docs/World-Shore-Pack.md and
+App/Fernlet/World/Atlas/WorldShore.LICENSE.txt. Only those packs and that notice are under the ODbL.
 
 Map data (the map regions the app downloads from maps.fernlet.com when Download maps is on)
 
@@ -128,6 +131,47 @@ measured, cut into squares and compressed. The app downloads encrypted files; th
 free to download from this repository's releases
 (https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1). The scripts that make them, Scripts/map-store/,
 are in this repository. Only the regions and their notice are under the ODbL.
+
+Map data (the topographic squares the app downloads from maps.fernlet.com for the Apple Watch's map and the Home
+map's trails, where that is switched on)
+
+© OpenStreetMap contributors. The squares are a database built from OpenStreetMap data and are available under the
+Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/,
+https://www.openstreetmap.org/copyright). Their trails, roads, streams, rivers, woods, water, park edges, peaks and
+hiking routes come from Geofabrik's extracts of OpenStreetMap (https://download.geofabrik.de/, data of 2026-12-27).
+Their heights are not OpenStreetMap's. Outside the United States, and where the source below lacks a whole square:
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
+COPERNICUS by the European Union and ESA; all rights reserved. For the few squares that source leaves out: produced
+using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
+COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme
+by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. The organisations in
+charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus
+WorldDEM-90. Fernlet is not endorsed by the European Union, ESA, Airbus or DLR. In the United States: the 3D Elevation
+Program's 1 arc-second heights, which are in the U.S. public domain. Credit: U.S. Geological Survey. Fernlet changed
+the data:
+the lines were picked out by kind, simplified and cut into squares of 1 degree; the heights were kept every 1 or
+3 arc-seconds (about 30 or 90 m), filled in between Copernicus's wider columns above 50 degrees of latitude, and
+stored in whole metres. Not to be used for navigation. The app downloads encrypted files; the same squares, not
+encrypted, are free to download from this repository's releases
+(https://github.com/bowman-mw/fernlet/releases/tag/world-topo-v1), with the same notices. The scripts that make the
+squares, Scripts/map-store/build_topo_square.py and build_topo_world.py, and the format,
+Scripts/map-store/FWT1-Format.md, are in this repository. Only the squares and their notice are under the ODbL; the
+heights keep their own terms above.
+
+Map data (the land files the app downloads from maps.fernlet.com when Download maps is on)
+
+© OpenStreetMap contributors. The land files are a database built from OpenStreetMap data and are available under the
+Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/,
+https://www.openstreetmap.org/copyright). Their named peaks and park outlines come from Geofabrik's extracts of
+OpenStreetMap (https://download.geofabrik.de/, data of 2026-12-27); their land and water are copied from
+WorldShore.pack above. Their heights are NOAA's ETOPO 2022, 15 arc-second, ice surface (the citation and the
+public-domain dedication are under "the land heights" below), and are not OpenStreetMap's. Fernlet changed the data:
+peaks and parks were picked out by kind and size, park outlines simplified, heights kept on the source's grid in 10 m
+steps, and everything cut into squares and compressed. Not to be used for navigation. The app downloads encrypted
+files; the same land files, not encrypted, are free to download from this repository's releases
+(https://github.com/bowman-mw/fernlet/releases/tag/world-land-v1). The scripts that make them,
+Scripts/map-store/build_land_region.py and build_world.py, and the format, Scripts/map-store/FWL1-Format.md, are in
+this repository. Only the land files and their notice are under the ODbL.
 
 Map data (the highest peak of each state or province, App/Fernlet/World/Atlas/WorldHighPoints.tsv)
 

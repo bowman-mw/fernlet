@@ -214,11 +214,14 @@ struct WorldPassportShoreRuleTests {
 
 /// The rules over the shipped packs, on real places (Docs/World-Atlas-Pack.md, "With the shore mask"). A place that
 /// disagrees here is a passport stamp being wrong for good, so investigate it before changing an expectation.
+///
+/// The mask is the basic pack in the app: the one the passport reads on every iPhone, whether or not the full pack
+/// came (N115).
 struct WorldPassportShoreShippedTests {
-    /// The bundled atlas and mask, opened once for the suite.
+    /// The bundled atlas and basic mask, opened once for the suite.
     private static let packs: (atlas: WorldAtlas, shore: WorldShoreMask)? = {
         guard let atlasURL = Bundle.main.url(forResource: "WorldAtlas", withExtension: "pack"),
-              let shoreURL = Bundle.main.url(forResource: "WorldShore", withExtension: "pack"),
+              let shoreURL = Bundle.main.url(forResource: "WorldShoreBasic", withExtension: "pack"),
               let atlasData = try? Data(contentsOf: atlasURL, options: .mappedIfSafe),
               let shoreData = try? Data(contentsOf: shoreURL, options: .mappedIfSafe),
               let atlas = try? WorldAtlas(data: atlasData), let shore = try? WorldShoreMask(data: shoreData) else { return nil }
@@ -245,7 +248,8 @@ struct WorldPassportShoreShippedTests {
 
         let sandhamn = atlas.visit(at: GeoPoint(59.288, 18.916), shore: shore)
         #expect(sandhamn.countryCode == nil, "Sweden's outline is 5,982 m off: past the reach, as today")
-        #expect(sandhamn.continent == .europe && sandhamn.terrain == .temperateForest)
+        // The basic pack's 350 m coast reads this spot on the island's shore as water; the full pack read forest.
+        #expect(sandhamn.continent == .europe && sandhamn.terrain == .water)
 
         let ouchy = atlas.visit(at: GeoPoint(46.5065, 6.627), shore: shore)
         #expect(ouchy.countryCode == "CH" && ouchy.continent == .europe && ouchy.terrain == .temperateForest)
@@ -283,7 +287,9 @@ struct WorldPassportShoreShippedTests {
         }
         let northKorea = GeoPoint(39.004, 125.212)
         #expect(atlas.visit(at: northKorea, shore: shore).countryCode == nil, "the nearest is North Korea, excluded")
-        #expect(atlas.visit(at: northKorea, shore: shore).continent == .asia, "its continent still counts")
+        // This spot on the coast, outside every outline, is water in the basic pack; a little inland the continent counts.
+        let inland = atlas.visit(at: GeoPoint(39.01, 125.22), shore: shore)
+        #expect(inland.countryCode == nil && inland.continent == .asia, "its continent still counts")
     }
 
     /// Real islands and reclaimed land the outlines miss, each given its own country.
