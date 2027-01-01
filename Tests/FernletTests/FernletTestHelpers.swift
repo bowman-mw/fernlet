@@ -362,6 +362,8 @@ func makeTestStoreWithRepositories(
         defaults: UserDefaults(suiteName: "fernlet.tests.periodLedger.\(UUID().uuidString)") ?? .standard,
         legacyLatch: { _ in false }
     )
+    // The walk card goes to a recorder, never to the simulator's Lock Screen (`WalkLiveActivityControllerTests`).
+    store.walkCard = WalkLiveActivityController(sink: FakeWalkActivitySink())
     return (store, repository, journalNarrativeRepository)
 }
 
