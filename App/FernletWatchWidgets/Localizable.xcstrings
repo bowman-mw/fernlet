@@ -34,6 +34,12 @@
             "value" : "%@ dort"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está dormindo"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ va bien"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está bem"
           }
         },
         "vi" : {
@@ -128,6 +140,12 @@
             "value" : "%@ se repose"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está descansando"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -173,6 +191,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ rayonne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está ótimo"
           }
         },
         "vi" : {
@@ -222,6 +246,12 @@
             "value" : "%@ est fatigué"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está cansado"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -267,6 +297,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ ne se sent pas bien"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ não está se sentindo bem"
           }
         },
         "vi" : {
@@ -322,6 +358,12 @@
             "value" : "%1$lld sur %2$lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld de %2$lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -367,6 +409,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Environ %lld min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerca de %lld min"
           }
         },
         "vi" : {
@@ -416,6 +464,12 @@
             "value" : "Ajouter une bouteille d’eau"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adicionar uma garrafa de água"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -460,6 +514,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ajoute une bouteille d’eau au journal Fernlet d’aujourd’hui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adiciona uma garrafa de água ao registro de hoje no Fernlet."
           }
         },
         "vi" : {
@@ -509,6 +569,12 @@
             "value" : "Endormi"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dormindo"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -554,6 +620,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Respirer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respirar"
           }
         },
         "vi" : {
@@ -603,6 +675,12 @@
             "value" : "Terminé aujourd’hui"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Concluído hoje"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -647,6 +725,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter une bouteille d’eau"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar uma garrafa de água"
           }
         },
         "vi" : {
@@ -696,6 +780,12 @@
             "value" : "Prochain entraî­nement"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Próximo treino"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -741,6 +831,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun entraî­nement prêt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum treino pronto"
           }
         },
         "vi" : {
@@ -790,6 +886,12 @@
             "value" : "Ça va"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bem"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -834,6 +936,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvre la respi­ration lente sur ta montre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre a respi­ração lenta no seu relógio."
           }
         },
         "vi" : {
@@ -883,6 +991,12 @@
             "value" : "Jour de repos"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dia de descanso"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -928,6 +1042,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Au repos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansando"
           }
         },
         "vi" : {
@@ -983,6 +1103,12 @@
             "value" : "Série %1$lld sur %2$lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série %1$lld de %2$lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1028,6 +1154,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Malade"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doente"
           }
         },
         "vi" : {
@@ -1077,6 +1209,12 @@
             "value" : "En pleine forme"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ótimo"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1122,6 +1260,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fatigué"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cansado"
           }
         },
         "vi" : {
@@ -1171,6 +1315,12 @@
             "value" : "Eau"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Água"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1218,6 +1368,12 @@
             "value" : "Détente du soir"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hora de desacelerar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1263,6 +1419,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Entraî­nement"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Treino"
           }
         },
         "vi" : {
@@ -1314,6 +1476,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
@@ -1497,6 +1665,34 @@
                     "stringUnit" : {
                       "state" : "needs_review",
                       "value" : "%arg bouteilles"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld de %#@count1@"
+          },
+          "substitutions" : {
+            "count1" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg garrafa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg garrafas"
                     }
                   }
                 }

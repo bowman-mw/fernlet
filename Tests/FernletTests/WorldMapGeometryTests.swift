@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import MapKit
 import Testing
 import WorldMapStore
 @testable import Fernlet
@@ -118,19 +119,31 @@ struct WorldMapGeometryTests {
         #expect(Polyline([start, end]).samples(every: 0.0001).count <= Polyline.maxSamples)
     }
 
-    /// Owner 2026-12-16: at an airport the map zooms out further, to watch the planes; everywhere else, and flying or
-    /// in a decoy, Home's own range.
+    /// Owner 2026-12-16: at an airport the map zooms out further, to watch the planes, as far as the fog still draws (owner
+    /// 2027-01-01); everywhere else, and flying or in a decoy, Home's own range.
     @Test func theMapZoomsOutFurtherOnlyAtAnAirport() {
+        func farthest(at current: String? = nil, landedAt layover: String? = nil, fog: Double = 13_000, flying: Bool = false, decoy: Bool = false) -> Double {
+            WorldAirportZoom.farthest(currentAirport: current, layoverAirport: layover, fogFarthest: fog, isFlying: flying, isDecoy: decoy)
+        }
         let home = WorldCamera.distanceRange.upperBound
-        #expect(WorldAirportZoom.farthest(currentAirport: "PDX", layoverAirport: nil, isFlying: false, isDecoy: false)
-            == WorldCamera.airportFarthest)
-        #expect(WorldAirportZoom.farthest(currentAirport: nil, layoverAirport: "LHR", isFlying: false, isDecoy: false)
-            == WorldCamera.airportFarthest)
-        #expect(WorldAirportZoom.farthest(currentAirport: nil, layoverAirport: nil, isFlying: false, isDecoy: false) == home)
-        #expect(WorldAirportZoom.farthest(currentAirport: "PDX", layoverAirport: nil, isFlying: true, isDecoy: false) == home)
-        #expect(WorldAirportZoom.farthest(currentAirport: "PDX", layoverAirport: nil, isFlying: false, isDecoy: true) == home)
+        #expect(farthest(at: "PDX") == 13_000 && farthest(landedAt: "LHR") == 13_000)
+        #expect(farthest(at: "PDX", fog: 5_000) == home, "never nearer than Home's own range")
+        #expect(farthest() == home && farthest(at: "PDX", flying: true) == home && farthest(at: "PDX", decoy: true) == home)
         #expect(WorldCamera.airportFarthest > home)
         #expect(WorldCamera(center: Self.places[0], distance: 1_000_000).distance == WorldCamera.airportFarthest)
+    }
+
+    /// MapKit keeps the zoom level a range came to where the map stood when it was set, so a map that has since reached the
+    /// person sets it again; one the person dragged away does not.
+    @MainActor @Test func theZoomRangeIsSetAgainWhereTheMapArrives() {
+        #expect(AppleMapGeometry.isRangeStale(setAt: nil, centre: 21.3, follows: true), "set before the map had a size")
+        #expect(AppleMapGeometry.isRangeStale(setAt: 37.4, centre: 21.3, follows: true))
+        #expect(AppleMapGeometry.isRangeStale(setAt: -1, centre: 1, follows: true))
+        #expect(!AppleMapGeometry.isRangeStale(setAt: 21.3, centre: 21.6, follows: true), "a walk or a short drive")
+        #expect(!AppleMapGeometry.isRangeStale(setAt: 37.4, centre: 21.3, follows: false), "dragged away")
+        #expect(!AppleMapGeometry.isRangeStale(setAt: nil, centre: .nan, follows: true))
+        let range = AppleMapGeometry.zoomRange(farthest: 12_000)
+        #expect(range?.maxCenterCoordinateDistance == 12_000 && range?.minCenterCoordinateDistance == WorldCamera.distanceRange.lowerBound)
     }
 
     @Test func theCameraClampsItsHeightAndCountsItsOwnMoves() {

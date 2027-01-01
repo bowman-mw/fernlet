@@ -14,6 +14,10 @@
 //   check land FILE.pack ...                          opens land files, unpacks everything, prints each one's "decoded sha256":
 //                                                      the line build_land_region.py --check prints for the same file
 //
+//   check high-points WorldAtlas.pack KNOWN.tsv FILE.pack ...
+//                                                      what build_high_points.py works from: each state's highest named peak, and
+//                                                      the peaks near each known high point
+//
 // It never prints the edition's key, folder or file names.
 import CryptoKit
 import Foundation
@@ -212,6 +216,56 @@ import Foundation
         print("decoded sha256", digest)
     }
 
+    /// How near a state's edge a peak may stand before the atlas's thinned outline can put it in the wrong state, in metres.
+    static let edgeDoubt = 2_000.0
+    /// How near a known high point's place its peak may stand: 3 km, or 15 km under the same name.
+    static let nearKnown = (metres: 3_000.0, sameName: 15_000.0)
+
+    /// One named peak with its place.
+    struct NamedPeak {
+        let peak: WorldLandRegion.Peak
+        let point: GeoPoint
+
+        var fields: [String] {
+            [String(peak.metres), String(format: "%.5f", point.latitude), String(format: "%.5f", point.longitude), peak.name.local,
+             peak.name.english ?? "", peak.name.spanish ?? ""]
+        }
+    }
+
+    /// Prints, tab separated: "inside" and "touching" with a state's token and its highest peak (the first counts only peaks
+    /// ``edgeDoubt`` inside it, the second every peak that near it), and "known" with a line of KNOWN.tsv and a peak near it.
+    static func highPoints(_ paths: [String]) throws {
+        let atlas = try WorldAtlas(data: Data(contentsOf: URL(fileURLWithPath: paths[0])))
+        let known = try String(contentsOfFile: paths[1], encoding: .utf8).split(separator: "\n").compactMap { line -> (token: String, name: String, point: GeoPoint)? in
+            let cells = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            guard cells.count == 5, let latitude = Double(cells[3]), let longitude = Double(cells[4]) else { return nil }
+            return (cells[0], cells[1], GeoPoint(latitude, longitude))
+        }
+        var inside: [String: NamedPeak] = [:], touching: [String: NamedPeak] = [:]
+        for path in paths.dropFirst(2) {
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)), let region = try? WorldLandRegion(data: data) else { fail("\(path) cannot be read") }
+            let square = known.filter { region.south - 1...region.south + 6 ~= Int($0.point.latitude) && region.west - 2...region.west + 7 ~= Int($0.point.longitude) }
+            for peak in region.peaks {
+                let one = NamedPeak(peak: peak, point: region.point(of: peak.place))
+                var states = Set<String>()
+                for turn in 0..<9 {
+                    let angle = Double(turn) * .pi / 4, away = turn == 8 ? 0 : edgeDoubt
+                    if let token = atlas.admin1Group(at: one.point.offset(east: cos(angle) * away, north: sin(angle) * away))?.token { states.insert(token) }
+                }
+                if states.count == 1, let only = states.first, peak.metres > inside[only]?.peak.metres ?? .min { inside[only] = one }
+                for state in states where peak.metres > touching[state]?.peak.metres ?? .min { touching[state] = one }
+                for entry in square {
+                    let isNamed = [peak.name.local, peak.name.english].contains { $0?.lowercased() == entry.name.lowercased() }
+                    guard one.point.distance(to: entry.point) <= (isNamed ? nearKnown.sameName : nearKnown.metres) else { continue }
+                    print((["known", entry.token] + one.fields).joined(separator: "\t"))
+                }
+            }
+        }
+        for (label, found) in [("inside", inside), ("touching", touching)] {
+            for (token, one) in found { print(([label, token] + one.fields).joined(separator: "\t")) }
+        }
+    }
+
     static func main() throws {
         let a = Array(CommandLine.arguments.dropFirst())
         if a.first == "regions", a.count > 1 { regions(Array(a.dropFirst())) }
@@ -220,6 +274,7 @@ import Foundation
         else if a.first == "heights", a.count >= 2 { try heights(a[1], every: a.count > 2 ? max(1, Int(a[2]) ?? 1) : 1) }
         else if a.first == "topo", a.count >= 2 { try topo(Array(a.dropFirst())) }
         else if a.first == "land", a.count >= 2 { land(Array(a.dropFirst())) }
-        else { fail("usage: check regions FILE... | check edition OUT PACKS [EVERY] | check topo-edition OUT PACKS | check heights WorldHeights.pack [EVERY] | check topo FILE... | check land FILE...") }
+        else if a.first == "high-points", a.count >= 4 { try highPoints(Array(a.dropFirst())) }
+        else { fail("usage: check regions FILE... | check edition OUT PACKS [EVERY] | check topo-edition OUT PACKS | check heights WorldHeights.pack [EVERY] | check topo FILE... | check land FILE... | check high-points ATLAS KNOWN FILE...") }
     }
 }

@@ -172,7 +172,7 @@ enum WorldAtlasMapDemo {
                                 countryCount: Set(cities.map(\.countryCode)).count, liftedCells: cells,
                                 start: cityPoints.first, shore: shore, rivers: UITestSupport.worldViewRivers,
                                 roads: atlas.map { WorldDrawnRoads(atlas: $0, regions: UITestSupport.worldViewRivers) },
-                                heights: heights, land: land)
+                                heights: heights, land: land, highPoints: { WorldHeightShelf.highPoints() })
     }
 
     /// The airports of the demo flights: found ones first, then the ones only flown through.

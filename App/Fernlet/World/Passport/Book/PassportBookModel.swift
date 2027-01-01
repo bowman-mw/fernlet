@@ -199,7 +199,7 @@ nonisolated enum PassportBookDates {
         let day = parts.day ?? 1
         switch language {
         case .english, .vietnamese: return "\(day) \(months[month])"
-        case .spanish: return "\(day) de \(months[month])"
+        case .spanish, .portuguese: return "\(day) de \(months[month])"
         case .german: return "\(day). \(months[month])"
         case .french: return "\(PassportDates.frenchDay(day)) \(months[month])"
         case .chinese: return "\(months[month])\(day)日"

@@ -39,9 +39,12 @@ nonisolated struct WorldViewContent: Sendable {
     /// The bundled heights overview its land is coloured and shaded from, or nil to draw the land as it always was
     /// (``WorldHeightsFeature`` off, or no pack). Public data that ships in the app, so a decoy draws from it too.
     var heights: WorldHeightOverview?
-    /// The downloaded land files with the heights read from them, for the closest zooms' slopes, the parks and the peaks;
+    /// The downloaded land files with the heights read from them, for the closest zooms' slopes and the parks;
     /// nil with none on the phone, in a decoy, and with ``WorldHeightsFeature`` off. Only the picture reads them.
     var land: WorldViewLandFiles?
+    /// Reads the list of each state's highest peak, off the main actor; nil with ``WorldHeightsFeature`` off, or no list.
+    /// Public data that ships in the app, so a decoy shows the same peaks.
+    var highPoints: @Sendable () -> WorldHighPoints? = { nil }
 
     /// Nothing at all: no atlas, no cities, no fog.
     static let empty = WorldViewContent(atlas: nil, pins: [], cityCount: 0, countryCount: 0, liftedCells: [], start: nil)
@@ -81,6 +84,7 @@ extension WorldViewContent {
         content.roads = fog.atlas.drawnRoads
         content.heights = WorldHeightsFeature.isOn ? fog.atlas.openedHeights : nil
         content.land = WorldViewLandFiles.live(fog.atlas)
+        content.highPoints = { WorldHeightShelf.highPoints() }
         content.wornWays = decoy ? [:] : store.wornYourWorldTallies()
         content.wornToday = WornDay.number(for: Date())
         return content
@@ -98,7 +102,7 @@ nonisolated enum WorldViewNames {
         switch language {
         case .spanish: names.spanish.isEmpty ? names.english : names.spanish
         case .french: names.french.isEmpty ? names.english : names.french
-        case .english, .german, .chinese, .vietnamese: names.english
+        case .english, .german, .chinese, .vietnamese, .portuguese: names.english
         }
     }
 

@@ -8,8 +8,8 @@ import WorldMapStore
 @testable import Fernlet
 
 /// Your world close in, over a downloaded land file (heights build plan, step 7): the hexes' looks from its heights,
-/// park green, which peaks and park names stand at each zoom, whose name they carry, and the promise that with the
-/// switch off, or no land file, the page draws and reads what it always has.
+/// park green, and the promise that with the switch off, or no land file, the page draws and reads what it always has. Its
+/// peaks are ``WorldViewPeakTests``'.
 @MainActor
 struct WorldViewLandTests {
     private typealias File = WorldLandTestFile
@@ -38,8 +38,7 @@ struct WorldViewLandTests {
     }
 
     private static func land(_ regions: [WorldLandRegion], overview: WorldHeightOverview? = nil) -> WorldViewLand {
-        WorldViewLand(field: WorldHeightField(overview: overview, regions: regions), parks: WorldParkIndex(regions: regions),
-                      plans: WorldViewLandPlan.all(regions: regions, cities: [:], flights: .none))
+        WorldViewLand(field: WorldHeightField(overview: overview, regions: regions), parks: WorldParkIndex(regions: regions))
     }
 
     private static func camera(_ centre: GeoPoint, zoom: Double) -> WorldViewCamera {
@@ -125,7 +124,7 @@ struct WorldViewLandTests {
     /// With no land the drawing is step 4's own, at every close zoom; with no heights either, the map as it always was.
     @Test func withNoLandTheDrawingIsUnchanged() throws {
         let overview = try Self.overview(), none = Self.land([], overview: overview)
-        #expect(none.plans.isEmpty && none.parks.isEmpty)
+        #expect(none.parks.isEmpty)
         for zoom in [3, 4.8] {
             let camera = Self.camera(Self.inside, zoom: zoom)
             let before = Self.draw(camera, heights: overview, land: nil), after = Self.draw(camera, heights: overview, land: none)
@@ -163,127 +162,5 @@ struct WorldViewLandTests {
         atlas.mapLand = [try Self.sample()]
         atlas.mapLand = []
         #expect(atlas.mapLandChange == before + 2)
-    }
-
-    // MARK: Peaks and parks
-
-    private static func mark(_ name: String, _ kind: WorldViewLandMark.Kind = .peak, east: Double, south: Double, step: Int) -> WorldViewLandMark {
-        let scale = AtlasZoomLevel.pointsPerMercatorUnit(atZoom: Double(step) / 4)
-        return WorldViewLandMark(id: name, kind: kind, name: name, x: 0.2 + east / scale, y: 0.4 + south / scale, drop: 0, variant: 0)
-    }
-
-    /// Peaks come highest first and parks national first, then largest; a park with no name, or whose label is in another
-    /// file, is never named.
-    @Test func peaksAndParksComeInTheirOrder() throws {
-        let region = try Self.sample()
-        let peaks = WorldViewLandMarks.peaks(of: [region], language: .english), parks = WorldViewLandMarks.parks(of: [region], language: .english)
-        #expect(peaks.count == 4 && peaks.first?.name == "High Peak")
-        #expect(parks.count <= region.parks.filter { $0.holdsLabel && !$0.name.local.isEmpty }.count && parks.first?.mark.name == region.parks[0].name.english ?? region.parks[0].name.local)
-        #expect(Set(peaks.map(\.id) + parks.map(\.mark.id)).count == peaks.count + parks.count)
-    }
-
-    /// The higher of two peaks too near each other stays; zooming in brings the lower one back.
-    @Test func theHigherPeakStaysAndZoomingInBringsTheOther() {
-        let step = 16, high = Self.mark("High", east: 0, south: 0, step: step)
-        let near = Self.mark("Near", east: 70, south: 30, step: step), far = Self.mark("Far", east: 140, south: 0, step: step)
-        let plan = { (step: Int) in Set(WorldViewLandPlan(step: step, peaks: [high, near, far], parks: [], cities: nil, flights: .none).marks.map(\.name)) }
-        #expect(plan(16) == ["High", "Far"])
-        #expect(plan(19) == ["High", "Near", "Far"])
-        #expect(!WorldViewLandPlan.showsNames(at: 13) && WorldViewLandPlan.showsNames(at: 14))
-        #expect(WorldViewLandPlan.step(of: 3.49) == 13 && WorldViewLandPlan.step(of: 4.8) == WorldViewLandPlan.steps.upperBound)
-    }
-
-    /// A park too small on the map has no name, one that covers enough hexes has, and a peak under its plate gives way.
-    @Test func aParkIsNamedOnceItIsLargeEnough() {
-        let step = 19, detail = AtlasZoomDetail(zoom: 4.75), hex = WorldViewLandPlan.hexArea(of: detail, at: 0.4)
-        let park = Self.mark("Park", .park, east: 0, south: 0, step: step), peak = Self.mark("Peak", east: 4, south: 4, step: step)
-        let plan = { (hexes: Double) in
-            WorldViewLandPlan(step: step, peaks: [peak], parks: [.init(mark: park, squareMetres: hexes * hex)], cities: nil, flights: .none).marks.map(\.name)
-        }
-        #expect(plan(7) == ["Peak"] && plan(9) == ["Park"])
-    }
-
-    /// At City, where mountains carry no names, a range as full of peaks as the Rockies shows about ten to a screen.
-    @Test func cityShowsAFewMountainsOnly() {
-        let step = 12, camera = Self.camera(WebMercator.geo(x: 0.2, y: 0.4), zoom: 3), screen = CGRect(origin: .zero, size: Self.phone)
-        // Bounded: a peak every 20 points over two screens, in a scattered order of height.
-        let peaks = (0..<3_600).map { number -> WorldViewLandMark in
-            let place = number * 1_777 % 3_600
-            return Self.mark("\(place)", east: Double(place % 40) * 20 - 400, south: Double(place / 40) * 20 - 900, step: step)
-        }
-        let plan = WorldViewLandPlan(step: step, peaks: peaks, parks: [], cities: nil, flights: .none)
-        let onScreen = plan.marks.filter { screen.contains(camera.screenPoint(x: $0.x, y: $0.y)) }.count
-        #expect((8...32).contains(onScreen), "\(onScreen) mountains")
-    }
-
-    /// Every mark the plan has on a screen is drawn, however many stand just outside it.
-    @Test func everyMarkOnTheScreenIsDrawn() {
-        let step = 12, camera = Self.camera(WebMercator.geo(x: 0.2, y: 0.4), zoom: 3)
-        // Bounded: a field of mountains nine screens large, each clear of the next.
-        let peaks = (-9...9).flatMap { column in
-            (-19...19).map { row in Self.mark("\(column).\(row)", east: Double(column) * 100, south: Double(row) * 88, step: step) }
-        }
-        let plan = WorldViewLandPlan(step: step, peaks: peaks, parks: [], cities: nil, flights: .none)
-        let shown = Set(plan.marks(on: camera).map(\.id)), screen = CGRect(origin: .zero, size: Self.phone)
-        let onScreen = plan.marks.filter { screen.contains(camera.screenPoint(x: $0.x, y: $0.y)) }
-        #expect(plan.marks.count == peaks.count && onScreen.count > 30)
-        #expect(onScreen.allSatisfy { shown.contains($0.id) })
-    }
-
-    /// Every mark on every step keeps clear of the others.
-    @Test func noTwoMarksCoverEachOther() throws {
-        for (step, plan) in WorldViewLandPlan.all(regions: [try Self.sample()], cities: [:], flights: .none) {
-            let scale = AtlasZoomLevel.pointsPerMercatorUnit(atZoom: Double(step) / 4), marks = plan.marks
-            let rects = marks.map { mark in
-                let point = CGPoint(x: mark.x * scale, y: mark.y * scale)
-                return mark.kind == .park ? WorldViewLandMarks.parkRect(mark.name, at: point, drop: mark.drop)
-                    : WorldViewLandMarks.peakRect(mark.name, at: point, named: WorldViewLandPlan.showsNames(at: step))
-            }
-            for one in rects.indices {
-                for other in rects.indices where other > one { #expect(!rects[one].intersects(rects[other]), "step \(step)") }
-            }
-        }
-    }
-
-    /// The English or Spanish name where the file has it and the phone's language asks for it, else the local one.
-    @Test func namesFollowTheLanguage() throws {
-        let fuji = try Self.sample().peaks[1].name
-        #expect(WorldViewNames.pick(fuji, in: .spanish) == "Monte Fuji")
-        #expect(WorldViewNames.pick(fuji, in: .english) == "富士山")
-        #expect(WorldViewCopy.peakSpoken("Longs Peak") == "Longs Peak, mountain")
-        #expect(WorldViewCopy.parkSpoken("Hixon Forest") == "Hixon Forest, park")
-    }
-
-    /// A long park name takes as many even lines as it needs, whole; a short one stays on one; one no plate can hold is cut.
-    @Test func longParkNamesTakeMoreLines() {
-        #expect(WorldViewLandMarks.parkLines("Hixon Forest") == ["Hixon Forest"])
-        #expect(WorldViewLandMarks.parkLines("Rocky Mountain National Park") == ["Rocky Mountain", "National Park"])
-        let refuge = "Upper Mississippi River National Wildlife and Fish Refuge", lines = WorldViewLandMarks.parkLines(refuge)
-        #expect(lines.count > 2 && lines.count <= WorldViewLandMarks.maxParkLines && lines.joined(separator: " ") == refuge)
-        let endless = WorldViewLandMarks.parkLines(Array(repeating: "Wilderness", count: 25).joined(separator: " "))
-        #expect(endless.count == WorldViewLandMarks.maxParkLines && endless.last?.hasSuffix("…") == true)
-        #expect(WorldViewLandMarks.parkLines(String(repeating: "a", count: 90)).first?.hasSuffix("…") == true)
-        #expect(WorldViewLandMarks.parkLines("").count == 1)
-    }
-
-    /// In a park whose name stands off screen, the name comes onto the screen and nothing lies under it.
-    @Test func theParkRoundTheMiddleKeepsItsNameOnScreen() throws {
-        let region = try Self.sample(), model = WorldViewModel()
-        let camera = Self.camera(GeoPoint(40.75, -109.4), zoom: 4.8), files = Self.files([region])
-        let land = WorldViewLand(field: files.field, parks: WorldParkIndex(regions: [region]), plans: [:])
-        let found = try #require(land.parks.namedPark(at: camera.centre))
-        let mark = WorldViewLandMarks.mark(.park, 0, found.park.name, at: found.park.label, in: region, variant: 0, .english)
-        let insets = EdgeInsets(top: 116, leading: 14, bottom: 220, trailing: 14)
-        let plan = try #require(WorldViewLandPlan.all(regions: [region], cities: [:], flights: .none)[19])
-        let shown = WorldViewLandShown(plan: plan, camera: camera, centrePark: mark, insets: insets)
-        let plate = try #require(shown.parks.first { $0.id == mark.id })
-        #expect(CGRect(origin: .zero, size: Self.phone).contains(plate.point))
-        model.readCentrePark(camera)
-        #expect(model.centrePark == nil, "no land, no park")
-    }
-
-    /// The four mountains are drawn.
-    @Test func everyMountainHasItsArt() {
-        #expect(WorldViewMountainArt.images.count == WorldViewLandMarks.variants)
     }
 }

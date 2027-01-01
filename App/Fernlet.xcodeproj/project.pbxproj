@@ -859,6 +859,7 @@
 				"es-MX",
 				fr,
 				"fr-CA",
+				"pt-BR",
 				vi,
 				"zh-Hans",
 			);

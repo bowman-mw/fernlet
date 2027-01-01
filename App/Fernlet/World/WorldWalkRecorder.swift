@@ -355,7 +355,7 @@ final class WorldWalkRecorder {
         return metres / seconds >= runningSpeed ? .run : .walk
     }
 
-    /// Drops the walk without keeping anything (a decoy opening mid-walk).
+    /// Drops the walk without keeping anything (a decoy opening or closing mid-walk, or Delete everything).
     func cancel() {
         started = nil
         points = []

@@ -22,6 +22,12 @@
             "value" : "%1$@ %2$@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Retour : %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ para voltar"
           }
         },
         "vi" : {
@@ -116,6 +128,12 @@
             "value" : "%@ par haltère"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ cada"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -146,6 +164,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@ · %2$@"
@@ -202,6 +226,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld bpm · cible %2$lld–%3$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld bpm · meta %2$lld–%3$lld"
           }
         },
         "vi" : {
@@ -329,6 +359,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercício"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld exercícios"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -370,6 +418,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld min"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld min"
@@ -426,6 +480,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld sur %2$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld de %2$lld"
           }
         },
         "vi" : {
@@ -541,6 +601,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld rep."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -649,6 +727,24 @@
           }
         },
         "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld série"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld séries"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -791,6 +887,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld treino está esperando neste relógio."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld treinos estão esperando neste relógio."
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -821,6 +935,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+15 s"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "+15 s"
@@ -873,6 +993,12 @@
             "value" : "Ajouter une bouteille d’eau"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adicionar uma garrafa de água"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -918,6 +1044,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "1 minute de repos ajoutée."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 minuto de descanso adicio­nado."
           }
         },
         "vi" : {
@@ -967,6 +1099,12 @@
             "value" : "Presque"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quase"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1011,6 +1149,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "N’importe quoi : un coin du plafond, la lumière sur ta main."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qualquer coisa: um canto do teto, a luz na sua mão."
           }
         },
         "vi" : {
@@ -1060,6 +1204,12 @@
             "value" : "À la maison"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Em casa"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1104,6 +1254,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Retour"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voltar"
           }
         },
         "vi" : {
@@ -1153,6 +1309,12 @@
             "value" : "De retour au départ"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De volta ao início"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1198,6 +1360,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Retour au départ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voltar ao início"
           }
         },
         "vi" : {
@@ -1247,6 +1415,12 @@
             "value" : "À peine bougé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mal saiu do lugar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1291,6 +1465,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Commencer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Começar"
           }
         },
         "vi" : {
@@ -1339,6 +1519,12 @@
             "value" : "Recommencer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Começar de novo"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1383,6 +1569,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Respirer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respirar"
           }
         },
         "vi" : {
@@ -1432,6 +1624,12 @@
             "value" : "Propre"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Limpa"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1477,6 +1675,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Suite sur l’iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continua no iPhone"
           }
         },
         "vi" : {
@@ -1526,6 +1730,12 @@
             "value" : "Suite sur l’Apple Watch"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuando no Apple Watch"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1571,6 +1781,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Faire maintenant"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fazer agora"
           }
         },
         "vi" : {
@@ -1619,6 +1835,12 @@
             "value" : "Terminé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1665,6 +1887,12 @@
             "value" : "Dégressive terminée"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drop feito"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1709,6 +1937,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Série terminée"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série feita"
           }
         },
         "vi" : {
@@ -1824,6 +2058,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Drop set, %lld rep."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Drop set, %lld reps"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1871,6 +2123,12 @@
             "value" : "Dégressive, jusqu’à l’échec"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drop set, até a falha"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1915,6 +2173,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Facile"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fácil"
           }
         },
         "vi" : {
@@ -1970,6 +2234,12 @@
             "value" : "Rythme facile"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo leve"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2014,6 +2284,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Effort · %lld sur 10"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esforço · %lld de 10"
           }
         },
         "vi" : {
@@ -2062,6 +2338,12 @@
             "value" : "Terminer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Concluir"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2108,6 +2390,12 @@
             "value" : "Terminer cette séance?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encerrar esta sessão?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2152,6 +2440,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Terminer sans noter"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encerrar sem registrar"
           }
         },
         "vi" : {
@@ -2201,6 +2495,12 @@
             "value" : "Terminer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encerrar treino"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2245,6 +2545,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Même l’intérieur de ta bouche, ça compte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Até o gosto de dentro da boca vale."
           }
         },
         "vi" : {
@@ -2293,6 +2599,12 @@
             "value" : "Exercices"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exercícios"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2337,6 +2649,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Même à peine perceptible : l’air lui-même a une odeur, si tu la laisses venir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pode ser bem sutil. O próprio ar tem um cheiro, se você deixar."
           }
         },
         "vi" : {
@@ -2386,6 +2704,12 @@
             "value" : "Humeur"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sentimento"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2427,6 +2751,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet"
@@ -2479,6 +2809,12 @@
             "value" : "Fernlet ajoutera cet entraî­nement à ton historique et à Santé quand ton iPhone se reconnectera."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet vai adicionar este treino ao seu histórico e ao Saúde quando o iPhone se reconectar."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2524,6 +2860,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet ajoutera cet entraî­nement à ton historique quand ton iPhone se reconnectera."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet vai adicionar este treino ao seu histórico quando o iPhone se reconectar."
           }
         },
         "vi" : {
@@ -2579,6 +2921,12 @@
             "value" : "Terminer plus tôt"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar antes"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2623,6 +2971,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Terminer l’entraî­nement"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Concluir treino"
           }
         },
         "vi" : {
@@ -2671,6 +3025,12 @@
             "value" : "Place-toi"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fique em posição"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2715,6 +3075,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bien"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bom"
           }
         },
         "vi" : {
@@ -2763,6 +3129,12 @@
             "value" : "Ancrage"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ancoragem"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2808,6 +3180,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "À mi-chemin"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Até a metade"
           }
         },
         "vi" : {
@@ -2863,6 +3241,12 @@
             "value" : "Rythme intense"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo intenso"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2914,6 +3298,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fréquence cardiaque %1$lld, cible de %2$lld à %3$lld, %4$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Frequên­cia cardí­aca %1$lld, meta de %2$lld a %3$lld, %4$@"
           }
         },
         "vi" : {
@@ -2969,6 +3359,12 @@
             "value" : "Fréquence cardiaque un peu élevée."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Frequên­cia cardí­aca um pouco alta."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3022,6 +3418,12 @@
             "value" : "Fréquence cardiaque un peu basse."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Frequên­cia cardí­aca um pouco baixa."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3067,6 +3469,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Retiens"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segure"
           }
         },
         "vi" : {
@@ -3122,6 +3530,12 @@
             "value" : "C’était comment?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como foi?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3167,6 +3581,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Rép. %lld est-elle allée?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Até onde foi a repetição %lld?"
           }
         },
         "vi" : {
@@ -3216,6 +3636,12 @@
             "value" : "Entraî­nement difficile?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qual foi a intensi­dade do treino?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3260,6 +3686,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Et la dernière rép.?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como foi a última repetição?"
           }
         },
         "vi" : {
@@ -3308,6 +3740,12 @@
             "value" : "Comment ça va aujourd’hui?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como está sendo o dia?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3354,6 +3792,12 @@
             "value" : "Continuer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3398,6 +3842,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Côté gauche"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lado esquerdo"
           }
         },
         "vi" : {
@@ -3447,6 +3897,12 @@
             "value" : "Position désactivée"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locali­zação desativada"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3491,6 +3947,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Noter une bouteille d’eau"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar uma garrafa de água"
           }
         },
         "vi" : {
@@ -3540,6 +4002,12 @@
             "value" : "Noté"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3585,6 +4053,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Carte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapa"
           }
         },
         "vi" : {
@@ -3634,6 +4108,12 @@
             "value" : "Options de carte"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opções do mapa"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3678,6 +4158,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Essai maximal : demande à quelqu’un de t’assister ou utilise des barres de sécurité, et arrête si ta technique se dégrade. Raté? Mets les rép. à 0 et le reste est passé."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tentativa de carga máxima: use um ajudante ou as barras de segurança, e pare se a execução desandar. Não subiu? Defina as reps como 0, e as demais são puladas."
           }
         },
         "vi" : {
@@ -3727,6 +4213,12 @@
             "value" : "Ratée"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falhou"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3773,6 +4265,12 @@
             "value" : "Proche ou lointain : un bourdonnement dans les murs, un oiseau, ta propre respi­ration."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perto ou longe: um zumbido nas paredes, um pássaro, a sua respi­ração."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3817,6 +4315,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "À venir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A seguir"
           }
         },
         "vi" : {
@@ -3866,6 +4370,12 @@
             "value" : "Page suivante"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Próxima página"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -3910,6 +4420,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Beau travail"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muito bem"
           }
         },
         "vi" : {
@@ -3959,6 +4475,12 @@
             "value" : "Pas de carte des rues ici. Ton tracé fonctionne toujours."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sem mapa de ruas aqui. Seu trajeto ainda funciona."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4004,6 +4526,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aucun entraî­nement prêt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum treino pronto"
           }
         },
         "vi" : {
@@ -4053,6 +4581,12 @@
             "value" : "Plus tard"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agora não"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4098,6 +4632,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Rien n’est supprimé"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nada é apagado"
           }
         },
         "vi" : {
@@ -4146,6 +4686,12 @@
             "value" : "Remarque cinq choses que tu vois"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perceba cinco coisas que pode ver"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4190,6 +4736,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Remarque quatre choses que tu peux toucher"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perceba quatro coisas que pode tocar"
           }
         },
         "vi" : {
@@ -4238,6 +4790,12 @@
             "value" : "Remarque une chose que tu goûtes"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perceba uma coisa que pode saborear"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4284,6 +4842,12 @@
             "value" : "Remarque trois choses que tu entends"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perceba três coisas que pode ouvir"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4328,6 +4892,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Remarque deux odeurs autour de toi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perceba duas coisas que pode cheirar"
           }
         },
         "vi" : {
@@ -4377,6 +4947,12 @@
             "value" : "En cours"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agora"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4418,6 +4994,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OK"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "OK"
@@ -4470,6 +5052,12 @@
             "value" : "Hors tracé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fora do seu trajeto"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4517,6 +5105,12 @@
             "value" : "En route vers ton iPhone."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A caminho do seu iPhone."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4562,6 +5156,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Sur ton iPhone, touche « Garder pour plus tard » sur l’entraî­nement d’aujourd’hui, et il apparaîtra ici."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No iPhone, toque em “Guardar para depois” no treino de hoje, e ele aparece aqui."
           }
         },
         "vi" : {
@@ -4617,6 +5217,12 @@
             "value" : "Pause"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pausar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4670,6 +5276,12 @@
             "value" : "En pause"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Em pausa"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4715,6 +5327,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Position exacte désactivée"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Locali­zação precisa desativada"
           }
         },
         "vi" : {
@@ -4764,6 +5382,12 @@
             "value" : "Page précédente"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Página anterior"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4809,6 +5433,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Reconnecte ton iPhone bientôt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reconecte seu iPhone logo"
           }
         },
         "vi" : {
@@ -4858,6 +5488,12 @@
             "value" : "Retirer une bouteille"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remover uma garrafa"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4904,6 +5540,12 @@
             "value" : "Rép."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reps"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -4948,6 +5590,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Repos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso"
           }
         },
         "vi" : {
@@ -4997,6 +5645,12 @@
             "value" : "Repos %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5042,6 +5696,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Encore 1 minute de repos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansar mais 1 minuto"
           }
         },
         "vi" : {
@@ -5090,6 +5750,12 @@
             "value" : "Reprendre"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retomar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5134,6 +5800,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Côté droit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lado direito"
           }
         },
         "vi" : {
@@ -5189,6 +5861,12 @@
             "value" : "Tour %1$lld sur %2$lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rodada %1$lld de %2$lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5233,6 +5911,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Enregis­trer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvar"
           }
         },
         "vi" : {
@@ -5282,6 +5966,12 @@
             "value" : "Enregistré sur l’Apple Watch"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvo no Apple Watch"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5327,6 +6017,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Enregistré dans Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvo no Fernlet"
           }
         },
         "vi" : {
@@ -5376,6 +6072,12 @@
             "value" : "Enregistré dans Fernlet et Santé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvo no Fernlet e no Saúde"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5421,6 +6123,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nouvel envoi vers ton iPhone…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enviando de novo ao iPhone…"
           }
         },
         "vi" : {
@@ -5473,6 +6181,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Série %1$lld sur %2$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série %1$lld de %2$lld"
           }
         },
         "vi" : {
@@ -5528,6 +6242,12 @@
             "value" : "Série %1$lld sur %2$lld, puis %3$@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série %1$lld de %2$lld, depois %3$@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5573,6 +6293,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Passer et terminer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular e concluir"
           }
         },
         "vi" : {
@@ -5628,6 +6354,12 @@
             "value" : "Passer le cardio"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular cardio"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5672,6 +6404,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Sans retour au calme"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular desaqueci­mento"
           }
         },
         "vi" : {
@@ -5720,6 +6458,12 @@
             "value" : "Passer la dégressive"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular drop"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5766,6 +6510,12 @@
             "value" : "Passer l’exercice"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular exercício"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5810,6 +6560,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Passer le repos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular descanso"
           }
         },
         "vi" : {
@@ -5859,6 +6615,12 @@
             "value" : "Passer cet exercice et terminer?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular este exercício e concluir?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5903,6 +6665,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Sans échauffement"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular aqueci­mento"
           }
         },
         "vi" : {
@@ -5958,6 +6726,12 @@
             "value" : "Sans séries d’échauffement"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pular aqueci­mento"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6003,6 +6777,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Passé"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pulado"
           }
         },
         "vi" : {
@@ -6052,6 +6832,12 @@
             "value" : "Lente"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lenta"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6096,6 +6882,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Respiration lente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respi­ração lenta"
           }
         },
         "vi" : {
@@ -6144,6 +6936,12 @@
             "value" : "Commencer"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Começar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6188,6 +6986,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Série suivante"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Começar próxima série"
           }
         },
         "vi" : {
@@ -6243,6 +7047,12 @@
             "value" : "Rythme régulier"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo constante"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6288,6 +7098,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Arrêter le retour"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parar de voltar"
           }
         },
         "vi" : {
@@ -6337,6 +7153,12 @@
             "value" : "Arrêter le tempo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parar cadência"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6382,6 +7204,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Transition %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transição %@"
           }
         },
         "vi" : {
@@ -6431,6 +7259,12 @@
             "value" : "Prends un repos plus long ou une charge plus légère, si tu veux."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanse mais ou use uma carga mais leve, se quiser."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6475,6 +7309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vas-y à ton rythme."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vá no seu ritmo."
           }
         },
         "vi" : {
@@ -6523,6 +7363,12 @@
             "value" : "Série test : autant de bonnes rép. que tu peux, en t’arrêtant quand il t’en reste 1 ou 2. Modifie les rép. quand tu as fini."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Série de teste: o máximo de boas repetições que você conseguir, parando com 1–2 de sobra. Edite as reps ao terminar."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6569,6 +7415,12 @@
             "value" : "C’est assez. Emporte le calme avec toi : il n’y a rien d’autre à faire."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Isso basta. Leve a calma com você. Não há mais nada a fazer."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6613,6 +7465,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Le tissu sur ton genou, le bord frais d’une table, tes deux mains."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O tecido no seu joelho, a borda fria de uma mesa, suas próprias mãos."
           }
         },
         "vi" : {
@@ -6740,6 +7598,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Cabe mais %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Cabem mais %lld."
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6787,6 +7663,12 @@
             "value" : "Cet exercice est noté comme passé. Ce que tu as fait avant est noté aussi."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este exercício fica registrado como pulado. O que você fez antes dele também fica registrado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6831,6 +7713,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aujourd’hui"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoje"
           }
         },
         "vi" : {
@@ -6926,6 +7814,12 @@
             "value" : "Difficile"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Difícil"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -6971,6 +7865,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Active-la pour Fernlet dans Réglages sur cette montre. Cet entraî­nement n’aura pas de distance."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ative para o Fernlet nos Ajustes deste relógio. Este treino não terá distância."
           }
         },
         "vi" : {
@@ -7020,6 +7920,12 @@
             "value" : "Tourne la couronne"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gire a Digital Crown"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7065,6 +7971,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mets Fernlet à jour"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atualizar o Fernlet"
           }
         },
         "vi" : {
@@ -7114,6 +8026,12 @@
             "value" : "Utiliser %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7161,6 +8079,12 @@
             "value" : "Utiliser le tempo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar cadência"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7206,6 +8130,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "En attente de ton iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esperando o iPhone"
           }
         },
         "vi" : {
@@ -7261,6 +8191,12 @@
             "value" : "Échauffement %1$lld sur %2$lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aqueci­mento %1$lld de %2$lld"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7305,6 +8241,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Eau"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Água"
           }
         },
         "vi" : {
@@ -7354,6 +8296,12 @@
             "value" : "Poids"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Peso"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7399,6 +8347,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu es ici, direction %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você está aqui, de frente para o %@."
           }
         },
         "vi" : {
@@ -7454,6 +8408,12 @@
             "value" : "Tu es ici, direction %1$@. Distance parcourue : %2$@."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você está aqui, de frente para o %1$@. %2$@ até agora."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7499,6 +8459,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu es ici."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você está aqui."
           }
         },
         "vi" : {
@@ -7548,6 +8514,12 @@
             "value" : "Tu es ici. Distance parcourue : %1$@."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você está aqui. %@ até agora."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7595,6 +8567,12 @@
             "value" : "Tu as repris l’entraî­nement sur ton iPhone, alors ce que cette montre a enregistré ensuite n’est pas utilisé."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você continuou no iPhone, então o que este relógio registrou depois disso não é usado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7639,6 +8617,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu es ici."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Você está aqui."
           }
         },
         "vi" : {
@@ -7688,6 +8672,12 @@
             "value" : "Ta fréquence cardiaque reste élevée"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sua frequên­cia cardí­aca continua alta"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7733,6 +8723,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton iPhone a une version plus récente. Mets Fernlet à jour sur cette montre pour continuer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu iPhone tem uma versão mais nova. Atualize o Fernlet neste relógio para continuar."
           }
         },
         "vi" : {
@@ -7782,6 +8778,12 @@
             "value" : "Ta prochaine série : %@."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sua próxima série é com %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7827,6 +8829,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton repos habituel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu descanso habitual"
           }
         },
         "vi" : {
@@ -7876,6 +8884,12 @@
             "value" : "Entraî­nement gardé sur cette montre."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu treino está seguro neste relógio."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7923,6 +8937,12 @@
             "value" : "Zoom avant"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ampliar"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7968,6 +8988,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Zoom arrière"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reduzir"
           }
         },
         "vi" : {
@@ -8023,6 +9049,12 @@
             "value" : "un peu au-dessus"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "um pouco acima"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8074,6 +9106,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "un peu en dessous"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "um pouco abaixo"
           }
         },
         "vi" : {
@@ -8201,6 +9239,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Foi %lld minuto inteiro de cuidado. Muito bem."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Foram %lld minutos inteiros de cuidado. Muito bem."
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8253,6 +9309,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "C’est terminé"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminou"
           }
         },
         "vi" : {
@@ -8309,6 +9371,12 @@
             "value" : "Guide de respi­ration"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guia de respi­ração"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8363,6 +9431,12 @@
             "value" : "Quand tu veux"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quando quiser"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8412,6 +9486,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Expire"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Expire"
@@ -8471,6 +9551,12 @@
             "value" : "Retiens"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segure"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8520,6 +9606,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inspire"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Inspire"
@@ -8579,6 +9671,12 @@
             "value" : "Inspire 4 · retiens 4 · expire 4 · retiens 4"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inspire 4 · segure 4 · expire 4 · segure 4"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8631,6 +9729,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Carrée"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quadrada"
           }
         },
         "vi" : {
@@ -8687,6 +9791,12 @@
             "value" : "Inspire 4 · retiens 7 · expire 8"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inspire 4 · segure 7 · expire 8"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8741,6 +9851,12 @@
             "value" : "Relaxante"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Relaxante"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8786,6 +9902,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "est"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "leste"
           }
         },
         "vi" : {
@@ -8842,6 +9964,12 @@
             "value" : "À l’intérieur"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dentro"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -8894,6 +10022,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vélo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pedalada"
           }
         },
         "vi" : {
@@ -8950,6 +10084,12 @@
             "value" : "Course"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Corrida"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9002,6 +10142,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Marche"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminhada"
           }
         },
         "vi" : {
@@ -9058,6 +10204,12 @@
             "value" : "Recherche de ta position…"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Localizando você…"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9110,6 +10262,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "jusqu’ici"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "até agora"
           }
         },
         "vi" : {
@@ -9166,6 +10324,12 @@
             "value" : "Tu vas dehors?"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vai treinar ao ar livre?"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9219,6 +10383,12 @@
             "value" : "dans la zone"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "na faixa"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9264,6 +10434,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "nord"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "norte"
           }
         },
         "vi" : {
@@ -9313,6 +10489,12 @@
             "value" : "nord-est"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nordeste"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9358,6 +10540,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "nord-ouest"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "noroeste"
           }
         },
         "vi" : {
@@ -9407,6 +10595,12 @@
             "value" : "rép."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "reps"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9452,6 +10646,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "sud"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sul"
           }
         },
         "vi" : {
@@ -9501,6 +10701,12 @@
             "value" : "sud-est"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sudeste"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9546,6 +10752,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "sud-ouest"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sudoeste"
           }
         },
         "vi" : {
@@ -9602,6 +10814,12 @@
             "value" : "Terminé"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Concluído"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -9647,6 +10865,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "ouest"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "oeste"
           }
         },
         "vi" : {
@@ -9698,6 +10922,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$lld / %2$lld"
@@ -9823,6 +11053,24 @@
                 "stringUnit" : {
                   "state" : "needs_review",
                   "value" : "sur %lld bouteilles"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "de %lld garrafa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "de %lld garrafas"
                 }
               }
             }
@@ -10013,6 +11261,34 @@
             }
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld de %#@count1@"
+          },
+          "substitutions" : {
+            "count1" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg garrafa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg garrafas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -10065,6 +11341,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Facile"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leve"
           }
         },
         "vi" : {
@@ -10121,6 +11403,12 @@
             "value" : "Intense"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intenso"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -10173,6 +11461,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Régulier"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Constante"
           }
         },
         "vi" : {
@@ -10229,6 +11523,12 @@
             "value" : "Au gym"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na academia"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -10259,6 +11559,12 @@
           }
         },
         "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "−15 s"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "−15 s"

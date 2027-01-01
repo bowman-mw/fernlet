@@ -23,6 +23,12 @@
             "value" : "Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -69,6 +75,12 @@
             "value" : "Recette Fernlet"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receita do Fernlet"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -113,6 +125,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Plan d’entraînement Fernlet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plano de treino do Fernlet"
           }
         },
         "vi" : {
@@ -168,6 +186,12 @@
             "value" : "Fernlet cherche les vols dans ton calendrier pour que leurs arcs et leurs billets se remplissent tout seuls. Il lit seulement la date, les aéroports et les heures des événements de vol, sur cet iPhone, et ne modifie jamais ton calendrier."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet procura voos no seu calendário para que os arcos e os bilhetes se preencham sozinhos. Ele lê apenas a data, os aeroportos e os horários dos eventos de voo, neste iPhone, e nunca altera seu calendário."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -219,6 +243,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet utilise ton appareil photo pour numériser les codes à barres et les tableaux de la valeur nutritive, photographier des repas, prendre des photos de progression et prendre des photos pendant les rencontres avec des amis."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet usa a câmera para escanear códigos de barras e tabelas nutricionais, fotografar refeições, tirar fotos de progresso e tirar fotos durante encontros com amigos."
           }
         },
         "vi" : {
@@ -274,6 +304,12 @@
             "value" : "Fernlet utilise Face ID pour déverrouiller tes données de santé privées."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet usa o Face ID para desbloquear seus dados privados de saúde."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -325,6 +361,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet lit certaines données de Santé seulement quand tu l’actives, notamment les entraînements, les mesures corporelles, le sommeil, la récupération, la fréquence cardiaque pendant les entraînements guidés et (si tu le veux) les données du cycle, pour te donner un portrait complet de ton bien-être, sur l’appareil."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet lê dados selecionados do Saúde somente quando você ativa, incluindo treinos, medidas corporais, sono, recuperação, frequência cardíaca durante treinos guiados e (opcionalmente) dados do ciclo, para oferecer um retrato completo do seu bem-estar, no dispositivo."
           }
         },
         "vi" : {
@@ -380,6 +422,12 @@
             "value" : "Fernlet écrit dans Santé les entraînements et les observations de santé que tu notes explicitement, y compris la distance, le dénivelé et l’effort d’un entraînement, pour qu’ils apparaissent dans Forme et sur tous tes appareils."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet grava no Saúde os treinos e as observações de saúde que você registra explicitamente, incluindo a distância, a subida e o esforço de um treino, para que apareçam no Fitness e em todos os seus dispositivos."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -431,6 +479,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet se connecte directement aux amis à proximité et aux personnes avec qui tu vis pour partager des recettes et des entraînements, les plats sur la table et les restes et, pendant une rencontre ou une virée que tu commences, des photos, des messages éphémères, des cœurs et la route que vous avez parcourue ensemble. Une rencontre peut se poursuivre en arrière-plan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet se conecta diretamente com amigos por perto e com as pessoas que moram com você para compartilhar receitas e treinos, pratos na mesa e sobras e, durante um encontro ou uma viagem de carro que você começar, fotos, mensagens temporárias, corações e a estrada que vocês percorreram. Um encontro pode continuar em segundo plano."
           }
         },
         "vi" : {
@@ -486,6 +540,12 @@
             "value" : "Quand la cartographie en arrière-plan est activée, Fernlet dévoile la carte à partir des lieux que tu visites et des routes que tu parcours en auto ou à vélo. Elle reste sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Com o mapeamento em segundo plano ativado, o Fernlet revela o mapa a partir dos lugares que você visita e das estradas por onde você dirige ou pedala. Isso fica neste iPhone, exceto a parte do mapa que seu Apple Watch mostra."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -537,6 +597,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ton compagnon vit sur une carte de l’endroit où tu te trouves. La carte se dévoile à mesure que tu avances, et Fernlet peut mesurer une marche, une course ou une sortie à vélo à l’extérieur. Ta carte et tes trajets restent sur cet iPhone, sauf la partie de la carte qu’affiche ton Apple Watch."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu companheiro vive em um mapa de onde você está. O mapa se revela conforme você anda, e o Fernlet pode medir uma caminhada, corrida ou pedalada ao ar livre. Seu mapa e seus trajetos ficam neste iPhone, exceto a parte do mapa que seu Apple Watch mostra."
           }
         },
         "vi" : {
@@ -592,6 +658,12 @@
             "value" : "Fernlet utilise le mouvement pour savoir quand tu marches, quand tu es en auto ou à vélo, pour que tes marches et tes trajets s’inscrivent bien sur la carte et que tes sorties à vélo soient notées. Ça reste sur cet iPhone."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet usa o movimento para saber quando você está caminhando, em um carro ou de bicicleta, para que suas caminhadas e viagens sejam mapeadas corretamente e as pedaladas sejam registradas. Isso fica neste iPhone."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -643,6 +715,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet utilise la bande ultralarge pour mesurer la distance qui te sépare d’un ami à proximité pendant la connexion."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet usa a Banda Ultralarga para medir a distância até um amigo por perto enquanto vocês se conectam."
           }
         },
         "vi" : {
@@ -698,6 +776,12 @@
             "value" : "Fernlet enregistre les photos partagées que tu choisis après une rencontre avec des amis."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Fernlet salva as fotos compartilhadas que você escolher depois de um encontro com amigos."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -749,6 +833,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La position exacte trace la ligne de cette marche ou de cette course. La ligne reste sur cet iPhone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A localização precisa desenha o traçado desta caminhada ou corrida. O traçado fica neste iPhone."
           }
         },
         "vi" : {

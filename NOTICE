@@ -129,6 +129,18 @@ free to download from this repository's releases
 (https://github.com/bowman-mw/fernlet/releases/tag/world-regions-v1). The scripts that make them, Scripts/map-store/,
 are in this repository. Only the regions and their notice are under the ODbL.
 
+Map data (the highest peak of each state or province, App/Fernlet/World/Atlas/WorldHighPoints.tsv)
+
+© OpenStreetMap contributors. The list is a database built from OpenStreetMap data and is available under the
+Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/,
+https://www.openstreetmap.org/copyright). The peaks' names, places and heights come from Geofabrik's continent extracts
+of OpenStreetMap (https://download.geofabrik.de/, data of 2026-12-27). Fernlet changed the data: it kept the highest
+named peak of each state or province of the World atlas below, and left a state out where it could not tell. Which peak
+is a state's highest was checked against Wikidata (https://www.wikidata.org/), whose data is dedicated to the public
+domain (Creative Commons Zero 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/). The scripts that make
+the list, Scripts/map-store/build_high_points.py and check_maps.swift, are in this repository, and so is the list. Only
+the list is under the ODbL.
+
 Map data (the World atlas, App/Fernlet/World/Atlas/WorldAtlas.pack)
 
 The atlas is built on the build machine by Scripts/world-atlas/ and ships
