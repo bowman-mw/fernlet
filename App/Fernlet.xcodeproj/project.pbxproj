@@ -852,6 +852,7 @@
 				"es-419",
 				"es-MX",
 				fr,
+				"fr-CA",
 				vi,
 				"zh-Hans",
 			);

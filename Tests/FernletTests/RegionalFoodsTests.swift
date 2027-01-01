@@ -246,6 +246,6 @@ struct RegionalFoodsTests {
         let mexico = try #require(FoodNames(localization: "es-MX"))
         #expect(names.name(for: "Potatoes, raw, skin") != mexico.name(for: "Potatoes, raw, skin")
                 || names.name(for: "Orange juice, raw") != mexico.name(for: "Orange juice, raw"))
-        #expect(FoodNames(localization: "en") == nil && FoodNames(localization: "fr") == nil)
+        #expect(FoodNames(localization: "en") == nil && FoodNames(localization: "it") == nil)
     }
 }

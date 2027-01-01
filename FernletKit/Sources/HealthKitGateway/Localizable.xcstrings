@@ -5,6 +5,12 @@
       "comment" : "A body-profile field Apple Health did not supply, listed mid-sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alter"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -29,6 +35,12 @@
             "value" : "edad"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "âge"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -47,6 +59,12 @@
       "comment" : "A body-profile field Apple Health did not supply, listed mid-sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Größe"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -71,6 +89,12 @@
             "value" : "altura"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "taille"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -89,6 +113,12 @@
       "comment" : "A body-profile field Apple Health did not supply (biological sex), listed mid-sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geschlecht"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -113,6 +143,12 @@
             "value" : "sexo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sexe"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -131,6 +167,12 @@
       "comment" : "A body-profile field Apple Health did not supply, listed mid-sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gewicht"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -155,6 +197,12 @@
             "value" : "peso"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "poids"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -173,6 +221,12 @@
       "comment" : "Shown when turning Health off failed. The causal 'so it did not disable' is load-bearing: disabling fails closed rather than leaving opted-out data behind, and the user needs to know it is still on.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte die zwischen­gespeicherten HealthKit-Werte nicht löschen und hat HealthKit deshalb nicht deaktiviert. Bitte versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -197,6 +251,12 @@
             "value" : "Fernlet no pudo borrar los valores de Salud que guardó en caché, así que no desactivó la integración con Salud. Inténtalo de nuevo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu effacer les valeurs HealthKit en cache, alors HealthKit n’a pas été désactivé. Réessaie."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -215,6 +275,12 @@
       "comment" : "Shown when the device has no Health store, or when a Fernlet Health opt-in gate is closed.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Health-Daten sind auf diesem Gerät nicht verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -239,6 +305,12 @@
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les données de Santé ne sont pas disponibles sur cet appareil."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -257,6 +329,12 @@
       "comment" : "Shown when an offered body measurement was zero, negative or not finite, so nothing was written to Apple Health.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Werte für Größe und Gewicht scheinen nicht zu stimmen, deshalb hat Fernlet sie nicht in Health gesichert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -281,6 +359,12 @@
             "value" : "Esos valores de estatura y peso no parecen correctos, así que Fernlet no los guardó en Salud."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ces valeurs de taille et de poids semblent incorrectes, alors Fernlet ne les a pas enregistrées dans Santé."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -299,6 +383,12 @@
       "comment" : "Diagnostic shown when HealthKit returns no type object for an identifier. The argument is Apple's untranslated type identifier and must stay verbatim.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet konnte den HealthKit-Typ für %@ nicht erstellen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -323,6 +413,12 @@
             "value" : "Fernlet no pudo crear el tipo de HealthKit para %@."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet n’a pas pu créer le type HealthKit pour %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -341,6 +437,12 @@
       "comment" : "Shown when Fernlet refused to write to Apple Health because the user turned Fernlet's Health sharing off (the master switch or this kind of data). Nothing was written.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Teilen mit Health ist in Fernlet ausgeschaltet, deshalb wurde nichts in Health gesichert. Du kannst es unter „Einstellungen“ › „Health“ einschalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -365,6 +467,12 @@
             "value" : "Fernlet tiene desactivado compartir con Salud, así que no guardó nada ahí. Puedes activarlo en Configuración › Salud."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le partage avec Santé est désactivé dans Fernlet, alors rien n’a été enregistré dans Santé. Tu peux l’activer dans Réglages › Santé."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -383,6 +491,12 @@
       "comment" : "Settings › Health status line after the Health permission sheet closed. The placeholder is a permission kind read mid-sentence, e.g. 'body profile'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Health-Zugriff aktualisiert: %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -407,6 +521,12 @@
             "value" : "Se actualizó el acceso a Salud (%@)."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Accès à Santé mis à jour : %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -425,6 +545,12 @@
       "comment" : "Settings › Health: Apple Health supplied no age, sex, height or weight.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In Health waren keine Daten für das Körperprofil verfügbar. Es gelten die manuellen Einstellungen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -449,6 +575,12 @@
             "value" : "Salud no tenía datos del perfil corporal. Se usarán los valores que ingresaste a mano."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Santé n’a fourni aucune donnée de profil corporel. Les réglages manuels seront utilisés."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -467,6 +599,12 @@
       "comment" : "Settings › Health: reading the body profile from Apple Health failed. The placeholder is the system's own error sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Körperprofil konnte nicht aus Health aktualisiert werden. Es gelten die manuellen Einstellungen. %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -491,6 +629,12 @@
             "value" : "Fernlet no pudo actualizar el perfil desde Salud. Se usarán los valores que ingresaste a mano. %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La mise à jour du profil à partir de Santé n’était pas disponible. Les réglages manuels seront utilisés. %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -509,6 +653,12 @@
       "comment" : "Settings › Health: the first body-profile import from Apple Health supplied every field.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Körperprofil aus Health importiert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -533,6 +683,12 @@
             "value" : "Se importó el perfil corporal desde Salud."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Profil corporel importé de Santé."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -551,6 +707,24 @@
       "comment" : "Settings › Health: Apple Health supplied only some body-profile fields. The count agrees with 'field' automatically; the second placeholder lists the fields it did not supply, e.g. 'age, sex'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld Feld aus Health aktualisiert. Manuelle Einstellungen gelten weiterhin für: %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld Felder aus Health aktualisiert. Manuelle Einstellungen gelten weiterhin für: %2$@."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -575,6 +749,24 @@
             "value" : "Fernlet actualizó ^[%1$lld dato](inflect: true) desde Salud. Para %2$@ se mantienen los valores que ingresaste a mano."
           }
         },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld champ mis à jour à partir de Santé. Les réglages manuels restent pour : %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%1$lld champs mis à jour à partir de Santé. Les réglages manuels restent pour : %2$@."
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -593,6 +785,12 @@
       "comment" : "Settings › Health: a body-profile refresh from Apple Health supplied every field.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Körperprofil aus Health aktualisiert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -617,6 +815,12 @@
             "value" : "Se actualizó el perfil corporal desde Salud."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Profil corporel mis à jour à partir de Santé."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -635,6 +839,12 @@
       "comment" : "Settings › Health: refreshing a permission kind from Apple Health failed. The first placeholder is the kind's name as a heading, the second the system's own error sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: Aktualisierung nicht verfügbar. Manuelle Einträge in der App bleiben verfügbar. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -659,6 +869,12 @@
             "value" : "%1$@: la actualización no estuvo disponible. Lo que registras a mano en la app sigue disponible. %2$@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ : mise à jour non disponible. Les entrées manuelles dans l’app restent disponibles. %2$@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -677,6 +893,12 @@
       "comment" : "Settings › Health: a permission kind's data was refreshed from Apple Health. The placeholder is the kind read mid-sentence, e.g. 'activity context'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daten aus Health aktualisiert: %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -701,6 +923,12 @@
             "value" : "Se actualizaron los datos de %@ desde Salud."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Données mises à jour à partir de Santé : %@."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -719,6 +947,12 @@
       "comment" : "Settings › Health status line on a device with no Apple Health (for example an iPad).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Health-Daten sind auf diesem Gerät nicht verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -743,6 +977,12 @@
             "value" : "Los datos de Salud no están disponibles en este dispositivo."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les données de Santé ne sont pas disponibles sur cet appareil."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -761,6 +1001,12 @@
       "comment" : "Settings › Health: shown instead of the intimate-logging Health permission for someone under 16.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Intim-Tagebuch ist ab 16 Jahren verfügbar. Fernlet prüft deine Altersspanne bei Apple. Mehr dazu unter „Einstellungen“ › „Intimität“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -785,6 +1031,12 @@
             "value" : "El registro íntimo está disponible a partir de los 16 años. Fernlet verifica tu rango de edad con Apple: consulta Configuración › Intimidad."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le journal d’intimité est offert à partir de 16 ans. Fernlet vérifie ta tranche d’âge auprès d’Apple : vois Réglages › Intimité."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -803,6 +1055,12 @@
       "comment" : "Settings › Health: writing height or weight to Apple Health failed. The placeholder is the system's own error sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Größe oder Gewicht konnte in Health nicht aktualisiert werden. %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -827,6 +1085,12 @@
             "value" : "Fernlet no pudo actualizar la altura o el peso en Salud. %@"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de mettre à jour la taille ou le poids dans Santé. %@"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -845,6 +1109,12 @@
       "comment" : "Settings › Health: how to take back a Health permission. The placeholder is a permission kind read mid-sentence. 'Settings > Privacy & Security > Health > Fernlet' is the iOS Settings path: use the names iOS shows in this language.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um den Zugriff zu entziehen (%@), öffne Einstellungen > Datenschutz & Sicherheit > Health > Fernlet. iOS erlaubt es Apps nicht, Health-Berechtigungen selbst zu entziehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -869,6 +1139,12 @@
             "value" : "Para revocar este acceso (%@), abre Configuración > Privacidad y seguridad > Salud > Fernlet. iOS no permite que las apps revoquen los permisos de Salud directamente."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour révoquer cet accès (%@), ouvre Réglages > Confiden­tialité et sécurité > Santé > Fernlet. iOS ne permet pas aux apps de révoquer directement les autorisations de Santé."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -887,6 +1163,12 @@
       "comment" : "Name of an Apple Health permission kind (steps, active energy and exercise minutes) in the middle of a sentence, e.g. 'Updated Health access for activity context.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aktivitätskontext"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -911,6 +1193,12 @@
             "value" : "contexto de actividad"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "contexte d’activité"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -929,6 +1217,12 @@
       "comment" : "The sentence beside an Apple Health permission kind's switch, saying exactly what it reads and writes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schritte, Aktivitätsenergie und Trainingsminuten lesen, als Kontext für deine tägliche Aktivität."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -953,6 +1247,12 @@
             "value" : "Lee los pasos, la energía activa y los minutos de ejercicio, como contexto de tu actividad diaria."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit les pas, l’énergie active et les minutes d’exercice pour le contexte d’activité quotidienne."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -971,6 +1271,12 @@
       "comment" : "Name of an Apple Health permission kind (steps, active energy and exercise minutes), as a heading or at the start of a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aktivitätskontext"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -995,6 +1301,12 @@
             "value" : "Contexto de actividad"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contexte d’activité"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1013,6 +1325,12 @@
       "comment" : "Name of an Apple Health permission kind (sleep, heart and temperature signals for recovery) in the middle of a sentence, e.g. 'Updated Health access for body context.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Körperkontext"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1037,6 +1355,12 @@
             "value" : "contexto del cuerpo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "contexte corporel"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1055,6 +1379,12 @@
       "comment" : "The sentence beside an Apple Health permission kind's switch, saying exactly what it reads and writes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schlaf, Ruheherzfrequenz, Herzfrequenz­variabilität, Atemfrequenz und Handgelenk­temperatur im Schlaf lesen, damit der Begleiter deine Erholung berücksichtigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1079,6 +1409,12 @@
             "value" : "Lee el sueño, la frecuencia cardiaca en reposo, la variabilidad de la frecuencia cardiaca, la frecuencia respiratoria y la temperatura de la muñeca mientras duermes, para que tu compañero tenga en cuenta tu recuperación."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit le sommeil, la fréquence cardiaque au repos, la varia­bilité de la fréquence cardiaque, la fréquence respiratoire et la température au poignet pendant le sommeil, pour que le compagnon tienne compte de la récupé­ration."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1097,6 +1433,12 @@
       "comment" : "Name of an Apple Health permission kind (sleep, heart and temperature signals for recovery), as a heading or at the start of a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Körperkontext"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1121,6 +1463,12 @@
             "value" : "Contexto del cuerpo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contexte corporel"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1139,6 +1487,12 @@
       "comment" : "Name of an Apple Health permission kind (age, sex, height and weight) in the middle of a sentence, e.g. 'Updated Health access for body profile.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Körperprofil"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1163,6 +1517,12 @@
             "value" : "perfil corporal"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "profil corporel"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1181,6 +1541,12 @@
       "comment" : "The sentence beside an Apple Health permission kind's switch, saying exactly what it reads and writes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alter, biologisches Geschlecht, Größe und Gewicht aus Health lesen. Fernlet kann Änderungen an Größe und Gewicht zurückschreiben, wenn der Health-Zugriff es erlaubt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1205,6 +1571,12 @@
             "value" : "Lee tu edad, sexo biológico, altura y peso de Salud. Fernlet puede guardar en Salud los cambios de altura y peso cuando el acceso a Salud lo permite."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit l’âge, le sexe biologique, la taille et le poids dans Santé. Fernlet peut y réécrire les changements de taille et de poids quand l’accès à Santé le permet."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1223,6 +1595,12 @@
       "comment" : "Name of an Apple Health permission kind (age, sex, height and weight), as a heading or at the start of a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Körperprofil"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1247,6 +1625,12 @@
             "value" : "Perfil corporal"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Profil corporel"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1265,6 +1649,12 @@
       "comment" : "Name of an Apple Health permission kind (menstrual-cycle observations) in the middle of a sentence, e.g. 'Updated Health access for cycle tracking.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zyklusprotokoll"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1289,6 +1679,12 @@
             "value" : "seguimiento del ciclo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "suivi du cycle"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1307,6 +1703,12 @@
       "comment" : "The sentence beside an Apple Health permission kind's switch, saying exactly what it reads and writes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zyklus­beobachtungen lesen und schreiben, zum Beispiel Menstruations­blutung, Basaltemperatur, Zervixschleim, Zwischenblutungen und Ergebnisse von Ovulationstests."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1331,6 +1733,12 @@
             "value" : "Lee y escribe observaciones del ciclo, como el flujo menstrual, la temperatura corporal basal, el moco cervical, el sangrado intermenstrual y los resultados de las pruebas de ovulación."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit et écrit des observations du cycle comme le flux menstruel, la température basale, la glaire cervicale, les saignements entre les règles et les résultats de tests d’ovulation."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1349,6 +1757,12 @@
       "comment" : "Name of an Apple Health permission kind (menstrual-cycle observations), as a heading or at the start of a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zyklusprotokoll"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1373,6 +1787,12 @@
             "value" : "Seguimiento del ciclo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suivi du cycle"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1391,6 +1811,12 @@
       "comment" : "Name of an Apple Health permission kind (sexual activity, only when the user turns it on) in the middle of a sentence, e.g. 'Updated Health access for intimate logging.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intim-Tagebuch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1415,6 +1841,12 @@
             "value" : "registro íntimo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "journal d’intimité"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1433,6 +1865,12 @@
       "comment" : "The sentence beside an Apple Health permission kind's switch, saying exactly what it reads and writes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sexuelle Aktivität lesen und schreiben, nur wenn ausdrücklich eingeschaltet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1457,6 +1895,12 @@
             "value" : "Lee y escribe la actividad sexual solo cuando se activa expresamente."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit et écrit l’activité sexuelle seulement quand c’est activé expressément."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1475,6 +1919,12 @@
       "comment" : "Name of an Apple Health permission kind (sexual activity, only when the user turns it on), as a heading or at the start of a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intim-Tagebuch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1499,6 +1949,12 @@
             "value" : "Registro íntimo"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Journal d’intimité"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1517,6 +1973,12 @@
       "comment" : "Name of an Apple Health permission kind (mindful sessions written to Health) in the middle of a sentence, e.g. 'Updated Health access for mindfulness.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Achtsamkeit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1541,6 +2003,12 @@
             "value" : "mindfulness"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "pleine conscience"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1559,6 +2027,12 @@
       "comment" : "The sentence beside an Apple Health permission kind's switch, saying exactly what it reads and writes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In Fernlet abgeschlossene Achtsamkeits­einheiten in Health schreiben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1583,6 +2057,12 @@
             "value" : "Guarda en Salud las sesiones de mindfulness que completas en Fernlet."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Écrit dans Santé les séances de pleine conscience faites dans Fernlet."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1601,6 +2081,12 @@
       "comment" : "Name of an Apple Health permission kind (mindful sessions written to Health), as a heading or at the start of a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Achtsamkeit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1625,6 +2111,12 @@
             "value" : "Mindfulness"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pleine conscience"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1643,6 +2135,12 @@
       "comment" : "Name of an Apple Health permission kind (workouts, read and written) in the middle of a sentence, e.g. 'Updated Health access for workout logging.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trainingseinträge"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1667,6 +2165,12 @@
             "value" : "registro de entrenamientos"
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "suivi des entraî­nements"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1685,6 +2189,12 @@
       "comment" : "The sentence beside an Apple Health permission kind's switch, saying exactly what it reads and writes.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trainings in Health lesen und schreiben, damit Fernlet und Fitness synchron bleiben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1709,6 +2219,12 @@
             "value" : "Lee y guarda entrenamientos en Salud para que Fernlet y Fitness estén sincronizados."
           }
         },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit et écrit les entraî­nements dans Santé pour que Fernlet et Forme restent synchronisés."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1727,6 +2243,12 @@
       "comment" : "Name of an Apple Health permission kind (workouts, read and written), as a heading or at the start of a sentence.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trainingseinträge"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1749,6 +2271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro de entrenamientos"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suivi des entraî­nements"
           }
         },
         "vi" : {
