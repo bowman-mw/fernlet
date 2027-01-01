@@ -71,6 +71,8 @@ struct OfflineMapsPage: View {
     var body: some View {
         OfflineMapsList(model: model, onDelete: delete, onRetry: { store.worldMaps.retryTopo() }, onDeleteAll: deleteAll) {
             MapDownloadsSwitch(maps: store.worldMaps) { store.wantWorldMaps() }
+        } addPlace: {
+            OfflineAddPlacePage(model: OfflineAddPlaceModel(store: store))
         }
         .fernletPushedPage(OfflineMapsCopy.title)
         .task { await opened() }
@@ -117,8 +119,9 @@ struct OfflineMapsRowLabel: View {
     }
 }
 
-/// The Offline maps page for one ``OfflineMapsModel``, with the Download maps switch the caller hands it.
-struct OfflineMapsList<Switch: View>: View {
+/// The Offline maps page for one ``OfflineMapsModel``, with the Download maps switch and the Add a place screen the
+/// caller hands it.
+struct OfflineMapsList<Switch: View, AddPlace: View>: View {
     let model: OfflineMapsModel
     /// Deletes one place's map, once the person said so.
     let onDelete: (OfflineMapsModel.Row) -> Void
@@ -127,6 +130,8 @@ struct OfflineMapsList<Switch: View>: View {
     /// Deletes every map, once the person said so.
     let onDeleteAll: () -> Void
     private let downloadSwitch: Switch
+    /// The Add a place screen, pushed from the trail section's last row.
+    private let addPlace: AddPlace
     /// The place whose delete is being asked about.
     @State private var asking: OfflineMapsModel.Row?
     @State private var isAskingAll = false
@@ -137,12 +142,14 @@ struct OfflineMapsList<Switch: View>: View {
 
     /// The page for `model`. `asking` opens it with one place's delete question up (a test scene's picture).
     init(model: OfflineMapsModel, asking: OfflineMapsModel.Row? = nil, onDelete: @escaping (OfflineMapsModel.Row) -> Void,
-         onRetry: @escaping () -> Void, onDeleteAll: @escaping () -> Void, @ViewBuilder downloadSwitch: () -> Switch) {
+         onRetry: @escaping () -> Void, onDeleteAll: @escaping () -> Void, @ViewBuilder downloadSwitch: () -> Switch,
+         @ViewBuilder addPlace: () -> AddPlace) {
         self.model = model
         self.onDelete = onDelete
         self.onRetry = onRetry
         self.onDeleteAll = onDeleteAll
         self.downloadSwitch = downloadSwitch()
+        self.addPlace = addPlace()
         _asking = State(initialValue: asking)
     }
 
@@ -186,7 +193,23 @@ struct OfflineMapsList<Switch: View>: View {
                 .accessibilityIdentifier("settings.offlineMaps.automatic")
             // Bounded: OfflinePlaceBook.maxPlaces.
             ForEach(trail.places) { place in placeRow(place) }
+            addRow(trail)
         }
+    }
+
+    /// "Add a place", last in the section: dimmed and not to be tapped while Download maps is off (drawing `phone-off`),
+    /// and once the list holds as many places as it may.
+    private func addRow(_ trail: OfflineMapsModel.Trail) -> some View {
+        let isOffered = model.downloads && trail.places.count < OfflinePlaceBook.maxPlaces
+        return NavigationLink {
+            addPlace
+        } label: {
+            SettingsIconRowLabel(sprite: WorldSprites.plus, title: Text(OfflineMapsCopy.add))
+        }
+        .buttonStyle(FernletRowButtonStyle(showsChevron: true))
+        .disabled(!isOffered)
+        .opacity(isOffered ? 1 : 0.45)
+        .accessibilityIdentifier("settings.offlineMaps.add")
     }
 
     /// How much room the maps take, and Delete maps.
