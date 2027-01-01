@@ -79,7 +79,7 @@ struct WorldTrailTests {
             }
         }
         let net = WorldTrailNet(cells: cells)
-        #expect(trails > 0 && Set(net.pieces.map(\.way)).count == trails)
+        #expect(trails > 0 && Set(net.pieces.map { $0.way }).count == trails)
         // Every piece lies in the cell it was read from.
         let held = Set(cells.map(\.cell))
         for piece in net.pieces { #expect(held.contains(WorldTrailNet.Cell(containing: piece.points[piece.points.count / 2]))) }
@@ -115,7 +115,7 @@ struct WorldTrailTests {
         // A walk that only crosses it wears nothing either.
         let across = Self.index([(0...80).map { Self.start.offset(east: 300, north: Double($0) * 5 - 200) }], passes: 3)
         #expect(WorldTrailWear.walks(along: net, in: across.steps).allSatisfy { $0 == 0 })
-        #expect(Self.drawing(net, index: beside).hiking.walkedByLevel.allSatisfy(\.isEmpty))
+        #expect(Self.drawing(net, index: beside).hiking.walkedByLevel.allSatisfy { $0.isEmpty })
     }
 
     @Test func anOutAndBackHikeIsOneWalk() {
@@ -150,7 +150,7 @@ struct WorldTrailTests {
         let net = WorldTrailNet(ways: [Self.way(Self.line(east: 3_200)),
                                        Self.way(Self.line(from: Self.start.offset(east: 0, north: 900), east: 500))])
         let drawn = Self.drawing(net, index: WornFootpathIndex(keepsSteps: true)).hiking
-        #expect(drawn.walkedByLevel.allSatisfy(\.isEmpty) && drawn.walkedCells.isEmpty)
+        #expect(drawn.walkedByLevel.allSatisfy { $0.isEmpty } && drawn.walkedCells.isEmpty)
         // No land file, so no park: every stitch is under the fog.
         #expect(drawn.parkStitches.isEmpty && drawn.longParkStitches.isEmpty)
         #expect(!drawn.longGroundStitches.isEmpty && drawn.groundStitches.count > drawn.longGroundStitches.count)
