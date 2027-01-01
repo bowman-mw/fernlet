@@ -391614,19 +391614,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Eliminar el mapa de senderos de %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Eliminar el mapa de senderos de %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Eliminar el mapa de senderos de %@"
           }
         },
@@ -391734,19 +391734,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se eliminan los mapas de este iPhone y los lugares que has añadido. Con Descargar mapas activado, los mapas vuelven a llegar a medida que los necesites."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se eliminan los mapas de este iPhone y los lugares que agregaste. Con Descargar mapas activado, los mapas vuelven a llegar a medida que los necesites."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se eliminan los mapas de este iPhone y los lugares que agregaste. Con Descargar mapas activado, los mapas vuelven a llegar a medida que los necesites."
           }
         },
@@ -392154,19 +392154,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@ en este iPhone"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@ en este iPhone"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@ en este iPhone"
           }
         },
