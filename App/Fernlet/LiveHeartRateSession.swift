@@ -41,6 +41,10 @@
 //  one-time notice the first time a workout session starts (workout data stays readable while the phone
 //  is locked) — after that same switch, never silently.
 //
+//  ONE SESSION, TWO CLAIMS (roadmap N118, 2027-01-01): the same gateway session also keeps Fernlet running
+//  so the workout card can alert at a rest's end (`GuidedRestAlerts.swift`). That claim reads nothing; heart
+//  rate is collected only while the claim this seam names is held, by the rules above.
+//
 
 import Foundation
 import FernletDomainModel
