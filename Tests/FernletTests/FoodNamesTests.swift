@@ -1,5 +1,4 @@
 import Foundation
-import SQLite3
 import SwiftUI
 import Testing
 import FernletDomainModel
@@ -10,7 +9,7 @@ import FernletDomainModel
 /// catalog name kept as the frozen identity everywhere else.
 ///
 /// The test host ships English alone, so each translated case binds `FoodNames.$testOverride` to a small
-/// file it builds (`food_name(en, base, mx)`, the shape `Scripts/food-catalog/food_names.py` writes).
+/// file it builds (`FoodNamesTestFile`, the packed shape `Scripts/food-catalog/food_names.py` writes).
 @MainActor
 struct FoodNamesTests {
     private static let rice = "Rice, white, cooked"
@@ -19,18 +18,12 @@ struct FoodNamesTests {
 
     /// A names file in a temporary directory, opened for `region`.
     private static func names(region: String? = nil) throws -> FoodNames {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("FoodNames-\(UUID().uuidString).sqlite")
-        var handle: OpaquePointer?
-        defer { sqlite3_close(handle) }
-        try #require(sqlite3_open(url.path, &handle) == SQLITE_OK)
-        let sql = """
-        CREATE TABLE food_name (en TEXT PRIMARY KEY, base TEXT NOT NULL, mx TEXT) WITHOUT ROWID;
-        INSERT INTO food_name VALUES ('\(rice)', 'Arroz blanco, cocido', NULL);
-        INSERT INTO food_name VALUES ('\(egg)', 'Huevo entero, crudo', NULL);
-        INSERT INTO food_name VALUES ('\(beans)', 'Judías negras, cocidas', 'Frijoles negros, cocidos');
-        """
-        try #require(sqlite3_exec(handle, sql, nil, nil, nil) == SQLITE_OK)
-        return try #require(FoodNames(url: url, region: region))
+        let url = try FoodNamesTestFile.write([
+            (rice, ["Arroz blanco, cocido"]),
+            (egg, ["Huevo entero, crudo", ""]),
+            (beans, ["Judías negras, cocidas", "Frijoles negros, cocidos"])
+        ])
+        return try #require(FoodNames(url: url, language: "es", region: region))
     }
 
     private static func food(_ name: String, source: FoodItemSource = .usda, id: UUID = UUID()) -> FoodItem {
@@ -58,6 +51,49 @@ struct FoodNamesTests {
         #expect(mexico.name(for: Self.beans) == "Frijoles negros, cocidos")
         // A country the file has no column for reads the base.
         #expect(try Self.names(region: "AR").name(for: Self.beans) == "Judías negras, cocidas")
+    }
+
+    /// The sum a name is filed under is the one `food_names.py` writes (its `key`), for plain and accented text.
+    @Test func aNamesKeyIsTheBuildScripts() {
+        #expect(FoodNames.key(for: "Egg, whole, raw") == -4_839_704_332_887_958_111)
+        #expect(FoodNames.key(for: "Phở bò") == 6_543_407_271_107_994_969)
+        #expect(FoodNames.key(for: "") == -3_750_763_034_362_895_579)
+    }
+
+    /// A file in a layout this build does not read, and a language the file does not hold, open nothing.
+    @Test func anotherLayoutOrLanguageOpensNothing() throws {
+        let rows: [FoodNamesTestFile.Row] = [(Self.rice, ["Arroz blanco, cocido"])]
+        #expect(FoodNames(url: try FoodNamesTestFile.write(rows, layout: FoodNames.layout + 1), language: "es", region: nil) == nil)
+        #expect(FoodNames(url: try FoodNamesTestFile.write(rows), language: "vi", region: nil) == nil)
+        #expect(try #require(FoodNames(url: try FoodNamesTestFile.write(rows), language: "es", region: nil)).name(for: Self.rice) == "Arroz blanco, cocido")
+    }
+
+    /// The shipped file holds every language's reviewed names, each read back as its source states it: the
+    /// base name, and a country's own where the source gives one.
+    @Test(arguments: ["de", "es", "fr", "pt", "vi", "zh"])
+    func theShippedFileReadsBackEveryReviewedName(language: String) throws {
+        struct Source: Decodable { let regions: [String]; let names: [String: [Entry]] }
+        enum Entry: Decodable {
+            case name(String), own([String: String])
+            init(from decoder: Decoder) throws {
+                let value = try decoder.singleValueContainer()
+                if let name = try? value.decode(String.self) { self = .name(name) } else { self = .own(try value.decode([String: String].self)) }
+            }
+        }
+        let url = RepoRoot.url.appendingPathComponent("FoodDataSource/FoodNames-\(language).json")
+        let source = try JSONDecoder().decode(Source.self, from: Data(contentsOf: url))
+        let base = try #require(FoodNames(localization: language))
+        let regional = try source.regions.map { ($0, try #require(FoodNames(localization: "\(language)-\($0.uppercased())"))) }
+        #expect(source.names.count > 16_000)
+        var wrong: [String] = []
+        for (english, entries) in source.names {
+            guard case .name(let name)? = entries.first else { wrong.append(english); continue }
+            if base.name(for: english) != name { wrong.append(english) }
+            var own: [String: String] = [:]
+            if entries.count > 1, case .own(let names) = entries[1] { own = names }
+            for (region, names) in regional where names.name(for: english) != own[region] ?? name { wrong.append("\(region): \(english)") }
+        }
+        #expect(wrong.isEmpty, "\(wrong.count) names differ, first: \(wrong.prefix(3))")
     }
 
     @Test func aNameTheFileDoesNotHoldIsDrawnAsItIs() throws {

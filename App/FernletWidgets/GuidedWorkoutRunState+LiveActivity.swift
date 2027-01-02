@@ -45,6 +45,15 @@ extension GuidedWorkoutRunState {
         )
     }
 
+    /// Whether the run is in a rest whose timer has run out at `now`. Never while paused (nothing counts
+    /// then) and never for a rest with no window.
+    func isRestOver(at now: Date) -> Bool {
+        guard phase == .resting, !isPaused, let start = restStartedAt, let end = restEndsAt, end > start else {
+            return false
+        }
+        return now >= end
+    }
+
     /// Named stale-date budgets (mirrors the old ContentState.Staleness).
     ///
     /// Generous enough that a real long rest or set never trips them — they exist only to retire an

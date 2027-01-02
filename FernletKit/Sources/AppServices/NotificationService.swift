@@ -399,6 +399,14 @@ extension NotificationService {
         }
     }
 
+    /// The rest-ended cue's title and body, resolved for `address` — the same two lines the notification
+    /// carries, for the workout card's own alert at a rest's end (roadmap N118), so the banner and the
+    /// card never say different things.
+    public static func restEndedWords(addressing address: TermOfAddress) -> (title: String, body: String) {
+        let content = workoutCueContent(for: .restEnded, soundFileName: nil, addressing: address)
+        return (content.title, content.body)
+    }
+
     /// The content of one workout cue: a short title and body naming the timer that ended — never an
     /// exercise, a weight or anything else from the person's log — and the bundled sound, if any.
     ///

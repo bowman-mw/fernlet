@@ -15,7 +15,13 @@
 //    local notification pending for the moment the current rest or hold ends
 //    (`NotificationService.replaceWorkoutCues`). It never asks for permission: when notifications are
 //    not already allowed, the background half simply does nothing. A Live Activity alert cannot do this
-//    job — an `AlertConfiguration` rides an update, and nothing runs the app at the rest's end to send one.
+//    job by itself — an `AlertConfiguration` rides an update, and nothing runs a suspended app at the
+//    rest's end to send one.
+//  - Since roadmap N118 (2027-01-01) the workout card can alert at a rest's end after all: while an iPhone
+//    workout session keeps Fernlet running (`GuidedRestAlerts.swift`), this director's own timer wakes at
+//    the rest's end with the phone locked and posts the alerting update. The rest-end notification then
+//    stands four seconds behind it as a backstop and is withdrawn the moment the card has alerted, so the
+//    person never gets both, and still gets the banner if iOS suspended the app anyway.
 //
 //  In-session only, never a nudge: every cue belongs to a run the person started and is cancelled the
 //  moment it finishes, is abandoned or is cleared. VoiceOver keeps its own channel: the runner's spoken
@@ -71,6 +77,21 @@ enum GuidedRunCuePlan {
     /// the file's name in the app bundle.
     static let silentNotificationSound = "fernlet-cue-silent.wav"
 
+    /// How a rest's end reaches a phone that is put away (roadmap N118).
+    enum RestEndCover: Equatable {
+        /// The notification, at the rest's end: nothing keeps the app running.
+        case banner
+        /// The workout card will alert, from the app's own timer: the notification waits
+        /// ``bannerBackstopSeconds`` behind it, in case the app is suspended after all.
+        case cardPending
+        /// The card has alerted for this rest: no notification.
+        case cardDelivered
+    }
+
+    /// How long after a rest's end the notification waits while the card is due to alert. Longer than
+    /// ``lateTolerance``, so a timer that wakes too late to alert leaves the banner to do it.
+    static let bannerBackstopSeconds: TimeInterval = 4
+
     /// The one cue for an in-app move from `before` to `after`, or nil.
     ///
     /// Only a live run cues (`before` working or resting), and only a real move does. Precedence,
@@ -119,11 +140,16 @@ enum GuidedRunCuePlan {
     /// The cue a phone in the background should get: the current rest's end or the current hold's end
     /// — a cardio segment's as a segment's, whose words say a timed part ran out rather than a hold.
     /// The lead-in's end stays an in-app cue only — five seconds after a step starts is too soon, and
-    /// too often, for a notification. A paused run has nothing to carry.
-    static func backgroundCues(for state: GuidedWorkoutRunState?) -> [NotificationService.WorkoutCue] {
+    /// too often, for a notification. A paused run has nothing to carry. A rest's end follows `cover`:
+    /// at the end, held back as the card's backstop, or not at all once the card has alerted.
+    static func backgroundCues(
+        for state: GuidedWorkoutRunState?, restEnd cover: RestEndCover = .banner
+    ) -> [NotificationService.WorkoutCue] {
         guard let state, !state.isPaused else { return [] }
         if state.isResting {
-            return restEnd(of: state).map { [NotificationService.WorkoutCue(kind: .restEnded, fireAt: $0)] } ?? []
+            guard cover != .cardDelivered, let end = restEnd(of: state) else { return [] }
+            let fireAt = cover == .cardPending ? end.addingTimeInterval(bannerBackstopSeconds) : end
+            return [NotificationService.WorkoutCue(kind: .restEnded, fireAt: fireAt)]
         }
         guard let window = state.holdWindow else { return [] }
         let kind: NotificationService.WorkoutCueKind = state.currentExercise?.segment == nil ? .holdEnded : .segmentEnded
@@ -152,6 +178,14 @@ enum GuidedRunCuePlan {
     }
 }
 
+/// What the workout card is asked to do at a rest's end.
+enum GuidedRestEndCard: Equatable {
+    /// Say the rest is over, quietly: the app is in front (its own cue plays), or the cue switches are off.
+    case wordsOnly
+    /// Say so and alert, with this bundled sound (the chime, or the silent file that leaves the haptic).
+    case alert(sound: String)
+}
+
 /// Plays the guided runner's cues: the run's clock in the app, the person's taps, and the background
 /// notification for a phone that is put away.
 ///
@@ -172,6 +206,10 @@ enum GuidedRunCuePlan {
 ///   ``GuidedRunCuePlan/isOnTime(_:now:)`` instead of buzzing about a moment that has passed.
 /// - *One cue per moment.* While the runner sheet drives a hold's end (``sheetDrivesHoldEnd``) this
 ///   director does not cue it as well; the sheet's own move carries the cue.
+/// - *The card or the banner, never both.* While a workout session keeps the app running
+///   (`restAlertCovers`), a rest's end reached on time with the app out of sight alerts on the workout
+///   card, and the rest-end notification — held ``GuidedRunCuePlan/bannerBackstopSeconds`` behind as a
+///   backstop — is withdrawn at once. Not covered, the notification is the cue, as before.
 /// - *Spoken cues are opt-in and in front only.* A moment is spoken (``GuidedRunSpokenCue``) only
 ///   with the "Spoken cues" switch on and the app active, at the same instant as its haptic — a
 ///   timed one only while on time, and once. With VoiceOver on it goes through the announcer, and
@@ -202,6 +240,10 @@ final class GuidedRunCueDirector {
     private let spokenCuesOn: @MainActor () -> Bool
     private let now: @MainActor () -> Date
     private let sleep: @MainActor (Duration) async throws -> Void
+    /// Whether a workout session keeps the app running right now, so the card can alert at a rest's end.
+    private let restAlertCovers: @MainActor () -> Bool
+    /// Posts the rest's end to the workout card.
+    private let postRestEnd: @MainActor (GuidedWorkoutRunState, GuidedRestEndCard) -> Void
 
     /// The run as of the last ``runChanged(to:)``.
     private var run: GuidedWorkoutRunState?
@@ -215,6 +257,8 @@ final class GuidedRunCueDirector {
     /// one always runs and clears anything a previous process left pending.
     private var scheduledPlan: BackgroundPlan?
     private var backgroundTask: Task<Void, Never>?
+    /// The rest's end the card has been told about while covered, so its backstop notification is withdrawn.
+    private var deliveredRestEnd: Date?
 
     /// True while the runner sheet's working view is on screen: it moves a timed step on when its hold
     /// ends and plays that move's cue, so this director leaves the hold's end to it.
@@ -246,6 +290,9 @@ final class GuidedRunCueDirector {
     ///     ``WorkoutCuePreferences/spokenEnabled(in:)``.
     ///   - now: The clock a timed cue's wait and its lateness are both read from.
     ///   - sleep: Waits for a timed cue's moment on that same clock; throws when cancelled.
+    ///   - restAlertCovers: Whether a workout session keeps the app running, so the card alerts at a
+    ///     rest's end in place of the notification; never by default.
+    ///   - postRestEnd: Posts a rest's end to the workout card; nothing by default.
     init(
         feedback: FernletFeedback? = nil,
         preferences: @escaping @MainActor () -> FernletFeedbackPreferences = { WorkoutCuePreferences.current() },
@@ -254,7 +301,9 @@ final class GuidedRunCueDirector {
         speaker: FernletSpeaker? = nil,
         spokenCuesOn: (@MainActor () -> Bool)? = nil,
         now: @escaping @MainActor () -> Date = { Date() },
-        sleep: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        restAlertCovers: @escaping @MainActor () -> Bool = { false },
+        postRestEnd: @escaping @MainActor (GuidedWorkoutRunState, GuidedRestEndCard) -> Void = { _, _ in }
     ) {
         self.feedback = feedback ?? .system
         self.preferences = preferences
@@ -264,6 +313,8 @@ final class GuidedRunCueDirector {
         self.spokenCuesOn = spokenCuesOn ?? { WorkoutCuePreferences.spokenEnabled() }
         self.now = now
         self.sleep = sleep
+        self.restAlertCovers = restAlertCovers
+        self.postRestEnd = postRestEnd
     }
 
     /// The in-app timer and the pending background scheduling end with the director (the memory wall's ML1).
@@ -276,6 +327,12 @@ final class GuidedRunCueDirector {
     func runChanged(to state: GuidedWorkoutRunState?) {
         run = state
         rearm()
+        syncBackground()
+    }
+
+    /// The workout session that lets the card alert began or ended (`GuidedRestAlertDirector`): the
+    /// rest-end notification moves behind the card's alert, or back to the rest's end.
+    func restEndCoverChanged() {
         syncBackground()
     }
 
@@ -365,16 +422,41 @@ final class GuidedRunCueDirector {
             guard !Task.isCancelled, cue != lastTimedCue,
                   GuidedRunCuePlan.isOnTime(cue.fireAt, now: now()) else { continue }
             lastTimedCue = cue
+            if cue.event == .restEnded { restEndReached(cue.fireAt) }
             play(cue.event)
             speak(GuidedRunSpokenCue.timed(cue.event, in: run), toVoiceOver: !runnerOnScreen)
         }
+    }
+
+    /// A rest's end was reached on time: the card says so, alerting when a session covers the rest, the
+    /// app is out of sight and the cue switches allow a sound or a haptic. Covered, the backstop
+    /// notification is withdrawn either way: in front the in-app cue plays, as it always did.
+    private func restEndReached(_ restEnd: Date) {
+        guard let run else { return }
+        let covered = restAlertCovers()
+        let sound = GuidedRunCuePlan.notificationSound(for: preferences())
+        if covered, !isAppActive(), let sound {
+            postRestEnd(run, .alert(sound: sound))
+        } else {
+            postRestEnd(run, .wordsOnly)
+        }
+        guard covered else { return }
+        deliveredRestEnd = restEnd
+        syncBackground()
+    }
+
+    /// How the current rest's end reaches a phone that is put away.
+    private var restEndCover: GuidedRunCuePlan.RestEndCover {
+        guard restAlertCovers() else { return .banner }
+        guard let run, run.isResting, let end = run.restEndsAt, deliveredRestEnd == end else { return .cardPending }
+        return .cardDelivered
     }
 
     /// Replaces the background cue when what it should hold has changed, chained behind the previous
     /// replacement so the notification center sees the moves in order.
     private func syncBackground() {
         let switches = preferences()
-        let cues = switches.isSilent ? [] : GuidedRunCuePlan.backgroundCues(for: run)
+        let cues = switches.isSilent ? [] : GuidedRunCuePlan.backgroundCues(for: run, restEnd: restEndCover)
         let sound = GuidedRunCuePlan.notificationSound(for: switches)
         let plan = BackgroundPlan(cues: cues, sound: sound)
         guard plan != scheduledPlan else { return }

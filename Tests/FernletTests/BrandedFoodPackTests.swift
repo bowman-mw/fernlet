@@ -206,7 +206,7 @@ struct BrandedFoodPackTests {
 
     @MainActor @Test func aSizeReadsInWholeMegabytes() {
         #expect(SettingsPackagedFoodsCard.size(122_437_632).filter(\.isNumber) == "122")
-        #expect(SettingsPackagedFoodsCard.size(AppleHostedFoodPack.downloadBytes).filter(\.isNumber) == "42")
+        #expect(SettingsPackagedFoodsCard.size(AppleHostedFoodPack.downloadBytes).filter(\.isNumber) == "36")
     }
 
     // MARK: The wiring

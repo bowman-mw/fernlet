@@ -27,26 +27,47 @@ enum GuidedWorkoutActivityBridge {
     /// Reflect the run state onto the live activity: update while the workout is live, end (immediate
     /// dismissal) once it reaches `.done`. No-op when nothing is on screen.
     static func sync(to state: GuidedWorkoutRunState) async {
-        await LiveActivityReflector.sync(to: state)
+        await sync(to: state, zone: nil)
     }
 
-    /// Reflect the run state with the app's live heart-rate cue laid over the segment's own: the same
-    /// update (or end) as ``sync(to:)``, with `zone` — the reading against the segment's target, from
-    /// `GuidedZoneDirector` — in place of the run's talk-test zone. A nil `zone` keeps the run's own.
+    /// Reflect the run state with the app's additions: the same update (or end) as ``sync(to:)``, with
+    /// `zone` — the live heart-rate reading against the segment's target, from `GuidedZoneDirector` — in
+    /// place of the run's talk-test zone (a nil `zone` keeps the run's own), and with `alert`, when there
+    /// is one, making the card alert as the update lands (roadmap N118: the rest's end, sent by the app's
+    /// own timer while a workout session keeps Fernlet running).
     ///
-    /// App-only in practice: only the app process reads a heart rate. The Lock Screen intents keep
-    /// calling ``sync(to:)``, so a tap there shows the talk test until the app's next reading lands.
-    static func sync(to state: GuidedWorkoutRunState, zone: WorkoutActivityAttributes.ContentState.Zone?) async {
-        guard let zone, !state.isTerminal else {
+    /// App-only in practice: only the app process reads a heart rate or times a rest's end. The Lock Screen
+    /// intents keep calling ``sync(to:)``, so a tap there shows the talk test until the app's next reading
+    /// lands, and never alerts.
+    static func sync(
+        to state: GuidedWorkoutRunState,
+        zone: WorkoutActivityAttributes.ContentState.Zone?,
+        alert: AlertConfiguration? = nil
+    ) async {
+        guard !state.isTerminal else {
             await LiveActivityReflector.sync(to: state)
             return
         }
-        var content = state.contentState
-        content.zone = zone
-        let update = ActivityContent(state: content, staleDate: state.staleDate(postedAt: Date()))
+        let now = Date()
+        let update = ActivityContent(state: content(for: state, zone: zone, at: now), staleDate: state.staleDate(postedAt: now))
         for activity in Activity<WorkoutActivityAttributes>.activities {
-            await activity.update(update)
+            await activity.update(update, alertConfiguration: alert)
         }
+    }
+
+    /// The snapshot posted for `state` at `now`: the run's own (``GuidedWorkoutRunState/contentState``),
+    /// `zone` laid over its zone when there is one, and ``WorkoutActivityAttributes/ContentState/restIsOver``
+    /// set once the rest's timer has run out. Every update goes through here, so whichever driver posts
+    /// after the rest's end (the app's timer, a weight pick, a heart-rate reading) says the same thing.
+    static func content(
+        for state: GuidedWorkoutRunState,
+        zone: WorkoutActivityAttributes.ContentState.Zone?,
+        at now: Date
+    ) -> WorkoutActivityAttributes.ContentState {
+        var content = state.contentState
+        if let zone { content.zone = zone }
+        if state.isRestOver(at: now) { content.restIsOver = true }
+        return content
     }
 
     /// End every live workout activity immediately (used on finish, abandon, and stale cleanup).

@@ -228,9 +228,11 @@ private struct WorkoutIslandBottom: View {
     private var restHeader: some View {
         HStack(alignment: .center, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Rest")
+                restTitle(state)
                     .font(.headline)
                     .foregroundStyle(LiveActivityIslandLook.leaf)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 RestCountdownText(state: state, font: LiveActivityFont.islandCountdown,
                                   color: LiveActivityIslandLook.text)
                     .countdownSlot(width: 96, alignment: .leading)
@@ -434,6 +436,15 @@ private func segmentLine(pace: String, round: Int?, rounds: Int?) -> Text {
     }
 }
 
+/// The rest's title: "Rest" while its timer runs, "Rest's over" on a snapshot posted after it ran out
+/// (`ContentState.restIsOver`, roadmap N118). The rest does not end by itself, so the words say only that
+/// the timer has; "Start next set" stays the person's move.
+private func restTitle(_ state: WorkoutActivityAttributes.ContentState) -> Text {
+    guard state.restIsOver == true else { return Text("Rest") }
+    return Text("Rest's over",
+                comment: "Live Activity: the title in place of 'Rest' once a guided workout's rest timer has reached zero. Gentle: the rest waits for the person; this only says the timer ran out.")
+}
+
 /// The resting line: what the rest is leading into. Same fork, same reason, as ``setRepsLine(_:)``.
 private func nextUpLine(_ state: WorkoutActivityAttributes.ContentState) -> Text {
     guard !isSimpleStep(state) else { return Text("Next up · \(state.exerciseName)") }
@@ -607,9 +618,11 @@ private struct WorkoutLockScreenView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             } else if state.phase == .resting {
-                Text("Rest")
+                restTitle(state)
                     .font(LiveActivityFont.title)
                     .foregroundStyle(look.moss)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 nextUpLine(state)
                     .font(LiveActivityFont.line)
                     .foregroundStyle(look.ink)

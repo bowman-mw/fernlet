@@ -56,18 +56,9 @@ struct CatalogFileLockTests {
     }
 
     @Test func theFoodNamesTakeNoLock() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("FoodNames-\(UUID().uuidString).sqlite")
-        var handle: OpaquePointer?
-        try #require(sqlite3_open(url.path, &handle) == SQLITE_OK)
-        let sql = """
-        CREATE TABLE food_name (en TEXT PRIMARY KEY, base TEXT NOT NULL) WITHOUT ROWID;
-        INSERT INTO food_name VALUES ('Egg, whole, raw', 'Huevo entero, crudo');
-        """
-        let written = sqlite3_exec(handle, sql, nil, nil, nil)
-        sqlite3_close(handle)
-        try #require(written == SQLITE_OK)
+        let url = try FoodNamesTestFile.write([("Egg, whole, raw", ["Huevo entero, crudo"])])
         try Self.whileLocked(url) {
-            let names = try #require(FoodNames(url: url, region: nil))
+            let names = try #require(FoodNames(url: url, language: "es", region: nil))
             #expect(names.name(for: "Egg, whole, raw") == "Huevo entero, crudo")
         }
     }
