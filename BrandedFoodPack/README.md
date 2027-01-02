@@ -45,8 +45,8 @@ has the old database open. So:
   fails every read of it. So `BrandedCatalogResourceLoader` closes it before removing a pack, and checks on
   every return to the app that the list still answers.
 - `BrandedFoods-v1.sqlite` (122 MB on the phone) held the same foods as plain compact rows. v2 (2027-01-01) stores
-  them slim behind a view named `food`, which the same reader reads: 66 MB. This manifest lists v2 only;
-  whether a pack also carries v1 for older builds is decided when it is uploaded.
+  them slim behind a view named `food`, which the same reader reads: 66 MB. The pack carries v2 only
+  (owner, 2027-01-01): a build that still asks for v1 uses the base catalog until it is updated.
 - A build that finds no file under its name, or a layout it does not know (`FoodCatalogLayout`), has no
   pack and uses the base catalog.
 
