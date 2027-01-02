@@ -965,35 +965,7 @@ public nonisolated enum BodyRegion: String, Codable, CaseIterable, Sendable {
     case full
 }
 
-/// The granular muscle taxonomy exercises target and injuries avoid.
-///
-/// Persisted in day rows AND in the safety-relevant ``WorkoutProfile`` avoided-muscles set, so
-/// both decode tolerantly with parked tokens (dropping an avoided muscle would silently un-avoid
-/// it). `fromLegacyString` maps the old coarse strings from early catalogs.
-public nonisolated enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Sendable {
-    case chest
-    case upperBack
-    case lats
-    case lowerBack
-    case traps
-    case frontDelts
-    case sideDelts
-    case rearDelts
-    case biceps
-    case triceps
-    case forearms
-    case abs
-    case obliques
-    case quads
-    case hamstrings
-    case glutes
-    case calves
-    case adductors
-    case abductors
-    case fullBody
-
-    public var id: String { rawValue }
-
+extension MuscleGroup {
     /// The localized muscle name, for screens only.
     ///
     /// `rawValue` is the token: it is what persists on day rows and in the safety-relevant
@@ -1539,16 +1511,12 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
     /// The most steps ``howTo`` keeps: a bundled how-to's own ceiling.
     public static let maxHowToSteps = ExerciseHowToCatalog.maxCues
     /// The longest one step may be; the rest is cut.
-    public static let maxHowToStepCharacters = 240
+    public static let maxHowToStepCharacters = ExerciseHowToBounds.maxStepCharacters
 
     /// `steps` trimmed, blanks dropped, and held to ``maxHowToSteps`` and ``maxHowToStepCharacters``
     /// (R3: they arrive in pasted text and ride the synced settings).
     public static func boundedHowTo(_ steps: [String]) -> [String] {
-        steps.prefix(maxHowToSteps * 4)
-            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxHowToStepCharacters)) }
-            .filter { !$0.isEmpty }
-            .prefix(maxHowToSteps)
-            .map { $0 }
+        ExerciseHowToBounds.bounded(steps)
     }
 
     public var bodyRegion: BodyRegion {

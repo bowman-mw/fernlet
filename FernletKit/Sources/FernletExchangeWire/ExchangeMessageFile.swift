@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainWire
 import Foundation
 
 /// A Fernlet item too large for a Messages card, as the file that travels in its place

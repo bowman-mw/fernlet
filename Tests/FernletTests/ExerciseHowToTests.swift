@@ -228,6 +228,7 @@ struct ExerciseHowToTests {
             "App/Fernlet/WorkoutLoadContextBuilder.swift",
             "FernletKit/Sources/FernletDomainModel/WorkoutSessionBlocks.swift",
             "FernletKit/Sources/FernletDomainModel/CoachPlan.swift",
+            "FernletKit/Sources/FernletDomainWire/CoachPlan.swift",
             "FernletKit/Sources/AIProviders/FoundationWorkoutAdjustment.swift",
         ]
         for path in frozenPaths {

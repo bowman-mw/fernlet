@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainWire
 import Foundation
 
 /// Limits for the deliberately small, privacy-filtered catalog the containing app publishes for
@@ -235,7 +235,7 @@ public nonisolated struct FernletMessagesWorkoutCatalogEntry: Codable, Equatable
 
     /// Whether `packet` is one shared workout with no notes and no day of its own.
     private static func isDatelessAndNoteless(_ packet: WorkoutPlanExchangePacket) -> Bool {
-        packet.sharedWorkout != nil && !packet.includesNotes && packet.plan.startPolicy == .onAccept
+        packet.isSharedWorkout && !packet.includesNotes && packet.plan.startPolicy == .onAccept
     }
 }
 

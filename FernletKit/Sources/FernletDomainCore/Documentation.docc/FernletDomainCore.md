@@ -11,9 +11,10 @@ it, about 4.4 MB a slice (app size audit, 2027-01-01). This module is where such
 the small target links it in place of the domain model.
 
 `FernletDomainModel` re-exports this module (`@_exported import FernletDomainCore`), so every
-other module and the app keep writing `import FernletDomainModel` and see the same names. Nothing
-else in the package imports this module by name; the Apple Watch widgets do, through the
-`WatchWidgetsReady` product, and so does the Apple Watch app, through `WatchReady`.
+other module and the app keep writing `import FernletDomainModel` and see the same names. Two
+other modules in the package import this module by name, `FernletDomainWire` and `FernletExchangeWire`,
+for the Messages extension; the Apple Watch widgets do, through the `WatchWidgetsReady` product, and
+so does the Apple Watch app, through `WatchReady`.
 
 The watch app's own value types are here since 2027-01-01: what a guided run counts on the wrist (a
 lift's tempo, the heart-rate counters, the last-rep and effort tokens) and the few frozen names its

@@ -1,5 +1,5 @@
 // WorkoutPacingCue.swift
-// FernletDomainModel
+// FernletDomainWire
 //
 // The rest a coach prescribes, and the switch between the lifts of a superset, as a plan's line keeps them.
 //
@@ -22,25 +22,13 @@ public nonisolated enum WorkoutPacingCue {
     /// " (switch 0 s)", the switch kept within ``WorkoutSupersets/switchRange``. FROZEN.
     public static func change(_ seconds: Int) -> String { " (switch \(bounded(change: seconds)) s)" }
 
-    /// ``rest(_:)`` as a screen draws it, in the app's language.
-    public static func displayedRest(_ seconds: Int) -> String {
-        " " + String(localized: "workoutPacing.restCue", defaultValue: "(rest \(bounded(rest: seconds)) s)", bundle: .module,
-                     comment: "After an exercise in a workout plan: how long to rest between its sets. The argument is seconds, 0 to 900; 's' is the seconds symbol.")
-    }
-
-    /// ``change(_:)`` as a screen draws it, in the app's language.
-    public static func displayedChange(_ seconds: Int) -> String {
-        " " + String(localized: "workoutPacing.switchCue", defaultValue: "(switch \(bounded(change: seconds)) s)", bundle: .module,
-                     comment: "After an exercise done as a superset in a workout plan: how long to take to move to the superset's next exercise. The argument is seconds, 0 to 30; 's' is the seconds symbol.")
-    }
-
     /// `seconds` within ``CoachPlanLimits/restRange``.
-    static func bounded(rest seconds: Int) -> Int {
+    package static func bounded(rest seconds: Int) -> Int {
         min(CoachPlanLimits.restRange.upperBound, max(CoachPlanLimits.restRange.lowerBound, seconds))
     }
 
     /// `seconds` within ``WorkoutSupersets/switchRange``.
-    static func bounded(change seconds: Int) -> Int {
+    package static func bounded(change seconds: Int) -> Int {
         min(WorkoutSupersets.switchRange.upperBound, max(WorkoutSupersets.switchRange.lowerBound, seconds))
     }
 
@@ -54,7 +42,7 @@ public nonisolated enum WorkoutPacingCue {
 
     /// The rest `words` plainly ask for: a clause that says a rest with its unit and nothing else ("rest 2 min",
     /// "90 s rest", "rest 2-3 min between sets", whose lower end counts). Nil for anything looser.
-    static func restSeconds(inWords words: String) -> Int? {
+    package static func restSeconds(inWords words: String) -> Int? {
         let clauses = words.split(whereSeparator: { $0 == "," || $0 == ";" })
         for clause in clauses {
             let said = clause.trimmingCharacters(in: .whitespaces)
@@ -70,7 +58,7 @@ public nonisolated enum WorkoutPacingCue {
     }
 
     /// The switch `words` give when they are the cue's own, "switch 10 s"; nil for anything else.
-    static func switchSeconds(inClause words: String) -> Int? {
+    package static func switchSeconds(inClause words: String) -> Int? {
         words.wholeMatch(of: /switch\s+(\d{1,3})\s*s/.ignoresCase()).flatMap { Int($0.output.1) }.map(bounded(change:))
     }
 

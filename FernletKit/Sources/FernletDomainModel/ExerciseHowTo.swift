@@ -55,7 +55,7 @@ public nonisolated enum ExerciseHowToCatalog {
     /// The fewest cues an entry carries.
     public static let minCues = 3
     /// The most cues an entry carries.
-    public static let maxCues = 5
+    public static let maxCues = ExerciseHowToBounds.maxSteps
 
     /// Every entry, in the workout pack's order (the catalog's), its text in
     /// the language this module's strings resolve in. Empty when the build carries no pack.

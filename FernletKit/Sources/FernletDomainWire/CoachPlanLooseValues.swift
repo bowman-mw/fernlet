@@ -1,5 +1,5 @@
 // CoachPlanLooseValues.swift
-// FernletDomainModel
+// FernletDomainWire
 //
 // The small slips an assistant makes in a plan's JSON (2026-12-18): `"sets": "3-4"`, `"restSeconds":
 // "90s"`, `"dayIndex": "Day 2"`, one muscle where a list was asked for. Each of those used to fail the
@@ -74,7 +74,7 @@ extension KeyedDecodingContainer {
     nonisolated func looseMinutes(forKey key: Key) throws -> Int? {
         guard let found = try looseInt(forKey: key) else { return nil }
         guard let text = found.text else { return found.value }
-        return CoachPlanActivityWords.minutes(in: text) ?? found.value
+        return CoachPlanLengthWords.minutes(in: text) ?? found.value
     }
 
     /// A decimal an assistant wrote as a number or as text ("3.1", "3 miles").
@@ -82,7 +82,7 @@ extension KeyedDecodingContainer {
         guard contains(key), try !decodeNil(forKey: key) else { return nil }
         if let number = try? decode(Double.self, forKey: key) { return number }
         let text = try decode(String.self, forKey: key)
-        return CoachPlanActivityWords.miles(in: text) ?? text.firstMatch(of: /\d+(?:\.\d+)?/).flatMap { Double($0.output) }
+        return CoachPlanLengthWords.miles(in: text) ?? text.firstMatch(of: /\d+(?:\.\d+)?/).flatMap { Double($0.output) }
     }
 
     /// A yes or no an assistant wrote as a Boolean or as text. Nil when missing, null, or any other word.

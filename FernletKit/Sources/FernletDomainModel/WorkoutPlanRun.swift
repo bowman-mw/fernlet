@@ -20,7 +20,7 @@ public nonisolated enum WorkoutPlanRun {
 
     /// The most lines a plan may have and still be guided. A longer plan is logged, not guided, so a
     /// run never leaves one of its lines out.
-    public static let maximumLines = 60
+    public static let maximumLines = SharedWorkoutLimits.maximumLines
 
     /// One plan line as the app's line parser read it ("Bench press - 3 x 8 @ 135 lb").
     public struct ParsedLine: Equatable, Sendable {

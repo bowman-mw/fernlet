@@ -91,7 +91,7 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
     public static let maxParkedKeys = 32
     /// The heaviest a logged set may be, in either unit. Above it a stored weight list is corrupt and
     /// reads as absent.
-    public static let maxWeight = 5_000.0
+    public static let maxWeight = SharedWorkoutLimits.maxWeight
     /// The longest rest a result keeps, in seconds. A longer one is corrupt and reads as absent.
     public static let maxRestSeconds = 3_600
 

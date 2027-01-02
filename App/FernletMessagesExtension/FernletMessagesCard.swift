@@ -13,7 +13,7 @@
 //  it never forks the wire: the URL is `ExchangeMessageEnvelope.messageURL()`, exactly.
 //
 
-import FernletExchange
+import FernletExchangeWire
 import Foundation
 import Messages
 import UIKit
@@ -202,7 +202,7 @@ enum FernletMessagesCard {
     /// "5 exercises", or "5 exercises · Weights included" when the sender's weights travel. A trainer's
     /// plan, which is not one workout's lines, counts its workouts.
     static func workoutContents(of packet: WorkoutPlanExchangePacket, card: ExchangeCardMetadata) -> String {
-        guard let shared = packet.sharedWorkout else {
+        guard let shared = packet.sharedWorkout(isExerciseName: MessagesCardExerciseCatalog.knows) else {
             return FernletMessagesCardCopy.workoutCount(card.workoutCount ?? 0)
         }
         // A line an older build sent that was only a weight is blank here, and is no exercise.

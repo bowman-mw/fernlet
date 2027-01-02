@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		4D5347000000000000000019 /* FernletMessagesExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4D5347000000000000000011 /* FernletMessagesExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		4D53470000000000000000E4 /* FernletExchange in Frameworks */ = {isa = PBXBuildFile; productRef = 4D53470000000000000000E2 /* FernletExchange */; };
+		4D53470000000000000000E4 /* FernletExchangeWire in Frameworks */ = {isa = PBXBuildFile; productRef = 4D53470000000000000000E2 /* FernletExchangeWire */; };
 		684018CB2FBE9AD400EFC6D6 /* CryptoSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 684018CA2FBE9AD400EFC6D6 /* CryptoSwift */; };
 		68FE5E00000000000000A019 /* FernletShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 68FE5E00000000000000A011 /* FernletShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		68FE5E00000000000000B019 /* FernletWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 68FE5E00000000000000B011 /* FernletWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -452,7 +452,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4D53470000000000000000E4 /* FernletExchange in Frameworks */,
+				4D53470000000000000000E4 /* FernletExchangeWire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -605,7 +605,7 @@
 			);
 			name = FernletMessagesExtension;
 			packageProductDependencies = (
-				4D53470000000000000000E2 /* FernletExchange */,
+				4D53470000000000000000E2 /* FernletExchangeWire */,
 			);
 			productName = FernletMessagesExtension;
 			productReference = 4D5347000000000000000011 /* FernletMessagesExtension.appex */;
@@ -2240,9 +2240,9 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		4D53470000000000000000E2 /* FernletExchange */ = {
+		4D53470000000000000000E2 /* FernletExchangeWire */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = FernletExchange;
+			productName = FernletExchangeWire;
 		};
 		684018CA2FBE9AD400EFC6D6 /* CryptoSwift */ = {
 			isa = XCSwiftPackageProductDependency;

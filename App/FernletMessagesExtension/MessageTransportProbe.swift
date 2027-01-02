@@ -1,5 +1,5 @@
 import Foundation
-import FernletExchange
+import FernletExchangeWire
 
 /// A Phase-0-only data-URL probe. It proves `MSMessage.url` can carry opaque bytes without
 /// introducing a server or coupling the extension to Fernlet's repositories. The shared core now

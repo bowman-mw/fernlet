@@ -47,10 +47,12 @@ struct MessagesExtensionBoundaryTests {
 
     /// Modules an appex hosted by Messages may import.
     ///
-    /// `FernletExchange` is the shared exchange core — value types, codecs and the App Group file
-    /// stores, and deliberately no repository. Everything else is Apple UI/foundation. A module not
-    /// on this list needs an argument in a review, not an edit here.
-    static let permittedModules: Set<String> = ["FernletExchange", "Foundation", "Messages", "UIKit"]
+    /// `FernletExchangeWire` is the shared exchange core — value types, codecs and the App Group file
+    /// stores, and deliberately no repository. It is the half of `FernletExchange` that needs no domain
+    /// model (2027-01-01): the other half names `FernletDomainModel`, which the appex would carry whole.
+    /// Everything else is Apple UI/foundation. A module not on this list needs an argument in a review,
+    /// not an edit here.
+    static let permittedModules: Set<String> = ["FernletExchangeWire", "Foundation", "Messages", "UIKit"]
 
     /// No file in the Messages target imports a private-store, health, or repository module.
     @Test func theMessagesTargetImportsOnlyItsTransportAndAppleUIFrameworks() throws {
@@ -77,7 +79,7 @@ struct MessagesExtensionBoundaryTests {
             \(offenders.count) disallowed import(s) in the Messages extension. This target runs \
             inside a process Messages hosts: a repository or private-store module here builds a \
             second persistence stack outside the canonical exchange service, and puts private data \
-            somewhere it was never meant to be. Reach the data through `FernletExchange`'s bounded \
+            somewhere it was never meant to be. Reach the data through `FernletExchangeWire`'s bounded \
             App Group catalog and inbox instead:
             \(offenders.sorted().joined(separator: "\n"))
             """
@@ -426,10 +428,10 @@ struct MessagesExtensionBoundaryTests {
 
     /// The package products the extension target links, per the project file. The source closure
     /// below is derived from this, so a second product is a deliberate edit here, not a silent gap.
-    static let expectedPackageProducts = ["FernletExchange"]
+    static let expectedPackageProducts = ["FernletExchangeWire"]
 
-    /// Floor for the binary-closure scan: the target's 3 files plus the 60 in `FernletExchange`,
-    /// `FernletDomainModel` and `FernletFoundation` at the time of writing.
+    /// Floor for the binary-closure scan: the target's 10 files plus the 42 in `FernletExchangeWire`,
+    /// `FernletDomainWire` and `FernletDomainCore` at the time of writing (2027-01-01, when the appex stopped linking the domain model).
     static let minimumClosureFilesScanned = 40
 
     /// Apple's required-reason API categories and the identifiers that reach each one, transcribed
