@@ -29,6 +29,7 @@ extension FernletStore {
         guard !duressSessionActive else { return }
         WorkoutZonePreferences.answerFullUse(agreed, in: defaults)
         guidedZones.switchesChanged()
+        guidedRestAlerts.switchesChanged()
         // A workout on the watch follows the answer too.
         offerTodaysPlanToWatch()
     }

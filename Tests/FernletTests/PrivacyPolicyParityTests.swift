@@ -311,6 +311,9 @@ struct PrivacyPolicyParityTests {
         // Subway hops (2026-11-20; both owner-approved as written, 2026-12-01).
         "kept as a straight dotted line between where the GPS stopped",
         "asks Apple Maps for the stations near its two ends",
+        // Add a place (2027-01-01, owner-approved word for word): the one search that sends Apple typed words.
+        "the words you type go to Apple Maps when you tap Search, along with the area the map on that screen is showing",
+        "Fernlet keeps only the name you give the place and where its pin is",
         // The tracker diary (2026-11-20; owner-approved as written, 2026-12-01).
         "If you turn on the tracker diary in Settings",
         "with no places in it",
@@ -368,6 +371,15 @@ struct PrivacyPolicyParityTests {
         "the request carries no name, account, device identifier or location",
         "It could still be worked out.",
         "an area about 550 km from north to south",
+        // The Apple Watch's trail maps (2027-01-01, owner-approved word for word; behind WatchTopoFeature): what a
+        // square holds and when it is asked for, the added places, how large a square is and what its folder shows,
+        // and what the watch is sent.
+        "your iPhone downloads trail maps for it in the same way: map squares with land heights, trails, park edges, water and peaks",
+        "for those places, a little around each, and any place you add in Settings",
+        "The places you add for trail maps are kept in a list on this iPhone only. It is never synced or backed up, and deleting your maps deletes it.",
+        "or about 110 km for a trail map",
+        "those records would also show that an internet address uses Fernlet with an Apple Watch",
+        "If your iPhone has a trail map of that ground, it sends the part near you as well.",
         "We keep detailed request logs switched off.",
         "With it off, Fernlet uses its standard maps and asks Cloudflare for nothing.",
         "keep a record of who downloads which maps.",

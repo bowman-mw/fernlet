@@ -4,7 +4,7 @@ The key, the list of groups and squares and their checksums for the Apple Watch'
 file. It reaches the iPhone through Apple (a Background Assets pack, like `MapEditionPack/`), so the map host is never given
 the key. `App/Fernlet/World/MapStore/MapStoreEditionPack.swift` is the only file that asks for it. The pack is `onDemand`, and
 the iPhone asks only when all of these hold: the person chose "Download maps", the Fernlet watch app is installed, this is
-no decoy, and `WatchTopoFeature` is on. That switch is off in every shipping build, so no pack has been made yet.
+no decoy, and `WatchTopoFeature` is on. That switch is off in every shipping build, so none asks for it. Version 1 of the pack (edition 2) is on App Store Connect.
 
 **The pack's id, `topo-edition`, is permanent** (owner, 2026-12-29). App Store Connect never lets an id be used again, so
 never archive this pack.

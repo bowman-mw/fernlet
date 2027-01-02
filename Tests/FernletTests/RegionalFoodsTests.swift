@@ -302,12 +302,16 @@ struct RegionalFoodsTests {
         }
     }
 
-    /// The Vietnamese app draws each dish under its own name, and the Chinese app has a name for each.
+    /// The Vietnamese app draws each dish under its own name, and the Chinese, French and German apps have a
+    /// name for each.
     @Test func everyVietnameseDishHasItsNameInTheOtherLanguages() throws {
-        let vietnamese = try #require(FoodNames(localization: "vi")), chinese = try #require(FoodNames(localization: "zh-Hans"))
+        let vietnamese = try #require(FoodNames(localization: "vi"))
+        let others = try ["zh-Hans", "fr", "de"].map { ($0, try #require(FoodNames(localization: $0), "\($0)")) }
         for dish in try Self.definitions().dishes where dish.region == "VN" {
             #expect(vietnamese.name(for: dish.name) == dish.vietnamese, "\(dish.name)")
-            #expect(chinese.name(for: dish.name) != dish.name, "\(dish.name) has no Chinese name")
+            for (code, names) in others {
+                #expect(names.name(for: dish.name) != dish.name, "\(dish.name) has no name in \(code)")
+            }
         }
     }
 

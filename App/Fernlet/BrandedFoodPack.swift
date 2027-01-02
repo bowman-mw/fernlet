@@ -34,10 +34,10 @@ nonisolated struct AppleHostedFoodPack: BrandedFoodPack {
     /// The pack's id in App Store Connect and in `BrandedFoodPack/Manifest.json`.
     static let packID = "branded-foods"
     /// This build's database inside the pack. A new database gets a new name (see the type's comment).
-    static let databasePath = "Foods/BrandedFoods-v1.sqlite"
+    static let databasePath = "Foods/BrandedFoods-v2.sqlite"
     /// What the pack takes to download, for Settings: the size of the archive `make-pack.sh` builds. Apple
     /// gives a pack's size only over the network, and the button has to say it before that.
-    static let downloadBytes: Int64 = 41_914_625
+    static let downloadBytes: Int64 = 36_254_057
 
     @concurrent func localDatabase() async -> URL? {
         let url: URL

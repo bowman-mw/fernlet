@@ -1,3 +1,4 @@
+import ActivityKit
 import ProximityKit
 import FernletConnections
 import FernletProximityUI
@@ -5883,6 +5884,7 @@ final class FernletStore {
             let carriedHere = isGuidedRunOnWatch ? nil : guidedRunState
             guidedRunCues.runChanged(to: carriedHere)
             guidedZones.runChanged(to: carriedHere)
+            guidedRestAlerts.runChanged(to: carriedHere)
             guidedOutdoor.runChanged(to: carriedHere)
             // Another run, a finished one, or none: what the card showed of the last one's distance is forgotten.
             if oldValue?.sessionID != guidedRunState?.sessionID || guidedRunState?.isDone == true { guidedOutdoorCard.sent(nil) }
@@ -5896,16 +5898,35 @@ final class FernletStore {
     /// The background cue's body describes the user ("when you're ready"), so it is scheduled with
     /// the effective profile's term of address, read at each schedule so a Sex answer changed
     /// mid-run reaches the next cue.
-    @ObservationIgnored lazy var guidedRunCues = GuidedRunCueDirector(scheduleBackground: { [weak self] cues, sound in
-        // The store owns this director, so it outlives every schedule; the fallback is unreachable
-        // and reads as an unanswered profile would.
-        let address = self?.effectiveUserProfile.sex.termOfAddress ?? .masculine
-        await NotificationService.replaceWorkoutCues(cues, soundFileName: sound, addressing: address)
-    })
+    ///
+    /// At a rest's end it asks ``guidedRestAlerts`` whether a workout session keeps the app running, and
+    /// then posts the card's alert through ``postGuidedRestEnd(_:_:)`` (roadmap N118).
+    @ObservationIgnored lazy var guidedRunCues: GuidedRunCueDirector = GuidedRunCueDirector(
+        scheduleBackground: { [weak self] cues, sound in
+            // The store owns this director, so it outlives every schedule; the fallback is unreachable
+            // and reads as an unanswered profile would.
+            let address = self?.effectiveUserProfile.sex.termOfAddress ?? .masculine
+            await NotificationService.replaceWorkoutCues(cues, soundFileName: sound, addressing: address)
+        },
+        restAlertCovers: { [weak self] in self?.guidedRestAlerts.isCovering ?? false },
+        postRestEnd: { [weak self] run, card in self?.postGuidedRestEnd(run, card) }
+    )
+    /// The iPhone's one workout session for a guided workout, in the HealthKit gateway: the zone director
+    /// reads heart rate from it and the rest alert keeps the app running with it, each under its own claim.
+    /// Nothing touches HealthKit until one of them starts it.
+    @ObservationIgnored lazy var guidedWorkoutSession = HealthKitLiveHeartRateSource()
+    /// Keeps Fernlet running through a guided workout so the workout card can alert at a rest's end
+    /// (`GuidedRestAlerts.swift`, roadmap N118). Internal and settable so a test can inject a fake session.
+    @ObservationIgnored lazy var guidedRestAlerts: GuidedRestAlertDirector = GuidedRestAlertDirector(
+        source: guidedWorkoutSession,
+        sharingAllowed: { [weak self] in self?.isWorkoutHealthSharingEnabled ?? false },
+        coverChanged: { [weak self] in self?.guidedRunCues.restEndCoverChanged() }
+    )
     /// A guided workout's heart rate (`GuidedZones.swift`): the live session on a cardio segment or a lift, the
     /// reading the runner card draws on cardio, the opt-in zone nudge, and the Live Activity's reading. Internal and
     /// settable so a test can inject a director over a fake heart-rate source.
     @ObservationIgnored lazy var guidedZones: GuidedZoneDirector = GuidedZoneDirector(
+        source: guidedWorkoutSession,
         sharingAllowed: { [weak self] in self?.isWorkoutHealthSharingEnabled ?? false },
         zones: { [weak self] in self?.heartRateZones() },
         recordEvidence: { [weak self] in self?.keepHeartRateEvidence($0) },
@@ -5985,13 +6006,14 @@ final class FernletStore {
     /// Shows the live run `state` on the workout card, chained like every other update, with what only memory holds
     /// laid over it: guided cardio's heart-rate cue and, outdoors, the distance and climb
     /// (``takeGuidedOutdoorNumbers(for:)``), both read now. `requestingIfNone` first asks for the card again when none
-    /// is on screen.
-    func syncGuidedCard(_ state: GuidedWorkoutRunState, requestingIfNone: Bool = false) {
+    /// is on screen, and `alert` makes the card alert as the update lands (a rest's end).
+    func syncGuidedCard(_ state: GuidedWorkoutRunState, requestingIfNone: Bool = false,
+                        alert: AlertConfiguration? = nil) {
         let zone = guidedZones.zone(for: state)
         let outdoor = takeGuidedOutdoorNumbers(for: state)
         syncActivity {
             if requestingIfNone { await WorkoutLiveActivityController.startIfNoneOnScreen(state) }
-            await GuidedWorkoutActivityBridge.sync(to: state, zone: zone, outdoor: outdoor)
+            await GuidedWorkoutActivityBridge.sync(to: state, zone: zone, outdoor: outdoor, alert: alert)
         }
     }
 
@@ -6280,6 +6302,17 @@ final class FernletStore {
     private func publishGuidedZone() {
         guard let state = guidedRunState, !state.isDone else { return }
         syncGuidedCard(state)
+    }
+
+    /// Posts a rest's end to the workout card — the cue director's call when its timer reaches the end
+    /// on time (roadmap N118): the card says the rest is over, and alerts when `card` asks for it, in the
+    /// banner's own words for the effective profile. Chained like every other update. No-op unless this
+    /// iPhone still carries `run` and it is still resting.
+    private func postGuidedRestEnd(_ run: GuidedWorkoutRunState, _ card: GuidedRestEndCard) {
+        guard let state = guidedRunState, state.sessionID == run.sessionID, state.isResting,
+              !isGuidedRunOnWatch else { return }
+        let alert = GuidedRestAlertPlan.alert(for: card, addressing: effectiveUserProfile.sex.termOfAddress)
+        syncGuidedCard(state, alert: alert)
     }
 
     /// Whether Fernlet may share workouts with Apple Health right now — the master and workout switches,

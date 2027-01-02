@@ -3255,9 +3255,18 @@ extension HealthKitService: PeriodHealthKitServicing {
 
 // MARK: - Live heart rate in guided workouts (comparison report idea 9, roadmap step 4b, 2026-10-20)
 
-/// An iPhone workout session (new in iOS 26) whose live builder reads heart rate for guided cardio's
-/// zone cue and, since 2026-12-19, quietly while lifting — the gateway's one door that runs a session, kept in this file beside the others because no
-/// shipping file outside it may touch the Health store (`HealthKitWriteGateTests`).
+/// The iPhone's one workout session (new in iOS 26) for a guided workout — the gateway's one door that runs a
+/// session, kept in this file beside the others because no shipping file outside it may touch the Health
+/// store (`HealthKitWriteGateTests`).
+///
+/// **Two claims, one session.** The *heart-rate claim* (``start(activity:onReading:onEnded:)`` /
+/// ``stop()``) reads heart rate for guided cardio's zone cue and, since 2026-12-19, quietly while lifting.
+/// The *keep-awake claim* (``keepAwake(activity:onEnded:)`` / ``stopKeepingAwake()``, roadmap N118,
+/// 2027-01-01) collects nothing: a running session is what keeps a locked iPhone running Fernlet (owner's
+/// phone trial, 2027-01-01; Apple documents this only for the watch), so the app's timer can make the
+/// workout card alert when a rest ends. The session runs while either claim is held and ends when neither
+/// is; heart rate is collected exactly while the heart-rate claim is held, so the keep-awake claim never
+/// widens what is read. The app makes one source and hands it to both claimants.
 ///
 /// **Where a live reading comes from** (researched 2026-10-20; device checks owed): a Bluetooth LE strap
 /// on the standard Heart Rate GATT profile paired with the iPhone, Powerbeats Pro 2 (WWDC25 session 322,
@@ -3266,36 +3275,58 @@ extension HealthKitService: PeriodHealthKitServicing {
 /// a watch feeding an iPhone-only session — Apple's path is a watch app mirroring its session — so a
 /// watch wearer sees the talk test. The iPhone alone has no sensor.
 ///
-/// **Gated like a write.** A running session lets HealthKit record the sensor's samples, so
-/// ``start(activity:onReading:onEnded:)`` checks Fernlet's workout sharing (master and workout switch,
-/// read live) itself, as every write door does — the app's own check cannot be the only one. **Never a
-/// second workout:** the builder's workout is DISCARDED on ``stop()``; the guided run's log, through
+/// **Gated like a write.** A running session lets HealthKit record the sensor's samples, so both claims
+/// check Fernlet's workout sharing (master and workout switch, read live) themselves, as every write door
+/// does — the app's own check cannot be the only one. **Never a second workout:** the builder's workout is
+/// DISCARDED whenever the session ends; the guided run's log, through
 /// ``HealthKitService/saveWorkout(_:)``, stays the one workout Fernlet writes, with its provenance
 /// metadata, tombstones and edit re-sync. HealthKit keeps the samples the sensor delivered, as for any
-/// workout app. The data source collects heart rate and nothing else.
+/// workout app. The data source collects heart rate and nothing else, and that only under its claim.
 ///
 /// Concurrency: main-actor (this module's default); HealthKit calls the delegates on a background queue,
 /// so they are `nonisolated` and hop to the main actor before touching any state. The Health store is
 /// made on first use, so a process that never starts a session never touches HealthKit.
 public final class HealthKitLiveHeartRateSource: NSObject {
+    /// What the heart-rate claim is owed while it is held.
+    private struct HeartRateClaim {
+        /// Where readings go.
+        let onReading: @MainActor (Int) -> Void
+        /// Called when the session stops by itself (a failure), not when ``stop()`` lets go.
+        let onEnded: @MainActor () -> Void
+    }
+
     /// The Health store the session, its builder and its data source share.
     private lazy var healthStore = HKHealthStore()
     /// The running session, if any.
     private var session: HKWorkoutSession?
     /// The running session's live builder, if any.
     private var builder: HKLiveWorkoutBuilder?
-    /// Where readings go while a session runs.
-    private var onReading: (@MainActor (Int) -> Void)?
-    /// Called when the session stops by itself (a failure), not when ``stop()`` ends it.
-    private var onEnded: (@MainActor () -> Void)?
+    /// The running session's data source: everything off, heart rate on only while ``heartRate`` is held.
+    private var dataSource: HKLiveWorkoutDataSource?
+    /// Whether the data source is collecting heart rate right now.
+    private var collectsHeartRate = false
+    /// The heart-rate claim, while the zone cue or the lifting watch holds it.
+    private var heartRate: HeartRateClaim?
+    /// The keep-awake claim's "the session stopped by itself", while the rest alert holds it.
+    private var awakeEnded: (@MainActor () -> Void)?
+    /// A session start in flight, so two claims made in the same moment share one session.
+    private var beginning: Task<Bool, Never>?
 
     /// Creates an idle source; nothing touches HealthKit until a session starts.
     public override init() {
         super.init()
     }
 
+    /// A start in flight ends with the source (the memory wall's ML1).
+    isolated deinit {
+        beginning?.cancel()
+    }
+
     /// Whether this device has a Health store at all.
     public var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
+
+    /// Whether the session is collecting heart rate right now. Read by tests of the two claims.
+    public var isCollectingHeartRate: Bool { collectsHeartRate }
 
     /// Asks Apple Health to let Fernlet read heart rate — the system sheet, shown only when the person has
     /// not answered before. Called only from the person turning "Heart rate during workouts" on. Returns
@@ -3312,62 +3343,69 @@ public final class HealthKitLiveHeartRateSource: NSObject {
         }
     }
 
-    /// Starts a session of `activity` collecting heart rate only, delivering each new reading in whole beats
-    /// per minute to `onReading`, and calling `onEnded` if the session stops by itself. Refused (false) when
-    /// Fernlet's workout sharing is off, Health is missing, or HealthKit declines.
+    /// Takes the heart-rate claim: the session (started now unless the keep-awake claim already runs it)
+    /// collects heart rate, delivering each new reading in whole beats per minute to `onReading`, and calling
+    /// `onEnded` if the session stops by itself. Refused (false) when Fernlet's workout sharing is off, Health
+    /// is missing, or HealthKit declines.
     public func start(
         activity: WorkoutActivityType,
         onReading: @escaping @MainActor (Int) -> Void,
         onEnded: @escaping @MainActor () -> Void
     ) async -> Bool {
-        guard session == nil else { return true }
+        guard heartRate == nil else { return true }
         guard Self.workoutSharingAllowed() else {
             FernletAuditLog.log("workout.zones.sessionRefusedBySharing")
             return false
         }
-        await retireRecoveredSession()
-        let configuration = HKWorkoutConfiguration()
-        configuration.activityType = ActivityTypeCatalog.hkActivityType(for: activity)
-        configuration.locationType = .unknown
-        guard let newSession = makeSession(configuration) else { return false }
-        let liveBuilder = newSession.associatedWorkoutBuilder()
-        liveBuilder.dataSource = Self.heartRateOnlySource(healthStore: healthStore, configuration: configuration)
-        newSession.delegate = self
-        liveBuilder.delegate = self
-        session = newSession
-        builder = liveBuilder
-        self.onReading = onReading
-        self.onEnded = onEnded
-        let now = Date()
-        newSession.startActivity(with: now)
-        guard await Self.beginCollection(liveBuilder, at: now) else {
-            FernletAuditLog.log("workout.zones.collectionRefused")
-            stop()
+        heartRate = HeartRateClaim(onReading: onReading, onEnded: onEnded)
+        guard await sessionRunning(activity: activity) else {
+            heartRate = nil
             return false
         }
+        settleClaims()
         return true
     }
 
-    /// Ends the session and discards its workout. Safe to call with nothing running.
+    /// Lets go of the heart-rate claim: heart rate is no longer collected, and the session ends (its workout
+    /// discarded) unless the keep-awake claim still holds it. Safe to call with nothing running.
     public func stop() {
-        guard let session else { return }
-        let ending = builder
-        self.session = nil
-        builder = nil
-        onReading = nil
-        onEnded = nil
-        session.end()
-        // Never a second workout in Health: the guided run's own log is the one writer.
-        ending?.discardWorkout()
+        heartRate = nil
+        settleClaims()
     }
 
-    /// Ends and discards a session HealthKit kept alive across a crash, if there is one.
+    /// Takes the keep-awake claim (roadmap N118, 2027-01-01): a session runs (started now unless the
+    /// heart-rate claim already runs it) only so iOS keeps Fernlet running while the phone is locked, and
+    /// the app's own timer can make the workout card alert at a rest's end. This claim collects NOTHING:
+    /// heart rate is read only while the heart-rate claim is held too. `onEnded` is called if the session
+    /// stops by itself. Refused (false) when Fernlet's workout sharing is off, Health is missing, or
+    /// HealthKit declines. Gated like a write for the same reason as ``start(activity:onReading:onEnded:)``.
+    public func keepAwake(activity: WorkoutActivityType, onEnded: @escaping @MainActor () -> Void) async -> Bool {
+        guard awakeEnded == nil else { return true }
+        guard Self.workoutSharingAllowed() else {
+            FernletAuditLog.log("workout.restAlert.sessionRefusedBySharing")
+            return false
+        }
+        awakeEnded = onEnded
+        guard await sessionRunning(activity: activity) else {
+            awakeEnded = nil
+            return false
+        }
+        settleClaims()
+        return true
+    }
+
+    /// Lets go of the keep-awake claim: the session ends (its workout discarded) unless the heart-rate claim
+    /// still holds it. Safe to call with nothing running.
+    public func stopKeepingAwake() {
+        awakeEnded = nil
+        settleClaims()
+    }
+
+    /// Ends and discards a session HealthKit kept alive across a crash, if there is one. Nothing while a
+    /// session of this process runs or is starting: that one is not left over.
     public func retireRecoveredSession() async {
-        guard isAvailable, session == nil else { return }
-        guard let recovered = await Self.recoverSession(from: healthStore) else { return }
-        FernletAuditLog.log("workout.zones.recoveredSessionRetired")
-        recovered.end()
-        recovered.associatedWorkoutBuilder().discardWorkout()
+        guard session == nil, beginning == nil else { return }
+        await retireLeftOverSession()
     }
 
     /// Whole beats per minute from a heart-rate quantity, or nil for a value no heart makes.
@@ -3376,6 +3414,97 @@ public final class HealthKitLiveHeartRateSource: NSObject {
         guard value.isFinite, abs(value) < 1_000 else { return nil }
         let bpm = Int(value.rounded())
         return HeartRateZones.plausibleBPM.contains(bpm) ? bpm : nil
+    }
+
+    /// Whether a session runs, starting one of `activity` when none does. Two callers in the same moment
+    /// wait on the same start, so there is never a second session.
+    private func sessionRunning(activity: WorkoutActivityType) async -> Bool {
+        if let beginning { return await beginning.value }
+        guard session == nil else { return true }
+        let start = Task { [weak self] in
+            guard let self else { return false }
+            return await self.begin(activity: activity)
+        }
+        beginning = start
+        let began = await start.value
+        beginning = nil
+        return began
+    }
+
+    /// Starts the session and its collection. Heart rate is collected from the first moment only when the
+    /// heart-rate claim is already held.
+    private func begin(activity: WorkoutActivityType) async -> Bool {
+        await retireLeftOverSession()
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = ActivityTypeCatalog.hkActivityType(for: activity)
+        configuration.locationType = .unknown
+        guard let newSession = makeSession(configuration) else { return false }
+        let liveBuilder = newSession.associatedWorkoutBuilder()
+        let source = Self.quietSource(healthStore: healthStore, configuration: configuration)
+        liveBuilder.dataSource = source
+        newSession.delegate = self
+        liveBuilder.delegate = self
+        session = newSession
+        builder = liveBuilder
+        dataSource = source
+        collectsHeartRate = false
+        applyCollection()
+        let now = Date()
+        newSession.startActivity(with: now)
+        guard await Self.beginCollection(liveBuilder, at: now) else {
+            FernletAuditLog.log("workout.zones.collectionRefused")
+            endSession()
+            return false
+        }
+        return true
+    }
+
+    /// Brings the session in line with the claims held now: ended when neither is, and collecting heart
+    /// rate exactly while the heart-rate claim is. Waits for a start in flight to land; its claimant calls
+    /// this again then.
+    private func settleClaims() {
+        guard beginning == nil else { return }
+        guard heartRate != nil || awakeEnded != nil else {
+            endSession()
+            return
+        }
+        applyCollection()
+    }
+
+    /// Turns heart-rate collection on or off to match the heart-rate claim.
+    private func applyCollection() {
+        guard let dataSource else { return }
+        let wanted = heartRate != nil
+        guard wanted != collectsHeartRate else { return }
+        collectsHeartRate = wanted
+        let type = HKQuantityType(.heartRate)
+        if wanted {
+            dataSource.enableCollection(for: type, predicate: nil)
+        } else {
+            dataSource.disableCollection(for: type)
+        }
+    }
+
+    /// Ends the session and discards its workout. Safe to call with nothing running.
+    private func endSession() {
+        guard let session else { return }
+        let ending = builder
+        self.session = nil
+        builder = nil
+        dataSource = nil
+        collectsHeartRate = false
+        session.end()
+        // Never a second workout in Health: the guided run's own log is the one writer.
+        ending?.discardWorkout()
+    }
+
+    /// Ends and discards the session HealthKit kept alive across a crash, if there is one.
+    private func retireLeftOverSession() async {
+        guard isAvailable, session == nil else { return }
+        guard let recovered = await Self.recoverSession(from: healthStore), recovered !== session else { return }
+        FernletAuditLog.log("workout.zones.recoveredSessionRetired")
+        recovered.end()
+        recovered.associatedWorkoutBuilder().discardWorkout()
     }
 
     /// A new session for `configuration`, or nil (audited) when HealthKit refuses one.
@@ -3388,18 +3517,22 @@ public final class HealthKitLiveHeartRateSource: NSObject {
         }
     }
 
-    /// A reading arrived (on the main actor): pass it on while a session runs.
+    /// A reading arrived (on the main actor): pass it on while the heart-rate claim is held.
     private func deliver(_ bpm: Int) {
-        guard session != nil, let onReading else { return }
-        onReading(bpm)
+        guard session != nil, let heartRate else { return }
+        heartRate.onReading(bpm)
     }
 
-    /// The session stopped by itself: tidy up, then say so.
+    /// The session stopped by itself: both claims are let go and the session tidied up, then each is told.
     private func sessionFailed() {
         guard session != nil else { return }
-        let ended = onEnded
-        stop()
-        ended?()
+        let heartEnded = heartRate?.onEnded
+        let keepAwakeEnded = awakeEnded
+        heartRate = nil
+        awakeEnded = nil
+        endSession()
+        heartEnded?()
+        keepAwakeEnded?()
     }
 
     /// Fernlet's workout sharing with Apple Health, read live — the same rule every write door applies.
@@ -3411,19 +3544,18 @@ public final class HealthKitLiveHeartRateSource: NSObject {
         )
     }
 
-    /// A live data source for `configuration` that collects heart rate and nothing else — no energy, no
-    /// distance — so the session adds nothing to Health beyond what the sensor itself delivers.
-    private static func heartRateOnlySource(
+    /// A live data source for `configuration` that collects nothing — no heart rate, no energy, no
+    /// distance — so a session adds nothing to Health by itself. Heart rate is turned on only while the
+    /// heart-rate claim is held (``applyCollection()``).
+    private static func quietSource(
         healthStore: HKHealthStore,
         configuration: HKWorkoutConfiguration
     ) -> HKLiveWorkoutDataSource {
         let source = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: configuration)
-        let heartRate = HKQuantityType(.heartRate)
         // R2: bounded by the data source's own default type set.
-        for type in source.typesToCollect where type != heartRate {
+        for type in source.typesToCollect {
             source.disableCollection(for: type)
         }
-        source.enableCollection(for: heartRate, predicate: nil)
         return source
     }
 

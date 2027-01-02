@@ -7,6 +7,11 @@ import SQLite3
 /// branded one) are then rewritten in the compact layout by `Scripts/food-catalog/compact_catalog.py`,
 /// which compares every row with its source. Both hold the same foods under the same ids and the same
 /// full-text index, so a query answers the same from either (`CompactCatalogLayoutTests`).
+///
+/// The branded file goes one step further from `BrandedFoods-v2.sqlite` on (that script's `--slim`): its
+/// rows hold nutrients as numbers and shared texts as numbers into small tables, and `food` is a view that
+/// reads exactly as the compact table does. That is still the compact layout to this reader, which
+/// never learns of it; the view must keep every column it selects.
 public nonisolated enum FoodCatalogLayout: Sendable {
     /// Versions up to 2: ids, barcodes and normalized names are text, each with an index.
     case plain

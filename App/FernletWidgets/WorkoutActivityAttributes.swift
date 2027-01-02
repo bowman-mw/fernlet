@@ -125,6 +125,11 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         /// opening or closing), and in a payload from before the card showed them. From the app's memory only: never
         /// in the run's app-group file.
         var outdoor: Outdoor? = nil
+        /// True on a snapshot posted once the rest's timer has run out: the card then says so in words
+        /// beside the countdown's 0:00 (roadmap N118). Set only by `GuidedWorkoutActivityBridge`, from the
+        /// clock at the posting; nil while the rest still runs, off a rest, and in a payload from before
+        /// the card alerted at a rest's end, so an older widget still decodes.
+        var restIsOver: Bool? = nil
 
         /// The warm-up position when both halves are present and in order, else nil.
         var warmUp: (index: Int, count: Int)? {

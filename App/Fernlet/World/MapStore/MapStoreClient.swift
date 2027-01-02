@@ -59,7 +59,7 @@ nonisolated struct MapStoreClient: Sendable {
         self.pace = pace
     }
 
-    /// The client for the watch's topographic squares (``fetchTopo(_:)``), or nil when the person has not chosen
+    /// The client for the watch's topographic squares (``fetchTopo(_:progress:)``), or nil when the person has not chosen
     /// "Download maps".
     init?(choice: MapsChoice, topo: MapStoreTopoEdition, transport: any MapStoreTransporting = EphemeralMapStoreTransport(),
           pace: MapStorePace = .shared) {
@@ -88,8 +88,9 @@ nonisolated struct MapStoreClient: Sendable {
     }
 
     /// Fetches single topographic squares, each held to its own checksum: only the files they lie in, a file two of them share
-    /// once, all in a random order. Fails as ``fetch(_:)`` does.
-    func fetchTopo(_ wanted: Set<MapStoreSquare>) async -> MapStoreFetch {
+    /// once, all in a random order. Fails as ``fetch(_:)`` does. `progress` hears of each file as it arrives: how many have,
+    /// and how many this fetch asks for in all. It is called off the main actor.
+    func fetchTopo(_ wanted: Set<MapStoreSquare>, progress: (@Sendable (Int, Int) -> Void)? = nil) async -> MapStoreFetch {
         guard let topo else { return MapStoreFetch(failure: .notOffered) }
         var jobs: Set<Job> = [], places: [MapStoreSquare: MapStoreTopoEdition.Place] = [:]
         // Bounded: maxFilesPerFetch, checked as the jobs are listed.
@@ -101,8 +102,13 @@ nonisolated struct MapStoreClient: Sendable {
             places[square] = place
         }
         var opened: [MapStoreSquare: [Int: Data]] = [:]
-        var fetch = MapStoreFetch()
-        fetch.failure = await run(jobs.shuffled()) { job, data in opened[job.square, default: [:]][job.part] = data }
+        var fetch = MapStoreFetch(), arrived = 0
+        let files = jobs.count
+        fetch.failure = await run(jobs.shuffled()) { job, data in
+            opened[job.square, default: [:]][job.part] = data
+            arrived += 1
+            progress?(arrived, files)
+        }
         // Bounded: the wanted squares.
         for (square, place) in places {
             let parts = place.parts.compactMap { opened[place.group]?[$0] }

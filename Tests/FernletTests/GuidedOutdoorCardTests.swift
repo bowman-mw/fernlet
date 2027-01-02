@@ -130,6 +130,8 @@ struct GuidedOutdoorCardRuleTests {
         #expect(without == run.contentState, "nothing else moved")
         let empty = GuidedWorkoutActivityBridge.snapshot(of: run, zone: nil, outdoor: WorkoutRunOutdoor(up: 3, imperial: true))
         #expect(empty.outdoor == nil, "no distance, no numbers")
+        // The update that is posted (which also says when a rest is over) carries the same numbers.
+        #expect(GuidedWorkoutActivityBridge.content(for: run, zone: zone, outdoor: numbers, at: Fixture.start) == laid)
     }
 
     @Test("a payload without the numbers still decodes, and one with them round-trips")

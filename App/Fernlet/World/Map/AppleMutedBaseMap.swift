@@ -7,8 +7,9 @@ import WorldMapStore
 /// Phase 1's base map: Apple's map, muted, with every point of interest hidden.
 ///
 /// **The only file in the app that imports MapKit** (`MapAndLocationConfinementBoundaryTests`). MapKit
-/// fetches Apple's map tiles for the visible area; with the place lookups below (``ApplePlaceLookup``)
-/// and two still pictures (``AppleMapSnapshot``: the map widget's, round 6b, and an opened workout route's, watch plan step 6)
+/// fetches Apple's map tiles for the visible area; with the place lookups below (``ApplePlaceLookup``),
+/// two still pictures (``AppleMapSnapshot``: the map widget's, round 6b, and an opened workout route's, watch plan step 6)
+/// and the Add a place screen's search and map (``ApplePlaceSearch``, ``AppleWidePinMap``; watch plan step 10c)
 /// that is the whole of what Apple receives (`Docs/No-Tracking-Wall.md` §4a, "Apple Maps (MapKit)").
 /// Fernlet's fog, trails, pins and location are drawn on top by Fernlet and never handed to MapKit.
 ///
@@ -802,5 +803,151 @@ final class AppleNearbyFinder: WorldNearbyFinding {
     /// Fernlet's kind for Apple's category, nil for one it never asks for.
     static func category(of apple: MKPointOfInterestCategory) -> WorldNearbyCategory? {
         WorldNearbyCategory.allCases.first { appleCategory($0) == apple }
+    }
+}
+
+/// The place search's Apple side (``WorldPlaceSearching``; watch plan step 10c, build step 10; owner's pick 1, 2027-01-01):
+/// one `MKLocalSearch` for the words the person typed on the Add a place screen and submitted with Return.
+///
+/// The words go to Apple, with the area that screen's map is showing as the search's region, which the map's own tile
+/// requests already tell Apple. The region is always set, so MapKit never falls back on where the person is. Nothing
+/// about the person is attached. What comes back is turned into plain values here (a name, a short address line and a
+/// point, at most ``WorldPlaceSearchRules/maxHits``) and nothing else of the answer is held. None of it is written:
+/// the screen holds the list in memory until a place is picked or the screen closes.
+struct ApplePlaceSearch: WorldPlaceSearching {
+    func places(matching words: String, within area: MapViewport?) async -> [WorldPlaceSearchHit]? {
+        guard let words = WorldPlaceSearchRules.words(words) else { return nil }
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = words
+        request.resultTypes = [.address, .pointOfInterest]
+        request.region = Self.region(of: area)
+        let response: MKLocalSearch.Response
+        do {
+            response = try await MKLocalSearch(request: request).start()
+        } catch let error as MKError where error.code == .placemarkNotFound {
+            return []
+        } catch {
+            return nil   // offline or throttled: no answer
+        }
+        // Bounded: maxHits.
+        let found = response.mapItems.compactMap { item -> (name: String, detail: String, point: GeoPoint)? in
+            let at = item.location.coordinate, point = GeoPoint(at.latitude, at.longitude)
+            guard let name = item.name, !name.isEmpty, point.isValid else { return nil }
+            let detail = item.addressRepresentations?.cityWithContext ?? ""
+            return (name, detail == name ? "" : detail, point)
+        }
+        return found.prefix(WorldPlaceSearchRules.maxHits).enumerated().map {
+            WorldPlaceSearchHit(id: $0.offset, name: $0.element.name, detail: $0.element.detail, point: $0.element.point)
+        }
+    }
+
+    /// The search's region: `area`, or the whole world when the map has not said what it shows.
+    static func region(of area: MapViewport?) -> MKCoordinateRegion {
+        guard let area, area.isUsable else { return MKCoordinateRegion(.world) }
+        let world = MKMapSize.world
+        return MKCoordinateRegion(MKMapRect(x: area.minX * world.width, y: area.minY * world.height,
+                                            width: area.width * world.width, height: area.height * world.height))
+    }
+}
+
+/// The Add a place screen's map (watch plan step 10c, build step 10; owner's pick 2, 2027-01-01): Apple's muted map
+/// with no fog over it, which zooms from a street out to a whole country (``WidePinCamera/distanceRange``), so a place
+/// far from anywhere the person has been can be found. On that screen only: Home's map and every other map keep their
+/// fog and ``WorldCamera``'s range, and none of them is built from this view.
+///
+/// The same muted style as ``AppleMutedBaseMap``, points of interest hidden, north-up and flat. MapKit fetches the tiles
+/// of the area on screen, so Apple learns the area the person looks at while choosing a place, as it does for a
+/// workout's route (`Docs/No-Tracking-Wall.md` §4a). MapKit is handed a camera and nothing else: the pin and the
+/// outline of the squares are drawn by Fernlet on top. The bottom inset lifts Apple's logo and "Legal" link clear of
+/// the screen's sheet (MapKit terms). The screen places its pin from the viewport this reports, never from where
+/// MapKit says its camera's centre is.
+struct AppleWidePinMap: UIViewRepresentable {
+    /// Where the screen asks the map to look. A new ``WidePinCamera/revision`` is a request; the person's own moves
+    /// are never written back, the screen reads them from the viewport.
+    let camera: WidePinCamera
+    /// Whether the map is drawn dark.
+    let darkStyle: Bool
+    /// The height of what covers the map's bottom, in points.
+    let bottomInset: CGFloat
+    /// The whole view's area, on every move.
+    let onViewport: (MapViewport) -> Void
+    /// The person began moving the map with a finger.
+    let onPersonMove: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeCoordinator() -> AppleWidePinCoordinator {
+        AppleWidePinCoordinator()
+    }
+
+    func makeUIView(context: Context) -> MKMapView {
+        let map = MKMapView(frame: .zero)
+        let configuration = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+        configuration.pointOfInterestFilter = .excludingAll
+        map.preferredConfiguration = configuration
+        map.isPitchEnabled = false
+        map.isRotateEnabled = false
+        map.showsCompass = false
+        map.showsScale = false
+        map.showsUserLocation = false
+        map.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: WidePinCamera.distanceRange.lowerBound,
+                                                        maxCenterCoordinateDistance: WidePinCamera.distanceRange.upperBound)
+        map.insetsLayoutMarginsFromSafeArea = false
+        let coordinator = context.coordinator
+        coordinator.view = self
+        coordinator.revision = camera.revision
+        // As the Home map's (W-15): a report MapKit raises inside a write waits until SwiftUI's update is over.
+        coordinator.gate.updating {
+            map.delegate = coordinator
+            map.layoutMargins = AppleMapGeometry.margins(bottomInset: bottomInset)
+            map.setCamera(AppleMapGeometry.mapCamera(centre: camera.centre, distance: camera.distance), animated: false)
+        }
+        return map
+    }
+
+    func updateUIView(_ map: MKMapView, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.view = self
+        coordinator.gate.updating {
+            let style: UIUserInterfaceStyle = darkStyle ? .dark : .light
+            if map.overrideUserInterfaceStyle != style { map.overrideUserInterfaceStyle = style }
+            let margins = AppleMapGeometry.margins(bottomInset: bottomInset)
+            if map.layoutMargins != margins { map.layoutMargins = margins }
+            guard camera.revision != coordinator.revision else { return }
+            coordinator.revision = camera.revision
+            guard camera.centre.isValid else { return }
+            map.setCamera(AppleMapGeometry.mapCamera(centre: camera.centre, distance: camera.distance), animated: !reduceMotion)
+        }
+    }
+}
+
+/// ``AppleWidePinMap``'s delegate: the viewport on every move, and word of a move the person began. Main actor, as
+/// MapKit calls it there; every report goes through ``gate``.
+@MainActor
+final class AppleWidePinCoordinator: NSObject, MKMapViewDelegate {
+    /// The view as last updated (its callbacks).
+    fileprivate var view: AppleWidePinMap?
+    /// The last camera revision handed to MapKit.
+    fileprivate var revision = 0
+    /// Holds the reports raised inside `makeUIView` and `updateUIView` until SwiftUI's update is over.
+    fileprivate let gate = WorldMapReportGate()
+
+    func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+        guard AppleMutedMapCoordinator.isTouched(mapView) else { return }
+        gate.send(.camera) { [weak self] in self?.view?.onPersonMove() }
+    }
+
+    func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
+        report(mapView)
+    }
+
+    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+        report(mapView)
+    }
+
+    /// Hands the screen the whole view's viewport, when it is one a layer can be placed from.
+    private func report(_ mapView: MKMapView) {
+        let viewport = AppleMapGeometry.viewport(of: mapView)
+        guard viewport.isUsable, WorldLayerGuard.accepts(viewport, in: mapView.bounds.size) else { return }
+        gate.report(viewport) { [weak self] viewport in self?.view?.onViewport(viewport) }
     }
 }

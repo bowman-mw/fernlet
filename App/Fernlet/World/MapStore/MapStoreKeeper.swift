@@ -19,6 +19,11 @@ import WorldMapStore
 ///
 /// **The watch's topographic squares** are ``topo``'s: told the same places at the same moments, stopped and deleted with
 /// the regions, and fetched in a run of their own, so one that fails or takes long holds back neither of the others.
+///
+/// **The Offline maps page** (watch plan, step 10c, build step 10) reads the rest: the places the person added for the
+/// watch's trail maps (``addPlace(name:at:)``, kept on the shelf and deleted with the maps), what each weighs and how it
+/// stands (``status(of:)``), and the sizes of what is here. An added place goes to ``topo`` alone: it never brings a
+/// World region or a land file (owner pick 18 A). A decoy is shown no place and no size, and can add or delete none.
 @MainActor
 @Observable
 final class MapStoreKeeper {
@@ -40,6 +45,12 @@ final class MapStoreKeeper {
     /// The land files bundled for the field trial (``WorldTrialLand``), once ``openTrialLand()`` ran. Never on the shelf, so
     /// deleting maps leaves them.
     private(set) var trialLand: [WorldLandRegion] = []
+    /// The places the person added for the watch's trail maps, oldest first. A screen draws ``visiblePlaces``.
+    private(set) var places: [OfflinePlace] = []
+    /// The bytes of every kept file's data by its square (``MapStoreShelf/sizes()``). A screen reads ``visibleSizes``.
+    private(set) var sizes: [MapStoreSquare: Int] = [:]
+    /// What the topographic download was doing when ``topo`` last said it changed.
+    private(set) var topoRun: OfflineRun = .idle
 
     /// Runs after ``regions`` changed.
     @ObservationIgnored var onRegionsChanged: (@MainActor () -> Void)?
@@ -69,12 +80,18 @@ final class MapStoreKeeper {
     @ObservationIgnored private(set) var task: Task<Void, Never>?
     /// Which run ``task`` is, so one that was stopped doesn't clear the next.
     @ObservationIgnored private var run = 0
+    /// How often the maps were deleted, so sizes read before a delete are not shown after it.
+    @ObservationIgnored private var deletes = 0
     /// The layers let be after a failed fetch, and until when.
     @ObservationIgnored private var resting: [MapStoreSquare.Layer: Date] = [:]
     /// Whether this launch read the shelf.
     @ObservationIgnored private var isLoaded = false
     /// Whether this launch asked Apple for the newest edition.
     @ObservationIgnored private var askedForNewest = false
+    /// The added places as they are kept; ``places`` shows them.
+    @ObservationIgnored private var book = OfflinePlaceBook()
+    /// Whether this launch read the added places, or emptied them with the maps.
+    @ObservationIgnored private var hasBook = false
 
     /// A keeper over `shelf`, reading the answer from `defaults`. A test passes its own `pace`, so suites share no count.
     /// `hasWatchApp` says whether a paired Apple Watch has Fernlet now.
@@ -96,6 +113,8 @@ final class MapStoreKeeper {
                                   hasWatchApp: hasWatchApp, isDecoy: isDecoy)
         topo.choice = { [weak self] in self?.choice ?? .notAsked }
         topo.worldDownload = { [weak self] in self?.task }
+        topo.onChanged = { [weak self] in self?.topoChanged() }
+        topo.onKept = { [weak self] in await self?.refreshSizes() }
     }
 
     /// A download still running ends with the keeper (the memory wall's ML1).
@@ -113,6 +132,12 @@ final class MapStoreKeeper {
         let downloaded = Set(land.map(\.square))
         return land + trialLand.filter { !downloaded.contains($0.square) }
     }
+
+    /// The added places a screen may list now: none in a decoy.
+    var visiblePlaces: [OfflinePlace] { isDecoy() ? [] : places }
+
+    /// The sizes a screen may show now: none in a decoy.
+    var visibleSizes: [MapStoreSquare: Int] { isDecoy() ? [:] : sizes }
 
     /// Whether Settings may offer to delete maps: some are here, and this is no decoy.
     var offersDelete: Bool { !isDecoy() && !shelf.isEmpty }
@@ -140,13 +165,16 @@ final class MapStoreKeeper {
         // Bounded: two reads; a third change in that time is read by the change's own load.
         for _ in 0..<2 {
             let visit = shelf.visit
-            let read = await Task.detached(priority: .utility) {
-                shelf.regions(of: [.world, .land]).map { (square: $0.square, sum: MapStoreEdition.checksum(of: $0.data),
+            let (read, sizes, places) = await Task.detached(priority: .utility) {
+                let rows = shelf.regions(of: [.world, .land]).map { (square: $0.square, sum: MapStoreEdition.checksum(of: $0.data),
                                        region: WorldMapRegion(data: $0.data, square: $0.square),
                                        land: bringsLand ? WorldLandRegion(data: $0.data, square: $0.square) : nil) }
+                return (rows, shelf.sizes(), shelf.placesData())
             }.value
             guard shelf.visit == visit else { continue }
             isLoaded = true
+            if self.sizes != sizes { self.sizes = sizes }
+            takeBook(places)
             let before = checksums
             checksums = Dictionary(read.map { ($0.square, $0.sum) }, uniquingKeysWith: { _, last in last })
             // A land file's arrival leaves the regions as they are, so the maps aren't drawn again for it, nor the other
@@ -194,6 +222,12 @@ final class MapStoreKeeper {
         checksums = [:]
         show([])
         show(land: [])
+        // The added places' file went with the folder.
+        book = OfflinePlaceBook()
+        hasBook = true
+        deletes += 1
+        if !places.isEmpty { places = [] }
+        if !sizes.isEmpty { sizes = [:] }
         return true
     }
 
@@ -209,7 +243,8 @@ final class MapStoreKeeper {
     func want(_ points: [GeoPoint], now: Date = Date()) {
         guard choice == .download, !isDecoy() else { return }
         let places = points.prefix(Self.maxPoints).filter(\.isValid)
-        topo.want(places, now: now)
+        // The added places go to the topographic squares alone, never to `wanted` below.
+        topo.want(places + book.places.map(\.point), now: now)
         wanted.formUnion(places.map(MapStoreSquare.world(containing:)))
         if bringsLand { wanted.formUnion(places.map(MapStoreSquare.land(containing:))) }
         wanted.subtract(settled)
@@ -232,6 +267,121 @@ final class MapStoreKeeper {
     nonisolated static func ahead(of point: GeoPoint, course: Double) -> GeoPoint {
         let angle = course * .pi / 180
         return point.offset(east: sin(angle) * aheadMetres, north: cos(angle) * aheadMetres)
+    }
+
+    // MARK: The Offline maps page
+
+    /// Adds a place called `name` at `point`, keeps the list, and asks for the place's topographic squares. Nil, and
+    /// nothing kept or asked for, in a decoy, unless the person chose "Download maps", when the list is full or could not
+    /// be kept, and for a name or a point the book refuses (``OfflinePlaceBook/add(name:at:id:)``).
+    @discardableResult
+    func addPlace(name: String, at point: GeoPoint) -> OfflinePlace? {
+        guard choice == .download, !isDecoy() else { return nil }
+        openBookNow()
+        var next = book
+        guard let place = next.add(name: name, at: point), save(next) else { return nil }
+        topo.want([place.point])
+        return place
+    }
+
+    /// What the topographic edition offers round `point`, before the person taps Download on the Add a place screen:
+    /// the squares and their bytes, none, or unknown. Unknown, with nobody asked, in a decoy and unless the person chose
+    /// "Download maps". It asks the map host for nothing and adds nothing (``MapStoreTopoKeeper/offer(round:)``).
+    func offer(round point: GeoPoint) async -> OfflineOffer {
+        guard choice == .download, !isDecoy() else { return .unknown }
+        return await topo.offer(round: point)
+    }
+
+    /// Deletes the added place `id`: from the list, and from the shelf those of its squares that no other added place
+    /// and none of `automatic` (`FernletStore.worldMapPoints()`) needs. Whether the place is off the list; a square that
+    /// could not be deleted stays counted with the ones that came by themselves. Refused in a decoy.
+    @discardableResult
+    func removePlace(_ id: UUID, keeping automatic: [GeoPoint]) -> Bool {
+        guard !isDecoy() else { return false }
+        openBookNow()
+        var next = book
+        guard let place = next.remove(id), save(next) else { return false }
+        let squares = OfflinePlaceRules.removable(with: place, others: next.places, keeping: automatic)
+        topo.forget(squares)
+        guard shelf.remove(squares) else { return true }
+        let left = sizes.filter { !squares.contains($0.key) }
+        if left.count != sizes.count { sizes = left }
+        return true
+    }
+
+    /// Tries the added places' squares again at once, after a download that failed: the page's "Try again".
+    func retryTopo(now: Date = Date()) {
+        topo.forgetRest()
+        guard choice == .download, !isDecoy() else { return }
+        openBookNow()
+        topo.want(book.places.map(\.point), now: now)
+    }
+
+    /// How the added `place` stands: here, downloading, waiting for a connection, or failed. Here with nothing in a decoy.
+    func status(of place: OfflinePlace) -> OfflinePlaceStatus {
+        guard !isDecoy() else { return .here(bytes: 0) }
+        let share = OfflinePlaceRules.shares(of: places, sizes: sizes).places[place.id] ?? 0
+        return OfflinePlaceRules.status(pending: topo.pending(of: OfflinePlaceRules.squares(of: place)), share: share, run: topoRun)
+    }
+
+    /// The bytes of the topographic squares that came by themselves (home, hotel, trip, flight): all that no added place
+    /// takes. 0 in a decoy.
+    var automaticTopoBytes: Int {
+        isDecoy() ? 0 : OfflinePlaceRules.shares(of: places, sizes: sizes).automatic
+    }
+
+    /// The bytes of the World map here: its regions and their land files. 0 in a decoy.
+    var worldBytes: Int { bytes(of: [.world, .land]) }
+
+    /// The bytes of the watch's topographic squares here, added places' and automatic ones alike. 0 in a decoy.
+    var topoBytes: Int { bytes(of: [.topo]) }
+
+    /// The bytes kept of `layers`, or 0 in a decoy.
+    private func bytes(of layers: Set<MapStoreSquare.Layer>) -> Int {
+        guard !isDecoy() else { return 0 }
+        return sizes.filter { layers.contains($0.key.layer) }.values.reduce(0, +)
+    }
+
+    /// Takes the added places as this launch's first read of the shelf found them, and asks for their squares. Later
+    /// reads change nothing: the book in memory is the newer.
+    private func takeBook(_ data: Data?) {
+        guard !hasBook else { return }
+        hasBook = true
+        guard let read = data.flatMap(OfflinePlaceBook.init(data:)), !read.places.isEmpty else { return }
+        book = read
+        places = read.places
+        guard choice == .download, !isDecoy() else { return }
+        topo.want(read.places.map(\.point))
+    }
+
+    /// Reads the added places here and now when this launch has not yet, before the list is changed: the file is a few
+    /// kilobytes, and the person is waiting on their tap.
+    private func openBookNow() {
+        guard !hasBook else { return }
+        takeBook(shelf.placesData())
+    }
+
+    /// Keeps `next` on the shelf and shows it; whether it was written. The book stays as it was when it was not.
+    private func save(_ next: OfflinePlaceBook) -> Bool {
+        guard shelf.keepPlaces(next.data, visit: shelf.visit) else { return false }
+        book = next
+        places = next.places
+        return true
+    }
+
+    /// The topographic keeper changed: shows what its download is doing now.
+    private func topoChanged() {
+        let next = topo.state()
+        guard next != topoRun else { return }
+        topoRun = next
+    }
+
+    /// Reads the sizes again off the main actor, after squares were kept. Dropped when the maps were deleted meanwhile.
+    private func refreshSizes() async {
+        let shelf = shelf, before = deletes
+        let read = await Task.detached(priority: .utility) { shelf.sizes() }.value
+        guard deletes == before, read != sizes else { return }
+        sizes = read
     }
 
     // MARK: Downloading

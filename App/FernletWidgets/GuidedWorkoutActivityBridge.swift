@@ -39,28 +39,51 @@ enum GuidedWorkoutActivityBridge {
         await sync(to: state, zone: nil, outdoor: GuidedWorkoutCardMemory.shared.outdoor?(state))
     }
 
-    /// Reflect the run state with what only the app's memory holds laid over it: the same update (or end) as
+    /// Reflect the run state with what only the app holds laid over it: the same update (or end) as
     /// ``sync(to:)``, with `zone` (the live heart-rate reading against the segment's target, from
-    /// `GuidedZoneDirector`) in place of the run's talk-test zone, and `outdoor` (how far a workout outdoors has gone
-    /// and climbed, `FernletStore.guidedOutdoorNumbers(for:)`). A nil `zone` keeps the run's own; a nil `outdoor`
-    /// shows no distance.
+    /// `GuidedZoneDirector`) in place of the run's talk-test zone, with `outdoor` (how far a workout outdoors has
+    /// gone and climbed, `FernletStore.guidedOutdoorNumbers(for:)`), and with `alert`, when there is one, making
+    /// the card alert as the update lands (roadmap N118: the rest's end, sent by the app's own timer while a
+    /// workout session keeps Fernlet running). A nil `zone` keeps the run's own; a nil `outdoor` shows no distance.
     ///
-    /// App-only in practice: only the app process reads a heart rate or a location.
-    static func sync(to state: GuidedWorkoutRunState, zone: WorkoutActivityAttributes.ContentState.Zone?,
-                     outdoor: WorkoutActivityAttributes.ContentState.Outdoor?) async {
+    /// App-only in practice: only the app process reads a heart rate or a location, or times a rest's end. The
+    /// Lock Screen intents keep calling ``sync(to:)``, so a tap there shows the talk test until the app's next
+    /// reading lands, and never alerts.
+    static func sync(
+        to state: GuidedWorkoutRunState,
+        zone: WorkoutActivityAttributes.ContentState.Zone?,
+        outdoor: WorkoutActivityAttributes.ContentState.Outdoor?,
+        alert: AlertConfiguration? = nil
+    ) async {
         guard !state.isTerminal else {
             await LiveActivityReflector.sync(to: state)
             return
         }
-        let content = snapshot(of: state, zone: zone, outdoor: outdoor)
-        let update = ActivityContent(state: content, staleDate: state.staleDate(postedAt: Date()))
+        let now = Date()
+        let update = ActivityContent(state: content(for: state, zone: zone, outdoor: outdoor, at: now),
+                                     staleDate: state.staleDate(postedAt: now))
         for activity in Activity<WorkoutActivityAttributes>.activities {
-            await activity.update(update)
+            await activity.update(update, alertConfiguration: alert)
         }
     }
 
-    /// The card's snapshot of `state` with `zone` and `outdoor` laid over it. Pure. Only a distance that can be drawn
-    /// is carried, so a card without one has no `outdoor` key at all.
+    /// The snapshot posted for `state` at `now`: ``snapshot(of:zone:outdoor:)``, with
+    /// ``WorkoutActivityAttributes/ContentState/restIsOver`` set once the rest's timer has run out. Every update
+    /// goes through here, so whichever driver posts after the rest's end (the app's timer, a weight pick, a
+    /// heart-rate reading, a new distance) says the same thing.
+    static func content(
+        for state: GuidedWorkoutRunState,
+        zone: WorkoutActivityAttributes.ContentState.Zone?,
+        outdoor: WorkoutActivityAttributes.ContentState.Outdoor? = nil,
+        at now: Date
+    ) -> WorkoutActivityAttributes.ContentState {
+        var content = snapshot(of: state, zone: zone, outdoor: outdoor)
+        if state.isRestOver(at: now) { content.restIsOver = true }
+        return content
+    }
+
+    /// The card's snapshot of `state` with `zone` and `outdoor` laid over it, before the clock is asked. Pure. Only
+    /// a distance that can be drawn is carried, so a card without one has no `outdoor` key at all.
     static func snapshot(of state: GuidedWorkoutRunState, zone: WorkoutActivityAttributes.ContentState.Zone?,
                          outdoor: WorkoutActivityAttributes.ContentState.Outdoor?) -> WorkoutActivityAttributes.ContentState {
         var content = state.contentState

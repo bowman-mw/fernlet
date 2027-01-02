@@ -70,7 +70,8 @@ nonisolated struct AppleHostedMapEdition: MapEditionSource {
 /// The watch's topographic edition as an Apple-hosted pack of its own (`TopoEditionPack/README.md`), with its own key.
 ///
 /// It comes as ``AppleHostedMapEdition`` does, and later: ``MapStoreTopoKeeper`` asks for it only when downloads are on, the
-/// Fernlet watch app is installed and this is no decoy. No pack exists yet; until it does, asking finds none.
+/// Fernlet watch app is installed and this is no decoy. Version 1 of the pack (edition 2) is on App Store Connect; a
+/// build that finds no pack draws no topographic map.
 nonisolated struct AppleHostedTopoEdition: MapEditionSource {
     /// The pack's id in App Store Connect and in `TopoEditionPack/Manifest.json` (owner, 2026-12-29). Permanent: never used
     /// for anything else, never archived.
