@@ -4032,7 +4032,7 @@ struct LocalizationBoundaryTests {
     static let widgetSharedModelsPath = "App/FernletWidgets/WidgetSharedModels.swift"
 
     /// Repo-relative path of the app-side `CompanionState` declaration.
-    static let companionModelsPath = "FernletKit/Sources/FernletDomainModel/CompanionModels.swift"
+    static let companionModelsPath = "FernletKit/Sources/FernletDomainCore/CompanionState.swift"
 
     /// `App/FernletWidgets/WidgetSharedModels.swift` is the ENTIRE contract between two processes.
     ///
