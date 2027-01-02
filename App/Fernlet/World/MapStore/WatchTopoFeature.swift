@@ -4,14 +4,15 @@ import Foundation
 /// 10c).
 ///
 /// Off, neither Apple nor the map host is asked for any of it, nothing kept of it is opened, and the watch is sent only what
-/// it was before (`FernletStore+WatchTopo.swift`). It stays off in shipping
-/// builds until the watch draws the map.
+/// it was before (`FernletStore+WatchTopo.swift`). On in shipping builds since
+/// 2027-01-01 (the owner's word), once the watch drew the map and the privacy policy said what a square tells the map host
+/// (`WatchTopoWallTests`).
 nonisolated enum WatchTopoFeature {
     /// What every shipping build does. This constant is the whole Release answer.
-    static let isOnInShippingBuilds = false
+    static let isOnInShippingBuilds = true
 
     #if DEBUG
-    /// The launch argument that turns the downloads on in a debug build.
+    /// The launch argument that turned the downloads on in a debug build while the switch was off; it changes nothing now.
     static let launchArgument = "-watchTopoOn"
 
     /// A test's own answer, for the task it is set in and no other.

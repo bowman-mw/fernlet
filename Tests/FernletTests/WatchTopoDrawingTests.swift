@@ -492,7 +492,7 @@ private nonisolated extension WatchTopoGroundFixture {
         #expect(!ground.contains(".animation(") && !ground.contains(".transition("), "the clock draws a change, not the system")
         #expect(!WatchTopoRules.stands(isReady: false, isWorkout: true, WatchTopoChoice()))
         #expect(view.contains("@concurrent private nonisolated static func draw(") && !view.contains("Gesture"))
-        #expect(!WatchTopoFeature.isOnInShippingBuilds)
+        #expect(WatchTopoFeature.isOnInShippingBuilds, "on since 2027-01-01")
     }
 }
 

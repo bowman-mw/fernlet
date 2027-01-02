@@ -6,12 +6,13 @@ import WorldMapStore
 /// Whether Home's map shows mountain peaks and park names (heights build plan, step 9; ``WorldPeakLayer``).
 ///
 /// Off, Home asks for no peak and no park and draws exactly what it always has. It needs ``WorldHeightsFeature`` as well.
+/// On in shipping builds since 2027-01-01 (the owner's word), ahead of the speed check on a phone.
 nonisolated enum WorldPeaksFeature {
     /// What every shipping build does. This constant is the whole Release answer.
-    static let isOnInShippingBuilds = false
+    static let isOnInShippingBuilds = true
 
     #if DEBUG
-    /// The launch argument that turns them on in a debug build.
+    /// The launch argument that turned them on in a debug build while the switch was off; it changes nothing now.
     static let launchArgument = "-worldPeaksOn"
 
     /// A test's own answer, for the task it is set in and no other.
