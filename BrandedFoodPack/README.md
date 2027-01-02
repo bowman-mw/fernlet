@@ -12,16 +12,16 @@ Connect refuses them from apps new to them. Unlike them, iOS never clears a pack
 | File | What |
 |---|---|
 | `Manifest.json` | The pack: its id (`branded-foods`), when it downloads, and the file it holds. |
-| `Foods/BrandedFoods-v1.sqlite` | The database, 122 MB. Gitignored, built by the script below. |
-| `branded-foods.aar` | The pack to upload, 42 MB. Gitignored, built by the script below. |
+| `Foods/BrandedFoods-v2.sqlite` | The database, 66 MB. Gitignored, built by the script below. |
+| `branded-foods.aar` | The pack to upload, 36 MB. Gitignored, built by the script below. |
 
 ```sh
 Scripts/branded-catalog/make-pack.sh
 ```
 
 downloads the published database (GitHub Release `branded-food-catalog-v1`, public-domain USDA data, hash
-pinned in the script), rewrites it in the compact layout (`Scripts/food-catalog/compact_catalog.py`,
-which compares every row with the source) and packages it. **No build of the app needs either file**:
+pinned in the script), rewrites it in the compact layout with slim rows
+(`Scripts/food-catalog/compact_catalog.py --slim`, which compares every row with the source) and packages it. **No build of the app needs either file**:
 not Debug, not Release, not Xcode Cloud. They are needed to upload the pack, and for the tests and probes
 that read the real database.
 
@@ -37,13 +37,16 @@ that read the real database.
 ## Versions
 Every installed version of the app is served the same live pack, and a new pack can arrive while the app
 has the old database open. So:
-- A published database never changes. A new one gets a **new file name** (`BrandedFoods-v2.sqlite`),
+- A published database never changes. A new one gets a **new file name** (`BrandedFoods-v3.sqlite`),
   set in `Manifest.json`, `make-pack.sh` and `AppleHostedFoodPack.databasePath` in one commit.
 - The new pack **keeps the old file** while app versions that ask for it are still in use.
 - Measured in the simulator (iOS 27.2, 2026-12-13): a new pack version holding the same file name arrived
   while the database was open, and the open one went on answering. A pack removed under an open database
   fails every read of it. So `BrandedCatalogResourceLoader` closes it before removing a pack, and checks on
   every return to the app that the list still answers.
+- `BrandedFoods-v1.sqlite` (122 MB on the phone) held the same foods as plain compact rows. v2 (2027-01-01) stores
+  them slim behind a view named `food`, which the same reader reads: 66 MB. This manifest lists v2 only;
+  whether a pack also carries v1 for older builds is decided when it is uploaded.
 - A build that finds no file under its name, or a layout it does not know (`FoodCatalogLayout`), has no
   pack and uses the base catalog.
 

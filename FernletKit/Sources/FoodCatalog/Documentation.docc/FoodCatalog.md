@@ -86,7 +86,7 @@ writes. The two large files, this one and the branded pack, are then rewritten i
 layout (``FoodCatalogLayout``, `Scripts/food-catalog/compact_catalog.py`): ids and barcodes as
 numbers or bytes, and a normalized name only where the name does not give it back. Every
 `FoodItem/id` and the full-text index are unchanged. One read path serves both layouts, chosen
-from the file's `user_version` at open; a file in a later layout is not opened. The private `FDC*` structs in FoodDataCatalog.swift are the
+from the file's `user_version` at open; a file in a later layout is not opened. The branded pack's file also stores its rows slim (nutrients as numbers, shared texts in small tables) behind a view named `food` that reads as the compact table does, so the same read path serves it unchanged. The private `FDC*` structs in FoodDataCatalog.swift are the
 raw-envelope decoding helpers, and the free functions ``sqliteBindText(_:_:_:)`` /
 ``sqliteColumnText(_:_:)`` are the C-interop glue shared by generator and reader.
 
