@@ -209,17 +209,37 @@ public nonisolated struct WorldViewHexGrid: Hashable, Sendable {
     }
 
     /// The world-view hexes uncovered by the lifted fog `cells`: each fog cell uncovers the hex holding its
-    /// centre, so one cell uncovers exactly one hex and the same store drives every level. Bounded: reads at
-    /// most ``maxLiftedCells`` cells, so the result has at most that many hexes.
+    /// centre, so one cell uncovers exactly one hex and the same store drives every level. Within a hex's width of
+    /// the 180-degree line it also uncovers that ground's other numbers (``numbersByTheLine(x:y:)``). Bounded: reads at
+    /// most ``maxLiftedCells`` cells, so the result has at most that many hexes, and four each for those by the line.
     public func uncovered(by cells: some Collection<HexCell>) -> Set<HexCell> {
         var hexes = Set<HexCell>()
         hexes.reserveCapacity(min(cells.count, Self.maxLiftedCells))
+        let across = 3.0.squareRoot() * radius
         // Bounded: prefix(maxLiftedCells).
         for fogCell in cells.prefix(Self.maxLiftedCells) {
             let centre = MercatorHexGrid.centre(of: fogCell)
-            hexes.insert(cell(x: centre.x, y: centre.y))
+            // A fog cell on the line can have its centre just past either end of the world: read it a turn back.
+            let x = centre.x >= 0 && centre.x < 1 ? centre.x : centre.x - centre.x.rounded(.down)
+            hexes.insert(cell(x: x, y: centre.y))
+            if x < across || x > 1 - across { hexes.formUnion(numbersByTheLine(x: x, y: centre.y)) }
         }
         return hexes
+    }
+
+    /// The numbers the world view can give the hex it draws over the Mercator point (`x`, `y`), for a point by the
+    /// 180-degree line.
+    ///
+    /// The hexes do not go round the world a whole number of times, so the hexes drawn on from the west of the line and
+    /// those drawn on from the east lie up to half a hex apart, and the view numbers a drawn hex by the copy of its
+    /// centre inside `0..<1`. A point by the line is therefore under a different number from each side; ground
+    /// uncovered there must answer to each, or it draws as fog from one of them. Bounded: three copies.
+    func numbersByTheLine(x: Double, y: Double) -> [HexCell] {
+        // The point as drawn a turn west, in place, and a turn east.
+        [-1.0, 0, 1].map { turn in
+            let drawn = centre(of: cell(x: x + turn, y: y))
+            return cell(x: drawn.x - drawn.x.rounded(.down), y: drawn.y)
+        }
     }
 }
 
