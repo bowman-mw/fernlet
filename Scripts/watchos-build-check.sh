@@ -3,7 +3,7 @@
 # watchos-build-check.sh — prove Fernlet's Apple Watch app builds for watchOS 27 (watch plan step 8).
 #
 # WHAT IT CHECKS: the `FernletWatch` scheme, so the watch app, its widgets, the guided run's shared files and the
-# `WatchReady` product (FernletFoundation and FernletDomainModel) compile for `generic/platform=watchOS`
+# `WatchReady` product (FernletFoundation, FernletDomainCore and FernletDomainWords) compile for `generic/platform=watchOS`
 # with warnings as errors. The app and its tests build for iOS alone, so an API watchOS lacks compiles clean
 # there and fails only here. Tests/FernletTests/WatchBoundaryTests pins this script, its self-test, the CI
 # step and the pre-push leg.

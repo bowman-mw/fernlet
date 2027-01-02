@@ -13,20 +13,19 @@ the small target links it in place of the domain model.
 `FernletDomainModel` re-exports this module (`@_exported import FernletDomainCore`), so every
 other module and the app keep writing `import FernletDomainModel` and see the same names. Nothing
 else in the package imports this module by name; the Apple Watch widgets do, through the
-`WatchWidgetsReady` product, and so do the Apple Watch app's files that need no word from the domain
-model's string catalog.
+`WatchWidgetsReady` product, and so does the Apple Watch app, through `WatchReady`.
 
 The watch app's own value types are here since 2027-01-01: what a guided run counts on the wrist (a
 lift's tempo, the heart-rate counters, the last-rep and effort tokens) and the few frozen names its
-rules match. Two of its pages still import `FernletDomainModel`, for the words of a tempo and of a
-mood, which are in that module's string catalog; until those words can be read without it, the watch
-app goes on linking the domain model.
+rules match. The words it draws for a tempo and for a mood are in `FernletDomainWords`, which has
+its own string catalog; with the two, the watch app no longer links the domain model.
 
 Rules for what lives here:
 
 - **Tokens only.** A type here carries its stored shape and frozen raw values, and logic that
   needs nothing outside this module. Its display strings stay in `FernletDomainModel`, as an
-  extension beside that module's string catalog, so this module has no catalog and no resource
+  extension beside that module's string catalog (or, for the few a small target draws, in
+  `FernletDomainWords`), so this module has no catalog and no resource
   bundle. Never add `String(localized:)` here. ``AddressedCopy`` resolves a resource its caller
   built, with the caller's bundle, and holds no key of its own.
 - **A member that needs a type left behind stays behind**, as an extension in `FernletDomainModel`.

@@ -8720,7 +8720,7 @@ struct LocalizationBoundaryTests {
         "journal.day.review.feeling.tired",
         "move.workout.remove.restoresPlan",
         "move.workout.remove.restoresPlanAndHealth",
-        // Package catalogs: AppServices, FernletDomainModel, FernletLockUI, FernletScoring.
+        // Package catalogs: AppServices, FernletDomainModel, FernletDomainWords, FernletLockUI, FernletScoring.
         "notification.workoutCue.restEnded.body",
         "notification.workoutCue.segmentEnded.body",
         "workoutNote.load.afterBreak",

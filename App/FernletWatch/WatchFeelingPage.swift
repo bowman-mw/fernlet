@@ -1,4 +1,5 @@
-import FernletDomainModel
+import FernletDomainCore
+import FernletDomainWords
 import SwiftUI
 
 /// How today feels (watch plan step 11, pick H): the iPhone's six, one tap, "Logged", and back after two seconds. It never
