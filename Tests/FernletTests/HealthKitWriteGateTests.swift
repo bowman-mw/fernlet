@@ -536,6 +536,44 @@ struct HealthKitWriteGateTests {
         }
     }
 
+    /// Roadmap N118: the iPhone's session has two claims, and the one that only keeps the app running
+    /// (so the workout card can alert at a rest's end) reads and saves nothing. So: the class makes one
+    /// session in one place; its data source starts with everything off; heart rate is turned on in one
+    /// place only, and only under the heart-rate claim; the keep-awake claim is gated on workout sharing
+    /// like the other and never touches collection; and every end discards the builder's workout.
+    @Test func thePhoneSessionKeepsAwakeWithoutReadingOrSaving() throws {
+        let service = Self.strippingLineComments(try Self.source("FernletKit/Sources/HealthKitGateway/HealthKitService.swift"))
+        let phone = try #require(Self.body(of: "public final class HealthKitLiveHeartRateSource", in: service))
+        #expect(Self.occurrences(of: "HKWorkoutSession(", in: phone) == 1, "one session, made in one place")
+        for forbidden in ["finishWorkout", "endCollection", ".save(", "saveWorkout", "HKWorkoutBuilder(", "addMetadata"] {
+            #expect(!phone.contains(forbidden), "the iPhone's session must write nothing: found \(forbidden)")
+        }
+        let ends = Self.occurrences(of: ".end()", in: phone)
+        #expect(ends == 2, "the session's end and the left-over one's")
+        #expect(Self.occurrences(of: "discardWorkout()", in: phone) == ends)
+
+        let quiet = try #require(Self.body(of: "private static func quietSource(", in: phone))
+        #expect(quiet.contains("disableCollection(for: type)") && !quiet.contains("enableCollection"))
+        #expect(Self.occurrences(of: "enableCollection(", in: phone) == 1, "heart rate, in one place")
+        let apply = try #require(Self.body(of: "private func applyCollection()", in: phone))
+        #expect(apply.contains("let wanted = heartRate != nil") && apply.contains("enableCollection(for: type"))
+        #expect(apply.contains("HKQuantityType(.heartRate)"))
+
+        let keepAwake = try #require(Self.body(of: "public func keepAwake(", in: phone))
+        #expect(keepAwake.contains("Self.workoutSharingAllowed()"))
+        for forbidden in ["enableCollection", "heartRate =", "onReading"] {
+            #expect(!keepAwake.contains(forbidden), "the keep-awake claim must read nothing: found \(forbidden)")
+        }
+        let start = try #require(Self.body(of: "public func start(", in: phone))
+        #expect(start.contains("Self.workoutSharingAllowed()"))
+
+        // The app's half holds no HealthKit at all: it asks the gateway through a two-call seam.
+        let app = Self.strippingLineComments(try Self.source("App/Fernlet/GuidedRestAlerts.swift"))
+        for forbidden in ["import HealthKit\n", "HKWorkout", "HKHealthStore", "HKLive"] {
+            #expect(!app.contains(forbidden), "GuidedRestAlerts.swift reaches HealthKit past the gateway: \(forbidden)")
+        }
+    }
+
     /// The Apple Watch app's one file that speaks HealthKit.
     private static let watchSessionPath = "App/FernletWatch/WatchWorkoutSession.swift"
 
