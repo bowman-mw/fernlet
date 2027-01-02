@@ -162,7 +162,8 @@ final class NatureFogTileBook {
         let area = Self.area(of: key), units = scale.pointsPerUnit
         let spots = [(0.5, 0.5), (0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)]
         let wet = spots.filter { spot in
-            let point = WebMercator.geo(x: (area.minX + area.width * spot.0) / units,
+            // A tile past the 180-degree line (a view over it) lies on the world a whole turn back.
+            let point = WebMercator.geo(x: WebMercator.wrapped((area.minX + area.width * spot.0) / units),
                                         y: (area.minY + area.height * spot.1) / units)
             return terrain.placeholderIsWater(at: point)
         }.count
@@ -261,7 +262,8 @@ final class NatureFogTileBook {
             pump()
             return NatureFogChange(reset: true, covers: covers)
         }
-        let reached = Self.keys(touching: changed, scale: scale)
+        // By the 180-degree line a cell also shows where its twin is drawn, in a view from the other side.
+        let reached = Self.keys(touching: changed + changed.compactMap(MercatorHexGrid.twinAcrossTheLine), scale: scale)
         let dirty = reached.intersection(tiles.keys)
         for key in dirty { tiles[key] = nil }
         outdated.formUnion(reached.intersection(drawing.keys))

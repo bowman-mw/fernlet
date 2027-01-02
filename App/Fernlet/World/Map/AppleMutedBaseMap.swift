@@ -234,11 +234,17 @@ enum AppleMapGeometry {
     }
 
     /// A map rect in normalised Web Mercator (MapKit's map points over the world's size).
+    ///
+    /// Over the 180-degree line the two corners come back either side of it, the right one a whole world to the
+    /// left of the left one: the width is read a turn on, so the viewport starts on the world and runs past its end
+    /// (``MapViewport/crossesTheLine``). A rect that starts off the world is brought back onto it the same way.
     static func viewport(of rect: MKMapRect) -> MapViewport {
         let world = MKMapSize.world
         guard world.width > 0, world.height > 0 else { return MapViewport(minX: 0, minY: 0, width: 0, height: 0) }
-        return MapViewport(minX: rect.origin.x / world.width, minY: rect.origin.y / world.height,
-                           width: rect.size.width / world.width, height: rect.size.height / world.height)
+        var minX = rect.origin.x / world.width, width = rect.size.width / world.width
+        if width < 0, width > -1 { width += 1 }
+        if minX.isFinite, minX < 0 || minX >= 1 { minX -= minX.rounded(.down) }
+        return MapViewport(minX: minX, minY: rect.origin.y / world.height, width: width, height: rect.size.height / world.height)
     }
 }
 

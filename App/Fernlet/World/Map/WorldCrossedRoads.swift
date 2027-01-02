@@ -167,6 +167,15 @@ enum WorldRoadPainter {
         let originX: Double, originY: Double, scale: Double
         /// A per-piece shift in Mercator `x` (the world view's wrap; 0 on Home).
         var shift: (WorldRoadPiece) -> Double = { _ in 0 }
+
+        /// Home's projection for `viewport` drawn in `size`. In a view over the 180-degree line a piece on the far
+        /// side is drawn a whole turn along, where the view shows it (``MapViewport/turn(forX:)``); anywhere else no
+        /// piece is shifted.
+        static func home(_ viewport: MapViewport, in size: CGSize) -> Projection {
+            var projection = Projection(originX: viewport.minX, originY: viewport.minY, scale: Double(size.width) / viewport.width)
+            if viewport.crossesTheLine { projection.shift = { viewport.turn(forX: ($0.minX + $0.maxX) / 2) } }
+            return projection
+        }
     }
 
     /// Strokes the pieces visible in `size` through `projection`, `width(kind)` wide, edge, road, dash.

@@ -67,10 +67,37 @@ public nonisolated enum MercatorHexGrid {
         return (radius * 3.0.squareRoot() * (q + r / 2), radius * 1.5 * r)
     }
 
-    /// The centre of `cell` as a place.
+    /// The centre of `cell` as a place on the world: a cell numbered on past the 180-degree line (a view over the
+    /// line draws them, and a fix beside it lifts them) is read a whole turn back.
     public static func centreGeo(of cell: HexCell) -> GeoPoint {
         let centre = centre(of: cell)
-        return WebMercator.geo(x: centre.x, y: centre.y)
+        return WebMercator.geo(x: WebMercator.wrapped(centre.x), y: centre.y)
+    }
+
+    /// How far from the 180-degree line a cell on the world can share its ground with a cell numbered from the
+    /// other end, in Mercator units: past the widest circle Fernlet clears around one point (``maxDiscRings``).
+    public static let lineReach = radius * 3.0.squareRoot() * Double(maxDiscRings + 17)
+
+    /// The cell that covers the same ground as `cell` under the number the other end of the world gives it, or nil
+    /// away from the 180-degree line.
+    ///
+    /// The cells do not go round the world a whole number of times, so the ground by the line has two numbers: one
+    /// counting on from the west (its centre past `x` = 1) and one from the east (its centre near 0). A fix just
+    /// west of the line lifts cells under the first, a fix just east under the second, and a view over the line
+    /// draws one run of cells across both. The twin pairs them off one to one (the twin's twin is the cell itself),
+    /// half a cell apart at most. Nil for every cell farther than ``lineReach`` inside the world, which is all of
+    /// them but a strip a few kilometres wide.
+    public static func twinAcrossTheLine(of cell: HexCell) -> HexCell? {
+        let centre = centre(of: cell)
+        if centre.x >= 1 - lineReach { return twin(centre, turn: -1, of: cell) }
+        if centre.x < lineReach { return twin(centre, turn: 1, of: cell) }
+        return nil
+    }
+
+    /// The cell a whole `turn` from `centre`, or nil when that is `cell` itself (never, on a real grid).
+    private static func twin(_ centre: (x: Double, y: Double), turn: Double, of cell: HexCell) -> HexCell? {
+        let other = self.cell(x: centre.x + turn, y: centre.y)
+        return other == cell ? nil : other
     }
 
     /// The cell that contains the Mercator position (`x`, `y`).

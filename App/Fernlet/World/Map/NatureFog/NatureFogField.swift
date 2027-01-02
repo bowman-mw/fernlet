@@ -55,21 +55,34 @@ nonisolated struct NatureFogClearing: Equatable {
     /// Lifted cells only driven past, never walked (owner 2026-11-09), drawn as see-through fog.
     var driven: Set<HexCell> = []
 
-    /// Whether `cell` shows the map, through a veil or not: nothing grows on it and no tree stands over it.
+    /// Whether `cell` shows the map, through a veil or not: nothing grows on it and no tree stands over it. By the
+    /// 180-degree line the cell also answers for its twin (``MercatorHexGrid/twinAcrossTheLine(of:)``), so ground
+    /// cleared from one side of the line is clear in a view drawn from the other.
     func isClear(_ cell: HexCell) -> Bool {
-        lifted.contains(cell) || uncovered.contains(cell) || veils.covers(cell)
+        if lifted.contains(cell) || uncovered.contains(cell) || veils.covers(cell) { return true }
+        guard let twin = MercatorHexGrid.twinAcrossTheLine(of: cell) else { return false }
+        return lifted.contains(twin) || uncovered.contains(twin) || veils.covers(twin)
     }
 
     /// Whether `cell` draws translucent fog: inside a found airport's grounds, off its runways, and not walked or
     /// kept clear.
     func isVeiled(_ cell: HexCell) -> Bool {
-        !veils.isEmpty && !lifted.contains(cell) && !uncovered.contains(cell) && veils.thins(cell)
+        guard !veils.isEmpty else { return false }
+        let twin = MercatorHexGrid.twinAcrossTheLine(of: cell)
+        return !holds(lifted, cell, twin) && !holds(uncovered, cell, twin) && (veils.thins(cell) || twin.map(veils.thins) == true)
     }
 
     /// Whether `cell` draws the driven see-through fog: lifted by a drive only, and not kept clear round a home or a
     /// kept place.
     func isDriven(_ cell: HexCell) -> Bool {
-        !driven.isEmpty && driven.contains(cell) && !uncovered.contains(cell)
+        guard !driven.isEmpty else { return false }
+        let twin = MercatorHexGrid.twinAcrossTheLine(of: cell)
+        return holds(driven, cell, twin) && !holds(uncovered, cell, twin)
+    }
+
+    /// Whether `cells` holds `cell` under its own number or its `twin`'s across the 180-degree line.
+    private func holds(_ cells: Set<HexCell>, _ cell: HexCell, _ twin: HexCell?) -> Bool {
+        cells.contains(cell) || twin.map(cells.contains) == true
     }
 }
 
