@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainCore
 import SwiftUI
 
 // The watch's map draws the iPhone map's own Sprout: `WorldCompanionPainter.swift`, compiled into both.

@@ -248,9 +248,10 @@ struct LocalizationBoundaryTests {
         // (2026-10-20) routed it through AddressedCopy, so a marked translation is inflected rather
         // than read aloud as raw markup; the resolution it needed now lives in the entry below. The
         // helper's core moved from FernletUI to FernletDomainModel in the gendered-address lane
-        // (2026-10-21), so the planner, scoring and notification copy can reach it without SwiftUI.
+        // (2026-10-21), so the planner, scoring and notification copy can reach it without SwiftUI, and from there
+        // to FernletDomainCore, which the domain model re-exports (2027-01-01), so the Apple Watch can too.
         BundleFreeResolution(
-            path: "FernletKit/Sources/FernletDomainModel/AddressedCopy.swift",
+            path: "FernletKit/Sources/FernletDomainCore/AddressedCopy.swift",
             call: "String(localized: resource, options: options)",
             reason: """
                 The head of `AttributedString(localized: resource, options: options)`: `resource` is \
@@ -8999,7 +9000,7 @@ struct LocalizationBoundaryTests {
             path: "FernletKit/Sources/FernletDomainModel/AddressedCopy.swift", line: "case .male: .masculine",
             reason: "BiologicalSex.termOfAddress itself: the male answer, which is also an unanswered profile's."),
         MasculineDefault(
-            path: "FernletKit/Sources/FernletDomainModel/AddressedCopy.swift", line: "string(resource, addressing: .masculine)",
+            path: "FernletKit/Sources/FernletDomainCore/AddressedCopy.swift", line: "string(resource, addressing: .masculine)",
             reason: "AddressedCopy.plain: copy that never describes the user; part I2 keeps every user-gendered key off it."),
         MasculineDefault(
             path: "FernletKit/Sources/FernletUI/AddressedText.swift", line: "@Entry var fernletTermOfAddress: TermOfAddress = .masculine",

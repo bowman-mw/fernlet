@@ -13,60 +13,11 @@
 import Foundation
 import FernletFoundation
 
-/// A word for the part of a rep being done.
-public nonisolated enum LiftTempoWord: String, CaseIterable, Sendable {
-    case down, up, pull, push, back, hold
-}
+// MARK: - A plan's words
 
-/// How a lift's reps go.
-public nonisolated struct LiftTempoStyle: Hashable, Sendable {
-    /// The half a rep begins with. FROZEN tokens.
-    public enum Start: String, CaseIterable, Sendable {
-        case lowering, lifting
-    }
-
-    /// What the two halves are called. FROZEN tokens.
-    public enum Words: String, CaseIterable, Sendable {
-        /// Lowering is "Down", lifting "Up".
-        case downUp
-        /// Pulldowns and pushdowns: lowering the weight is "Up", lifting it "Down".
-        case upDown
-        /// Sideways: "Pull", then "Back".
-        case pull
-        /// Sideways: "Push", then "Back".
-        case push
-    }
-
-    public let start: Start
-    public let words: Words
-
-    public init(start: Start, words: Words) {
-        self.start = start
-        self.words = words
-    }
-
-    /// A lift Fernlet doesn't know: "Down", then "Up".
-    public static let unknown = LiftTempoStyle(start: .lowering, words: .downUp)
-
-    /// The word for lowering the weight.
-    public var loweringWord: LiftTempoWord {
-        switch words {
-        case .downUp: .down
-        case .upDown: .up
-        case .pull, .push: .back
-        }
-    }
-
-    /// The word for lifting it.
-    public var liftingWord: LiftTempoWord {
-        switch words {
-        case .downUp: .up
-        case .upDown: .down
-        case .pull: .pull
-        case .push: .push
-        }
-    }
-
+/// What a plan's words mean on a lift. ``LiftTempoStyle``'s two frozen token sets and ``LiftTempoWord`` live in
+/// `FernletDomainCore`, which this module re-exports.
+extension LiftTempoStyle {
     /// The half a plan means by a direction ("3 seconds down"), on this lift. Nil for a word that is no direction.
     func half(ofDirection word: String) -> Start? {
         switch word {

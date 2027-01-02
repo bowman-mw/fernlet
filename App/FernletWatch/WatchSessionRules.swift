@@ -1,5 +1,5 @@
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 
 /// When the watch runs an Apple Health workout session, and what it reads in it (the watch plan, step 8).
 ///

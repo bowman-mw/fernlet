@@ -153,6 +153,10 @@ let package = Package(
         // whole domain model: frozen raw values only, no display strings, no resources. ZERO in-package
         // dependencies. FernletDomainModel re-exports it, so nothing else imports it by name. Builds
         // for iOS, macOS and watchOS. Nonisolated, like the domain model.
+        // Since 2027-01-01 it also holds the value types the Apple Watch app counts a guided run with
+        // (a lift's tempo, the heart-rate counters, the load and last-rep tokens). The watch app still
+        // links FernletDomainModel through `WatchReady`, for the words of a tempo and of a mood that
+        // are in its string catalog; two of its files import it, and every other imports this module.
         .target(
             name: "FernletDomainCore"
         ),

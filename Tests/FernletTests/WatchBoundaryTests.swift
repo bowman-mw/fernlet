@@ -64,7 +64,7 @@ struct WatchBoundaryTests {
     private static let iPhoneArt: [String: Set<String>] = [
         // The two breathing patterns, their taps and their words (step 11).
         "BreathingPattern.swift": ["Foundation"],
-        "World/Companion/WorldCompanionPainter.swift": ["Foundation", "FernletDomainModel"],
+        "World/Companion/WorldCompanionPainter.swift": ["Foundation", "FernletDomainCore"],
         "World/Map/NatureFog/NatureFogArt.swift": artModules, "World/Map/NatureFog/NatureFogAtlas.swift": artModules,
         "World/Map/NatureFog/NatureFogDrawing.swift": artModules, "World/Map/NatureFog/NatureFogField.swift": artModules,
         "World/Map/NatureFog/NatureFogGrower+Layout.swift": artModules, "World/Map/NatureFog/NatureFogGrower.swift": artModules,
@@ -136,7 +136,7 @@ struct WatchBoundaryTests {
         // And counting a lift's tempo (roadmap N15).
         #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchBreather.swift", "WatchBreathingClock.swift",
                           "WatchConnectivityLink.swift",
-                          "WatchDoor.swift", "WatchEveryday.swift", "WatchFeelingRule.swift", "WatchHomeRoute.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
+                          "WatchDoor.swift", "WatchEveryday.swift", "WatchHomeRoute.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
                           "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchNextWorkout.swift",
                           "WatchPieces.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
                           "WatchShared.swift", "WatchSproutLook.swift", "WatchTempoCounter.swift",
@@ -150,7 +150,8 @@ struct WatchBoundaryTests {
         // from the caller.
         for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift",
                      "App/FernletWatch/WatchSessionRules.swift", "App/FernletWatch/GuidedRunHeartRate.swift",
-                     "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
+                     "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/Fernlet/GuidedOutdoorChoice.swift",
+                     "App/FernletWatch/WatchRouteLine.swift",
                      "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
                      "App/FernletWatch/WatchMapRules.swift", "App/FernletWatch/WatchWayBack.swift",
                      "App/FernletWatch/WatchTopoCut.swift", "App/FernletWatch/WatchTopoCut+Bytes.swift",
@@ -158,7 +159,7 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/WatchTopoPainter.swift", "App/FernletWatch/WatchTopoPlane.swift",
                      "App/FernletWatch/WatchTopoRules.swift", "App/FernletWatch/WatchTopoScene.swift",
                      "App/FernletWatch/WatchTopoWords.swift",
-                     "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift", "App/FernletWatch/WatchFeelingRule.swift",
+                     "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift", "App/Fernlet/WatchFeelingRule.swift",
                      "App/FernletWatch/WatchKeptLog.swift", "App/FernletWatch/WatchNextWorkout.swift",
                      "App/FernletWatch/WatchShared.swift", "App/FernletWatch/WatchSproutLook.swift",
                      "App/FernletWatch/WatchPieces.swift", "App/FernletWatch/WatchDoor.swift",

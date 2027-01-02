@@ -2,7 +2,7 @@
 // The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 
 /// The painter's name for the companion's band, so the twin region below reads the same in the app
 /// and in the widget (whose own mirror of the band is `WidgetCompanionState`).

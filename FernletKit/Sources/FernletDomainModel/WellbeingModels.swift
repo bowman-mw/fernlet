@@ -604,15 +604,9 @@ public nonisolated struct JournalEntry: Identifiable, Codable, Equatable {
     }
 }
 
-/// The six-step mood tag on a journal entry (bright … hard).
-///
-/// Also the memory category for ``MemoryNote``'s journal capture; unknown tags from newer builds
-/// freeze to `.neutral` and park.
-public nonisolated enum FeelingTag: String, Codable, CaseIterable, Identifiable, Sendable {
-    case bright, good, neutral, quiet, tired, hard
-
-    public var id: String { rawValue }
-
+/// The words for ``FeelingTag``, whose cases and frozen raw values live in `FernletDomainCore` (re-exported by this
+/// module) so the Apple Watch can hold a mood without linking the domain model.
+extension FeelingTag {
     /// The localized mood-chip label.
     ///
     /// Was `rawValue.capitalized`, which cannot be localized at all — it is the token wearing a

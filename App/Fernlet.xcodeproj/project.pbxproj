@@ -301,7 +301,6 @@
 				WatchKeptLog.swift,
 				WatchLink.swift,
 				WatchList.swift,
-				WatchFeelingRule.swift,
 				WatchLogged.swift,
 				WatchMapHolder.swift,
 				WatchMapPiece.swift,

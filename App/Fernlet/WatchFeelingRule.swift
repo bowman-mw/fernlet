@@ -1,8 +1,8 @@
 import Foundation
 import FernletDomainModel
 
-// Apart from WatchLogged.swift, which the watch's widgets compile too: this rule reads the journal, and the widgets
-// link no domain model (they would carry all of it).
+// Apart from WatchLogged.swift, and in the iPhone app's own folder: this rule reads the journal, which only the iPhone
+// has. The watch and its widgets compile WatchLogged.swift and never this file, so neither needs the journal's types.
 
 /// Where a feeling goes among a day's entries, as `FernletStore.logQuickMood` would have filed it when it was tapped: a
 /// second tap changes the first in place, a written entry keeps its place after it, and a tap that comes late never

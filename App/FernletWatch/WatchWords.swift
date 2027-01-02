@@ -1,5 +1,5 @@
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 import SwiftUI
 
 /// The workout's words on the watch. The iPhone's own lines keep the iPhone's Spanish; the others were approved on

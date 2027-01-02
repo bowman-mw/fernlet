@@ -25,7 +25,7 @@ public nonisolated enum PoolSwimPlanner {
 
     /// The FROZEN English session title and plan-line head: stored as a session name and a plan line,
     /// matched by the rotation. Screens draw ``WorkoutSessionNames`` and ``WorkoutPlanLine``.
-    public static let sessionTitle = "Pool swim"
+    public static let sessionTitle = PoolSwimLine.sessionTitle
     /// The minutes a pool swim is planned for when the session length has no limit.
     public static let defaultMinutes = 45
     /// The shortest and longest swim built, in minutes.
@@ -68,7 +68,7 @@ public nonisolated enum PoolSwimPlanner {
 
     /// Whether `line` is a pool swim's plan line.
     public static func isPoolSwimLine(_ line: String) -> Bool {
-        line.hasPrefix("\(sessionTitle) - ")
+        PoolSwimLine.isPoolSwimLine(line)
     }
 
     /// The minutes a planned session swims, or nil when it is not a pool swim.

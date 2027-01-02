@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainCore
 import Foundation
 import Observation
 
