@@ -234,7 +234,7 @@ struct WatchTopoWallTests {
                       "an address which asks in that folder has a Fernlet watch app", "`WatchTopoFeature`", "`topo-edition`"] {
             #expect(row.contains(words), "the map host's row no longer says: \(words)")
         }
-        #expect(wall.contains("A topographic square (switched off in shipping builds) would say more: it is about 110 km"))
+        #expect(wall.contains("A topographic square (asked for by shipping builds since 2027-01-01) says more: it is about 110 km"))
         // Add a place asks Apple, not the map host: item 8 of the Apple Maps row.
         let apple = try #require(wall.split(separator: "\n").first { $0.hasPrefix("| **Apple Maps (MapKit)**") }, "Apple Maps' row is gone")
         for words in ["**(8) Add a place**", "only where `WatchTopoFeature` is on, and never in a decoy", "Typing alone sends nothing",
@@ -243,7 +243,7 @@ struct WatchTopoWallTests {
         }
     }
 
-    /// The switch is off in every shipping build, and it cannot go on before the words do: the privacy policy's three
+    /// The switch is on in shipping builds since 2027-01-01, and it could not go on before the words did: the privacy policy's three
     /// copies say a region is about 550 km from north to south, and a topographic square is about 110 km (watch plan,
     /// section 4). Turning the switch on while a copy does not say "110 km" fails here. Since 2027-01-01 all three
     /// copies say it, with the sentence the owner approved for Add a place's search, and both stay.

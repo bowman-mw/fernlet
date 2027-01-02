@@ -438,7 +438,11 @@
      so Cloudflare's records would also show that an internet address uses Fernlet with an Apple Watch (No-Tracking
      Wall §6); (4) "On Apple Watch" says the iPhone also sends the part of a trail map near you; the next sentence,
      that the watch keeps it only while Fernlet is open or the workout runs, already covers it (`WatchTopoKeeper`).
-     Nothing is asked for or sent until the switch goes on, so the effective date is unchanged here. -->
+     Nothing is asked for or sent until the switch goes on, so the effective date is unchanged here.
+     And 2027-01-01, the switches went on in shipping builds (the owner's word to the map orchestrator that day:
+     "create a pr with everything switched on"): `WatchTopoFeature`, `WorldTrailsFeature` and `WorldPeaksFeature`.
+     No word of the policy changed with them. The passages above now describe what the next release does, so the
+     effective date is reset on the day that build is released. -->
 
 **Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay

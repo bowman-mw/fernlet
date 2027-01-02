@@ -76,19 +76,23 @@ struct MapStoreTopoKeeperTests {
         #expect(noWatch.kept == [coloradoTopo], "the watch app was installed")
     }
 
-    /// As every shipping build is: the switch is off by itself, and a square already here is not opened.
-    @Test func aShippingBuildAsksForNothing() async throws {
-        #expect(!WatchTopoFeature.isOnInShippingBuilds && !WatchTopoFeature.isOn)
-        WatchTopoFeature.$testOverride.withValue(true) { #expect(WatchTopoFeature.isOn) }
+    /// The switch is on in shipping builds since 2027-01-01. A keeper made with it off, as every shipping build was
+    /// before, reads the switch by itself, asks for nothing, and does not open a square already here.
+    @Test func aBuildWithTheSwitchOffAsksForNothing() async throws {
+        #expect(WatchTopoFeature.isOnInShippingBuilds && WatchTopoFeature.isOn)
+        WatchTopoFeature.$testOverride.withValue(false) { #expect(!WatchTopoFeature.isOn) }
         let bench = try Bench(), apple = MapEditionTestSource(here: try MapStoreTopoSample.read().edition)
         await bench.bring([colorado])
-        let shipping = MapStoreKeeper(shelf: bench.shelf, source: MapEditionTestSource(), transport: bench.host, pace: MapStorePace(),
-                                      defaults: try freshMapDefaults(), topoSource: apple, hasWatchApp: { true }, isDecoy: { false })
-        shipping.choose(.download)
-        shipping.want([peru])
-        #expect(shipping.topo.task == nil && apple.asked == 0)
-        #expect(await shipping.topo.square(coloradoTopo) == nil)
-        #expect(shipping.offersDelete && shipping.deleteMaps() && bench.shelf.isEmpty)
+        let shelf = bench.shelf, host = bench.host, defaults = try freshMapDefaults()
+        let off = WatchTopoFeature.$testOverride.withValue(false) {
+            MapStoreKeeper(shelf: shelf, source: MapEditionTestSource(), transport: host, pace: MapStorePace(),
+                           defaults: defaults, topoSource: apple, hasWatchApp: { true }, isDecoy: { false })
+        }
+        off.choose(.download)
+        off.want([peru])
+        #expect(off.topo.task == nil && apple.asked == 0)
+        #expect(await off.topo.square(coloradoTopo) == nil)
+        #expect(off.offersDelete && off.deleteMaps() && bench.shelf.isEmpty)
     }
 
     // MARK: For which places
@@ -290,7 +294,7 @@ struct MapStoreTopoKeeperTests {
         #expect(store.saveWorldHome(HomePlace(kind: .home, label: "Home", point: colorado)))
         #expect(store.worldMaps.topo.task == nil, "no watch app")
         watch.hasCounterpart = true
-        watch.onChange?()
+        WatchTopoFeature.$testOverride.withValue(false) { watch.onChange?() }
         #expect(store.worldMaps.topo.task == nil, "a build with the switch off does not ask again")
         WatchTopoFeature.$testOverride.withValue(true) { watch.onChange?() }
         await store.worldMaps.topo.task?.value

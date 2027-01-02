@@ -171,7 +171,7 @@ struct WorldTrailTests {
         plain.add(UUID(), day: Self.today, line: Self.line(east: 300))
         #expect(plain.steps.isEmpty)
         #expect(!Self.index([Self.line(east: 300)], passes: 1).steps.isEmpty)
-        #expect(!WorldTrailsFeature.isOnInShippingBuilds)
+        #expect(WorldTrailsFeature.isOnInShippingBuilds, "on since 2027-01-01")
     }
 
     // MARK: What Home draws

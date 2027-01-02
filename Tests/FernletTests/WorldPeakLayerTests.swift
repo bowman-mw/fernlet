@@ -61,10 +61,11 @@ struct WorldPeakLayerTests {
 
     // MARK: The switch
 
-    /// Off in every shipping build, and in a debug one that was not asked.
-    @Test func itShipsOff() {
-        #expect(!WorldPeaksFeature.isOnInShippingBuilds)
-        #expect(!WorldPeaksFeature.isOn)
+    /// On in every shipping build since 2027-01-01 (the owner's word), and a test can still turn it off.
+    @Test func itShipsOn() {
+        #expect(WorldPeaksFeature.isOnInShippingBuilds)
+        #expect(WorldPeaksFeature.isOn)
+        WorldPeaksFeature.$testOverride.withValue(false) { #expect(!WorldPeaksFeature.isOn) }
     }
 
     /// Land files are read only with both switches on, one on the phone, and no decoy.
@@ -72,7 +73,7 @@ struct WorldPeakLayerTests {
         let atlas = WorldAtlasKeeper(vault: .ephemeral(), openAtlas: { nil }), sample = try Self.sample()
         atlas.mapLand = [sample]
         WorldHeightsFeature.$testOverride.withValue(true) {
-            #expect(WorldPeakSource.live(atlas) == nil, "off")
+            WorldPeaksFeature.$testOverride.withValue(false) { #expect(WorldPeakSource.live(atlas) == nil, "off") }
             WorldPeaksFeature.$testOverride.withValue(true) {
                 #expect(WorldPeakSource.live(atlas)?.regions.count == 1)
                 WorldHeightsFeature.$testOverride.withValue(false) { #expect(WorldPeakSource.live(atlas) == nil, "no heights") }

@@ -19,7 +19,7 @@ The map page (``WatchMapPage``, its rules in ``WatchMapRules``) draws the person
 
 ### The offline topographic map
 
-Watch plan step 10c, behind the iPhone's `WatchTopoFeature`, which is off in every shipping build: with it off the iPhone sends no ground, and nothing here draws.
+Watch plan step 10c, behind the iPhone's `WatchTopoFeature`, which is on in shipping builds since 2027-01-01: with it off the iPhone sends no ground, and nothing here draws.
 
 - **What comes.** With the map piece, the iPhone cuts the ground round the person from the topographic squares it downloaded and sends it as data, never as a picture: a ``WatchTopoCut`` (heights in ``WatchTopoPatch``es, trails and roads, hiking routes, streams, park edges, woods, water and peaks), at most ``WatchTopoCut/maxBytes``. What does not fit is left out in a fixed order (``WatchTopoOmission``). The bytes are read with every length checked and a bad cut is refused (``WatchTopoDamage``); nothing traps.
 - **What is kept.** ``WatchTopoKeeper`` holds the cut in memory while Fernlet is open. During a workout outdoors it is also in a file of its own (``WatchTopoFile``), so a relaunch still has it; the file goes when the workout ends. The keeper's one stored task is cancelled in its `deinit` (the memory wall's ML1).

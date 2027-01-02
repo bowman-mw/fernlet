@@ -6,11 +6,11 @@ import WorldMapStore
 ///
 /// Off, no topographic square is opened for the map, no walk is matched to a trail and Home draws what it drew before.
 /// On, trails still show only where a topographic square is already on the iPhone (``MapStoreTopoKeeper``, which has
-/// its own switch, ``WatchTopoFeature``): this never asks for one. It stays off in shipping builds until its phone
-/// check passes.
+/// its own switch, ``WatchTopoFeature``): this never asks for one, so an iPhone with no Fernlet watch app paired has
+/// no square and shows no trail. On in shipping builds since 2027-01-01 (the owner's word), ahead of its phone check.
 nonisolated enum WorldTrailsFeature {
     /// What every shipping build does. This constant is the whole Release answer.
-    static let isOnInShippingBuilds = false
+    static let isOnInShippingBuilds = true
 
     #if DEBUG
     /// The launch argument that turns trails on in a debug build.

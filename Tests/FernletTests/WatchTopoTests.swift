@@ -547,21 +547,29 @@ struct WatchTopoAnswerTests {
         bench.store.duressSessionActive = false
     }
 
-    /// As every shipping build is, the watch is sent the kinds it always was, and no keeper for the ground is even made.
-    @Test func aShippingBuildSendsWhatItDid() async throws {
-        #expect(!WatchTopoFeature.isOn)
+    /// With the switch off, as every shipping build was before 2027-01-01, the watch is sent the kinds it always was, and
+    /// no keeper for the ground is even made.
+    @Test func aBuildWithTheSwitchOffSendsWhatItDid() async throws {
+        #expect(WatchTopoFeature.isOn, "on in shipping builds since 2027-01-01")
         let store = makeTestStore(), watch = TopoWatch()
-        store.startWatchLink(over: watch)
-        watch.onChange?()
-        store.worldFog.load()
+        let ask = try WatchTopoFeature.$testOverride.withValue(false) {
+            #expect(!WatchTopoFeature.isOn)
+            store.startWatchLink(over: watch)
+            watch.onChange?()
+            store.worldFog.load()
+            return try WatchLinkFixture.message(WatchLink.Kind.needMap, WatchMapAsk(near: Self.colorado), link: #require(watch.link),
+                                                sender: GuidedWorkoutRunState.CarrierToken.watch)
+        }
         let before = watch.kinds
-        watch.onMessage?(try WatchLinkFixture.message(WatchLink.Kind.needMap, WatchMapAsk(near: Self.colorado), link: #require(watch.link),
-                                                      sender: GuidedWorkoutRunState.CarrierToken.watch))
+        WatchTopoFeature.$testOverride.withValue(false) { watch.onMessage?(ask) }
         await store.watchMap.settled()
         #expect(watch.kinds == before + ["map"] && !before.contains("topo") && !store.watchTopoStarted)
-        store.duressSessionActive = true
-        store.duressSessionActive = false
-        #expect(store.deleteWorldMapHistory() && watch.drops == 0 && !store.watchTopoStarted)
+        let deleted = WatchTopoFeature.$testOverride.withValue(false) {
+            store.duressSessionActive = true
+            store.duressSessionActive = false
+            return store.deleteWorldMapHistory()
+        }
+        #expect(deleted && watch.drops == 0 && !store.watchTopoStarted)
     }
 
     /// Whatever ends an answer while its square is still coming: nothing goes after it, and a cut on its way is taken back.
