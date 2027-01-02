@@ -1018,7 +1018,7 @@ final class FernletStore {
     /// The downloaded maps (`MapStoreKeeper`; `FernletStore+MapRegions` says which are asked for). Its folder is beside
     /// this store's map vault, so a test store's stays in its own temporary place; a test may put its own keeper here.
     @ObservationIgnored lazy var worldMaps: MapStoreKeeper = adoptWorldMaps(
-        MapStoreKeeper(shelf: .beside(worldMapVault), source: AppleHostedMapEdition(), trialLandFiles: { WorldTrialLand.bundled() },
+        MapStoreKeeper(shelf: .beside(worldMapVault), source: AppleHostedMapEdition(),
                        hasWatchApp: { [weak self] in self?.watchLink.transport?.hasCounterpart == true },
                        isDecoy: { [weak self] in self?.duressSessionActive ?? true })) {
         didSet { _ = adoptWorldMaps(worldMaps) }
