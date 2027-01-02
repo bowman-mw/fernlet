@@ -22,7 +22,7 @@ database. Output: <out>/audit.json and <out>/audit.md.
 
     python3 -I Scripts/food-search-baseline/audit.py \
         --base FernletKit/Sources/FoodCatalog/Resources/FoodCatalog.sqlite \
-        --branded BrandedFoodPack/Foods/BrandedFoods-v1.sqlite \
+        --branded BrandedFoodPack/Foods/BrandedFoods-v2.sqlite \
         --panel Tests/FoodSearchBaseline/brand-panel.json --out /abs/out
 
 A missing --branded file is reported as such, never as zero branded coverage.
