@@ -27,7 +27,7 @@ on-device AI summary that passes ``JournalMemorySummaryPolicy`` (bounded, no dia
 not verbatim, not a prefix, not an excerpt) may give it text (owner decision 2026-09-23); the Home
 thought the launch asks the model for is held to the same length and wording screen by
 ``CompanionThoughtPolicy`` before Home shows it (owner's pick 2026-12-01), friends receive only
-the 3-way ``FriendFuzzyState`` fold of ``CompanionState`` (never a number), and the heart
+the 3-way ``FriendFuzzyState`` fold of `CompanionState` (never a number), and the heart
 dead-drop seam (``HeartDropTransporting``) sees only pseudonymous tags and ciphertext. The
 HealthKit day-context types are nameable here but never persisted to iCloud: since 2026-09-23 the
 storage strip in `FernletPersistence` drops the whole ``HealthDailyContext``, HealthKit's sleep hours
@@ -63,7 +63,7 @@ byte-identical to what already shipped and a separate reader-facing property add
   hand-copied `WidgetCompanionEmotion` re-parses them. The enum is deliberately NOT `Codable`, so no
   persisted or synced model can carry it; see ``CompanionEmotion/isWidgetPublishable`` for which
   five feelings never leave the app and why.
-- ``CompanionState/displayName`` — the raw value is re-parsed by `WidgetCompanionState` in the
+- `CompanionState.displayName` — the raw value is re-parsed by `WidgetCompanionState` in the
   widget extension, a SEPARATE PROCESS reading the app-group snapshot, and is a field of the Coach
   export schema. A translated raw value makes every widget fail that parse and render its no-state
   fallback, with nothing in the app to show why.
@@ -1457,7 +1457,7 @@ The companion is called Sprout. ``CompanionName`` is where that name comes from:
 ``FernletSettings/companionDisplayName``. "Fernlet" is the app's name and never the companion's.
 
 - ``CompanionName``
-- ``CompanionState``
+- `CompanionState` (declared in `FernletDomainCore`, which this module re-exports; its words are an extension here)
 - ``CompanionEmotion``
 - ``CompanionAppearance``
 - ``CompanionBodyStyle``

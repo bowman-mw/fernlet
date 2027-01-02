@@ -25,7 +25,7 @@
 		A7C40000000000000000003B /* MercatorHexGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000039 /* MercatorHexGrid.swift */; };
 		A7C40000000000000000003E /* AtlasSeason.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003D /* AtlasSeason.swift */; };
 		A7C40000000000000000003C /* WebMercator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003A /* WebMercator.swift */; };
-		A7C40000000000000000004E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000004F /* WatchReady */; };
+		A7C40000000000000000004E /* WatchWidgetsReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000004F /* WatchWidgetsReady */; };
 		A7C400000000000000000048 /* FernletWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000044 /* FernletWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B0A7000000000000000000A2 /* Workouts in Resources */ = {isa = PBXBuildFile; fileRef = B0A7000000000000000000A1 /* Workouts */; };
@@ -301,6 +301,7 @@
 				WatchKeptLog.swift,
 				WatchLink.swift,
 				WatchList.swift,
+				WatchFeelingRule.swift,
 				WatchLogged.swift,
 				WatchMapHolder.swift,
 				WatchMapPiece.swift,
@@ -515,7 +516,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A7C40000000000000000004E /* WatchReady in Frameworks */,
+				A7C40000000000000000004E /* WatchWidgetsReady in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -801,7 +802,7 @@
 			);
 			name = FernletWatchWidgets;
 			packageProductDependencies = (
-				A7C40000000000000000004F /* WatchReady */,
+				A7C40000000000000000004F /* WatchWidgetsReady */,
 			);
 			productName = FernletWatchWidgets;
 			productReference = A7C400000000000000000044 /* FernletWatchWidgets.appex */;
@@ -2271,9 +2272,9 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = WatchReady;
 		};
-		A7C40000000000000000004F /* WatchReady */ = {
+		A7C40000000000000000004F /* WatchWidgetsReady */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = WatchReady;
+			productName = WatchWidgetsReady;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

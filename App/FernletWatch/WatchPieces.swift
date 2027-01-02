@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainCore
 import Foundation
 
 /// The rules of the faces' pieces, the Smart Stack's cards and the two controls (watch plan step 11, picks B to F): what each

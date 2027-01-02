@@ -1,5 +1,5 @@
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 import FernletFoundation
 import os
 
