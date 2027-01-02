@@ -7768,6 +7768,12 @@
             "value" : "Carte topographique"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapa topográfico"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
