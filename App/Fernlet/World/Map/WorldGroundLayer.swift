@@ -106,8 +106,7 @@ struct WorldGroundLayer: View {
     private func drawRoads(in context: inout GraphicsContext, size: CGSize) {
         guard ground.roads.roadCount > 0, WorldLayerGuard.accepts(viewport, in: size) else { return }
         let width = WorldExploreSelection.isZoomedOut(viewport) ? WorldRoadStyle.homeZoomedOutWidth : WorldRoadStyle.homeWidth
-        let projection = WorldRoadPainter.Projection(originX: viewport.minX, originY: viewport.minY,
-                                                     scale: Double(size.width) / viewport.width)
+        let projection = WorldRoadPainter.Projection.home(viewport, in: size)
         WorldRoadPainter.draw(ground.roads, in: &context, size: size, projection: projection) { _ in width }
     }
 

@@ -99,8 +99,7 @@ enum WornWaysPainter {
     static func draw(_ drawing: WornWaysDrawing, in context: inout GraphicsContext, size: CGSize, viewport: MapViewport,
                      dark: Bool, highContrast: Bool) {
         guard !drawing.isEmpty, WorldLayerGuard.accepts(viewport, in: size) else { return }
-        let projection = WorldRoadPainter.Projection(originX: viewport.minX, originY: viewport.minY,
-                                                     scale: Double(size.width) / viewport.width)
+        let projection = WorldRoadPainter.Projection.home(viewport, in: size)
         let reduced = WorldExploreSelection.isZoomedOut(viewport)
         let unit = WornWaysStyle.artPixel(viewport, in: size, reduced: reduced)
         // Bounded: the four levels.
@@ -154,8 +153,7 @@ enum WornWaysPainter {
     static func drawParkTrails(_ drawing: WornWaysDrawing, in context: inout GraphicsContext, size: CGSize, viewport: MapViewport,
                                dark: Bool, highContrast: Bool) {
         guard !drawing.hiking.parkStitches.isEmpty, WorldLayerGuard.accepts(viewport, in: size) else { return }
-        let projection = WorldRoadPainter.Projection(originX: viewport.minX, originY: viewport.minY,
-                                                     scale: Double(size.width) / viewport.width)
+        let projection = WorldRoadPainter.Projection.home(viewport, in: size)
         let reduced = WorldExploreSelection.isZoomedOut(viewport)
         let pieces = reduced ? drawing.hiking.longParkStitches : drawing.hiking.parkStitches
         let path = WorldRoadPainter.path(pieces, size: size, projection: projection, joined: true)

@@ -28,6 +28,13 @@ public nonisolated enum WebMercator {
         return GeoPoint(latitude, longitude)
     }
 
+    /// Mercator `x` brought back onto the world (0 up to 1): a position past the 180-degree line is the same place a
+    /// whole turn back. A position already on the world comes back as it is.
+    public static func wrapped(_ x: Double) -> Double {
+        guard x.isFinite, x < 0 || x > 1 else { return x }
+        return x - x.rounded(.down)
+    }
+
     /// Mercator units per metre on the ground at `latitude` (the projection stretches by 1 / cos).
     public static func unitsPerMetre(at latitude: Double) -> Double {
         let clamped = min(max(latitude, -maxLatitude), maxLatitude)
@@ -40,6 +47,12 @@ public nonisolated enum WebMercator {
 /// This is the whole contract between a base map and Fernlet's layers: given it and the view's size,
 /// every layer turns a ``GeoPoint`` into a screen point. Maps are kept north-up and flat (no rotation,
 /// no pitch), so the mapping is a plain scale and offset.
+///
+/// **At the 180-degree line.** A view over the line runs off the end of the world: its right edge lies past
+/// `x` = 1 (or its left edge before 0), while every stored position lies on the world. Such a viewport
+/// (``crossesTheLine``) places a position at its copy nearest the view's middle (``turn(forX:)``), and reads a
+/// screen point back as a place on the world. A viewport that stays on the world does neither, so nothing away
+/// from the line moves.
 public nonisolated struct MapViewport: Equatable, Sendable {
     /// The left edge, in Mercator units.
     public var minX: Double
@@ -72,10 +85,26 @@ public nonisolated struct MapViewport: Equatable, Sendable {
         return MapViewport(minX: mid.x - width / 2, minY: mid.y - height / 2, width: width, height: height)
     }
 
-    /// Where the Mercator position (`x`, `y`) falls in a view of `size`.
+    /// Whether the view runs over the 180-degree line: off the end of the world on one side, and less than a
+    /// whole turn wide.
+    public var crossesTheLine: Bool {
+        isUsable && width < 1 && (minX < 0 || minX + width > 1)
+    }
+
+    /// The whole turns to add to the Mercator position `x` so that it falls at its copy nearest the view's
+    /// middle: 0 for every viewport that stays on the world, and 1 or -1 for ground on the far side of the
+    /// 180-degree line in a view that crosses it.
+    public func turn(forX x: Double) -> Double {
+        guard crossesTheLine, x.isFinite else { return 0 }
+        return (minX + width / 2 - x).rounded()
+    }
+
+    /// Where the Mercator position (`x`, `y`) falls in a view of `size`: in a view over the 180-degree line, its
+    /// copy nearest the view's middle.
     public func screenPoint(x: Double, y: Double, in size: CGSize) -> CGPoint {
         guard isUsable else { return .zero }
-        return CGPoint(x: (x - minX) / width * Double(size.width), y: (y - minY) / height * Double(size.height))
+        let near = x + turn(forX: x)
+        return CGPoint(x: (near - minX) / width * Double(size.width), y: (y - minY) / height * Double(size.height))
     }
 
     /// Where `point` falls in a view of `size`.
@@ -84,9 +113,10 @@ public nonisolated struct MapViewport: Equatable, Sendable {
         return screenPoint(x: unit.x, y: unit.y, in: size)
     }
 
-    /// The place under screen point `point` in a view of `size`.
+    /// The place under screen point `point` in a view of `size`, on the world: a point past the 180-degree line
+    /// reads as the place a whole turn back.
     public func geo(at point: CGPoint, in size: CGSize) -> GeoPoint {
-        WebMercator.geo(x: minX + Double(point.x / max(size.width, 1)) * width,
+        WebMercator.geo(x: WebMercator.wrapped(minX + Double(point.x / max(size.width, 1)) * width),
                         y: minY + Double(point.y / max(size.height, 1)) * height)
     }
 
@@ -102,7 +132,7 @@ public nonisolated struct MapViewport: Equatable, Sendable {
     }
 
     /// The viewport's centre.
-    public var center: GeoPoint { WebMercator.geo(x: minX + width / 2, y: minY + height / 2) }
+    public var center: GeoPoint { WebMercator.geo(x: WebMercator.wrapped(minX + width / 2), y: minY + height / 2) }
 }
 
 /// Fernlet's own camera for the world map: where it looks and how far up it is.
