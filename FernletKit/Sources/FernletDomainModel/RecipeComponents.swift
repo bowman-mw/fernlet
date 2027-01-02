@@ -74,21 +74,6 @@ public nonisolated struct ResolvedRecipeComponent: Identifiable, Equatable {
     }
 }
 
-/// The named bounds on a multipart recipe, shared by the editor, the wire decoder and the importer.
-///
-/// The ingredient and step caps stay the WHOLE-recipe caps (``SharedRecipeLimits``), counted across
-/// every part. These bound only the parts themselves.
-public nonisolated enum RecipeComponentLimits {
-    /// Fewest non-empty parts that make a recipe multipart. One named part is just a recipe.
-    public static let minComponents = 2
-    /// Most parts one recipe may have. Generous: a layered cake is five (sponge, syrup, filling,
-    /// ganache, decoration), and each part costs only a name and two counts on the wire.
-    public static let maxComponents = 12
-    /// Longest part name, in characters. Short on purpose: the name also prefixes each of the part's
-    /// steps as its label for an older reader (see ``RecipeComponentWire``).
-    public static let maxNameCharacters = 40
-}
-
 /// Normalizes a part's name at every entry point (the editor, the importer, the resolver), so no
 /// consumer ever sees a blank, multi-line or over-long part name.
 public nonisolated enum RecipeComponentNaming {

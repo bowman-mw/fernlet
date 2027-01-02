@@ -557,18 +557,9 @@ public nonisolated enum CompanionSideItem: String, Codable, CaseIterable, Identi
     }
 }
 
-/// The five-way daily wellbeing state the companion renders (thriving … sick).
-///
-/// Derived from the daily score by the scoring layer and persisted on ``DailyHealthScore``. It
-/// never crosses the friend wire directly — the `fuzzy` fold collapses it to the 3-way
-/// ``FriendFuzzyState`` first, so friends see vibes, never the granular state.
-public nonisolated enum CompanionState: String, Codable, Sendable {
-    case thriving = "Thriving"
-    case okay = "Okay"
-    case tired = "Tired"
-    case resting = "Resting"
-    case sick = "Sick"
-
+/// The words for ``CompanionState``, whose cases and frozen raw values live in `FernletDomainCore`
+/// (re-exported by this module) so a target that only parses the state need not link the domain model.
+extension CompanionState {
     /// The localized state name.
     ///
     /// This enum had no display property: `rawValue` WAS the on-screen word. It is FROZEN, and more

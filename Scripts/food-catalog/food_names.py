@@ -44,9 +44,9 @@ LAYOUT = 1
 BLOCK_SIZE = 128
 BLOCK_SPAN = 1_000_000
 FIELD, LINE = "\x1f", "\n"
-# Shipped names a language may still lack, drawn in English until they are translated: Vietnam's 109 dishes
-# merged beside French and German on 2026-12-31. The count is exact, so a new gap is refused.
-UNTRANSLATED = {"fr": 109, "de": 109}
+# Shipped names a language may still lack, drawn in English until they are translated. The count is exact, so
+# a new gap is refused. Empty since Vietnam's 109 dishes got their French and German names (2027-01-01).
+UNTRANSLATED = {}
 
 
 def shipped_names():

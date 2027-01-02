@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainWire
 import Foundation
 
 /// A validated workout-plan packet awaiting Fernlet's foreground collision and safety review.

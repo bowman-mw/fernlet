@@ -1,5 +1,5 @@
 // LiftTempoClock.swift
-// FernletDomainModel
+// FernletDomainCore
 //
 // Counts a lift's tempo through a set (the owner's picks B, C, E and H, 2026-12-22): five seconds to get into position,
 // then rep after rep, each part in the order the lift really goes. After the last planned rep comes one longer tap, and
@@ -50,7 +50,7 @@ public nonisolated struct LiftTempoClock: Hashable, Sendable {
     }
 
     /// Seconds to get into position before the first rep, and after a pause: the same as before a hold.
-    public static let leadInSeconds = WorkoutTimedSessions.stretchLeadInSeconds
+    public static let leadInSeconds = HoldLeadIn.seconds
 
     /// The rep's parts, in the order they are done.
     public let phases: [Phase]

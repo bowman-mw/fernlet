@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainCore
 import SwiftUI
 
 /// "How was the last rep?" about the lift just finished, then how far a missed one got. Closing it keeps what was

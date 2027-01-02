@@ -965,35 +965,7 @@ public nonisolated enum BodyRegion: String, Codable, CaseIterable, Sendable {
     case full
 }
 
-/// The granular muscle taxonomy exercises target and injuries avoid.
-///
-/// Persisted in day rows AND in the safety-relevant ``WorkoutProfile`` avoided-muscles set, so
-/// both decode tolerantly with parked tokens (dropping an avoided muscle would silently un-avoid
-/// it). `fromLegacyString` maps the old coarse strings from early catalogs.
-public nonisolated enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Sendable {
-    case chest
-    case upperBack
-    case lats
-    case lowerBack
-    case traps
-    case frontDelts
-    case sideDelts
-    case rearDelts
-    case biceps
-    case triceps
-    case forearms
-    case abs
-    case obliques
-    case quads
-    case hamstrings
-    case glutes
-    case calves
-    case adductors
-    case abductors
-    case fullBody
-
-    public var id: String { rawValue }
-
+extension MuscleGroup {
     /// The localized muscle name, for screens only.
     ///
     /// `rawValue` is the token: it is what persists on day rows and in the safety-relevant
@@ -1099,24 +1071,9 @@ public nonisolated enum MovementPattern: String, Codable, CaseIterable, Sendable
     case locomotion
 }
 
-/// The coarse equipment capability the planning engine reasons about.
-///
-/// User-facing granular gear (``GymEquipment``) maps down onto these; the safety filter checks
-/// that a ``WorkoutLocation`` has an exercise's capability before it can be prescribed.
-public nonisolated enum Equipment: String, Codable, CaseIterable, Identifiable, Sendable {
-    case barbell
-    case dumbbell
-    case machine
-    case cable
-    case bodyweight
-    case kettlebell
-    case band
-    case bench
-    case cardio
-    case none
-
-    public var id: String { rawValue }
-
+/// The names on screen for ``Equipment``, the coarse equipment capability the planning engine reasons about. Its cases
+/// and frozen raw values live in `FernletDomainCore` (re-exported by this module).
+extension Equipment {
     /// The localized equipment name, for screens only.
     ///
     /// `rawValue` is the token: it persists on ``WorkoutLocation``/catalog rows, it is what
@@ -1454,21 +1411,6 @@ public nonisolated enum MovementPlane: String, Codable, CaseIterable, Sendable {
     case vertical
 }
 
-/// What kind of training an exercise is.
-///
-/// Slot-filled strength sessions draw only `.strength` rows. Explosive jumps and throws
-/// (`.power`), conditioning moves (`.cardio`), stretches (`.mobility`) and balance drills belong
-/// to a session's warm-up, activation and cardio blocks instead, so a box jump can no longer fill a
-/// squat slot at 3 × 12. FROZEN tokens (catalog JSON vocabulary); a row without the key is
-/// `.strength`.
-public nonisolated enum ExerciseModality: String, Codable, CaseIterable, Sendable {
-    case strength
-    case power
-    case cardio
-    case mobility
-    case balance
-}
-
 /// How much skill and control an exercise asks for.
 ///
 /// The planner leans beginners toward `.foundational` rows and away from `.advanced` ones (a dip,
@@ -1569,16 +1511,12 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
     /// The most steps ``howTo`` keeps: a bundled how-to's own ceiling.
     public static let maxHowToSteps = ExerciseHowToCatalog.maxCues
     /// The longest one step may be; the rest is cut.
-    public static let maxHowToStepCharacters = 240
+    public static let maxHowToStepCharacters = ExerciseHowToBounds.maxStepCharacters
 
     /// `steps` trimmed, blanks dropped, and held to ``maxHowToSteps`` and ``maxHowToStepCharacters``
     /// (R3: they arrive in pasted text and ride the synced settings).
     public static func boundedHowTo(_ steps: [String]) -> [String] {
-        steps.prefix(maxHowToSteps * 4)
-            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxHowToStepCharacters)) }
-            .filter { !$0.isEmpty }
-            .prefix(maxHowToSteps)
-            .map { $0 }
+        ExerciseHowToBounds.bounded(steps)
     }
 
     public var bodyRegion: BodyRegion {
@@ -1799,10 +1737,7 @@ public nonisolated enum WorkoutExerciseCatalog {
     /// `name` trimmed, lowercased, its spacing collapsed: the spelling two names are compared by. Reads no
     /// catalog, so the pack's own checks can use it.
     public static func foldedName(_ name: String) -> String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-            .split(whereSeparator: { $0.isWhitespace })
-            .joined(separator: " ")
+        ExerciseNameFolding.folded(name)
     }
 
     /// The comparison key for exercise names, the one history, progression and preferences are matched by.

@@ -52,7 +52,7 @@ public nonisolated struct HeartRateZones: Equatable, Sendable {
     /// measured adult maximum, narrow enough that a typo ("1800", "18") is ignored rather than trusted.
     public static let ownMaximumRange: ClosedRange<Int> = 120...220
     /// The live readings taken as real heart rates, in beats per minute; anything else is sensor noise.
-    public static let plausibleBPM: ClosedRange<Int> = 25...250
+    public static let plausibleBPM: ClosedRange<Int> = HeartRateLimits.plausibleBPM
 
     /// The zone an easy part (an interval's recovery, an easy walk) aims for.
     public static let easyZone = 2

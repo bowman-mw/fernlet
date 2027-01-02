@@ -47,8 +47,11 @@ extension FernletStore {
     /// What the runner can say about the distance now. Nil when the run isn't outdoors, Fernlet has no location
     /// permission, or the run is not on a part that is measured. It stands still while the run is paused. Reading it
     /// never starts location.
-    var guidedOutdoorProgress: GuidedOutdoorProgress? {
-        guard let run = guidedRunState, GuidedOutdoorGate.isOnMeasuredPart(run), guidedOutdoor.tracedRunID == run.sessionID,
+    var guidedOutdoorProgress: GuidedOutdoorProgress? { guidedOutdoorProgress(for: guidedRunState) }
+
+    /// ``guidedOutdoorProgress`` as it is for `run`: the live run, or the one a Lock Screen button just moved it to.
+    func guidedOutdoorProgress(for run: GuidedWorkoutRunState?) -> GuidedOutdoorProgress? {
+        guard let run, GuidedOutdoorGate.isOnMeasuredPart(run), guidedOutdoor.tracedRunID == run.sessionID,
               let location = worldLocationIfStarted,
               location.permission == .whileUsing || location.permission == .always else { return nil }
         guard location.isPrecise else { return .notPrecise }

@@ -1,4 +1,4 @@
-import FernletExchange
+import FernletExchangeWire
 import Messages
 import UIKit
 
@@ -10,7 +10,7 @@ import UIKit
 /// (a separate defaults domain the containing app cannot open) and the target's only required-
 /// reason API use; it was removed on 2026-09-23 rather than moved, and the compact strip now pins
 /// the card picked in the current composer session from memory instead. Its only writes are the
-/// review-inbox records `FernletExchange` coordinates, which the app's wipe clears.
+/// review-inbox records `FernletExchangeWire` coordinates, which the app's wipe clears.
 ///
 /// Drawn in the World design language since World Review Batch 4 (`b4-msg-*`, owner, 2026-10-24):
 /// the pixel fern and "Fernlet" over a Fraunces title, framed cards with pixel icons, framed

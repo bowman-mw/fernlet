@@ -127,9 +127,11 @@ struct HighGroundTests {
         #expect(await !weighed(1_000, at: Ground.middle(), over: plain))
     }
 
-    /// The Georgia files in the app: its summits are high ground, a gap between them and Atlanta are not.
-    @Test func theSampleSummitsAreHighGround() async {
-        let field = WorldHeightField(overview: nil, regions: WorldTrialLand.bundled())
+    /// A real land file, north Georgia's (`Tests/TestData/Land-Georgia-Region.pack`, a test file only): its summits are
+    /// high ground, a gap between them and Atlanta are not.
+    @Test func theSampleSummitsAreHighGround() async throws {
+        let georgia = try WorldLandRegion(data: Data(contentsOf: RepoRoot.url("Tests/TestData/Land-Georgia-Region.pack")))
+        let field = WorldHeightField(overview: nil, regions: [georgia])
         #expect(await weighed(1_458, at: GeoPoint(34.8742, -83.8110), over: field), "Brasstown Bald")
         #expect(await weighed(1_358, at: GeoPoint(34.7399, -83.9369), over: field), "Blood Mountain")
         #expect(await !weighed(955, at: GeoPoint(34.7353, -83.9181), over: field), "Neels Gap")

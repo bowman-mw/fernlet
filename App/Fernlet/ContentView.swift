@@ -582,8 +582,6 @@ struct ContentView: View {
         Task { await store.worldShorePack.askIfNeeded() }
         // The downloaded map regions kept here, read off the main actor. This asks for none.
         Task { await store.worldMaps.loadIfNeeded() }
-        // The land files bundled for the field trial, the same way.
-        Task { await store.worldMaps.openTrialLand() }
         #if DEBUG
         UITestPrivateHubSeed.applyLaunchHooks(lockService: lockService)
         #endif

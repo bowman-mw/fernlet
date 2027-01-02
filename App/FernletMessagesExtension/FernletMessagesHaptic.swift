@@ -3,7 +3,7 @@ import UIKit
 /// The extension's three haptics (sounds-and-haptics Tier B, 2026-10-20, report B23): a card picked,
 /// a card placed in the message field, and a share or a hand-off to Fernlet that didn't happen.
 ///
-/// This target links `FernletExchange` and nothing else from FernletKit
+/// This target links `FernletExchangeWire` and nothing else from FernletKit
 /// (`MessagesExtensionBoundaryTests`), so it cannot reach FernletUI's `FernletFeedback`. Rather than
 /// widen the extension's link set for three calls, the three feels are copied from that seam's table,
 /// and `Scripts/feedback-allowlist.json` names this file — and only this file — as the one place in

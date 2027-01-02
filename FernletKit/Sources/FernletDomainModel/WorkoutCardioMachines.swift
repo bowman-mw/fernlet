@@ -32,9 +32,7 @@ public nonisolated enum WorkoutCardioMachines {
     static let easyMark = "easy"
 
     /// Every machine a line can name, by its frozen catalog name.
-    public static let machineNames: Set<String> = [
-        "Stationary bike", "Recumbent bike", "Elliptical", "Rowing machine", "Stair climber", "Treadmill walk",
-    ]
+    public static let machineNames: Set<String> = CardioMachineLine.machineNames
 
     /// The machines each effort prefers, best first: the low-impact bike and elliptical for easy work,
     /// the whole-body rower for steady and interval work. A treadmill walk stays a choice for easy and
@@ -84,9 +82,7 @@ public nonisolated enum WorkoutCardioMachines {
     /// The machine a plan line names ("Rowing machine - 20 min" → "Rowing machine"), by its stored name even
     /// when the line has a name a screen drew; or nil.
     public static func machine(in line: String) -> String? {
-        guard let range = line.range(of: " - ") else { return nil }
-        let head = WorkoutExerciseCatalog.storedName(for: String(line[..<range.lowerBound]))
-        return machineNames.contains(head) ? head : nil
+        CardioMachineLine.machine(in: line, storedName: WorkoutExerciseCatalog.storedName(for:))
     }
 
     /// Whether a machine line's clause ends with the easy mark ("20 min easy").

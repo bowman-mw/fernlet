@@ -21,66 +21,6 @@ import Foundation
 // ``SharedRecipePayload/droppingComponents()`` (`ExchangeRecipePayloadBuilder.payload(for:foodItems:)`),
 // is no longer sent on any wire.
 
-/// One part of a multipart recipe on the `fernlet.recipe` wire: its name and how many of the payload's
-/// flat ingredients and steps belong to it, counted from the front in order.
-///
-/// Decoded from untrusted bytes (pasted text, a mesh envelope, an exchange file), so the decode is
-/// STRICT: a missing key, a blank, multi-line or over-long name, or an out-of-range count throws
-/// ``RecipeImportError/invalidPayload``. The whole-partition rules (two to
-/// ``RecipeComponentLimits/maxComponents`` parts, none empty, counts summing to the flat arrays) are
-/// ``isValidPartition(_:ingredientCount:stepCount:)``, which ``SharedRecipePayload``'s decode enforces.
-public nonisolated struct SharedRecipeComponent: Codable, Equatable, Sendable {
-    public var name: String
-    public var ingredientCount: Int
-    public var stepCount: Int
-
-    public init(name: String, ingredientCount: Int, stepCount: Int) {
-        self.name = name
-        self.ingredientCount = ingredientCount
-        self.stepCount = stepCount
-    }
-
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        name = try container.decode(String.self, forKey: .name)
-        ingredientCount = try container.decode(Int.self, forKey: .ingredientCount)
-        stepCount = try container.decode(Int.self, forKey: .stepCount)
-        guard isValid else { throw RecipeImportError.invalidPayload }
-    }
-
-    /// True when the name is one non-blank line of at most ``RecipeComponentLimits/maxNameCharacters``
-    /// characters and both counts are within the whole-recipe caps.
-    public var isValid: Bool {
-        (1...RecipeComponentLimits.maxNameCharacters).contains(name.count)
-            && !name.trimmingCharacters(in: .whitespaces).isEmpty
-            && !name.unicodeScalars.contains { $0.properties.generalCategory == .control || CharacterSet.newlines.contains($0) }
-            && (0...SharedRecipeLimits.maxIngredients).contains(ingredientCount)
-            && (0...SharedRecipeLimits.maxSteps).contains(stepCount)
-    }
-
-    /// Whether `components` is a well-formed partition of a payload holding `ingredientCount`
-    /// ingredients and `stepCount` steps: 2...``RecipeComponentLimits/maxComponents`` valid parts,
-    /// none empty, whose counts add up to exactly the flat arrays' lengths.
-    public static func isValidPartition(_ components: [SharedRecipeComponent], ingredientCount: Int, stepCount: Int) -> Bool {
-        let partCount = RecipeComponentLimits.minComponents...RecipeComponentLimits.maxComponents
-        guard partCount.contains(components.count) else { return false }
-        var ingredients = 0
-        var steps = 0
-        for component in components {
-            // `isValid` first: it bounds both counts, so the sums below can never overflow.
-            guard component.isValid, component.ingredientCount + component.stepCount > 0 else { return false }
-            ingredients += component.ingredientCount
-            steps += component.stepCount
-        }
-        return ingredients == ingredientCount && steps == stepCount
-    }
-
-    /// Wire JSON keys. Frozen tokens: they are read by every build that understands parts.
-    private enum CodingKeys: String, CodingKey {
-        case name, ingredientCount, stepCount
-    }
-}
-
 /// The step-label half of the flattening rule: how a part's name rides in each of its steps' text,
 /// so an older reader still sees which part a step belongs to.
 public nonisolated enum RecipeComponentWire {
@@ -239,21 +179,6 @@ extension SharedRecipePayload {
             stepStart = stepEnd
         }
         return slices
-    }
-}
-
-extension SharedRecipeComponent {
-    /// The decode-time gate for ``SharedRecipePayload/components``. `nil` stays `nil` (a one-part
-    /// payload). A partition that is not well-formed throws ``RecipeImportError/invalidPayload``,
-    /// because an honest sender never produces one.
-    public static func validatedPartition(
-        _ components: [SharedRecipeComponent]?, ingredientCount: Int, stepCount: Int
-    ) throws -> [SharedRecipeComponent]? {
-        guard let components else { return nil }
-        guard isValidPartition(components, ingredientCount: ingredientCount, stepCount: stepCount) else {
-            throw RecipeImportError.invalidPayload
-        }
-        return components
     }
 }
 

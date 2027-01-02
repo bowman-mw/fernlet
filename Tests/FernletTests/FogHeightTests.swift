@@ -36,7 +36,8 @@ struct FogHeightTests {
     @Test func aSummitClearsTheUsualCircle() throws {
         let point = Ground.middle(), blood = GeoPoint(34.7399, -83.9369)
         #expect(try lifted(over: [Ground.ridge()]) { $0.handle(fix(point, 1_300)) } == usual(point))
-        #expect(try lifted(over: WorldTrialLand.bundled()) { $0.handle(fix(blood, 1_358)) } == usual(blood), "Blood Mountain, over the files in the app")
+        let georgia = try WorldLandRegion(data: Data(contentsOf: RepoRoot.url("Tests/TestData/Land-Georgia-Region.pack")))
+        #expect(try lifted(over: [georgia]) { $0.handle(fix(blood, 1_358)) } == usual(blood), "Blood Mountain, over a real land file")
     }
 
     /// A walk up a ridge clears the same cells with a land file, without one, and with no heights at all.

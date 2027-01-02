@@ -83,6 +83,7 @@ TARGETS=(
     "FernletShareExtension:App/FernletShareExtension/Localizable.xcstrings"
     "FernletMessagesExtension:App/FernletMessagesExtension/Localizable.xcstrings"
     "FernletDomainModel:FernletKit/Sources/FernletDomainModel/Localizable.xcstrings"
+    "FernletDomainWords:FernletKit/Sources/FernletDomainWords/Localizable.xcstrings"
     "FernletLockUI:FernletKit/Sources/FernletLockUI/Localizable.xcstrings"
     "FernletLock:FernletKit/Sources/FernletLock/Localizable.xcstrings"
     "FernletUI:FernletKit/Sources/FernletUI/Localizable.xcstrings"

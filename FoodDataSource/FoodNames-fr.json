@@ -50359,6 +50359,333 @@
   ],
   "Zongzi, sweet date (mizao zong)": [
    "Zongzi sucré aux jujubes (mizao zong)"
+  ],
+  "Avocado smoothie with condensed milk (sinh tố bơ)": [
+   "Smoothie à l’avocat et au lait condensé sucré (sinh tố bơ)"
+  ],
+  "Baked banana bread cake (bánh chuối; bánh chuối nướng)": [
+   "Gâteau aux bananes et au pain, cuit au four (bánh chuối; bánh chuối nướng)"
+  ],
+  "Banana and tapioca coconut sweet soup (chè chuối)": [
+   "Soupe sucrée aux bananes, au tapioca et au lait de coco (chè chuối)"
+  ],
+  "Banana fritters (chuối chiên)": [
+   "Beignets de banane (chuối chiên)"
+  ],
+  "Banh mi with cold cuts and pate (bánh mì; bánh mì thịt)": [
+   "Banh mi aux charcuteries et au pâté (bánh mì; bánh mì thịt)"
+  ],
+  "Banh mi with fish cake (bánh mì chả cá)": [
+   "Banh mi à la galette de poisson (bánh mì chả cá)"
+  ],
+  "Banh mi with fried egg (bánh mì trứng; bánh mì ốp la)": [
+   "Banh mi à l’œuf frit (bánh mì trứng; bánh mì ốp la)"
+  ],
+  "Banh mi with grilled pork (bánh mì thịt nướng)": [
+   "Banh mi au porc grillé (bánh mì thịt nướng)"
+  ],
+  "Banh mi with pork meatballs in tomato sauce (bánh mì xíu mại)": [
+   "Banh mi aux boulettes de porc à la sauce tomate (bánh mì xíu mại)"
+  ],
+  "Beef pho (phở bò; phở)": [
+   "Pho au bœuf (phở bò; phở)"
+  ],
+  "Beef stew with lemongrass and carrot (bò kho)": [
+   "Ragoût de bœuf à la citronnelle et aux carottes (bò kho)"
+  ],
+  "Beef stir-fried with water spinach (rau muống xào thịt bò; thịt bò xào rau muống)": [
+   "Bœuf sauté au liseron d’eau (rau muống xào thịt bò; thịt bò xào rau muống)"
+  ],
+  "Black bean sweet soup (chè đậu đen)": [
+   "Soupe sucrée aux haricots noirs (chè đậu đen)"
+  ],
+  "Boiled pork, sliced (thịt luộc; thịt ba chỉ luộc)": [
+   "Porc bouilli, tranché (thịt luộc; thịt ba chỉ luộc)"
+  ],
+  "Braised pork and eggs in coconut water (thịt kho trứng; thịt kho tàu)": [
+   "Porc et œufs braisés à l’eau de coco (thịt kho trứng; thịt kho tàu)"
+  ],
+  "Broken rice with grilled pork chop (cơm tấm; cơm tấm sườn)": [
+   "Riz brisé avec côtelette de porc grillée (cơm tấm; cơm tấm sườn)"
+  ],
+  "Broken rice with pork chop, shredded pork and egg loaf (cơm tấm sườn bì chả)": [
+   "Riz brisé avec côtelette de porc, porc effiloché et pain de viande aux œufs (cơm tấm sườn bì chả)"
+  ],
+  "Caramelised braised catfish in a clay pot (cá kho; cá kho tộ)": [
+   "Poisson-chat braisé au caramel en pot de terre (cá kho; cá kho tộ)"
+  ],
+  "Caramelised pork ribs (sườn ram; sườn kho; sườn ram mặn)": [
+   "Côtes levées caramélisées (sườn ram; sườn kho; sườn ram mặn)"
+  ],
+  "Caramelised shrimp (tôm rim)": [
+   "Crevettes caramélisées (tôm rim)"
+  ],
+  "Chicken and cabbage salad (gỏi gà; nộm gà)": [
+   "Salade de poulet et de chou (gỏi gà; nộm gà)"
+  ],
+  "Chicken glass noodle soup (miến gà)": [
+   "Soupe de vermicelles de haricot mungo au poulet (miến gà)"
+  ],
+  "Chicken pho (phở gà)": [
+   "Pho au poulet (phở gà)"
+  ],
+  "Chicken rice (cơm gà; cơm gà Hội An)": [
+   "Riz au poulet (cơm gà; cơm gà Hội An)"
+  ],
+  "Chicken rice porridge (cháo gà)": [
+   "Congee au poulet (cháo gà)"
+  ],
+  "Cinnamon pork loaf (chả quế)": [
+   "Pain de porc à la cannelle (chả quế)"
+  ],
+  "Clear shrimp and pork dumplings (bánh bột lọc)": [
+   "Dumplings translucides aux crevettes et au porc (bánh bột lọc)"
+  ],
+  "Crab and tomato noodle soup (bún riêu; bún riêu cua)": [
+   "Soupe de nouilles au crabe et aux tomates (bún riêu; bún riêu cua)"
+  ],
+  "Crab soup with jute leaves (canh cua; canh cua rau đay)": [
+   "Soupe de crabe aux feuilles de jute (canh cua; canh cua rau đay)"
+  ],
+  "Crispy turmeric crepe with shrimp and pork (bánh xèo)": [
+   "Crêpe croustillante au curcuma avec crevettes et porc (bánh xèo)"
+  ],
+  "Cylindrical sticky rice cake with pork and mung bean (bánh tét)": [
+   "Gâteau cylindrique de riz gluant au porc et aux haricots mungo (bánh tét)"
+  ],
+  "Duck and bamboo shoot noodle soup (bún măng vịt)": [
+   "Soupe de nouilles au canard et aux pousses de bambou (bún măng vịt)"
+  ],
+  "Egg coffee (cà phê trứng)": [
+   "Café aux œufs (cà phê trứng)"
+  ],
+  "Fermented anchovy dipping sauce (mắm nêm)": [
+   "Sauce à tremper aux anchois fermentés (mắm nêm)"
+  ],
+  "Fermented fish noodle soup (bún mắm)": [
+   "Soupe de nouilles au poisson fermenté (bún mắm)"
+  ],
+  "Fermented pork roll (nem chua)": [
+   "Rouleau de porc fermenté (nem chua)"
+  ],
+  "Fish noodle soup (bún cá)": [
+   "Soupe de nouilles au poisson (bún cá)"
+  ],
+  "Fresh lime juice with sugar (nước chanh; chanh đá)": [
+   "Jus de lime frais avec sucre (nước chanh; chanh đá)"
+  ],
+  "Fresh spring rolls with shrimp and pork (gỏi cuốn; nem cuốn)": [
+   "Rouleaux de printemps aux crevettes et au porc (gỏi cuốn; nem cuốn)"
+  ],
+  "Fried chicken with fish sauce (gà chiên nước mắm)": [
+   "Poulet frit à la sauce de poisson (gà chiên nước mắm)"
+  ],
+  "Fried rice flour cakes with egg (bột chiên)": [
+   "Gâteaux de farine de riz frits aux œufs (bột chiên)"
+  ],
+  "Fried sesame balls with mung bean (bánh rán; bánh cam)": [
+   "Boules de sésame frites aux haricots mungo (bánh rán; bánh cam)"
+  ],
+  "Fried spring rolls with pork (chả giò; nem rán)": [
+   "Rouleaux impériaux au porc (chả giò; nem rán)"
+  ],
+  "Fried tofu in tomato sauce (đậu phụ sốt cà chua; đậu hũ sốt cà)": [
+   "Tofu frit à la sauce tomate (đậu phụ sốt cà chua; đậu hũ sốt cà)"
+  ],
+  "Ginger-braised chicken (gà kho gừng)": [
+   "Poulet braisé au gingembre (gà kho gừng)"
+  ],
+  "Glutinous rice balls in ginger syrup (chè trôi nước; bánh trôi)": [
+   "Boules de riz gluant au sirop de gingembre (chè trôi nước; bánh trôi)"
+  ],
+  "Green papaya salad with peanuts (nộm đu đủ; gỏi đu đủ)": [
+   "Salade de papaye verte aux arachides (nộm đu đủ; gỏi đu đủ)"
+  ],
+  "Grilled marinated pork chop (sườn nướng)": [
+   "Côtelette de porc marinée grillée (sườn nướng)"
+  ],
+  "Grilled pork sausage skewers (nem nướng)": [
+   "Brochettes de saucisse de porc grillées (nem nướng)"
+  ],
+  "Grilled pork with rice noodles and dipping sauce (bún chả)": [
+   "Porc grillé avec nouilles de riz et sauce à tremper (bún chả)"
+  ],
+  "Hanoi turmeric fish with dill (chả cá; chả cá Lã Vọng)": [
+   "Poisson au curcuma et à l’aneth de Hanoï (chả cá; chả cá Lã Vọng)"
+  ],
+  "Hoi An noodles with pork (cao lầu)": [
+   "Nouilles de Hoi An au porc (cao lầu)"
+  ],
+  "Hue spicy beef and pork noodle soup (bún bò Huế)": [
+   "Soupe de nouilles épicée au bœuf et au porc de Hué (bún bò Huế)"
+  ],
+  "Iced black coffee with sugar (cà phê đen; cà phê đen đá)": [
+   "Café noir glacé avec sucre (cà phê đen; cà phê đen đá)"
+  ],
+  "Iced coffee with condensed milk (cà phê sữa đá; cà phê sữa)": [
+   "Café glacé au lait condensé sucré (cà phê sữa đá; cà phê sữa)"
+  ],
+  "Layered tapioca and mung bean cake (bánh da lợn)": [
+   "Gâteau étagé au tapioca et aux haricots mungo (bánh da lợn)"
+  ],
+  "Leafy green soup with minced pork (canh rau ngót; canh rau thịt bằm; canh rau ngót thịt bằm)": [
+   "Soupe de légumes-feuilles au porc haché (canh rau ngót; canh rau thịt bằm; canh rau ngót thịt bằm)"
+  ],
+  "Lemongrass chili chicken (gà xào sả ớt)": [
+   "Poulet à la citronnelle et au piment (gà xào sả ớt)"
+  ],
+  "Lime iced tea with sugar (trà chanh)": [
+   "Thé glacé à la lime avec sucre (trà chanh)"
+  ],
+  "Malabar spinach soup with crab (canh mồng tơi; canh mồng tơi nấu cua)": [
+   "Soupe d’épinard de Malabar au crabe (canh mồng tơi; canh mồng tơi nấu cua)"
+  ],
+  "Mango smoothie with condensed milk (sinh tố xoài)": [
+   "Smoothie à la mangue et au lait condensé sucré (sinh tố xoài)"
+  ],
+  "Mini coconut shrimp pancakes (bánh khọt)": [
+   "Mini-crêpes à la noix de coco et aux crevettes (bánh khọt)"
+  ],
+  "Mixed rice paper salad (bánh tráng trộn)": [
+   "Salade de papier de riz mélangée (bánh tráng trộn)"
+  ],
+  "Mung bean sweet soup (chè đậu xanh)": [
+   "Soupe sucrée aux haricots mungo (chè đậu xanh)"
+  ],
+  "Mustard green soup with minced pork (canh cải; canh cải thịt bằm)": [
+   "Soupe de feuilles de moutarde au porc haché (canh cải; canh cải thịt bằm)"
+  ],
+  "Phnom Penh pork and shrimp noodle soup (hủ tiếu; hủ tiếu Nam Vang)": [
+   "Soupe de nouilles au porc et aux crevettes de Phnom Penh (hủ tiếu; hủ tiếu Nam Vang)"
+  ],
+  "Pickled daikon and carrot (đồ chua)": [
+   "Daïkon et carottes marinés (đồ chua)"
+  ],
+  "Pork floss (ruốc; chà bông)": [
+   "Porc séché effiloché (ruốc; chà bông)"
+  ],
+  "Pumpkin soup with minced pork (canh bí đỏ)": [
+   "Soupe de citrouille au porc haché (canh bí đỏ)"
+  ],
+  "Pyramid rice dumpling with pork (bánh giò)": [
+   "Dumpling de riz en pyramide au porc (bánh giò)"
+  ],
+  "Quang-style turmeric noodles with pork and shrimp (mì Quảng)": [
+   "Nouilles au curcuma à la mode de Quang avec porc et crevettes (mì Quảng)"
+  ],
+  "Red bean sweet soup (chè đậu đỏ)": [
+   "Soupe sucrée aux haricots rouges (chè đậu đỏ)"
+  ],
+  "Red gac sticky rice (xôi gấc)": [
+   "Riz gluant rouge au gac (xôi gấc)"
+  ],
+  "Red roast pork, Vietnamese style (thịt xá xíu; xá xíu)": [
+   "Porc rôti rouge à la vietnamienne (thịt xá xíu; xá xíu)"
+  ],
+  "Rice jelly cake with peanuts (bánh đúc; bánh đúc lạc)": [
+   "Gâteau de gelée de riz aux arachides (bánh đúc; bánh đúc lạc)"
+  ],
+  "Rice noodles with fried tofu and shrimp paste (bún đậu mắm tôm)": [
+   "Nouilles de riz au tofu frit et à la pâte de crevettes (bún đậu mắm tôm)"
+  ],
+  "Rice noodles with grilled pork (bún thịt nướng)": [
+   "Nouilles de riz au porc grillé (bún thịt nướng)"
+  ],
+  "Rice porridge with pork offal (cháo lòng)": [
+   "Congee aux abats de porc (cháo lòng)"
+  ],
+  "Savoury sticky rice with sausage and pork floss (xôi mặn)": [
+   "Riz gluant salé avec saucisse et porc séché effiloché (xôi mặn)"
+  ],
+  "Shaking beef with onion and lettuce (bò lúc lắc)": [
+   "Bœuf sauté en cubes avec oignon et laitue (bò lúc lắc)"
+  ],
+  "Snails stir-fried with lemongrass (ốc xào sả ớt; ốc xào)": [
+   "Escargots sautés à la citronnelle (ốc xào sả ớt; ốc xào)"
+  ],
+  "Soft tofu in ginger syrup (tàu hũ nước đường; tào phớ)": [
+   "Tofu mou au sirop de gingembre (tàu hũ nước đường; tào phớ)"
+  ],
+  "Sour fish soup with pineapple and tamarind (canh chua; canh chua cá)": [
+   "Soupe de poisson aigre à l’ananas et au tamarin (canh chua; canh chua cá)"
+  ],
+  "Square sticky rice cake with pork and mung bean (bánh chưng)": [
+   "Gâteau carré de riz gluant au porc et aux haricots mungo (bánh chưng)"
+  ],
+  "Steamed bun with pork and egg (bánh bao; bánh bao nhân thịt)": [
+   "Petit pain vapeur au porc et à l’œuf (bánh bao; bánh bao nhân thịt)"
+  ],
+  "Steamed egg and pork loaf (chả trứng hấp; chả trứng)": [
+   "Pain de viande aux œufs et au porc, cuit à la vapeur (chả trứng hấp; chả trứng)"
+  ],
+  "Steamed honeycomb rice cake (bánh bò)": [
+   "Gâteau de riz alvéolé à la vapeur (bánh bò)"
+  ],
+  "Steamed rice cakes with dried shrimp (bánh bèo)": [
+   "Petits gâteaux de riz à la vapeur aux crevettes séchées (bánh bèo)"
+  ],
+  "Steamed rice rolls with pork and mushroom (bánh cuốn)": [
+   "Rouleaux de riz à la vapeur au porc et aux champignons (bánh cuốn)"
+  ],
+  "Sticky rice with mung bean and fried shallots (xôi xéo)": [
+   "Riz gluant aux haricots mungo et aux échalotes françaises frites (xôi xéo)"
+  ],
+  "Sticky rice with mung beans (xôi đậu xanh)": [
+   "Riz gluant aux haricots mungo (xôi đậu xanh)"
+  ],
+  "Sticky rice with peanuts (xôi lạc; xôi đậu phộng)": [
+   "Riz gluant aux arachides (xôi lạc; xôi đậu phộng)"
+  ],
+  "Stir-fried egg noodles with beef (mì xào bò)": [
+   "Nouilles aux œufs sautées au bœuf (mì xào bò)"
+  ],
+  "Stir-fried rice noodles with beef (phở xào bò)": [
+   "Nouilles de riz sautées au bœuf (phở xào bò)"
+  ],
+  "Stir-fried squid with vegetables (mực xào)": [
+   "Calmar sauté aux légumes (mực xào)"
+  ],
+  "Stuffed bitter melon soup (canh khổ qua; canh mướp đắng nhồi thịt; canh khổ qua nhồi thịt)": [
+   "Soupe de margose farcie (canh khổ qua; canh mướp đắng nhồi thịt; canh khổ qua nhồi thịt)"
+  ],
+  "Sweet and sour pork ribs, Vietnamese style (sườn xào chua ngọt)": [
+   "Côtes levées aigres-douces à la vietnamienne (sườn xào chua ngọt)"
+  ],
+  "Sweet corn pudding with coconut (chè bắp)": [
+   "Pouding au maïs sucré et à la noix de coco (chè bắp)"
+  ],
+  "Thick noodle soup with crab (bánh canh cua)": [
+   "Soupe de nouilles épaisses au crabe (bánh canh cua)"
+  ],
+  "Three-colour bean dessert (chè ba màu)": [
+   "Dessert trois couleurs aux haricots (chè ba màu)"
+  ],
+  "Vietnamese chicken curry with coconut milk (cà ri gà)": [
+   "Cari de poulet vietnamien au lait de coco (cà ri gà)"
+  ],
+  "Vietnamese dipping sauce (nước chấm; nước mắm pha; nước mắm chấm)": [
+   "Sauce à tremper vietnamienne (nước chấm; nước mắm pha; nước mắm chấm)"
+  ],
+  "Vietnamese omelette with pork (trứng chiên thịt; chả trứng chiên; trứng chiên)": [
+   "Omelette vietnamienne au porc (trứng chiên thịt; chả trứng chiên; trứng chiên)"
+  ],
+  "Vietnamese pork roll (giò lụa; chả lụa)": [
+   "Rouleau de porc vietnamien (giò lụa; chả lụa)"
+  ],
+  "Water spinach stir-fried with garlic (rau muống xào tỏi)": [
+   "Liseron d’eau sauté à l’ail (rau muống xào tỏi)"
+  ],
+  "White coffee with condensed milk (bạc xỉu)": [
+   "Café blanc au lait condensé sucré (bạc xỉu)"
+  ],
+  "Winter melon soup with pork ribs (canh bí đao; canh bí; canh bí đao sườn)": [
+   "Soupe de melon d’hiver aux côtes levées (canh bí đao; canh bí; canh bí đao sườn)"
+  ],
+  "Wonton egg noodle soup, Vietnamese style (mì hoành thánh)": [
+   "Soupe de nouilles aux œufs et aux wontons à la vietnamienne (mì hoành thánh)"
+  ],
+  "Yogurt with black sticky rice (sữa chua nếp cẩm)": [
+   "Yogourt au riz gluant noir (sữa chua nếp cẩm)"
   ]
  }
 }

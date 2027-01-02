@@ -1,11 +1,10 @@
 // ExchangeWorkoutLine.swift
-// FernletExchange
+// FernletExchangeWire
 //
 // A shared workout's lines are plain text, and a weight written in one ("Squat - 5 x 5 @ 225 lb") used
 // to become the friend's own weight when they ran it (found 2026-12-12). Every shared line goes through
 // here on the way out and again on the way in, because builds before this one still send the weight.
 
-import FernletDomainModel
 import Foundation
 
 /// Reads a shared workout's text as lines, and takes the weights out of them.
@@ -15,11 +14,6 @@ public nonisolated enum ExchangeWorkoutLine {
         text.components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-    }
-
-    /// `text` with the weights taken out of every line. A line that was only a weight goes.
-    public static func withoutWeights(inText text: String) -> String {
-        lines(in: text).map { withoutWeights($0) }.filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     // Both patterns are computed: a `Regex` isn't `Sendable`, so it can't be a shared constant.
@@ -64,9 +58,11 @@ public nonisolated enum ExchangeWorkoutLine {
     /// What a line must hold for a weight that says it is one, or the list of what was done.
     private static let hints = ["@", "did", "lb", "pound", "libra", "kg", "kilo", "#", "at "]
 
-    /// `line` with its weights, and the punctuation that only held them, taken out.
-    public static func withoutWeights(_ written: String) -> String {
-        let line = withoutBareWeights(String(written.prefix(maximumCharacters)))
+    /// `line` with its weights, and the punctuation that only held them, taken out. `isExerciseName` stands
+    /// in for the exercise catalogue, which this module does not link: `FernletExchange`'s
+    /// `withoutWeights(_:)` asks the catalogue, and a process that has none answers false.
+    package static func withoutWeights(_ written: String, isExerciseName: (String) -> Bool) -> String {
+        let line = withoutBareWeights(String(written.prefix(maximumCharacters)), isExerciseName: isExerciseName)
         // Every save reads the Messages list's lines through here, so the many with no weight skip the patterns.
         let lowered = line.lowercased()
         guard hints.contains(where: { lowered.contains($0) }) else { return line }
@@ -83,11 +79,11 @@ public nonisolated enum ExchangeWorkoutLine {
     }
 
     /// `line` without a weight that has no unit. An exercise whose own name holds the number keeps it.
-    private static func withoutBareWeights(_ line: String) -> String {
+    private static func withoutBareWeights(_ line: String, isExerciseName: (String) -> Bool) -> String {
         let beforeSets = bareBeforeSets, timesReps = bareTimesReps
         if let match = line.firstMatch(of: beforeSets) {
             let name = line[..<match.range.upperBound].trimmingCharacters(in: CharacterSet(charactersIn: " \t,:-–—"))
-            guard WorkoutExerciseCatalog.exercise(named: name) == nil else { return line }
+            guard !isExerciseName(name) else { return line }
             return line.replacingCharacters(in: match.range, with: " ")
         }
         guard let match = line.firstMatch(of: timesReps) else { return line }

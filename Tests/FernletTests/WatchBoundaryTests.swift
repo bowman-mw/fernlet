@@ -18,13 +18,17 @@ struct WatchBoundaryTests {
 
     /// The manifest's one line for the watch's product.
     private static let watchReadyProduct =
-        #".library(name: "WatchReady", targets: ["FernletFoundation", "FernletDomainModel"])"#
+        #".library(name: "WatchReady", targets: ["FernletFoundation", "FernletDomainCore", "FernletDomainWords"])"#
+
+    /// The manifest's one line for the watch widgets' product: no domain model, which a binary would carry whole.
+    private static let watchWidgetsReadyProduct =
+        #".library(name: "WatchWidgetsReady", targets: ["FernletFoundation", "FernletDomainCore"])"#
 
     /// Every module the watch app may import, with the one file that may, or nil for any file. WatchKit has a second
     /// (``watchKitIsForATapAndForBreathing()``).
     private static let allowedImports: [String: String?] = [
         "SwiftUI": nil, "Foundation": nil, "Observation": nil, "os": nil,
-        "FernletFoundation": nil, "FernletDomainModel": nil,
+        "FernletFoundation": nil, "FernletDomainCore": nil, "FernletDomainWords": nil,
         "WatchConnectivity": root + "/WatchConnectivityLink.swift",
         // The workout session that keeps the app running with the wrist down, always discarded (`HealthKitWriteGateTests`).
         "HealthKit": root + "/WatchWorkoutSession.swift",
@@ -60,7 +64,7 @@ struct WatchBoundaryTests {
     private static let iPhoneArt: [String: Set<String>] = [
         // The two breathing patterns, their taps and their words (step 11).
         "BreathingPattern.swift": ["Foundation"],
-        "World/Companion/WorldCompanionPainter.swift": ["Foundation", "FernletDomainModel"],
+        "World/Companion/WorldCompanionPainter.swift": ["Foundation", "FernletDomainCore"],
         "World/Map/NatureFog/NatureFogArt.swift": artModules, "World/Map/NatureFog/NatureFogAtlas.swift": artModules,
         "World/Map/NatureFog/NatureFogDrawing.swift": artModules, "World/Map/NatureFog/NatureFogField.swift": artModules,
         "World/Map/NatureFog/NatureFogGrower+Layout.swift": artModules, "World/Map/NatureFog/NatureFogGrower.swift": artModules,
@@ -96,8 +100,9 @@ struct WatchBoundaryTests {
             .map(ProximityPlatformBoundaryTests.droppingTrailingComma)
         #expect(manifest.count(where: { $0 == Self.watchReadyProduct }) == 1, "the manifest no longer declares WatchReady as pinned")
         // The two modules reach nothing else in the package, so the product cannot bring in a store.
-        #expect(try MessagesExtensionBoundaryTests.linkedModuleClosure(of: ["FernletFoundation", "FernletDomainModel"]).sorted()
-                == ["FernletDomainModel", "FernletFoundation"])
+        // Nor the domain model, which a binary would carry whole.
+        #expect(try MessagesExtensionBoundaryTests.linkedModuleClosure(of: ["FernletFoundation", "FernletDomainCore", "FernletDomainWords"]).sorted()
+                == ["FernletDomainCore", "FernletDomainWords", "FernletFoundation"])
     }
 
     /// The watch compiles exactly the files `GuidedRunStatePortabilityTests` holds to what watchOS has, and the iPhone
@@ -146,7 +151,8 @@ struct WatchBoundaryTests {
         // from the caller.
         for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift",
                      "App/FernletWatch/WatchSessionRules.swift", "App/FernletWatch/GuidedRunHeartRate.swift",
-                     "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
+                     "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/Fernlet/GuidedOutdoorChoice.swift",
+                     "App/FernletWatch/WatchRouteLine.swift",
                      "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
                      "App/FernletWatch/WatchMapRules.swift", "App/FernletWatch/WatchWayBack.swift",
                      "App/FernletWatch/WatchTopoCut.swift", "App/FernletWatch/WatchTopoCut+Bytes.swift",
@@ -154,7 +160,7 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/WatchTopoPainter.swift", "App/FernletWatch/WatchTopoPlane.swift",
                      "App/FernletWatch/WatchTopoRules.swift", "App/FernletWatch/WatchTopoScene.swift",
                      "App/FernletWatch/WatchTopoWords.swift",
-                     "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift",
+                     "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift", "App/Fernlet/WatchFeelingRule.swift",
                      "App/FernletWatch/WatchKeptLog.swift", "App/FernletWatch/WatchNextWorkout.swift",
                      "App/FernletWatch/WatchShared.swift", "App/FernletWatch/WatchSproutLook.swift",
                      "App/FernletWatch/WatchPieces.swift", "App/FernletWatch/WatchDoor.swift",
@@ -358,11 +364,18 @@ struct WatchBoundaryTests {
     /// shared file: no iPhone, no Apple Health, no place, no network and no store, and no file of their own.
     @Test func theWidgetsReachNothingButTheSharedFile() throws {
         let target = try #require(try Self.nativeTarget("FernletWatchWidgets"), "no FernletWatchWidgets native target")
-        #expect(Self.names(in: "packageProductDependencies", of: target) == ["WatchReady"])
+        #expect(Self.names(in: "packageProductDependencies", of: target) == ["WatchWidgetsReady"])
+        let manifest = ProximityPlatformBoundaryTests.nonCommentLines(
+            try RepoRoot.source("FernletKit/Package.swift"), commentPrefix: "//")
+            .map(ProximityPlatformBoundaryTests.droppingTrailingComma)
+        #expect(manifest.count(where: { $0 == Self.watchWidgetsReadyProduct }) == 1, "the manifest no longer declares WatchWidgetsReady as pinned")
+        // Neither module reaches another, so the widgets cannot link the domain model again through an edge.
+        #expect(try MessagesExtensionBoundaryTests.linkedModuleClosure(of: ["FernletFoundation", "FernletDomainCore"]).sorted()
+                == ["FernletDomainCore", "FernletFoundation"])
         #expect(Self.names(in: "dependencies", of: target).isEmpty)
         #expect(target.contains(#"productType = "com.apple.product-type.app-extension";"#))
         let allowed: [String: Set<String>] = [
-            "SwiftUI": [], "WidgetKit": [], "Foundation": ["WatchPieceWords.swift"], "FernletDomainModel": ["SproutStates.swift"],
+            "SwiftUI": [], "WidgetKit": [], "Foundation": ["WatchPieceWords.swift"], "FernletDomainCore": ["SproutStates.swift"],
             "AppIntents": ["WaterPiece.swift", "WatchControls.swift"],
             // When the Smart Stack may bring Breathe up: a date alone, which needs no permission.
             "RelevanceKit": ["WatchPieceTimeline.swift"],

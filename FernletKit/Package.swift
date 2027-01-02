@@ -42,10 +42,15 @@ let package = Package(
     products: [
         // The app and its tests link the umbrella product, and ProximityKit's own product from its
         // repository beside it (an umbrella names its own targets only, so it carries no remote one).
-        // An extension that needs only a portable exchange boundary links `FernletExchange` directly,
-        // avoiding the app's wider module graph.
-        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainModel", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore", "FernletHousehold", "FernletLook", "FernletExerciseArt", "FernletCoachLink", "FernletCoachPairing"]),
+        // An extension that needs only a portable exchange boundary links `FernletExchangeWire` directly,
+        // avoiding the app's wider module graph and the domain model.
+        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainCore", "FernletDomainWords", "FernletDomainWire", "FernletDomainModel", "FernletExchangeWire", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore", "FernletHousehold", "FernletLook", "FernletExerciseArt", "FernletCoachLink", "FernletCoachPairing"]),
         .library(name: "FernletExchange", targets: ["FernletExchange"]),
+        // The half of the exchange core the Messages extension links: the packets, the envelope and the
+        // App Group stores, over `FernletDomainCore` and `FernletDomainWire`. `FernletExchange` names the domain model,
+        // which a Swift binary would carry whole (about 5 MB a slice), for what only the iPhone app
+        // calls. MessagesExtensionBoundaryTests pins that the extension links this product and no other.
+        .library(name: "FernletExchangeWire", targets: ["FernletExchangeWire"]),
         // The narrow products the Coach app links, one module each, so it never links the umbrella and
         // with it the sealed stores, sync, AI or Health modules.
         .library(name: "FernletDomainModel", targets: ["FernletDomainModel"]),
@@ -64,9 +69,16 @@ let package = Package(
         // ProximityPlatformBoundaryTests pins this line. No app target links it.
         .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel", "FernletScoring", "FernletExchange", "FoodCatalog", "FernletUI", "FernletLook", "FernletExerciseArt", "FernletCoachLink", "FernletCoachPairing"]),
         // The Apple Watch app's one product (watch plan step 8): the portable value types and nothing
-        // that stores, syncs, seals or reads Health. WatchBoundaryTests pins this line and that the
-        // FernletWatch target links no other product.
-        .library(name: "WatchReady", targets: ["FernletFoundation", "FernletDomainModel"]),
+        // that stores, syncs, seals or reads Health. Since 2027-01-01 without the domain model, which a
+        // binary would carry whole (about 5 MB a slice): its value types come from `FernletDomainCore`
+        // and the sixteen words it draws from `FernletDomainWords`. WatchBoundaryTests pins this line
+        // and that the FernletWatch target links no other product.
+        .library(name: "WatchReady", targets: ["FernletFoundation", "FernletDomainCore", "FernletDomainWords"]),
+        // The Apple Watch widgets' one product: the shared file's helpers and the companion state token,
+        // without the domain model. A binary keeps every type of each module it links, so linking
+        // `WatchReady` for one enum cost the widgets 4.4 MB a slice (app size audit, 2027-01-01).
+        // WatchBoundaryTests pins this line and that the FernletWatchWidgets target links no other product.
+        .library(name: "WatchWidgetsReady", targets: ["FernletFoundation", "FernletDomainCore"]),
     ],
     dependencies: [
         // CryptoSwift supplies the memory-hard Scrypt KDF used by FernletLock's passphrase
@@ -142,14 +154,53 @@ let package = Package(
         // the correct portability stance for the [C] shared core.
         .target(
             name: "FernletDomainModel",
-            dependencies: ["FernletFoundation"]
+            dependencies: ["FernletFoundation", "FernletDomainCore", "FernletDomainWords", "FernletDomainWire"]
         ),
-        // Portable packets, card metadata, and serverless Messages envelopes. This explicit product
-        // is the only FernletKit dependency the Messages extension receives: Foundation, CryptoKit,
-        // and FernletDomainModel only — never store, sync, HealthKit, Proximity, or private modules.
+        // Layer 0 — the few domain tokens a small target (the Apple Watch widgets) needs without the
+        // whole domain model: frozen raw values only, no display strings, no resources. ZERO in-package
+        // dependencies. FernletDomainModel re-exports it, so nothing else imports it by name. Builds
+        // for iOS, macOS and watchOS. Nonisolated, like the domain model.
+        // Since 2027-01-01 it also holds the value types the Apple Watch app counts a guided run with
+        // (a lift's tempo, the heart-rate counters, the load and last-rep tokens), which links it through
+        // `WatchReady` in place of the domain model.
+        .target(
+            name: "FernletDomainCore"
+        ),
+        // Layer 0 — the few words of the domain model a small target (the Apple Watch app) draws
+        // without linking it: the words of a lift's tempo and the six moods' labels, as extensions of
+        // FernletDomainCore's types, with their own string catalog (`bundle: .module`). Depends on
+        // FernletDomainCore alone. FernletDomainModel re-exports it, so nothing else imports it by
+        // name. Builds for iOS, macOS and watchOS. Nonisolated, like the domain model.
+        .target(
+            name: "FernletDomainWords",
+            dependencies: ["FernletDomainCore"]
+        ),
+        // Layer 0 — the two wire formats a Messages card carries, as stored and encoded: the coach plan
+        // (`CoachPlan` and what it is made of) and the shared recipe (`SharedRecipePayload` and what it is
+        // made of), with their limits and bounded decodes. No strings, no resources. Depends on
+        // FernletDomainCore alone (a prescribed weight's unit). FernletDomainModel re-exports it and keeps
+        // what reads a catalogue or draws words as extensions. It is a module of its own, and not part of
+        // FernletDomainCore, so the Apple Watch app and its widgets do not carry its type records
+        // (measured 2027-01-01: about 250 KB a slice each). Builds for iOS, macOS and watchOS. Nonisolated.
+        .target(
+            name: "FernletDomainWire",
+            dependencies: ["FernletDomainCore"]
+        ),
+        // Portable packets, card metadata, and serverless Messages envelopes, with the App Group stores
+        // the Messages extension and the app share. Its product is the only FernletKit dependency the
+        // Messages extension receives: Foundation, CryptoKit, Compression, FernletDomainCore and
+        // FernletDomainWire only, never the domain model, a store, sync, HealthKit, Proximity, or a
+        // private module. Builds for iOS and the Mac. Nonisolated.
+        .target(
+            name: "FernletExchangeWire",
+            dependencies: ["FernletDomainCore", "FernletDomainWire"]
+        ),
+        // What only the iPhone app and the Coach app call of the exchange core: a packet built from a saved
+        // recipe or a planned workout, and the two questions a shared workout's lines ask the exercise
+        // catalogue. Re-exports FernletExchangeWire, so `import FernletExchange` names the packets too.
         .target(
             name: "FernletExchange",
-            dependencies: ["FernletDomainModel"]
+            dependencies: ["FernletDomainModel", "FernletExchangeWire"]
         ),
         // Layer 1 — a coach's plan or recipe as a fernlet.com link, written by the Coach app and read by
         // Fernlet. It reuses FernletExchange's DEFLATE and base64url (`package` there) and its recipe

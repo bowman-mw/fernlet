@@ -1,11 +1,11 @@
 // CardioTargetTally.swift
-// FernletDomainModel
+// FernletDomainCore
 //
 // Whether the heart rate sat above the target for most of a guided cardio workout (watch plan step 5).
 
 import Foundation
 
-/// Adds up the time a guided cardio workout's heart rate spent above its target, for ``Workout/cardioAboveTarget``.
+/// Adds up the time a guided cardio workout's heart rate spent above its target, for `Workout.cardioAboveTarget`.
 ///
 /// Time counts between two readings at most ``maxGap`` apart, once a part has had ``settleSeconds`` to take
 /// effect. It holds no reading, only seconds, and it can only ever say "ease off".
@@ -45,7 +45,7 @@ public nonisolated struct CardioTargetTally: Equatable, Sendable {
 
     /// A reading at `date` in a part aiming for `target`.
     public mutating func reading(_ bpm: Int, at date: Date, target: ClosedRange<Int>) {
-        guard HeartRateZones.plausibleBPM.contains(bpm) else { return }
+        guard HeartRateLimits.plausibleBPM.contains(bpm) else { return }
         if let partSince, date.timeIntervalSince(partSince) < Self.settleSeconds { return }
         let last = lastReadingAt
         lastReadingAt = date

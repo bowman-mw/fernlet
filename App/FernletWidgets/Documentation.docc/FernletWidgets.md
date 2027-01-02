@@ -24,6 +24,8 @@ Both Live Activities wear the World look (World Review Batch 4, approved 2026-10
 
 ``WalkLiveActivity`` is the third Live Activity (hike Live Activity, approved 2026-12-30): a walk started on the World map shows how far it has gone and how much it has climbed. Its contract is ``WalkActivityAttributes`` (when the walk started and whether it reads miles; the state carries metres, climb and descent as optionals, a hill of at most 48 small numbers, walking or done, and the end time), compiled into both targets like the other two. The rules are pure and shared (`WalkCardRules.swift`): ``WalkCardState`` makes the snapshot and the hill's columns, ``WalkCardText`` writes the numbers as the app's outdoor cards do (the extension cannot reach `OutdoorDistance`, so a test holds the two together), and ``WalkCardRule`` says when the app may redraw: only when a text the card shows changes, at most once every 15 seconds, the end never held back, stale 30 minutes after the last redraw. The card carries numbers and the hill's shape only, never a place or a name; Sprout stands on the hill in the standard look with one fixed face, so the card says nothing of the day's state. It has no button; a tap opens Fernlet.
 
+A guided workout outdoors that this iPhone measures shows the same two numbers on the workout card (hike Live Activity step 6, 2027-01-01): how far it has gone and how much it has climbed, in ``WorkoutActivityAttributes/ContentState/outdoor`` (``WorkoutRunOutdoor``: metres, the settled climb, miles or kilometres; all optional, so an older payload decodes), worded by ``WalkCardText``. Climb only, never a descent, a place, a name or a piece of the line. They are on the card exactly when the runner's own distance line has a distance, and otherwise absent: indoors, before the first good reading, with Precise Location off, off a measured part, for a run the Apple Watch carries, and once the trace is dropped (a decoy opening or closing, a run given up, delete everything). The numbers live in the app's memory only, never in ``GuidedWorkoutRunState``'s app-group file, so ``GuidedWorkoutActivityBridge`` takes them beside the run state: the app hands them over with each update, and a Lock Screen button's update asks the app for them through ``GuidedWorkoutCardMemory``, so a tap never takes them off the card. A new reading alone redraws the card by the walk card's rule (a shown text changed, at most once every 15 seconds; the app's `GuidedOutdoorCardRule`); a move of the run redraws at once. At accessibility text sizes the Lock Screen card draws the two under the leading lines on a part with a countdown, so the heart-rate line keeps its width.
+
 ## Topics
 
 ### Extension entry point
@@ -191,8 +193,10 @@ Both Live Activities wear the World look (World Review Batch 4, approved 2026-10
 - ``GuidedWorkoutRunStateStore``
 - ``WorkoutRunZone``
 - ``WorkoutRunLoad``
+- ``WorkoutRunOutdoor``
 - ``GuidedPausedTime``
 - ``GuidedWorkoutActivityBridge``
+- ``GuidedWorkoutCardMemory``
 - ``WorkoutActivityLoadText``
 - ``WorkoutActivityZoneText``
 - ``GuidedWorkoutMarkSetDoneIntent``

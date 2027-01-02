@@ -1,5 +1,5 @@
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 
 /// The messages the iPhone and the Apple Watch send each other (the watch plan, step 8), read and written the
 /// same way on both. Compiled into the iPhone app and the watch app.

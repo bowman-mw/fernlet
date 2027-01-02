@@ -1,5 +1,5 @@
 // WorkoutDropSet.swift
-// FernletDomainModel
+// FernletDomainWire
 //
 // Prescribed drop sets (the owner, 2026-12-21, with supersets): straight after a working set, with no
 // break, the weight comes down and the lift goes on — "to failure" or for a number of reps. The owner's
@@ -55,18 +55,6 @@ public nonisolated struct WorkoutDropSet: Equatable, Sendable {
     /// The cue after a lift's line: " (drop set: 50%, to failure)" or " (drop set: 50%, 8 reps)". FROZEN.
     public var cue: String {
         " (\(Self.cueWord): \(weightPercent)%, \(reps.map { "\($0) reps" } ?? Self.failureWord))"
-    }
-
-    /// The cue a screen draws, in the app's language.
-    public var displayedCue: String {
-        if let reps {
-            return " " + String(localized: "workoutDropSet.cueReps", defaultValue: "(drop set: \(weightPercent)%, \(reps) reps)",
-                                bundle: .module,
-                                comment: "After an exercise in a workout plan: after each set, straight away and with no rest, lower the weight to the given percentage of it and do the given number of reps. Arguments: the percentage, then the reps.")
-        }
-        return " " + String(localized: "workoutDropSet.cueFailure", defaultValue: "(drop set: \(weightPercent)%, to failure)",
-                            bundle: .module,
-                            comment: "After an exercise in a workout plan: after each set, straight away and with no rest, lower the weight to the given percentage of it and keep going until no more reps can be done. The argument is the percentage.")
     }
 
     /// The written cue: "(drop set: 50%, to failure)" / "(drop set: 60%, 8 reps)", case and spaces loose.

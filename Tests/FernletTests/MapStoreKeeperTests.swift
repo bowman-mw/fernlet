@@ -582,6 +582,20 @@ struct MapRegionChoiceTests {
         #expect(store.deleteWorldMapHistory() && shelf.isEmpty && store.worldFog.atlas.heightField == nil)
     }
 
+    /// No land file ships in the app (the three for Georgia, bundled for a field trial, went when land files could be
+    /// downloaded): with nothing downloaded the maps are handed none, so there are no fine heights, peaks or parks there,
+    /// and nothing of the kind is in the app's bundle.
+    @Test func withNothingDownloadedThereAreNoLandHeights() async throws {
+        let (store, _, _) = makeTestStoreWithRepositories(sensitiveVisibilityDefaults: uniqueSensitiveVisibilityDefaults())
+        let atlas = store.worldFog.atlas, bloodMountain = GeoPoint(34.7399, -83.9369)
+        await store.worldMaps.loadIfNeeded()
+        #expect(store.worldMaps.visibleLand.isEmpty && atlas.mapLand.isEmpty && WorldViewLandFiles.live(atlas) == nil)
+        #expect(atlas.heightField?.hasFine(at: bloodMountain) != true)
+        #expect(WorldPeakSource.live(atlas) == nil)
+        let packs = Bundle.main.urls(forResourcesWithExtension: "pack", subdirectory: nil) ?? []
+        #expect(!packs.contains { $0.lastPathComponent.hasPrefix("TrialLand") }, "\(packs.map(\.lastPathComponent))")
+    }
+
     /// Delete map history takes the downloaded maps too, keeps the answer, and brings nothing back for a deleted home; a
     /// home saved afterwards brings its region again. Nothing real goes in a decoy.
     @Test func deleteMapHistoryTakesTheMapsAndAsksForNoneOfThem() async throws {
