@@ -338,6 +338,24 @@ row corrections give each of them one "glass" portion of five of its own fluid o
 source states (FNDDS's 6 fl oz on its wines, USDA's 3.5 fl oz on a dessert wine) is left as it is,
 and a glass of any other drink is still 12 fl oz.
 
+## Names in the app's language
+
+A built-in food is drawn by its name in the app's language (the owner, 2026-12-02) and is still saved,
+synced, shared, matched and searched by its frozen English catalog name. ``FoodNames`` does the drawing and
+nothing else reads its file: a query typed in another language goes through the word tables in
+`FernletDomainModel` (`FoodQueryTranslation`). English opens no file.
+
+Every language's names ride in the app, in one file, `Resources/FoodNames.sqlite` (the owner's pick of
+2027-01-01). Six files, one a language, had reached 12.1 MB, 4.7 MB of it the same English names repeated
+as each file's key. The one file is about 1.6 MB and keeps no English at all: a shared index gives a
+name's place by a 64-bit sum of the name, and each language's names lie in English order in compressed
+blocks of 128, so a lookup is two primary-key reads and, the first time a block is needed, one decompress
+of about 10 KB. Every language still reads offline from the first launch, which is why the names were not
+moved to Apple-hosted packs. `Scripts/food-catalog/food_names.py` builds the file from every
+`FoodDataSource/FoodNames-<code>.json`, states the layout, and reads every name back before it finishes;
+`FoodNamesTests` reads every reviewed name back through the app's own reader. A food a language has no name
+for yet is drawn in English.
+
 ## Topics
 
 ### The catalog
@@ -365,6 +383,10 @@ it.
 - ``FoodReferenceIndex``
 - ``FoodReferenceRow``
 - ``FoodReferenceName``
+
+### Names in the app's language
+
+- ``FoodNames``
 
 ### SQLite interop helpers
 
