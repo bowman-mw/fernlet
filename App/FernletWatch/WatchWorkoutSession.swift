@@ -1,5 +1,5 @@
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 import HealthKit
 import Observation
 import os
@@ -211,7 +211,7 @@ final class WatchWorkoutSession: NSObject {
 
     /// A reading arrived: kept while the session reads heart rate.
     private func deliver(_ bpm: Int) {
-        guard session != nil, readsHeartRate, HeartRateZones.plausibleBPM.contains(bpm) else { return }
+        guard session != nil, readsHeartRate, HeartRateLimits.plausibleBPM.contains(bpm) else { return }
         let kept = WatchHeartRateReading(bpm: bpm, at: Date())
         reading = kept
         onReading?(kept)

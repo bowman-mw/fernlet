@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import FernletDomainModel
+import FernletDomainCore
 import FernletFoundation
 import os
 

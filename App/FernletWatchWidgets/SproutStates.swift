@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainCore
 
 extension WidgetCompanionState {
     init(_ state: CompanionState) {

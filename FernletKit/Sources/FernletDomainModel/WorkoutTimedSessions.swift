@@ -94,7 +94,7 @@ public nonisolated enum WorkoutTimedSessions {
     /// The runner's "get into position" lead-in before each stretch — `GuidedWorkoutRunState
     /// .holdLeadInSeconds` in the app, spelled here because the domain cannot see it (pinned equal by
     /// a test). A stretch session's length counts it.
-    public static let stretchLeadInSeconds = 5
+    public static let stretchLeadInSeconds = HoldLeadIn.seconds
 
     /// Words in a label that mark a line the runner should not time (drills, circuits, a mixed session).
     static let untimedWords = ["drill", "circuit", "mobility", "stretch", "yoga", "+", "/", "&"]

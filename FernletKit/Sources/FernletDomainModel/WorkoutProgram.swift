@@ -867,18 +867,6 @@ public nonisolated struct WorkoutSlotSpec: Sendable {
     public var dropsQuietly: Bool { isExtra && askedFor.isEmpty }
 }
 
-/// The kind of training session (strength, full-body, cardio, mobility, sport).
-///
-/// Cardio/mobility sessions render their conditioning descriptor directly; the others are filled
-/// from the catalog via slots.
-public nonisolated enum SessionKind: String, CaseIterable, Sendable {
-    case strength
-    case fullBody
-    case cardio
-    case mobility
-    case sport
-}
-
 /// When in the day a session happens — lets a split prescribe e.g. morning cardio + evening lifting.
 public nonisolated enum SessionTime: String, Sendable {
     case any

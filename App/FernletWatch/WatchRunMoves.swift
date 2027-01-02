@@ -1,5 +1,5 @@
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 
 /// The rules behind the watch's workout screens (watch plan step 8): what "Skip" does now, how the Crown moves a
 /// number, when a lift's last rep is asked about, and which exercises the list shows.
@@ -17,10 +17,11 @@ extension GuidedWorkoutRunState {
         exercises.contains { $0.segment != nil } && !exercises.contains { Self.isCountedLift($0) }
     }
 
-    /// Whether a step is a lift with sets. An exercise the catalog doesn't know counts as one.
+    /// Whether a step is a lift with sets. An exercise the catalog doesn't know counts as one: on the watch, which
+    /// carries no catalog, each one does (`DeviceExerciseCatalog`).
     private static func isCountedLift(_ step: Exercise) -> Bool {
         guard step.segment == nil, step.block == BlockToken.lifting, step.sets >= 1 else { return false }
-        switch WorkoutExerciseCatalog.exercise(named: step.name)?.modality {
+        switch DeviceExerciseCatalog.modality(ofExerciseNamed: step.name) {
         case .mobility, .cardio: return false
         case .strength, .power, .balance, nil: return true
         }

@@ -22,12 +22,12 @@ here**. The raw cycle types (`CyclePhase`, cycle day entries) deliberately live 
 `PrivateHealthStore`, sealed journal text is stripped before the synced blob by
 ``JournalEntry/strippedIfSealed(in:)`` (a fail-closed memberwise allowlist), Core Memory — which
 rides that same synced blob — never holds a journal entry's words: an entry mints an emotion-only
-``MemoryNote`` (``MemoryNote/emotionOnly(for:)``, its ``FeelingTag`` token and no text), and only an
+``MemoryNote`` (``MemoryNote/emotionOnly(for:)``, its `FeelingTag` token and no text), and only an
 on-device AI summary that passes ``JournalMemorySummaryPolicy`` (bounded, no diagnostic language,
 not verbatim, not a prefix, not an excerpt) may give it text (owner decision 2026-09-23); the Home
 thought the launch asks the model for is held to the same length and wording screen by
 ``CompanionThoughtPolicy`` before Home shows it (owner's pick 2026-12-01), friends receive only
-the 3-way ``FriendFuzzyState`` fold of ``CompanionState`` (never a number), and the heart
+the 3-way ``FriendFuzzyState`` fold of `CompanionState` (never a number), and the heart
 dead-drop seam (``HeartDropTransporting``) sees only pseudonymous tags and ciphertext. The
 HealthKit day-context types are nameable here but never persisted to iCloud: since 2026-09-23 the
 storage strip in `FernletPersistence` drops the whole ``HealthDailyContext``, HealthKit's sleep hours
@@ -63,7 +63,7 @@ byte-identical to what already shipped and a separate reader-facing property add
   hand-copied `WidgetCompanionEmotion` re-parses them. The enum is deliberately NOT `Codable`, so no
   persisted or synced model can carry it; see ``CompanionEmotion/isWidgetPublishable`` for which
   five feelings never leave the app and why.
-- ``CompanionState/displayName`` — the raw value is re-parsed by `WidgetCompanionState` in the
+- `CompanionState.displayName` — the raw value is re-parsed by `WidgetCompanionState` in the
   widget extension, a SEPARATE PROCESS reading the app-group snapshot, and is a field of the Coach
   export schema. A translated raw value makes every widget fail that parse and render its no-state
   fallback, with nothing in the app to show why.
@@ -104,7 +104,7 @@ of these into a test failure, and `Scripts/sync-string-catalogs.sh` repopulates 
 opening Xcode (`--check` is the CI form).
 
 Words that describe the user agree with the body profile's Sex answer (``BiologicalSex/termOfAddress``,
-masculine when it was never answered), and ``AddressedCopy`` is where that happens: a translation
+masculine when it was never answered), and `AddressedCopy` is where that happens: a translation
 marks each such word `^[listo](inflect: true)`, and the helper resolves the key with inflection off
 and inflects it for the term it is handed, never the system's Form of Address. It lives here
 (since 2026-10-21; FernletUI keeps only the view half, `AddressedText` and the
@@ -113,7 +113,7 @@ planner's session notes are composed at plan time and stored on the logged row, 
 ``WorkoutLoadContext/address`` carries the user's term into the load pass ("welcome back" and the
 max test's safety line agree with it), and the scoring lines and a notification's body are written
 by modules with no SwiftUI. Display members here take the term from whoever draws them:
-``FeelingTag/label(addressing:)`` (Quiet and Tired describe the person who logged them) and
+`FeelingTag.label(addressing:)` (Quiet and Tired describe the person who logged them) and
 ``TrainingSplit/summary(addressing:)`` (Recovery Flow's says how the user should feel). A key built
 in a package names its own bundle, `LocalizedStringResource("key", defaultValue: …, bundle: .module, …)`,
 because a resource made here defaults to `Bundle.main`.
@@ -146,7 +146,7 @@ non-exhaustive switches and ship corrupted binaries.
 
 - ``FernletDay``
 - ``JournalEntry``
-- ``FeelingTag``
+- `FeelingTag` (declared in `FernletDomainCore`, which this module re-exports)
 - ``SleepLog``
 - ``SleepQuality``
 - ``HygieneItem``
@@ -690,20 +690,20 @@ It changes no distance, score or coins.
 - ``WorkoutRestLearning``
 - ``MaxHeartRateLearning``
 - ``CardioHeartRateEvidence``
-- ``SustainedHeartRate``
-- ``LiftHeartRateEasing``
-- ``CardioTargetTally``
+- `SustainedHeartRate` (declared in `FernletDomainCore`, which this module re-exports)
+- `LiftHeartRateEasing` (declared in `FernletDomainCore`, which this module re-exports)
+- `CardioTargetTally` (declared in `FernletDomainCore`, which this module re-exports)
 - ``RowingPiece``
 - ``RowingPieceKind``
 - ``RowingClock``
 - ``MuscleGroup``
 - ``BodyRegion``
 - ``MovementPattern``
-- ``Equipment``
+- `Equipment` (declared in `FernletDomainCore`, which this module re-exports)
 - ``ExerciseTarget``
 - ``ExerciseInputKind``
 - ``MovementPlane``
-- ``ExerciseModality``
+- `ExerciseModality` (declared in `FernletDomainCore`, which this module re-exports)
 - ``ExerciseDifficulty``
 - ``ExerciseMeasure``
 - ``WorkoutExerciseCatalog``
@@ -752,7 +752,7 @@ taken at the next launch. This module downloads nothing itself.
 ### Workout programming
 
 ``WorkoutProgram`` fills each ``WorkoutSlotSpec`` with the best *eligible* catalog exercise. Eligibility
-is a requirement, not a score: rep-measured strength work (``ExerciseModality``, ``ExerciseMeasure``)
+is a requirement, not a score: rep-measured strength work (`ExerciseModality`, ``ExerciseMeasure``)
 that shares the slot's movement pattern, its ``MovementPlane`` when both name one, and at least one
 primary muscle — otherwise the slot is dropped and the session note names it. Among eligible
 exercises the score adds target fit, a tool preference by slot role and ``ExperienceLevel`` (barbell
@@ -998,8 +998,8 @@ space owns and at the person's training age for the lift, as the planner's own s
 2026-11-10: this path used to plan every lift as a beginner's, on no particular weights).
 
 An imported plan can give a lift a tempo (roadmap N15, 2026-12-22). It stays in the plan's line, which the import
-writes as "tempo 3-1-1-0"; ``LiftTempo/split(_:)`` reads it back out, so the line and the tempo are each shown once.
-``LiftTempoStyle`` says which half a lift begins with and what its halves are called, and ``LiftTempoClock`` counts a set
+writes as "tempo 3-1-1-0"; `LiftTempo.split(_:)` reads it back out, so the line and the tempo are each shown once.
+`LiftTempoStyle` says which half a lift begins with and what its halves are called, and `LiftTempoClock` counts a set
 for the Apple Watch. The count says where a rep at this tempo would be: it is never logged as the reps done.
 
 The planner's words are localized without touching what it stores (2026-10-20, idea 16). Every session-note sentence is a String Catalog key in ``WorkoutPlannerCopy``, composed in the device's language when the plan is built. The names the planner stores and matches stay frozen English — a session's name is what its guided log is saved under and what the rotation matches, a split's and a location's name are what the trainer export carries, the plan text is what the history parser reads — and screens draw them through ``WorkoutSessionNames``, ``WorkoutSplitDayNames``, `TrainingSplit.displayName`, ``WorkoutSlotNames``, ``WorkoutLocationNames`` (`WorkoutLocation.displayedName`, which a rename field saves back through `savedName(editing:)`) and ``WorkoutPlanLine``. FernletScoring's AI-free fallback workouts are saved under a frozen ``WorkoutFallbackName`` ("Suggested Light", "Mood Reset"), which `Workout.displayedName` draws localized (2026-10-20, Spanish round step 2).
@@ -1070,10 +1070,10 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``CardioPace``
 - ``HeartRateZones``
 - ``WorkoutPlanRun``
-- ``LiftTempo``
-- ``LiftTempoStyle``
-- ``LiftTempoWord``
-- ``LiftTempoClock``
+- `LiftTempo` (declared in `FernletDomainCore`, which this module re-exports)
+- `LiftTempoStyle` (declared in `FernletDomainCore`, which this module re-exports)
+- `LiftTempoWord` (declared in `FernletDomainCore`, which this module re-exports)
+- `LiftTempoClock` (declared in `FernletDomainCore`, which this module re-exports)
 - ``WorkoutRestGuidance``
 
 ### Load-aware progression and plateaus
@@ -1281,9 +1281,9 @@ heaviest set's weight, and a lighter set keeps it from counting as completed
 with the record. A result parks the keys a newer build adds and writes them back, so a re-save here
 never drops them; an older build that drops `setWeights` still has them in the line.
 
-A lift is asked "How was the last rep?" instead of how it felt (2026-12-22): a ``LastRepNote``, easy, clean,
+A lift is asked "How was the last rep?" instead of how it felt (2026-12-22): a `LastRepNote`, easy, clean,
 slow, or a missed next rep and how far it got. `ExerciseResult.answerLastRep(_:)` writes it with the
-``ExerciseEffort`` it counts as, so the engine and an older build read the effort as before; an effort
+`ExerciseEffort` it counts as, so the engine and an older build read the effort as before; an effort
 changed without the note wins over it (`ExerciseResult.lastRep`). ``LastRepComparison`` says whether the
 same sets went better than last time, and stays silent when they did not. The note never raises a weight:
 its one rule of its own is that a miss that got further than the miss before it holds the load and is not
@@ -1300,9 +1300,9 @@ counted (`WorkoutLoadEngine.gotFurther(_:than:)`).
 - ``LoadGuidance``
 - ``ExerciseResult``
 - ``LoggedSet``
-- ``LoadUnit``
-- ``ExerciseEffort``
-- ``LastRepNote``
+- `LoadUnit` (declared in `FernletDomainCore`, which this module re-exports)
+- `ExerciseEffort` (declared in `FernletDomainCore`, which this module re-exports)
+- `LastRepNote` (declared in `FernletDomainCore`, which this module re-exports)
 - ``LastRepSession``
 - ``LastRepComparison``
 - ``OverrideReason``
@@ -1457,7 +1457,7 @@ The companion is called Sprout. ``CompanionName`` is where that name comes from:
 ``FernletSettings/companionDisplayName``. "Fernlet" is the app's name and never the companion's.
 
 - ``CompanionName``
-- ``CompanionState``
+- `CompanionState` (declared in `FernletDomainCore`, which this module re-exports; its words are an extension here)
 - ``CompanionEmotion``
 - ``CompanionAppearance``
 - ``CompanionBodyStyle``
@@ -1686,13 +1686,13 @@ checks every pack is filled and folded.
 
 ### Addressing the user
 
-``AddressedCopy`` resolves catalog copy whose translation marks the words that describe the user,
+`AddressedCopy` resolves catalog copy whose translation marks the words that describe the user,
 inflected for ``BiologicalSex/termOfAddress`` of the effective profile. `LocalizationBoundaryTests`
 part I fails any marked key read by `String(localized:)`, which keeps the markup verbatim, and part
 I2 pins every user-gendered key to an addressed reader: the key's literal must sit inside
-``AddressedCopy/string(_:addressing:)`` / ``AddressedCopy/attributed(_:addressing:)`` (or FernletUI's
-`AddressedText`), never `String(localized:)`, `Text(LocalizedStringKey)` or ``AddressedCopy/plain(_:)``;
+`AddressedCopy.string(_:addressing:)` / `AddressedCopy.attributed(_:addressing:)` (or FernletUI's
+`AddressedText`), never `String(localized:)`, `Text(LocalizedStringKey)` or `AddressedCopy.plain(_:)`;
 every literal `.masculine` in shipping code is pinned with its reason; and a
 `LocalizedStringResource` built in a package must name `bundle: .module`.
 
-- ``AddressedCopy``
+- `AddressedCopy` (declared in `FernletDomainCore`, which this module re-exports)

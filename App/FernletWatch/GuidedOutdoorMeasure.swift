@@ -13,7 +13,7 @@
 //  place on disk is the caller's, and no CoreLocation type comes in (`WatchLocation.swift` hands over plain readings).
 //
 
-import FernletDomainModel
+import FernletDomainCore
 import Foundation
 #if os(iOS)
 import WorldMapStore
@@ -35,79 +35,21 @@ nonisolated extension GuidedOutdoorActivity {
 /// Whether a session can be done outdoors, and which way its own words point. Pure.
 ///
 /// The planner's plain cardio line ("Steady cardio - 20 min") says neither, so the person chooses; nothing here
-/// decides for them.
+/// decides for them. The half the Ready screen asks, which reads the plan, is the iPhone's alone
+/// (App/Fernlet/GuidedOutdoorChoice.swift).
 nonisolated enum GuidedOutdoorChoice {
     /// Words that put a cardio line indoors or in the water whatever else it says. Matching input, never drawn.
     private static let indoorWords: Set<String> = ["treadmill", "indoor", "indoors", "stationary", "elliptical", "row",
                                                    "rower", "rowing", "erg", "spin", "swim", "swimming", "pool"]
-    /// The words that name each activity. Matching input, never drawn.
-    private static let words: [GuidedOutdoorActivity: Set<String>] = [
-        .run: ["run", "runs", "running", "jog", "jogs", "jogging"],
-        .walk: ["walk", "walks", "walking", "hike", "hikes", "hiking"],
-        .ride: ["ride", "rides", "riding", "bike", "biking", "cycle", "cycling"],
-    ]
-
-    /// Whether the Ready screen asks about outdoors for `session`: it has a timed cardio line that names no machine, or
-    /// it has no timed cardio at all and `planActivity`, the activity its plan names, is a run, a walk, a hike or a ride.
-    static func isOffered(for session: WorkoutProgram.SessionSuggestion, planActivity: WorkoutActivityType?) -> Bool {
-        let lines = cardioLines(of: session)
-        guard lines.isEmpty else { return lines.contains(where: isOutdoorLine) }
-        return planActivity.flatMap(activity(for:)) != nil
-    }
-
-    /// The choice to offer first, by the plan's own activity, else by its lines' words, else by its title's: nil when
-    /// they say nothing or name more than one.
-    static func suggested(
-        for session: WorkoutProgram.SessionSuggestion, planActivity: WorkoutActivityType?
-    ) -> GuidedOutdoorActivity? {
-        guard isOffered(for: session, planActivity: planActivity) else { return nil }
-        if let planned = planActivity.flatMap(activity(for:)) { return planned }
-        let lines = cardioLines(of: session).filter(isOutdoorLine)
-        let named = Set(lines.flatMap(activities(in:)))
-        return named.isEmpty ? only(activities(in: session.title)) : only(named)
-    }
 
     /// Whether a timed cardio line can be done outdoors: it names no machine and no pool.
     static func isOutdoorLine(_ descriptor: String) -> Bool {
-        WorkoutCardioMachines.machine(in: descriptor) == nil && !PoolSwimPlanner.isPoolSwimLine(descriptor)
+        DeviceExerciseCatalog.cardioMachine(in: descriptor) == nil && !PoolSwimLine.isPoolSwimLine(descriptor)
             && words(of: descriptor).isDisjoint(with: indoorWords)
     }
 
-    /// The outdoor activity `type` is, or nil for one that isn't a run, a walk, a hike or a ride outdoors.
-    static func activity(for type: WorkoutActivityType) -> GuidedOutdoorActivity? {
-        switch type {
-        case .running: .run
-        case .walking, .hiking: .walk
-        case .cycling: .ride
-        default: nil
-        }
-    }
-
-    /// The session's timed cardio lines: its segments' own, and those the run will expand into segments when it starts.
-    private static func cardioLines(of session: WorkoutProgram.SessionSuggestion) -> [String] {
-        session.exercises.compactMap { step in
-            if let segment = step.segment { return segment.descriptor }
-            guard WorkoutTimedSessions.isDescriptor(step) else { return nil }
-            switch WorkoutTimedSessions.classify(step.name) {
-            case .steady, .intervals: return step.name
-            case .mobilityFlow, .gentleStretch, nil: return nil
-            }
-        }
-    }
-
-    /// The activities `text` names.
-    private static func activities(in text: String) -> Set<GuidedOutdoorActivity> {
-        let said = words(of: text)
-        return Set(GuidedOutdoorActivity.allCases.filter { !(words[$0] ?? []).isDisjoint(with: said) })
-    }
-
-    /// The one activity in `named`, or nil for none or several.
-    private static func only(_ named: Set<GuidedOutdoorActivity>) -> GuidedOutdoorActivity? {
-        named.count == 1 ? named.first : nil
-    }
-
     /// `text`'s words, lowercased.
-    private static func words(of text: String) -> Set<String> {
+    static func words(of text: String) -> Set<String> {
         Set(text.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init))
     }
 }

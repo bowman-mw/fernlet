@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainWire
 import Foundation
 
 /// The saved recipes a shared recipe uses, sent beside it in a ``RecipeExchangePacket`` so the receiver

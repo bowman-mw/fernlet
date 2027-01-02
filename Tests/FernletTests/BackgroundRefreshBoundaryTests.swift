@@ -227,6 +227,9 @@ struct BackgroundRefreshBoundaryTests {
         "WidgetKit": "`WidgetCenter.reloadTimelines` — the publish step's last act, as `WidgetBridge` does it.",
         "FernletFoundation": "`FernletDate` and the App Group directory helpers `WidgetBridge` is written against.",
         "FernletDomainModel": "the pure value types the day roll, the companion recompute and the snapshot diff speak.",
+        "FernletDomainCore": "the part of those value types the watch and the Messages extension link; the domain model re-exports it.",
+        "FernletDomainWire": "the coach plan and shared recipe as stored, which the Messages extension links; the domain model re-exports it.",
+        "FernletDomainWords": "the few words of those value types the watch draws; the domain model re-exports it.",
         "os": "`Logger` — a refresh that leaves no trace cannot be read off a device console."
     ]
 
@@ -255,6 +258,7 @@ struct BackgroundRefreshBoundaryTests {
         "AppServices": "it depends on AIProviders, and carries WeatherKit, CoreLocation and UserNotifications.",
         "WebScrapingKit": "the private-browsing URLSession; the refresh handler makes no network request at all.",
         "FernletExchange": "the Messages / App Group transport edge — none of the seven steps is an exchange.",
+        "FernletExchangeWire": "the half of that transport edge the Messages extension links; no step is an exchange.",
         "FernletPersistence": "the repository contract; the handler reads the store it acquired, never a repository.",
         "LocalPersistence": "the local repository and database — store creation under another name.",
         "StoreCore": "the store-side services (snapshot save coordinator, retry queue); the handler must not open a save path of its own.",
@@ -666,7 +670,7 @@ struct BackgroundRefreshBoundaryTests {
         // names, so nothing can import them and they need no disposition.
         let classified = Self.permittedModules
             .union(Self.forbiddenModuleReasons.keys)
-            .union(["FernletKit", "MacReady", "WatchReady"])
+            .union(["FernletKit", "MacReady", "WatchReady", "WatchWidgetsReady"])
         let unclassified = declared.subtracting(classified)
         #expect(
             unclassified.isEmpty,

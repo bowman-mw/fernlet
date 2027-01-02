@@ -1,4 +1,4 @@
-import FernletDomainModel
+import FernletDomainCore
 import SwiftUI
 
 /// The watch app's one place that speaks to VoiceOver. The iPhone's is `FernletAnnouncer`, which the watch cannot link

@@ -13,7 +13,7 @@
 //
 
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 
 /// One run's heart rate, followed through its sets, rests and cardio parts.
 ///
@@ -202,7 +202,7 @@ enum GuidedEasing {
     /// an assisted machine, where the number is help and a smaller one is harder.
     static func lighterWeight(in run: GuidedWorkoutRunState, fineStep: Double?) -> Double? {
         guard let exercise = run.currentExercise, let tracking = exercise.tracking, tracking.isLoadable,
-              tracking.calibrationRaw == nil, !WorkoutAssistedLifts.contains(exercise.name),
+              tracking.calibrationRaw == nil, !DeviceExerciseCatalog.isAssistedLift(exercise.name),
               let selected = tracking.selected else { return nil }
         let next = fineStep.map { tracking.finelyStepped(direction: -1, by: $0, start: nil) }
             ?? tracking.steppedWeight(direction: -1, start: nil)

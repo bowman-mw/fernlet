@@ -36,7 +36,7 @@ public nonisolated enum WorkoutAssistedLifts {
     /// it progresses on reps like any unloaded lift. `WorkoutAssistedLiftTests` holds this list to the
     /// catalogue: every name must be a machine row, and every machine row named "Assisted …" must be
     /// listed.
-    public static let names: Set<String> = ["assisted pull-up", "assisted dip"]
+    public static let names: Set<String> = AssistedLiftNames.names
 
     /// Whether `name` (any spelling the catalogue's normalization accepts) is an assisted lift.
     public static func contains(_ name: String) -> Bool {

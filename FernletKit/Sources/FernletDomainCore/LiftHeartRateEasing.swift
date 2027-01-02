@@ -1,5 +1,5 @@
 // LiftHeartRateEasing.swift
-// FernletDomainModel
+// FernletDomainCore
 //
 // When a heart rate that stays high during lifting says to take it easier (watch plan step 5, D3).
 
@@ -35,7 +35,7 @@ public nonisolated struct LiftHeartRateEasing: Equatable, Sendable {
     /// Whether the session has shown enough to suggest easing off.
     public var suggestsEasing: Bool { signs >= Self.signsNeeded }
 
-    /// The lifts to mark (``ExerciseResult/hrHot``): none until easing is suggested.
+    /// The lifts to mark (`ExerciseResult.hrHot`): none until easing is suggested.
     public var hotLifts: [String] { suggestsEasing ? liftsSeen : [] }
 
     /// The two heart rates the rules compare with: ``highShare`` and ``restShare`` of the maximum. The Apple Watch is
@@ -127,7 +127,7 @@ public nonisolated struct LiftHeartRateEasing: Equatable, Sendable {
 
     /// Keeps a plausible, in-order reading. A gap ends a stretch of high readings.
     private mutating func note(_ bpm: Int, at date: Date) -> Bool {
-        guard HeartRateZones.plausibleBPM.contains(bpm) else { return false }
+        guard HeartRateLimits.plausibleBPM.contains(bpm) else { return false }
         if let last = lastReading {
             let gap = date.timeIntervalSince(last.at)
             guard gap > 0 else { return false }

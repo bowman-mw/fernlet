@@ -1,5 +1,5 @@
 import Foundation
-import FernletDomainModel
+import FernletDomainCore
 
 /// What the iPhone tells the watch for its faces, cards and Today page (watch plan step 11, pick A, approved 2026-12-21).
 /// Kept as the latest only, beside ``WatchContext``, and nothing here is added without the owner's word: never the care

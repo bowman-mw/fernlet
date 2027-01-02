@@ -7,77 +7,11 @@
 // A tempo has no field of its own. It lives in the plan's line, written "tempo 3-1-1-0", so it travels wherever the
 // line does and an older build shows it as the plan's words. The import writes that form (`LiftTempoReader.swift`);
 // every screen reads it back here, and nothing in the app types one in.
+//
+// The value itself, `LiftTempo`, is declared in `FernletDomainCore` (re-exported by this module); reading one out of a
+// plan's line needs the plan's other cues, so it stays here.
 
 import Foundation
-
-/// A lift's tempo: the seconds of its four parts, in the order a plan writes them.
-public nonisolated struct LiftTempo: Hashable, Sendable {
-    /// One part's length.
-    public enum Part: Hashable, Sendable {
-        case seconds(Int)
-        /// "X": as fast as you can. It lasts one second, and shows its word with no number.
-        case fast
-
-        /// How long it lasts.
-        public var length: Int {
-            switch self {
-            case .seconds(let count): count
-            case .fast: 1
-            }
-        }
-
-        fileprivate var written: String {
-            switch self {
-            case .seconds(let count): String(count)
-            case .fast: "X"
-            }
-        }
-    }
-
-    /// The longest one part may be. A longer one is not a tempo Fernlet reads.
-    public static let longestPart = 10
-
-    /// Lowering, always written first whichever half the lift begins with.
-    public let lowering: Part
-    /// The pause at the stretched end, in seconds.
-    public let stretched: Int
-    public let lifting: Part
-    /// The pause at the top, in seconds.
-    public let top: Int
-
-    /// Nil for a part out of range, or when nothing moves.
-    public init?(lowering: Part, stretched: Int, lifting: Part, top: Int) {
-        let allowed = 0...Self.longestPart
-        guard allowed.contains(lowering.length), allowed.contains(stretched), allowed.contains(lifting.length),
-              allowed.contains(top), lowering.length + lifting.length > 0 else { return nil }
-        self.lowering = lowering
-        self.stretched = stretched
-        self.lifting = lifting
-        self.top = top
-    }
-
-    /// The tempo of four written parts ("3", "1", "X", "0"), or nil. Only the two halves can be "X".
-    init?(parts: [Substring]) {
-        guard parts.count == 4, let stretched = Int(parts[1]), let top = Int(parts[3]),
-              let lowering = Self.part(parts[0]), let lifting = Self.part(parts[2]) else { return nil }
-        self.init(lowering: lowering, stretched: stretched, lifting: lifting, top: top)
-    }
-
-    /// The tempo written as ``text``, or nil.
-    public init?(text: String) {
-        self.init(parts: text.split(separator: "-", omittingEmptySubsequences: false))
-    }
-
-    private static func part(_ text: Substring) -> Part? {
-        text.uppercased() == "X" ? .fast : Int(text).map(Part.seconds)
-    }
-
-    /// "3-1-X-0", the same in every language.
-    public var text: String { "\(lowering.written)-\(stretched)-\(lifting.written)-\(top)" }
-
-    /// The tempo as a plan's line keeps it. FROZEN: read back from saved plans, never translated.
-    public var token: String { "tempo \(text)" }
-}
 
 // MARK: - In a plan's line
 

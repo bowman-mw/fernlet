@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		4D5347000000000000000019 /* FernletMessagesExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4D5347000000000000000011 /* FernletMessagesExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		4D53470000000000000000E4 /* FernletExchange in Frameworks */ = {isa = PBXBuildFile; productRef = 4D53470000000000000000E2 /* FernletExchange */; };
+		4D53470000000000000000E4 /* FernletExchangeWire in Frameworks */ = {isa = PBXBuildFile; productRef = 4D53470000000000000000E2 /* FernletExchangeWire */; };
 		684018CB2FBE9AD400EFC6D6 /* CryptoSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 684018CA2FBE9AD400EFC6D6 /* CryptoSwift */; };
 		68FE5E00000000000000A019 /* FernletShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 68FE5E00000000000000A011 /* FernletShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		68FE5E00000000000000B019 /* FernletWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 68FE5E00000000000000B011 /* FernletWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -25,7 +25,7 @@
 		A7C40000000000000000003B /* MercatorHexGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000039 /* MercatorHexGrid.swift */; };
 		A7C40000000000000000003E /* AtlasSeason.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003D /* AtlasSeason.swift */; };
 		A7C40000000000000000003C /* WebMercator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003A /* WebMercator.swift */; };
-		A7C40000000000000000004E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000004F /* WatchReady */; };
+		A7C40000000000000000004E /* WatchWidgetsReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000004F /* WatchWidgetsReady */; };
 		A7C400000000000000000048 /* FernletWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000044 /* FernletWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B0A7000000000000000000A2 /* Workouts in Resources */ = {isa = PBXBuildFile; fileRef = B0A7000000000000000000A1 /* Workouts */; };
@@ -452,7 +452,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4D53470000000000000000E4 /* FernletExchange in Frameworks */,
+				4D53470000000000000000E4 /* FernletExchangeWire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -515,7 +515,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A7C40000000000000000004E /* WatchReady in Frameworks */,
+				A7C40000000000000000004E /* WatchWidgetsReady in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -605,7 +605,7 @@
 			);
 			name = FernletMessagesExtension;
 			packageProductDependencies = (
-				4D53470000000000000000E2 /* FernletExchange */,
+				4D53470000000000000000E2 /* FernletExchangeWire */,
 			);
 			productName = FernletMessagesExtension;
 			productReference = 4D5347000000000000000011 /* FernletMessagesExtension.appex */;
@@ -801,7 +801,7 @@
 			);
 			name = FernletWatchWidgets;
 			packageProductDependencies = (
-				A7C40000000000000000004F /* WatchReady */,
+				A7C40000000000000000004F /* WatchWidgetsReady */,
 			);
 			productName = FernletWatchWidgets;
 			productReference = A7C400000000000000000044 /* FernletWatchWidgets.appex */;
@@ -2240,9 +2240,9 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		4D53470000000000000000E2 /* FernletExchange */ = {
+		4D53470000000000000000E2 /* FernletExchangeWire */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = FernletExchange;
+			productName = FernletExchangeWire;
 		};
 		684018CA2FBE9AD400EFC6D6 /* CryptoSwift */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -2271,9 +2271,9 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = WatchReady;
 		};
-		A7C40000000000000000004F /* WatchReady */ = {
+		A7C40000000000000000004F /* WatchWidgetsReady */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = WatchReady;
+			productName = WatchWidgetsReady;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

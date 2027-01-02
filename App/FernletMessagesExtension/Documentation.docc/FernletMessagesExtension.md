@@ -7,9 +7,9 @@ card, and a viewer that hands a received card to Fernlet for review.
 
 FernletMessagesExtension is a `com.apple.message-payload-provider` app extension whose principal
 class, ``FernletMessagesViewController``, is an `MSMessagesAppViewController` built in UIKit — the
-only UIKit target Fernlet ships. It links exactly one FernletKit product, `FernletExchange`, and no
+only UIKit target Fernlet ships. It links exactly one FernletKit product, `FernletExchangeWire`, and no
 repository: `MessagesExtensionBoundaryTests` scans the whole target directory and allows only
-`FernletExchange`, `Foundation`, `Messages` and `UIKit` imports, because this code runs in a process
+`FernletExchangeWire`, `Foundation`, `Messages` and `UIKit` imports, because this code runs in a process
 Messages hosts, and a store opened here would be a second persistence stack in the wrong process.
 
 ### Composing
@@ -67,7 +67,7 @@ Review in Fernlet, and a pixel ⓘ over the three centred lines of a card that c
 follows Dark Mode, Increase Contrast and Dynamic Type (the grid drops to one column, and the segments
 stack, at accessibility sizes); today's panel was always light.
 
-UIKit draws it, because this target may import only `FernletExchange`, `Foundation`, `Messages` and
+UIKit draws it, because this target may import only `FernletExchangeWire`, `Foundation`, `Messages` and
 `UIKit`: ``FernletMessagesLook`` spells out the app's palette (WorldPalette's values) and type, and
 `FernletMessagesFramedViews.swift` / `FernletMessagesPanelPieces.swift` rebuild FernletUI's framed
 shapes. The faces (Fraunces SemiBold, DM Sans Regular and Medium) ship in `Fonts/` with their OFL
@@ -97,10 +97,10 @@ exactly those two files; `MessagesRecipeCardParityTests` exercises the builder f
 When a Fernlet card is opened (`willBecomeActive(with:)` with a selected message, or
 `didSelect(_:conversation:)`), the controller decodes the message URL itself — either wire version,
 so a card the 2026-09-23 build sent still opens — and re-validates the packet and its card through
-`FernletExchange`, whose inflate is bounded before it starts; it never trusts what the bubble
+`FernletExchangeWire`, whose inflate is bounded before it starts; it never trusts what the bubble
 displays, and an envelope it cannot validate shows "This Fernlet item can't be opened" and writes
 nothing. The decision is `FernletMessagesReceivedItem.resolve(messageURL:)`, a total, non-throwing
-function in `FernletExchange`; `showReceivedItem` is a thin switch over its three cases, each of
+function in `FernletExchangeWire`; `showReceivedItem` is a thin switch over its three cases, each of
 which draws a title and a status line.
 
 **An opened card is drawn from its own URL and nothing else** (2026-09-30, after the owner's report

@@ -1,4 +1,5 @@
-import FernletDomainModel
+import FernletDomainCore
+import FernletDomainWords
 import SwiftUI
 
 /// A set of a lift with a tempo (roadmap N15, the owner's picks of 2026-12-22): five seconds to get into position, then the
