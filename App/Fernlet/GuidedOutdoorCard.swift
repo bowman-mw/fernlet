@@ -125,8 +125,10 @@ extension FernletStore {
     }
 
     /// Lends `memory` this store's reader, so a Lock Screen button's update carries the distance and climb too. Called
-    /// once the store is ready (``activateWidgetBridge()``); the closure holds the store weakly.
-    func lendGuidedCardNumbers(to memory: GuidedWorkoutCardMemory = .shared) {
+    /// once the store is ready (``activateWidgetBridge()``); the closure holds the store weakly. With no `memory`
+    /// given it is the one the intents ask (``GuidedWorkoutCardMemory/shared``).
+    func lendGuidedCardNumbers(to memory: GuidedWorkoutCardMemory? = nil) {
+        let memory = memory ?? .shared
         memory.outdoor = { [weak self] state in self?.takeGuidedOutdoorNumbers(for: state) }
     }
 }

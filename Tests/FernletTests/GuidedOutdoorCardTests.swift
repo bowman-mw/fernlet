@@ -392,6 +392,8 @@ struct GuidedOutdoorCardStoreTests {
             Issue.record("the button did nothing: \(outcome)")
             return
         }
+        // The simulator's own answer about location can arrive while the button is awaited; the test's stands.
+        store.worldLocation.apply(status: .authorizedWhenInUse, accuracy: .fullAccuracy, observed: false)
         let resumed = try #require(file.read())
         #expect(!resumed.isPaused && store.guidedRunState?.isPaused == true, "the store has not looked yet")
         #expect(memory.outdoor?(resumed) == numbers, "the button's update carries them")
